@@ -195,10 +195,17 @@ check_ (los `SELECT` principales de los listados) para detectar `42703`.
 
 ## 7. Operaciones de datos aplicadas el 2026-11-28
 
-| Fecha      | Script                                                 | Filas afectadas                                                                                                                                             | Cómo revertir                                                                                                                      |
-| ---------- | ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| 2026-11-28 | `scripts/_b5_anclas_membresias_2026-11-28.mjs --apply` | `core.actores.organizacion_ancla_uid`: 292 personas. `core.actores.caso_ancla_id`: 45 actores. `core.actor_membresia.cargo`: 249 membresías. `valid_to`: 0. | `node scripts/_b5_anclas_membresias_2026-11-28.mjs --rollback` (lee `backups/b5_anclas_membresias_2026-11-28T10-00-12-397Z.json`). |
-| 2026-11-28 | `scripts/_b7_restaurar_ruc_2026-11-28.mjs --apply`     | 0 filas.                                                                                                                                                    | No aplica: no se escribió nada.                                                                                                    |
+| Fecha      | Script                                                            | Filas afectadas                                                                                                                                             | Cómo revertir                                                                                                                      |
+| ---------- | ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-11-28 | `scripts/_b5_anclas_membresias_2026-11-28.mjs --apply`            | `core.actores.organizacion_ancla_uid`: 292 personas. `core.actores.caso_ancla_id`: 45 actores. `core.actor_membresia.cargo`: 249 membresías. `valid_to`: 0. | `node scripts/_b5_anclas_membresias_2026-11-28.mjs --rollback` (lee `backups/b5_anclas_membresias_2026-11-28T10-00-12-397Z.json`). |
+| 2026-11-28 | `scripts/_b7_restaurar_ruc_2026-11-28.mjs --apply`                | 0 filas.                                                                                                                                                    | No aplica: no se escribió nada.                                                                                                    |
+| 2026-11-28 | `scripts/_derivar_region_actores_2026-11-28.mjs --apply`          | `core.actores.region_id`: +63 actores. Sólo filas con `region_id is null`.                                                                                  | `node scripts/_derivar_region_actores_2026-11-28.mjs --rollback` (lee `backups/b1_region_actores_2026-11-28.json`).                |
+| 2026-11-28 | `scripts/b3_cargar_dvpa.py --apply`                               | 186 actores nuevos, 2 membresías, 186 nodos KAG. Sin PII.                                                                                                   | `--rollback` (lee `backups/dvpa_2026-11-28.json`); probado en una ejecución.                                                       |
+| 2026-11-28 | `scripts/b3_cargar_dvpa.py --rollback --apply`                    | Borra los 186 actores del DVPA, 2 membresías y 186 nodos KAG (COMMIT).                                                                                      | Volver a cargar con `--apply`. El set de 186 ya no está en `backups/dvpa_2026-11-28.json` (se sobrescribió con el de 164).         |
+| 2026-11-28 | `scripts/b3_cargar_dvpa.py --apply --excluir-casi-duplicados`     | **164 actores** (excluye 22 casi-duplicados), 1 membresía, 164 nodos KAG.                                                                                   | `--rollback` (lee el respaldo de esa ejecución).                                                                                   |
+| 2026-11-28 | `scripts/b2_proponer_casos_actores.py --apply`                    | **175 vínculos** en `core.casos_actores` (176 propuestos, 1 ya existía). `posicion='Neutral'`, `nivel_influencia=50`.                                       | Respaldo `backups/b2_casos_actores_2026-11-28.json`; borrar por `id` las filas del respaldo.                                       |
+| 2026-11-28 | `scripts/_sembrar_reuniones_participantes_2026-11-28.mjs --apply` | 2 reuniones futuras (`RD-2026-035`, `RD-2026-036`) y 15 participantes en 5 reuniones.                                                                       | `--rollback` (lee `backups/_respaldo_reuniones_participantes_2026-11-28.json`).                                                    |
+| 2026-11-28 | `scripts/_marcar_alertas_atendidas_2026-11-28.mjs --apply`        | 53 alertas con `fecha_reporte < 2026-11-01` a `paso_actual = 5`.                                                                                            | `--rollback` (lee `backups/alertas_paso_actual_2026-11-28.json`).                                                                  |
 
 - **B5:** la organización ancla sale de la membresía vigente más reciente de cada
   persona; el caso ancla, del caso con más vínculos vigentes (empate: el más
@@ -211,3 +218,23 @@ check_ (los `SELECT` principales de los listados) para detectar `42703`.
   habría corrompido el dato.
 - **OSPA:** `expediente_ospa` y `estado_ospa` siguen vacíos por falta de fuente;
   ver `docs/06_operacion/OSPA-sin-fuente-2026-11-28.md`.
+- **Región de actores:** los cuatro pasos (legado, membresía, caso ancla, matriz)
+  sólo rellenan `region_id is null`, nunca sobrescriben. El legado «Más de Uno» se
+  salta; las regiones multi-región o ambiguas no se adivinan. Los pasos de caso y
+  matriz se limitan a `tipo_actor_id = 2` porque sólo el Actor social hereda
+  territorio; un Actor público o privado no se marca por el lugar de un caso.
+- **Reuniones sembradas:** `core.reuniones_dialogo` no tiene columna de estado.
+  «Iniciada» se representa con `fecha = now()` y `programada = false`; ese es el
+  criterio que usa la vista.
+- **DVPA:** se ejecutó el _rollback_ de la carga de 186 y se recargó con
+  `--excluir-casi-duplicados`, dejando **164**. El orden importa: B3 se ejecutó
+  antes que B2 para que los vínculos apunten a actores que sobreviven al
+  _rollback_. De las 22 excluidas, 19 tienen candidato único de fusión, 3 son
+  ambiguas (Edgar Jiménez, Edwin Villajuan, Carlos Quispe) y 1 es una persona
+  nueva (DAIME) que aparece dos veces en el Excel.
+- **B2:** de los 176 pares derivables, 35 no tienen match porque el nombre es
+  institucional (GORE, OSPA…); se aplicó **sin** `--con-institucion`, así que esos
+  quedan fuera. `posicion='Neutral'` es legado admitido por
+  `casos_actores_posicion_guia_check`.
+- **Estado final verificado:** 1572 actores, 597 con región, 238 vínculos
+  `casos_actores`, 31 casos, 150 actores vinculados.

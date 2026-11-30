@@ -11,6 +11,9 @@
     "moduleResolution": "bundler",
     "forceConsistentCasingInFileNames": true,
     "resolveJsonModule": true,
+    // El spec del generador de PDF se ejecuta con el runner de Node, que exige
+    // la extensión `.ts` en los imports; con `noEmit` esto no genera archivos.
+    "allowImportingTsExtensions": true,
     "isolatedModules": true,
     "jsx": "react-jsx",
     "incremental": true,

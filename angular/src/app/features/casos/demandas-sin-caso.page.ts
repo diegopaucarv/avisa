@@ -28,7 +28,6 @@ import { aCaso } from '../../dominio/mapeo';
 import type { Caso } from '../../dominio/modelos';
 import { BarraSeleccionComponent } from '../../shared/ui/barra-seleccion.component';
 
-import { ExportarMenuComponent } from '../../shared/ui/exportar-menu.component';
 import { IconoComponent } from '../../shared/ui/icono.component';
 import { salirModal } from '../../shared/ui/modal-salida';
 import { OrdenTabla } from '../../shared/ui/orden-tabla';
@@ -70,13 +69,7 @@ const FILTROS_INICIALES: FiltrosDemandas = {
  */
 @Component({
   selector: 'app-demandas-sin-caso',
-  imports: [
-    IconoComponent,
-    PaginacionComponent,
-    BarraSeleccionComponent,
-    ExportarMenuComponent,
-    ThOrdenDirective,
-  ],
+  imports: [IconoComponent, PaginacionComponent, BarraSeleccionComponent, ThOrdenDirective],
   templateUrl: './demandas-sin-caso.page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `

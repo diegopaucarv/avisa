@@ -149,7 +149,178 @@ const ALIAS: Record<string, string> = {
 
 const TAMANO_LECTURA = 100;
 const MAX_PAGINAS = 10_000;
-const MAX_COLUMNAS_PDF = 7;
+/** Tope de columnas del PDF; por encima la tabla deja de ser legible. */
+const MAX_COLUMNAS_PDF = 9;
+/** A partir de aquí la hoja pasa a horizontal para que quepan las columnas. */
+const COLUMNAS_HORIZONTAL = 5;
+
+const FECHA_DIA = new Intl.DateTimeFormat("es-PE", {
+  timeZone: "America/Lima",
+  day: "2-digit",
+  month: "2-digit",
+  year: "numeric",
+});
+const FECHA_HORA = new Intl.DateTimeFormat("es-PE", {
+  timeZone: "America/Lima",
+  hour: "2-digit",
+  minute: "2-digit",
+  hour12: false,
+});
+
+/**
+ * Campos que no se imprimen: identificadores internos, enlaces y textos largos.
+ * El JSON y el Excel los conservan; el PDF es una pieza para leer en papel.
+ */
+const CAMPOS_OCULTOS_PDF = new Set([
+  "id",
+  "anulacionId",
+  "anuladoPor",
+  "enlaceAnalisis",
+  "fuenteUrl",
+  "plantillaWhatsapp",
+  "hechosRecientes",
+  "situacionActual",
+  "accionesOaipcs",
+  "descripcionLarga",
+  "observacionesInternas",
+]);
+
+/** Orden de columnas por entidad; el resto se añade detrás en orden natural. */
+const ORDEN_PREFERIDO: Record<string, readonly string[]> = {
+  casos: [
+    "codigo",
+    "titulo",
+    "estado",
+    "riesgo",
+    "prioridad",
+    "nivelConflicto",
+    "etapa",
+    "region",
+    "distrito",
+    "inicio",
+    "actualizado",
+    "demandas",
+  ],
+  alertas: [
+    "codigo",
+    "titulo",
+    "estado",
+    "riesgo",
+    "region",
+    "provincia",
+    "distrito",
+    "fechaReporte",
+    "casoCodigo",
+    "ultimoRevisor",
+    "ultimaModificacion",
+  ],
+  actores: [
+    "nombre",
+    "apellidos",
+    "cargo",
+    "organizacion",
+    "organizacionNombre",
+    "tipo",
+    "region",
+    "activo",
+  ],
+  organizaciones: ["nombre", "abreviatura", "tipo", "region", "activo"],
+  compromisos: [
+    "codigo",
+    "casoCodigo",
+    "descripcion",
+    "responsable",
+    "fechaCompromiso",
+    "fechaVencimiento",
+    "estado",
+  ],
+  demandas: [
+    "codigo",
+    "casoCodigo",
+    "descripcion",
+    "estado",
+    "origen",
+    "fecha",
+  ],
+  documentos: ["titulo", "tipo", "fecha", "casoCodigo", "alertaCodigo"],
+  locales: ["nombre", "tipo", "region", "provincia", "distrito", "direccion"],
+};
+
+/** Etiquetas completas donde el troceado por palabras no basta. */
+const ETIQUETAS: Record<string, string> = {
+  codigo: "Código",
+  codigoCaso: "Caso",
+  codigoAlerta: "Alerta",
+  casoCodigo: "Caso",
+  casoTitulo: "Título del caso",
+  casoId: "Caso",
+  enlaceAnalisis: "Enlace de análisis",
+  distritoUbigeo: "Ubigeo del distrito",
+  nivelConflicto: "Nivel de conflictividad",
+  nivelRiesgo: "Nivel de riesgo",
+  unidadResponsable: "Unidad responsable",
+  anuladoEn: "Anulado el",
+  motivoAnulacion: "Motivo de anulación",
+  fechaReporte: "Fecha de reporte",
+  fechaValidacion: "Fecha de validación",
+  fechaAprobacion: "Fecha de aprobación",
+  ultimoRevisor: "Último revisor",
+  ultimaModificacion: "Última modificación",
+  modificadoPor: "Modificado por",
+  fechaUltimaActualizacion: "Última actualización",
+  sectorista: "Sectorista",
+  sectoristaNombre: "Sectorista",
+  organizacionNombre: "Organización",
+  fechaCompromiso: "Fecha del compromiso",
+  fechaVencimiento: "Fecha de vencimiento",
+  dni: "DNI",
+  ruc: "RUC",
+};
+
+/** Acentos que el troceado automático no puede adivinar. */
+const PALABRAS: Record<string, string> = {
+  codigo: "código",
+  region: "región",
+  ultima: "última",
+  ultimo: "último",
+  actualizacion: "actualización",
+  descripcion: "descripción",
+  informacion: "información",
+  revision: "revisión",
+  geografia: "geografía",
+  ambito: "ámbito",
+  numero: "número",
+  anio: "año",
+  telefono: "teléfono",
+  direccion: "dirección",
+  organizacion: "organización",
+  institucion: "institución",
+  ubicacion: "ubicación",
+  validacion: "validación",
+  aprobacion: "aprobación",
+  anulacion: "anulación",
+  modificacion: "modificación",
+  clasificacion: "clasificación",
+  identificacion: "identificación",
+  participacion: "participación",
+  convocatoria: "convocatoria",
+};
+
+function etiquetaDeCampo(clave: string): string {
+  const directa = ETIQUETAS[clave];
+  if (directa) return directa;
+
+  const palabras = clave
+    .replace(/[_-]+/g, " ")
+    .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+    .toLowerCase()
+    .split(" ")
+    .filter(Boolean)
+    .map((palabra) => PALABRAS[palabra] ?? palabra);
+
+  const texto = palabras.join(" ");
+  return texto.charAt(0).toUpperCase() + texto.slice(1);
+}
 
 /**
  * Adapta el `listar` de un repositorio —que tipa su propia consulta— al lector
@@ -391,38 +562,88 @@ function filasObjeto(filas: readonly unknown[]): Record<string, unknown>[] {
   return filas.filter(esFila);
 }
 
-function columnasPdf(filas: readonly Record<string, unknown>[]): string[] {
+function columnasPdf(
+  filas: readonly Record<string, unknown>[],
+  clave: string,
+): string[] {
   const vistas = new Set<string>();
   const claves: string[] = [];
 
   for (const fila of filas) {
-    for (const clave of Object.keys(fila)) {
-      if (vistas.has(clave)) continue;
-      vistas.add(clave);
-      claves.push(clave);
+    for (const campo of Object.keys(fila)) {
+      if (vistas.has(campo)) continue;
+      vistas.add(campo);
+      claves.push(campo);
     }
   }
 
-  // El uuid ocupa mucho ancho y no aporta en una tabla impresa; se omite cuando
-  // quedan otras columnas.
-  const sinId = claves.filter((clave) => clave !== "id");
-  const orden = sinId.length >= 2 ? sinId : claves;
-  return orden.slice(0, MAX_COLUMNAS_PDF);
+  // Campos que no aportan en una tabla impresa: identificadores internos,
+  // URLs y textos largos (el JSON y el Excel los conservan completos).
+  const utiles = claves.filter(
+    (campo) =>
+      !CAMPOS_OCULTOS_PDF.has(campo) &&
+      filas.some((fila) => celdaPdf(fila[campo]) !== ""),
+  );
+
+  const preferidas = ORDEN_PREFERIDO[clave] ?? [];
+  const ordenadas = [
+    ...preferidas.filter((campo) => utiles.includes(campo)),
+    ...utiles.filter((campo) => !preferidas.includes(campo)),
+  ];
+
+  return ordenadas.slice(0, MAX_COLUMNAS_PDF);
 }
 
 function celdaPdf(valor: unknown): string {
   const normalizado = normalizar(valor);
-  if (normalizado === null) return "";
-  if (typeof normalizado === "string") return normalizado;
-  if (typeof normalizado === "number" || typeof normalizado === "boolean") {
-    return String(normalizado);
+  if (normalizado === null || normalizado === undefined) return "";
+  if (typeof normalizado === "boolean") return normalizado ? "Sí" : "No";
+  if (typeof normalizado === "number") {
+    return Number.isFinite(normalizado)
+      ? normalizado.toLocaleString("es-PE")
+      : String(normalizado);
   }
-  return JSON.stringify(normalizado);
+  if (typeof normalizado === "string") {
+    return textoCelda(normalizado);
+  }
+  if (Array.isArray(normalizado)) {
+    return normalizado
+      .map((item) => celdaPdf(item))
+      .filter(Boolean)
+      .join("; ");
+  }
+  if (typeof normalizado === "object") {
+    // Objetos anidados (p. ej. `geografia`): se aplanan a los valores legibles.
+    return Object.values(normalizado as Record<string, unknown>)
+      .map((item) => celdaPdf(item))
+      .filter(Boolean)
+      .join(" · ");
+  }
+  return String(normalizado);
 }
 
-function tablaParaPdf(tabla: TablaExportada): TablaPdf {
+/** Fecha ISO del API → `dd/mm/aaaa` (y `hh:mm` si trae hora distinta de cero). */
+function fechaPdf(valor: string): string {
+  if (!/^\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2})?/.test(valor)) return valor;
+  const fecha = new Date(valor);
+  if (Number.isNaN(fecha.getTime())) return valor;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(valor)) return FECHA_DIA.format(fecha);
+  return `${FECHA_DIA.format(fecha)} ${FECHA_HORA.format(fecha)}`;
+}
+
+/** Recorta textos largos; la celda impresa no debe ocupar media página. */
+function textoCelda(valor: string): string {
+  const texto = fechaPdf(valor);
+  const LIMITE = 240;
+  const plano = texto.replace(/\s+/g, " ").trim();
+  return plano.length > LIMITE
+    ? `${plano.slice(0, LIMITE - 1).trimEnd()}…`
+    : plano;
+}
+
+function tablaParaPdf(tabla: TablaExportada, clave: string): TablaPdf {
   const filas = filasObjeto(tabla.filas);
-  const columnas = columnasPdf(filas);
+  const columnas = columnasPdf(filas, clave);
 
   if (columnas.length === 0) {
     return { titulo: tabla.titulo, columnas: [], filas: [] };
@@ -430,7 +651,12 @@ function tablaParaPdf(tabla: TablaExportada): TablaPdf {
 
   return {
     titulo: tabla.titulo,
-    columnas: columnas.map((columna) => ({ titulo: columna })),
+    columnas: columnas.map((columna) => ({
+      titulo: etiquetaDeCampo(columna),
+      ...(columna === "codigo" || columna === "casoCodigo"
+        ? { ancho: 1.2 }
+        : {}),
+    })),
     filas: filas.map((fila) =>
       columnas.map((columna) => celdaPdf(fila[columna])),
     ),
@@ -578,13 +804,21 @@ export async function GET(request: Request) {
         })),
       );
     } else {
+      const conTabla = tablas.map((tabla) => {
+        const pdf = tablaParaPdf(tabla, tabla.clave);
+        return { pdf, columnas: pdf.columnas?.length ?? 0 };
+      });
+      const ancho = Math.max(0, ...conTabla.map((item) => item.columnas));
+
       cuerpo = generarPdf({
         titulo: esBase ? "AVISA - Respaldo de la base" : `AVISA - ${titulo}`,
-        subtitulo: `${totalFilas} registros en ${tablas.length} entidad${
-          tablas.length === 1 ? "" : "es"
-        }`,
+        subtitulo: `${totalFilas} registro${
+          totalFilas === 1 ? "" : "s"
+        } en ${tablas.length} entidad${tablas.length === 1 ? "" : "es"}`,
         generadoEn,
-        tablas: tablas.map(tablaParaPdf),
+        // Tablas anchas en horizontal: en vertical perderían legibilidad.
+        orientacion: ancho > COLUMNAS_HORIZONTAL ? "landscape" : "portrait",
+        tablas: conTabla.map((item) => item.pdf),
       });
     }
 

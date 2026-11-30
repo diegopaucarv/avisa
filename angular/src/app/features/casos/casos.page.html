@@ -21,16 +21,11 @@
           Tabla
         </button>
       </div>
-      <app-exportar-menu
-        entidad="casos"
-        [consulta]="filtrosExportacion()"
-        (fallo)="alFallarExportacion($event)"
-      />
     </div>
     }
   </header>
 
-  @if (!verPapelera() && seleccion.cantidad() > 0) {
+  @if (!verPapelera()) {
   <div class="view-toolbar">
     <app-barra-seleccion
       entidad="casos"

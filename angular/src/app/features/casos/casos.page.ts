@@ -32,7 +32,6 @@ import { formatearFechaHora } from '../../shared/formato-fecha';
 import { BarraSeleccionComponent } from '../../shared/ui/barra-seleccion.component';
 import { BotonAccionComponent } from '../../shared/ui/boton-accion.component';
 
-import { ExportarMenuComponent } from '../../shared/ui/exportar-menu.component';
 import { IconoComponent } from '../../shared/ui/icono.component';
 import { OrdenTabla } from '../../shared/ui/orden-tabla';
 import { PaginacionComponent } from '../../shared/ui/paginacion.component';
@@ -303,7 +302,6 @@ function aConteos(bruto: unknown): ConteosCasos {
     BarraSeleccionComponent,
     CasoPanelComponent,
     CasoVistaPreviaComponent,
-    ExportarMenuComponent,
     ThOrdenDirective,
     BotonAccionComponent,
   ],

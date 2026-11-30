@@ -1421,6 +1421,16 @@ export class MapaPage {
     this.claveSeleccionada.set(null);
   }
 
+  /**
+   * Entrada desde los chips de «Distribución»: mientras los casos están en
+   * vuelo no hay filas contra las que emparejar, así que el clic se ignora en
+   * vez de fijar una selección que no corresponde a ningún polígono.
+   */
+  alSeleccionarRegionChip(region: string): void {
+    if (this.cargando()) return;
+    this.seleccionarRegion(region);
+  }
+
   /** Mantiene el tabulador dentro del panel abierto (capas o ficha). */
   private atraparFoco(panel: HTMLElement | null | undefined, evento: KeyboardEvent): void {
     if (!panel) return;

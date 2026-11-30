@@ -1038,6 +1038,111 @@ deriva la marca en cada escritura y mantiene el `alcance_override` del caso.
 
 ---
 
+## Cuarta ronda del 2026-11-28 · datos, territorio derivado y mensajería
+
+Ronda de backend/datos, directorio, reuniones y remate de bugs del expediente.
+
+| Área                  | Qué quedó hecho                                                                                                                                                                                                                                                                                                                                                                          |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Organizaciones**    | `GET /v1/organizaciones` proyecta `region` (`r.nombre`) por `left join core.regiones` sobre el actor de la organización: **119 de 224** con región. El detalle ya la mostraba; ahora la API la sirve en el listado.                                                                                                                                                                      |
+| **Región de actores** | `scripts/_derivar_region_actores_2026-11-28.mjs`: **+63 actores** con región, sólo donde `region_id is null`. Hoy **619 de 1594 (38,8 %)**. Cuatro pasos: legado (`c13`), membresía, caso ancla y matriz. Nunca sobrescribe; pasos de caso/matriz sólo para `tipo_actor_id = 2` (Actor social). Idempotente, con `--rollback`.                                                           |
+| **Directorio DVPA**   | Carga de **186 actores** desde el XLSX, con 2 membresías y 186 nodos KAG. Sin PII en claro. Idempotente, `--rollback` probado.                                                                                                                                                                                                                                                           |
+| **Membresías**        | `organizacion_ancla_uid` en **292** personas, `caso_ancla_id` en **45**, `cargo` en **249** membresías (de `core.actores.cargo_actual`, respaldo `legacy.dim_actores.c06`). `valid_to` queda NULL: no hay fuente de cese.                                                                                                                                                                |
+| **Expediente**        | `hechosVisibles` deja de aplicar la ventana de 6 meses: la cronología muestra **todos** los eventos con fecha (recientes → antiguos). La ventana sobrevive sólo en la exportación. `filasDemandas` muestra **todas** las demandas de la ficha.                                                                                                                                           |
+| **Mapa**              | Los flotantes y el panel de capas bajan a `96px`; `isolation: isolate` en `.panel-mapa` deja el shell por encima sin tocar el `z-index` de Leaflet. Se elimina la capa de burbujas (y `centroides.regiones.ts`); la selección de región pasa al clic del polígono con borde resaltado.                                                                                                   |
+| **Shell**             | `DIRECTORIOS` desaparece: sus cuatro enlaces viven bajo **INTERVENCIÓN** (Reuniones · Productos del diálogo · Reporte de actividad · Actores · Organizaciones · Autoridades y agentes · Auditorios).                                                                                                                                                                                     |
+| **Mensajería**        | `shared/ui/mensaje-panel.component.ts` (compositor por destinatarios con PII por lote y motivo «Enviar mensaje»), FAB `Enviar mensaje` en actores, organizaciones y autoridades. En auditorios no hay FAB: la acción vive en la ficha y en la barra de selección, con el panel montado como overlay hermano.                                                                             |
+| **Reuniones**         | La vista deja de tener formularios y pasa a **listado CRM**: aviso a participantes, «iniciar ahora» (`PATCH /v1/reuniones/{id}` con `fecha = now()`, `programada = false`) y alta de participantes con búsqueda en actores e instituciones (`GET /v1/reuniones/{id}/participantes` + `POST /v1/resultados/asistentes`). Sembradas 2 reuniones futuras y 15 participantes en 5 reuniones. |
+| **Alertas**           | Sin botón «Registrar alerta» (el alta sigue en el menú «Nuevo» del shell vía `?registrar=alerta`). `app-exportar-alertas-menu` deja de usarse. La barra de selección unifica `N seleccionados · Eliminar · Exportar (N)`.                                                                                                                                                                |
+| **PII**               | «N actores sin DNI/celular» y «M con datos ilegibles» se separan (`PiiLote.noDescifrados` + `desglosarSinPii`), sin doble conteo.                                                                                                                                                                                                                                                        |
+| **Alertas · caso**    | `AlertDetail.alert.casoActualizadoEn` usa `greatest(updated_at)` de casos, demandas, compromisos, cronología y alertas del caso; la UI enlaza el código a `/casos/:codigo` y rotula «Actualizado: …». Mientras carga no se anuncia una ausencia falsa.                                                                                                                                   |
+
+**Diagnósticos sin escritura:** `casos_actores` está casi vacío porque
+`cargar_matriz.py` nunca insertó los vínculos (sólo hay 63, del puente legacy y
+alta manual); del Excel son derivables **176 pares** en **30 casos**
+(`scripts/b2_proponer_casos_actores.py`, dry-run listo, sin ejecutar). El RUC del
+legado son **5** filas ya completas (`c14`): las 22 de `c07` son inscripciones
+SUNARP y cargarlas como RUC habría corrompido el dato. OSPA no tiene fuente en
+ninguna tabla ni documento: ver
+[`../06_operacion/OSPA-sin-fuente-2026-11-28.md`](../06_operacion/OSPA-sin-fuente-2026-11-28.md).
+
+---
+
+## Quinta ronda del 2026-11-28 · exportación limpia y vínculos de datos
+
+Ronda centrada en que **el PDF descargable sea la versión limpia** del documento,
+más las operaciones de datos que aprueban los vínculos caso↔actor y la recarga del
+directorio DVPA.
+
+### Generador de PDF · `lib/export/pdf.ts`
+
+Se reescribió el generador (autocontenido, sin dependencias) y ahora soporta:
+
+| Capacidad               | Detalle                                                                                                                                               |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Orientación**         | `portrait` / `landscape` con `MediaBox` por página.                                                                                                   |
+| **Membrete y pie**      | `membrete` (sólo primera página) y `pie` (todas, con «Página X de Y»). `autor` va a `/Info`.                                                          |
+| **Prosa**               | `TablaPdf.prosa`: párrafos con viñeta y sangría francesa, sin tabla de una columna.                                                                   |
+| **Columnas opcionales** | Si no se declaran, se infiere una por celda; si ninguna tiene título, no se pinta cabecera.                                                           |
+| **Tablas largas**       | Se reparten por página repitiendo cabecera y añadiendo ` (cont.)` al título.                                                                          |
+| **WinAnsi seguro**      | Normaliza por code points: `→` → `->`, emoji descartado y **un** `?` por code point sin equivalente, con nota al pie «N caracteres no representados». |
+| **Fechas**              | `America/Lima`, título en mayúsculas, numeración y `/Info` (`Title`/`Author`/`Producer`/`CreationDate`).                                              |
+
+`lib/export/pdf.spec.ts` cubre 11 casos (orientación, membrete, emoji, flecha,
+multipágina, columnas inferidas, celda de 6000 caracteres, prosa, 14 columnas,
+alineación) con el runner nativo: `npm run test:lib`.
+
+### Consumidores del PDF
+
+- `export/lib/documento.ts`: `documentoPdf` transporta **`orientacion`** (los anexos de 14
+  y 16 columnas ya salen horizontales), añade **membrete institucional**, **pie**
+  («DOCUMENTO OFICIAL OAIPCS — SISTEMA AVISA PRODUCE» + fecha/hora Lima + usuario) y
+  `autor`. Los bloques de párrafos y la lista de campos sin fuente pasan a **`prosa`**
+  en vez de una tabla de una columna «Detalle». Una tabla sin filas imprime su
+  `vacia` como prosa. Se propaga la `alineacion` (y `tipo: 'numero'` ⇒ derecha).
+- `export/route.ts`: el PDF de una entidad deja de imprimir **claves crudas** recortadas
+  a 7 columnas. Ahora usa un **orden de columnas por entidad** (`ORDEN_PREFERIDO`),
+  **títulos legibles** (diccionario + troceado de camelCase con acentos), oculta
+  identificadores internos, URLs y textos largos (`CAMPOS_OCULTOS_PDF`), formatea
+  **fechas `dd/mm/aaaa`** (con hora si la trae), **booleanos Sí/No**, números `es-PE`,
+  **aplana objetos** (`geografia` → valores con `·`) y recorta celdas de más de 240
+  caracteres. Sube el tope a **9 columnas** y pide **horizontal** cuando hay más de 5.
+- `sugerencias/export/route.ts`: la tabla pasa a **11 columnas** (recupera Código,
+  Decisión de y Fecha de decisión) en horizontal; el **Sustento** y el **Motivo del
+  rechazo** se mueven a un bloque propio «Sustento y decisión», sólo con las filas que
+  los tienen.
+
+### Botones de exportación unificados
+
+`casos.page.html` y `demandas-sin-caso.page.html` dejan el `app-exportar-menu` de la
+cabecera y conservan **sólo** `app-barra-seleccion`, que ya implementa
+`N seleccionados · Eliminar (N) · Exportar (N)`. En casos la barra se pinta siempre que
+no estemos en la papelera (antes sólo con selección, así que sin marcar nada no había
+exportación).
+
+### Operaciones de datos aplicadas (autorizadas)
+
+| Operación                                                     | Orden | Resultado                                                                                                     |
+| ------------------------------------------------------------- | ----- | ------------------------------------------------------------------------------------------------------------- |
+| `scripts/b3_cargar_dvpa.py --rollback --apply`                | 1.º   | Borra los 186 actores del DVPA + 2 membresías + 186 nodos KAG (COMMIT).                                       |
+| `scripts/b3_cargar_dvpa.py --apply --excluir-casi-duplicados` | 2.º   | Recarga **164 actores** (excluye 22 casi-duplicados) + 1 membresía + 164 nodos.                               |
+| `scripts/b2_proponer_casos_actores.py --apply`                | 3.º   | **175 vínculos** `casos_actores` (176 propuestos, 1 ya existía), `posicion='Neutral'`, `nivel_influencia=50`. |
+
+Se ejecutó B3 **antes** de B2 para que los vínculos apunten a los actores que
+sobreviven. Estado final verificado: **1572 actores**, **597 con región**, **238
+vínculos**, **31 casos**, **150 actores** vinculados. Respaldos en
+`backups/b2_casos_actores_2026-11-28.json` y `backups/dvpa_2026-11-28.json` (este
+último quedó sobrescrito con el set de 164).
+
+### Mapa · selección desde los chips
+
+`panorama-distribucion.component.ts`: los chips con región son botones que emiten
+`regionSeleccionada`; `mapa.page.ts` lo enlaza con `alSeleccionarRegionChip()`, que
+reutiliza `seleccionarRegion()` e ignora clics mientras carga. Nuevo spec
+`panorama-distribucion.component.spec.ts`.
+
+---
+
 ## Dónde está el detalle
 
 - [`frontend_detalle.md`](frontend_detalle.md) — catálogo de los 131 items, hallazgos de

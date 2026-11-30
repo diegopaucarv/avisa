@@ -89,9 +89,14 @@ type OpcionMetrica = { clave: MetricaDistribucion; etiqueta: string };
               </div>
               <div class="distribucion-regiones">
                 @for (region of fila.regiones; track region.region) {
-                  <span class="region-chip">
+                  <button
+                    type="button"
+                    class="region-chip"
+                    [attr.title]="'Ver «' + region.region + '» en el mapa y en la tabla'"
+                    (click)="regionSeleccionada.emit(region.region)"
+                  >
                     {{ region.region }} <strong>{{ region.valor }}</strong>
-                  </span>
+                  </button>
                 } @empty {
                   <span class="region-chip region-chip-vacia">Sin regiones con dato</span>
                 }
@@ -211,6 +216,19 @@ type OpcionMetrica = { clave: MetricaDistribucion; etiqueta: string };
       white-space: nowrap;
     }
 
+    /* El chip es un botón: se anula el estilo nativo que no comparte con la
+       píldora y se deja el foco visible para quien navega con el teclado. */
+    button.region-chip {
+      font: inherit;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    button.region-chip:focus-visible {
+      outline: 2px solid var(--blue);
+      outline-offset: 1px;
+    }
+
     .region-chip strong {
       color: var(--ink);
       font-weight: 700;
@@ -244,6 +262,8 @@ export class PanoramaDistribucionComponent {
 
   readonly variableCambia = output<VariableDistribucion>();
   readonly metricaCambia = output<MetricaDistribucion>();
+  /** Región pulsada en un chip: el mapa y la tabla la resaltan. */
+  readonly regionSeleccionada = output<string>();
 
   /** Medidas del eje elegido: cada variable tiene su propio catálogo de %/. */
   readonly metricas = computed<OpcionMetrica[]>(() =>
