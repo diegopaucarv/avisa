@@ -16,6 +16,7 @@ import {
 import { firstValueFrom } from 'rxjs';
 
 import { urlApi } from '../../core/config/entorno';
+import { hoyIso } from '../../core/fecha/zona-horaria';
 import {
   normalizarColeccion,
   paramsDePagina,
@@ -28,10 +29,12 @@ import { CapacidadesService } from '../../core/permisos/capacidades.service';
 import { aCaso, aDetalleCaso, type DemandaCaso } from '../../dominio/mapeo';
 import type { Caso } from '../../dominio/modelos';
 import { GlosarioComponent } from '../../shared/ui/glosario.component';
+import { BotonAccionComponent } from '../../shared/ui/boton-accion.component';
 import { IconoComponent } from '../../shared/ui/icono.component';
-import { salirModal } from '../../shared/ui/modal-salida';
+import { esDialogoSuperior, salirModal } from '../../shared/ui/modal-salida';
 import { AdjuntosPanelComponent } from '../../shared/ui/adjuntos-panel.component';
 import { formatearFechaHora } from '../../shared/formato-fecha';
+import { codigoHitoCorto, etiquetaHito as etiquetaHitoDe } from '../../shared/hito-texto';
 import {
   ALCANCES,
   CLASIFICACIONES_ALCANCE,
@@ -46,19 +49,26 @@ import {
   aDetalleCompromiso,
   aHistorialCompromiso,
   aSugerenciaUsuario,
+  avanceHitosDe,
+  estadoCumplimientoDe,
   etiquetaClasificacionAlcance,
   etiquetaDemandaVinculada,
   etiquetaFormalVerbal,
+  etiquetaFuente,
   etiquetaNivelGobierno,
   etiquetaPuntoFocal as etiquetaPuntoFocalDe,
   formatearFecha,
+  fuenteDe,
   resolverVencimiento,
+  resumenValidacionHitos,
   situacionDe,
   type CatalogosCompromiso,
   type Compromiso,
   type DetalleCompromiso,
+  type EstadoCumplimiento,
   type EstadoHito,
   type EventoCompromiso,
+  type FuenteCompromiso,
   type Hito,
   type HistorialCompromiso,
   type OpcionCatalogo,
@@ -161,14 +171,6 @@ function formularioDe(compromiso: Compromiso): FormularioCompromiso {
   };
 }
 
-/** Fecha de hoy en ISO corto (`YYYY-MM-DD`), como la esperan los `<input type="date">`. */
-function hoyIso(): string {
-  const hoy = new Date();
-  const mes = String(hoy.getMonth() + 1).padStart(2, '0');
-  const dia = String(hoy.getDate()).padStart(2, '0');
-  return `${hoy.getFullYear()}-${mes}-${dia}`;
-}
-
 function leerValor(evento: Event): string {
   return (evento.target as HTMLInputElement | HTMLSelectElement).value;
 }
@@ -178,7 +180,7 @@ const COMPROMISO_VACIO: Compromiso = aCompromiso({});
 
 @Component({
   selector: 'app-compromiso-panel',
-  imports: [IconoComponent, GlosarioComponent, AdjuntosPanelComponent],
+  imports: [IconoComponent, BotonAccionComponent, GlosarioComponent, AdjuntosPanelComponent],
   templateUrl: './compromiso-panel.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
@@ -221,6 +223,17 @@ const COMPROMISO_VACIO: Compromiso = aCompromiso({});
       margin-top: 12px;
       font-size: 12.5px;
       color: #52677a;
+    }
+    /*
+     * «H001 · Nombre» en una sola línea: el NBSP de etiquetaHito ya une el
+     * código al nombre; aquí se impide que la descripción salte de línea y se
+     * recorta con puntos suspensivos cuando no cabe (el title da el texto).
+     */
+    .hito-etiqueta {
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .panel-aviso {
       margin: 6px 0 0;
@@ -388,6 +401,12 @@ const COMPROMISO_VACIO: Compromiso = aCompromiso({});
       margin: 0 auto 0 0;
       align-self: center;
     }
+    .panel-cabecera-acciones {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-left: auto;
+    }
     .panel-caso-lista {
       display: flex;
       flex-direction: column;
@@ -468,6 +487,9 @@ export class CompromisoPanelComponent {
   /** Lecturas legibles de los vínculos nuevos; las plantillas no repiten reglas. */
   readonly etiquetaDemanda = etiquetaDemandaVinculada;
   readonly etiquetaPuntoFocal = etiquetaPuntoFocalDe;
+  /** Texto de hito compartido con las demás vistas (`shared/hito-texto`). */
+  readonly codigoHitoCorto = codigoHitoCorto;
+  readonly etiquetaHito = etiquetaHitoDe;
 
   readonly editando = signal(false);
   readonly guardando = signal(false);
@@ -628,6 +650,56 @@ export class CompromisoPanelComponent {
   /** Semáforo del vencimiento efectivo (manual o derivado del próximo hito). */
   readonly situacion = computed<Situacion>(() => situacionDe(this.cabecera()));
 
+  /** Fuente del compromiso: documento de origen y, si no hay, reunión. */
+  readonly fuente = computed<FuenteCompromiso | null>(() =>
+    fuenteDe(this.detalle()?.documento ?? null, this.detalle()?.reunion ?? null),
+  );
+  readonly fuenteTexto = computed(() => etiquetaFuente(this.fuente()));
+
+  /**
+   * Institución de la oficina responsable. La API todavía no expone la entidad
+   * (`core.cat_unidades_organicas.entidad_id` → `core.entidades`), de modo que
+   * se pinta el hueco con «—» y se avisa, sin inventar el dato.
+   */
+  readonly institucion = computed<string | null>(
+    () => this.cabecera().institucionNombre ?? this.cabecera().institucionSiglas ?? null,
+  );
+  readonly institucionTexto = computed(() => this.institucion() ?? '—');
+
+  /**
+   * Caso / espacio de diálogo como «código · título». Se prefiere el caso
+   * resuelto por el detalle y, si no llega, el que ya trae la fila.
+   */
+  readonly casoTexto = computed<string>(() => {
+    const caso = this.detalle()?.caso;
+    const codigo = caso?.codigo ?? this.cabecera().casoCodigo;
+    const titulo = caso?.titulo ?? this.cabecera().casoTitulo;
+    if (codigo && titulo) return `${codigo} · ${titulo}`;
+    return codigo ?? titulo ?? '—';
+  });
+
+  /** Estado resumido de los hitos para la fila «Estado de hitos / validación». */
+  readonly hitosResumen = computed(() => avanceHitosDe(this.hitos()));
+
+  /** Cuántos hitos traen validación; `null` cuando el detalle no la registra. */
+  readonly validacionResumen = computed(() => resumenValidacionHitos(this.hitos()));
+
+  /** Estado de cumplimiento derivado; la regla vive en `estadoCumplimientoDe`. */
+  readonly cumplimiento = computed<EstadoCumplimiento>(() => estadoCumplimientoDe(this.cabecera()));
+
+  /**
+   * Explica por qué la etiqueta derivada no coincide con el estado registrado,
+   * para que «No cumplido» no parezca un dato inventado.
+   */
+  readonly motivoCumplimiento = computed<string | null>(() => {
+    const estado = this.cabecera().estado;
+    if (this.cumplimiento() !== 'No cumplido' || this.cumplimiento() === estado) return null;
+    if (this.cabecera().terminal || estado === 'Redefinido' || estado === 'Desestimado') {
+      return `Estado terminal «${estado}»: no se cumplió.`;
+    }
+    return 'Todos los hitos están en «No cumplido».';
+  });
+
   readonly puedeModificar = computed(() =>
     this.modoAlta()
       ? this.capacidades.puedeEditar()
@@ -689,7 +761,7 @@ export class CompromisoPanelComponent {
   });
 
   constructor() {
-    afterNextRender(() => this.panel()?.nativeElement.focus());
+    afterNextRender(() => this.panel()?.nativeElement.focus({ preventScroll: true }));
 
     // Al cambiar de compromiso se cierran los paneles de adjuntos por hito y se
     // limpia el borrador de evento; el recurso de historial ya se refresca por
@@ -704,8 +776,11 @@ export class CompromisoPanelComponent {
     });
 
     // Escape cierra el panel aunque el foco esté dentro de un campo de texto.
+    // La guarda de pila evita cerrar el compromiso cuando la anulación está
+    // encima.
     const alEscape = (evento: KeyboardEvent): void => {
       if (evento.key !== 'Escape') return;
+      if (!esDialogoSuperior(this.panel()?.nativeElement)) return;
       evento.preventDefault();
       this.cerrar();
     };
@@ -1321,6 +1396,7 @@ export class CompromisoPanelComponent {
   }
 
   alFondo(evento: MouseEvent): void {
+    // Sin guarda por cambios: el clic fuera cierra también en edición y alta.
     if (evento.target === evento.currentTarget) this.cerrar();
   }
 

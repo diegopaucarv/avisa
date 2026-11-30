@@ -1,19 +1,19 @@
-<div class="drawer-scrim">
-  <aside
-    class="drawer"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="importar-titulo"
-  >
+<div class="drawer-scrim" (click)="alFondo($event)">
+  <aside #panel class="drawer" role="dialog" aria-modal="true" aria-labelledby="importar-titulo">
     <header class="drawer-head">
       <div>
         <h2 id="importar-titulo">Importar</h2>
         <p>
-          Lea una hoja (CSV, TSV o celdas pegadas de Excel), revísela y confirme. Nada se
+          Lea una hoja (CSV, TSV, .xlsx o celdas pegadas de Excel), revísela y confirme. Nada se
           escribe en la base hasta que pulse el botón de importar.
         </p>
       </div>
-      <button type="button" class="icon-button" aria-label="Cerrar la importación" (click)="cerrar()">
+      <button
+        type="button"
+        class="icon-button"
+        aria-label="Cerrar la importación"
+        (click)="cerrar()"
+      >
         <app-icono nombre="cerrar" [tamano]="18" />
       </button>
     </header>
@@ -25,7 +25,9 @@
           @for (grupo of grupos; track grupo.grupo) {
             <optgroup [label]="grupo.grupo">
               @for (tipo of grupo.tipos; track tipo.id) {
-                <option [value]="tipo.id">{{ tipo.etiqueta }}</option>
+                <option [value]="tipo.id" [selected]="tipo.id === importacion.tipo().id">
+                  {{ tipo.etiqueta }}
+                </option>
               }
             </optgroup>
           }
@@ -42,15 +44,19 @@
           <p class="importar-columnas">
             @for (columna of ayudaColumnas(); track columna.rotulo) {
               <span>
-                {{ columna.rotulo }}@if (columna.obligatoria) {* }@if (columna.ayuda) {
+                {{ columna.rotulo }}
+                @if (columna.obligatoria) {
+                  *
+                }
+                @if (columna.ayuda) {
                   — {{ columna.ayuda }}
                 }
               </span>
             }
           </p>
           <p class="importar-limite">
-            Los títulos de columna se comparan sin tildes ni mayúsculas y admiten sinónimos.
-            Las columnas desconocidas se ignoran y se informan abajo. Tope por tanda:
+            Los títulos de columna se comparan sin tildes ni mayúsculas y admiten sinónimos. Las
+            columnas desconocidas se ignoran y se informan abajo. Tope por tanda:
             {{ importacion.limite }} filas.
           </p>
         </div>
@@ -91,6 +97,13 @@
         ></textarea>
       }
 
+      @if (importacion.tablaArchivo(); as tabla) {
+        <p class="importar-limite">
+          Hoja leída: {{ tabla.filas.length }} filas y {{ tabla.cabecera.length }} columnas. Pulse
+          «Previsualizar» para validarla.
+        </p>
+      }
+
       @if (importacion.errorArchivo(); as error) {
         <p class="form-error" role="alert">{{ error }}</p>
       }
@@ -120,15 +133,22 @@
       @if (importacion.validacion(); as validacion) {
         <div>
           <p class="importar-resumen">
-            <span>Filas leídas: <b>{{ validacion.totalFilas }}</b></span>
-            <span>Válidas: <b>{{ validacion.validas.length }}</b></span>
-            <span>Rechazadas: <b>{{ validacion.rechazos.length }}</b></span>
+            <span
+              >Filas leídas: <b>{{ validacion.totalFilas }}</b></span
+            >
+            <span
+              >Válidas: <b>{{ validacion.validas.length }}</b></span
+            >
+            <span
+              >Rechazadas: <b>{{ validacion.rechazos.length }}</b></span
+            >
           </p>
 
           @if (validacion.faltantes.length > 0) {
             <p class="form-error" role="alert">
-              Faltan columnas obligatorias en la cabecera:
-              {{ validacion.faltantes.join(', ') }}. Revise la plantilla.
+              No se reconocieron los encabezados. Faltan columnas obligatorias:
+              {{ validacion.faltantes.join(', ') }}. Revise la plantilla o los títulos de la primera
+              fila.
             </p>
           }
 
@@ -149,7 +169,9 @@
           @if (rechazos().length > 0) {
             <p class="importar-subtitulo">Filas rechazadas antes de enviar</p>
             <table class="tabla-importar">
-              <caption class="sr-only">Filas rechazadas en la previsualización</caption>
+              <caption class="sr-only">
+                Filas rechazadas en la previsualización
+              </caption>
               <thead>
                 <tr>
                   <th scope="col">Fila</th>
@@ -178,16 +200,24 @@
         <div>
           <p class="importar-resumen">
             @if (resultado.documento) {
-              <span>Documento: <b>{{ resultado.documento }}</b></span>
+              <span
+                >Documento: <b>{{ resultado.documento }}</b></span
+              >
             }
-            <span>Creados: <b>{{ resultado.creados }}</b></span>
-            <span>Rechazados por la API: <b>{{ resultado.fallidos }}</b></span>
+            <span
+              >Creados: <b>{{ resultado.creados }}</b></span
+            >
+            <span
+              >Rechazados por la API: <b>{{ resultado.fallidos }}</b></span
+            >
           </p>
 
           @if (errores().length > 0) {
             <p class="importar-subtitulo">Rechazos de la API</p>
             <table class="tabla-importar">
-              <caption class="sr-only">Filas rechazadas por la API</caption>
+              <caption class="sr-only">
+                Filas rechazadas por la API
+              </caption>
               <thead>
                 <tr>
                   <th scope="col">Fila</th>
@@ -211,12 +241,38 @@
               <p class="importar-limite">y {{ erroresRestantes() }} más.</p>
             }
           }
+
+          @if (advertencias().length > 0) {
+            <p class="importar-subtitulo">Avisos (el registro se creó)</p>
+            <table class="tabla-importar">
+              <caption class="sr-only">
+                Filas creadas con un pendiente menor
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Fila</th>
+                  <th scope="col">Registro</th>
+                  <th scope="col">Código</th>
+                  <th scope="col">Motivo</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (aviso of advertencias(); track aviso.fila + aviso.codigo) {
+                  <tr>
+                    <td>{{ aviso.fila }}</td>
+                    <td>{{ aviso.etiqueta }}</td>
+                    <td class="codigo">{{ aviso.codigo }}</td>
+                    <td>{{ aviso.mensaje }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+            @if (advertenciasRestantes() > 0) {
+              <p class="importar-limite">y {{ advertenciasRestantes() }} más.</p>
+            }
+          }
         </div>
       }
     </div>
-
-    <footer class="importar-pie">
-      <button type="button" class="button-secondary" (click)="cerrar()">Cerrar</button>
-    </footer>
   </aside>
 </div>

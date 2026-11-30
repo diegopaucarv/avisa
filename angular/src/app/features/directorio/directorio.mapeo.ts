@@ -18,6 +18,7 @@ import {
   esRegistro,
   fechaIso,
   leer,
+  lista,
   numero,
   texto,
   type Registro,
@@ -27,7 +28,16 @@ import { formatearFechaCompacta } from '../../shared/formato-fecha';
 /** `core.cat_tipos_actor.nombre`. Los tres valores del catálogo, congelados. */
 export const TIPO_ACTOR_PUBLICO = 'Actor público';
 
-export const TIPOS_ACTOR = ['Actor público', 'Actor social', 'Actor privado'] as const;
+/**
+ * Vocabulario del directorio, en un solo sitio.
+ *
+ * - **Organización**: `core.actores` con naturaleza `organizacion`.
+ * - **Institución**: una organización con tipo `Actor público`. No es una
+ *   entidad, una tabla ni una página distinta: es la misma ficha con ese tipo
+ *   y su nivel de gobierno (Nacional/Regional/Local). El menú «Nuevo» y el
+ *   importador ofrecen «Institución» como atajo a esa combinación.
+ */
+export const TIPOS_ACTOR = [TIPO_ACTOR_PUBLICO, 'Actor social', 'Actor privado'] as const;
 
 /** `core.cat_roles_actor.nombre` según la Guía §7.4.2. */
 export const FUNCIONES_ACTOR = [
@@ -70,6 +80,11 @@ export type ActorDirectorio = {
   telefono?: string | null;
   region: string | null;
   distrito: string | null;
+  /**
+   * `core.provincias.nombre`, derivada de `distrito_id` por la API. Opcional
+   * para no romper los literales existentes que no la declaran.
+   */
+  provincia?: string | null;
   organizacionAncla: string | null;
   validado: boolean;
   activo: boolean;
@@ -87,6 +102,26 @@ export type ActorDirectorio = {
   vigenciaHasta?: string | null;
   /** RUC de la organización (`core.organizaciones.ruc`), no PII. */
   ruc?: string | null;
+  /**
+   * Cantidad de afiliados capturada en `core.organizaciones.numero_integrantes`.
+   * Es un conteo declarado, no PII; sólo aplica a organizaciones.
+   */
+  numeroIntegrantes?: number | null;
+  /**
+   * Locales donde el actor figura como responsable. La API todavía no los
+   * expone: `core.local_responsables` no tiene `actor_uid` y está vacía, así
+   * que hoy llega `[]` y la ficha no pinta la sección. El mapeo ya la lee para
+   * que, en cuanto exista el JOIN, la vista funcione sin cambios.
+   */
+  localesDelActor: LocalDeActor[];
+};
+
+/** Local del directorio reducido a lo que pinta la ficha del actor. */
+export type LocalDeActor = {
+  id: string;
+  codigo: string | null;
+  nombre: string;
+  direccion: string | null;
 };
 
 /** Pertenencia vigente de una persona a una organización. */
@@ -186,6 +221,7 @@ export function aActorDirectorio(bruto: unknown): ActorDirectorio {
     telefono: texto(registro, ['telefono', 'telefonoContacto', 'telefono_contacto']),
     region: texto(registro, ['region']),
     distrito: texto(registro, ['distrito']),
+    provincia: texto(registro, ['provincia']),
     organizacionAncla: texto(registro, ['organizacionAncla', 'organizacion_ancla']),
     validado: booleano(registro, ['validado']),
     activo: booleano(registro, ['activo']),
@@ -197,6 +233,24 @@ export function aActorDirectorio(bruto: unknown): ActorDirectorio {
     vigenciaDesde: fechaIso(texto(registro, ['vigenciaDesde', 'vigencia_desde'])),
     vigenciaHasta: fechaIso(texto(registro, ['vigenciaHasta', 'vigencia_hasta'])),
     ruc: texto(registro, ['ruc']),
+    numeroIntegrantes: numero(registro, ['numeroIntegrantes', 'numero_integrantes']),
+    localesDelActor: lista(registro, ['localesDelActor', 'locales_del_actor'])
+      .map(aLocalDeActor)
+      .filter((local): local is LocalDeActor => local !== null),
+  };
+}
+
+/** Fila de `localesDelActor` → local mínimo de la ficha; descarta filas sin id. */
+function aLocalDeActor(bruto: unknown): LocalDeActor | null {
+  if (!esRegistro(bruto)) return null;
+  const id = texto(bruto, ['id']);
+  if (!id) return null;
+
+  return {
+    id,
+    codigo: texto(bruto, ['codigo']),
+    nombre: texto(bruto, ['nombre']) ?? 'Sin nombre',
+    direccion: texto(bruto, ['direccion']),
   };
 }
 
@@ -216,6 +270,60 @@ export function aMembresiaActor(bruto: unknown): MembresiaActor | null {
     desde: fechaIso(texto(bruto, ['desde'])),
     hasta: fechaIso(texto(bruto, ['hasta'])),
   };
+}
+
+/** Caso donde participa el actor (`GET /api/v1/actors/:uid/casos`). */
+export type CasoVinculadoActor = {
+  codigo: string;
+  nombre: string;
+  /** Región del caso; `null` cuando ni el caso ni su distrito la resuelven. */
+  region: string | null;
+};
+
+function aCasoVinculadoActor(bruto: unknown): CasoVinculadoActor | null {
+  if (!esRegistro(bruto)) return null;
+  const codigo = texto(bruto, ['codigo', 'code', 'codigoCaso', 'codigo_caso']);
+  if (!codigo) return null;
+
+  return {
+    codigo,
+    nombre: texto(bruto, ['nombre', 'nombreCaso', 'nombre_caso', 'title']) ?? 'Sin nombre',
+    region: texto(bruto, ['region']),
+  };
+}
+
+/**
+ * `GET /api/v1/actors/:uid/casos` → casos del actor.
+ *
+ * El endpoint devuelve `{ casos: [...] }`; se acepta también un array directo o
+ * `{ items: [...] }` (el sobre de los listados) para no atarse a un detalle del
+ * transporte. Las filas sin código se descartan: no se puede enlazar un caso
+ * que no tiene identificador.
+ */
+export function aCasosDeActor(bruto: unknown): CasoVinculadoActor[] {
+  const filas = Array.isArray(bruto)
+    ? bruto
+    : esRegistro(bruto)
+      ? lista(bruto, ['casos', 'items'])
+      : [];
+
+  return filas.map(aCasoVinculadoActor).filter((caso): caso is CasoVinculadoActor => caso !== null);
+}
+
+/**
+ * Regiones de los casos del actor, sin repetir y en el orden en que aparecen.
+ *
+ * La mayoría de actores no declara región; la ficha muestra estas regiones con
+ * la nota «Derivada de sus casos» en lugar de inventar una. Si ningún caso
+ * resuelve región, la lista queda vacía y el campo se pinta como ausente.
+ */
+export function regionesDerivadasDeCasos(casos: readonly CasoVinculadoActor[]): string[] {
+  const regiones: string[] = [];
+  for (const caso of casos) {
+    const region = caso.region?.trim();
+    if (region && !regiones.includes(region)) regiones.push(region);
+  }
+  return regiones;
 }
 
 function aOpciones(bruto: unknown): OpcionCatalogo[] {
@@ -278,6 +386,76 @@ export function aDatosPersonales(bruto: unknown): DatosPersonales {
   const tieneFicha = typeof fichaCruda === 'boolean' ? fichaCruda : !vacio;
 
   return { dni, email, telefono, vacio, tieneFicha };
+}
+
+/** Datos de un actor dentro de la respuesta en lote. */
+export type PiiLoteActor = { dni: string | null; telefono: string | null };
+
+export type PiiLote = {
+  /** Sólo los ids con algún dato; el resto se considera «sin dato». */
+  datos: Map<string, PiiLoteActor>;
+  /** Motivo por id cuando ese actor falló; el lote no se aborta por uno solo. */
+  errores: Map<string, string>;
+  /**
+   * Filas cuya PII existía pero no se pudo descifrar (dato corrupto o ilegible).
+   * Esas filas sí llegan en `datos`, con `dni` y `telefono` en `null`, así que
+   * hay que separarlas de los actores que nunca registraron el dato.
+   */
+  noDescifrados: number;
+};
+
+/**
+ * `POST /api/v1/actors/pii` → `{datos: {id: {dni, telefono}}, errores: {id: motivo}}`.
+ *
+ * Un id sin dato no llega en `datos`, igual que el 200 con campos nulos del
+ * endpoint individual: no es un error. Se tolera que falte cualquiera de las dos
+ * claves para no romper si el servidor devuelve sólo una.
+ */
+export function aPiiLote(bruto: unknown): PiiLote {
+  const registro = esRegistro(bruto) ? bruto : {};
+
+  const crudoDatos = leer(registro, ['datos']);
+  const filas = esRegistro(crudoDatos) ? crudoDatos : {};
+  const datos = new Map<string, PiiLoteActor>();
+  for (const [id, valor] of Object.entries(filas)) {
+    const fila = esRegistro(valor) ? valor : {};
+    datos.set(id, {
+      dni: datoPii(fila, ['dni']),
+      telefono: datoPii(fila, ['telefono']),
+    });
+  }
+
+  const crudoErrores = leer(registro, ['errores']);
+  const motivos = esRegistro(crudoErrores) ? crudoErrores : {};
+  const errores = new Map<string, string>();
+  for (const [id, motivo] of Object.entries(motivos)) {
+    if (typeof motivo === 'string' && motivo.trim()) errores.set(id, motivo.trim());
+  }
+
+  // Un conteo ausente, negativo o no numérico vale 0: la nota de la lista no
+  // debe inventar ilegibles que el servidor no reportó.
+  const crudoNoDescifrados = numero(registro, ['noDescifrados']);
+  const noDescifrados =
+    crudoNoDescifrados !== null && crudoNoDescifrados > 0 ? Math.trunc(crudoNoDescifrados) : 0;
+
+  return { datos, errores, noDescifrados };
+}
+
+/**
+ * Separa a los actores sin DNI/celular de los que tienen el dato ilegible.
+ *
+ * `sinPii` los cuenta a ambos, porque una fila ilegible también llega con los
+ * dos campos en `null`. Se restan los `noDescifrados` para no contarlos dos
+ * veces y se acota a `sinPii` por si el servidor informa de más de los que la
+ * lista contiene.
+ */
+export function desglosarSinPii(
+  sinPii: number,
+  noDescifrados: number,
+): { sinDato: number; ilegibles: number } {
+  const total = Math.max(0, Math.trunc(sinPii));
+  const ilegibles = Math.min(Math.max(0, Math.trunc(noDescifrados)), total);
+  return { sinDato: total - ilegibles, ilegibles };
 }
 
 /* ------------------------------------------------------------------ */

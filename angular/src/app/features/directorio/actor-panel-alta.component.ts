@@ -30,6 +30,7 @@ import {
   errorDeRuc,
   errorDeTelefono,
   TIPOS_ACTOR,
+  TIPO_ACTOR_PUBLICO,
   type ActorDirectorio,
   type CatalogosDirectorio,
 } from './directorio.mapeo';
@@ -277,6 +278,16 @@ export class ActorPanelAltaComponent {
   /** Naturaleza con la que se abre (`Nueva organización` la fuerza). */
   readonly naturalezaInicial = input<NaturalezaAlta>('persona');
 
+  /**
+   * Tipo de actor preseleccionado. El menú «Nuevo → Institución» la usa para
+   * abrir la ficha como organización pública sin que el usuario tenga que
+   * buscarlo en el catálogo.
+   */
+  readonly tipoInicial = input('');
+
+  /** Nivel de gobierno preseleccionado; sólo tiene sentido con `tipoInicial`. */
+  readonly nivelGobiernoInicial = input('');
+
   readonly cerrar = output<void>();
 
   /** Cierra con la animación de salida y luego avisa al contenedor. */
@@ -320,6 +331,16 @@ export class ActorPanelAltaComponent {
 
   readonly esOrganizacion = computed(() => this.naturaleza() === 'organizacion');
 
+  /**
+   * Rótulo de la cabecera. «Institución» es la palabra de la interfaz para una
+   * organización con tipo «Actor público» (ver `TIPOS_ACTOR`): no es otra
+   * naturaleza ni otra ficha.
+   */
+  readonly tituloAlta = computed(() => {
+    if (!this.esOrganizacion()) return 'Nuevo actor';
+    return this.tipo() === TIPO_ACTOR_PUBLICO ? 'Nueva institución' : 'Nueva organización';
+  });
+
   readonly nivelesGobierno = NIVELES_GOBIERNO;
   readonly tiposActor = TIPOS_ACTOR;
 
@@ -352,11 +373,26 @@ export class ActorPanelAltaComponent {
     typeof document === 'undefined' ? null : (document.activeElement as HTMLElement | null);
 
   constructor() {
-    effect(() => this.naturaleza.set(this.naturalezaInicial()));
+    effect(() => {
+      this.naturaleza.set(this.naturalezaInicial());
+      const tipo = this.tipoInicial();
+      if (tipo) this.tipo.set(tipo);
+      const nivel = this.nivelGobiernoInicial();
+      if (nivel) this.nivelGobierno.set(nivel);
+    });
 
-    afterNextRender(() => this.modal()?.nativeElement.focus());
+    afterNextRender(() => this.modal()?.nativeElement.focus({ preventScroll: true }));
+
+    // Escape cierra el alta aunque el foco esté en un campo de texto.
+    const alEscape = (evento: KeyboardEvent): void => {
+      if (evento.key !== 'Escape') return;
+      evento.preventDefault();
+      this.cerrarConSalida();
+    };
+    document.addEventListener('keydown', alEscape);
 
     this.destruccion.onDestroy(() => {
+      document.removeEventListener('keydown', alEscape);
       clearTimeout(this.temporizadorDuplicados);
       this.focoPrevio?.focus?.();
     });
@@ -514,6 +550,11 @@ export class ActorPanelAltaComponent {
 
   alTecla(evento: KeyboardEvent): void {
     if (evento.key === 'Tab') this.atraparFoco(evento);
+  }
+
+  /** El clic fuera cierra; arrastrar dentro del contenido no. */
+  alFondo(evento: MouseEvent): void {
+    if (evento.target === evento.currentTarget) this.cerrarConSalida();
   }
 
   private atraparFoco(evento: KeyboardEvent): void {

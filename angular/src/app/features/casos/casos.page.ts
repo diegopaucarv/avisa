@@ -24,21 +24,14 @@ import {
 } from '../../core/http/coleccion';
 import { consulta } from '../../core/http/consulta';
 import { aErrorApi } from '../../core/http/errores';
+import { SesionStore } from '../../core/auth/sesion.store';
 import { CapacidadesService } from '../../core/permisos/capacidades.service';
-import {
-  ALCANCES,
-  aCaso,
-  esRegistro,
-  formatearFechaCaso,
-  formatearFechaCorta,
-  leer,
-  texto,
-} from '../../dominio/mapeo';
+import { ALCANCES, aCaso, esRegistro, formatearFechaCorta, leer, texto } from '../../dominio/mapeo';
 import type { Caso } from '../../dominio/modelos';
 import { formatearFechaHora } from '../../shared/formato-fecha';
 import { BarraSeleccionComponent } from '../../shared/ui/barra-seleccion.component';
+import { BotonAccionComponent } from '../../shared/ui/boton-accion.component';
 
-import { ExportarMenuComponent } from '../../shared/ui/exportar-menu.component';
 import { IconoComponent } from '../../shared/ui/icono.component';
 import { OrdenTabla } from '../../shared/ui/orden-tabla';
 import { PaginacionComponent } from '../../shared/ui/paginacion.component';
@@ -79,6 +72,13 @@ function aCasoConSectorista(bruto: unknown): CasoConSectorista {
   return { ...aCaso(bruto), sectorista: texto(fila, ['sectorista', 'sectoristaNombre']) };
 }
 
+/**
+ * Espacio lógico del listado de `/casos`: el catálogo de casos o los casos
+ * espejo de mesas de diálogo (`MD-AAAA-NNNN`). Cadena vacía = casos, el valor de
+ * siempre, para que las URLs existentes sigan igual.
+ */
+type EspacioListado = '' | 'mesas';
+
 type FiltrosCasos = {
   q: string;
   estado: string;
@@ -106,6 +106,12 @@ type FiltrosCasos = {
   pagina: number;
   tamano: number;
   orden: string;
+  /**
+   * Espacio del listado: `''` (casos, valor por defecto) o `'mesas'` (sólo los
+   * casos espejo de mesas de diálogo). Viaja como `espacio=mesas` y lo resuelve
+   * el servidor; nunca se filtra sobre las filas ya cargadas.
+   */
+  espacio: EspacioListado;
   ver: VerRegistros;
 };
 
@@ -122,6 +128,7 @@ const FILTROS_INICIALES: FiltrosCasos = {
   pagina: 1,
   tamano: TAMANO_PAGINA,
   orden: 'risk',
+  espacio: '',
   ver: 'activos',
 };
 
@@ -138,14 +145,52 @@ const ORDENES = [
  */
 const ORDEN_INICIAL = 'risk';
 
+/**
+ * Sólo los órdenes que ofrece el desplegable. Un `?orden=` vacío —o un valor
+ * retirado en una URL guardada— cae al inicial en vez de viajar al servidor,
+ * que ante un `sort` desconocido aplica su propio orden por defecto (`recent`).
+ */
+function ordenDe(valor: string | null): string {
+  return ORDENES.some((opcion) => opcion.valor === valor) ? (valor as string) : ORDEN_INICIAL;
+}
+
+/**
+ * Severidad del riesgo para el orden local de la tabla: `0` es lo más alto.
+ * Sin esto `OrdenTabla` compararía texto y «Alto» quedaría después de «Bajo».
+ */
+const PESO_RIESGO: Record<Caso['riesgo'], number> = { Alto: 0, Medio: 1, Bajo: 2 };
+
 /** Clave de `localStorage` que guarda el ámbito predeterminado (item 28). */
 const CLAVE_ALCANCE = 'avisa-alcance';
 
 /**
- * Centinela de la lista de regiones para «sin región principal». No es un valor
- * de `core.regiones`: la barra lo traduce a `sinregion=true`.
+ * Jerarquía con la que `core.autenticar_usuario` elige el rol vigente de la
+ * cuenta. El alcance territorial sólo se recorta en el escalón `sectorista`; se
+ * replica aquí para que el cliente preseleccione la Región con el mismo
+ * criterio que `lib/db/scope.ts`, sin depender del orden del arreglo `roles`.
  */
-const SIN_REGION = '__sin_region__';
+const JERARQUIA_SCOPE = [
+  'administrador',
+  'direccion_oaipcs',
+  'alta_direccion',
+  'sectorista',
+] as const;
+
+/**
+ * Región que abre el filtro. Si el usuario ya la pidió en la URL (o pidió «sin
+ * región»), manda él. Si no, un sectorista con un único territorio la ve
+ * preseleccionada para que el filtro y las cifras de la tabla coincidan. Con
+ * varios territorios no se preselecciona ninguno.
+ */
+function regionInicial(
+  ambito: readonly string[],
+  region: string | null,
+  sinRegion: string | null,
+): string {
+  if (region) return region;
+  if (sinRegion === 'true') return '';
+  return ambito.length === 1 ? (ambito[0] ?? '') : '';
+}
 
 /**
  * Ámbito predeterminado elegido en Preferencias. Es un filtro de presentación,
@@ -172,7 +217,6 @@ type CatalogosCasos = {
   conflictividades: OpcionFiltro[];
   riesgos: OpcionFiltro[];
   alcances: OpcionFiltro[];
-  regiones: OpcionFiltro[];
 };
 
 function opcionesDe(catalogo: Record<string, unknown>, clave: string): OpcionFiltro[] {
@@ -193,9 +237,9 @@ function opcionesDe(catalogo: Record<string, unknown>, clave: string): OpcionFil
  * `GET /api/v1/catalogs` reducido a los selects del listado.
  *
  * No se codifican etiquetas en el cliente: el mismo valor que ofrece el
- * catálogo es el que valida la API. El estado ya no sale del catálogo: la
- * barra usa un interruptor `Abiertos`/`Archivados`, donde `Abiertos` viaja
- * como `abiertos=true` (el estado se define por `es_activo`).
+ * catálogo es el que valida la API. El estado no sale del catálogo: el listado
+ * abre en «Abiertos» (`abiertos=true`, definido por `es_activo`) y «Resueltos»
+ * se filtra desde la búsqueda avanzada.
  */
 function aCatalogosCasos(bruto: unknown): CatalogosCasos {
   const registro = esRegistro(bruto) ? bruto : {};
@@ -206,7 +250,6 @@ function aCatalogosCasos(bruto: unknown): CatalogosCasos {
     conflictividades: opcionesDe(catalogo, 'nivelesConflicto'),
     riesgos: opcionesDe(catalogo, 'nivelesRiesgo'),
     alcances: opcionesDe(catalogo, 'alcances'),
-    regiones: opcionesDe(catalogo, 'regiones'),
   };
 }
 
@@ -259,8 +302,8 @@ function aConteos(bruto: unknown): ConteosCasos {
     BarraSeleccionComponent,
     CasoPanelComponent,
     CasoVistaPreviaComponent,
-    ExportarMenuComponent,
     ThOrdenDirective,
+    BotonAccionComponent,
   ],
   templateUrl: './casos.page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -270,19 +313,16 @@ function aConteos(bruto: unknown): ConteosCasos {
       font-size: 13.5px;
     }
 
+    .ayuda-ambito {
+      margin: 0 0 8px;
+      color: #4a5568;
+      font-size: 13px;
+    }
+
     /*
      * La búsqueda comparte fila con cinco filtros: usa la variante estrecha
      * global (search-field--compacta en global.css), no un ancho propio.
      */
-
-    /* Sectorista en la tarjeta: línea propia bajo el resumen, con variables de
-       tema para que el modo noche conserve el contraste. */
-    .case-sectorista {
-      display: block;
-      margin-top: 6px;
-      color: var(--muted);
-      font-size: 12.5px;
-    }
 
     /* Chips de riesgo y «Resueltos»: son tab-bar/tab-button, sin el margen
        vertical que usan las pestañas de sección. */
@@ -294,74 +334,6 @@ function aConteos(bruto: unknown): ConteosCasos {
       padding: 6px 10px;
     }
 
-    /*
-     * Interruptor Abiertos/Archivados. Replica la lengua visual del
-     * edit-switch de la ficha (que es encapsulado y no aplica aquí), con
-     * variables de tema para no depender de literales en modo noche.
-     */
-    .edit-switch {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      color: var(--muted);
-      font: 600 13px var(--font-sans);
-      cursor: pointer;
-      user-select: none;
-    }
-
-    .edit-switch input {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      margin: -1px;
-      padding: 0;
-      overflow: hidden;
-      clip: rect(0 0 0 0);
-      white-space: nowrap;
-      border: 0;
-    }
-
-    .edit-switch-track {
-      position: relative;
-      display: inline-block;
-      flex: none;
-      width: 38px;
-      height: 22px;
-      border-radius: 999px;
-      background: var(--line);
-      transition: background 0.15s ease;
-    }
-
-    .edit-switch-thumb {
-      position: absolute;
-      top: 3px;
-      left: 3px;
-      width: 16px;
-      height: 16px;
-      border-radius: 50%;
-      background: var(--muted);
-      transition: transform 0.15s ease;
-    }
-
-    .edit-switch.activo .edit-switch-track {
-      background: var(--blue);
-    }
-
-    .edit-switch.activo .edit-switch-thumb {
-      transform: translateX(16px);
-      background: var(--paper);
-    }
-
-    .edit-switch span.activo {
-      color: var(--ink);
-      font-weight: 700;
-    }
-
-    .edit-switch input:focus-visible + .edit-switch-track {
-      outline: 2px solid var(--blue);
-      outline-offset: 2px;
-    }
-
     /* Enlace discreto de búsqueda avanzada, más pequeño que los filtros. */
     .avanzado-enlace {
       white-space: nowrap;
@@ -370,61 +342,71 @@ function aConteos(bruto: unknown): ConteosCasos {
     /*
      * Barra principal de filtros (barra-filtros-casos).
      *
-     * Medido con el CSS real: los seis controles con rótulo más el botón de
-     * búsqueda avanzada suman ~1.490 px, de modo que la fila solo cabe de una
-     * pieza a partir de ~1.500 px de ventana; el campo de búsqueda puede
-     * encogerse hasta 140 px para absorber la diferencia. Por debajo se reparte
-     * en una rejilla de columnas iguales (3, luego 2, luego 1) en vez de
-     * envolver en filas irregulares.
+     * El requisito es una sola fila: búsqueda, chips de riesgo, el switch
+     * Casos/Mesas y «Búsqueda avanzada». La barra no envuelve (nowrap): si la
+     * ventana no alcanza, se desplaza en horizontal en lugar de repartirse en
+     * una rejilla de varias filas. El campo de búsqueda es el único elástico
+     * —absorbe el espacio sobrante y se encoge hasta 130 px—; los grupos de
+     * chips llevan un ancho máximo en % para que no compriman la búsqueda.
      *
      * Estos estilos viven aquí, y no en la hoja global, porque los del
      * componente ganan por especificidad.
      */
+    .barra-filtros-casos {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scrollbar-width: thin;
+    }
+
     .barra-filtros-casos > * {
+      flex: 0 0 auto;
       min-width: 0;
     }
 
-    @media (min-width: 1500px) {
-      .barra-filtros-casos {
-        flex-wrap: nowrap;
-      }
-
-      .barra-filtros-casos .search-field--compacta {
-        flex: 1 1 200px;
-        min-width: 140px;
-      }
+    .barra-filtros-casos > .search-field--compacta {
+      flex: 1 1 160px;
+      min-width: 130px;
+      max-width: none;
     }
 
-    @media (max-width: 1499px) {
-      .barra-filtros-casos {
-        display: grid;
-        align-items: center;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 8px 10px;
-      }
+    .barra-filtros-casos .chips-en-linea {
+      flex: none;
+    }
 
-      .barra-filtros-casos .search-field--compacta {
-        width: 100%;
+    /* Anchos máximos en %: ningún grupo de chips debe empujar la búsqueda.
+       Los chips de riesgo necesitan más sitio (hay uno por nivel) que el
+       interruptor Casos/Mesas. */
+    .barra-filtros-casos > .tab-bar {
+      max-width: 34%;
+    }
+
+    .barra-filtros-casos > .chips-riesgo {
+      max-width: 40%;
+    }
+
+    .barra-filtros-casos > .chips-espacio {
+      max-width: 22%;
+    }
+
+    .barra-filtros-casos > .avanzado-enlace {
+      max-width: 22%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .barra-filtros-casos .avanzado-enlace {
+      flex: none;
+    }
+
+    /* En móvil los topes se anulan: la barra sigue desplazándose en horizontal
+       y cada control conserva todo su texto. */
+    @media (max-width: 760px) {
+      .barra-filtros-casos > .tab-bar,
+      .barra-filtros-casos > .chips-riesgo,
+      .barra-filtros-casos > .chips-espacio,
+      .barra-filtros-casos > .avanzado-enlace {
         max-width: none;
-        flex: initial;
-      }
-
-      .barra-filtros-casos > .select-filter select {
-        flex: 1 1 auto;
-        min-width: 0;
-        max-width: none;
-      }
-    }
-
-    @media (max-width: 1100px) {
-      .barra-filtros-casos {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-    }
-
-    @media (max-width: 560px) {
-      .barra-filtros-casos {
-        grid-template-columns: minmax(0, 1fr);
       }
     }
 
@@ -450,6 +432,52 @@ function aConteos(bruto: unknown): ConteosCasos {
 
     .vista-previa-aviso {
       margin: 0 0 10px;
+    }
+
+    /*
+     * Columna «Caso»: código arriba y nombre hasta dos líneas. La celda global
+     * del listado es nowrap; aquí se libera para poder recortar el título y
+     * se fija un ancho mínimo para que el código no se parta.
+     */
+    .celda-caso {
+      min-width: 260px;
+      max-width: 460px;
+      white-space: normal;
+    }
+
+    .caso-codigo {
+      display: inline-block;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-decoration: none;
+    }
+
+    .caso-codigo:hover,
+    .caso-codigo:focus-visible {
+      color: var(--blue);
+      text-decoration: underline;
+    }
+
+    .caso-titulo {
+      display: -webkit-box;
+      max-width: 420px;
+      margin-top: 2px;
+      overflow: hidden;
+      color: var(--ink);
+      font-size: 12.5px;
+      line-height: 1.35;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+    }
+
+    /* Última columna: accesos directos a las secciones de la ficha. Se
+       mantiene en una sola línea para que la fila no crezca a lo alto. */
+    .relaciones-acciones {
+      display: flex;
+      align-items: center;
+      gap: 4px;
     }
 
     /* Indicador operativo de la semana: tira de cifras con la jerarquía del
@@ -595,6 +623,25 @@ export class CasosPage {
   readonly guardando = signal(false);
   readonly errorAlta = signal<string | null>(null);
 
+  /**
+   * Sesión vigente. Se reutiliza el store existente para leer los territorios
+   * asignados al usuario; no hace falta un servicio nuevo.
+   */
+  private readonly sesion = inject(SesionStore);
+
+  /**
+   * Regiones del ámbito por defecto, con la misma decisión que `lib/db/scope.ts`:
+   * sólo un `sectorista` con territorios asignados queda recortado; Dirección,
+   * Alta Dirección y Administración ven todo. El servidor aplica ese criterio
+   * sobre el rol de mayor jerarquía, así que se busca en `JERARQUIA_SCOPE`.
+   */
+  private readonly ambitoRegiones = computed(() => {
+    const regiones = this.sesion.usuario()?.regiones ?? [];
+    if (regiones.length === 0) return [];
+    const rol = JERARQUIA_SCOPE.find((codigo) => this.sesion.roles().includes(codigo));
+    return rol === 'sectorista' ? regiones : [];
+  });
+
   private readonly parametros = toSignal(
     this.ruta.queryParamMap.pipe(
       map((params) => {
@@ -602,28 +649,44 @@ export class CasosPage {
         const ver: VerRegistros = params.get('ver') === 'anulados' ? 'anulados' : 'activos';
         const estado = params.get('estado') ?? '';
         const abiertosParam = params.get('abiertos');
+        const espacio: EspacioListado = params.get('espacio') === 'mesas' ? 'mesas' : '';
         return {
           q: params.get('q') ?? '',
           estado,
-          // El interruptor Abiertos/Archivados sustituye al desplegable de
-          // estado: sin estado explícito la lista se abre en «Abiertos». En la
-          // papelera no se aplica, porque `anulados` ya define el conjunto.
+          // Sin estado explícito la lista se abre en «Abiertos». `abiertos`
+          // sólo llega por URL (enlaces heredados): ya no hay interruptor en la
+          // barra. En la papelera no se aplica, porque `anulados` ya define el
+          // conjunto.
           abiertos:
             ver === 'activos' &&
             (abiertosParam === 'true' || (!estado && abiertosParam !== 'false')),
           nivel: params.get('nivel') ?? '',
           riesgo: params.get('riesgo') ?? '',
           // Sin `alcance` rige Preferencias; `todos` es la limpieza explícita.
-          alcance: alcance === null ? alcancePreferido() : alcance === 'todos' ? '' : alcance,
-          region: params.get('region') ?? '',
+          // En modo mesas no se aplica ningún recorte territorial: las mesas no
+          // declaran distrito y muchas no tienen región principal, así que un
+          // ámbito heredado las ocultaría por completo.
+          alcance:
+            espacio === 'mesas'
+              ? ''
+              : alcance === null
+                ? alcancePreferido()
+                : alcance === 'todos'
+                  ? ''
+                  : alcance,
+          region:
+            espacio === 'mesas'
+              ? ''
+              : regionInicial(this.ambitoRegiones(), params.get('region'), params.get('sinregion')),
           sectorista: params.get('sectorista') ?? '',
-          sinRegion: params.get('sinregion') === 'true',
+          sinRegion: espacio === 'mesas' ? false : params.get('sinregion') === 'true',
           pagina: Math.max(1, Number(params.get('pagina') ?? '1') || 1),
           tamano: Math.max(
             1,
             Number(params.get('tamano') ?? String(TAMANO_PAGINA)) || TAMANO_PAGINA,
           ),
-          orden: params.get('orden') ?? ORDEN_INICIAL,
+          orden: ordenDe(params.get('orden')),
+          espacio,
           ver,
         };
       }),
@@ -632,13 +695,6 @@ export class CasosPage {
   );
 
   readonly filtros = computed(() => this.parametros());
-
-  /**
-   * Interruptor Abiertos/Archivados. «Abiertos» viaja como `abiertos=true`
-   * (por `es_activo` del catálogo) y «Archivados» como `estado=Archivado`.
-   * «Resueltos» dejó la barra principal: se filtra desde la búsqueda avanzada.
-   */
-  readonly archivados = computed(() => this.filtros().estado === ESTADO_ARCHIVADO);
 
   /** Chip «Resueltos» de la búsqueda avanzada. */
   readonly resueltosActivo = computed(() => this.filtros().estado === ESTADO_RESUELTO);
@@ -671,6 +727,7 @@ export class CasosPage {
       region: filtros.region,
       sectorista: filtros.sectorista,
       sinregion: filtros.sinRegion ? 'true' : '',
+      espacio: filtros.espacio,
       sort: filtros.orden,
     });
   });
@@ -681,13 +738,6 @@ export class CasosPage {
   /** `?ver=anulados`: la vista pinta la papelera de casos. */
   readonly verPapelera = computed(() => this.filtros().ver === 'anulados');
 
-  /**
-   * Valor centinela de la lista de regiones para «sin región principal».
-   * `core.regiones` no tiene un nombre vacío, así que no colisiona con ninguna
-   * región real; el enlace del panorama territorial envía `sinregion`.
-   */
-  readonly valorSinRegion = SIN_REGION;
-
   /** Opciones de los selects; si el catálogo falla, se muestran sólo «Todos». */
   private readonly catalogoRecurso = consulta<CatalogosCasos>({
     fuente: () => urlApi('/v1/catalogs'),
@@ -697,7 +747,17 @@ export class CasosPage {
   readonly riesgos = computed(() => this.catalogoRecurso.valor()?.riesgos ?? []);
   readonly conflictividades = computed(() => this.catalogoRecurso.valor()?.conflictividades ?? []);
   readonly alcances = computed(() => this.catalogoRecurso.valor()?.alcances ?? []);
-  readonly regiones = computed(() => this.catalogoRecurso.valor()?.regiones ?? []);
+
+  /**
+   * Aviso del ámbito cuando el sectorista tiene varias regiones: no se puede
+   * preseleccionar una sola en el filtro, así que se listan para que el recorte
+   * que aplica el servidor no quede invisible.
+   */
+  readonly ayudaAmbito = computed(() => {
+    const regiones = this.ambitoRegiones();
+    if (regiones.length <= 1) return null;
+    return `Tu ámbito: ${regiones.length} regiones asignadas — ${regiones.join(', ')}`;
+  });
 
   private readonly recurso = consulta<Coleccion<CasoConSectorista> & { conteos: ConteosCasos }>({
     fuente: () => {
@@ -713,6 +773,7 @@ export class CasosPage {
         region: filtros.region,
         sectorista: filtros.sectorista,
         sinregion: filtros.sinRegion ? 'true' : '',
+        espacio: filtros.espacio,
         sort: filtros.orden,
         anulados: filtros.ver === 'anulados' ? 'true' : '',
         conteos: 'true',
@@ -773,15 +834,12 @@ export class CasosPage {
 
   private readonly accesoresCaso: Record<string, (caso: CasoConSectorista) => unknown> = {
     codigo: (caso) => caso.codigo,
-    titulo: (caso) => caso.titulo,
     anulado: (caso) => caso.anuladoEn,
     region: (caso) => caso.region,
     sectorista: (caso) => caso.sectorista,
     estado: (caso) => caso.estado,
     prioridad: (caso) => caso.prioridad,
-    riesgo: (caso) => caso.riesgo,
-    etapa: (caso) => caso.etapa,
-    inicio: (caso) => caso.inicio,
+    riesgo: (caso) => PESO_RIESGO[caso.riesgo],
   };
 
   readonly filasVisibles = computed(() => this.orden.ordenar(this.casos(), this.accesoresCaso));
@@ -829,20 +887,6 @@ export class CasosPage {
   }
 
   /**
-   * Interruptor Abiertos/Archivados. «Abiertos» viaja como `abiertos=true`
-   * porque el estado abierto se define por `es_activo`, no por etiqueta;
-   * «Archivados» viaja como `estado=Archivado`.
-   */
-  cambiarArchivados(evento: Event): void {
-    const archivados = (evento.target as HTMLInputElement).checked;
-    this.actualizar({
-      estado: archivados ? ESTADO_ARCHIVADO : '',
-      abiertos: !archivados,
-      pagina: 1,
-    });
-  }
-
-  /**
    * Nivel de conflictividad (item 100). Viaja como `nivel=<codigo>` y lo valida
    * el repositorio contra `core.cat_niveles_conflicto`: no se filtra en cliente,
    * así los conteos y la paginación siguen siendo ciertos.
@@ -882,27 +926,34 @@ export class CasosPage {
     this.actualizar({ riesgo: valor, pagina: 1 });
   }
 
+  /**
+   * Switch «Casos / Mesas de diálogo». Al entrar en mesas se limpian los filtros
+   * que no las describen —riesgo, nivel, territorio y sectorista— para que el
+   * listado no aparezca vacío por un filtro heredado de la vista de casos. La
+   * búsqueda por palabra sí se conserva: sirve para localizar una mesa por su
+   * nombre o por su código `MD-`.
+   */
+  seleccionarEspacio(valor: 'casos' | 'mesas'): void {
+    if (valor === 'mesas') {
+      this.actualizar({
+        espacio: 'mesas',
+        riesgo: '',
+        nivel: '',
+        region: '',
+        sinRegion: false,
+        sectorista: '',
+        estado: '',
+        abiertos: true,
+        pagina: 1,
+      });
+      return;
+    }
+    this.actualizar({ espacio: '', pagina: 1 });
+  }
+
   cambiarAlcance(evento: Event): void {
     const valor = (evento.target as HTMLSelectElement).value;
     void this.actualizar({ alcance: valor, pagina: 1 });
-  }
-
-  /**
-   * Región principal del caso. Es el filtro que aplica «Ver casos» en el
-   * panorama territorial, así que la barra lo muestra y lo deja limpiar: sin
-   * esto el listado llegaría recortado sin un control visible que lo explique.
-   *
-   * «Sin región» es el complemento, no una región: se elige en el mismo control
-   * y al cambiar de opción se limpia el otro criterio para que nunca viajen
-   * juntos (el repositorio daría prioridad a `sinRegion`).
-   */
-  cambiarRegion(evento: Event): void {
-    const valor = (evento.target as HTMLSelectElement).value;
-    if (valor === SIN_REGION) {
-      void this.actualizar({ region: '', sinRegion: true, pagina: 1 });
-      return;
-    }
-    void this.actualizar({ region: valor, sinRegion: false, pagina: 1 });
   }
 
   cambiarOrden(evento: Event): void {
@@ -928,10 +979,6 @@ export class CasosPage {
     });
   }
 
-  fechaTexto(valor: string | null | undefined): string {
-    return formatearFechaCaso(valor);
-  }
-
   /** Un caso archivado ya no tiene riesgo operativo: se muestra «Inactivo». */
   estaArchivado(caso: Caso): boolean {
     return caso.estado === ESTADO_ARCHIVADO;
@@ -939,6 +986,15 @@ export class CasosPage {
 
   riesgoMostrado(caso: Caso): string {
     return caso.estado === ESTADO_ARCHIVADO ? 'Inactivo' : caso.riesgo;
+  }
+
+  /**
+   * La columna «Estado» responde una sola pregunta —¿el caso sigue abierto?—
+   * sin repetir el catálogo: `Resuelto` y `Archivado` se leen como «Cerrado» y
+   * el estado crudo queda en el `title` de la celda.
+   */
+  estadoMostrado(caso: Caso): string {
+    return caso.estado === 'Abierto' ? 'Abierto' : 'Cerrado';
   }
 
   /** Clase del badge de riesgo: sin color de nivel cuando está archivado. */
@@ -1202,6 +1258,7 @@ export class CasosPage {
         region: siguiente.region || null,
         sectorista: siguiente.sectorista || null,
         sinregion: siguiente.sinRegion ? 'true' : null,
+        espacio: siguiente.espacio || null,
         pagina: siguiente.pagina > 1 ? siguiente.pagina : null,
         tamano: siguiente.tamano !== TAMANO_PAGINA ? siguiente.tamano : null,
         orden: siguiente.orden !== ORDEN_INICIAL ? siguiente.orden : null,

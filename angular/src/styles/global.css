@@ -767,63 +767,6 @@ select:focus-visible {
 .sidebar-version span {
   color: #cad0d5;
 }
-.sidebar-colapso {
-  width: 100%;
-  height: 30px;
-  margin-top: 4px;
-  display: none;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid #e9edf0;
-  border-radius: 6px;
-  background: #fbfcfc;
-  color: #7d8b98;
-  cursor: pointer;
-  transition:
-    background 0.15s ease,
-    color 0.15s ease;
-}
-.sidebar-colapso:hover {
-  background: #eef2f7;
-  color: #33465a;
-}
-.sidebar-colapso:focus-visible {
-  outline: 2px solid #9dbde3;
-  outline-offset: 1px;
-}
-@media (min-width: 761px) {
-  .sidebar-colapso {
-    display: flex;
-  }
-
-  /* Menú colapsado: sólo íconos, mismo lenguaje visual que el expandido. */
-  .avisa-sidebar.colapsado {
-    width: 68px;
-    padding-right: 9px;
-    padding-left: 9px;
-  }
-  .avisa-sidebar.colapsado .sidebar-label,
-  .avisa-sidebar.colapsado .sidebar-version,
-  .avisa-sidebar.colapsado .side-nav span {
-    display: none;
-  }
-  .avisa-sidebar.colapsado .sidebar-scroll {
-    margin: 0 -9px;
-    padding: 0 9px 6px;
-  }
-  .avisa-sidebar.colapsado .side-nav {
-    justify-content: center;
-    gap: 0;
-    padding: 0;
-  }
-  .avisa-sidebar.colapsado .nav-indicator {
-    left: -9px;
-  }
-  .avisa-sidebar.colapsado .sidebar-rule {
-    margin-right: 0;
-    margin-left: 0;
-  }
-}
 .sidebar-scroll {
   flex: 1;
   min-height: 0;
@@ -1772,6 +1715,10 @@ select:focus-visible {
   color: #96a1a9;
   font-size: 12px;
 }
+.hito-etiqueta {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
 .timeline-event p {
   margin: 5px 0 7px;
   color: #7b8995;
@@ -2360,7 +2307,7 @@ select:focus-visible {
   font-size: 12px;
 }
 .executive-kpis {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 .executive-summary {
   padding: 18px;
@@ -3264,6 +3211,150 @@ textarea {
   }
 }
 
+/* ── Menú lateral como riel desplegable (2026-11-24) ────────────────────────
+   En escritorio el menú es una franja de 68 px con sólo íconos. No hay botón
+   de colapso: el estado lo decide el puntero, así que tampoco se guarda en
+   localStorage.
+
+   El despliegue espera **1 segundo**: sin esa espera el riel se abría por
+   accidente al cruzar la franja de camino a otra parte de la pantalla. Al
+   salir del menú se contrae al instante (el retardo sólo se declara en el
+   estado `:hover`, y la transición de vuelta usa la regla base). Con el
+   teclado no se espera: llega con `:has(:focus-visible)` y se despliega en el
+   acto, porque los rótulos hacen falta para navegar. Se usa
+   `:has(:focus-visible)` y **no** `:focus-within`: un clic del ratón también
+   deja el foco en el enlace, y con `:focus-within` el menú se quedaba abierto
+   para siempre al salir con el puntero.
+
+   El panel se pinta con `position: fixed` —igual que el cajón móvil— para
+   superponerse al contenido en vez de re-maquetarlo cada vez que se despliega;
+   el hueco de la franja lo reserva `.avisa-main` con un margen. Los rótulos se
+   apagan con `opacity` (no con `display: none`) para que sigan ocupando su
+   sitio: así desplegar no cambia la altura ni la posición de los íconos.
+
+   Sólo se aplica a dispositivos con puntero fino: en táctil no existe hover y
+   el menú quedaría inutilizable. Allí se mantiene desplegado (o el cajón, por
+   debajo de 760 px). */
+@media (min-width: 761px) and (hover: hover) and (pointer: fine) {
+  .avisa-sidebar {
+    position: fixed;
+    z-index: 29;
+    top: 64px;
+    right: auto;
+    bottom: 0;
+    left: 0;
+    width: 68px;
+    height: auto;
+    transition:
+      width 0.16s ease,
+      box-shadow 0.16s ease;
+  }
+
+  .avisa-sidebar:hover {
+    width: 246px;
+    box-shadow: 10px 0 25px #122b4014;
+    /* El retardo vive aquí, no en la regla base: al salir se contrae ya. */
+    transition-delay: 1s;
+  }
+
+  /* Sólo el foco de teclado despliega: ver el comentario de cabecera. */
+  .avisa-sidebar:has(:focus-visible) {
+    width: 246px;
+    box-shadow: 10px 0 25px #122b4014;
+    transition-delay: 0s;
+  }
+
+  .avisa-main {
+    margin-left: 68px;
+  }
+
+  /*
+   * En la franja sólo se ven los íconos. Los rótulos se apagan con `opacity` y
+   * no con `display: none` porque el `overflow: hidden` del aside recorta en el
+   * borde del relleno: a 68 px se asomaban las primeras letras. Con `opacity`
+   * dejan de pintarse pero conservan su sitio. `nowrap` evita que se partan.
+   */
+  .side-nav span,
+  .sidebar-version,
+  .sidebar-rule,
+  .sidebar-context strong,
+  .sidebar-context small {
+    white-space: nowrap;
+    opacity: 0;
+  }
+
+  /*
+   * Encabezados de grupo (`.sidebar-label`).
+   *
+   * Colapsado: no ocupan nada —ni alto ni márgenes—, así que entre bloques de
+   * íconos no queda ningún hueco; sólo los separa un margen de 6 px. El rótulo
+   * NO se oculta con `display: none` porque entonces su reaparición no podría
+   * retrasarse: se fija un alto de una línea (el mismo que ocupa desplegado) y
+   * se anima de 0 a esa altura, que sí admite `transition-delay`.
+   *
+   * Desplegado: recuperan su rótulo y sus márgenes de siempre, después de que
+   * el panel termine de ensancharse. El bloque sube un poco al aparecer —es
+   * inevitable si al estar colapsado no reservan espacio—, pero ocurre una sola
+   * vez y con el panel ya abierto.
+   */
+  .sidebar-label {
+    height: 0;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    opacity: 0;
+    line-height: 19px;
+  }
+
+  /* Separación entre grupos mientras los rótulos están ocultos: sólo el margen.
+     Sin línea ni borde, para que el riel colapsado se vea idéntico al instante
+     0 del hover (que antes quitaba el borde de golpe). */
+  .sidebar-scroll > nav:not(:first-of-type) {
+    margin-top: 6px;
+  }
+
+  .avisa-sidebar:hover .sidebar-label,
+  .avisa-sidebar:has(:focus-visible) .sidebar-label {
+    height: 19px;
+    margin: 0 0 7px;
+    padding: 0 9px;
+    overflow: visible;
+    opacity: 1;
+    transition-delay: 1.16s;
+  }
+
+  .avisa-sidebar:hover .sidebar-label.section-nav-label,
+  .avisa-sidebar:has(:focus-visible) .sidebar-label.section-nav-label {
+    margin-top: 24px;
+  }
+
+  /* Sin esto, el texto `nowrap` de la franja deja una barra de desplazamiento
+     horizontal dentro del menú (se veían las flechas al pie). */
+  .sidebar-scroll {
+    overflow-x: clip;
+  }
+
+  .avisa-sidebar:hover .side-nav span,
+  .avisa-sidebar:hover .sidebar-version,
+  .avisa-sidebar:hover .sidebar-rule,
+  .avisa-sidebar:hover .sidebar-context strong,
+  .avisa-sidebar:hover .sidebar-context small {
+    opacity: 1;
+    /* Aparecen cuando el panel ya terminó de ensancharse: 1 s de espera + 0,16 s. */
+    transition-delay: 1.16s;
+  }
+
+  /* Con el teclado no hay espera: el foco despliega y muestra rótulos ya. */
+  .avisa-sidebar:has(:focus-visible) .side-nav span,
+  .avisa-sidebar:has(:focus-visible) .sidebar-version,
+  .avisa-sidebar:has(:focus-visible) .sidebar-rule,
+  .avisa-sidebar:has(:focus-visible) .sidebar-context strong,
+  .avisa-sidebar:has(:focus-visible) .sidebar-context small {
+    opacity: 1;
+    transition-delay: 0s;
+  }
+}
+
 @media print {
   .avisa-header,
   .avisa-sidebar,
@@ -3277,6 +3368,7 @@ textarea {
   .app-layout,
   .avisa-main {
     display: block;
+    margin-left: 0;
     min-height: 0;
   }
   .workspace-content {
@@ -3836,7 +3928,13 @@ textarea {
   inset: 0;
   display: flex;
   justify-content: flex-end;
-  overflow: hidden;
+  /*
+   * `clip` y no `hidden`: oculto no crea contenedor de scroll, así que el
+   * `focus()` del panel recién montado no puede desplazarlo por dentro (con
+   * `hidden` el navegador hacía `scrollLeft` para “revelar” el panel enfocado y
+   * eso peleaba con la animación de entrada).
+   */
+  overflow: clip;
 }
 .drawer {
   width: min(600px, 100%);
@@ -3847,7 +3945,6 @@ textarea {
   border-left: 1px solid #e2e8ee;
   box-shadow: -22px 0 48px rgba(17, 32, 45, 0.18);
 }
-
 /* ── Movimiento unificado de modales ─────────────────────────────────────────
  *
  * Las siete familias de modal comparten duración, curva y propiedades:
@@ -3858,8 +3955,7 @@ textarea {
  * al panel en bloque contenedor de sus descendientes `position: fixed` y estorba
  * al gesto de arrastre (que escribe `translate` en línea).
  *
- * La salida sigue siendo instantánea: desmontar con animación exige retrasar el
- * `@if` de cada contenedor y no se hace aquí.
+ * La salida espera en el componente (`shared/ui/modal-salida.ts`), no aquí.
  */
 .drawer-scrim,
 .casos-drawer-scrim {
@@ -3881,22 +3977,32 @@ textarea {
   animation: modal-scrim-entra var(--modal-duracion-scrim) linear backwards;
 }
 
-.drawer {
-  animation: modal-panel-derecha var(--modal-duracion) var(--modal-curva) backwards;
+.drawer-scrim,
+.modal-scrim,
+.casos-drawer-scrim,
+.fusion-scrim,
+.alta-scrim {
+  /* Ninguno debe poder desplazarse por dentro: ver `.drawer-scrim`. */
+  overflow: clip;
 }
-.casos-drawer {
-  animation: modal-panel-izquierda var(--modal-duracion) var(--modal-curva) backwards;
+/* La lista de asistencia sí necesita scroll vertical (diálogos altos). */
+.la-scrim {
+  overflow-x: clip;
+  overflow-y: auto;
 }
+
+.drawer,
+.casos-drawer,
 .modal,
 .la,
 .fusion-modal,
 .alta-modal {
-  animation: modal-panel-centro var(--modal-duracion) var(--modal-curva) backwards;
+  animation: modal-panel-entra var(--modal-duracion) var(--modal-curva) backwards;
 }
 
 /* Diálogo nativo: no lo monta Angular, así que se anima con `[open]`. */
 dialog.padron-dialogo[open] {
-  animation: modal-panel-centro var(--modal-duracion) var(--modal-curva) backwards;
+  animation: modal-panel-entra var(--modal-duracion) var(--modal-curva) backwards;
 }
 dialog.padron-dialogo[open]::backdrop {
   animation: modal-scrim-entra var(--modal-duracion-scrim) linear backwards;
@@ -3907,20 +4013,23 @@ dialog.padron-dialogo[open]::backdrop {
     opacity: 0;
   }
 }
-@keyframes modal-panel-derecha {
+/*
+ * Una sola entrada para todos los modales: barrido de derecha a izquierda con
+ * una distancia **fija respecto de la ventana**, no respecto del ancho del panel.
+ *
+ * `calc(50vw + 50%)` es la distancia exacta que deja el panel justo fuera del
+ * borde derecho en los dos casos:
+ *
+ *   · panel pegado a la derecha → su borde izquierdo queda en `1,5W - 0,5w`;
+ *   · panel centrado → su borde izquierdo queda exactamente en `W`.
+ *
+ * Así todos recorren ~medio ancho de ventana en los mismos 180 ms: la velocidad
+ * deja de depender de si el panel mide 380 o 620 px, y ningún modal arranca a la
+ * vista (con `translate3d(100%)` los centrados sí lo hacían).
+ */
+@keyframes modal-panel-entra {
   from {
-    transform: translate3d(100%, 0, 0);
-  }
-}
-@keyframes modal-panel-izquierda {
-  from {
-    transform: translate3d(-100%, 0, 0);
-  }
-}
-@keyframes modal-panel-centro {
-  from {
-    opacity: 0;
-    transform: translate3d(0, 6px, 0) scale(0.98);
+    transform: translate3d(calc(50vw + 50%), 0, 0);
   }
 }
 
@@ -3939,17 +4048,13 @@ dialog.padron-dialogo[open]::backdrop {
   pointer-events: none;
   animation: modal-scrim-sale var(--modal-salida) linear forwards;
 }
-.drawer.is-cerrando {
-  animation: modal-panel-derecha-sale var(--modal-salida) var(--modal-curva-salida) forwards;
-}
-.casos-drawer.is-cerrando {
-  animation: modal-panel-izquierda-sale var(--modal-salida) var(--modal-curva-salida) forwards;
-}
+.drawer.is-cerrando,
+.casos-drawer.is-cerrando,
 .modal.is-cerrando,
 .la.is-cerrando,
 .fusion-modal.is-cerrando,
 .alta-modal.is-cerrando {
-  animation: modal-panel-centro-sale var(--modal-salida) var(--modal-curva-salida) forwards;
+  animation: modal-panel-sale var(--modal-salida) var(--modal-curva-salida) forwards;
 }
 
 @keyframes modal-scrim-sale {
@@ -3957,20 +4062,14 @@ dialog.padron-dialogo[open]::backdrop {
     opacity: 0;
   }
 }
-@keyframes modal-panel-derecha-sale {
+@keyframes modal-panel-sale {
   to {
-    transform: translate3d(100%, 0, 0);
-  }
-}
-@keyframes modal-panel-izquierda-sale {
-  to {
-    transform: translate3d(-100%, 0, 0);
-  }
-}
-@keyframes modal-panel-centro-sale {
-  to {
-    opacity: 0;
-    transform: translate3d(0, 6px, 0) scale(0.98);
+    /*
+     * La misma distancia que la entrada: el panel queda completamente fuera del
+     * borde derecho antes de desmontarse, así que no “corta” a mitad de camino
+     * ni en los paneles anchos ni en los centrados.
+     */
+    transform: translate3d(calc(50vw + 50%), 0, 0);
   }
 }
 
@@ -7196,6 +7295,60 @@ html[data-theme='dark'] .leaflet-tooltip.map-cluster-tooltip {
   color: var(--muted);
   font-size: 13px;
   line-height: 1.6;
+}
+
+/*
+ * Franja de cifras: una sola línea de indicadores pulsables, con el idioma
+ * visual de la franja de realidad del caso (celdas separadas por la línea del
+ * tema). Cada botón filtra la lista y se marca con aria-pressed.
+ * Compartida por las vistas (p. ej. mesas); no se declara en sus componentes.
+ */
+.reality-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 1px;
+  margin: 0 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--line);
+  overflow: hidden;
+}
+.reality-strip button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 0;
+  background: var(--paper);
+  color: var(--muted);
+  font: inherit;
+  font-size: 12.5px;
+  text-align: left;
+  cursor: pointer;
+}
+.reality-strip button:hover {
+  background: var(--blue-pale);
+}
+.reality-strip button:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: -2px;
+}
+.reality-strip button[aria-pressed='true'] {
+  background: var(--blue-pale);
+  box-shadow: inset 0 -2px 0 var(--blue);
+}
+.reality-strip b {
+  color: var(--ink);
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+.reality-strip span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* Resumen real del caso: se conserva aunque el resto de vistas no tenga subtítulo. */

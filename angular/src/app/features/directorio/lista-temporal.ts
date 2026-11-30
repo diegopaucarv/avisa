@@ -14,12 +14,29 @@ export function quitarActorLista(actual: ActorDirectorio[], id: string): ActorDi
 }
 
 /**
- * Quita la entrada de una posición concreta. La lista puede contener al mismo
- * actor más de una vez, así que el índice —y no el id— es la clave de borrado.
+ * Quita la entrada en una posición concreta. El índice —y no el id— es la
+ * clave de borrado: la vista puede pintar la misma ficha más de una vez.
  */
 export function quitarActorListaPorIndice(
   actual: ActorDirectorio[],
   indice: number,
 ): ActorDirectorio[] {
   return actual.filter((_, posicion) => posicion !== indice);
+}
+
+/**
+ * Etiqueta de un ítem de la lista de asistencia: «Cargo · OSPA».
+ *
+ * «OSPA» es aquí la organización de la primera membresía vigente del actor
+ * (`organizacionDeMembresia`). Si no hay vínculo, se cae al ancla del listado y,
+ * por último, a la abreviatura. El guion evita que un hueco se lea como dato:
+ * la lista identifica actores, no completa su ficha.
+ */
+export function etiquetaItemLista(
+  actor: ActorDirectorio,
+  organizacionDeMembresia?: string | null,
+): string {
+  const cargo = actor.cargo || '—';
+  const ospa = organizacionDeMembresia || actor.organizacionAncla || actor.abreviatura || '—';
+  return `${cargo} · ${ospa}`;
 }

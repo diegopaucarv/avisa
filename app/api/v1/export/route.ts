@@ -1,5 +1,6 @@
 import type { PoolClient } from "pg";
 
+import { registrarDescarga } from "@/lib/db/auditoria-descargas";
 import { ApiError, jsonError } from "@/lib/db/errors";
 import { queryParams, requireSession } from "@/lib/db/http";
 import { withSession } from "@/lib/db/tenant";
@@ -16,6 +17,7 @@ import {
 } from "@/lib/db/repos/notifications";
 import { listOrganizaciones } from "@/lib/db/repos/organizaciones";
 import { listReportes } from "@/lib/db/repos/reportes";
+import { resolveDataScope } from "@/lib/db/scope";
 import {
   dumpBase,
   dumpEntidad,
@@ -34,7 +36,7 @@ type Formato = "json" | "excel" | "pdf";
 type ConsultaLista = {
   page?: number;
   pageSize?: number;
-  [filtro: string]: string | number | undefined;
+  [filtro: string]: string | number | readonly string[] | undefined;
 };
 type Lector = (
   client: PoolClient,
@@ -69,6 +71,7 @@ const FILTROS_CASOS = [
   "region",
   "sinregion",
   "abiertos",
+  "espacio",
   "sort",
 ] as const;
 
@@ -77,9 +80,11 @@ const FILTROS_ALERTAS = [
   "caso",
   "sinCaso",
   "prioridad",
+  "riesgo",
   "nivel",
   "estado",
   "distritoId",
+  "archivados",
   "sort",
 ] as const;
 
@@ -144,7 +149,178 @@ const ALIAS: Record<string, string> = {
 
 const TAMANO_LECTURA = 100;
 const MAX_PAGINAS = 10_000;
-const MAX_COLUMNAS_PDF = 7;
+/** Tope de columnas del PDF; por encima la tabla deja de ser legible. */
+const MAX_COLUMNAS_PDF = 9;
+/** A partir de aquí la hoja pasa a horizontal para que quepan las columnas. */
+const COLUMNAS_HORIZONTAL = 5;
+
+const FECHA_DIA = new Intl.DateTimeFormat("es-PE", {
+  timeZone: "America/Lima",
+  day: "2-digit",
+  month: "2-digit",
+  year: "numeric",
+});
+const FECHA_HORA = new Intl.DateTimeFormat("es-PE", {
+  timeZone: "America/Lima",
+  hour: "2-digit",
+  minute: "2-digit",
+  hour12: false,
+});
+
+/**
+ * Campos que no se imprimen: identificadores internos, enlaces y textos largos.
+ * El JSON y el Excel los conservan; el PDF es una pieza para leer en papel.
+ */
+const CAMPOS_OCULTOS_PDF = new Set([
+  "id",
+  "anulacionId",
+  "anuladoPor",
+  "enlaceAnalisis",
+  "fuenteUrl",
+  "plantillaWhatsapp",
+  "hechosRecientes",
+  "situacionActual",
+  "accionesOaipcs",
+  "descripcionLarga",
+  "observacionesInternas",
+]);
+
+/** Orden de columnas por entidad; el resto se añade detrás en orden natural. */
+const ORDEN_PREFERIDO: Record<string, readonly string[]> = {
+  casos: [
+    "codigo",
+    "titulo",
+    "estado",
+    "riesgo",
+    "prioridad",
+    "nivelConflicto",
+    "etapa",
+    "region",
+    "distrito",
+    "inicio",
+    "actualizado",
+    "demandas",
+  ],
+  alertas: [
+    "codigo",
+    "titulo",
+    "estado",
+    "riesgo",
+    "region",
+    "provincia",
+    "distrito",
+    "fechaReporte",
+    "casoCodigo",
+    "ultimoRevisor",
+    "ultimaModificacion",
+  ],
+  actores: [
+    "nombre",
+    "apellidos",
+    "cargo",
+    "organizacion",
+    "organizacionNombre",
+    "tipo",
+    "region",
+    "activo",
+  ],
+  organizaciones: ["nombre", "abreviatura", "tipo", "region", "activo"],
+  compromisos: [
+    "codigo",
+    "casoCodigo",
+    "descripcion",
+    "responsable",
+    "fechaCompromiso",
+    "fechaVencimiento",
+    "estado",
+  ],
+  demandas: [
+    "codigo",
+    "casoCodigo",
+    "descripcion",
+    "estado",
+    "origen",
+    "fecha",
+  ],
+  documentos: ["titulo", "tipo", "fecha", "casoCodigo", "alertaCodigo"],
+  locales: ["nombre", "tipo", "region", "provincia", "distrito", "direccion"],
+};
+
+/** Etiquetas completas donde el troceado por palabras no basta. */
+const ETIQUETAS: Record<string, string> = {
+  codigo: "Código",
+  codigoCaso: "Caso",
+  codigoAlerta: "Alerta",
+  casoCodigo: "Caso",
+  casoTitulo: "Título del caso",
+  casoId: "Caso",
+  enlaceAnalisis: "Enlace de análisis",
+  distritoUbigeo: "Ubigeo del distrito",
+  nivelConflicto: "Nivel de conflictividad",
+  nivelRiesgo: "Nivel de riesgo",
+  unidadResponsable: "Unidad responsable",
+  anuladoEn: "Anulado el",
+  motivoAnulacion: "Motivo de anulación",
+  fechaReporte: "Fecha de reporte",
+  fechaValidacion: "Fecha de validación",
+  fechaAprobacion: "Fecha de aprobación",
+  ultimoRevisor: "Último revisor",
+  ultimaModificacion: "Última modificación",
+  modificadoPor: "Modificado por",
+  fechaUltimaActualizacion: "Última actualización",
+  sectorista: "Sectorista",
+  sectoristaNombre: "Sectorista",
+  organizacionNombre: "Organización",
+  fechaCompromiso: "Fecha del compromiso",
+  fechaVencimiento: "Fecha de vencimiento",
+  dni: "DNI",
+  ruc: "RUC",
+};
+
+/** Acentos que el troceado automático no puede adivinar. */
+const PALABRAS: Record<string, string> = {
+  codigo: "código",
+  region: "región",
+  ultima: "última",
+  ultimo: "último",
+  actualizacion: "actualización",
+  descripcion: "descripción",
+  informacion: "información",
+  revision: "revisión",
+  geografia: "geografía",
+  ambito: "ámbito",
+  numero: "número",
+  anio: "año",
+  telefono: "teléfono",
+  direccion: "dirección",
+  organizacion: "organización",
+  institucion: "institución",
+  ubicacion: "ubicación",
+  validacion: "validación",
+  aprobacion: "aprobación",
+  anulacion: "anulación",
+  modificacion: "modificación",
+  clasificacion: "clasificación",
+  identificacion: "identificación",
+  participacion: "participación",
+  convocatoria: "convocatoria",
+};
+
+function etiquetaDeCampo(clave: string): string {
+  const directa = ETIQUETAS[clave];
+  if (directa) return directa;
+
+  const palabras = clave
+    .replace(/[_-]+/g, " ")
+    .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+    .toLowerCase()
+    .split(" ")
+    .filter(Boolean)
+    .map((palabra) => PALABRAS[palabra] ?? palabra);
+
+  const texto = palabras.join(" ");
+  return texto.charAt(0).toUpperCase() + texto.slice(1);
+}
 
 /**
  * Adapta el `listar` de un repositorio —que tipa su propia consulta— al lector
@@ -178,6 +354,8 @@ function registro(sesion: {
       titulo: "Alertas",
       listar: lector(listAlerts),
       filtros: FILTROS_ALERTAS,
+      // El listado llama `incluirArchivados` a lo que en la URL es `archivados`.
+      renombrar: { archivados: "incluirArchivados" },
     },
     compromisos: {
       titulo: "Compromisos",
@@ -297,11 +475,16 @@ function leerFormato(valor: string | null): Formato {
  * página los filtros vigentes de la vista. El tope de 100 por página lo imponen
  * las propias listas; el límite de páginas evita un bucle infinito si el total
  * cambiara durante la lectura.
+ *
+ * `extra` lleva los recortes que no vienen de la query string sino de la sesión
+ * (hoy, las regiones del sectorista). Se mezcla antes que `filtros` para que un
+ * filtro explícito de la URL, si lo hubiera, gane.
  */
 async function leerTodas(
   client: PoolClient,
   listar: Lector,
   filtros: Readonly<Record<string, string>> = {},
+  extra: Readonly<Record<string, string | readonly string[]>> = {},
 ): Promise<unknown[]> {
   const filas: unknown[] = [];
   let pagina = 1;
@@ -309,6 +492,7 @@ async function leerTodas(
 
   while (pagina <= MAX_PAGINAS && filas.length < total) {
     const resultado = await listar(client, {
+      ...extra,
       ...filtros,
       page: pagina,
       pageSize: TAMANO_LECTURA,
@@ -378,38 +562,88 @@ function filasObjeto(filas: readonly unknown[]): Record<string, unknown>[] {
   return filas.filter(esFila);
 }
 
-function columnasPdf(filas: readonly Record<string, unknown>[]): string[] {
+function columnasPdf(
+  filas: readonly Record<string, unknown>[],
+  clave: string,
+): string[] {
   const vistas = new Set<string>();
   const claves: string[] = [];
 
   for (const fila of filas) {
-    for (const clave of Object.keys(fila)) {
-      if (vistas.has(clave)) continue;
-      vistas.add(clave);
-      claves.push(clave);
+    for (const campo of Object.keys(fila)) {
+      if (vistas.has(campo)) continue;
+      vistas.add(campo);
+      claves.push(campo);
     }
   }
 
-  // El uuid ocupa mucho ancho y no aporta en una tabla impresa; se omite cuando
-  // quedan otras columnas.
-  const sinId = claves.filter((clave) => clave !== "id");
-  const orden = sinId.length >= 2 ? sinId : claves;
-  return orden.slice(0, MAX_COLUMNAS_PDF);
+  // Campos que no aportan en una tabla impresa: identificadores internos,
+  // URLs y textos largos (el JSON y el Excel los conservan completos).
+  const utiles = claves.filter(
+    (campo) =>
+      !CAMPOS_OCULTOS_PDF.has(campo) &&
+      filas.some((fila) => celdaPdf(fila[campo]) !== ""),
+  );
+
+  const preferidas = ORDEN_PREFERIDO[clave] ?? [];
+  const ordenadas = [
+    ...preferidas.filter((campo) => utiles.includes(campo)),
+    ...utiles.filter((campo) => !preferidas.includes(campo)),
+  ];
+
+  return ordenadas.slice(0, MAX_COLUMNAS_PDF);
 }
 
 function celdaPdf(valor: unknown): string {
   const normalizado = normalizar(valor);
-  if (normalizado === null) return "";
-  if (typeof normalizado === "string") return normalizado;
-  if (typeof normalizado === "number" || typeof normalizado === "boolean") {
-    return String(normalizado);
+  if (normalizado === null || normalizado === undefined) return "";
+  if (typeof normalizado === "boolean") return normalizado ? "Sí" : "No";
+  if (typeof normalizado === "number") {
+    return Number.isFinite(normalizado)
+      ? normalizado.toLocaleString("es-PE")
+      : String(normalizado);
   }
-  return JSON.stringify(normalizado);
+  if (typeof normalizado === "string") {
+    return textoCelda(normalizado);
+  }
+  if (Array.isArray(normalizado)) {
+    return normalizado
+      .map((item) => celdaPdf(item))
+      .filter(Boolean)
+      .join("; ");
+  }
+  if (typeof normalizado === "object") {
+    // Objetos anidados (p. ej. `geografia`): se aplanan a los valores legibles.
+    return Object.values(normalizado as Record<string, unknown>)
+      .map((item) => celdaPdf(item))
+      .filter(Boolean)
+      .join(" · ");
+  }
+  return String(normalizado);
 }
 
-function tablaParaPdf(tabla: TablaExportada): TablaPdf {
+/** Fecha ISO del API → `dd/mm/aaaa` (y `hh:mm` si trae hora distinta de cero). */
+function fechaPdf(valor: string): string {
+  if (!/^\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2})?/.test(valor)) return valor;
+  const fecha = new Date(valor);
+  if (Number.isNaN(fecha.getTime())) return valor;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(valor)) return FECHA_DIA.format(fecha);
+  return `${FECHA_DIA.format(fecha)} ${FECHA_HORA.format(fecha)}`;
+}
+
+/** Recorta textos largos; la celda impresa no debe ocupar media página. */
+function textoCelda(valor: string): string {
+  const texto = fechaPdf(valor);
+  const LIMITE = 240;
+  const plano = texto.replace(/\s+/g, " ").trim();
+  return plano.length > LIMITE
+    ? `${plano.slice(0, LIMITE - 1).trimEnd()}…`
+    : plano;
+}
+
+function tablaParaPdf(tabla: TablaExportada, clave: string): TablaPdf {
   const filas = filasObjeto(tabla.filas);
-  const columnas = columnasPdf(filas);
+  const columnas = columnasPdf(filas, clave);
 
   if (columnas.length === 0) {
     return { titulo: tabla.titulo, columnas: [], filas: [] };
@@ -417,7 +651,12 @@ function tablaParaPdf(tabla: TablaExportada): TablaPdf {
 
   return {
     titulo: tabla.titulo,
-    columnas: columnas.map((columna) => ({ titulo: columna })),
+    columnas: columnas.map((columna) => ({
+      titulo: etiquetaDeCampo(columna),
+      ...(columna === "codigo" || columna === "casoCodigo"
+        ? { ancho: 1.2 }
+        : {}),
+    })),
     filas: filas.map((fila) =>
       columnas.map((columna) => celdaPdf(fila[columna])),
     ),
@@ -464,6 +703,25 @@ export async function GET(request: Request) {
         .filter(Boolean),
     );
 
+    // Se guarda lo aplicado para auditar la descarga fuera de la transacción.
+    let filtrosAuditoria: Record<string, string> = {};
+
+    // Ámbito territorial por defecto: la exportación debe entregar lo mismo que
+    // la pantalla. El listado (`/v1/cases`) inyecta las regiones del sectorista
+    // y la exportación no lo hacía, así que un sectorista podía bajar casos de
+    // otras regiones filtrando por `entidad=casos`. Un filtro territorial
+    // explícito en la URL (`region`, `sinregion`, `alcance=todos`) manda, igual
+    // que en el listado.
+    const scope = resolveDataScope(sesion);
+    const pidioTerritorio =
+      Boolean(params.get("region")) ||
+      Boolean(params.get("sinregion")) ||
+      params.get("alcance") === "todos";
+    const recorteTerritorial: Record<string, readonly string[]> =
+      scope.mode === "regions" && !pidioTerritorio && scope.regiones.length > 0
+        ? { regiones: scope.regiones }
+        : {};
+
     const { tablas, titulo } = await withSession(
       { usuarioId: sesion.uid, rolCodigo: sesion.rol },
       async (client) => {
@@ -492,9 +750,18 @@ export async function GET(request: Request) {
 
         const filtros = recogerFiltros(params, definicion);
         validarRangoVencimiento(filtros);
+        filtrosAuditoria = filtros;
 
         const filas = filtrarPorIds(
-          filtrarPorId(await leerTodas(client, definicion.listar, filtros), id),
+          filtrarPorId(
+            await leerTodas(
+              client,
+              definicion.listar,
+              filtros,
+              claveEntidad === "casos" ? recorteTerritorial : {},
+            ),
+            id,
+          ),
           ids,
           CLAVES_SELECCION[claveEntidad] ?? ["id"],
         );
@@ -511,6 +778,11 @@ export async function GET(request: Request) {
     const nombre = `avisa_${claveEntidad}_${fechaArchivo(generadoEn)}.${
       EXTENSIONES[formato]
     }`;
+
+    const totalFilas = tablas.reduce(
+      (suma, tabla) => suma + tabla.filas.length,
+      0,
+    );
 
     let cuerpo: Uint8Array;
 
@@ -532,19 +804,35 @@ export async function GET(request: Request) {
         })),
       );
     } else {
-      const total = tablas.reduce(
-        (suma, tabla) => suma + tabla.filas.length,
-        0,
-      );
+      const conTabla = tablas.map((tabla) => {
+        const pdf = tablaParaPdf(tabla, tabla.clave);
+        return { pdf, columnas: pdf.columnas?.length ?? 0 };
+      });
+      const ancho = Math.max(0, ...conTabla.map((item) => item.columnas));
+
       cuerpo = generarPdf({
         titulo: esBase ? "AVISA - Respaldo de la base" : `AVISA - ${titulo}`,
-        subtitulo: `${total} registros en ${tablas.length} entidad${
-          tablas.length === 1 ? "" : "es"
-        }`,
+        subtitulo: `${totalFilas} registro${
+          totalFilas === 1 ? "" : "s"
+        } en ${tablas.length} entidad${tablas.length === 1 ? "" : "es"}`,
         generadoEn,
-        tablas: tablas.map(tablaParaPdf),
+        // Tablas anchas en horizontal: en vertical perderían legibilidad.
+        orientacion: ancho > COLUMNAS_HORIZONTAL ? "landscape" : "portrait",
+        tablas: conTabla.map((item) => item.pdf),
       });
     }
+
+    const filtrosDescarga: Record<string, string> = { ...filtrosAuditoria };
+    if (id) filtrosDescarga.id = id;
+    if (ids.size > 0) filtrosDescarga.ids = [...ids].join(",");
+
+    await registrarDescarga(request, sesion, {
+      entidad: claveEntidad,
+      // La extensión del archivo Excel es `xlsx`, no `excel`.
+      formato: formato === "excel" ? "xlsx" : formato,
+      filtros: filtrosDescarga,
+      filas: totalFilas,
+    });
 
     return respuesta(cuerpo, TIPOS[formato], nombre);
   } catch (error) {

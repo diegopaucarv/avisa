@@ -3,10 +3,12 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  ElementRef,
   computed,
   effect,
   inject,
   signal,
+  viewChild,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -23,8 +25,7 @@ import {
 } from '../../core/http/coleccion';
 import { consulta } from '../../core/http/consulta';
 import { aErrorApi } from '../../core/http/errores';
-import { SesionStore } from '../../core/auth/sesion.store';
-import { ROL, CapacidadesService } from '../../core/permisos/capacidades.service';
+import { CapacidadesService } from '../../core/permisos/capacidades.service';
 import { RIESGOS, aCaso, formatearFechaCorta } from '../../dominio/mapeo';
 import type { Riesgo } from '../../dominio/modelos';
 import {
@@ -32,6 +33,8 @@ import {
   type ResultadoAnulacion,
 } from '../../shared/ui/anular-panel.component';
 import { BarraSeleccionComponent } from '../../shared/ui/barra-seleccion.component';
+
+import { BotonAccionComponent } from '../../shared/ui/boton-accion.component';
 import { IconoComponent } from '../../shared/ui/icono.component';
 import { OrdenTabla } from '../../shared/ui/orden-tabla';
 import { PaginacionComponent } from '../../shared/ui/paginacion.component';
@@ -45,6 +48,7 @@ import {
 } from '../../shared/ui/tabla.component';
 import { AccionesFilaComponent, type AccionMenu } from './acciones-fila.component';
 import { AlertaArchivoComponent } from './alerta-archivo.component';
+import { aDuplicadosAlerta, type CandidatoDuplicadoAlerta } from './alerta-duplicados.mapeo';
 import { AlertaModificacionComponent } from './alerta-modificacion.component';
 import {
   AlertaPanelComponent,
@@ -53,12 +57,21 @@ import {
 } from './alerta-panel.component';
 import { AlertaWhatsappComponent } from './alerta-whatsapp.component';
 import {
-  ESTADOS_ALERTA,
+  AlertaTriajeComponent,
+  type ModoTriaje,
+  type ResultadoTriaje,
+} from './alerta-triaje.component';
+import {
+  FILTROS_ESTADO_ALERTA,
   ORDENES_ALERTA,
   PASO_APROBACION_DEFINITIVA,
+  PASO_ARCHIVO,
+  PASO_ELABORACION,
+  PASO_REMISION,
   PASO_REVISION,
   aAlerta,
   aDetalleAlerta,
+  aristaPermitida,
   claseEstado,
   claveRiesgo,
   etapaDeFlujo,
@@ -71,6 +84,13 @@ import {
   type DetalleAlerta,
   type PatchAlerta,
 } from './alerta.mapeo';
+import { copiarAlPortapapeles } from './portapapeles';
+import {
+  casoVinculadoDesde,
+  leerCasoVinculado,
+  recordarCasoVinculado,
+  type CasoVinculado,
+} from './caso-vinculado';
 
 type FiltrosAlertas = {
   q: string;
@@ -129,12 +149,14 @@ function totalDe(bruto: unknown): number {
   selector: 'app-alertas',
   imports: [
     IconoComponent,
+    BotonAccionComponent,
     PaginacionComponent,
     AccionesFilaComponent,
     AlertaPanelComponent,
     AlertaArchivoComponent,
     AlertaModificacionComponent,
     AlertaWhatsappComponent,
+    AlertaTriajeComponent,
     AnularPanelComponent,
     BarraSeleccionComponent,
     TablaComponent,
@@ -164,17 +186,65 @@ function totalDe(bruto: unknown): number {
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 12px 18px;
     }
 
     .view-head h1 {
       margin: 0;
     }
 
+    /*
+     * Indicadores en la cabecera: cuatro tarjetas compactas en una fila, entre
+     * el título y las acciones. La barra global reserva 91 px de alto, que aquí
+     * empujaban el listado una banda entera; el número manda (18 px) y el
+     * rótulo queda al lado para no repetir esa banda.
+     */
+    .view-head .executive-kpis {
+      flex: 1 1 420px;
+      min-width: 0;
+      margin-bottom: 0;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .view-head .stat-card {
+      min-height: 0;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 10px;
+    }
+
+    .view-head .stat-icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+    }
+
+    .view-head .stat-copy {
+      gap: 0;
+    }
+
+    .view-head .stat-copy > span {
+      font-size: 11.5px;
+      line-height: 1.2;
+    }
+
+    .view-head .stat-copy > strong {
+      font-size: 18px;
+    }
+
+    /* En pantallas estrechas los cuatro indicadores se envuelven en 2 × 2. */
+    @media (max-width: 980px) {
+      .view-head .executive-kpis {
+        flex-basis: 100%;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
     .alerta-titulo {
       display: block;
-      min-width: 240px;
-      max-width: 460px;
+      min-width: 288px;
+      max-width: 480px;
       white-space: normal;
     }
 
@@ -200,16 +270,24 @@ function totalDe(bruto: unknown): number {
 
     .alerta-geografia {
       display: inline;
-      color: var(--blue);
+      color: var(--muted);
       font-size: 11px;
-      font-weight: 700;
+      font-weight: 400;
+    }
+
+    /* Separador «·» del título: 8 px fijos para que no toque los extremos. */
+    .sep {
+      display: inline-block;
+      width: 8px;
+      color: var(--muted);
+      text-align: center;
     }
 
     .alerta-riesgo {
       display: inline;
       padding: 0;
       border-radius: 0;
-      font-weight: 700;
+      font-weight: 400;
       font-size: 11px;
     }
 
@@ -241,18 +319,52 @@ function totalDe(bruto: unknown): number {
       color: var(--red);
     }
 
-    .alerta-caso strong {
+    /*
+     * Caso vinculado: el código enlaza al expediente y un botón lo copia; debajo
+     * va el título recortado a dos líneas. El atributo title conserva el texto
+     * completo cuando el recorte lo esconde.
+     */
+    .alerta-caso {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .alerta-caso-linea {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .alerta-caso-enlace {
       display: block;
+      min-width: 0;
+      max-width: 100%;
+      overflow: hidden;
       color: var(--ink-2);
       font-size: 12px;
       font-weight: 600;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
-    .alerta-caso small {
-      display: block;
-      margin-top: 3px;
+    .alerta-caso-enlace:hover {
+      color: var(--blue-dark);
+      text-decoration: underline;
+    }
+
+    .alerta-caso-titulo {
+      display: -webkit-box;
+      overflow: hidden;
       color: var(--muted);
-      font-size: 12px;
+      font-size: 11px;
+      line-height: 1.3;
+      white-space: normal;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
     }
 
     .sin-caso {
@@ -286,27 +398,48 @@ function totalDe(bruto: unknown): number {
       font-weight: 600;
     }
 
-    .alerta-revisor small {
-      color: var(--muted);
-      font-size: 11.5px;
-    }
-
     .table-link {
       cursor: pointer;
       font-family: inherit;
       text-align: left;
     }
 
+    /*
+     * Filtros avanzados: un desplegable anclado al botón que lo abre. No es un
+     * modal: se cierra con el clic de fuera o con Escape (lo escucha la
+     * página), no con un fondo oscurecido.
+     */
+    .filtro-avanzado {
+      position: relative;
+      margin-left: auto;
+    }
+
+    .filtro-avanzado .avanzado-enlace {
+      white-space: nowrap;
+    }
+
+    .panel-avanzado {
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      z-index: 40;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 8px 10px;
+      width: max-content;
+      max-width: min(560px, calc(100vw - 32px));
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--paper);
+      box-shadow: 0 12px 32px rgb(26 43 62 / 14%);
+    }
+
     .alerta-actualizando {
       margin: 0;
       color: #8d99a6;
       font-size: 12px;
-    }
-
-    .alerta-guia {
-      margin: 2px 0 0;
-      color: #8d99a6;
-      font-size: 12.5px;
     }
 
     .aviso-ok {
@@ -328,12 +461,17 @@ export class AlertasPage {
     this.ruta.queryParamMap.pipe(map((params) => params.get('registrar'))),
     { initialValue: null },
   );
+
+  /** Código de alerta que pide abrir la URL (`?abrir=CODIGO`). */
+  private readonly abrirSolicitado = toSignal(
+    this.ruta.queryParamMap.pipe(map((params) => params.get('abrir'))),
+    { initialValue: null },
+  );
   private readonly http = inject(HttpClient);
   private readonly destruccion = inject(DestroyRef);
   private readonly capacidades = inject(CapacidadesService);
-  private readonly sesion = inject(SesionStore);
 
-  readonly estados = ESTADOS_ALERTA;
+  readonly filtrosEstado = FILTROS_ESTADO_ALERTA;
   readonly ordenes = ORDENES_ALERTA;
   readonly riesgos = RIESGOS;
 
@@ -366,6 +504,9 @@ export class AlertasPage {
       sort: filtros.orden,
       caso: filtros.caso,
       sinCaso: filtros.sinCaso,
+      // La exportación reenvía los filtros al listado; `archivados` importa para
+      // que exportar desde el Archivo no devuelva las alertas de trabajo.
+      archivados: filtros.archivados,
     });
   });
 
@@ -416,7 +557,9 @@ export class AlertasPage {
   }
 
   private readonly atendidasRec = this.contar({ estado: 'Atendida' });
-  private readonly pendientesRec = this.contar({ estado: 'Pendiente de revisión' });
+  // «Pendientes» usa el mismo filtro binario que el `<select>`: todo lo que no
+  // ha llegado a `paso_actual >= 5`, no sólo la etapa «Pendiente de revisión».
+  private readonly pendientesRec = this.contar({ estado: 'Pendiente' });
 
   // Segmento «Con caso» / «Sin caso»: respeta el resto de filtros y el archivo
   // vigente; el propio segmento se ignora para que los conteos sean comparables.
@@ -516,6 +659,9 @@ export class AlertasPage {
   /** Envío a revisión disparado desde una fila que espera confirmación explícita. */
   readonly revisionFila = signal<{ alerta: Alerta; paso: number } | null>(null);
 
+  /** Devolución a elaboración disparada desde una fila que espera confirmación. */
+  readonly devolucionFila = signal<{ alerta: Alerta; paso: number } | null>(null);
+
   /** Paso al que puede volver una fila tras un cambio de flujo exitoso. */
   readonly deshacerFila = signal<{ id: string; pasoPrevio: number; codigo: string } | null>(null);
 
@@ -534,6 +680,29 @@ export class AlertasPage {
   /** Alerta abierta en la ventana de WhatsApp. */
   readonly alertaWhatsapp = signal<Alerta | null>(null);
 
+  /**
+   * Caso vinculado de la alerta que se envía por WhatsApp. Es el mismo
+   * `GET /cases/{codigo}` que usa la ficha; se pide sólo al abrir la ventana y
+   * se recuerda en una caché acotada para no repetirlo al reabrir la alerta.
+   */
+  private readonly casoWhatsappRecurso = consulta<CasoVinculado>({
+    fuente: () => {
+      const codigo = this.alertaWhatsapp()?.casoCodigo?.trim();
+      if (!codigo || leerCasoVinculado(codigo)) return null;
+      return urlApi(`/v1/cases/${encodeURIComponent(codigo)}`);
+    },
+    esquema: casoVinculadoDesde,
+  });
+
+  /** Caso vinculado para anexar al mensaje; `null` mientras carga o si falla. */
+  readonly casoWhatsapp = computed(() => {
+    const codigo = this.alertaWhatsapp()?.casoCodigo?.trim();
+    if (!codigo) return null;
+    const cargado = this.casoWhatsappRecurso.valor();
+    if (cargado?.codigo === codigo) return cargado;
+    return leerCasoVinculado(codigo);
+  });
+
   /** Alerta que se está anulando en el panel compartido. */
   readonly alertaAnulacion = signal<Alerta | null>(null);
   readonly enviandoAnulacion = signal(false);
@@ -546,25 +715,30 @@ export class AlertasPage {
   readonly errorArchivo = signal<string | null>(null);
   readonly avisoArchivo = signal<string | null>(null);
 
+  /** Alerta que se está triando (descartar o marcar duplicada). */
+  readonly alertaTriaje = signal<{ alerta: Alerta; modo: ModoTriaje } | null>(null);
+  readonly enviandoTriaje = signal(false);
+  readonly errorTriaje = signal<string | null>(null);
+  /** Posibles originales al marcar duplicada; sólo aplica a ese modo. */
+  readonly candidatosTriaje = signal<readonly CandidatoDuplicadoAlerta[]>([]);
+  readonly verificandoTriaje = signal(false);
+  readonly errorCandidatosTriaje = signal<string | null>(null);
+  private turnoTriaje = 0;
+
+  /** Fallo al abrir una alerta pedida por `?abrir=`; vacío si no hubo. */
+  readonly errorAbrir = signal<string | null>(null);
+  /** Código ya abierto por URL, para no reabrir el panel al limpiar el parámetro. */
+  private codigoAbierto: string | null = null;
+
   /** Último fallo del botón de exportación; vacío si no hubo. */
   readonly exportarError = signal<string | null>(null);
 
-  /** Botón de alta: basta el permiso global de escritura. */
-  readonly puedeRegistrar = this.capacidades.puedeEditar;
-
   /**
-   * «Edith» y la Dirección OAIPCS comparten rol. Aprobar y solicitar
-   * modificación quedan reservados a este conjunto (la alta dirección y el
-   * administrador también lo ven, como en `core.roles`).
+   * Dirección de la vista de alertas: `direccion_oaipcs`, alta dirección y
+   * administrador (el cuadro `DIRECCION` de `CapacidadesService`). La sección
+   * del menú de fila se llama igual; el resto del flujo ve «Flujo».
    */
-  readonly esDirectora = computed(() => {
-    const roles = this.sesion.roles();
-    return (
-      roles.includes(ROL.direccionOaipcs) ||
-      roles.includes(ROL.altaDireccion) ||
-      roles.includes(ROL.administrador)
-    );
-  });
+  readonly esDirectora = this.capacidades.esDirectora;
 
   /** Selección de la tabla (página visible) para exportar o anular en lote. */
   readonly seleccion = new SeleccionTabla();
@@ -575,12 +749,11 @@ export class AlertasPage {
   /** Orden local de la página visible. */
   readonly orden = new OrdenTabla<Alerta>();
 
-  /** Columnas del listado, en el orden del mockup. */
+  /** Columnas del listado, con el código estrecho y el título como eje. */
   readonly columnas: readonly ColumnaTabla[] = [
-    { clave: 'codigo', titulo: 'Código', ancho: '108px', ordenable: true },
+    { clave: 'codigo', titulo: 'Código', ancho: '54px', ordenable: true },
     { clave: 'titulo', titulo: 'Título', ordenable: true },
-    { clave: 'caso', titulo: 'Caso vinculado', ancho: '160px', ordenable: true },
-    { clave: 'revisor', titulo: 'Último revisor', ancho: '150px', ordenable: true },
+    { clave: 'caso', titulo: 'Caso vinculado', ancho: '112px', ordenable: true },
     {
       clave: 'fecha',
       titulo: 'Fecha reporte',
@@ -591,6 +764,7 @@ export class AlertasPage {
       formato: (valor) => this.fechaReporte(valor as string | null),
     },
     { clave: 'estado', titulo: 'Estado', ancho: '130px', ordenable: true },
+    { clave: 'revisor', titulo: 'Último revisor', ancho: '150px', ordenable: true },
     { clave: 'acciones', titulo: 'Acciones', ancho: '72px', alineacion: 'centro' },
   ];
 
@@ -633,9 +807,20 @@ export class AlertasPage {
   }
 
   private temporizador?: ReturnType<typeof setTimeout>;
+  private temporizadorCopia?: ReturnType<typeof setTimeout>;
 
   constructor() {
-    this.destruccion.onDestroy(() => clearTimeout(this.temporizador));
+    this.destruccion.onDestroy(() => {
+      clearTimeout(this.temporizador);
+      clearTimeout(this.temporizadorCopia);
+      document.removeEventListener('click', this.cerrarAvanzadaFuera);
+      document.removeEventListener('keydown', this.cerrarAvanzadaConEscape);
+    });
+
+    // Desplegable de filtros: el clic fuera cierra; el de dentro, no.
+    document.addEventListener('click', this.cerrarAvanzadaFuera);
+    document.addEventListener('keydown', this.cerrarAvanzadaConEscape);
+
     effect(() => {
       if (this.registroSolicitado() !== 'alerta') return;
       this.abrirAlta();
@@ -646,7 +831,41 @@ export class AlertasPage {
         replaceUrl: true,
       });
     });
+
+    // Apertura directa por URL (`?abrir=CODIGO`). Funciona aunque la alerta no
+    // esté en la página visible: se pide el detalle por código y se abre por el
+    // mismo camino que un clic en la fila. Al limpiar el parámetro se olvida el
+    // código procesado para que un nuevo enlace pueda reabrirla.
+    effect(() => {
+      const codigo = this.abrirSolicitado();
+      if (!codigo) {
+        this.codigoAbierto = null;
+        return;
+      }
+      const limpio = codigo.trim();
+      if (!limpio || limpio === this.codigoAbierto) return;
+      this.codigoAbierto = limpio;
+      this.abrirPorCodigo(limpio);
+    });
+
+    // El caso del mensaje se recuerda para no volver a pedirlo al reabrir.
+    effect(() => {
+      const caso = this.casoWhatsappRecurso.valor();
+      if (caso) recordarCasoVinculado(caso);
+    });
   }
+
+  private readonly cerrarAvanzadaFuera = (evento: MouseEvent): void => {
+    if (!this.avanzadaAbierta()) return;
+    const destino = evento.target as Node | null;
+    const contenedor = this.filtrosAvanzados()?.nativeElement;
+    if (destino && contenedor?.contains(destino)) return;
+    this.avanzadaAbierta.set(false);
+  };
+
+  private readonly cerrarAvanzadaConEscape = (evento: KeyboardEvent): void => {
+    if (evento.key === 'Escape') this.avanzadaAbierta.set(false);
+  };
 
   /* ---------------------------------------------------------------------- *
    * Presentación
@@ -668,11 +887,6 @@ export class AlertasPage {
     return etiquetaEstado(alerta.estado);
   }
 
-  /** Rótulo corto del estado en el filtro; el valor sigue siendo el canónico. */
-  etiquetaEstadoFiltro(estado: string): string {
-    return etiquetaEstado(estado);
-  }
-
   claseEstadoAlerta(alerta: Alerta): string {
     return `status-badge ${claseEstado(alerta.estado)}`;
   }
@@ -683,6 +897,24 @@ export class AlertasPage {
 
   etiquetaRiesgo(riesgo: Riesgo): string {
     return riesgo === 'Alto' ? 'alto' : riesgo === 'Medio' ? 'moderado' : 'bajo';
+  }
+
+  /** Código del caso copiado hace un instante; la marca caduca sola. */
+  readonly copiadoCaso = signal<string | null>(null);
+
+  /** Copia el código del caso sin abrir la ficha de la fila. */
+  async copiarCaso(codigo: string | null | undefined, evento?: Event): Promise<void> {
+    evento?.stopPropagation();
+    if (!codigo) return;
+
+    const ok = await copiarAlPortapapeles(codigo);
+    if (!ok) return;
+
+    clearTimeout(this.temporizadorCopia);
+    this.copiadoCaso.set(codigo);
+    this.temporizadorCopia = setTimeout(() => {
+      if (this.copiadoCaso() === codigo) this.copiadoCaso.set(null);
+    }, 1600);
   }
 
   private pesoRiesgo(riesgo: Riesgo): number {
@@ -700,37 +932,104 @@ export class AlertasPage {
    * Acciones de fila
    * ---------------------------------------------------------------------- */
 
+  /**
+   * Menú de acciones de la fila, en secciones:
+   *
+   * · «Dirección OAIPCS», sólo para la Dirección: aprobar, solicitar
+   *   modificación y archivar sin caso (el «Anular» lo añade
+   *   `app-acciones-fila` al final del menú).
+   * · «Flujo», sólo para quien no es Dirección: enviar a revisión (validación
+   *   previa, paso 2).
+   * · «Otras acciones»: modificar y mensajería instantánea.
+   *
+   * Las dos acciones de flujo se filtran con `aristaPermitida`, espejo del guardia
+   * `validarTransicionPaso` de la API. Sin ese filtro se ofrecía «Aprobar» desde
+   * elaboración (arista 1→3 inexistente) y el PATCH contestaba 409: la vista
+   * prometía una acción que el backend rechaza.
+   */
   accionesFila(alerta: Alerta): readonly AccionMenu[] {
     const acciones: AccionMenu[] = [];
+    const roles = this.capacidades.codigosRoles();
+    const puedeAprobar = aristaPermitida(roles, alerta.pasoActual, PASO_APROBACION_DEFINITIVA);
+    const puedeDevolver = aristaPermitida(roles, alerta.pasoActual, PASO_REVISION);
 
     if (this.esDirectora()) {
-      if (alerta.pasoActual < PASO_APROBACION_DEFINITIVA) {
+      if (puedeAprobar) {
         acciones.push({ id: 'aprobar', etiqueta: 'Aprobar alerta', seccion: 'Dirección OAIPCS' });
       }
-      acciones.push({
-        id: 'solicitar-modificacion',
-        etiqueta: 'Solicitar modificación',
-        seccion: 'Dirección OAIPCS',
-      });
-      // La Dirección puede devolver la alerta a revisión en cualquier momento.
-      acciones.push({
-        id: 'enviar-revision',
-        etiqueta: 'Enviar a revisión',
-        seccion: 'Dirección OAIPCS',
-      });
+      if (puedeDevolver) {
+        acciones.push({
+          id: 'solicitar-modificacion',
+          etiqueta: 'Solicitar modificación',
+          seccion: 'Dirección OAIPCS',
+        });
+      }
+      if (aristaPermitida(roles, alerta.pasoActual, PASO_ELABORACION)) {
+        // Arista 3→1: la Dirección devuelve el candidato a elaboración cuando lo
+        // que falta es la alerta misma, no la corrección de forma.
+        acciones.push({
+          id: 'devolver-elaboracion',
+          etiqueta: 'Devolver a elaboración',
+          seccion: 'Dirección OAIPCS',
+        });
+      }
+      if (this.puedeArchivar(alerta)) {
+        acciones.push({
+          id: 'archivar',
+          etiqueta: alerta.archivadoEn ? 'Quitar del archivo' : 'Archivar sin caso',
+          seccion: 'Dirección OAIPCS',
+        });
+      }
+    } else {
+      if (puedeDevolver) {
+        acciones.push({
+          id: 'enviar-revision',
+          etiqueta: 'Enviar a revisión',
+          seccion: 'Flujo',
+        });
+      }
+      if (aristaPermitida(roles, alerta.pasoActual, PASO_REMISION)) {
+        // Arista 3→4: sin esta acción el circuito no podía salir de la aprobación
+        // definitiva desde la interfaz, porque el servicio de agente no es
+        // «Dirección» y «Enviar a revisión» no es su movimiento.
+        acciones.push({
+          id: 'remitir',
+          etiqueta: 'Ordenar remisión',
+          seccion: 'Flujo',
+        });
+      }
+      if (aristaPermitida(roles, alerta.pasoActual, PASO_ELABORACION)) {
+        // Arista 2→1: el sectorista devuelve a elaboración un candidato que no
+        // sustenta la alerta (la Dirección usa la misma acción desde el paso 3).
+        acciones.push({
+          id: 'devolver-elaboracion',
+          etiqueta: 'Devolver a elaboración',
+          seccion: 'Flujo',
+        });
+      }
+      if (aristaPermitida(roles, alerta.pasoActual, PASO_ARCHIVO)) {
+        // Arista 4→5: cierre del expediente. Faltaba en la UI y el circuito no
+        // tenía forma de archivar desde la remisión; el sectorista es su dueño.
+        acciones.push({
+          id: 'archivar-flujo',
+          etiqueta: 'Archivar alerta',
+          seccion: 'Flujo',
+        });
+      }
     }
 
     acciones.push(
-      { id: 'modificar', etiqueta: 'Modificar', seccion: 'Gestión' },
-      { id: 'whatsapp', etiqueta: 'Enviar por mensajería instantánea', seccion: 'Gestión' },
+      { id: 'modificar', etiqueta: 'Modificar', seccion: 'Otras acciones' },
+      { id: 'whatsapp', etiqueta: 'Enviar por mensajería instantánea', seccion: 'Otras acciones' },
     );
 
-    if (this.puedeArchivar(alerta)) {
-      acciones.push({
-        id: 'archivar',
-        etiqueta: alerta.archivadoEn ? 'Quitar del archivo' : 'Archivar sin caso',
-        seccion: 'Gestión',
-      });
+    // El triaje es escritura: sólo se ofrece a quien ya puede modificar la
+    // alerta. El endpoint exige además motivo, que el diálogo recoge.
+    if (this.capacidades.puedeModificar(alerta.clasificacion)) {
+      acciones.push(
+        { id: 'descartar', etiqueta: 'Descartar alerta', seccion: 'Otras acciones' },
+        { id: 'marcar-duplicada', etiqueta: 'Marcar como duplicada', seccion: 'Otras acciones' },
+      );
     }
 
     return acciones;
@@ -749,6 +1048,12 @@ export class AlertasPage {
       case 'enviar-revision':
         this.pedirRevisionFila(alerta);
         break;
+      case 'remitir':
+        this.enviarAccionFila(alerta, PASO_REMISION, alerta.pasoActual);
+        break;
+      case 'devolver-elaboracion':
+        this.pedirDevolucionFila(alerta);
+        break;
       case 'modificar':
         this.abrir(alerta, 'editar');
         break;
@@ -757,6 +1062,15 @@ export class AlertasPage {
         break;
       case 'archivar':
         this.abrirArchivo(alerta);
+        break;
+      case 'archivar-flujo':
+        this.enviarAccionFila(alerta, PASO_ARCHIVO, alerta.pasoActual);
+        break;
+      case 'descartar':
+        this.abrirTriaje(alerta, 'descartar');
+        break;
+      case 'marcar-duplicada':
+        this.abrirTriaje(alerta, 'duplicada');
         break;
     }
   }
@@ -768,6 +1082,7 @@ export class AlertasPage {
     this.aviso.set(null);
     this.aprobacionFila.set(null);
     this.revisionFila.set(null);
+    this.devolucionFila.set(null);
     this.deshacerFila.set(null);
     this.modoPanel.set(modo);
     this.alertaAbierta.set(alerta);
@@ -780,6 +1095,8 @@ export class AlertasPage {
     this.errorGuardado.set(null);
     this.aviso.set(null);
     this.aprobacionFila.set(null);
+    this.revisionFila.set(null);
+    this.devolucionFila.set(null);
     this.deshacerFila.set(null);
     this.avisoAlta.set(null);
     this.modoPanel.set('ver');
@@ -790,8 +1107,12 @@ export class AlertasPage {
 
   /** Las alertas se anulan con el privilegio de anulación y sobre su clasificación. */
   puedeAnular(alerta: Alerta): boolean {
+    // La acción queda reservada a la Dirección (o al administrador), aunque la
+    // base se la permitiera a otro perfil. `puedeAnularAlertas` incluye a
+    // `direccion_oaipcs`, a quien la matriz de roles le niega `puede_eliminar`.
+    if (!this.esDirectora() && !this.capacidades.esAdmin()) return false;
     return (
-      this.capacidades.puedeEliminar() && this.capacidades.puedeModificar(alerta.clasificacion)
+      this.capacidades.puedeAnularAlertas() && this.capacidades.puedeModificar(alerta.clasificacion)
     );
   }
 
@@ -799,9 +1120,10 @@ export class AlertasPage {
    * Archivar sólo aplica a alertas sin caso vinculado y vigentes (no anuladas).
    * Desarchivar siempre se permite: devuelve la fila a las colas aunque mientras
    * tanto haya ganado un caso. Archivar no es anular: no exige el privilegio de
-   * borrado, sino de escritura.
+   * borrado, sino el de escritura, y sólo lo ofrece la Dirección.
    */
   puedeArchivar(alerta: Alerta): boolean {
+    if (!this.esDirectora() && !this.capacidades.esAdmin()) return false;
     if (!this.capacidades.puedeModificar(alerta.clasificacion)) return false;
     if (alerta.archivadoEn) return !alerta.anuladoEn;
     return !alerta.casoId && !alerta.anuladoEn;
@@ -822,6 +1144,8 @@ export class AlertasPage {
     }
     this.deshacerFila.set(null);
     this.avisoFila.set(null);
+    this.revisionFila.set(null);
+    this.devolucionFila.set(null);
     this.aprobacionFila.set({ alerta, paso: PASO_APROBACION_DEFINITIVA });
   }
 
@@ -862,6 +1186,7 @@ export class AlertasPage {
     this.deshacerFila.set(null);
     this.avisoFila.set(null);
     this.aprobacionFila.set(null);
+    this.devolucionFila.set(null);
     this.revisionFila.set({ alerta, paso: PASO_REVISION });
   }
 
@@ -888,6 +1213,47 @@ export class AlertasPage {
 
   cancelarRevisionFila(): void {
     this.revisionFila.set(null);
+  }
+
+  private pedirDevolucionFila(alerta: Alerta): void {
+    if (!this.capacidades.puedeModificar(alerta.clasificacion)) {
+      this.avisoFila.set({
+        id: alerta.id,
+        texto: 'Su rol no permite devolver esta alerta a elaboración.',
+        tipo: 'error',
+      });
+      return;
+    }
+    this.deshacerFila.set(null);
+    this.avisoFila.set(null);
+    this.aprobacionFila.set(null);
+    this.revisionFila.set(null);
+    this.devolucionFila.set({ alerta, paso: PASO_ELABORACION });
+  }
+
+  confirmarDevolucionFila(): void {
+    const pendiente = this.devolucionFila();
+    if (!pendiente || this.enviandoFila()) return;
+
+    const { alerta, paso } = pendiente;
+    this.devolucionFila.set(null);
+    if (!alerta.id) return;
+
+    if (!this.capacidades.puedeModificar(alerta.clasificacion)) {
+      this.avisoFila.set({
+        id: alerta.id,
+        texto: 'Su rol no permite devolver esta alerta a elaboración.',
+        tipo: 'error',
+      });
+      return;
+    }
+
+    this.deshacerFila.set(null);
+    this.enviarAccionFila(alerta, paso, alerta.pasoActual);
+  }
+
+  cancelarDevolucionFila(): void {
+    this.devolucionFila.set(null);
   }
 
   deshacerAccionFila(): void {
@@ -927,7 +1293,15 @@ export class AlertasPage {
     });
   }
 
-  /** PATCH común de las acciones de flujo de la fila. */
+  /**
+   * PATCH común de las acciones de flujo de la fila.
+   *
+   * La API valida la transición (`validarTransicionPaso`): un paso que no
+   * corresponde al rol responde 409 con `TRANSICION_NO_PERMITIDA`. El menú ya
+   * filtra con `aristaPermitida`, así que este error debería ser excepcional —lo
+   * provoca, por ejemplo, que el paso de la fila esté desactualizado respecto de
+   * la base—; se muestra en el aviso de la fila igual que cualquier otro fallo.
+   */
   private enviarAccionFila(alerta: Alerta, paso: number, pasoPrevio: number): void {
     if (!alerta.id) return;
     this.enviandoFila.set(alerta.id);
@@ -1006,9 +1380,12 @@ export class AlertasPage {
     this.alertaWhatsapp.set(null);
   }
 
-  /** Texto inicial de la ventana de WhatsApp: la plantilla guardada o la generada. */
+  /**
+   * Texto inicial de la ventana de WhatsApp: la plantilla guardada o la
+   * generada. Si ya llegó el caso vinculado, la plantilla anexa su sección.
+   */
   mensajeWhatsapp(alerta: Alerta): string {
-    return alerta.plantillaWhatsapp ?? plantillaWhatsapp(alerta);
+    return alerta.plantillaWhatsapp ?? plantillaWhatsapp(alerta, this.casoWhatsapp());
   }
 
   /* ---------------------------------------------------------------------- *
@@ -1073,6 +1450,143 @@ export class AlertasPage {
   }
 
   /* ---------------------------------------------------------------------- *
+   * Triaje (descartar / marcar duplicada)
+   * ---------------------------------------------------------------------- */
+
+  abrirTriaje(alerta: Alerta, modo: ModoTriaje): void {
+    if (!alerta.id) return;
+    if (!this.capacidades.puedeModificar(alerta.clasificacion)) {
+      this.avisoFila.set({
+        id: alerta.id,
+        texto: 'Su rol no permite triar esta alerta.',
+        tipo: 'error',
+      });
+      return;
+    }
+
+    this.aprobacionFila.set(null);
+    this.deshacerFila.set(null);
+    this.errorTriaje.set(null);
+    this.candidatosTriaje.set([]);
+    this.errorCandidatosTriaje.set(null);
+    this.verificandoTriaje.set(false);
+    this.alertaTriaje.set({ alerta, modo });
+
+    // En modo duplicada se ofrecen candidatos antes de escribir el código.
+    if (modo === 'duplicada') this.buscarCandidatosTriaje(alerta);
+  }
+
+  cerrarTriaje(): void {
+    if (this.enviandoTriaje()) return;
+    this.turnoTriaje += 1; // Invalida respuestas de una búsqueda en vuelo.
+    this.alertaTriaje.set(null);
+    this.errorTriaje.set(null);
+    this.candidatosTriaje.set([]);
+    this.errorCandidatosTriaje.set(null);
+    this.verificandoTriaje.set(false);
+  }
+
+  /**
+   * Pide `GET /v1/alerts/duplicados` con el código actual como `alerta` para que
+   * el servidor excluya la propia fila. El endpoint exige además un título: se
+   * reenvía el de la alerta; sin título la API responde 422 y el modal lo muestra
+   * como aviso, sin bloquear la escritura manual del código.
+   */
+  buscarCandidatosTriaje(alerta: Alerta): void {
+    const turno = ++this.turnoTriaje;
+    this.verificandoTriaje.set(true);
+    this.errorCandidatosTriaje.set(null);
+    this.candidatosTriaje.set([]);
+
+    const clave = (alerta.codigo || alerta.id).trim();
+    const url = urlConParametros(urlApi('/v1/alerts/duplicados'), {
+      titulo: alerta.titulo ?? '',
+      alerta: clave,
+    });
+
+    this.http.get<unknown>(url).subscribe({
+      next: (bruto) => {
+        if (turno !== this.turnoTriaje) return;
+        this.verificandoTriaje.set(false);
+        this.candidatosTriaje.set(aDuplicadosAlerta(bruto).candidatos);
+      },
+      error: (fallo: unknown) => {
+        if (turno !== this.turnoTriaje) return;
+        this.verificandoTriaje.set(false);
+        this.errorCandidatosTriaje.set(this.mensajeDeError(fallo));
+      },
+    });
+  }
+
+  /**
+   * `{id}` de `/v1/red-radar/{id}/triaje` acepta uuid o código legible; se envía
+   * el código por legibilidad y se recarga el listado para reflejar el estado.
+   */
+  confirmarTriaje(resultado: ResultadoTriaje): void {
+    const pendiente = this.alertaTriaje();
+    if (!pendiente || this.enviandoTriaje()) return;
+
+    const { alerta, modo } = pendiente;
+    const motivo = resultado.motivo.trim();
+    const clave = (alerta.codigo || alerta.id).trim();
+    if (!motivo || !clave) return;
+
+    const cuerpo: Record<string, unknown> = {
+      estado: modo === 'duplicada' ? 'duplicada' : 'descartada',
+      motivo,
+    };
+    const codigoOriginal = resultado.duplicadaDeCodigo?.trim();
+    if (modo === 'duplicada' && codigoOriginal) cuerpo['duplicadaDeCodigo'] = codigoOriginal;
+
+    this.enviandoTriaje.set(true);
+    this.errorTriaje.set(null);
+
+    this.http
+      .patch<unknown>(urlApi(`/v1/red-radar/${encodeURIComponent(clave)}/triaje`), cuerpo)
+      .subscribe({
+        next: () => {
+          this.enviandoTriaje.set(false);
+          this.alertaTriaje.set(null);
+          this.candidatosTriaje.set([]);
+          this.avisoFila.set({
+            id: alerta.id,
+            texto:
+              modo === 'duplicada'
+                ? `${alerta.codigo || 'La alerta'} quedó marcada como duplicada.`
+                : `${alerta.codigo || 'La alerta'} quedó descartada.`,
+            tipo: 'ok',
+          });
+          this.listado.recargar();
+          if (this.seleccionadaId() === alerta.id) this.detalle.recargar();
+        },
+        error: (fallo: unknown) => {
+          this.enviandoTriaje.set(false);
+          this.errorTriaje.set(this.mensajeDeError(fallo));
+        },
+      });
+  }
+
+  /** Abre el panel de una alerta pedida por `?abrir=` aunque no esté en la página. */
+  private abrirPorCodigo(codigo: string): void {
+    this.errorAbrir.set(null);
+    this.http.get<unknown>(urlApi(`/v1/alerts/${encodeURIComponent(codigo)}`)).subscribe({
+      next: (bruto) => {
+        const detalle = aDetalleAlerta(bruto);
+        if (!detalle.alerta.id) {
+          this.errorAbrir.set(`No se encontró la alerta «${codigo}».`);
+          return;
+        }
+        this.abrir(detalle.alerta);
+      },
+      error: (fallo: unknown) => {
+        this.errorAbrir.set(
+          `No se pudo abrir la alerta «${codigo}»: ${this.mensajeDeError(fallo)}`,
+        );
+      },
+    });
+  }
+
+  /* ---------------------------------------------------------------------- *
    * Anulación
    * ---------------------------------------------------------------------- */
 
@@ -1130,6 +1644,18 @@ export class AlertasPage {
     this.errorGuardado.set(null);
     this.aviso.set(null);
     this.modoPanel.set('ver');
+    this.errorAbrir.set(null);
+
+    // La apertura por `?abrir=` se limpia al cerrar para que recargar la página
+    // no vuelva a abrir el panel.
+    if (this.ruta.snapshot.queryParamMap.has('abrir')) {
+      void this.router.navigate([], {
+        relativeTo: this.ruta,
+        queryParams: { abrir: null },
+        queryParamsHandling: 'merge',
+        replaceUrl: true,
+      });
+    }
   }
 
   recargarListado(): void {
@@ -1230,6 +1756,26 @@ export class AlertasPage {
   /* ---------------------------------------------------------------------- *
    * Filtros
    * ---------------------------------------------------------------------- */
+
+  /**
+   * Desplegable de «Búsqueda avanzada»: caso, archivo y limpieza. Se cierra con
+   * el clic de fuera o con Escape; un clic dentro no lo cierra, porque los
+   * selects y «Limpiar filtros» se usan con el panel abierto.
+   */
+  readonly avanzadaAbierta = signal(false);
+
+  /** Contenedor del botón y del panel: distingue el clic de dentro del de fuera. */
+  private readonly filtrosAvanzados = viewChild<ElementRef<HTMLElement>>('filtrosAvanzados');
+
+  /** «Búsqueda avanzada · activos»: los filtros del panel que no están vacíos. */
+  readonly filtrosAvanzadosActivos = computed(() => {
+    const filtros = this.filtros();
+    return filtros.sinCaso !== '' || filtros.archivados !== '';
+  });
+
+  alternarAvanzada(): void {
+    this.avanzadaAbierta.update((abierto) => !abierto);
+  }
 
   buscar(evento: Event): void {
     const valor = (evento.target as HTMLInputElement).value;

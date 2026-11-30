@@ -28,7 +28,6 @@ import { aCaso } from '../../dominio/mapeo';
 import type { Caso } from '../../dominio/modelos';
 import { BarraSeleccionComponent } from '../../shared/ui/barra-seleccion.component';
 
-import { ExportarMenuComponent } from '../../shared/ui/exportar-menu.component';
 import { IconoComponent } from '../../shared/ui/icono.component';
 import { salirModal } from '../../shared/ui/modal-salida';
 import { OrdenTabla } from '../../shared/ui/orden-tabla';
@@ -70,13 +69,7 @@ const FILTROS_INICIALES: FiltrosDemandas = {
  */
 @Component({
   selector: 'app-demandas-sin-caso',
-  imports: [
-    IconoComponent,
-    PaginacionComponent,
-    BarraSeleccionComponent,
-    ExportarMenuComponent,
-    ThOrdenDirective,
-  ],
+  imports: [IconoComponent, PaginacionComponent, BarraSeleccionComponent, ThOrdenDirective],
   templateUrl: './demandas-sin-caso.page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
@@ -353,6 +346,17 @@ export class DemandasSinCasoPage {
       clearTimeout(this.temporizador);
       clearTimeout(this.temporizadorCaso);
     });
+
+    // Escape cierra la vinculación sólo si está abierta: la página vive siempre
+    // montada, así que la señal de estado es la que manda.
+    const alEscape = (evento: KeyboardEvent): void => {
+      if (evento.key !== 'Escape') return;
+      if (!this.demandaElegida()) return;
+      evento.preventDefault();
+      this.cerrarVinculo();
+    };
+    document.addEventListener('keydown', alEscape);
+    this.destruccion.onDestroy(() => document.removeEventListener('keydown', alEscape));
   }
 
   /* ------------------------------------------------------------------ *
@@ -425,6 +429,11 @@ export class DemandasSinCasoPage {
       this.paginaCasos.set(1);
       this.errorVinculo.set(null);
     });
+  }
+
+  /** El clic fuera cierra; arrastrar dentro del contenido no. */
+  alFondo(evento: MouseEvent): void {
+    if (evento.target === evento.currentTarget) this.cerrarVinculo();
   }
 
   buscarCaso(evento: Event): void {

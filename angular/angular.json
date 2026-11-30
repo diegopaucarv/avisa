@@ -31,7 +31,7 @@
               "src/styles/theme-dark-overrides.css",
               "node_modules/leaflet/dist/leaflet.css"
             ],
-            "allowedCommonJsDependencies": ["leaflet"],
+            "allowedCommonJsDependencies": ["leaflet", "exceljs"],
             "outputPath": "dist/avisa"
           },
           "configurations": {
@@ -74,7 +74,12 @@
           "defaultConfiguration": "development"
         },
         "test": {
-          "builder": "@angular/build:unit-test"
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "runner": "vitest",
+            "tsConfig": "tsconfig.spec.json",
+            "include": ["**/*.spec.ts"]
+          }
         }
       }
     }

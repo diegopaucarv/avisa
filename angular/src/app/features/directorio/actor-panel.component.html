@@ -1,4 +1,4 @@
-<div class="drawer-scrim" (keydown)="alTecla($event)">
+<div class="drawer-scrim" (click)="alFondo($event)" (keydown)="alTecla($event)">
   <aside
     #panel
     class="drawer"
@@ -22,7 +22,27 @@
             } @else {
               {{ iniciales() }}
             }
+            @if (editando()) {
+              <button
+                type="button"
+                class="panel-foto-editar"
+                aria-label="Cambiar la fotografía del actor"
+                title="Cambiar la fotografía"
+                (click)="abrirSelectorFoto()"
+              >
+                <app-icono nombre="lapiz" [tamano]="16" />
+              </button>
+            }
           </span>
+          <input
+            #fotoInput
+            class="foto-input"
+            type="file"
+            accept="image/*"
+            aria-hidden="true"
+            tabindex="-1"
+            (change)="alSeleccionarFoto($event)"
+          />
           <div class="panel-identidad">
             <h2 id="actor-panel-titulo" [attr.title]="a.nombre">{{ a.nombre }}</h2>
             @if (a.cargo) {
@@ -39,14 +59,43 @@
           </div>
         </div>
 
-        <button
-          type="button"
-          class="icon-button"
-          aria-label="Cerrar la ficha del actor"
-          (click)="cerrarConSalida()"
-        >
-          <app-icono nombre="cerrar" [tamano]="18" />
-        </button>
+        <div class="panel-cabecera-acciones">
+          @if (puedeEditar() && !editando()) {
+            <app-boton-accion
+              icono="lapiz"
+              etiqueta="Editar"
+              [ariaLabel]="'Editar a ' + a.nombre"
+              [titulo]="'Editar a ' + a.nombre"
+              (accion)="iniciarEdicion()"
+            />
+            @if (a.activo) {
+              <app-boton-accion
+                icono="papelera"
+                etiqueta="Dar de baja"
+                tono="peligro"
+                [ariaLabel]="'Dar de baja a ' + a.nombre"
+                [titulo]="'Dar de baja a ' + a.nombre"
+                (accion)="solicitarBaja.emit()"
+              />
+            } @else {
+              <app-boton-accion
+                icono="papelera"
+                etiqueta="Restaurar"
+                [ariaLabel]="'Restaurar a ' + a.nombre"
+                [titulo]="'Restaurar a ' + a.nombre"
+                (accion)="solicitarRestaurar.emit()"
+              />
+            }
+          }
+          <button
+            type="button"
+            class="icon-button"
+            aria-label="Cerrar la ficha del actor"
+            (click)="cerrarConSalida()"
+          >
+            <app-icono nombre="cerrar" [tamano]="18" />
+          </button>
+        </div>
       </header>
 
       <div class="drawer-body">
@@ -59,8 +108,15 @@
             <p class="panel-nota" id="actor-editor-titulo">
               Los cambios se guardan en la ficha del actor. El DNI se descifra al abrir esta edición
               y la consulta queda auditada. Teléfono y correo se guardan cifrados; déjelos vacíos
-              para no cambiarlos. La fotografía se gestiona por otro canal.
+              para no cambiarlos.
             </p>
+
+            @if (avisoFoto(); as aviso) {
+              <p class="panel-nota" role="status">
+                <app-icono nombre="info" [tamano]="12" />
+                <span>{{ aviso }}</span>
+              </p>
+            }
 
             <section class="actor-bloque" aria-labelledby="bloque-datos">
               <h3 id="bloque-datos">Datos personales y filiación</h3>
@@ -136,25 +192,104 @@
                 />
                 <span class="actor-pista">Se guarda cifrado. Déjelo vacío para no cambiarlo.</span>
               </label>
-              <label class="ancho">
-                Fotografía
-                <button type="button" class="button-secondary" disabled>
-                  Cambiar fotografía (no disponible)
-                </button>
-                <span class="actor-pista">La carga de imágenes no está habilitada aquí.</span>
-              </label>
             </section>
 
             <section class="actor-bloque" aria-labelledby="bloque-representatividad">
               <h3 id="bloque-representatividad">Representatividad e institución</h3>
-              <label>
-                Cargo
-                <input
-                  maxlength="150"
-                  [value]="borrador().cargo"
-                  (input)="actualizarTexto('cargo', $event)"
-                />
-              </label>
+              <div class="ancho combo-org-campo">
+                <span class="combo-org-etiqueta">Organización / Institución</span>
+                <div class="combo-org" (keydown)="alTeclaOrganizacion($event)">
+                  <button
+                    type="button"
+                    class="combo-org-disparador"
+                    role="combobox"
+                    aria-haspopup="listbox"
+                    aria-controls="actor-org-lista"
+                    aria-label="Buscar organización del directorio"
+                    [attr.aria-expanded]="comboOrgAbierto()"
+                    [attr.aria-activedescendant]="
+                      comboOrgIndice() >= 0 ? 'actor-org-op-' + comboOrgIndice() : null
+                    "
+                    (click)="alternarComboOrganizacion()"
+                  >
+                    <span class="combo-org-valor">
+                      @if (borrador().organizacion) {
+                        <span class="panel-valor">{{ borrador().organizacion }}</span>
+                      } @else {
+                        <span class="panel-vacio">Buscar organización…</span>
+                      }
+                    </span>
+                    <app-icono nombre="chevron-abajo" [tamano]="14" />
+                  </button>
+
+                  @if (comboOrgAbierto()) {
+                    <div class="combo-org-panel">
+                      <div class="combo-org-buscador">
+                        <app-icono nombre="buscar" [tamano]="13" />
+                        <input
+                          type="text"
+                          role="combobox"
+                          aria-autocomplete="list"
+                          aria-controls="actor-org-lista"
+                          aria-label="Buscar organización por nombre o abreviatura"
+                          placeholder="Buscar por nombre o abreviatura…"
+                          autocomplete="off"
+                          [attr.aria-expanded]="true"
+                          [attr.aria-activedescendant]="
+                            comboOrgIndice() >= 0 ? 'actor-org-op-' + comboOrgIndice() : null
+                          "
+                          [value]="comboOrgBusqueda()"
+                          (input)="alBuscarOrganizacion($event)"
+                        />
+                      </div>
+
+                      <ul
+                        id="actor-org-lista"
+                        class="combo-org-lista"
+                        role="listbox"
+                        aria-label="Organizaciones del directorio"
+                      >
+                        @if (orgOpciones().length === 0) {
+                          <li class="combo-org-vacio" role="presentation">
+                            {{ orgCargando() ? 'Buscando organizaciones…' : 'Sin coincidencias.' }}
+                          </li>
+                        }
+                        @for (org of orgOpciones(); track org.id; let i = $index) {
+                          <li role="presentation">
+                            <button
+                              type="button"
+                              class="combo-org-opcion"
+                              role="option"
+                              [id]="'actor-org-op-' + i"
+                              [attr.aria-selected]="org.nombre === borrador().organizacion"
+                              [class.combo-org-resaltado]="i === comboOrgIndice()"
+                              (click)="elegirOrganizacion(org)"
+                            >
+                              <span class="combo-org-nombre">{{ org.nombre }}</span>
+                              @if (org.abreviatura) {
+                                <span class="combo-org-abrev">{{ org.abreviatura }}</span>
+                              }
+                            </button>
+                          </li>
+                        }
+                      </ul>
+
+                      <div class="combo-org-pie">
+                        <button
+                          type="button"
+                          class="combo-org-nueva"
+                          (click)="irNuevaOrganizacion()"
+                        >
+                          ＋ Añadir nueva organización
+                        </button>
+                      </div>
+                    </div>
+                  }
+                </div>
+                <span class="actor-pista"
+                  >Se vincula la persona a una organización del directorio.</span
+                >
+              </div>
               <label>
                 Abreviatura
                 <input
@@ -163,10 +298,13 @@
                   (input)="actualizarTexto('abreviatura', $event)"
                 />
               </label>
-              <label class="ancho">
-                Organización / Institución
-                <input [value]="a.organizacionAncla ?? ''" placeholder="sin dato" disabled />
-                <span class="actor-pista">El vínculo institucional se edita en el padrón.</span>
+              <label>
+                Cargo
+                <input
+                  maxlength="150"
+                  [value]="borrador().cargo"
+                  (input)="actualizarTexto('cargo', $event)"
+                />
               </label>
             </section>
 
@@ -223,6 +361,20 @@
             <section class="actor-bloque" aria-labelledby="bloque-clasificacion">
               <h3 id="bloque-clasificacion">Clasificación territorial y rol</h3>
               <label>
+                Región
+                <select [value]="borrador().region" (change)="actualizarTexto('region', $event)">
+                  <option value="">Sin región</option>
+                  @for (region of regiones(); track region.valor) {
+                    <option [value]="region.valor">{{ region.etiqueta }}</option>
+                  }
+                </select>
+                @if (!borrador().region && regionesDerivadas().length > 0) {
+                  <span class="actor-pista"
+                    >Derivada de sus casos: {{ regionDerivadaTexto() }}</span
+                  >
+                }
+              </label>
+              <label>
                 Tipo de actor
                 <select [value]="borrador().tipo" (change)="actualizarTexto('tipo', $event)">
                   <option value="">Sin tipo</option>
@@ -231,18 +383,20 @@
                   }
                 </select>
               </label>
-              <label>
-                Nivel de gobierno
-                <select
-                  [value]="borrador().nivelGobierno"
-                  (change)="actualizarTexto('nivelGobierno', $event)"
-                >
-                  <option value="">Sin especificar</option>
-                  @for (nivel of nivelesGobierno; track nivel) {
-                    <option [value]="nivel">{{ nivel }}</option>
-                  }
-                </select>
-              </label>
+              @if (esTipoPublico()) {
+                <label>
+                  Nivel de gobierno
+                  <select
+                    [value]="borrador().nivelGobierno"
+                    (change)="actualizarTexto('nivelGobierno', $event)"
+                  >
+                    <option value="">Sin especificar</option>
+                    @for (nivel of nivelesGobierno; track nivel) {
+                      <option [value]="nivel">{{ nivel }}</option>
+                    }
+                  </select>
+                </label>
+              }
               <label>
                 Función
                 <select [value]="borrador().funcion" (change)="actualizarTexto('funcion', $event)">
@@ -264,25 +418,12 @@
                   }
                 </select>
               </label>
-              <label>
-                Categoría
-                <input
-                  maxlength="40"
-                  [value]="borrador().categoria"
-                  (input)="actualizarTexto('categoria', $event)"
-                />
-              </label>
-              <label>
-                Región
-                <input [value]="a.region ?? ''" placeholder="sin dato" disabled />
-                <span class="actor-pista">La región viene del registro territorial.</span>
-              </label>
             </section>
 
             <section class="actor-bloque" aria-labelledby="bloque-perfil">
-              <h3 id="bloque-perfil">Descripción del perfil</h3>
+              <h3 id="bloque-perfil">Ámbito de acción</h3>
               <label class="ancho">
-                Descripción
+                Ámbito de acción
                 <textarea
                   rows="4"
                   maxlength="5000"
@@ -290,6 +431,17 @@
                   (input)="actualizarTexto('perfilDescripcion', $event)"
                 ></textarea>
               </label>
+              <p class="actor-pista ancho">
+                Para llenar los datos que no tienen columna (artes de pesca, inscripción, afiliados,
+                cercanía a PRODUCE, redes), use las secciones «## Organización e inscripción», «##
+                Perfil político y redes» y «## Local», con una línea «- Clave: valor» por dato.
+              </p>
+              <div class="actor-pista-acciones ancho">
+                <button type="button" class="button-secondary" (click)="copiarPlantillaFicha()">
+                  <app-icono nombre="copiar" [tamano]="13" />
+                  {{ plantillaCopiada() ? 'Plantilla copiada' : 'Copiar plantilla' }}
+                </button>
+              </div>
             </section>
 
             @if (errorEdicion(); as error) {
@@ -317,33 +469,7 @@
         } @else {
           <div class="panel-grid">
             <div class="panel-col">
-              <div class="panel-campo">
-                <span class="panel-etiqueta">DNI</span>
-                @if (piiVisible()) {
-                  @if (datos()?.dni; as dni) {
-                    <span class="panel-dato">
-                      <span class="panel-valor">{{ dni }}</span>
-                      <button type="button" class="boton-copiar" (click)="copiar(dni, $event)">
-                        {{ copiado() === dni ? 'Copiado' : 'Copiar' }}
-                      </button>
-                    </span>
-                  } @else {
-                    <span class="panel-vacio">{{ sinDato }}</span>
-                  }
-                } @else if (sinAutorizacionPii()) {
-                  <span class="panel-vacio">sin autorización</span>
-                } @else if (estadoPii() === 'sin_ficha') {
-                  <span class="panel-vacio">{{ sinDato }}</span>
-                } @else {
-                  <span
-                    class="panel-valor panel-enmascarado"
-                    [attr.title]="'Se descifra al editar la ficha del actor'"
-                  >
-                    {{ mascaraDni }}
-                  </span>
-                }
-              </div>
-
+              <!-- Contacto en orden de lectura: Teléfono → Correo → DNI. -->
               <div class="panel-campo">
                 <span class="panel-etiqueta">Teléfono</span>
                 @if (piiVisible()) {
@@ -406,43 +532,219 @@
                   </span>
                 }
               </div>
+
+              <div class="panel-campo">
+                <span class="panel-etiqueta">DNI</span>
+                @if (piiVisible()) {
+                  @if (datos()?.dni; as dni) {
+                    <span class="panel-dato">
+                      <span class="panel-valor">{{ dni }}</span>
+                      <button type="button" class="boton-copiar" (click)="copiar(dni, $event)">
+                        {{ copiado() === dni ? 'Copiado' : 'Copiar' }}
+                      </button>
+                    </span>
+                  } @else {
+                    <span class="panel-vacio">{{ sinDato }}</span>
+                  }
+                } @else if (sinAutorizacionPii()) {
+                  <span class="panel-vacio">sin autorización</span>
+                } @else if (estadoPii() === 'sin_ficha') {
+                  <span class="panel-vacio">{{ sinDato }}</span>
+                } @else {
+                  <span
+                    class="panel-valor panel-enmascarado"
+                    [attr.title]="'Se descifra al editar la ficha del actor'"
+                  >
+                    {{ mascaraDni }}
+                  </span>
+                }
+              </div>
             </div>
 
             <div class="panel-col">
               <!--
                 Respaldo de 67: si el listado no trae `organizacionAncla` (el backend debe
                 resolverlo con coalesce(organizacion_ancla, membresía vigente) — ver
-                lib/db/repos/actors.ts), la abreviatura queda como texto visible.
+                lib/db/repos/actors.ts), el campo queda en «sin dato».
               -->
-              <div class="panel-campo">
+              <div class="panel-campo combo-org-campo">
                 <span class="panel-etiqueta">Organización</span>
-                @if (a.organizacionAncla) {
-                  <span class="panel-valor">{{ a.organizacionAncla }}</span>
+                <div class="combo-org" (keydown)="alTeclaOrganizacion($event)">
+                  <button
+                    type="button"
+                    class="combo-org-disparador"
+                    role="combobox"
+                    aria-haspopup="listbox"
+                    aria-controls="actor-org-lista"
+                    aria-label="Buscar organización del directorio"
+                    [attr.aria-expanded]="comboOrgAbierto()"
+                    [attr.aria-activedescendant]="
+                      comboOrgIndice() >= 0 ? 'actor-org-op-' + comboOrgIndice() : null
+                    "
+                    (click)="alternarComboOrganizacion()"
+                  >
+                    <span class="combo-org-valor">
+                      @if (a.organizacionAncla) {
+                        <span class="panel-valor">{{ a.organizacionAncla }}</span>
+                      } @else {
+                        <span class="panel-vacio">{{ sinDato }}</span>
+                      }
+                    </span>
+                    <app-icono nombre="chevron-abajo" [tamano]="14" />
+                  </button>
+
+                  @if (comboOrgAbierto()) {
+                    <div class="combo-org-panel">
+                      <div class="combo-org-buscador">
+                        <app-icono nombre="buscar" [tamano]="13" />
+                        <input
+                          type="text"
+                          role="combobox"
+                          aria-autocomplete="list"
+                          aria-controls="actor-org-lista"
+                          aria-label="Buscar organización por nombre o abreviatura"
+                          placeholder="Buscar por nombre o abreviatura…"
+                          autocomplete="off"
+                          [attr.aria-expanded]="true"
+                          [attr.aria-activedescendant]="
+                            comboOrgIndice() >= 0 ? 'actor-org-op-' + comboOrgIndice() : null
+                          "
+                          [value]="comboOrgBusqueda()"
+                          (input)="alBuscarOrganizacion($event)"
+                        />
+                      </div>
+
+                      <ul
+                        id="actor-org-lista"
+                        class="combo-org-lista"
+                        role="listbox"
+                        aria-label="Organizaciones del directorio"
+                      >
+                        @if (orgOpciones().length === 0) {
+                          <li class="combo-org-vacio" role="presentation">
+                            {{ orgCargando() ? 'Buscando organizaciones…' : 'Sin coincidencias.' }}
+                          </li>
+                        }
+                        @for (org of orgOpciones(); track org.id; let i = $index) {
+                          <li role="presentation">
+                            <div
+                              class="combo-org-opcion combo-org-opcion-lectura"
+                              role="option"
+                              [id]="'actor-org-op-' + i"
+                              [attr.aria-selected]="org.nombre === a.organizacionAncla"
+                              [class.combo-org-resaltado]="i === comboOrgIndice()"
+                            >
+                              <span class="combo-org-nombre">{{ org.nombre }}</span>
+                              @if (org.abreviatura) {
+                                <span class="combo-org-abrev">{{ org.abreviatura }}</span>
+                              }
+                            </div>
+                          </li>
+                        }
+                      </ul>
+
+                      <div class="combo-org-pie">
+                        <button
+                          type="button"
+                          class="combo-org-nueva"
+                          (click)="irNuevaOrganizacion()"
+                        >
+                          ＋ Añadir nueva organización
+                        </button>
+                      </div>
+                    </div>
+                  }
+                </div>
+              </div>
+              <div class="panel-campo">
+                <span class="panel-etiqueta">Abreviatura</span>
+                @if (a.abreviatura) {
+                  <span class="panel-valor">{{ a.abreviatura }}</span>
                 } @else {
                   <span class="panel-vacio">{{ sinDato }}</span>
-                }
-                @if (a.abreviatura) {
-                  <span class="panel-pista">{{ a.abreviatura }}</span>
                 }
               </div>
               <div class="panel-campo">
                 <span class="panel-etiqueta">Región</span>
                 @if (a.region) {
                   <span class="panel-valor">{{ a.region }}</span>
+                } @else if (regionesDerivadas().length > 0) {
+                  <span class="panel-valor">{{ regionDerivadaTexto() }}</span>
+                  <span class="panel-pista">Derivada de sus casos</span>
+                } @else {
+                  <span class="panel-vacio">—</span>
+                }
+              </div>
+              <!--
+                Campos que la API ya devuelve y la ficha no pintaba. Se agregan
+                al final del bloque, después de los tres campos de siempre.
+              -->
+              <div class="panel-campo">
+                <span class="panel-etiqueta">Tipo de actor</span>
+                @if (a.tipo) {
+                  <span class="panel-valor">{{ a.tipo }}</span>
                 } @else {
                   <span class="panel-vacio">{{ sinDato }}</span>
                 }
               </div>
               <div class="panel-campo">
-                <span class="panel-etiqueta">Nivel de identificación</span>
-                @if (nivelIdentificacion(); as nivel) {
-                  <span class="panel-valor">{{ nivel }}</span>
+                <span class="panel-etiqueta">Función</span>
+                @if (a.funcion) {
+                  <span class="panel-valor">{{ a.funcion }}</span>
+                } @else {
+                  <span class="panel-vacio">{{ sinDato }}</span>
+                }
+              </div>
+              <div class="panel-campo">
+                <span class="panel-etiqueta">Nivel de gobierno</span>
+                @if (a.nivelGobierno) {
+                  <span class="panel-valor">{{ a.nivelGobierno }}</span>
+                } @else {
+                  <span class="panel-vacio">{{ sinDato }}</span>
+                }
+              </div>
+              <div class="panel-campo">
+                <span class="panel-etiqueta">Distrito</span>
+                @if (a.distrito) {
+                  <span class="panel-valor">{{ a.distrito }}</span>
+                } @else {
+                  <span class="panel-vacio">{{ sinDato }}</span>
+                }
+              </div>
+              <div class="panel-campo">
+                <span class="panel-etiqueta">Categoría</span>
+                @if (a.categoria) {
+                  <span class="panel-valor">{{ a.categoria }}</span>
                 } @else {
                   <span class="panel-vacio">{{ sinDato }}</span>
                 }
               </div>
             </div>
           </div>
+
+          @if (casos().length > 0) {
+            <section class="panel-seccion" aria-labelledby="actor-panel-casos">
+              <h3 id="actor-panel-casos">Casos en los que participa</h3>
+              <ul class="panel-casos">
+                @for (caso of casos(); track caso.codigo) {
+                  <li>
+                    <a
+                      class="panel-caso"
+                      [routerLink]="['/casos', caso.codigo]"
+                      fragment="actores-caso"
+                      [attr.title]="'Abrir el caso ' + caso.codigo"
+                    >
+                      <span class="panel-caso-codigo">{{ caso.codigo }}</span>
+                      <span class="panel-caso-nombre">{{ caso.nombre }}</span>
+                      @if (caso.region) {
+                        <span class="panel-caso-region">{{ caso.region }}</span>
+                      }
+                    </a>
+                  </li>
+                }
+              </ul>
+            </section>
+          }
 
           @if (esOrganizacion()) {
             <section class="panel-seccion" aria-labelledby="actor-panel-ospa">
@@ -486,34 +788,21 @@
                       <span class="panel-vacio">{{ sinDato }}</span>
                     }
                   </div>
+                  <!-- `core.organizaciones.numero_integrantes`: afiliados declarados. -->
+                  <div class="panel-campo">
+                    <span class="panel-etiqueta">Cantidad de afiliados</span>
+                    @if (a.numeroIntegrantes != null) {
+                      <span class="panel-valor">{{ a.numeroIntegrantes }}</span>
+                    } @else {
+                      <span class="panel-vacio">{{ sinDato }}</span>
+                    }
+                  </div>
                 </div>
               </div>
               <p class="panel-nota">
                 <app-icono nombre="info" [tamano]="12" />
                 <span>Los datos OSPA se capturan en la ficha; no se validan contra padrón.</span>
               </p>
-            </section>
-          }
-
-          @if (!esOrganizacion() && membresias().length > 0) {
-            <section class="panel-seccion" aria-labelledby="actor-panel-organizaciones">
-              <h3 id="actor-panel-organizaciones">Organizaciones a las que pertenece</h3>
-              <ul class="panel-organizaciones">
-                @for (membresia of membresias(); track membresia.organizacionId) {
-                  <li>
-                    <span class="panel-valor">{{ membresia.nombre }}</span>
-                    @if (membresia.cargo) {
-                      <span class="panel-pista">{{ membresia.cargo }}</span>
-                    }
-                    @if (membresia.desde || membresia.hasta) {
-                      <span class="panel-pista">
-                        {{ fechaDe(membresia.desde) || sinDato }} —
-                        {{ fechaDe(membresia.hasta) || sinDato }}
-                      </span>
-                    }
-                  </li>
-                }
-              </ul>
             </section>
           }
 
@@ -525,13 +814,65 @@
           -->
 
           <section class="panel-seccion" aria-labelledby="actor-panel-perfil">
-            <h3 id="actor-panel-perfil">Descripción del perfil</h3>
+            <h3 id="actor-panel-perfil">Ámbito de acción</h3>
             @if (a.perfil) {
               <p class="panel-perfil">{{ a.perfil }}</p>
             } @else {
-              <p class="panel-vacio">Sin descripción de perfil registrada.</p>
+              <p class="panel-vacio">Sin ámbito de acción registrado.</p>
             }
           </section>
+
+          <!--
+            Datos que no tienen columna en la base y se escriben en la
+            descripción libre con la plantilla de `docs/plantilla-ficha-actor.md`.
+            Sólo se pinta la sección si la ficha siguió la plantilla en algún
+            campo; el texto legado sin formato no llena filas vacías.
+          -->
+          @if (hayComplementarios()) {
+            <section class="panel-seccion" aria-labelledby="actor-panel-complementarios">
+              <h3 id="actor-panel-complementarios">Datos complementarios</h3>
+              <p class="panel-nota">
+                <app-icono nombre="info" [tamano]="12" />
+                <span>Leídos de la descripción libre; no son columnas de la base.</span>
+              </p>
+              <div class="panel-col">
+                @for (fila of complementarios(); track fila.etiqueta) {
+                  <div class="panel-campo">
+                    <span class="panel-etiqueta">{{ fila.etiqueta }}</span>
+                    @if (fila.valor) {
+                      <span class="panel-valor">{{ fila.valor }}</span>
+                    } @else {
+                      <span class="panel-vacio">—</span>
+                    }
+                  </div>
+                }
+              </div>
+            </section>
+          }
+
+          <!--
+            Locales donde el actor figura como responsable. La relación todavía
+            no se puede resolver en la base (`core.local_responsables` está
+            vacía y no tiene `actor_uid`), así que `localesDelActor` llega vacío
+            y el bloque no se pinta. El mapeo ya lo lee: en cuanto la API
+            devuelva el array, la ficha funciona sin cambios.
+          -->
+          @if (a.localesDelActor.length > 0) {
+            <section class="panel-seccion" aria-labelledby="actor-panel-locales">
+              <h3 id="actor-panel-locales">Locales</h3>
+              <div class="panel-col">
+                @for (local of a.localesDelActor; track local.id) {
+                  <div class="panel-campo">
+                    <span class="panel-etiqueta">{{ local.codigo || 'Sin código' }}</span>
+                    <span class="panel-valor">{{ local.nombre }}</span>
+                    @if (local.direccion) {
+                      <span class="panel-pista">{{ local.direccion }}</span>
+                    }
+                  </div>
+                }
+              </div>
+            </section>
+          }
 
           <span [class]="'panel-posicionamiento ' + clasePosicionamiento()">
             {{ a.posicionamiento || 'Sin posicionamiento registrado' }}
@@ -543,29 +884,10 @@
         <footer class="drawer-foot panel-pie">
           <button type="button" class="button-secondary" (click)="alternarLista.emit()">
             <app-icono nombre="reloj-mas" [tamano]="14" />
-            {{ enLista() ? 'Quitar de lista' : 'Agregar a lista temporal' }}
+            {{
+              enLista() ? 'Quitar de la lista de asistencia' : 'Agregar a la lista de asistencia'
+            }}
           </button>
-          <div class="panel-pie-acciones">
-            @if (puedeEditar()) {
-              @if (a.activo) {
-                <button type="button" class="button-secondary" (click)="solicitarBaja.emit()">
-                  Dar de baja
-                </button>
-              } @else {
-                <button type="button" class="button-secondary" (click)="solicitarRestaurar.emit()">
-                  Restaurar
-                </button>
-              }
-            }
-            <button type="button" class="button-secondary" (click)="cerrarConSalida()">
-              Cerrar
-            </button>
-            @if (puedeEditar()) {
-              <button type="button" class="button-primary" (click)="iniciarEdicion()">
-                Editar
-              </button>
-            }
-          </div>
         </footer>
       }
     }

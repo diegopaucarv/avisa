@@ -505,10 +505,6 @@ type Fila = {
                 >
                   {{ confirmando() ? 'Vinculando…' : 'Confirmar y vincular' }}
                 </button>
-              } @else {
-                <button type="button" class="button-secondary" (click)="cerrarModal()">
-                  {{ resultado() ? 'Cerrar' : 'Cancelar' }}
-                </button>
               }
             </div>
           </footer>
@@ -1166,7 +1162,7 @@ export class ListaAsistenciaComponent {
 
   constructor() {
     this.cargarReuniones('');
-    afterNextRender(() => this.dialogo()?.nativeElement.focus());
+    afterNextRender(() => this.dialogo()?.nativeElement.focus({ preventScroll: true }));
 
     this.destruir.onDestroy(() => {
       if (this.timerReunion) clearTimeout(this.timerReunion);

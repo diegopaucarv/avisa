@@ -1,0 +1,4541 @@
+{
+  "generado_en": "2026-11-26T18:40:06+00:00",
+  "fuente": {
+    "dsn_etiqueta": "NEON_OWNER_URL",
+    "destino": "ep-dry-credit-b8r79d79-pooler.c-14.us-east-1.aws.neon.tech/avisa",
+    "solo_lectura": true,
+    "consulta": "SELECT únicamente"
+  },
+  "umbrales": {
+    "fuzzy": 0.92,
+    "embeddings": 0.9,
+    "compatibilidad_grupo": 0.88,
+    "max_miembros_por_grupo": 12
+  },
+  "resumen": {
+    "universo": {
+      "actores": 1190,
+      "actores_con_nombre": 1190,
+      "organizaciones": 224,
+      "organizaciones_con_razon_social": 224,
+      "filas_analizadas": 1414,
+      "filas_analizables": 1190,
+      "filas_espejo_excluidas": 224
+    },
+    "grupos": {
+      "total": 135,
+      "por_motivo": {
+        "exacto": 42,
+        "siglas": 27,
+        "similitud": 50,
+        "tipo": 16
+      },
+      "por_recomendacion": {
+        "fusionar": 7,
+        "corregir_tipo": 16,
+        "revisar": 112,
+        "ninguna": 0
+      },
+      "filas_afectadas": 252
+    },
+    "inconsistencias": {
+      "total": 44,
+      "por_tipo": {
+        "naturaleza_incorrecta": 16,
+        "organizacion_sin_razon_social": 0,
+        "actor_sin_nombre": 0,
+        "abreviatura_vacia_con_sigla_en_nombre": 28
+      }
+    },
+    "pares": {
+      "fuzzy_sobre_umbral": 21,
+      "embeddings_sobre_umbral": 160
+    },
+    "embeddings": {
+      "modelo": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+      "estado": "ok",
+      "detalle": "1190 textos codificados en CPU"
+    },
+    "relacion_actor_organizacion": {
+      "actor_uid_compartidos": 224,
+      "organizaciones": 224,
+      "nota": "`core.organizaciones.actor_uid` referencia a `core.actores`: compartir uid es la relación estructural, no un duplicado. Esos pares se excluyen de los grupos."
+    }
+  },
+  "grupos": [
+    {
+      "clave": "nombre:fernando alarcon diaz",
+      "motivo": "exacto",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "42accd9a-df36-40d0-a73c-59f8661baff6",
+          "nombre": "Fernando Alarcón Díaz",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor público"
+        },
+        {
+          "tabla": "core.actores",
+          "id": "b10876e3-dd96-4d6d-bcc3-51b7af1893a1",
+          "nombre": "Fernando Alarcón Díaz",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor público"
+        },
+        {
+          "tabla": "core.actores",
+          "id": "d9c2d43b-4d19-4f29-ace1-c191d3e675c7",
+          "nombre": "Fernando Alarcón Díaz",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor público"
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 1.0,
+      "nota": "homónimos posibles entre personas; verificar región y tipo antes de fusionar"
+    },
+    {
+      "clave": "nombre:jose luis alvarez saba",
+      "motivo": "exacto",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "29a89642-c40e-43c0-a6ee-2542c8ce950e",
+          "nombre": "Jose Luis Alvarez Saba",
+          "siglas": [
+            "COPAP"
+          ],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social"
+        },
+        {
+          "tabla": "core.actores",
+          "id": "ba1cb1d4-d529-457a-b0aa-b540b97633b3",
+          "nombre": "Jose Luis Alvarez Saba",
+          "siglas": [
+            "COPAP"
+          ],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social"
+        },
+        {
+          "tabla": "core.actores",
+          "id": "067a3900-e4c9-4eb0-98a9-f950461b5daa",
+          "nombre": "José Luis Álvarez Saba",
+          "siglas": [
+            "COPAP"
+          ],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social"
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 1.0,
+      "nota": "homónimos posibles entre personas; verificar región y tipo antes de fusionar",
+      "motivos_adicionales": [
+        "siglas"
+      ]
+    },
+    {
+      "clave": "nombre:nestor sipion bernal",
+      "motivo": "exacto",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "257ba48e-67af-4403-b15e-94c56d10c0ba",
+          "nombre": "Néstor Sipion Bernal",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social"
+        },
+        {
+          "tabla": "core.actores",
+          "id": "50ff0efc-6557-4dac-9f31-21d765a50535",
+          "nombre": "Néstor Sipion Bernal",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social"
+        },
+        {
+          "tabla": "core.actores",
+          "id": "7f0342b5-709a-45a2-9c24-6436a15e4156",
+          "nombre": "Néstor Sipion Bernal",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social"
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 1.0,
+      "nota": "homónimos posibles entre personas; verificar región y tipo antes de fusionar"
+    },
+    {
+      "clave": "nombre:absalon asencio acuna",
+      "motivo": "exacto",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "ba41e265-09b2-4c1a-92d6-68ee23524682",
+          "nombre": "Absalon Asencio Acuña",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social"
+        },
+        {
+          "tabla": "core.actores",
+          "id": "d7791fc5-03bc-4230-a101-9b516fecd3ad",
+          "nombre": "Absalon Asencio Acuña",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social"
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 1.0,
+      "nota": "homónimos posibles entre personas; verificar región y tipo antes de fusionar"
+    },
+    {
+      "clave": "nombre:ampa paita",
+      "motivo": "exacto",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "0bd88f88-e6f3-45c4-9652-7868683a226b",
+          "nombre": "AMPA PAITA",
+          "siglas": [],
+          "naturaleza": "organizacion",
+          "tipo_actor": "Actor social",
+          "espejo_en": "core.organizaciones"
+        },
+        {
+          "tabla": "core.actores",
+          "id": "cfd17aa4-8532-4109-9474-5964c1998982",
+          "nombre": "AMPA Paita",
+          "siglas": [
+            "AMPA"
+          ],
+          "naturaleza": "organizacion",
+          "tipo_actor": "Actor social",
+          "espejo_en": "core.organizaciones"
+        }
+      ],
+      "recomendacion": "fusionar",
+      "puntaje": 1.0
+    },
+    {
+      "clave": "nombre:angella ivonne guzman alejos",
+      "motivo": "exacto",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "bd474664-3960-48e0-b620-379f468052a6",
+          "nombre": "Angella Ivonne Guzmán Alejos",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor público"
+        },
+        {
+          "tabla": "core.actores",
+          "id": "bed41dd8-01b8-4d9e-866f-ae674f51cb21",
+          "nombre": "Angella Ivonne Guzmán Alejos",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor público"
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 1.0,
+      "nota": "homónimos posibles entre personas; verificar región y tipo antes de fusionar"
+    },
+    {
+      "clave": "nombre:asociacion de pescadores artesanales dedicados a la extraccion de pota perico y otros parachique la bocana",
+      "motivo": "exacto",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "000ee1fc-8a7d-4074-a9e9-f3ed40004fad",
+          "nombre": "ASOCIACION DE PESCADORES ARTESANALES DEDICADOS A LA EXTRACCION DE POTA PERICO Y OTROS PARACHIQUE LA BOCANA",
+          "siglas": [],
+          "naturaleza": "organizacion",
+          "tipo_actor": "Actor social",
+          "espejo_en": "core.organizaciones"
+        },
+        {
+          "tabla": "core.actores",
+          "id": "0f0e1d7b-0f20-47b0-90e5-044972e78586",
+          "nombre": "Asociación de Pescadores Artesanales Dedicados a la Extracción de Pota, Perico y Otros Parachique – La Bocana",
+          "siglas": [
+            "APADEXPO PARACHIQUE LA BOCANA"
+          ],
+          "naturaleza": "organizacion",
+          "tipo_actor": "Actor social",
+          "espejo_en": "core.organizaciones"
+        }
+      ],
+      "recomendacion": "fusionar",
+      "puntaje": 1.0
+    },
+    {
+      "clave": "nombre:asociacion nacional de armadores pesqueros de la ley n 26920",
+      "motivo": "exacto",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "3c3f4ab7-71ed-4049-98c8-7dd287f95374",
+          "nombre": "Asociación Nacional de Armadores Pesqueros de la Ley N.° 26920",
+          "siglas": [],
+          "naturaleza": "organizacion",
+          "tipo_actor": "Actor social",
+          "espejo_en": "core.organizaciones"
+        },
+        {
+          "tabla": "core.actores",
+          "id": "5787d7a6-2462-4867-980e-d26cabf4b2a1",
+          "nombre": "Asociación Nacional de Armadores Pesqueros de la Ley N.º 26920",
+          "siglas": [],
+          "naturaleza": "organizacion",
+          "tipo_actor": "Actor social",
+          "espejo_en": "core.organizaciones"
+        }
+      ],
+      "recomendacion": "fusionar",
+      "puntaje": 1.0
+    },
+    {
+      "clave": "nombre:carlos moulet cedillo",
+      "motivo": "exacto",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "373275b0-0ddf-4a3d-aeb3-9e93b1dd78f8",
+          "nombre": "Carlos Moulet Cedillo",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor público"
+        },
+        {
+          "tabla": "core.actores",
+          "id": "73481c25-0e6c-4c9f-a14e-e69090240902",
+          "nombre": "Carlos Moulet Cedillo",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor público"
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 1.0,
+      "nota": "homónimos posibles entre personas; verificar región y tipo antes de fusionar"
+    },
+    {
+      "clave": "nombre:cesar jose bernabe perez",
+      "motivo": "exacto",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "4cb8e943-0bf1-472c-b034-acd5b8c9c1d1",
+          "nombre": "César José Bernabé Pérez",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor público"
+        },
+        {
+          "tabla": "core.actores",
+          "id": "f52b1ee3-20e3-4267-9ead-17a5cd1659b1",
+          "nombre": "César José Bernabé Pérez",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor público"
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 1.0,
+      "nota": "homónimos posibles entre personas; verificar región y tipo antes de fusionar"
+    },
+    {
+      "clave": "nombre:christian antonio flores magino",
+      "motivo": "exacto",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "223c5262-3be3-4353-bf7d-362c00e53eb7",
+          "nombre": "Christian Antonio Flores Magino",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor público"
+        },
+        {
+          "tabla": "core.actores",
+          "id": "3e7587f8-e504-4386-b622-5ff33f65f6ba",
+          "nombre": "Christian Antonio Flores Magino",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor público"
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 1.0,
+      "nota": "homónimos posibles entre personas; verificar región y tipo antes de fusionar"
+    },
+    {
+      "clave": "nombre:cooperativa pesquera de armadores de altura parachique",
+      "motivo": "exacto",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "9ea25b8c-0b3f-4325-a0d8-b235687afc58",
+          "nombre": "Cooperativa Pesquera de Armadores de Altura Parachique",
+          "siglas": [],
+          "naturaleza": "organizacion",
+          "tipo_actor": "Actor social",
+          "espejo_en": "core.organizaciones"
+        },
+        {
+          "tabla": "core.actores",
+          "id": "c26faa1c-a556-4fa2-ad3d-4b177ba99bf3",
+          "nombre": "Cooperativa Pesquera de Armadores de Altura Parachique",
+          "siglas": [],
+          "naturaleza": "organizacion",
+          "tipo_actor": "Actor social",
+          "espejo_en": "core.organizaciones"
+        }
+      ],
+      "recomendacion": "fusionar",
+      "puntaje": 1.0
+    },
+    {
+      "clave": "nombre:daniel hermoza negreiros",
+      "motivo": "exacto",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "81a11130-2130-49f1-86a6-3cbcb71c4dfe",
+          "nombre": "Daniel Hermoza Negreiros",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social"
+        },
+        {
+          "tabla": "core.actores",
+          "id": "e179b4c6-5502-40a6-9318-af646ea2a4f1",
+          "nombre": "Daniel Hermoza Negreiros",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social"
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 1.0,
+      "nota": "homónimos posibles entre personas; verificar región y tipo antes de fusionar"
+    },
+    {
+      "clave": "nombre:edgar quispe remon",
+      "motivo": "exacto",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "3c3443c4-8d24-4f10-8653-209bb194466b",
+          "nombre": "Edgar Quispe Remon",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor público"
+        },
+        {
+          "tabla": "core.actores",
+          "id": "69474895-712a-4406-a3ec-e74dd51ee96b",
+          "nombre": "Edgar Quispe Remon",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor público"
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 1.0,
+      "nota": "homónimos posibles entre personas; verificar región y tipo antes de fusionar"
+    },
+    {
+      "clave": "nombre:edith bautista leon",
+      "motivo": "exacto",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "9331fd65-743a-46b3-9544-c47a3b3007bb",
+          "nombre": "Edith Bautista Leon",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor público"
+        },
+        {
+          "tabla": "core.actores",
+          "id": "f118d323-c90d-4dd7-9478-667dd8d6c55f",
+          "nombre": "Edith Bautista Leon",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor público"
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 1.0,
+      "nota": "homónimos posibles entre personas; verificar región y tipo antes de fusionar"
+    },
+    {
+      "clave": "nombre:felix antonio ipanaque jimenez",
+      "motivo": "exacto",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "f71b976a-1a19-4008-98fa-4407f27492fd",
+          "nombre": "Felix antonio Ipanaque Jimenez",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social"
+        },
+        {
+          "tabla": "core.actores",
+          "id": "5a1eba75-4feb-4a28-8775-69223ba0518f",
+          "nombre": "Félix Antonio Ipanaque Jimenez",
+          "siglas": [
+            "SUPP"
+          ],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social"
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 1.0,
+      "nota": "homónimos posibles entre personas; verificar región y tipo antes de fusionar"
+    },
+    {
+      "clave": "nombre:felix fabian puente de la vega chumbe",
+      "motivo": "exacto",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "dfd57147-e6ed-4299-a087-e6b253a222e4",
+          "nombre": "Félix Fabián Puente de la Vega Chumbe",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor público"
+        },
+        {
+          "tabla": "core.actores",
+          "id": "ef7af604-eff5-4334-8b51-3c682bc3f00b",
+          "nombre": "Félix Fabián Puente de la Vega Chumbe",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor público"
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 1.0,
+      "nota": "homónimos posibles entre personas; verificar región y tipo antes de fusionar"
+    },
+    {
+      "clave": "nombre:freddy orlando galan fiestas",
+      "motivo": "exacto",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "63cdcd35-ec7c-4838-a460-d2d7f0c10fde",
+          "nombre": "Freddy Orlando Galan Fiestas",
+          "siglas": [
+            "CPSJL"
+          ],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social"
+        },
+        {
+          "tabla": "core.actores",
+          "id": "ba01f332-a350-4464-a16e-04467e718f51",
+          "nombre": "Freddy Orlando Galán Fiestas",
+          "siglas": [
+            "AAPA - San José"
+          ],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social"
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 1.0,
+      "nota": "homónimos posibles entre personas; verificar región y tipo antes de fusionar"
+    },
+    {
+      "clave": "nombre:gilmer marcelo flores",
+      "motivo": "exacto",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "059d75ef-636f-4693-8945-ac3a665f3b15",
+          "nombre": "Gilmer Marcelo Flores",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor público"
+        },
+        {
+          "tabla": "core.actores",
+          "id": "2685a9b6-8521-41d2-89e0-112046a980fd",
+          "nombre": "Gilmer Marcelo Flores",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor público"
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 1.0,
+      "nota": "homónimos posibles entre personas; verificar región y tipo antes de fusionar"
+    },
+    {
+      "clave": "nombre:harriet jasmine gomez moncada",
+      "motivo": "exacto",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "5f18a39f-e00a-4715-bdb6-458bdddd3e81",
+          "nombre": "Harriet Jasmine Gómez Moncada",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor público"
+        },
+        {
+          "tabla": "core.actores",
+          "id": "742ac1b0-069c-47d0-9c1e-06cf1915201b",
+          "nombre": "Harriet Jasmine Gómez Moncada",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor público"
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 1.0,
+      "nota": "homónimos posibles entre personas; verificar región y tipo antes de fusionar"
+    },
+    {
+      "clave": "nombre:harry jhon hawkins mederos",
+      "motivo": "exacto",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "35f9d7dc-68af-4a95-a187-93b536845364",
+          "nombre": "Harry Jhon Hawkins Mederos",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor público"
+        },
+        {
+          "tabla": "core.actores",
+          "id": "7da311d2-fd6a-472c-bd84-08a76e4d7fb2",
+          "nombre": "Harry Jhon Hawkins Mederos",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor público"
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 1.0,
+      "nota": "homónimos posibles entre personas; verificar región y tipo antes de fusionar"
+    },
+    {
+      "clave": "nombre:heberton lopez davila",
+      "motivo": "exacto",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "2e30f3e7-7659-4949-8184-718c8f76ad22",
+          "nombre": "Heberton López Dávila",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor público"
+        },
+        {
+          "tabla": "core.actores",
+          "id": "dfc58f11-443b-4e4d-b284-3005a9a05eec",
+          "nombre": "Heberton López Dávila",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor público"
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 1.0,
+      "nota": "homónimos posibles entre personas; verificar región y tipo antes de fusionar"
+    },
+    {
+      "clave": "nombre:hector rolando flores panta",
+      "motivo": "exacto",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "ebe04bbb-e82e-463a-ac30-8ebc0d073723",
+          "nombre": "Hector Rolando Flores Panta",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social"
+        },
+        {
+          "tabla": "core.actores",
+          "id": "530e8d6d-149d-481c-b7b1-5a2638cd062d",
+          "nombre": "Héctor Rolando Flores Panta",
+          "siglas": [
+            "SUPP"
+          ],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social"
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 1.0,
+      "nota": "homónimos posibles entre personas; verificar región y tipo antes de fusionar"
+    },
+    {
+      "clave": "nombre:hugo vila gomez s",
+      "motivo": "exacto",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "b5977cb9-5c03-413a-a3a1-3cf6b2ad02fc",
+          "nombre": "Hugo Vila Gómez (s)",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor público"
+        },
+        {
+          "tabla": "core.actores",
+          "id": "f4589a33-368c-4e7c-afdc-8e8c798a2469",
+          "nombre": "Hugo Vila Gómez (s)",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor público"
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 1.0,
+      "nota": "homónimos posibles entre personas; verificar región y tipo antes de fusionar"
+    },
+    {
+      "clave": "nombre:jorge galan fiestas",
+      "motivo": "exacto",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "3eb0c9b5-de5f-429f-a92d-37223a07b520",
+          "nombre": "Jorge Galan Fiestas",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social"
+        },
+        {
+          "tabla": "core.actores",
+          "id": "2c790d91-4d66-4529-9041-7b978b9c5250",
+          "nombre": "Jorge Galán Fiestas",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social"
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 1.0,
+      "nota": "homónimos posibles entre personas; verificar región y tipo antes de fusionar"
+    },
+    {
+      "clave": "nombre:jose ernesto montalva de falla",
+      "motivo": "exacto",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "1e5d8239-430c-4a6a-bcf5-55e6e0718965",
+          "nombre": "José Ernesto Montalva De Falla",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor público"
+        },
+        {
+          "tabla": "core.actores",
+          "id": "5bedc339-63c2-4a47-b90b-c5fcd77a6459",
+          "nombre": "José Ernesto Montalva De Falla",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor público"
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 1.0,
+      "nota": "homónimos posibles entre personas; verificar región y tipo antes de fusionar"
+    },
+    {
+      "clave": "nombre:jose remigio collazos fiestas",
+      "motivo": "exacto",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "7d4b3486-aa9d-46fd-b7e8-e098b5e6b9b3",
+          "nombre": "Jose remigio Collazos Fiestas",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social"
+        },
+        {
+          "tabla": "core.actores",
+          "id": "0034ed04-37bf-47ff-814e-a19ab0d1343a",
+          "nombre": "José Remigio Collazos Fiestas",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social"
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 1.0,
+      "nota": "homónimos posibles entre personas; verificar región y tipo antes de fusionar"
+    },
+    {
+      "clave": "nombre:jose sixto panta ramirez",
+      "motivo": "exacto",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "1b2b7cc7-db63-4fb2-bc89-b77ec22de462",
+          "nombre": "Jose Sixto panta Ramirez",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social"
+        },
+        {
+          "tabla": "core.actores",
+          "id": "14fcb8ca-737c-45c1-9d63-0b3ea995f835",
+          "nombre": "José Sixto Panta Ramírez",
+          "siglas": [
+            "TALARA"
+          ],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social"
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 1.0,
+      "nota": "homónimos posibles entre personas; verificar región y tipo antes de fusionar"
+    },
+    {
+      "clave": "nombre:juan felix vite fiestas",
+      "motivo": "exacto",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "986eb016-a5cb-4187-b5f2-2b6d53808de9",
+          "nombre": "Juan Felix Vite Fiestas",
+          "siglas": [
+            "Talara"
+          ],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social"
+        },
+        {
+          "tabla": "core.actores",
+          "id": "db5b7319-3bbc-4b64-892d-681c026caac3",
+          "nombre": "Juan Felix Vite Fiestas",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social"
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 1.0,
+      "nota": "homónimos posibles entre personas; verificar región y tipo antes de fusionar"
+    },
+    {
+      "clave": "nombre:lourdes del pilar alvarez chavez",
+      "motivo": "exacto",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "236f4860-78ac-42a4-98d6-ee78eabd541e",
+          "nombre": "Lourdes del Pilar Álvarez Chávez",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor público"
+        },
+        {
+          "tabla": "core.actores",
+          "id": "a2b7235e-4d27-4450-a1e1-af8874b5aa53",
+          "nombre": "Lourdes del Pilar Álvarez Chávez",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor público"
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 1.0,
+      "nota": "homónimos posibles entre personas; verificar región y tipo antes de fusionar"
+    },
+    {
+      "clave": "nombre:luis diaz",
+      "motivo": "exacto",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "3a5d5da1-75d7-4ad5-bc02-1296e9075bf7",
+          "nombre": "Luis Díaz",
+          "siglas": [
+            "Federación de Pescadores Artesanales, Ancestrales y Tradicionales"
+          ],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social"
+        },
+        {
+          "tabla": "core.actores",
+          "id": "e107d3ba-7534-41ef-bd03-5fa6611e0bdf",
+          "nombre": "Luis Díaz",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social"
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 1.0,
+      "nota": "homónimos posibles entre personas; verificar región y tipo antes de fusionar"
+    },
+    {
+      "clave": "nombre:martinez carrasco manuel ramos",
+      "motivo": "exacto",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "6f4bb816-fdb3-4974-89a8-ab9da9204b15",
+          "nombre": "Martínez Carrasco Manuel Ramos",
+          "siglas": [
+            "Mar de Grau"
+          ],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social"
+        },
+        {
+          "tabla": "core.actores",
+          "id": "c4e87bb5-4147-4753-8ffd-cd00dd6340c5",
+          "nombre": "martinez Carrasco Manuel Ramos",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social"
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 1.0,
+      "nota": "homónimos posibles entre personas; verificar región y tipo antes de fusionar"
+    },
+    {
+      "clave": "nombre:marybel vidal matos",
+      "motivo": "exacto",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "656ba756-eea4-448d-adaf-6070a2471f5b",
+          "nombre": "Marybel Vidal Matos",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor público"
+        },
+        {
+          "tabla": "core.actores",
+          "id": "ab02e98a-7dd4-4453-85a6-dc198a256cca",
+          "nombre": "Marybel Vidal Matos",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor público"
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 1.0,
+      "nota": "homónimos posibles entre personas; verificar región y tipo antes de fusionar"
+    },
+    {
+      "clave": "nombre:monica patricia saavedra chumbe",
+      "motivo": "exacto",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "5ba16dbf-5c75-4813-9e27-4f11e72cc47c",
+          "nombre": "Mónica Patricia Saavedra Chumbe",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor público"
+        },
+        {
+          "tabla": "core.actores",
+          "id": "ac991691-5b76-4fbe-b970-48a8322c9799",
+          "nombre": "Mónica Patricia Saavedra Chumbe",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor público"
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 1.0,
+      "nota": "homónimos posibles entre personas; verificar región y tipo antes de fusionar"
+    },
+    {
+      "clave": "nombre:patricia lacey morales franco",
+      "motivo": "exacto",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "010997c6-2843-4570-aadf-50874d60cbb1",
+          "nombre": "Patricia Lacey Morales Franco",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor público"
+        },
+        {
+          "tabla": "core.actores",
+          "id": "0c7bf0e1-60ac-4be5-a4f1-e1933d6c2ccb",
+          "nombre": "Patricia Lacey Morales Franco",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor público"
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 1.0,
+      "nota": "homónimos posibles entre personas; verificar región y tipo antes de fusionar"
+    },
+    {
+      "clave": "nombre:renato guevara carrasco",
+      "motivo": "exacto",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "02e605b0-2df9-4fb8-b42b-d6a84cb17362",
+          "nombre": "Renato Guevara Carrasco",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor público"
+        },
+        {
+          "tabla": "core.actores",
+          "id": "7ce20ed8-5dc3-438a-b56c-aef0f896d368",
+          "nombre": "Renato Guevara Carrasco",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor público"
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 1.0,
+      "nota": "homónimos posibles entre personas; verificar región y tipo antes de fusionar"
+    },
+    {
+      "clave": "nombre:renzo jose figueroa palomino",
+      "motivo": "exacto",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "7f71d8b8-f6fd-48e7-8651-d1f0b6526d25",
+          "nombre": "Renzo José Figueroa Palomino",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor público"
+        },
+        {
+          "tabla": "core.actores",
+          "id": "da2d9116-bab3-41b8-8666-b6bdcbfffc25",
+          "nombre": "Renzo José Figueroa Palomino",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor público"
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 1.0,
+      "nota": "homónimos posibles entre personas; verificar región y tipo antes de fusionar"
+    },
+    {
+      "clave": "nombre:sergio rodriguez soria",
+      "motivo": "exacto",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "d9e27297-438a-407b-8700-3269d1c86b2f",
+          "nombre": "Sergio Rodriguez Soria",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor público"
+        },
+        {
+          "tabla": "core.actores",
+          "id": "edcb640b-8731-4af5-905c-e025622db4b9",
+          "nombre": "Sergio Rodriguez Soria",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor público"
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 1.0,
+      "nota": "homónimos posibles entre personas; verificar región y tipo antes de fusionar"
+    },
+    {
+      "clave": "nombre:sociedad nacional de pesca artesanal del peru",
+      "motivo": "exacto",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "32a9793a-6464-4e6b-b634-25f1f87a3bd5",
+          "nombre": "Sociedad Nacional de Pesca Artesanal del Perú",
+          "siglas": [],
+          "naturaleza": "organizacion",
+          "tipo_actor": "Actor social",
+          "espejo_en": "core.organizaciones"
+        },
+        {
+          "tabla": "core.actores",
+          "id": "4a457a8f-feaf-4d07-aab8-53ead7a31ca5",
+          "nombre": "Sociedad Nacional de Pesca Artesanal del Perú",
+          "siglas": [
+            "SONAPESCAL"
+          ],
+          "naturaleza": "organizacion",
+          "tipo_actor": "Actor social",
+          "espejo_en": "core.organizaciones"
+        }
+      ],
+      "recomendacion": "fusionar",
+      "puntaje": 1.0
+    },
+    {
+      "clave": "nombre:valeria mezarina avia",
+      "motivo": "exacto",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "d4b8c4ea-2503-4b72-a1a5-8fc4394e556b",
+          "nombre": "Valeria Mezarina Avia",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor privado"
+        },
+        {
+          "tabla": "core.actores",
+          "id": "ecd2103a-8a0a-4ad4-b5fa-1ec3593cfd8b",
+          "nombre": "Valeria Mezarina Avia",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social"
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 1.0,
+      "nota": "homónimos posibles entre personas; verificar región y tipo antes de fusionar"
+    },
+    {
+      "clave": "nombre:veronica alberca estela",
+      "motivo": "exacto",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "6c0b67f5-4f07-490a-83e1-69fad041d89b",
+          "nombre": "Veronica Alberca Estela",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social"
+        },
+        {
+          "tabla": "core.actores",
+          "id": "d968c009-398c-46c3-97ce-761caadc12c8",
+          "nombre": "Veronica Alberca Estela",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social"
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 1.0,
+      "nota": "homónimos posibles entre personas; verificar región y tipo antes de fusionar"
+    },
+    {
+      "clave": "nombre:walter sipion huamanchumo",
+      "motivo": "exacto",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "3e12df3a-d580-4747-a23d-1c41cce50266",
+          "nombre": "Walter Sipion Huamanchumo",
+          "siglas": [
+            "ANAP"
+          ],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social"
+        },
+        {
+          "tabla": "core.actores",
+          "id": "e1fa2f3c-3c36-45cc-af21-2e2426e1e511",
+          "nombre": "Walter Sipión Huamanchumo",
+          "siglas": [
+            "Asoc. Armadores Insdustriales"
+          ],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social"
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 1.0,
+      "nota": "homónimos posibles entre personas; verificar región y tipo antes de fusionar"
+    },
+    {
+      "clave": "tipo:014cdbec-84a1-4e65-8460-ab4d7520a1de",
+      "motivo": "tipo",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "014cdbec-84a1-4e65-8460-ab4d7520a1de",
+          "nombre": "Percy Choque Curasi - Sindicato Unificado de Pescadores Artesanales del Puerto de Ilo - SUPAPI",
+          "siglas": [
+            "SUPAPI"
+          ],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social",
+          "palabra_detectada": "sindicato"
+        }
+      ],
+      "recomendacion": "corregir_tipo",
+      "puntaje": null,
+      "nota": "figura como persona pero el nombre contiene «sindicato», término de organización"
+    },
+    {
+      "clave": "tipo:209b236f-bcc8-4231-8c94-362ba21c305c",
+      "motivo": "tipo",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "209b236f-bcc8-4231-8c94-362ba21c305c",
+          "nombre": "Luis Díaz Barroso - Federación de Pescadres Artesanales Ancestrales y Tradicionales de los distritos de Ventanilla, San Rosa, Ancón, Aucallama y Chancay.",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social",
+          "palabra_detectada": "federacion"
+        }
+      ],
+      "recomendacion": "corregir_tipo",
+      "puntaje": null,
+      "nota": "figura como persona pero el nombre contiene «federacion», término de organización"
+    },
+    {
+      "clave": "tipo:20d16885-358f-4c1e-95fc-9c95b45d500d",
+      "motivo": "tipo",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "20d16885-358f-4c1e-95fc-9c95b45d500d",
+          "nombre": "Zenón Gallegos Ferrel - Asociación Sindicato de Pescadores Artesanales de Chancay",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social",
+          "palabra_detectada": "asociacion"
+        }
+      ],
+      "recomendacion": "corregir_tipo",
+      "puntaje": null,
+      "nota": "figura como persona pero el nombre contiene «asociacion», término de organización"
+    },
+    {
+      "clave": "tipo:40f3daed-4464-48c5-9e93-bcafda32fc85",
+      "motivo": "tipo",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "40f3daed-4464-48c5-9e93-bcafda32fc85",
+          "nombre": "Juan José Orbezo del Rosario - Asociación de José Silverio Olaya Balandra Chorrillos",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social",
+          "palabra_detectada": "asociacion"
+        }
+      ],
+      "recomendacion": "corregir_tipo",
+      "puntaje": null,
+      "nota": "figura como persona pero el nombre contiene «asociacion», término de organización"
+    },
+    {
+      "clave": "tipo:52da2d87-505a-4432-ac5e-779870ffaaa7",
+      "motivo": "tipo",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "52da2d87-505a-4432-ac5e-779870ffaaa7",
+          "nombre": "Abelardo Chiroque Mayo - Asociación de Pescadores Artesanales de Ancón- APESCAA",
+          "siglas": [
+            "APESCAA"
+          ],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social",
+          "palabra_detectada": "asociacion"
+        }
+      ],
+      "recomendacion": "corregir_tipo",
+      "puntaje": null,
+      "nota": "figura como persona pero el nombre contiene «asociacion», término de organización"
+    },
+    {
+      "clave": "tipo:6192c409-6d93-4a7f-b179-bb07cb953dd2",
+      "motivo": "tipo",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "6192c409-6d93-4a7f-b179-bb07cb953dd2",
+          "nombre": "Caril Patiño - Asociación de Exportadores y Acopiadores de Porductos Hidrobiológicos y Artesanales del Perú (AEPHAP)",
+          "siglas": [
+            "AEPHAP"
+          ],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social",
+          "palabra_detectada": "asociacion"
+        }
+      ],
+      "recomendacion": "corregir_tipo",
+      "puntaje": null,
+      "nota": "figura como persona pero el nombre contiene «asociacion», término de organización"
+    },
+    {
+      "clave": "tipo:8bad57a4-a4a9-4340-a852-252cd3cd33cb",
+      "motivo": "tipo",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "8bad57a4-a4a9-4340-a852-252cd3cd33cb",
+          "nombre": "Julio Fiestas Ruiz - Gremio de Pescadores Artesanales de Parachique Sechura",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social",
+          "palabra_detectada": "gremio"
+        }
+      ],
+      "recomendacion": "corregir_tipo",
+      "puntaje": null,
+      "nota": "figura como persona pero el nombre contiene «gremio», término de organización"
+    },
+    {
+      "clave": "tipo:b0fd885f-bb66-409a-b57c-46aa4f53fb36",
+      "motivo": "tipo",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "b0fd885f-bb66-409a-b57c-46aa4f53fb36",
+          "nombre": "OSPAs de Tumbes",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social",
+          "palabra_detectada": "ospas"
+        }
+      ],
+      "recomendacion": "corregir_tipo",
+      "puntaje": null,
+      "nota": "figura como persona pero el nombre contiene «ospas», término de organización"
+    },
+    {
+      "clave": "tipo:be0db888-3439-4dc6-8243-44e46195a08b",
+      "motivo": "tipo",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "be0db888-3439-4dc6-8243-44e46195a08b",
+          "nombre": "Freddy Victor Hidalgo Arenas - Asociación de José Silverio Olaya Balandra Chorrillos",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social",
+          "palabra_detectada": "asociacion"
+        }
+      ],
+      "recomendacion": "corregir_tipo",
+      "puntaje": null,
+      "nota": "figura como persona pero el nombre contiene «asociacion», término de organización"
+    },
+    {
+      "clave": "tipo:bf1654c2-59a6-492e-bf30-530c9e005907",
+      "motivo": "tipo",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "bf1654c2-59a6-492e-bf30-530c9e005907",
+          "nombre": "Otto Cordero - Asociación de Pescadores de Altura del Puerto de Ilo.",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social",
+          "palabra_detectada": "asociacion"
+        }
+      ],
+      "recomendacion": "corregir_tipo",
+      "puntaje": null,
+      "nota": "figura como persona pero el nombre contiene «asociacion», término de organización"
+    },
+    {
+      "clave": "tipo:c2b93470-9554-4e06-a3cd-1c7dfd4af9af",
+      "motivo": "tipo",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "c2b93470-9554-4e06-a3cd-1c7dfd4af9af",
+          "nombre": "Elizar Medina - Asociación de Pescadores Artesanales del distrito de Aucallama APADA",
+          "siglas": [
+            "APADA"
+          ],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social",
+          "palabra_detectada": "asociacion"
+        }
+      ],
+      "recomendacion": "corregir_tipo",
+      "puntaje": null,
+      "nota": "figura como persona pero el nombre contiene «asociacion», término de organización"
+    },
+    {
+      "clave": "tipo:c8c18f61-281e-4cd9-a95c-d7434b470b72",
+      "motivo": "tipo",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "c8c18f61-281e-4cd9-a95c-d7434b470b72",
+          "nombre": "Jorge Luis Cuya - Asociación de Paseo Turístico Perla del Pacífico",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social",
+          "palabra_detectada": "asociacion"
+        }
+      ],
+      "recomendacion": "corregir_tipo",
+      "puntaje": null,
+      "nota": "figura como persona pero el nombre contiene «asociacion», término de organización"
+    },
+    {
+      "clave": "tipo:ddfd6272-fe46-4e34-9110-cc905bb8bb14",
+      "motivo": "tipo",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "ddfd6272-fe46-4e34-9110-cc905bb8bb14",
+          "nombre": "Eduardo Espinoza Orduña - Asociación Regional de Armadores Artesanales Regionales del Callao",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social",
+          "palabra_detectada": "asociacion"
+        }
+      ],
+      "recomendacion": "corregir_tipo",
+      "puntaje": null,
+      "nota": "figura como persona pero el nombre contiene «asociacion», término de organización"
+    },
+    {
+      "clave": "tipo:eb61ad47-703e-47d6-93f3-9241f8ac224e",
+      "motivo": "tipo",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "eb61ad47-703e-47d6-93f3-9241f8ac224e",
+          "nombre": "Ana Morales - Asociación de Pescdores Artesnales de Mariscos \"La Perla\"",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social",
+          "palabra_detectada": "asociacion"
+        }
+      ],
+      "recomendacion": "corregir_tipo",
+      "puntaje": null,
+      "nota": "figura como persona pero el nombre contiene «asociacion», término de organización"
+    },
+    {
+      "clave": "tipo:f20c2fa2-76b7-48ec-8bd2-329357cd6c22",
+      "motivo": "tipo",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "f20c2fa2-76b7-48ec-8bd2-329357cd6c22",
+          "nombre": "Hugo Vera - Asociación de Productores y Exportadores Pesqueros",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social",
+          "palabra_detectada": "asociacion"
+        }
+      ],
+      "recomendacion": "corregir_tipo",
+      "puntaje": null,
+      "nota": "figura como persona pero el nombre contiene «asociacion», término de organización"
+    },
+    {
+      "clave": "tipo:ffdce033-0644-4ac9-a0a7-a3b89d95ad99",
+      "motivo": "tipo",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "ffdce033-0644-4ac9-a0a7-a3b89d95ad99",
+          "nombre": "Jaime Bojorges Gonzales - Sindicato de Pescadores Artesanales de Buzoss Civiles del Puerto de Ilo SUPABCPI",
+          "siglas": [
+            "SUPABCPI"
+          ],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social",
+          "palabra_detectada": "sindicato"
+        }
+      ],
+      "recomendacion": "corregir_tipo",
+      "puntaje": null,
+      "nota": "figura como persona pero el nombre contiene «sindicato», término de organización"
+    },
+    {
+      "clave": "siglas:AMPA",
+      "motivo": "siglas",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "cfd17aa4-8532-4109-9474-5964c1998982",
+          "nombre": "AMPA Paita",
+          "siglas": [
+            "AMPA"
+          ],
+          "naturaleza": "organizacion",
+          "tipo_actor": "Actor social",
+          "espejo_en": "core.organizaciones",
+          "fuente_sigla": [
+            "nombre_mayusculas"
+          ]
+        },
+        {
+          "tabla": "core.actores",
+          "id": "75fc8925-788e-4323-8713-e9775a01dcae",
+          "nombre": "AMPA Pto Nuevo",
+          "siglas": [
+            "AMPA"
+          ],
+          "naturaleza": "organizacion",
+          "tipo_actor": "Actor social",
+          "espejo_en": "core.organizaciones",
+          "fuente_sigla": [
+            "nombre_mayusculas"
+          ]
+        },
+        {
+          "tabla": "core.actores",
+          "id": "4b25903c-1a86-493f-b25f-2ffdd6f56c80",
+          "nombre": "Jaime Ruiz Anton",
+          "siglas": [
+            "AMPA"
+          ],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social",
+          "fuente_sigla": [
+            "abreviatura"
+          ]
+        },
+        {
+          "tabla": "core.actores",
+          "id": "4bb9d807-778d-4778-9c60-eada3251443c",
+          "nombre": "Jose Máximo Tume Ruiz",
+          "siglas": [
+            "AMPA"
+          ],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social",
+          "fuente_sigla": [
+            "abreviatura"
+          ]
+        },
+        {
+          "tabla": "core.actores",
+          "id": "3f604cc8-7aa2-4714-8d47-63227d353136",
+          "nombre": "Juan Cherre Nunura",
+          "siglas": [
+            "AMPA"
+          ],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social",
+          "fuente_sigla": [
+            "abreviatura"
+          ]
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 0.5833,
+      "nota": "sigla compartida entre personas y organizaciones"
+    },
+    {
+      "clave": "siglas:ANAP",
+      "motivo": "siglas",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "0c74d67f-7696-4cb1-88bb-42022499f622",
+          "nombre": "Cristobal Sandoval Peralta",
+          "siglas": [
+            "ANAP"
+          ],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social",
+          "fuente_sigla": [
+            "abreviatura"
+          ]
+        },
+        {
+          "tabla": "core.actores",
+          "id": "d9c5c782-6b8b-4a7a-a54b-ab54402f332e",
+          "nombre": "Omar Joel Jacinto Fiestas",
+          "siglas": [
+            "ANAP"
+          ],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social",
+          "fuente_sigla": [
+            "abreviatura"
+          ]
+        },
+        {
+          "tabla": "core.actores",
+          "id": "6b0c0ebb-34e2-480e-8515-1b8020c1d4f7",
+          "nombre": "Victor German Orosco Nunton",
+          "siglas": [
+            "ANAP"
+          ],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social",
+          "fuente_sigla": [
+            "abreviatura"
+          ]
+        },
+        {
+          "tabla": "core.actores",
+          "id": "3e12df3a-d580-4747-a23d-1c41cce50266",
+          "nombre": "Walter Sipion Huamanchumo",
+          "siglas": [
+            "ANAP"
+          ],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social",
+          "fuente_sigla": [
+            "abreviatura"
+          ]
+        },
+        {
+          "tabla": "core.actores",
+          "id": "ee61f9e2-8e35-4840-b002-2644ee7a21f4",
+          "nombre": "Yesica Changana Cavero",
+          "siglas": [
+            "ANAP"
+          ],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social",
+          "fuente_sigla": [
+            "abreviatura"
+          ]
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 0.3922,
+      "nota": "sigla compartida; confirmar si son la misma entidad"
+    },
+    {
+      "clave": "siglas:SUPABCPI",
+      "motivo": "siglas",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "e01b754d-9d91-47e9-b4dc-2e33e34eb0f9",
+          "nombre": "Hugo Roque Chana",
+          "siglas": [
+            "SUPABCPI"
+          ],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social",
+          "fuente_sigla": [
+            "abreviatura"
+          ]
+        },
+        {
+          "tabla": "core.actores",
+          "id": "ffdce033-0644-4ac9-a0a7-a3b89d95ad99",
+          "nombre": "Jaime Bojorges Gonzales - Sindicato de Pescadores Artesanales de Buzoss Civiles del Puerto de Ilo SUPABCPI",
+          "siglas": [
+            "SUPABCPI"
+          ],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social",
+          "fuente_sigla": [
+            "nombre_mayusculas"
+          ]
+        },
+        {
+          "tabla": "core.actores",
+          "id": "2424e568-b869-4d86-941e-65aeeeddaf84",
+          "nombre": "Jorge Hurtado - SUPABCPI",
+          "siglas": [
+            "SUPABCPI"
+          ],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social",
+          "fuente_sigla": [
+            "nombre_mayusculas"
+          ]
+        },
+        {
+          "tabla": "core.actores",
+          "id": "785f7421-59f2-43fc-a442-f59a35e61956",
+          "nombre": "Sindicato Único de Pescadores Artesanales Buzos Civiles del Puerto de Ilo SUPABCPI",
+          "siglas": [
+            "SUPABCPI"
+          ],
+          "naturaleza": "organizacion",
+          "tipo_actor": "Actor social",
+          "espejo_en": "core.organizaciones",
+          "fuente_sigla": [
+            "nombre_mayusculas"
+          ]
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 0.8085,
+      "nota": "sigla compartida entre personas y organizaciones"
+    },
+    {
+      "clave": "siglas:TIPOACT02",
+      "motivo": "siglas",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "cd1c37f6-1d3e-47cb-9f95-07778032fd22",
+          "nombre": "Fernando Elias paredes",
+          "siglas": [
+            "Tipo-Act-02"
+          ],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social",
+          "fuente_sigla": [
+            "abreviatura"
+          ]
+        },
+        {
+          "tabla": "core.actores",
+          "id": "b2195e18-c135-4102-906e-19f8f35c2c53",
+          "nombre": "Jose Cachique Diaz",
+          "siglas": [
+            "Tipo-Act-02"
+          ],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social",
+          "fuente_sigla": [
+            "abreviatura"
+          ]
+        },
+        {
+          "tabla": "core.actores",
+          "id": "2f3fdbee-33be-485c-8b7f-77c1effb6753",
+          "nombre": "Juan Manuel Paico Arzola",
+          "siglas": [
+            "Tipo-Act-02"
+          ],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social",
+          "fuente_sigla": [
+            "abreviatura"
+          ]
+        },
+        {
+          "tabla": "core.actores",
+          "id": "9e0937de-a8de-4f22-9c7c-125f1103d935",
+          "nombre": "Wilfredo Florin Mena",
+          "siglas": [
+            "Tipo-Act-02"
+          ],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social",
+          "fuente_sigla": [
+            "abreviatura"
+          ]
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 0.4762,
+      "nota": "sigla compartida; confirmar si son la misma entidad"
+    },
+    {
+      "clave": "siglas:APESCAA",
+      "motivo": "siglas",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "ba966b1b-b4c4-45ca-9375-b8ab8999de37",
+          "nombre": "APESCAA Directiva",
+          "siglas": [
+            "APESCAA"
+          ],
+          "naturaleza": "organizacion",
+          "tipo_actor": "Actor social",
+          "espejo_en": "core.organizaciones",
+          "fuente_sigla": [
+            "nombre_mayusculas"
+          ]
+        },
+        {
+          "tabla": "core.actores",
+          "id": "52da2d87-505a-4432-ac5e-779870ffaaa7",
+          "nombre": "Abelardo Chiroque Mayo - Asociación de Pescadores Artesanales de Ancón- APESCAA",
+          "siglas": [
+            "APESCAA"
+          ],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social",
+          "fuente_sigla": [
+            "nombre_mayusculas"
+          ]
+        },
+        {
+          "tabla": "core.actores",
+          "id": "11fad437-62bb-4009-b6f1-4181e8b292c5",
+          "nombre": "Asociación de Pescadores Artesanales de Ancón- APESCAA",
+          "siglas": [
+            "APESCAA"
+          ],
+          "naturaleza": "organizacion",
+          "tipo_actor": "Actor social",
+          "espejo_en": "core.organizaciones",
+          "fuente_sigla": [
+            "nombre_mayusculas"
+          ]
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 0.812,
+      "nota": "sigla compartida entre personas y organizaciones"
+    },
+    {
+      "clave": "siglas:FIUPAP",
+      "motivo": "siglas",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "0fa0c6ae-12ef-4a4b-86b0-31b57f7c20e4",
+          "nombre": "Alejandro  Bravo - Ex SG FIUPAP",
+          "siglas": [
+            "FIUPAP"
+          ],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social",
+          "fuente_sigla": [
+            "nombre_mayusculas"
+          ]
+        },
+        {
+          "tabla": "core.actores",
+          "id": "e5deb401-be07-4164-ac75-1adc85b64218",
+          "nombre": "Fed. Integr. Unitaria de los Pesc. Art. FIUPAP",
+          "siglas": [
+            "FIUPAP"
+          ],
+          "naturaleza": "organizacion",
+          "tipo_actor": "Actor social",
+          "espejo_en": "core.organizaciones",
+          "fuente_sigla": [
+            "nombre_mayusculas"
+          ]
+        },
+        {
+          "tabla": "core.actores",
+          "id": "39926229-df43-442b-892b-540b3b61a35d",
+          "nombre": "Hilton Gregorio Guerrero Bonifacio",
+          "siglas": [
+            "FIUPAP"
+          ],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social",
+          "fuente_sigla": [
+            "abreviatura"
+          ]
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 0.275,
+      "nota": "sigla compartida entre personas y organizaciones"
+    },
+    {
+      "clave": "siglas:MACROSUR",
+      "motivo": "siglas",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "6813ea8b-7a42-4a4d-870e-8266758e91f3",
+          "nombre": "Edgar Jiménez Caipa",
+          "siglas": [
+            "MACRO SUR"
+          ],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social",
+          "fuente_sigla": [
+            "abreviatura"
+          ]
+        },
+        {
+          "tabla": "core.actores",
+          "id": "c3f6b5dd-4ffc-4b11-9bde-988ef1a8f17d",
+          "nombre": "Milwar Hubert Rodriguez Vasquez",
+          "siglas": [
+            "Macrosur"
+          ],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social",
+          "fuente_sigla": [
+            "abreviatura"
+          ]
+        },
+        {
+          "tabla": "core.actores",
+          "id": "864b07dc-86e1-4771-a14a-0643bffd3764",
+          "nombre": "Wilber Isaac Tapia",
+          "siglas": [
+            "Macrosur"
+          ],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social",
+          "fuente_sigla": [
+            "abreviatura"
+          ]
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 0.3784,
+      "nota": "sigla compartida; confirmar si son la misma entidad"
+    },
+    {
+      "clave": "siglas:MYPE",
+      "motivo": "siglas",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "1d1a0168-c483-4486-8ecd-edf5c79a34a1",
+          "nombre": "Asociación de Desarrollo y Defensoría la MYPE",
+          "siglas": [
+            "MYPE"
+          ],
+          "naturaleza": "organizacion",
+          "tipo_actor": "Actor social",
+          "espejo_en": "core.organizaciones",
+          "fuente_sigla": [
+            "nombre_mayusculas"
+          ]
+        },
+        {
+          "tabla": "core.actores",
+          "id": "777b1867-3671-430a-aa7d-a80853a45aea",
+          "nombre": "Confederación Nacional de Industriales Gráficos de MYPE del Perú",
+          "siglas": [
+            "MYPE"
+          ],
+          "naturaleza": "organizacion",
+          "tipo_actor": "Actor social",
+          "espejo_en": "core.organizaciones",
+          "fuente_sigla": [
+            "nombre_mayusculas"
+          ]
+        },
+        {
+          "tabla": "core.actores",
+          "id": "9e734f87-bdef-41e5-ac85-7dfbf1542d31",
+          "nombre": "Federación Nacional de Gremios Empresariales MYPE del Perú",
+          "siglas": [
+            "MYPE"
+          ],
+          "naturaleza": "organizacion",
+          "tipo_actor": "Actor social",
+          "espejo_en": "core.organizaciones",
+          "fuente_sigla": [
+            "nombre_mayusculas"
+          ]
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 0.6721,
+      "nota": "sigla compartida; confirmar si son la misma entidad"
+    },
+    {
+      "clave": "siglas:AAARCUDIPA",
+      "motivo": "siglas",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "28774c6d-1684-46e7-9ee8-dffdfad1f76a",
+          "nombre": "ASOCIACION DE ARMADORES DE CONSUMO HUMANO DIRECTO - PAITA",
+          "siglas": [
+            "AAARCUDIPA"
+          ],
+          "naturaleza": "organizacion",
+          "tipo_actor": "Actor social",
+          "espejo_en": "core.organizaciones",
+          "fuente_sigla": [
+            "abreviatura"
+          ]
+        },
+        {
+          "tabla": "core.actores",
+          "id": "49412f43-1479-46aa-98f3-12681e7d71dd",
+          "nombre": "Martin Tomas Querevalu Flores",
+          "siglas": [
+            "AAARCUDIPA"
+          ],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social",
+          "fuente_sigla": [
+            "abreviatura"
+          ]
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 0.1163,
+      "nota": "sigla compartida entre personas y organizaciones"
+    },
+    {
+      "clave": "siglas:AAPASUR",
+      "motivo": "siglas",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "0a76fa59-1852-4d1a-a4b2-1e8bccaa8da0",
+          "nombre": "Agustín Gutierrez Ponce",
+          "siglas": [
+            "AAPASUR"
+          ],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social",
+          "fuente_sigla": [
+            "abreviatura"
+          ]
+        },
+        {
+          "tabla": "core.actores",
+          "id": "d163f6a5-bb69-4289-880d-cc86bf95cba9",
+          "nombre": "Olinda Victoria Mamani Cutipa",
+          "siglas": [
+            "AAPASUR"
+          ],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social",
+          "fuente_sigla": [
+            "abreviatura"
+          ]
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 0.2692,
+      "nota": "sigla compartida; confirmar si son la misma entidad"
+    },
+    {
+      "clave": "siglas:APADEXPO",
+      "motivo": "siglas",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "438867aa-7fbe-4c7b-b197-01851e3b55b6",
+          "nombre": "Bernmardino Saba Rumiche",
+          "siglas": [
+            "APADEXPO"
+          ],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social",
+          "fuente_sigla": [
+            "abreviatura"
+          ]
+        },
+        {
+          "tabla": "core.actores",
+          "id": "7c7f86a1-3932-4636-ba91-f461bd133eae",
+          "nombre": "Juan Manuel Bayona Sernaqué",
+          "siglas": [
+            "APADEXPO"
+          ],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social",
+          "fuente_sigla": [
+            "abreviatura"
+          ]
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 0.3922,
+      "nota": "sigla compartida; confirmar si son la misma entidad"
+    },
+    {
+      "clave": "siglas:APEPAC",
+      "motivo": "siglas",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "30668bda-fae3-4ccd-8591-d1892bdabf13",
+          "nombre": "Maruja Tinco Soto",
+          "siglas": [
+            "APEPAC"
+          ],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social",
+          "fuente_sigla": [
+            "abreviatura"
+          ]
+        },
+        {
+          "tabla": "core.actores",
+          "id": "58b64936-9f8f-41b2-8f19-3df3eadab072",
+          "nombre": "Pedro Justo Fuentes Moreno",
+          "siglas": [
+            "APEPAC"
+          ],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social",
+          "fuente_sigla": [
+            "abreviatura"
+          ]
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 0.3256,
+      "nota": "sigla compartida; confirmar si son la misma entidad"
+    },
+    {
+      "clave": "siglas:APPHPP",
+      "motivo": "siglas",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "fe06d9ad-bd8f-4598-998c-463a61fce693",
+          "nombre": "Eduardo Francisco Yarleque La Chira",
+          "siglas": [
+            "APPHPP"
+          ],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social",
+          "fuente_sigla": [
+            "abreviatura"
+          ]
+        },
+        {
+          "tabla": "core.actores",
+          "id": "3fa12008-4e01-4e39-98f8-8956dac51e30",
+          "nombre": "Rosmery Franco Zapata",
+          "siglas": [
+            "APPHPP"
+          ],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social",
+          "fuente_sigla": [
+            "abreviatura"
+          ]
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 0.3214,
+      "nota": "sigla compartida; confirmar si son la misma entidad"
+    },
+    {
+      "clave": "siglas:APROPESAV",
+      "motivo": "siglas",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "0c8a866a-36b0-460f-b7de-83f45fc255ce",
+          "nombre": "ASOCIACION DE PROPIETARIOS Y PESCADORES ARTESANALES BASE VICE-SECHURA",
+          "siglas": [
+            "APROPESAV"
+          ],
+          "naturaleza": "organizacion",
+          "tipo_actor": "Actor social",
+          "espejo_en": "core.organizaciones",
+          "fuente_sigla": [
+            "abreviatura"
+          ]
+        },
+        {
+          "tabla": "core.actores",
+          "id": "3f753a0e-9be2-4d9a-b03b-7add5a9d148a",
+          "nombre": "José Wilfredo Eche Eche",
+          "siglas": [
+            "APROPESAV"
+          ],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social",
+          "fuente_sigla": [
+            "abreviatura"
+          ]
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 0.1087,
+      "nota": "sigla compartida entre personas y organizaciones"
+    },
+    {
+      "clave": "siglas:ASAPECH",
+      "motivo": "siglas",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "651bc8d9-c36b-4f17-a8f5-faef7dfed14e",
+          "nombre": "Genaro Huamanchumo Bernal",
+          "siglas": [
+            "ASAPECH"
+          ],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social",
+          "fuente_sigla": [
+            "abreviatura"
+          ]
+        },
+        {
+          "tabla": "core.actores",
+          "id": "f5cebedf-f21f-4a00-b37f-d5f5df5ccd02",
+          "nombre": "Renato Changana Cavero",
+          "siglas": [
+            "ASAPECH"
+          ],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social",
+          "fuente_sigla": [
+            "abreviatura"
+          ]
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 0.383,
+      "nota": "sigla compartida; confirmar si son la misma entidad"
+    },
+    {
+      "clave": "siglas:ASARPAR",
+      "motivo": "siglas",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "594f6b57-699c-4603-b560-908ae0885989",
+          "nombre": "Asociación de Armadores y Pescadores de San José",
+          "siglas": [
+            "ASARPAR"
+          ],
+          "naturaleza": "organizacion",
+          "tipo_actor": "Actor social",
+          "espejo_en": "core.organizaciones",
+          "fuente_sigla": [
+            "abreviatura"
+          ]
+        },
+        {
+          "tabla": "core.actores",
+          "id": "4e608803-47fd-452f-8310-e48f376df324",
+          "nombre": "Jorge Jacinto Galán",
+          "siglas": [
+            "ASARPAR"
+          ],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social",
+          "fuente_sigla": [
+            "abreviatura"
+          ]
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 0.3284,
+      "nota": "sigla compartida entre personas y organizaciones"
+    },
+    {
+      "clave": "siglas:ASONAPAB",
+      "motivo": "siglas",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "030ae355-72d3-4ab2-97e0-5c9fc94dd8fe",
+          "nombre": "Asociación Nacional de Pesca Artesanal Base Parachique La Bocana",
+          "siglas": [
+            "ASONAPAB"
+          ],
+          "naturaleza": "organizacion",
+          "tipo_actor": "Actor social",
+          "espejo_en": "core.organizaciones",
+          "fuente_sigla": [
+            "abreviatura"
+          ]
+        },
+        {
+          "tabla": "core.actores",
+          "id": "b219f21a-e5b5-4413-a8a4-d8297a23d896",
+          "nombre": "Darwin Ruiz Antón",
+          "siglas": [
+            "ASONAPAB"
+          ],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social",
+          "fuente_sigla": [
+            "abreviatura"
+          ]
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 0.2469,
+      "nota": "sigla compartida entre personas y organizaciones"
+    },
+    {
+      "clave": "siglas:ASPACHD",
+      "motivo": "siglas",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "de0bd806-f4f2-44dc-89bb-99691f146045",
+          "nombre": "Manuel Temoche Querevalu",
+          "siglas": [
+            "ASPACHD"
+          ],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social",
+          "fuente_sigla": [
+            "abreviatura"
+          ]
+        },
+        {
+          "tabla": "core.actores",
+          "id": "7ee4abbd-9ea2-4ca0-9b0b-5f74b1f5859f",
+          "nombre": "Orlando Puescas Querevalú",
+          "siglas": [
+            "ASPACHD"
+          ],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social",
+          "fuente_sigla": [
+            "abreviatura"
+          ]
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 0.5306,
+      "nota": "sigla compartida; confirmar si son la misma entidad"
+    },
+    {
+      "clave": "siglas:CALETADECONSTANTE",
+      "motivo": "siglas",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "a1f86abf-fb28-440f-8489-358dddebf316",
+          "nombre": "Alexander Jose Eche Chunga",
+          "siglas": [
+            "Caleta de Constante"
+          ],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social",
+          "fuente_sigla": [
+            "abreviatura"
+          ]
+        },
+        {
+          "tabla": "core.actores",
+          "id": "54c36f19-4430-410b-a1d8-6096a016b2f9",
+          "nombre": "Justo Juarez Ipanaque",
+          "siglas": [
+            "Caleta de Constante"
+          ],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social",
+          "fuente_sigla": [
+            "abreviatura"
+          ]
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 0.4255,
+      "nota": "sigla compartida; confirmar si son la misma entidad"
+    },
+    {
+      "clave": "siglas:JOB",
+      "motivo": "siglas",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "b4fd2f4e-ba33-47fc-aa78-819688fc5ac9",
+          "nombre": "Cesar Alberto Cordova Ponce",
+          "siglas": [
+            "JOB"
+          ],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social",
+          "fuente_sigla": [
+            "abreviatura"
+          ]
+        },
+        {
+          "tabla": "core.actores",
+          "id": "70e44c93-eac1-4dd2-bf94-e1c41a3a7cba",
+          "nombre": "Santiago Manuel Bocanegra Mejía",
+          "siglas": [
+            "JOB"
+          ],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social",
+          "fuente_sigla": [
+            "abreviatura"
+          ]
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 0.2759,
+      "nota": "sigla compartida; confirmar si son la misma entidad"
+    },
+    {
+      "clave": "siglas:LATORTUGA",
+      "motivo": "siglas",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "6ea45342-d8ea-401e-846a-d3bbbbb5885e",
+          "nombre": "Claudio Ramos Pazo Álvarez",
+          "siglas": [
+            "La Tortuga"
+          ],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social",
+          "fuente_sigla": [
+            "abreviatura"
+          ]
+        },
+        {
+          "tabla": "core.actores",
+          "id": "cb97279d-5dd0-4a7a-adb3-ba961a9ae140",
+          "nombre": "Pedro Huamayalli Oliva",
+          "siglas": [
+            "La Tortuga"
+          ],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social",
+          "fuente_sigla": [
+            "abreviatura"
+          ]
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 0.3333,
+      "nota": "sigla compartida; confirmar si son la misma entidad"
+    },
+    {
+      "clave": "siglas:OSPA",
+      "motivo": "siglas",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "fe93456c-5a5e-4308-ab2c-3d4c7aec9260",
+          "nombre": "OSPA APEPAL (Asociación de Propietarios de Embarcaciones Pesqueras Artesanales del Pto de Lomas)",
+          "siglas": [
+            "OSPA",
+            "APEPAL"
+          ],
+          "naturaleza": "organizacion",
+          "tipo_actor": "Actor privado",
+          "espejo_en": "core.organizaciones",
+          "fuente_sigla": [
+            "nombre_mayusculas"
+          ]
+        },
+        {
+          "tabla": "core.actores",
+          "id": "81b8e418-6d54-40f4-bbc1-25b4b1ecf158",
+          "nombre": "OSPA Mancora",
+          "siglas": [
+            "OSPA"
+          ],
+          "naturaleza": "organizacion",
+          "tipo_actor": "Actor privado",
+          "espejo_en": "core.organizaciones",
+          "fuente_sigla": [
+            "nombre_mayusculas"
+          ]
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 0.1852,
+      "nota": "sigla compartida; confirmar si son la misma entidad"
+    },
+    {
+      "clave": "siglas:SONAPESCAL",
+      "motivo": "siglas",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "d371b999-4d16-4aca-9b8c-eeeb2f7c5039",
+          "nombre": "Elsa Graciela Vega Pardo",
+          "siglas": [
+            "SONAPESCAL"
+          ],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social",
+          "fuente_sigla": [
+            "abreviatura"
+          ]
+        },
+        {
+          "tabla": "core.actores",
+          "id": "4a457a8f-feaf-4d07-aab8-53ead7a31ca5",
+          "nombre": "Sociedad Nacional de Pesca Artesanal del Perú",
+          "siglas": [
+            "SONAPESCAL"
+          ],
+          "naturaleza": "organizacion",
+          "tipo_actor": "Actor social",
+          "espejo_en": "core.organizaciones",
+          "fuente_sigla": [
+            "abreviatura"
+          ]
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 0.3768,
+      "nota": "sigla compartida entre personas y organizaciones"
+    },
+    {
+      "clave": "siglas:SPAEMIM",
+      "motivo": "siglas",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "2607f6a9-cf2a-454e-837d-b4293839455d",
+          "nombre": "Guillermo Dimas Ramos Pérez",
+          "siglas": [
+            "SPAEMIM"
+          ],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social",
+          "fuente_sigla": [
+            "abreviatura"
+          ]
+        },
+        {
+          "tabla": "core.actores",
+          "id": "8d3e019d-6df9-4cd4-a862-594610d8567f",
+          "nombre": "Sindicato de Pescadores Artesanales y Extractores de Mariscos Islay – Matarani SPAEMIM",
+          "siglas": [
+            "SPAEMIM"
+          ],
+          "naturaleza": "organizacion",
+          "tipo_actor": "Actor social",
+          "espejo_en": "core.organizaciones",
+          "fuente_sigla": [
+            "nombre_mayusculas"
+          ]
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 0.2301,
+      "nota": "sigla compartida entre personas y organizaciones"
+    },
+    {
+      "clave": "siglas:SUPP",
+      "motivo": "siglas",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "5a1eba75-4feb-4a28-8775-69223ba0518f",
+          "nombre": "Félix Antonio Ipanaque Jimenez",
+          "siglas": [
+            "SUPP"
+          ],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social",
+          "fuente_sigla": [
+            "abreviatura"
+          ]
+        },
+        {
+          "tabla": "core.actores",
+          "id": "530e8d6d-149d-481c-b7b1-5a2638cd062d",
+          "nombre": "Héctor Rolando Flores Panta",
+          "siglas": [
+            "SUPP"
+          ],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social",
+          "fuente_sigla": [
+            "abreviatura"
+          ]
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 0.3158,
+      "nota": "sigla compartida; confirmar si son la misma entidad"
+    },
+    {
+      "clave": "siglas:TALARA",
+      "motivo": "siglas",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "14fcb8ca-737c-45c1-9d63-0b3ea995f835",
+          "nombre": "José Sixto Panta Ramírez",
+          "siglas": [
+            "TALARA"
+          ],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social",
+          "fuente_sigla": [
+            "abreviatura"
+          ]
+        },
+        {
+          "tabla": "core.actores",
+          "id": "986eb016-a5cb-4187-b5f2-2b6d53808de9",
+          "nombre": "Juan Felix Vite Fiestas",
+          "siglas": [
+            "Talara"
+          ],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social",
+          "fuente_sigla": [
+            "abreviatura"
+          ]
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 0.3404,
+      "nota": "sigla compartida; confirmar si son la misma entidad"
+    },
+    {
+      "clave": "siglas:YACILA",
+      "motivo": "siglas",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "0259fc50-2354-4225-b2a4-31a2ff1f4db0",
+          "nombre": "Javier Querevalu Puescas",
+          "siglas": [
+            "YACILA"
+          ],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social",
+          "fuente_sigla": [
+            "abreviatura"
+          ]
+        },
+        {
+          "tabla": "core.actores",
+          "id": "1ede035d-f97c-4d2e-8cc3-2c96ecf8b1d2",
+          "nombre": "Pablo Querevalú Querevalú",
+          "siglas": [
+            "Yacila"
+          ],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social",
+          "fuente_sigla": [
+            "abreviatura"
+          ]
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 0.5714,
+      "nota": "sigla compartida; confirmar si son la misma entidad"
+    },
+    {
+      "clave": "similitud:jorge luis alvarez saba|60319417",
+      "motivo": "similitud",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "60319417-5ac0-4f56-a5f7-657996699b14",
+          "nombre": "Jorge Luis  Alvarez Saba",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social"
+        },
+        {
+          "tabla": "core.actores",
+          "id": "ba1cb1d4-d529-457a-b0aa-b540b97633b3",
+          "nombre": "Jose Luis Alvarez Saba",
+          "siglas": [
+            "COPAP"
+          ],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social"
+        },
+        {
+          "tabla": "core.actores",
+          "id": "29a89642-c40e-43c0-a6ee-2542c8ce950e",
+          "nombre": "Jose Luis Alvarez Saba",
+          "siglas": [
+            "COPAP"
+          ],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social"
+        },
+        {
+          "tabla": "core.actores",
+          "id": "067a3900-e4c9-4eb0-98a9-f950461b5daa",
+          "nombre": "José Luis Álvarez Saba",
+          "siglas": [
+            "COPAP"
+          ],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social"
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 0.9743,
+      "puntaje_medio": 0.9717,
+      "nota": "similitud alta; verificar manualmente"
+    },
+    {
+      "clave": "similitud:asoc de armadores de la pesca artesanal |a3e214d4",
+      "motivo": "similitud",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "a3e214d4-bdda-4a7e-9ccd-913a89107261",
+          "nombre": "Asoc. de Armadores de la Pesca Artesanal del Sur",
+          "siglas": [],
+          "naturaleza": "organizacion",
+          "tipo_actor": "Actor social",
+          "espejo_en": "core.organizaciones"
+        },
+        {
+          "tabla": "core.actores",
+          "id": "cdcbe0cc-41bf-423d-932c-d657087ad3ac",
+          "nombre": "Asociación de Armadores de Pesca Artesanal del Sur",
+          "siglas": [],
+          "naturaleza": "organizacion",
+          "tipo_actor": "Actor social",
+          "espejo_en": "core.organizaciones"
+        },
+        {
+          "tabla": "core.actores",
+          "id": "bdef4d1c-68f6-48c3-b629-183cb706e094",
+          "nombre": "Asociación de Armadores del Sur de Pesca Artesanal",
+          "siglas": [],
+          "naturaleza": "organizacion",
+          "tipo_actor": "Actor social",
+          "espejo_en": "core.organizaciones"
+        }
+      ],
+      "recomendacion": "fusionar",
+      "puntaje": 1.0,
+      "puntaje_medio": 0.968,
+      "nota": "nombres casi idénticos; confirmar antes de fusionar"
+    },
+    {
+      "clave": "similitud:miflin flores nina|dfbba5c5",
+      "motivo": "similitud",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "dfbba5c5-4ea5-4659-9d5c-8d1e10a5c020",
+          "nombre": "Miflin Flores Nina",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social"
+        },
+        {
+          "tabla": "core.actores",
+          "id": "6d006564-d462-4364-9f7f-e1429935edcf",
+          "nombre": "Miglin Flores Nina",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social"
+        },
+        {
+          "tabla": "core.actores",
+          "id": "adf57fbd-1eec-4798-a653-a7c7424d3349",
+          "nombre": "Milfin Flores Nina",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social"
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 0.9444,
+      "puntaje_medio": 0.9444,
+      "nota": "similitud alta; verificar manualmente"
+    },
+    {
+      "clave": "similitud:aapasr|063ac749",
+      "motivo": "similitud",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "063ac749-0a90-490c-b267-c4a568d44f44",
+          "nombre": "AAPASR",
+          "siglas": [],
+          "naturaleza": "organizacion",
+          "tipo_actor": "Actor social",
+          "espejo_en": "core.organizaciones"
+        },
+        {
+          "tabla": "core.actores",
+          "id": "bc7d6add-0df6-4f69-9c95-583d28766c44",
+          "nombre": "AAPASUR",
+          "siglas": [],
+          "naturaleza": "organizacion",
+          "tipo_actor": "Actor social",
+          "espejo_en": "core.organizaciones"
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 0.9231,
+      "puntaje_medio": 0.9231,
+      "nota": "similitud alta; verificar manualmente"
+    },
+    {
+      "clave": "similitud:aldo panta paiva|e152c6be",
+      "motivo": "similitud",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "e152c6be-57f6-4eea-9825-d4ae39a2026d",
+          "nombre": "Aldo Panta Paiva",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social"
+        },
+        {
+          "tabla": "core.actores",
+          "id": "00f1dea4-8d6d-4154-9c2a-965c32b2d44a",
+          "nombre": "Panta Paiva Aldo",
+          "siglas": [
+            "APA"
+          ],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social"
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 1.0,
+      "puntaje_medio": 1.0,
+      "nota": "similitud alta; verificar manualmente"
+    },
+    {
+      "clave": "similitud:asoc pescadores artesanales cortineros|392713d5",
+      "motivo": "similitud",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "392713d5-700f-421f-827e-a9c61a4b7170",
+          "nombre": "Asoc. Pescadores Artesanales Cortineros",
+          "siglas": [],
+          "naturaleza": "organizacion",
+          "tipo_actor": "Actor social",
+          "espejo_en": "core.organizaciones"
+        },
+        {
+          "tabla": "core.actores",
+          "id": "b8e425d1-e1fc-45d8-aee9-3248035b8a10",
+          "nombre": "Asoc. Pescadores Artesanales y Cortineros Sechura",
+          "siglas": [],
+          "naturaleza": "organizacion",
+          "tipo_actor": "Actor social",
+          "espejo_en": "core.organizaciones"
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 0.9744,
+      "puntaje_medio": 0.9744,
+      "nota": "un nombre contiene al otro; puede faltar el calificativo (región, alcance)"
+    },
+    {
+      "clave": "similitud:asociacion armadores sechura|31bb771c",
+      "motivo": "similitud",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "31bb771c-768c-4361-9249-d4f2540f76f2",
+          "nombre": "Asociación Armadores Sechura",
+          "siglas": [],
+          "naturaleza": "organizacion",
+          "tipo_actor": "Actor social",
+          "espejo_en": "core.organizaciones"
+        },
+        {
+          "tabla": "core.actores",
+          "id": "9aa1776a-86b3-4949-bca4-3d3e5fcb3660",
+          "nombre": "Asociación de Armadores",
+          "siglas": [],
+          "naturaleza": "organizacion",
+          "tipo_actor": "Actor social",
+          "espejo_en": "core.organizaciones"
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 0.9766,
+      "puntaje_medio": 0.9766,
+      "nota": "un nombre contiene al otro; puede faltar el calificativo (región, alcance)"
+    },
+    {
+      "clave": "similitud:asociacion de armadores artesanales y pe|edf1b7e2",
+      "motivo": "similitud",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "edf1b7e2-7183-400e-b569-15f7e3cef6be",
+          "nombre": "Asociación de Armadores Artesanales y Pescadores Morro Sama",
+          "siglas": [],
+          "naturaleza": "organizacion",
+          "tipo_actor": "Actor social",
+          "espejo_en": "core.organizaciones"
+        },
+        {
+          "tabla": "core.actores",
+          "id": "80a7dbca-7eac-4741-a909-20e9ef04820d",
+          "nombre": "Asociación de Armadores, Buzos y Pescadores Artesanales de Caleta Grau",
+          "siglas": [],
+          "naturaleza": "organizacion",
+          "tipo_actor": "Actor social",
+          "espejo_en": "core.organizaciones"
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 0.9357,
+      "puntaje_medio": 0.9357,
+      "nota": "similitud alta; verificar manualmente"
+    },
+    {
+      "clave": "similitud:asociacion de empresarios industriales d|65e1a470",
+      "motivo": "similitud",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "65e1a470-02a1-4029-85a9-cb1205b5334c",
+          "nombre": "Asociación de Empresarios Industriales de Lima norte",
+          "siglas": [],
+          "naturaleza": "organizacion",
+          "tipo_actor": "Actor social",
+          "espejo_en": "core.organizaciones"
+        },
+        {
+          "tabla": "core.actores",
+          "id": "5fb915e7-a5f8-40b1-800f-68d6040853ca",
+          "nombre": "Asociación de Empresas Industriales de Lima Norte",
+          "siglas": [],
+          "naturaleza": "organizacion",
+          "tipo_actor": "Actor social",
+          "espejo_en": "core.organizaciones"
+        }
+      ],
+      "recomendacion": "fusionar",
+      "puntaje": 0.9715,
+      "puntaje_medio": 0.9715,
+      "nota": "nombres casi idénticos; confirmar antes de fusionar"
+    },
+    {
+      "clave": "similitud:asociacion de pescadores cortineros de p|69c23e48",
+      "motivo": "similitud",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "69c23e48-cc0b-43fc-94a9-7c61fb0b0937",
+          "nombre": "Asociación de Pescadores Cortineros de Pisco",
+          "siglas": [],
+          "naturaleza": "organizacion",
+          "tipo_actor": "Actor social",
+          "espejo_en": "core.organizaciones"
+        },
+        {
+          "tabla": "core.actores",
+          "id": "bbdc9130-6ae1-4185-a883-9a7b63681138",
+          "nombre": "Asociación de Pescadores de Morro Sama",
+          "siglas": [],
+          "naturaleza": "organizacion",
+          "tipo_actor": "Actor social",
+          "espejo_en": "core.organizaciones"
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 0.9644,
+      "puntaje_medio": 0.9644,
+      "nota": "similitud alta; verificar manualmente"
+    },
+    {
+      "clave": "similitud:asociacion gremio de pescadores artesana|dcb71640",
+      "motivo": "similitud",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "dcb71640-094d-48f7-a04c-0e6355bab4aa",
+          "nombre": "ASOCIACION GREMIO DE PESCADORES ARTESANALES DE CALETA ACAPULCO",
+          "siglas": [],
+          "naturaleza": "organizacion",
+          "tipo_actor": "Actor social",
+          "espejo_en": "core.organizaciones"
+        },
+        {
+          "tabla": "core.actores",
+          "id": "102fa7d8-c551-4b36-b8d1-149554c3b4f0",
+          "nombre": "GREMIO DE PESCADORES ARTESANALES DE CALETA LOBITOS",
+          "siglas": [],
+          "naturaleza": "organizacion",
+          "tipo_actor": "Actor social",
+          "espejo_en": "core.organizaciones"
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 0.9345,
+      "puntaje_medio": 0.9345,
+      "nota": "similitud alta; verificar manualmente"
+    },
+    {
+      "clave": "similitud:asociacion nacional de armadores artesan|951c2720",
+      "motivo": "similitud",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "951c2720-82d9-48c2-8d29-1b82c9f9ab05",
+          "nombre": "Asociación Nacional de Armadores Artesanales",
+          "siglas": [],
+          "naturaleza": "organizacion",
+          "tipo_actor": "Actor social",
+          "espejo_en": "core.organizaciones"
+        },
+        {
+          "tabla": "core.actores",
+          "id": "4bd216d4-ac5e-4559-a1ed-d94603afb405",
+          "nombre": "Asociación de Armadores Artesanales",
+          "siglas": [],
+          "naturaleza": "organizacion",
+          "tipo_actor": "Actor social",
+          "espejo_en": "core.organizaciones"
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 0.976,
+      "puntaje_medio": 0.976,
+      "nota": "un nombre contiene al otro; puede faltar el calificativo (región, alcance)"
+    },
+    {
+      "clave": "similitud:asociacion nacional de armadores pesquer|75382e6f",
+      "motivo": "similitud",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "75382e6f-9b6e-48e1-9a83-fa40900381d5",
+          "nombre": "Asociación Nacional de Armadores Pesqueros",
+          "siglas": [],
+          "naturaleza": "organizacion",
+          "tipo_actor": "Actor social",
+          "espejo_en": "core.organizaciones"
+        },
+        {
+          "tabla": "core.actores",
+          "id": "300742a1-d9c1-4a9c-a707-0a520802411c",
+          "nombre": "Asociación de Armadores Pesqueros",
+          "siglas": [],
+          "naturaleza": "organizacion",
+          "tipo_actor": "Actor social",
+          "espejo_en": "core.organizaciones"
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 0.9733,
+      "puntaje_medio": 0.9733,
+      "nota": "un nombre contiene al otro; puede faltar el calificativo (región, alcance)"
+    },
+    {
+      "clave": "similitud:asociacion pescadores artesanales de la |3674ca49",
+      "motivo": "similitud",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "3674ca49-5ec2-4c29-9f49-8c2480ea6b9d",
+          "nombre": "Asociación Pescadores Artesanales de la Caleta Morro Sama [dudoso]",
+          "siglas": [
+            "dudoso"
+          ],
+          "naturaleza": "organizacion",
+          "tipo_actor": "Actor social",
+          "espejo_en": "core.organizaciones"
+        },
+        {
+          "tabla": "core.actores",
+          "id": "ad491cec-c656-417d-b84d-200a9e65ae40",
+          "nombre": "Asociación de Pescadores Artesanales de la Caleta Grau",
+          "siglas": [],
+          "naturaleza": "organizacion",
+          "tipo_actor": "Actor social",
+          "espejo_en": "core.organizaciones"
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 0.947,
+      "puntaje_medio": 0.947,
+      "nota": "similitud alta; verificar manualmente"
+    },
+    {
+      "clave": "similitud:asociacion pescadores sechura|1b5f1743",
+      "motivo": "similitud",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "1b5f1743-b5c2-42c4-a6cd-f2111fb84081",
+          "nombre": "Asociación Pescadores Sechura",
+          "siglas": [],
+          "naturaleza": "organizacion",
+          "tipo_actor": "Actor social",
+          "espejo_en": "core.organizaciones"
+        },
+        {
+          "tabla": "core.actores",
+          "id": "cb206565-68d4-46f8-a93c-77bf286d071b",
+          "nombre": "Asociación de Pescadores",
+          "siglas": [],
+          "naturaleza": "organizacion",
+          "tipo_actor": "Actor social",
+          "espejo_en": "core.organizaciones"
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 0.9871,
+      "puntaje_medio": 0.9871,
+      "nota": "un nombre contiene al otro; puede faltar el calificativo (región, alcance)"
+    },
+    {
+      "clave": "similitud:aspadsm|254d398a",
+      "motivo": "similitud",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "254d398a-6ed5-49ca-90fd-7894eedeadd6",
+          "nombre": "ASPADSM",
+          "siglas": [],
+          "naturaleza": "organizacion",
+          "tipo_actor": "Actor social",
+          "espejo_en": "core.organizaciones"
+        },
+        {
+          "tabla": "core.actores",
+          "id": "3f9c3ec9-2fa5-48ae-9e9e-48ccbfd51cbf",
+          "nombre": "ASPADSMA",
+          "siglas": [],
+          "naturaleza": "organizacion",
+          "tipo_actor": "Actor social",
+          "espejo_en": "core.organizaciones"
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 0.9333,
+      "puntaje_medio": 0.9333,
+      "nota": "similitud alta; verificar manualmente"
+    },
+    {
+      "clave": "similitud:bernardino saba rumiche|e1c1ae94",
+      "motivo": "similitud",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "e1c1ae94-f9f1-426c-bd74-883258633ed1",
+          "nombre": "Bernardino Saba Rumiche",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social"
+        },
+        {
+          "tabla": "core.actores",
+          "id": "438867aa-7fbe-4c7b-b197-01851e3b55b6",
+          "nombre": "Bernmardino Saba Rumiche",
+          "siglas": [
+            "APADEXPO"
+          ],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social"
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 0.9787,
+      "puntaje_medio": 0.9787,
+      "nota": "similitud alta; verificar manualmente"
+    },
+    {
+      "clave": "similitud:cooperativa pesquera san jose|a1f6f6e7",
+      "motivo": "similitud",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "a1f6f6e7-54e8-428a-ad98-655f83e5d769",
+          "nombre": "Cooperativa Pesquera San José",
+          "siglas": [],
+          "naturaleza": "organizacion",
+          "tipo_actor": "Actor social",
+          "espejo_en": "core.organizaciones"
+        },
+        {
+          "tabla": "core.actores",
+          "id": "1b325b4a-9523-44a4-822c-ecc4bcbcfce9",
+          "nombre": "Cooperativa Pesquera San José Ltda",
+          "siglas": [],
+          "naturaleza": "organizacion",
+          "tipo_actor": "Actor social",
+          "espejo_en": "core.organizaciones"
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 0.9206,
+      "puntaje_medio": 0.9206,
+      "nota": "un nombre contiene al otro; puede faltar el calificativo (región, alcance)"
+    },
+    {
+      "clave": "similitud:daniel jacinto ruiz|660097cb",
+      "motivo": "similitud",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "660097cb-6e68-42fe-9cdc-390d38bb1d6e",
+          "nombre": "Daniel Jacinto Ruiz",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social"
+        },
+        {
+          "tabla": "core.actores",
+          "id": "e3567b50-4a06-494d-ad8c-6cb8d09f667c",
+          "nombre": "Haniel Ruiz Jacinto",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social"
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 0.9474,
+      "puntaje_medio": 0.9474,
+      "nota": "similitud alta; verificar manualmente"
+    },
+    {
+      "clave": "similitud:edgar escobar ticona|13856525",
+      "motivo": "similitud",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "13856525-7af1-4866-bb3d-749da21604a4",
+          "nombre": "Edgar Escobar Ticona",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social"
+        },
+        {
+          "tabla": "core.actores",
+          "id": "060a2536-dc99-423d-965c-474d27e3c160",
+          "nombre": "Edgar Wilfredo Escobar Ticona",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social"
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 0.969,
+      "puntaje_medio": 0.969,
+      "nota": "un nombre contiene al otro; puede faltar el calificativo (región, alcance)"
+    },
+    {
+      "clave": "similitud:edwin houghton rosas|87dc19e0",
+      "motivo": "similitud",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "87dc19e0-27f8-447e-a5a7-c332479cfc2a",
+          "nombre": "Edwin Houghton Rosas",
+          "siglas": [
+            "APAMARPA"
+          ],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social"
+        },
+        {
+          "tabla": "core.actores",
+          "id": "2881fc96-8f61-4961-8492-f1395fb68c2b",
+          "nombre": "Edwin Martín Houghton Rosas",
+          "siglas": [
+            "AAPAM"
+          ],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social"
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 0.9823,
+      "puntaje_medio": 0.9823,
+      "nota": "un nombre contiene al otro; puede faltar el calificativo (región, alcance)"
+    },
+    {
+      "clave": "similitud:eriko ruiz navarro|8abe2ba8",
+      "motivo": "similitud",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "8abe2ba8-b614-432b-8962-89ddb6050edd",
+          "nombre": "Eriko Ruiz Navarro",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social"
+        },
+        {
+          "tabla": "core.actores",
+          "id": "b67f9087-94c5-47e9-b646-3b10061141b4",
+          "nombre": "Erko Ruiz Navarro",
+          "siglas": [
+            "Pucusana"
+          ],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social"
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 0.9714,
+      "puntaje_medio": 0.9714,
+      "nota": "similitud alta; verificar manualmente"
+    },
+    {
+      "clave": "similitud:fernando martinez jacinto|fe652747",
+      "motivo": "similitud",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "fe652747-f855-4b84-a0f9-e803d1859687",
+          "nombre": "Fernando Martínez Jacinto",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social"
+        },
+        {
+          "tabla": "core.actores",
+          "id": "784cfe80-8c9c-47e9-975c-2f15940f27b9",
+          "nombre": "Sergio Martínez Jacinto",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social"
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 0.9587,
+      "puntaje_medio": 0.9587,
+      "nota": "similitud alta; verificar manualmente"
+    },
+    {
+      "clave": "similitud:franka elvis periche periche|68b01d3e",
+      "motivo": "similitud",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "68b01d3e-5cc2-4ec8-89d6-27e34132ab47",
+          "nombre": "Franka Elvis Periche Periche",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social"
+        },
+        {
+          "tabla": "core.actores",
+          "id": "4270b00e-4254-448a-893b-61bf1e740f5b",
+          "nombre": "Fraz Elvis Periche Periche",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social"
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 0.9259,
+      "puntaje_medio": 0.9259,
+      "nota": "similitud alta; verificar manualmente"
+    },
+    {
+      "clave": "similitud:gremio de pescadores artesanales de la c|88c2da22",
+      "motivo": "similitud",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "88c2da22-ad18-44a2-b627-0e2a9c24e90d",
+          "nombre": "GREMIO DE PESCADORES ARTESANALES DE LA CALETA DE CABO BLANCO",
+          "siglas": [],
+          "naturaleza": "organizacion",
+          "tipo_actor": "Actor social",
+          "espejo_en": "core.organizaciones"
+        },
+        {
+          "tabla": "core.actores",
+          "id": "c6f24914-5b96-4b73-9a81-8f96eb68fcb3",
+          "nombre": "GREMIO DE PESCADORES ARTESANALES DE LA CALETA DE PARACHIQUE",
+          "siglas": [],
+          "naturaleza": "organizacion",
+          "tipo_actor": "Actor social",
+          "espejo_en": "core.organizaciones"
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 0.9282,
+      "puntaje_medio": 0.9282,
+      "nota": "similitud alta; verificar manualmente"
+    },
+    {
+      "clave": "similitud:gremio pescadores|7bdd046c",
+      "motivo": "similitud",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "7bdd046c-ef94-48f0-a18d-d8b7fee48278",
+          "nombre": "Gremio Pescadores",
+          "siglas": [],
+          "naturaleza": "organizacion",
+          "tipo_actor": "Actor privado",
+          "espejo_en": "core.organizaciones"
+        },
+        {
+          "tabla": "core.actores",
+          "id": "7f056b60-73a8-4ee8-a8fc-2bb543549d63",
+          "nombre": "Gremio de Pescadores",
+          "siglas": [],
+          "naturaleza": "organizacion",
+          "tipo_actor": "Actor privado",
+          "espejo_en": "core.organizaciones"
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 0.9189,
+      "puntaje_medio": 0.9189,
+      "nota": "similitud alta; verificar manualmente"
+    },
+    {
+      "clave": "similitud:hector guerrero bonifacio|53089644",
+      "motivo": "similitud",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "53089644-2d25-4746-ae17-1d6cc11445ef",
+          "nombre": "Héctor Guerrero Bonifacio",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social"
+        },
+        {
+          "tabla": "core.actores",
+          "id": "cdb48e8c-7811-42db-b915-e1bba93d7a5a",
+          "nombre": "Jorge Guerrero Bonifacio",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social"
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 0.9756,
+      "puntaje_medio": 0.9756,
+      "nota": "similitud alta; verificar manualmente"
+    },
+    {
+      "clave": "similitud:hugo castaneda torres|d80ca18c",
+      "motivo": "similitud",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "d80ca18c-7193-4e2c-8951-79d6110bf09e",
+          "nombre": "Hugo Castañeda Torres",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor público"
+        },
+        {
+          "tabla": "core.actores",
+          "id": "115067b9-b3eb-416d-83d1-8730bb3de8b2",
+          "nombre": "Hugo Castañeda Torres (e)",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor público"
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 0.9759,
+      "puntaje_medio": 0.9759,
+      "nota": "un nombre contiene al otro; puede faltar el calificativo (región, alcance)"
+    },
+    {
+      "clave": "similitud:jaime bojorges gonzales sindicato de pes|ffdce033",
+      "motivo": "similitud",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "ffdce033-0644-4ac9-a0a7-a3b89d95ad99",
+          "nombre": "Jaime Bojorges Gonzales - Sindicato de Pescadores Artesanales de Buzoss Civiles del Puerto de Ilo SUPABCPI",
+          "siglas": [
+            "SUPABCPI"
+          ],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social"
+        },
+        {
+          "tabla": "core.actores",
+          "id": "785f7421-59f2-43fc-a442-f59a35e61956",
+          "nombre": "Sindicato Único de Pescadores Artesanales Buzos Civiles del Puerto de Ilo SUPABCPI",
+          "siglas": [
+            "SUPABCPI"
+          ],
+          "naturaleza": "organizacion",
+          "tipo_actor": "Actor social",
+          "espejo_en": "core.organizaciones"
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 0.9151,
+      "puntaje_medio": 0.9151,
+      "nota": "similitud cruzada entre actores y organizaciones; probable error de tipo"
+    },
+    {
+      "clave": "similitud:javier querevalu puescas|0259fc50",
+      "motivo": "similitud",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "0259fc50-2354-4225-b2a4-31a2ff1f4db0",
+          "nombre": "Javier Querevalu Puescas",
+          "siglas": [
+            "YACILA"
+          ],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social"
+        },
+        {
+          "tabla": "core.actores",
+          "id": "14270485-d3e8-4e96-b7fb-9aa0d2d955fa",
+          "nombre": "Javier Querevalú Puscas",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social"
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 0.9362,
+      "puntaje_medio": 0.9362,
+      "nota": "similitud alta; verificar manualmente"
+    },
+    {
+      "clave": "similitud:jean gonzales paiva|42139dd0",
+      "motivo": "similitud",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "42139dd0-295d-4794-bb8b-bc06a68ff4e6",
+          "nombre": "Jean Gonzales Paiva",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social"
+        },
+        {
+          "tabla": "core.actores",
+          "id": "0542a1de-9580-4b35-9862-74413fa9e6a4",
+          "nombre": "José Paiva Gonzales",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social"
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 0.9373,
+      "puntaje_medio": 0.9373,
+      "nota": "similitud alta; verificar manualmente"
+    },
+    {
+      "clave": "similitud:jorge galan fiestas|3eb0c9b5",
+      "motivo": "similitud",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "3eb0c9b5-de5f-429f-a92d-37223a07b520",
+          "nombre": "Jorge Galan Fiestas",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social"
+        },
+        {
+          "tabla": "core.actores",
+          "id": "ca1123eb-9399-47d6-8e18-447bfb272c46",
+          "nombre": "Juan Galan Fiestas",
+          "siglas": [
+            "PSL"
+          ],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social"
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 0.9106,
+      "puntaje_medio": 0.9106,
+      "nota": "similitud alta; verificar manualmente"
+    },
+    {
+      "clave": "similitud:jorge luis tume panta|12824821",
+      "motivo": "similitud",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "12824821-0464-4afa-8f59-2a5d72d5bcf3",
+          "nombre": "Jorge Luis Tume Panta",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social"
+        },
+        {
+          "tabla": "core.actores",
+          "id": "7f5f02c2-5198-49f9-b530-9c951a897afb",
+          "nombre": "Jorge Ruiz Tume Panta",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social"
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 0.9445,
+      "puntaje_medio": 0.9445,
+      "nota": "similitud alta; verificar manualmente"
+    },
+    {
+      "clave": "similitud:jose cachique diaz|b2195e18",
+      "motivo": "similitud",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "b2195e18-c135-4102-906e-19f8f35c2c53",
+          "nombre": "Jose Cachique Diaz",
+          "siglas": [
+            "Tipo-Act-02"
+          ],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social"
+        },
+        {
+          "tabla": "core.actores",
+          "id": "62f66a20-b96e-4ca2-8b21-971b09dfb2a6",
+          "nombre": "Jose E. Cachique Diaz",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social"
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 0.9751,
+      "puntaje_medio": 0.9751,
+      "nota": "un nombre contiene al otro; puede faltar el calificativo (región, alcance)"
+    },
+    {
+      "clave": "similitud:jose chinchay aldana|2d4ce70b",
+      "motivo": "similitud",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "2d4ce70b-ae56-4015-85b5-350ea7e90ce0",
+          "nombre": "José Chinchay Aldana",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social"
+        },
+        {
+          "tabla": "core.actores",
+          "id": "cbbf62b6-982a-4d3e-ac6a-e9d121eb8b87",
+          "nombre": "José Manuel Chinchay Aldana",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social"
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 0.9823,
+      "puntaje_medio": 0.9823,
+      "nota": "un nombre contiene al otro; puede faltar el calificativo (región, alcance)"
+    },
+    {
+      "clave": "similitud:jose enrique rodriguez diaz|a8ed7add",
+      "motivo": "similitud",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "a8ed7add-57c2-4187-a692-cdc54d62001d",
+          "nombre": "José Enrique Rodríguez Díaz",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social"
+        },
+        {
+          "tabla": "core.actores",
+          "id": "ea07da38-ef63-468c-b6ef-2d9da8c4ef85",
+          "nombre": "José Rodríguez Díaz",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social"
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 0.9821,
+      "puntaje_medio": 0.9821,
+      "nota": "un nombre contiene al otro; puede faltar el calificativo (región, alcance)"
+    },
+    {
+      "clave": "similitud:jose n panta ruiz|7a5dd3d6",
+      "motivo": "similitud",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "7a5dd3d6-d0ff-460b-abe0-7e1a8b96db4c",
+          "nombre": "José N. Panta Ruiz",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social"
+        },
+        {
+          "tabla": "core.actores",
+          "id": "d567a907-9dc4-4ea2-a1dc-656181b4cb71",
+          "nombre": "Julio C. Panta Ruiz",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social"
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 0.9453,
+      "puntaje_medio": 0.9453,
+      "nota": "similitud alta; verificar manualmente"
+    },
+    {
+      "clave": "similitud:jose paiva chulle|2c204c4f",
+      "motivo": "similitud",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "2c204c4f-485a-47e9-af77-423004386f0f",
+          "nombre": "José Paiva Chulle",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social"
+        },
+        {
+          "tabla": "core.actores",
+          "id": "7b0f5746-4058-4a2a-b0d2-e3f13ef5d3ad",
+          "nombre": "Mario Paiva Chulle",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social"
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 0.9033,
+      "puntaje_medio": 0.9033,
+      "nota": "similitud alta; verificar manualmente"
+    },
+    {
+      "clave": "similitud:jose rolando paiva chulle|781ca123",
+      "motivo": "similitud",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "781ca123-8592-4ca2-8042-2bb363e1f7dc",
+          "nombre": "José Rolando Paiva Chulle",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social"
+        },
+        {
+          "tabla": "core.actores",
+          "id": "f290d343-49ff-4f83-a4fe-502fde2fa860",
+          "nombre": "Rolando Paiva Chulle",
+          "siglas": [
+            "Gremio El Ñuro"
+          ],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social"
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 0.9547,
+      "puntaje_medio": 0.9547,
+      "nota": "un nombre contiene al otro; puede faltar el calificativo (región, alcance)"
+    },
+    {
+      "clave": "similitud:juan bayona sernaque|03c69b32",
+      "motivo": "similitud",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "03c69b32-4b9d-458c-b673-418ff61b7a72",
+          "nombre": "Juan Bayona Sernaque",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social"
+        },
+        {
+          "tabla": "core.actores",
+          "id": "7c7f86a1-3932-4636-ba91-f461bd133eae",
+          "nombre": "Juan Manuel Bayona Sernaqué",
+          "siglas": [
+            "APADEXPO"
+          ],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social"
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 0.964,
+      "puntaje_medio": 0.964,
+      "nota": "un nombre contiene al otro; puede faltar el calificativo (región, alcance)"
+    },
+    {
+      "clave": "similitud:juan salcedo fiestas|8cf9e640",
+      "motivo": "similitud",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "8cf9e640-06a2-4719-82cf-e7899f29c156",
+          "nombre": "Juan Salcedo Fiestas",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social"
+        },
+        {
+          "tabla": "core.actores",
+          "id": "7ebe7b44-265b-4cbd-ba80-f8e9f8e4f533",
+          "nombre": "Salcedo Fiestas Juan",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social"
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 1.0,
+      "puntaje_medio": 1.0,
+      "nota": "similitud alta; verificar manualmente"
+    },
+    {
+      "clave": "similitud:juli querevalu|26b9858f",
+      "motivo": "similitud",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "26b9858f-bf57-46bc-b554-d502cd3ab258",
+          "nombre": "Juli Querevalú",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social"
+        },
+        {
+          "tabla": "core.actores",
+          "id": "4eacc408-3a34-41e8-b16e-0278911a70a5",
+          "nombre": "Julio Querevalú",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social"
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 0.9655,
+      "puntaje_medio": 0.9655,
+      "nota": "similitud alta; verificar manualmente"
+    },
+    {
+      "clave": "similitud:julio paiva pazos|2244908e",
+      "motivo": "similitud",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "2244908e-c598-4264-8d80-a5f06b6bb4fb",
+          "nombre": "Julio Paiva Pazos",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social"
+        },
+        {
+          "tabla": "core.actores",
+          "id": "ac8a33a2-58eb-4373-ba3e-e7c11a07e9e4",
+          "nombre": "Máximo Paiva Pazos",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social"
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 0.9309,
+      "puntaje_medio": 0.9309,
+      "nota": "similitud alta; verificar manualmente"
+    },
+    {
+      "clave": "similitud:manuel alberto barrientos valenzuela|6883a66a",
+      "motivo": "similitud",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "6883a66a-181a-41ca-b8b2-21c848377fe4",
+          "nombre": "Manuel Alberto Barrientos Valenzuela",
+          "siglas": [
+            "ASPADSA"
+          ],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social"
+        },
+        {
+          "tabla": "core.actores",
+          "id": "c5f5869b-fd09-453b-b2a6-c0f387ed825c",
+          "nombre": "Manuel Barrientos Valenzuela",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social"
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 0.9817,
+      "puntaje_medio": 0.9817,
+      "nota": "un nombre contiene al otro; puede faltar el calificativo (región, alcance)"
+    },
+    {
+      "clave": "similitud:miguel a velasquez pari|575928ac",
+      "motivo": "similitud",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "575928ac-be61-44ef-be5e-247a78d8663e",
+          "nombre": "Miguel A. Velásquez Pari",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social"
+        },
+        {
+          "tabla": "core.actores",
+          "id": "d6549ac7-412f-4784-af4f-60d9f36f7831",
+          "nombre": "Miguel Velasquez Pari",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social"
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 0.9671,
+      "puntaje_medio": 0.9671,
+      "nota": "similitud alta; verificar manualmente"
+    },
+    {
+      "clave": "similitud:ospas tumbes|270d6ecf",
+      "motivo": "similitud",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "270d6ecf-4f02-4ab1-8856-10680ad0d68e",
+          "nombre": "OSPAs Tumbes",
+          "siglas": [],
+          "naturaleza": "organizacion",
+          "tipo_actor": "Actor privado",
+          "espejo_en": "core.organizaciones"
+        },
+        {
+          "tabla": "core.actores",
+          "id": "b0fd885f-bb66-409a-b57c-46aa4f53fb36",
+          "nombre": "OSPAs de Tumbes",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social"
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 0.9237,
+      "puntaje_medio": 0.9237,
+      "nota": "similitud cruzada entre actores y organizaciones; probable error de tipo"
+    },
+    {
+      "clave": "similitud:pedro fuentes moreno|b66ce99a",
+      "motivo": "similitud",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "b66ce99a-5696-42ae-b3c1-d91caf0de5a0",
+          "nombre": "Pedro Fuentes Moreno",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social"
+        },
+        {
+          "tabla": "core.actores",
+          "id": "58b64936-9f8f-41b2-8f19-3df3eadab072",
+          "nombre": "Pedro Justo Fuentes Moreno",
+          "siglas": [
+            "APEPAC"
+          ],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social"
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 0.9494,
+      "puntaje_medio": 0.9494,
+      "nota": "un nombre contiene al otro; puede faltar el calificativo (región, alcance)"
+    },
+    {
+      "clave": "similitud:renato arangena cuenca|bd48cd4c",
+      "motivo": "similitud",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "bd48cd4c-e8f3-498e-8894-069291161faa",
+          "nombre": "Renato Arangena Cuenca",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social"
+        },
+        {
+          "tabla": "core.actores",
+          "id": "de5ac31a-3b1c-49a6-aa2c-e26b2cfdc8f9",
+          "nombre": "Renzo Arangena Cuenca",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social"
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 0.9738,
+      "puntaje_medio": 0.9738,
+      "nota": "similitud alta; verificar manualmente"
+    },
+    {
+      "clave": "similitud:renato changana cavero|f5cebedf",
+      "motivo": "similitud",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "f5cebedf-f21f-4a00-b37f-d5f5df5ccd02",
+          "nombre": "Renato Changana Cavero",
+          "siglas": [
+            "ASAPECH"
+          ],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social"
+        },
+        {
+          "tabla": "core.actores",
+          "id": "ee61f9e2-8e35-4840-b002-2644ee7a21f4",
+          "nombre": "Yesica Changana Cavero",
+          "siglas": [
+            "ANAP"
+          ],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor social"
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 0.9185,
+      "puntaje_medio": 0.9185,
+      "nota": "similitud alta; verificar manualmente"
+    },
+    {
+      "clave": "similitud:ricardo gabriel herbozo colque|3f8e70ed",
+      "motivo": "similitud",
+      "miembros": [
+        {
+          "tabla": "core.actores",
+          "id": "3f8e70ed-908f-4e6d-8b31-17418d8a4b2c",
+          "nombre": "Ricardo Gabriel Herbozo Colque",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor público"
+        },
+        {
+          "tabla": "core.actores",
+          "id": "6682d11b-1445-4e13-b2ba-670d97f5be2c",
+          "nombre": "Ricardo Gabriel Herbozo Colque (e)",
+          "siglas": [],
+          "naturaleza": "persona",
+          "tipo_actor": "Actor público"
+        }
+      ],
+      "recomendacion": "revisar",
+      "puntaje": 0.9813,
+      "puntaje_medio": 0.9813,
+      "nota": "un nombre contiene al otro; puede faltar el calificativo (región, alcance)"
+    }
+  ],
+  "inconsistencias": [
+    {
+      "tipo": "naturaleza_incorrecta",
+      "tabla": "core.actores",
+      "id": "52da2d87-505a-4432-ac5e-779870ffaaa7",
+      "nombre": "Abelardo Chiroque Mayo - Asociación de Pescadores Artesanales de Ancón- APESCAA",
+      "naturaleza": "persona",
+      "tipo_actor": "Actor social",
+      "palabra_detectada": "asociacion",
+      "siglas": [
+        "APESCAA"
+      ]
+    },
+    {
+      "tipo": "naturaleza_incorrecta",
+      "tabla": "core.actores",
+      "id": "eb61ad47-703e-47d6-93f3-9241f8ac224e",
+      "nombre": "Ana Morales - Asociación de Pescdores Artesnales de Mariscos \"La Perla\"",
+      "naturaleza": "persona",
+      "tipo_actor": "Actor social",
+      "palabra_detectada": "asociacion",
+      "siglas": []
+    },
+    {
+      "tipo": "naturaleza_incorrecta",
+      "tabla": "core.actores",
+      "id": "6192c409-6d93-4a7f-b179-bb07cb953dd2",
+      "nombre": "Caril Patiño - Asociación de Exportadores y Acopiadores de Porductos Hidrobiológicos y Artesanales del Perú (AEPHAP)",
+      "naturaleza": "persona",
+      "tipo_actor": "Actor social",
+      "palabra_detectada": "asociacion",
+      "siglas": [
+        "AEPHAP"
+      ]
+    },
+    {
+      "tipo": "naturaleza_incorrecta",
+      "tabla": "core.actores",
+      "id": "ddfd6272-fe46-4e34-9110-cc905bb8bb14",
+      "nombre": "Eduardo Espinoza Orduña - Asociación Regional de Armadores Artesanales Regionales del Callao",
+      "naturaleza": "persona",
+      "tipo_actor": "Actor social",
+      "palabra_detectada": "asociacion",
+      "siglas": []
+    },
+    {
+      "tipo": "naturaleza_incorrecta",
+      "tabla": "core.actores",
+      "id": "c2b93470-9554-4e06-a3cd-1c7dfd4af9af",
+      "nombre": "Elizar Medina - Asociación de Pescadores Artesanales del distrito de Aucallama APADA",
+      "naturaleza": "persona",
+      "tipo_actor": "Actor social",
+      "palabra_detectada": "asociacion",
+      "siglas": [
+        "APADA"
+      ]
+    },
+    {
+      "tipo": "naturaleza_incorrecta",
+      "tabla": "core.actores",
+      "id": "be0db888-3439-4dc6-8243-44e46195a08b",
+      "nombre": "Freddy Victor Hidalgo Arenas - Asociación de José Silverio Olaya Balandra Chorrillos",
+      "naturaleza": "persona",
+      "tipo_actor": "Actor social",
+      "palabra_detectada": "asociacion",
+      "siglas": []
+    },
+    {
+      "tipo": "naturaleza_incorrecta",
+      "tabla": "core.actores",
+      "id": "f20c2fa2-76b7-48ec-8bd2-329357cd6c22",
+      "nombre": "Hugo Vera - Asociación de Productores y Exportadores Pesqueros",
+      "naturaleza": "persona",
+      "tipo_actor": "Actor social",
+      "palabra_detectada": "asociacion",
+      "siglas": []
+    },
+    {
+      "tipo": "naturaleza_incorrecta",
+      "tabla": "core.actores",
+      "id": "ffdce033-0644-4ac9-a0a7-a3b89d95ad99",
+      "nombre": "Jaime Bojorges Gonzales - Sindicato de Pescadores Artesanales de Buzoss Civiles del Puerto de Ilo SUPABCPI",
+      "naturaleza": "persona",
+      "tipo_actor": "Actor social",
+      "palabra_detectada": "sindicato",
+      "siglas": [
+        "SUPABCPI"
+      ]
+    },
+    {
+      "tipo": "naturaleza_incorrecta",
+      "tabla": "core.actores",
+      "id": "c8c18f61-281e-4cd9-a95c-d7434b470b72",
+      "nombre": "Jorge Luis Cuya - Asociación de Paseo Turístico Perla del Pacífico",
+      "naturaleza": "persona",
+      "tipo_actor": "Actor social",
+      "palabra_detectada": "asociacion",
+      "siglas": []
+    },
+    {
+      "tipo": "naturaleza_incorrecta",
+      "tabla": "core.actores",
+      "id": "40f3daed-4464-48c5-9e93-bcafda32fc85",
+      "nombre": "Juan José Orbezo del Rosario - Asociación de José Silverio Olaya Balandra Chorrillos",
+      "naturaleza": "persona",
+      "tipo_actor": "Actor social",
+      "palabra_detectada": "asociacion",
+      "siglas": []
+    },
+    {
+      "tipo": "naturaleza_incorrecta",
+      "tabla": "core.actores",
+      "id": "8bad57a4-a4a9-4340-a852-252cd3cd33cb",
+      "nombre": "Julio Fiestas Ruiz - Gremio de Pescadores Artesanales de Parachique Sechura",
+      "naturaleza": "persona",
+      "tipo_actor": "Actor social",
+      "palabra_detectada": "gremio",
+      "siglas": []
+    },
+    {
+      "tipo": "naturaleza_incorrecta",
+      "tabla": "core.actores",
+      "id": "209b236f-bcc8-4231-8c94-362ba21c305c",
+      "nombre": "Luis Díaz Barroso - Federación de Pescadres Artesanales Ancestrales y Tradicionales de los distritos de Ventanilla, San Rosa, Ancón, Aucallama y Chancay.",
+      "naturaleza": "persona",
+      "tipo_actor": "Actor social",
+      "palabra_detectada": "federacion",
+      "siglas": []
+    },
+    {
+      "tipo": "naturaleza_incorrecta",
+      "tabla": "core.actores",
+      "id": "b0fd885f-bb66-409a-b57c-46aa4f53fb36",
+      "nombre": "OSPAs de Tumbes",
+      "naturaleza": "persona",
+      "tipo_actor": "Actor social",
+      "palabra_detectada": "ospas",
+      "siglas": []
+    },
+    {
+      "tipo": "naturaleza_incorrecta",
+      "tabla": "core.actores",
+      "id": "bf1654c2-59a6-492e-bf30-530c9e005907",
+      "nombre": "Otto Cordero - Asociación de Pescadores de Altura del Puerto de Ilo.",
+      "naturaleza": "persona",
+      "tipo_actor": "Actor social",
+      "palabra_detectada": "asociacion",
+      "siglas": []
+    },
+    {
+      "tipo": "naturaleza_incorrecta",
+      "tabla": "core.actores",
+      "id": "014cdbec-84a1-4e65-8460-ab4d7520a1de",
+      "nombre": "Percy Choque Curasi - Sindicato Unificado de Pescadores Artesanales del Puerto de Ilo - SUPAPI",
+      "naturaleza": "persona",
+      "tipo_actor": "Actor social",
+      "palabra_detectada": "sindicato",
+      "siglas": [
+        "SUPAPI"
+      ]
+    },
+    {
+      "tipo": "naturaleza_incorrecta",
+      "tabla": "core.actores",
+      "id": "20d16885-358f-4c1e-95fc-9c95b45d500d",
+      "nombre": "Zenón Gallegos Ferrel - Asociación Sindicato de Pescadores Artesanales de Chancay",
+      "naturaleza": "persona",
+      "tipo_actor": "Actor social",
+      "palabra_detectada": "asociacion",
+      "siglas": []
+    },
+    {
+      "tipo": "abreviatura_vacia_con_sigla_en_nombre",
+      "tabla": "core.actores",
+      "id": "b4ff87d8-65ea-409a-af20-1e70f297cb94",
+      "nombre": "AAHH Márquez",
+      "siglas": [
+        "AAHH"
+      ],
+      "fuentes": [
+        "nombre_mayusculas"
+      ]
+    },
+    {
+      "tipo": "abreviatura_vacia_con_sigla_en_nombre",
+      "tabla": "core.actores",
+      "id": "3aa57af4-6d72-4bf6-98f8-1ae4c84aaae7",
+      "nombre": "ACOPE Parachique",
+      "siglas": [
+        "ACOPE"
+      ],
+      "fuentes": [
+        "nombre_mayusculas"
+      ]
+    },
+    {
+      "tipo": "abreviatura_vacia_con_sigla_en_nombre",
+      "tabla": "core.actores",
+      "id": "cfd17aa4-8532-4109-9474-5964c1998982",
+      "nombre": "AMPA Paita",
+      "siglas": [
+        "AMPA"
+      ],
+      "fuentes": [
+        "nombre_mayusculas"
+      ]
+    },
+    {
+      "tipo": "abreviatura_vacia_con_sigla_en_nombre",
+      "tabla": "core.actores",
+      "id": "75fc8925-788e-4323-8713-e9775a01dcae",
+      "nombre": "AMPA Pto Nuevo",
+      "siglas": [
+        "AMPA"
+      ],
+      "fuentes": [
+        "nombre_mayusculas"
+      ]
+    },
+    {
+      "tipo": "abreviatura_vacia_con_sigla_en_nombre",
+      "tabla": "core.actores",
+      "id": "19080f0f-7f27-4f4a-8882-a795729e4794",
+      "nombre": "APAYEM (Asociación de pescadores artesanales y extractores de marisco puerto de Chala)",
+      "siglas": [
+        "APAYEM"
+      ],
+      "fuentes": [
+        "nombre_mayusculas"
+      ]
+    },
+    {
+      "tipo": "abreviatura_vacia_con_sigla_en_nombre",
+      "tabla": "core.actores",
+      "id": "af19d388-0c48-4354-8172-3d04b8bb1f18",
+      "nombre": "APERPARH-ATICO (Asociación Propietarios de Embarcaciones Pesqueras Artesanales Extractoras de Recursos Hidrobiológicos del Puerto de Ático)",
+      "siglas": [
+        "APERPARH",
+        "ATICO"
+      ],
+      "fuentes": [
+        "nombre_mayusculas"
+      ]
+    },
+    {
+      "tipo": "abreviatura_vacia_con_sigla_en_nombre",
+      "tabla": "core.actores",
+      "id": "ba966b1b-b4c4-45ca-9375-b8ab8999de37",
+      "nombre": "APESCAA Directiva",
+      "siglas": [
+        "APESCAA"
+      ],
+      "fuentes": [
+        "nombre_mayusculas"
+      ]
+    },
+    {
+      "tipo": "abreviatura_vacia_con_sigla_en_nombre",
+      "tabla": "core.actores",
+      "id": "22a31936-5550-4ae9-bd13-0627291c0cb8",
+      "nombre": "ASPARM (Asociación de pescadores procesadores y armadores artesanales mollendo matarani)",
+      "siglas": [
+        "ASPARM"
+      ],
+      "fuentes": [
+        "nombre_mayusculas"
+      ]
+    },
+    {
+      "tipo": "abreviatura_vacia_con_sigla_en_nombre",
+      "tabla": "core.actores",
+      "id": "52da2d87-505a-4432-ac5e-779870ffaaa7",
+      "nombre": "Abelardo Chiroque Mayo - Asociación de Pescadores Artesanales de Ancón- APESCAA",
+      "siglas": [
+        "APESCAA"
+      ],
+      "fuentes": [
+        "nombre_mayusculas"
+      ]
+    },
+    {
+      "tipo": "abreviatura_vacia_con_sigla_en_nombre",
+      "tabla": "core.actores",
+      "id": "0fa0c6ae-12ef-4a4b-86b0-31b57f7c20e4",
+      "nombre": "Alejandro  Bravo - Ex SG FIUPAP",
+      "siglas": [
+        "FIUPAP"
+      ],
+      "fuentes": [
+        "nombre_mayusculas"
+      ]
+    },
+    {
+      "tipo": "abreviatura_vacia_con_sigla_en_nombre",
+      "tabla": "core.actores",
+      "id": "3674ca49-5ec2-4c29-9f49-8c2480ea6b9d",
+      "nombre": "Asociación Pescadores Artesanales de la Caleta Morro Sama [dudoso]",
+      "siglas": [
+        "dudoso"
+      ],
+      "fuentes": [
+        "parentesis"
+      ]
+    },
+    {
+      "tipo": "abreviatura_vacia_con_sigla_en_nombre",
+      "tabla": "core.actores",
+      "id": "1d1a0168-c483-4486-8ecd-edf5c79a34a1",
+      "nombre": "Asociación de Desarrollo y Defensoría la MYPE",
+      "siglas": [
+        "MYPE"
+      ],
+      "fuentes": [
+        "nombre_mayusculas"
+      ]
+    },
+    {
+      "tipo": "abreviatura_vacia_con_sigla_en_nombre",
+      "tabla": "core.actores",
+      "id": "11fad437-62bb-4009-b6f1-4181e8b292c5",
+      "nombre": "Asociación de Pescadores Artesanales de Ancón- APESCAA",
+      "siglas": [
+        "APESCAA"
+      ],
+      "fuentes": [
+        "nombre_mayusculas"
+      ]
+    },
+    {
+      "tipo": "abreviatura_vacia_con_sigla_en_nombre",
+      "tabla": "core.actores",
+      "id": "6192c409-6d93-4a7f-b179-bb07cb953dd2",
+      "nombre": "Caril Patiño - Asociación de Exportadores y Acopiadores de Porductos Hidrobiológicos y Artesanales del Perú (AEPHAP)",
+      "siglas": [
+        "AEPHAP"
+      ],
+      "fuentes": [
+        "parentesis"
+      ]
+    },
+    {
+      "tipo": "abreviatura_vacia_con_sigla_en_nombre",
+      "tabla": "core.actores",
+      "id": "777b1867-3671-430a-aa7d-a80853a45aea",
+      "nombre": "Confederación Nacional de Industriales Gráficos de MYPE del Perú",
+      "siglas": [
+        "MYPE"
+      ],
+      "fuentes": [
+        "nombre_mayusculas"
+      ]
+    },
+    {
+      "tipo": "abreviatura_vacia_con_sigla_en_nombre",
+      "tabla": "core.actores",
+      "id": "c2b93470-9554-4e06-a3cd-1c7dfd4af9af",
+      "nombre": "Elizar Medina - Asociación de Pescadores Artesanales del distrito de Aucallama APADA",
+      "siglas": [
+        "APADA"
+      ],
+      "fuentes": [
+        "nombre_mayusculas"
+      ]
+    },
+    {
+      "tipo": "abreviatura_vacia_con_sigla_en_nombre",
+      "tabla": "core.actores",
+      "id": "e5deb401-be07-4164-ac75-1adc85b64218",
+      "nombre": "Fed. Integr. Unitaria de los Pesc. Art. FIUPAP",
+      "siglas": [
+        "FIUPAP"
+      ],
+      "fuentes": [
+        "nombre_mayusculas"
+      ]
+    },
+    {
+      "tipo": "abreviatura_vacia_con_sigla_en_nombre",
+      "tabla": "core.actores",
+      "id": "9e734f87-bdef-41e5-ac85-7dfbf1542d31",
+      "nombre": "Federación Nacional de Gremios Empresariales MYPE del Perú",
+      "siglas": [
+        "MYPE"
+      ],
+      "fuentes": [
+        "nombre_mayusculas"
+      ]
+    },
+    {
+      "tipo": "abreviatura_vacia_con_sigla_en_nombre",
+      "tabla": "core.actores",
+      "id": "fb49f88c-1ea0-417a-9a0c-553e55cc7ca0",
+      "nombre": "Ismael Aquise RAMOS",
+      "siglas": [
+        "RAMOS"
+      ],
+      "fuentes": [
+        "nombre_mayusculas"
+      ]
+    },
+    {
+      "tipo": "abreviatura_vacia_con_sigla_en_nombre",
+      "tabla": "core.actores",
+      "id": "ffdce033-0644-4ac9-a0a7-a3b89d95ad99",
+      "nombre": "Jaime Bojorges Gonzales - Sindicato de Pescadores Artesanales de Buzoss Civiles del Puerto de Ilo SUPABCPI",
+      "siglas": [
+        "SUPABCPI"
+      ],
+      "fuentes": [
+        "nombre_mayusculas"
+      ]
+    },
+    {
+      "tipo": "abreviatura_vacia_con_sigla_en_nombre",
+      "tabla": "core.actores",
+      "id": "2424e568-b869-4d86-941e-65aeeeddaf84",
+      "nombre": "Jorge Hurtado - SUPABCPI",
+      "siglas": [
+        "SUPABCPI"
+      ],
+      "fuentes": [
+        "nombre_mayusculas"
+      ]
+    },
+    {
+      "tipo": "abreviatura_vacia_con_sigla_en_nombre",
+      "tabla": "core.actores",
+      "id": "fe93456c-5a5e-4308-ab2c-3d4c7aec9260",
+      "nombre": "OSPA APEPAL (Asociación de Propietarios de Embarcaciones Pesqueras Artesanales del Pto de Lomas)",
+      "siglas": [
+        "OSPA",
+        "APEPAL"
+      ],
+      "fuentes": [
+        "nombre_mayusculas"
+      ]
+    },
+    {
+      "tipo": "abreviatura_vacia_con_sigla_en_nombre",
+      "tabla": "core.actores",
+      "id": "81b8e418-6d54-40f4-bbc1-25b4b1ecf158",
+      "nombre": "OSPA Mancora",
+      "siglas": [
+        "OSPA"
+      ],
+      "fuentes": [
+        "nombre_mayusculas"
+      ]
+    },
+    {
+      "tipo": "abreviatura_vacia_con_sigla_en_nombre",
+      "tabla": "core.actores",
+      "id": "014cdbec-84a1-4e65-8460-ab4d7520a1de",
+      "nombre": "Percy Choque Curasi - Sindicato Unificado de Pescadores Artesanales del Puerto de Ilo - SUPAPI",
+      "siglas": [
+        "SUPAPI"
+      ],
+      "fuentes": [
+        "nombre_mayusculas"
+      ]
+    },
+    {
+      "tipo": "abreviatura_vacia_con_sigla_en_nombre",
+      "tabla": "core.actores",
+      "id": "0d3ebbea-d558-4d84-b7dc-e79c45aef455",
+      "nombre": "Santos Huamaní - COPMAR",
+      "siglas": [
+        "COPMAR"
+      ],
+      "fuentes": [
+        "nombre_mayusculas"
+      ]
+    },
+    {
+      "tipo": "abreviatura_vacia_con_sigla_en_nombre",
+      "tabla": "core.actores",
+      "id": "0d8b8700-572b-4609-affe-de0741384f42",
+      "nombre": "Segundo Bernabé Guerrero Bermejo - Federaión de Pescadores Artesanals AMYPES de la Bahía de Sechura",
+      "siglas": [
+        "AMYPES"
+      ],
+      "fuentes": [
+        "nombre_mayusculas"
+      ]
+    },
+    {
+      "tipo": "abreviatura_vacia_con_sigla_en_nombre",
+      "tabla": "core.actores",
+      "id": "8d3e019d-6df9-4cd4-a862-594610d8567f",
+      "nombre": "Sindicato de Pescadores Artesanales y Extractores de Mariscos Islay – Matarani SPAEMIM",
+      "siglas": [
+        "SPAEMIM"
+      ],
+      "fuentes": [
+        "nombre_mayusculas"
+      ]
+    },
+    {
+      "tipo": "abreviatura_vacia_con_sigla_en_nombre",
+      "tabla": "core.actores",
+      "id": "785f7421-59f2-43fc-a442-f59a35e61956",
+      "nombre": "Sindicato Único de Pescadores Artesanales Buzos Civiles del Puerto de Ilo SUPABCPI",
+      "siglas": [
+        "SUPABCPI"
+      ],
+      "fuentes": [
+        "nombre_mayusculas"
+      ]
+    }
+  ]
+}

@@ -3,13 +3,39 @@
     <div>
       <h1 id="titulo-alertas">Alertas tempranas</h1>
     </div>
+
+    <div class="executive-kpis">
+      <div class="stat-card">
+        <span class="stat-icon"><app-icono nombre="alertas" [tamano]="16" /></span>
+        <span class="stat-copy">
+          <span>Alertas</span>
+          <strong>{{ total() }}</strong>
+        </span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-icon green"><app-icono nombre="check" [tamano]="16" /></span>
+        <span class="stat-copy">
+          <span>Atendidas</span>
+          <strong>{{ atendidas() ?? '—' }}</strong>
+        </span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-icon amber"><app-icono nombre="reloj" [tamano]="16" /></span>
+        <span class="stat-copy">
+          <span>Pendientes</span>
+          <strong>{{ pendientes() ?? '—' }}</strong>
+        </span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-icon"><app-icono nombre="alertas" [tamano]="16" /></span>
+        <span class="stat-copy">
+          <span>Sin caso</span>
+          <strong>{{ sinCaso() ?? '—' }}</strong>
+        </span>
+      </div>
+    </div>
+
     <div class="view-actions">
-      @if (puedeRegistrar()) {
-      <button type="button" class="button-primary" (click)="abrirAlta()">
-        <app-icono nombre="alertas" [tamano]="14" />
-        Registrar alerta
-      </button>
-      }
       <app-barra-seleccion
         entidad="alertas"
         anulable="alertas"
@@ -24,6 +50,8 @@
 
   @if (exportarError(); as mensaje) {
   <p class="form-error" role="alert">{{ mensaje }}</p>
+  } @if (errorAbrir(); as mensaje) {
+  <p class="form-error" role="alert">{{ mensaje }}</p>
   } @if (avisoAnulacion(); as aviso) {
   <p class="form-hint aviso-ok" role="status">
     {{ aviso }}
@@ -35,45 +63,14 @@
   <p class="form-hint aviso-ok" role="status">{{ avisoArchivo }}</p>
   }
 
-  <div class="executive-kpis">
-    <div class="stat-card">
-      <span class="stat-icon"><app-icono nombre="alertas" [tamano]="16" /></span>
-      <span class="stat-copy">
-        <span>Alertas</span>
-        <strong>{{ total() }}</strong>
-      </span>
-    </div>
-    <div class="stat-card">
-      <span class="stat-icon green"><app-icono nombre="check" [tamano]="16" /></span>
-      <span class="stat-copy">
-        <span>Atendidas</span>
-        <strong>{{ atendidas() ?? '—' }}</strong>
-      </span>
-    </div>
-    <div class="stat-card">
-      <span class="stat-icon amber"><app-icono nombre="reloj" [tamano]="16" /></span>
-      <span class="stat-copy">
-        <span>Pendientes</span>
-        <strong>{{ pendientes() ?? '—' }}</strong>
-      </span>
-    </div>
-    <div class="stat-card">
-      <span class="stat-icon"><app-icono nombre="alertas" [tamano]="16" /></span>
-      <span class="stat-copy">
-        <span>Sin caso</span>
-        <strong>{{ sinCaso() ?? '—' }}</strong>
-      </span>
-    </div>
-  </div>
-
   <div class="filter-bar">
     <label class="search-field">
       <app-icono nombre="buscar" [tamano]="14" />
       <input
         type="search"
-        placeholder="Buscar por código o palabra clave"
+        placeholder="Buscar por código, palabra clave o sectorista"
         [value]="filtros().q"
-        aria-label="Buscar alertas"
+        aria-label="Buscar alertas por código, palabra clave o sectorista"
         (input)="buscar($event)"
       />
     </label>
@@ -92,34 +89,11 @@
       Estado
       <select aria-label="Filtrar por estado de la alerta" (change)="cambiarEstado($event)">
         <option value="" [selected]="filtros().estado === ''">Todos</option>
-        @for (estado of estados; track estado) {
-        <option [value]="estado" [selected]="filtros().estado === estado">
-          {{ etiquetaEstadoFiltro(estado) }}
+        @for (filtro of filtrosEstado; track filtro.valor) {
+        <option [value]="filtro.valor" [selected]="filtros().estado === filtro.valor">
+          {{ filtro.etiqueta }}
         </option>
         }
-      </select>
-    </label>
-
-    <label class="select-filter">
-      Caso
-      <select aria-label="Filtrar por caso asignado" (change)="cambiarCaso($event)">
-        <option value="" [selected]="filtros().sinCaso === ''">
-          Todos los registros ({{ totalActivas() ?? '—' }})
-        </option>
-        <option value="false" [selected]="filtros().sinCaso === 'false'">
-          Con caso asignado ({{ conCaso() ?? '—' }})
-        </option>
-        <option value="true" [selected]="filtros().sinCaso === 'true'">
-          Sin caso asignado ({{ sinCaso() ?? '—' }})
-        </option>
-      </select>
-    </label>
-
-    <label class="select-filter">
-      Archivo
-      <select aria-label="Ver alertas archivadas" (change)="cambiarArchivados($event)">
-        <option value="" [selected]="filtros().archivados === ''">Activas</option>
-        <option value="true" [selected]="filtros().archivados === 'true'">Archivadas</option>
       </select>
     </label>
 
@@ -134,10 +108,52 @@
       </select>
     </label>
 
-    <button type="button" class="button-secondary" (click)="limpiar()">Limpiar filtros</button>
-  </div>
+    <div #filtrosAvanzados class="filtro-avanzado">
+      <button
+        type="button"
+        class="link-button avanzado-enlace"
+        [attr.aria-expanded]="avanzadaAbierta()"
+        aria-controls="filtros-avanzados-alertas"
+        (click)="alternarAvanzada()"
+      >
+        Búsqueda avanzada @if (filtrosAvanzadosActivos()) {<strong>· activos</strong>}
+      </button>
 
-  <p class="alerta-guia">Pulse una fila para abrir la ficha en el panel lateral.</p>
+      @if (avanzadaAbierta()) {
+      <div
+        class="panel-avanzado"
+        id="filtros-avanzados-alertas"
+        role="group"
+        aria-label="Búsqueda avanzada de alertas"
+      >
+        <label class="select-filter">
+          Caso
+          <select aria-label="Filtrar por caso asignado" (change)="cambiarCaso($event)">
+            <option value="" [selected]="filtros().sinCaso === ''">
+              Todos los registros ({{ totalActivas() ?? '—' }})
+            </option>
+            <option value="false" [selected]="filtros().sinCaso === 'false'">
+              Con caso asignado ({{ conCaso() ?? '—' }})
+            </option>
+            <option value="true" [selected]="filtros().sinCaso === 'true'">
+              Sin caso asignado ({{ sinCaso() ?? '—' }})
+            </option>
+          </select>
+        </label>
+
+        <label class="select-filter">
+          Archivo
+          <select aria-label="Ver alertas archivadas" (change)="cambiarArchivados($event)">
+            <option value="" [selected]="filtros().archivados === ''">Activas</option>
+            <option value="true" [selected]="filtros().archivados === 'true'">Archivadas</option>
+          </select>
+        </label>
+
+        <button type="button" class="button-secondary" (click)="limpiar()">Limpiar filtros</button>
+      </div>
+      }
+    </div>
+  </div>
 
   @if (estadoListado() === 'error') {
   <div class="empty-state" role="alert">
@@ -199,6 +215,33 @@
       Cancelar
     </button>
   </div>
+  } @if (devolucionFila(); as devolucion) {
+  <div
+    class="form-hint view-actions"
+    role="group"
+    aria-label="Confirmación de devolución a elaboración"
+  >
+    <span>
+      ¿Desea devolver la alerta <strong>{{ tituloAlerta(devolucion.alerta) }}</strong> a elaboración
+      (paso {{ devolucion.paso }} de 5)? Se conserva la historia del cambio.
+    </span>
+    <button
+      type="button"
+      class="button-primary"
+      [disabled]="enviandoFila() !== null"
+      (click)="confirmarDevolucionFila()"
+    >
+      Aceptar
+    </button>
+    <button
+      type="button"
+      class="button-secondary"
+      [disabled]="enviandoFila() !== null"
+      (click)="cancelarDevolucionFila()"
+    >
+      Cancelar
+    </button>
+  </div>
   } @if (avisoFila(); as aviso) {
   <div
     [class]="aviso.tipo === 'ok' ? 'form-hint aviso-ok view-actions' : 'form-error view-actions'"
@@ -247,28 +290,50 @@
         <strong>{{ tituloAlerta(fila) }}</strong>
         <span class="alerta-meta">
           <span class="alerta-geografia">{{ geografia(fila) }}</span>
-          ·
+          <span class="sep" aria-hidden="true">·</span>
           <span [class]="claseRiesgo(fila)">Riesgo {{ etiquetaRiesgo(fila.riesgo) }}</span>
         </span>
       </div>
     </ng-template>
 
     <ng-template appCeldaTabla="caso" let-fila>
+      @if (fila.casoCodigo) {
       <div class="alerta-caso">
-        @if (fila.casoCodigo) {
-        <strong>{{ fila.casoCodigo }}</strong>
+        <div class="alerta-caso-linea">
+          <a
+            class="table-link alerta-caso-enlace"
+            [routerLink]="['/casos', fila.casoCodigo]"
+            [attr.title]="fila.casoTitulo || null"
+            [attr.aria-label]="
+              fila.casoTitulo
+                ? fila.casoCodigo + ', ' + fila.casoTitulo
+                : 'Abrir el caso ' + fila.casoCodigo
+            "
+            (click)="$event.stopPropagation()"
+          >
+            {{ fila.casoCodigo }}
+          </a>
+          <app-boton-accion
+            [icono]="copiadoCaso() === fila.casoCodigo ? 'check' : 'copiar'"
+            [ariaLabel]="'Copiar el código del caso ' + fila.casoCodigo"
+            [titulo]="
+              copiadoCaso() === fila.casoCodigo ? 'Código copiado' : 'Copiar el código del caso'
+            "
+            (accion)="copiarCaso(fila.casoCodigo, $event)"
+          />
+        </div>
         @if (fila.casoTitulo) {
-        <small>{{ fila.casoTitulo }}</small>
-        } } @else {
-        <span class="sin-caso">Sin caso</span>
+        <span class="alerta-caso-titulo" [attr.title]="fila.casoTitulo">{{ fila.casoTitulo }}</span>
         }
       </div>
+      } @else {
+      <span class="sin-caso">Sin caso</span>
+      }
     </ng-template>
 
     <ng-template appCeldaTabla="revisor" let-fila>
       <div class="alerta-revisor">
         <strong>{{ fila.ultimoRevisor || '—' }}</strong>
-        <small>{{ fechaReporte(fila.ultimaModificacion) }}</small>
       </div>
     </ng-template>
 
@@ -317,6 +382,7 @@
     (reintentar)="recargarDetalle()"
     (guardar)="guardar($event)"
     (registrar)="registrarAlerta($event)"
+    (whatsapp)="abrirWhatsapp($event)"
   />
   } @if (alertaModificacion(); as mod) {
   <app-alerta-modificacion
@@ -359,6 +425,20 @@
     [errorEnvio]="errorArchivo()"
     (cerrar)="cerrarArchivo()"
     (confirmar)="confirmarArchivo($event)"
+  />
+  } @if (alertaTriaje(); as triaje) {
+  <app-alerta-triaje
+    [modo]="triaje.modo"
+    [codigo]="triaje.alerta.codigo"
+    [titulo]="tituloAlerta(triaje.alerta)"
+    [enviando]="enviandoTriaje()"
+    [errorEnvio]="errorTriaje()"
+    [candidatos]="candidatosTriaje()"
+    [verificando]="verificandoTriaje()"
+    [errorCandidatos]="errorCandidatosTriaje()"
+    (cerrar)="cerrarTriaje()"
+    (confirmar)="confirmarTriaje($event)"
+    (buscar)="buscarCandidatosTriaje(triaje.alerta)"
   />
   }
 </section>

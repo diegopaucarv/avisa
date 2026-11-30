@@ -109,7 +109,9 @@ const FORMATO_LIMA = new Intl.DateTimeFormat("es-PE", {
   hour12: false,
 });
 
-function partesEnLima(fecha: Date): (PartesFecha & { hora: string; minuto: string }) | null {
+function partesEnLima(
+  fecha: Date,
+): (PartesFecha & { hora: string; minuto: string }) | null {
   if (Number.isNaN(fecha.getTime())) return null;
   const partes = FORMATO_LIMA.formatToParts(fecha);
   const leer = (tipo: Intl.DateTimeFormatPartTypes): string =>
@@ -160,7 +162,9 @@ export function fechaHoraLima(fecha: Date): string {
 /** `aaaa-mm-dd` de hoy en Lima, para nombres de archivo estables. */
 export function fechaArchivo(fecha: Date): string {
   const partes = partesEnLima(fecha);
-  return partes ? `${partes.anio}-${partes.mes}-${partes.dia}` : fecha.toISOString().slice(0, 10);
+  return partes
+    ? `${partes.anio}-${partes.mes}-${partes.dia}`
+    : fecha.toISOString().slice(0, 10);
 }
 
 /**
@@ -170,7 +174,10 @@ export function fechaArchivo(fecha: Date): string {
  */
 export function sinEmojis(texto: string): string {
   return texto
-    .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE00}-\u{FE0F}\u{200D}\u{20E3}]/gu, "")
+    .replace(
+      /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE00}-\u{FE0F}\u{200D}\u{20E3}]/gu,
+      "",
+    )
     .replace(/[\u{2190}-\u{21FF}]/gu, "->")
     .replace(/[ \t]{2,}/g, " ")
     .trim();
@@ -458,17 +465,23 @@ function prosaHtml(texto: string | null): string {
       .split("\n")
       .map((linea) => linea.trim())
       .filter(Boolean);
-    const conVineta = lineas.length > 1 && lineas.every((linea) => PATRON_VINETA.test(linea));
+    const conVineta =
+      lineas.length > 1 && lineas.every((linea) => PATRON_VINETA.test(linea));
 
     if (conVineta) {
       const items = lineas
-        .map((linea) => `<li>${escaparHtml(linea.replace(PATRON_VINETA, ""))}</li>`)
+        .map(
+          (linea) =>
+            `<li>${escaparHtml(linea.replace(PATRON_VINETA, ""))}</li>`,
+        )
         .join("");
       html.push(`<div class="prosa"><ul>${items}</ul></div>`);
       continue;
     }
 
-    const cuerpo = lineas.map((linea) => escaparHtml(linea.replace(PATRON_VINETA, ""))).join("<br>");
+    const cuerpo = lineas
+      .map((linea) => escaparHtml(linea.replace(PATRON_VINETA, "")))
+      .join("<br>");
     html.push(`<p class="prosa">${cuerpo}</p>`);
   }
 
@@ -493,10 +506,16 @@ function claseEstado(valor: string): string {
   if (["cumplido", "cumplida", "atendida", "concluido"].includes(normalizado)) {
     return "estado-cumplido";
   }
-  if (["vencido", "crítico", "critico", "crisis social"].includes(normalizado)) {
+  if (
+    ["vencido", "crítico", "critico", "crisis social"].includes(normalizado)
+  ) {
     return "estado-critico";
   }
-  if (["en ejecución", "en ejecucion", "por vencer", "paralizado"].includes(normalizado)) {
+  if (
+    ["en ejecución", "en ejecucion", "por vencer", "paralizado"].includes(
+      normalizado,
+    )
+  ) {
     return "estado-alerta";
   }
   return "";
@@ -579,12 +598,15 @@ function bloqueHtml(bloque: BloqueDocumento): string {
   ${prosaHtml(bloque.texto)}
 </div>`;
   }
-  if (bloque.tipo === "definiciones") return definicionesHtml(bloque.items, bloque.titulo);
+  if (bloque.tipo === "definiciones")
+    return definicionesHtml(bloque.items, bloque.titulo);
   return tablaHtml(bloque.tabla, bloque.titulo);
 }
 
 function notasHtml(doc: DocumentoAnexo): string {
-  const notas = [...(doc.faltantes ?? []), ...(doc.notas ?? [])].filter((nota) => textoPlano(nota));
+  const notas = [...(doc.faltantes ?? []), ...(doc.notas ?? [])].filter(
+    (nota) => textoPlano(nota),
+  );
   if (notas.length === 0) return "";
   return `<aside class="notas">
   <p class="notas__titulo">Nota de generación · campos sin fuente en la base</p>
@@ -593,7 +615,10 @@ function notasHtml(doc: DocumentoAnexo): string {
 }
 
 /** Documento HTML autocontenido, sin CDN ni scripts. */
-export function documentoHtml(doc: DocumentoAnexo, contexto: ContextoDocumento): string {
+export function documentoHtml(
+  doc: DocumentoAnexo,
+  contexto: ContextoDocumento,
+): string {
   const orientacion = doc.orientacion ?? "landscape";
   const meta = doc.meta
     .map((item) => {
@@ -648,10 +673,10 @@ function tablaPdfDesde(bloque: BloqueDocumento): TablaPdf | null {
       .split(/\n{2,}/)
       .map((linea) => textoParaPdf(linea))
       .filter(Boolean);
+    // Texto libre: va como prosa (respeta viñetas y sangría), no como tabla.
     return {
       titulo: bloque.titulo,
-      columnas: [{ titulo: "Detalle" }],
-      filas: lineas.length > 0 ? lineas.map((linea) => [linea]) : [["sin dato"]],
+      prosa: lineas.length > 0 ? lineas : ["sin dato"],
     };
   }
 
@@ -662,40 +687,60 @@ function tablaPdfDesde(bloque: BloqueDocumento): TablaPdf | null {
         { titulo: "Campo", ancho: 3 },
         { titulo: "Valor", ancho: 7 },
       ],
-      filas: bloque.items.map((item) => [textoParaPdf(item.etiqueta), textoParaPdf(item.valor)]),
+      filas: bloque.items.map((item) => [
+        textoParaPdf(item.etiqueta),
+        textoParaPdf(item.valor),
+      ]),
+    };
+  }
+
+  // Sin filas: un aviso en prosa en vez de una fila suelta en la primera celda.
+  if (bloque.tabla.filas.length === 0) {
+    return {
+      titulo: bloque.titulo,
+      prosa: [bloque.tabla.vacia ?? "Sin registros"],
     };
   }
 
   return {
     titulo: bloque.titulo,
-    columnas: bloque.tabla.columnas.map((columna) => ({
-      titulo: textoParaPdf(columna.titulo),
-      ancho: columna.ancho && columna.ancho > 0 ? columna.ancho : 1,
-    })),
-    filas:
-      bloque.tabla.filas.length > 0
-        ? bloque.tabla.filas.map((fila) =>
-            bloque.tabla.columnas.map((_, indice) => textoParaPdf(fila[indice])),
-          )
-        : [[bloque.tabla.vacia ?? "sin registros"]],
+    columnas: bloque.tabla.columnas.map((columna) => {
+      const alineacion =
+        columna.alineacion ??
+        (columna.tipo === "numero" ? "derecha" : undefined);
+      return {
+        titulo: textoParaPdf(columna.titulo),
+        ancho: columna.ancho && columna.ancho > 0 ? columna.ancho : 1,
+        ...(alineacion ? { alineacion } : {}),
+      };
+    }),
+    filas: bloque.tabla.filas.map((fila) =>
+      bloque.tabla.columnas.map((_, indice) => textoParaPdf(fila[indice])),
+    ),
   };
 }
 
 /**
- * PDF con el generador propio del proyecto. Es A4 vertical fijo (el módulo
- * `lib/export/pdf.ts` no admite orientación); las tablas anchas se parten por
- * columna. Las celdas `—` salen como `-`.
+ * PDF con el generador propio del proyecto. A4, horizontal por defecto (el
+ * formato oficial de los anexos); las tablas anchas se reparten por columna.
+ * Las celdas `—` salen como `-`.
  */
-export function documentoPdf(doc: DocumentoAnexo, contexto: ContextoDocumento): Uint8Array {
+export function documentoPdf(
+  doc: DocumentoAnexo,
+  contexto: ContextoDocumento,
+): Uint8Array {
   const meta: TablaPdf = {
     columnas: [
       { titulo: "Campo", ancho: 3 },
       { titulo: "Valor", ancho: 7 },
     ],
-    filas: doc.meta.map((item) => [textoParaPdf(item.etiqueta), textoParaPdf(item.valor)]),
+    filas: doc.meta.map((item) => [
+      textoParaPdf(item.etiqueta),
+      textoParaPdf(item.valor),
+    ]),
   };
 
-  const tablas: TablaPdf[] = [meta];
+  const tablas: TablaPdf[] = doc.meta.length > 0 ? [meta] : [];
   for (const bloque of doc.bloques) {
     const tabla = tablaPdfDesde(bloque);
     if (tabla) tablas.push(tabla);
@@ -705,17 +750,29 @@ export function documentoPdf(doc: DocumentoAnexo, contexto: ContextoDocumento): 
     .map((nota) => textoParaPdf(nota))
     .filter(Boolean);
   if (avisos.length > 0) {
-    tablas.push({
-      titulo: "Campos sin fuente",
-      columnas: [{ titulo: "Detalle" }],
-      filas: avisos.map((aviso) => [aviso]),
-    });
+    tablas.push({ titulo: "Campos sin fuente", prosa: avisos });
   }
 
+  const usuario = textoPlano(contexto.usuario) ?? "usuario no identificado";
+
   return generarPdf({
-    titulo: `${doc.referencia ? `${doc.referencia} · ` : ""}${doc.titulo}`,
-    subtitulo: doc.subtitulo ?? undefined,
+    titulo: doc.titulo,
+    subtitulo:
+      [doc.referencia, doc.subtitulo]
+        .filter((parte): parte is string => !!parte)
+        .join(" · ") || undefined,
     generadoEn: contexto.generadoEn,
+    orientacion: doc.orientacion ?? "landscape",
+    membrete: [
+      "PERÚ",
+      "Ministerio de la Producción",
+      "Oficina de Articulación Intergubernamental y Prevención de Conflictos Sociales",
+    ],
+    pie: [
+      "DOCUMENTO OFICIAL OAIPCS — SISTEMA AVISA PRODUCE",
+      `${fechaHoraLima(contexto.generadoEn)} (Lima) · ${usuario}`,
+    ],
+    autor: usuario,
     tablas,
   });
 }
@@ -765,15 +822,27 @@ function respuesta(
 }
 
 /** HTML siempre `inline` salvo `descarga=true`, para previsualizar en iframe. */
-export function respuestaHtml(html: string, nombre: string, descarga = false): Response {
+export function respuestaHtml(
+  html: string,
+  nombre: string,
+  descarga = false,
+): Response {
   return respuesta(html, "text/html; charset=utf-8", nombre, descarga);
 }
 
-export function respuestaPdf(bytes: Uint8Array, nombre: string, descarga = true): Response {
+export function respuestaPdf(
+  bytes: Uint8Array,
+  nombre: string,
+  descarga = true,
+): Response {
   return respuesta(bytes, "application/pdf", nombre, descarga);
 }
 
-export function respuestaXlsx(bytes: Uint8Array, nombre: string, descarga = true): Response {
+export function respuestaXlsx(
+  bytes: Uint8Array,
+  nombre: string,
+  descarga = true,
+): Response {
   return respuesta(
     bytes,
     "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
@@ -782,12 +851,19 @@ export function respuestaXlsx(bytes: Uint8Array, nombre: string, descarga = true
   );
 }
 
-export function respuestaTexto(texto: string, nombre: string, descarga = false): Response {
+export function respuestaTexto(
+  texto: string,
+  nombre: string,
+  descarga = false,
+): Response {
   return respuesta(texto, "text/plain; charset=utf-8", nombre, descarga);
 }
 
 /** Aviso legible cuando el formato pedido no está disponible para la ruta. */
-export function respuestaErrorHtml(mensaje: string, generadoEn: Date): Response {
+export function respuestaErrorHtml(
+  mensaje: string,
+  generadoEn: Date,
+): Response {
   const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>AVISA</title><style>body{margin:0;padding:32px;background:#f5f7f8;color:#33475b;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}p{max-width:640px;margin:0 auto;padding:18px 20px;border:1px solid #e6ebef;background:#fff;font-size:13px;line-height:1.5}</style></head><body><p>${escaparHtml(
     mensaje,
   )}<br><br><span style="color:#778797;font-size:11px">Generado el ${escaparHtml(

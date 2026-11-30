@@ -24,6 +24,7 @@ import {
   DemandaCaso,
   DocumentoCaso,
   EventoCaso,
+  fechaIso,
   TramoEstadoCaso,
 } from '../../dominio/mapeo';
 import {
@@ -32,8 +33,11 @@ import {
   type ModoAnulacion,
 } from '../../shared/ui/anular-panel.component';
 import { ExportarMenuComponent } from '../../shared/ui/exportar-menu.component';
-import { formatearFecha, formatearFechaCompacta } from '../../shared/formato-fecha';
+import { BotonAccionComponent } from '../../shared/ui/boton-accion.component';
+import { formatearFecha, formatearFechaCompacta, partesFecha } from '../../shared/formato-fecha';
 import { copiarAlPortapapeles } from '../alertas/portapapeles';
+import { AlertaPanelComponent } from '../alertas/alerta-panel.component';
+import { aDetalleAlerta, type DetalleAlerta } from '../alertas/alerta.mapeo';
 import { GlosarioComponent } from '../../shared/ui/glosario.component';
 import { IconoComponent } from '../../shared/ui/icono.component';
 import { OrdenTabla } from '../../shared/ui/orden-tabla';
@@ -48,6 +52,12 @@ import {
   type FormalVerbal,
   type HitoCasoConResponsable,
 } from '../compromisos/compromiso.mapeo';
+import {
+  claseVigencia,
+  fechaTexto as fechaTextoMesa,
+  vigenciaDe,
+  type EstadoVigencia,
+} from '../mesas/mesa.mapeo';
 import {
   AccionEstado,
   aCatalogosEdicion,
@@ -87,7 +97,6 @@ import {
   type CasoActoresCaso,
   type CuerpoVincularActor,
   aCasoActores,
-  etiquetaPosicion,
 } from './nudos-matriz.mapeo';
 import { VincularActorComponent } from './vincular-actor.component';
 import { EnlaceRiel, RielRelacionesComponent } from './riel-relaciones.component';
@@ -133,6 +142,8 @@ type CompromisoCasoEnFicha = Omit<CompromisoCasoConCaracteristicas, 'hitos'> &
 type CasoConDescripcionRiesgo = DetalleCasoConCierre['caso'] & {
   descripcionRiesgo: string | null;
   sectorista: string | null;
+  /** UUID del sectorista asignado (`punto_focal_usuario_id`); aditivo. */
+  sectoristaUsuarioId: string | null;
 };
 
 /** Temática declarada de una demanda (`A4`). `null` = sin temática. */
@@ -145,13 +156,39 @@ type TematicaDemanda = {
  * Demanda del expediente con su temática. `aDemandaCaso` del dominio no la
  * conserva, así que se relee del bruto y se indexa por id.
  */
-type DemandaCasoConTematica = DemandaCaso & TematicaDemanda;
+type DemandaCasoConTematica = DemandaCaso &
+  TematicaDemanda & {
+    /** Fecha de registro (`core.demandas.fecha_registro`) normalizada; `null` si falta. */
+    fechaRegistro: string | null;
+  };
+
+/**
+ * Mesa de diálogo del caso (`core.mesas_dialogo`, migración 81). Sólo llega si
+ * el caso es el espejo `MD-AAAA-NNNN` de una mesa; un caso común devuelve
+ * `null`. Los vacíos se conservan como `null`: la plantilla omite la celda en
+ * vez de rellenarla con «0» o texto de relleno.
+ */
+export type MesaDelCaso = {
+  codigo: string | null;
+  titulo: string | null;
+  naturaleza: string | null;
+  estadoVigencia: EstadoVigencia;
+  fechaInstalacion: string | null;
+  fechaFinVigencia: string | null;
+  tipoInstrumento: string | null;
+  baseLegal: string | null;
+  ambitoDepartamento: string | null;
+  objetivo: string | null;
+  miembros: number | null;
+};
 
 /** Detalle del caso con las columnas nuevas de compromisos e hitos. */
 type DetalleCasoConCompromisos = Omit<DetalleCasoConCierre, 'compromisos' | 'caso' | 'demandas'> & {
   compromisos: CompromisoCasoEnFicha[];
   caso: CasoConDescripcionRiesgo;
   demandas: DemandaCasoConTematica[];
+  /** Mesa de diálogo enlazada; `null` si el caso no es mesa. */
+  mesa: MesaDelCaso | null;
 };
 
 /**
@@ -305,6 +342,116 @@ const SIN_TEMATICA_DEMANDA: TematicaDemanda = { tematica: null, tematicaId: null
 const SIN_VINCULO_DEMANDA: VinculoCompromisoDemanda = { demandaId: null, demandaCodigo: null };
 
 /**
+ * Resta meses a una fecha `YYYY-MM-DD` sin desplazar el día por zona horaria.
+ * Si el día no existe en el mes destino (31 → febrero), se ajusta al último día
+ * disponible. Devuelve `null` si la fecha de entrada no se reconoce.
+ */
+function restarMeses(fecha: string, meses: number): string | null {
+  const partes = partesFecha(fecha);
+  if (!partes) return null;
+
+  const [anio, mes, dia] = partes;
+  const destino = new Date(Date.UTC(anio, mes - 1 - meses, 1));
+  const anioDestino = destino.getUTCFullYear();
+  const mesDestino = destino.getUTCMonth();
+  const ultimoDia = new Date(Date.UTC(anioDestino, mesDestino + 1, 0)).getUTCDate();
+  const diaDestino = Math.min(dia, ultimoDia);
+
+  return `${anioDestino}-${String(mesDestino + 1).padStart(2, '0')}-${String(diaDestino).padStart(2, '0')}`;
+}
+
+/**
+ * Ventana de la cronología para la exportación, en meses, contada desde hoy.
+ * La ficha muestra todo el histórico; este recorte sólo lo aplican los caminos
+ * de exportación (ver `hechoEnVentana`).
+ */
+const MESES_VENTANA_CRONOLOGIA = 6;
+
+/**
+ * Fecha de hoy en `YYYY-MM-DD`, en hora local del navegador. Se construye con
+ * los getters locales y no con `toISOString()` para no desplazar el día según
+ * la zona horaria.
+ */
+export function fechaHoyIso(ahora: Date = new Date()): string {
+  const anio = ahora.getFullYear();
+  const mes = String(ahora.getMonth() + 1).padStart(2, '0');
+  const dia = String(ahora.getDate()).padStart(2, '0');
+  return `${anio}-${mes}-${dia}`;
+}
+
+/**
+ * Hecho más reciente dentro de la ventana de exportación: el más reciente con
+ * fecha válida, siempre que su fecha caiga dentro de la ventana de `meses`
+ * contada desde `hoy` (el borde se incluye). Sin hechos, sin fechas válidas o
+ * con el último fuera de la ventana devuelve `null`. No lo usa la ficha, que
+ * lista todo el histórico; se conserva para los caminos de exportación.
+ */
+export function hechoEnVentana<T extends { fecha: string }>(
+  eventos: readonly T[],
+  hoy: string,
+  meses = MESES_VENTANA_CRONOLOGIA,
+): T | null {
+  const umbral = restarMeses(hoy, meses);
+  if (umbral === null) return null;
+
+  let ultimo: { evento: T; fecha: string } | null = null;
+  for (const evento of eventos) {
+    const fecha = fechaIso(evento.fecha);
+    if (fecha === null) continue;
+    // `YYYY-MM-DD` se compara lexicográficamente sin construir fechas.
+    if (ultimo === null || fecha > ultimo.fecha) ultimo = { evento, fecha };
+  }
+
+  if (ultimo === null || ultimo.fecha < umbral) return null;
+  return ultimo.evento;
+}
+
+/**
+ * Cronología de la ficha: todos los hechos con fecha válida, del más reciente
+ * al más antiguo. Se descartan los eventos sin fecha reconocible en vez de
+ * inventarles una posición. `sort` es estable, así los empates de fecha
+ * conservan el orden en que llegaron de la API.
+ */
+export function hechosCronologia<T extends { fecha: string }>(eventos: readonly T[]): T[] {
+  const conFecha: { evento: T; fecha: string }[] = [];
+  for (const evento of eventos) {
+    const fecha = fechaIso(evento.fecha);
+    if (fecha !== null) conFecha.push({ evento, fecha });
+  }
+  return conFecha
+    .sort((a, b) => (a.fecha < b.fecha ? 1 : a.fecha > b.fecha ? -1 : 0))
+    .map(({ evento }) => evento);
+}
+
+/**
+ * Demandas de la ficha: todas las del caso, incluidas las que no traen
+ * `fechaRegistro`. El recorte de seis meses era sólo de presentación; la
+ * ficha muestra el histórico completo y la exportación la resuelve el backend.
+ */
+export function demandasDeFicha<T>(demandas: readonly T[]): T[] {
+  return [...demandas];
+}
+
+/**
+ * Tipologías del actor para la tabla: agrega las columnas de categoría que el
+ * modelo ya guarda —tipo (rol estructural: público, social o privado), función
+ * en la intervención (principal, secundario o tercero imparcial) y
+ * posicionamiento (dialogante, legitimante o conflictivo)—. No se crea un campo
+ * nuevo: son las columnas existentes del endpoint del caso. Se recortan, se
+ * deduplican y, si hay más de una, se separan con comas.
+ */
+export function textoTipologias(
+  actor: Pick<ActorCaso, 'tipo' | 'funcion' | 'posicionamiento'>,
+): string {
+  const valores = new Set<string>();
+  for (const valor of [actor.tipo, actor.funcion, actor.posicionamiento]) {
+    const limpio = (valor ?? '').trim();
+    if (limpio) valores.add(limpio);
+  }
+  return [...valores].join(', ');
+}
+
+/**
  * `tematicaId` y `tematica` de cada demanda del expediente. `dominio/mapeo.ts`
  * descarta esas columnas nuevas; se releen del bruto y se indexan por id sin
  * tocar el mapeo compartido.
@@ -323,6 +470,27 @@ function tematicasDemandasCrudas(bruto: unknown): Map<string, TematicaDemanda> {
       tematica: textoDe(demanda, 'tematica'),
       tematicaId: numeroDe(demanda, 'tematicaId', 'tematica_id'),
     });
+  }
+
+  return mapa;
+}
+
+/**
+ * Fecha de registro de cada demanda del expediente. `GET /cases/{codigo}` la
+ * entrega como `fecha_registro`; el mapeo del dominio no la conserva, así que
+ * se relee del bruto y se indexa por id (igual que la temática).
+ */
+function fechasDemandasCrudas(bruto: unknown): Map<string, string | null> {
+  const mapa = new Map<string, string | null>();
+  const registro = esRegistro(bruto) ? bruto : {};
+  const demandas = registro['demandas'];
+  if (!Array.isArray(demandas)) return mapa;
+
+  for (const demanda of demandas) {
+    if (!esRegistro(demanda)) continue;
+    const id = textoDe(demanda, 'id');
+    if (!id) continue;
+    mapa.set(id, fechaIso(textoDe(demanda, 'fechaRegistro', 'fecha_registro')));
   }
 
   return mapa;
@@ -382,10 +550,11 @@ function aTematicasDemanda(bruto: unknown): readonly OpcionTematicaDemanda[] {
  */
 const CAMPOS_OCULTOS: ReadonlySet<CampoEditable> = new Set<CampoEditable>([
   'titulo',
+  'resumenEjecutivo',
+  'riesgo',
+  'nivelConflicto',
   'naturaleza',
   'ciclo',
-  'tematica',
-  'subsector',
   'pctAvance',
   'fechaCierre',
   'prioridad',
@@ -393,15 +562,31 @@ const CAMPOS_OCULTOS: ReadonlySet<CampoEditable> = new Set<CampoEditable>([
 ]);
 
 /**
- * Columnas que el ajuste del 22 nov pide en la tabla de actores y que el
- * contrato de `GET /v1/cases/{codigo}` todavía no entrega. Se declaran
- * opcionales para mostrarlas en cuanto la API los exponga, sin tocar el mapeo
- * compartido de `dominio/`.
+ * Mesa del caso. `null` cuando el caso no es espejo de una mesa; el backend ya
+ * entrega camelCase y aquí sólo se valida el vocabulario de la vista.
  */
-type ActorCasoConContacto = ActorCaso & {
-  institucion?: string | null;
-  telefono?: string | null;
-};
+function aMesaDelCaso(bruto: unknown): MesaDelCaso | null {
+  if (!esRegistro(bruto)) return null;
+  return {
+    codigo: textoDe(bruto, 'codigo'),
+    titulo: textoDe(bruto, 'titulo'),
+    naturaleza: textoDe(bruto, 'naturaleza'),
+    estadoVigencia: vigenciaDe(textoDe(bruto, 'estadoVigencia', 'estado_vigencia')),
+    fechaInstalacion: textoDe(bruto, 'fechaInstalacion', 'fecha_instalacion'),
+    fechaFinVigencia: textoDe(bruto, 'fechaFinVigencia', 'fecha_fin_vigencia'),
+    tipoInstrumento: textoDe(bruto, 'tipoInstrumento', 'tipo_instrumento'),
+    baseLegal: textoDe(bruto, 'baseLegal', 'base_legal'),
+    ambitoDepartamento: textoDe(bruto, 'ambitoDepartamento', 'ambito_departamento'),
+    objetivo: textoDe(bruto, 'objetivo'),
+    miembros: numeroDe(bruto, 'miembros'),
+  };
+}
+
+/** «12 integrantes registrados»; un cero se declara, no se pinta como cifra. */
+export function integrantesTexto(miembros: number | null): string {
+  if (miembros === null || miembros <= 0) return 'sin integrantes registrados';
+  return miembros === 1 ? '1 integrante registrado' : `${miembros} integrantes registrados`;
+}
 
 /**
  * Esquema de `GET /api/v1/cases/{codigo}` (y del `PATCH`, mismo contrato):
@@ -417,9 +602,12 @@ export function aDetalleCasoConCompromisos(bruto: unknown): DetalleCasoConCompro
   const filaCaso = esRegistro(casoBruto) ? casoBruto : {};
   const descripcionRiesgo = textoDe(filaCaso, 'descripcionRiesgo', 'descripcion_riesgo');
   const sectorista = textoDe(filaCaso, 'sectorista', 'sectoristaNombre');
+  const sectoristaUsuarioId = textoDe(filaCaso, 'sectoristaUsuarioId', 'sectorista_usuario_id');
   const datos = datosHitosCrudos(bruto);
   const tematicas = tematicasDemandasCrudas(bruto);
+  const fechas = fechasDemandasCrudas(bruto);
   const vinculos = vinculosCompromisoDemanda(bruto);
+  const mesa = aMesaDelCaso(registro['mesa']);
   const compromisos = aCompromisosCaso(bruto, detalle.compromisos).map((compromiso) => ({
     ...compromiso,
     ...(vinculos.get(compromiso.id) ?? SIN_VINCULO_DEMANDA),
@@ -428,12 +616,14 @@ export function aDetalleCasoConCompromisos(bruto: unknown): DetalleCasoConCompro
   const demandas = detalle.demandas.map((demanda) => ({
     ...demanda,
     ...(tematicas.get(demanda.id) ?? SIN_TEMATICA_DEMANDA),
+    fechaRegistro: fechas.get(demanda.id) ?? null,
   }));
   return {
     ...detalle,
-    caso: { ...detalle.caso, descripcionRiesgo, sectorista },
+    caso: { ...detalle.caso, descripcionRiesgo, sectorista, sectoristaUsuarioId },
     compromisos,
     demandas,
+    mesa,
   };
 }
 
@@ -446,10 +636,12 @@ export function aDetalleCasoConCompromisos(bruto: unknown): DetalleCasoConCompro
     GlosarioComponent,
     EventoPanelComponent,
     DemandaPanelComponent,
+    AlertaPanelComponent,
     AnularPanelComponent,
     RielRelacionesComponent,
     ThOrdenDirective,
     VincularActorComponent,
+    BotonAccionComponent,
   ],
   templateUrl: './caso-detalle.page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -466,9 +658,74 @@ export function aDetalleCasoConCompromisos(bruto: unknown): DetalleCasoConCompro
       font-size: 13.5px;
     }
 
-    .view-actions {
+    /*
+     * Cabecera: etiquetas bajo el título y acciones en una grilla de tres
+     * columnas con botones del mismo ancho (fila 1: Modificar, Archivar, Anular;
+     * fila 2: Exportar, Imprimir). El ancho acotado evita que dos botones
+     * cortos ocupen toda la línea.
+     */
+    .caso-etiquetas {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .etiquetas-linea {
+      display: flex;
       flex-wrap: wrap;
-      justify-content: flex-end;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .caso-acciones {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      width: min(100%, 480px);
+      margin-left: auto;
+      justify-self: end;
+      align-self: start;
+    }
+
+    /*
+     * El nombre del caso se queda con la mitad izquierda del encabezado y los
+     * botones con la derecha: sin el tope, un título largo empujaba las acciones
+     * y las partía en dos filas. Por debajo de 900 px vuelve a ocupar la línea
+     * completa, porque ahí los botones ya van debajo.
+     */
+    .view-head > div:first-child {
+      flex: 1 1 50%;
+      max-width: 50%;
+      min-width: 0;
+    }
+
+    @media (max-width: 960px) {
+      .view-head > div:first-child {
+        flex-basis: 100%;
+        max-width: none;
+      }
+    }
+
+    /* Botones de la línea de tiempo: icono sin relleno, alineados a la
+       izquierda de la viñeta. */
+    .timeline-acciones app-boton-accion {
+      min-width: 28px;
+    }
+
+    .caso-acciones > * {
+      width: 100%;
+    }
+
+    .caso-acciones app-exportar-menu {
+      display: block;
+    }
+
+    /* El botón del menú de exportación vive en un componente hijo: se iguala al
+       ancho de la celda para que la grilla se vea uniforme. */
+    :host ::ng-deep .caso-acciones app-exportar-menu .exportar-boton {
+      width: 100%;
+      justify-content: center;
     }
 
     .baja-inline {
@@ -518,6 +775,23 @@ export function aDetalleCasoConCompromisos(bruto: unknown): DetalleCasoConCompro
       text-align: justify;
     }
 
+    /* Riesgo concreto (E3): texto libre de core.casos.descripcion_riesgo,
+       separado del resumen ejecutivo para no confundir ambos relatos. */
+    .riesgo-concreto {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--line);
+    }
+
+    .riesgo-concreto h3 {
+      margin: 0 0 6px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
     /* Edición en línea de las etiquetas de riesgo y conflictividad (item 26). */
     .badge-edit {
       display: inline-flex;
@@ -545,12 +819,6 @@ export function aDetalleCasoConCompromisos(bruto: unknown): DetalleCasoConCompro
       color: var(--blue-dark);
       font-size: 12px;
       cursor: pointer;
-    }
-
-    .anular-sep {
-      margin-left: 8px;
-      padding-left: 16px;
-      border-left: 1px solid var(--line);
     }
 
     /* Acceso al tablero de Canva en el riel (item 29). */
@@ -642,25 +910,20 @@ export function aDetalleCasoConCompromisos(bruto: unknown): DetalleCasoConCompro
       font-weight: 600;
     }
 
+    /* Priorizado (migración 76): la casilla y su estado comparten línea. */
+    .campo-casilla {
+      align-items: center;
+      cursor: pointer;
+      display: inline-flex;
+      gap: 6px;
+    }
+
     .campo-editable .edit-form {
       text-align: left;
     }
 
     .campo-editable .link-button {
       margin-top: 4px;
-    }
-
-    /* Descripción del riesgo y nivel contiguo, en la misma celda del detalle. */
-    .campo-riesgo dd {
-      text-align: left;
-    }
-
-    .campo-riesgo .campo-valor {
-      white-space: pre-line;
-    }
-
-    .campo-riesgo .status-badge {
-      margin-top: 6px;
     }
 
     /* Item 37: confirmación de estado en línea, dentro de la cabecera. */
@@ -716,6 +979,85 @@ export function aDetalleCasoConCompromisos(bruto: unknown): DetalleCasoConCompro
       display: inline-flex;
       flex-wrap: wrap;
       gap: 6px;
+    }
+
+    /* Contacto del actor: teléfono arriba y correo debajo, cada uno con su
+       botón de copiar. El correo va a 12 px para distinguirlo del teléfono. */
+    .dato-contacto {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      line-height: 1.5;
+    }
+
+    .dato-contacto .correo-contacto {
+      font-size: 12px;
+    }
+
+    .actor-cargo {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    /* Demanda: hasta tres líneas en la tabla; el texto completo va en el atributo
+       title. */
+    .demanda-texto {
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      white-space: normal;
+    }
+
+    .demandas-acciones {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    /* Confirmación de borrado de demandas, justo bajo la cabecera. */
+    .baja-confirmacion {
+      margin: 8px 0;
+    }
+
+    /*
+     * Columna de selección de demandas: se ajusta al checkbox. El ancho es una
+     * sugerencia en una tabla de layout automático, así que lo que manda es
+     * quitar el relleno: la celda mide lo que mide la casilla.
+     */
+    .demanda-check-col {
+      width: 1%;
+      padding-right: 2px;
+      padding-left: 2px;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .demanda-check {
+      width: 15px;
+      height: 15px;
+      margin: 0;
+      cursor: pointer;
+    }
+
+    /* Riel de Canva: enlace y lápiz de edición en la misma línea. */
+    .canva-fila {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .canva-editar {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: var(--blue-dark);
+      font-size: 12px;
+      cursor: pointer;
     }
 
     /* Acciones por hito (estado, fecha real y responsable), en el orden de
@@ -786,6 +1128,19 @@ export function aDetalleCasoConCompromisos(bruto: unknown): DetalleCasoConCompro
       justify-self: start;
     }
 
+    /* Acciones y confirmación de una viñeta ocupan el ancho completo de la
+       viñeta para que no se apilen junto a la fecha ni al texto. */
+    .timeline-acciones,
+    .timeline-confirmacion {
+      grid-column: 1 / -1;
+    }
+
+    .timeline-acciones {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
     .cronologia-acciones {
       display: inline-flex;
       flex-wrap: wrap;
@@ -795,6 +1150,37 @@ export function aDetalleCasoConCompromisos(bruto: unknown): DetalleCasoConCompro
     /* Se anida para ganar al white-space: nowrap de las celdas de la tabla. */
     .data-table td.celda-larga {
       min-width: 220px;
+      white-space: normal;
+    }
+
+    /* «Alertas vinculadas»: el título va bajo el código, recortado a dos líneas; */
+    /* el atributo title conserva el texto completo cuando el recorte lo esconde. */
+    .alerta-fila {
+      cursor: pointer;
+    }
+
+    .alerta-celda {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .alerta-celda-linea {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .alerta-celda-titulo {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      max-width: 100%;
+      overflow: hidden;
+      color: var(--muted);
+      font-size: 11.5px;
+      line-height: 1.3;
       white-space: normal;
     }
 
@@ -827,6 +1213,7 @@ export function aDetalleCasoConCompromisos(bruto: unknown): DetalleCasoConCompro
       .view-actions app-glosario,
       .detail-section-title button,
       .timeline-edit,
+      app-boton-accion,
       .archivo-confirmacion,
       .campo-editable .edit-form,
       .campo-editable .link-button,
@@ -958,9 +1345,10 @@ export class CasoDetallePage {
   private readonly accesoresActores: Record<string, (actor: ActorCaso) => unknown> = {
     actor: (actor) => this.nombreActor(actor),
     institucion: (actor) => this.institucionActor(actor),
-    telefono: (actor) => this.telefonoActor(actor),
-    correo: (actor) => actor.correo,
-    posicionamiento: (actor) => actor.posicionamiento,
+    contacto: (actor) => [this.telefonoActor(actor), actor.correo],
+    // Se ordena por el texto completo (tipo, función y posicionamiento) para
+    // que el usuario vea el mismo criterio que la celda «Tipologías».
+    tipologia: (actor) => textoTipologias(actor),
   };
   readonly filasActores = computed(() =>
     this.ordenActores.ordenar(this.ficha()?.actores ?? [], this.accesoresActores),
@@ -984,9 +1372,28 @@ export class CasoDetallePage {
       estado: (demanda) => demanda.estado,
       origen: (demanda) => demanda.documentoOrigenCodigo ?? demanda.documentoOrigenTitulo,
     };
+  /**
+   * Demandas de la ficha: todas las del caso, con el orden de la tabla. Antes
+   * se recortaban a los seis meses posteriores al último hecho, pero ese filtro
+   * sólo tenía sentido para la exportación; la ficha muestra el histórico.
+   */
   readonly filasDemandas = computed(() =>
-    this.ordenDemandas.ordenar(this.ficha()?.demandas ?? [], this.accesoresDemandas),
+    this.ordenDemandas.ordenar(
+      demandasDeFicha(this.ficha()?.demandas ?? []),
+      this.accesoresDemandas,
+    ),
   );
+
+  /**
+   * Cronología del expediente: todos los hechos con fecha válida, del más
+   * reciente al más antiguo. La antigüedad ya no recorta la ficha; la ventana
+   * de seis meses queda sólo para la exportación (`hechoEnVentana`).
+   */
+  readonly hechosVisibles = computed<readonly EventoCaso[]>(() =>
+    hechosCronologia(this.ficha()?.eventos ?? []),
+  );
+  /** Se expone a la plantilla y al CSV; la lógica vive fuera de la clase. */
+  readonly textoTipologias = textoTipologias;
 
   /**
    * Compromisos del caso agrupados por la demanda a la que pertenecen. Sólo los
@@ -1064,6 +1471,14 @@ export class CasoDetallePage {
   readonly textoFechaHito = textoFechaHito;
   readonly textoFechaRealHito = textoFechaRealHito;
   readonly esEstadoHitoFicha = esEstadoHitoFicha;
+
+  /**
+   * Bloque «Espacio de diálogo»: reutiliza el vocabulario de `mesa.mapeo`
+   * (vigencia y fechas) en vez de duplicar catálogos en esta ficha.
+   */
+  readonly claseVigencia = claseVigencia;
+  readonly fechaTextoMesa = fechaTextoMesa;
+  readonly integrantesTexto = integrantesTexto;
   /** Id del hito cuyo `PATCH` está en vuelo; bloquea sus tres controles. */
   readonly guardandoHito = signal<string | null>(null);
   /** Último fallo al editar un hito; se muestra sobre la tabla. */
@@ -1154,7 +1569,9 @@ export class CasoDetallePage {
       {
         etiqueta: 'Línea de tiempo',
         ancla: 'eventos-caso',
-        contador: ficha.eventos.length,
+        // La ficha sólo lista el último hecho reciente: el contador debe
+        // describir lo que se ve y no el histórico del caso.
+        contador: this.hechosVisibles().length,
         icono: 'actividad',
       },
       {
@@ -1203,11 +1620,21 @@ export class CasoDetallePage {
     this.borradorCanva.set((evento.target as HTMLInputElement).value);
   }
 
+  /**
+   * Normaliza el enlace del tablero: si no trae protocolo se antepone
+   * `https://`, de modo que `www.canva.com/…` se guarde como URL absoluta. El
+   * backend aplica la misma normalización en `urlOpcional` antes de validar.
+   */
+  private normalizarEnlaceCanva(valor: string): string {
+    const limpio = valor.trim();
+    return /^[a-z][a-z0-9+.-]*:\/\//i.test(limpio) ? limpio : `https://${limpio}`;
+  }
+
   guardarCanva(evento: Event): void {
     evento.preventDefault();
     const codigo = this.codigo();
-    const url = this.borradorCanva().trim();
-    if (!codigo || !url || this.guardandoCanva()) return;
+    const url = this.normalizarEnlaceCanva(this.borradorCanva());
+    if (!codigo || !this.borradorCanva().trim() || this.guardandoCanva()) return;
 
     this.guardandoCanva.set(true);
     this.errorCanva.set(null);
@@ -1228,8 +1655,9 @@ export class CasoDetallePage {
   }
 
   /**
-   * Copia la cronología completa en formato WhatsApp (`*05NOV2026* - texto`)
-   * sin abrir ningún editor (item 34).
+   * Copia la cronología visible en formato WhatsApp (`*05NOV2026* - texto`) sin
+   * abrir ningún editor (item 34). La ficha muestra todo el histórico, así que
+   * la copia replica exactamente lo que está en pantalla.
    */
   async copiarCronologia(eventos: readonly EventoCaso[]): Promise<void> {
     if (eventos.length === 0) return;
@@ -1239,7 +1667,7 @@ export class CasoDetallePage {
     const ok = await copiarAlPortapapeles(texto);
     this.avisoCronologia.set(
       ok
-        ? 'Cronología copiada al portapapeles.'
+        ? 'Hecho copiado al portapapeles.'
         : 'No se pudo copiar. Seleccione el texto y use Ctrl + C.',
     );
   }
@@ -1281,6 +1709,14 @@ export class CasoDetallePage {
   readonly errorCampo = signal<string | null>(null);
   readonly avisoCampo = signal<string | null>(null);
 
+  readonly editandoSectorista = signal(false);
+  readonly borradorSectorista = signal('');
+  readonly guardandoSectorista = signal(false);
+  readonly errorSectorista = signal<string | null>(null);
+
+  /** UUID del sectorista actual; vacío si el caso no tiene foco asignado. */
+  readonly sectoristaActualId = computed(() => this.caso()?.sectoristaUsuarioId ?? '');
+
   /**
    * Catálogos de los desplegables. Se piden sólo cuando el rol puede escribir:
    * un lector no necesita este tráfico adicional.
@@ -1294,6 +1730,67 @@ export class CasoDetallePage {
     const estado = this.catalogoEdicion.estado();
     return estado === 'inactivo' || estado === 'cargando';
   });
+
+  /**
+   * Catálogo de sectoristas para el select del cuadro de datos. Sale de la misma
+   * respuesta de `/v1/catalogs` que el resto de desplegables: una sola petición.
+   */
+  readonly sectoristas = computed(() => this.catalogoEdicion.valor()?.sectoristas ?? []);
+
+  /**
+   * Nombre del sectorista para la ficha. La API resuelve `sectorista` con un
+   * join a `core.usuarios`, tabla con RLS que sólo deja ver al administrador o
+   * la fila propia: para el resto de roles llega nulo. El catálogo de la
+   * migración 74 sí trae el nombre, así que se usa como respaldo.
+   */
+  readonly sectoristaNombre = computed(() => {
+    const id = this.sectoristaActualId();
+    const nombre = id ? this.sectoristas().find((opcion) => opcion.id === id)?.nombre : undefined;
+    return nombre ?? this.caso()?.sectorista ?? '';
+  });
+
+  /**
+   * Marca de la Dirección OAIPCS (`core.casos.priorizado`, migración 76). Es una
+   * decisión explícita: no se deriva del riesgo ni de la prioridad de atención.
+   */
+  readonly esDireccion = this.capacidades.esDireccion;
+  readonly priorizadoActual = computed(() => this.caso()?.priorizado === true);
+  readonly guardandoPriorizado = signal(false);
+  readonly errorPriorizado = signal<string | null>(null);
+
+  /**
+   * `PATCH /api/v1/cases/{codigo}` con sólo `priorizado`. La API responde 403 si
+   * el rol no es de Dirección, así que la casilla se protege dos veces: aquí y
+   * en el backend.
+   */
+  alternarPriorizado(evento: Event): void {
+    const codigo = this.codigo();
+    if (!codigo || !this.esDireccion() || this.guardandoPriorizado()) return;
+    const casilla = evento.target as HTMLInputElement;
+    const valor = casilla.checked;
+    if (valor === this.priorizadoActual()) return;
+
+    this.guardandoPriorizado.set(true);
+    this.errorPriorizado.set(null);
+    this.http
+      .patch<unknown>(urlApi(`/v1/cases/${encodeURIComponent(codigo)}`), { priorizado: valor })
+      .subscribe({
+        next: (respuesta) => {
+          this.guardandoPriorizado.set(false);
+          this.detalleActualizado.set(aDetalleCasoConCompromisos(respuesta));
+          this.avisoCampo.set(
+            valor ? 'Caso marcado como priorizado.' : 'Caso desmarcado como priorizado.',
+          );
+        },
+        error: (fallo: unknown) => {
+          this.guardandoPriorizado.set(false);
+          // La casilla vuelve a su estado real: un control no puede quedarse
+          // mostrando algo que no se guardó.
+          casilla.checked = this.priorizadoActual();
+          this.errorPriorizado.set(this.mensajeDeErrorCampo(fallo));
+        },
+      });
+  }
 
   /**
    * Valores actuales del caso. Los campos de catálogo se resuelven a su valor
@@ -1353,6 +1850,47 @@ export class CasoDetallePage {
   readonly guardandoDemanda = signal(false);
   readonly errorDemanda = signal<string | null>(null);
   readonly avisoDemanda = signal<string | null>(null);
+
+  /** Alerta vinculada abierta en el panel de sólo lectura; `null` lo cierra. */
+  readonly alertaVinculada = signal<AlertaCaso | null>(null);
+
+  /**
+   * La tabla del expediente sólo trae el resumen de la alerta. El panel necesita
+   * la ficha completa, así que se pide al abrir: una lectura por alerta abierta.
+   */
+  private readonly detalleAlerta = consulta<DetalleAlerta>({
+    fuente: () => {
+      const alerta = this.alertaVinculada();
+      return alerta ? urlApi(`/v1/alerts/${encodeURIComponent(alerta.id)}`) : null;
+    },
+    esquema: aDetalleAlerta,
+  });
+
+  /** Descarta la respuesta de una alerta anterior mientras carga la nueva. */
+  private readonly detalleAlertaVigente = computed(() => {
+    const abierta = this.alertaVinculada();
+    const detalle = this.detalleAlerta.valor();
+    return abierta && detalle && detalle.alerta.id === abierta.id ? detalle : null;
+  });
+
+  readonly alertaPanel = computed(() => this.detalleAlertaVigente()?.alerta ?? null);
+  readonly cargandoAlerta = computed(
+    () => this.detalleAlerta.estado() === 'cargando' && this.detalleAlertaVigente() === null,
+  );
+  readonly errorAlerta = this.detalleAlerta.error;
+  readonly panelAlertaAbierto = computed(() => this.alertaVinculada() !== null);
+
+  abrirAlerta(alerta: AlertaCaso): void {
+    this.alertaVinculada.set(alerta);
+  }
+
+  cerrarPanelAlerta(): void {
+    this.alertaVinculada.set(null);
+  }
+
+  recargarAlerta(): void {
+    this.detalleAlerta.recargar();
+  }
 
   /**
    * El catálogo de tipos de hecho sólo se pide al abrir el panel: la ficha en
@@ -1445,6 +1983,9 @@ export class CasoDetallePage {
     }
     if (!this.puedeModificar()) return;
     this.modoEdicion.set(true);
+    // El punto focal se edita con la ficha: al entrar en modo edición el select
+    // queda listo, sin un segundo clic en «Editar».
+    if (this.sectoristas().length > 0) this.abrirSectorista();
   }
 
   alCambiarCampo(evento: Event): void {
@@ -1498,6 +2039,66 @@ export class CasoDetallePage {
         this.errorCampo.set(this.mensajeDeErrorCampo(fallo));
       },
     });
+  }
+
+  /** Abre el editor del sectorista a partir del valor actual del caso. */
+  abrirSectorista(): void {
+    if (!this.puedeModificar() || !this.modoEdicion()) return;
+    const actual = this.sectoristaActualId();
+    // Si el usuario actual no está en el catálogo (p. ej. desactivado), el
+    // select arranca vacío para no ofrecer una opción inexistente.
+    this.borradorSectorista.set(
+      this.sectoristas().some((opcion) => opcion.id === actual) ? actual : '',
+    );
+    this.errorSectorista.set(null);
+    this.editandoSectorista.set(true);
+  }
+
+  alCambiarSectorista(evento: Event): void {
+    this.borradorSectorista.set((evento.target as HTMLSelectElement).value);
+    this.errorSectorista.set(null);
+  }
+
+  cancelarSectorista(): void {
+    if (this.guardandoSectorista()) return;
+    this.editandoSectorista.set(false);
+    this.borradorSectorista.set('');
+    this.errorSectorista.set(null);
+  }
+
+  /**
+   * `PATCH /api/v1/cases/{codigo}` con `sectoristaId`; vaciarlo envía `null` y
+   * desasigna el foco. El backend valida que sea un usuario activo con rol
+   * `sectorista` y responde 422 en caso contrario.
+   */
+  guardarSectorista(): void {
+    const codigo = this.codigo();
+    if (!codigo || !this.puedeModificar() || this.guardandoSectorista()) return;
+    const id = this.borradorSectorista();
+    if (id === (this.sectoristaActualId() || '')) {
+      this.errorSectorista.set('No hay cambios que guardar.');
+      return;
+    }
+
+    this.guardandoSectorista.set(true);
+    this.errorSectorista.set(null);
+    this.http
+      .patch<unknown>(urlApi(`/v1/cases/${encodeURIComponent(codigo)}`), {
+        sectoristaId: id || null,
+      })
+      .subscribe({
+        next: (respuesta) => {
+          this.guardandoSectorista.set(false);
+          this.detalleActualizado.set(aDetalleCasoConCompromisos(respuesta));
+          this.editandoSectorista.set(false);
+          this.borradorSectorista.set('');
+          this.avisoCampo.set('Sectorista actualizado.');
+        },
+        error: (fallo: unknown) => {
+          this.guardandoSectorista.set(false);
+          this.errorSectorista.set(this.mensajeDeErrorCampo(fallo));
+        },
+      });
   }
 
   /** Abre el aviso de confirmación dentro de la cabecera; nunca `window.confirm`. */
@@ -1643,16 +2244,41 @@ export class CasoDetallePage {
     return formatearFechaCompacta(valor);
   }
 
-  /** Institución del actor; la API aún no la entrega, así que se declara «—». */
+  /**
+   * Organización del actor para la columna «Institución»: la resuelta por la API
+   * o, si el propio actor es una organización, su nombre. Sin dato, «—».
+   */
   institucionActor(actor: ActorCaso): string {
-    const valor = (actor as ActorCasoConContacto).institucion;
-    return valor?.trim() || '—';
+    const organizacion = actor.organizacion?.trim();
+    if (organizacion) return organizacion;
+    if (actor.naturaleza === 'organizacion') return this.nombreActor(actor);
+    return '—';
   }
 
-  /** Teléfono del actor; hoy vive en PII y no viaja en el detalle del caso. */
+  /** Cargo declarado del actor; «—» cuando la API no lo trae. */
+  cargoActor(actor: ActorCaso): string {
+    return actor.cargo?.trim() || '—';
+  }
+
+  /** Teléfono de contacto público del actor; «—» cuando no llega. */
   telefonoActor(actor: ActorCaso): string {
-    const valor = (actor as ActorCasoConContacto).telefono;
-    return valor?.trim() || '—';
+    return actor.telefono?.trim() || '—';
+  }
+
+  /**
+   * Copia un solo dato de contacto de la tabla de actores (teléfono o correo).
+   * Se reutiliza `avisoActores` para no inventar otra región de estado.
+   */
+  async copiarDato(valor: string | null | undefined, etiqueta: string): Promise<void> {
+    this.avisoActores.set(null);
+    const limpio = (valor ?? '').trim();
+    if (!limpio) return;
+    const ok = await copiarAlPortapapeles(limpio);
+    this.avisoActores.set(
+      ok
+        ? `${etiqueta} copiado al portapapeles.`
+        : 'No se pudo copiar. Seleccione el valor y use Ctrl + C.',
+    );
   }
 
   /**
@@ -1730,6 +2356,51 @@ export class CasoDetallePage {
     this.errorEvento.set(null);
   }
 
+  /** Hecho pendiente de confirmación para quitar de la cronología. */
+  readonly hechoAQuitar = signal<string | null>(null);
+  readonly quitandoHecho = signal(false);
+  readonly errorCronologia = signal<string | null>(null);
+
+  pedirQuitarHecho(eventoId: string): void {
+    if (!this.puedeModificar() || !this.modoEdicion()) return;
+    this.errorCronologia.set(null);
+    this.avisoCronologia.set(null);
+    this.hechoAQuitar.set(eventoId);
+  }
+
+  cancelarQuitarHecho(): void {
+    if (this.quitandoHecho()) return;
+    this.hechoAQuitar.set(null);
+    this.errorCronologia.set(null);
+  }
+
+  /**
+   * `DELETE /v1/cases/{codigo}/events/{eventId}`. La API exige un motivo
+   * (`leerMotivo`), por eso se envía en el cuerpo. La baja es lógica y, al
+   * terminar, se recarga la ficha para releer la cronología del servidor.
+   */
+  confirmarQuitarHecho(eventoId: string): void {
+    const codigo = this.codigo();
+    if (!codigo || !this.puedeModificar() || this.quitandoHecho()) return;
+    this.quitandoHecho.set(true);
+    this.errorCronologia.set(null);
+    const url = urlApi(
+      `/v1/cases/${encodeURIComponent(codigo)}/events/${encodeURIComponent(eventoId)}`,
+    );
+    this.http.delete<unknown>(url, { body: { motivo: 'Quitado desde la cronología' } }).subscribe({
+      next: () => {
+        this.quitandoHecho.set(false);
+        this.hechoAQuitar.set(null);
+        this.recargar();
+        this.avisoCronologia.set('Hecho quitado de la cronología.');
+      },
+      error: (fallo: unknown) => {
+        this.quitandoHecho.set(false);
+        this.errorCronologia.set(this.mensajeDeError(fallo));
+      },
+    });
+  }
+
   guardarHecho(cambios: CuerpoEvento): void {
     const codigo = this.codigo();
     if (!codigo) return;
@@ -1772,9 +2443,8 @@ export class CasoDetallePage {
    * Línea de WhatsApp por actor (item 99), con el formato pedido:
    * `- Apellidos, Nombres - Organización - teléfono - correo`.
    *
-   * `core.actores` sólo guarda `nombre_actual` y la API no expone organización
-   * ni teléfono en el actor del caso, así que esos dos huecos se escriben con un
-   * guion: el dato ausente se declara, no se rellena.
+   * La organización y el teléfono ya llegan en el detalle del caso; si algún
+   * actor no los trae, el hueco se declara con un guion en vez de rellenarse.
    */
   private lineaWhatsApp(actor: ActorCaso): string {
     const campos = [
@@ -1793,9 +2463,7 @@ export class CasoDetallePage {
     const texto = actores.map((actor) => this.lineaWhatsApp(actor)).join('\n');
     try {
       await navigator.clipboard.writeText(texto);
-      this.avisoActores.set(
-        `Se copiaron ${actores.length} actores con el formato de WhatsApp. La organización y el teléfono no llegan todavía por la API: se copian como «—».`,
-      );
+      this.avisoActores.set(`Se copiaron ${actores.length} actores con el formato de WhatsApp.`);
     } catch {
       this.avisoActores.set(
         'El navegador no permitió copiar al portapapeles. Use «Exportar CSV» y comparta el archivo.',
@@ -1819,14 +2487,15 @@ export class CasoDetallePage {
     const escapar = (valor: string | null | undefined): string =>
       `"${(valor ?? '').replace(/"/g, '""')}"`;
     const filas = [
-      ['Actor', 'Institución', 'Teléfono', 'Correo', 'Posicionamiento'].map(escapar).join(';'),
+      ['Actor', 'Institución', 'Cargo', 'Teléfono', 'Correo', 'Tipologías'].map(escapar).join(';'),
       ...actores.map((actor) =>
         [
           this.nombreActor(actor),
           this.institucionActor(actor),
+          this.cargoActor(actor),
           this.telefonoActor(actor),
           actor.correo,
-          actor.posicionamiento,
+          textoTipologias(actor),
         ]
           .map(escapar)
           .join(';'),
@@ -1859,21 +2528,8 @@ export class CasoDetallePage {
     return this.mapaActores().get(id);
   }
 
-  posicionDe(id: string): string {
-    return etiquetaPosicion(this.actorVinculo(id)?.posicion ?? null);
-  }
-
-  nivelDe(id: string): string {
-    const nivel = this.actorVinculo(id)?.nivelInfluencia;
-    return nivel === null || nivel === undefined ? '—' : String(nivel);
-  }
-
   estaVigente(id: string): boolean {
     return this.actorVinculo(id)?.vigente ?? true;
-  }
-
-  rolDe(id: string): string {
-    return this.actorVinculo(id)?.rolEnCaso ?? '—';
   }
 
   abrirVincularActor(): void {
@@ -1900,8 +2556,10 @@ export class CasoDetallePage {
       next: () => {
         this.guardandoVinculo.set(false);
         this.panelVincularAbierto.set(false);
-        this.actoresRecurso.recargar();
-        this.recurso.recargar();
+        // `recargar()` limpia `detalleActualizado`. Sin eso, `ficha()` seguiría
+        // leyendo la instantánea del último `PATCH` y el actor recién vinculado
+        // no aparecería hasta refrescar la página.
+        this.recargar();
         this.avisoActores.set('Actor vinculado al caso.');
       },
       error: (fallo: unknown) => {
@@ -1945,8 +2603,8 @@ export class CasoDetallePage {
       next: () => {
         this.enviandoBaja.set(false);
         this.actorADesvincular.set(null);
-        this.actoresRecurso.recargar();
-        this.recurso.recargar();
+        // Mismo motivo que en el alta: la instantánea del `PATCH` oculta la recarga.
+        this.recargar();
         this.avisoActores.set('Actor desvinculado del caso. El histórico se conserva.');
       },
       error: (fallo: unknown) => {
@@ -1995,6 +2653,11 @@ export class CasoDetallePage {
       this.confirmandoArchivo.set(null);
       this.errorCampo.set(null);
       this.errorArchivo.set(null);
+      this.editandoSectorista.set(false);
+      this.borradorSectorista.set('');
+      this.hechoAQuitar.set(null);
+      this.demandasSeleccionadas.set(new Set());
+      this.confirmandoEliminarDemandas.set(false);
     });
 
     // Si el catálogo llega después de abrir un `select`, el borrador se
@@ -2066,6 +2729,116 @@ export class CasoDetallePage {
         this.errorDemanda.set(this.mensajeDeErrorDemanda(fallo));
       },
     });
+  }
+
+  /**
+   * Ids de demandas marcadas en la tabla. Alimentan «Copiar» y «Eliminar
+   * demanda»: con al menos una casilla activa se habilita la eliminación.
+   */
+  readonly demandasSeleccionadas = signal<ReadonlySet<string>>(new Set());
+  readonly confirmandoEliminarDemandas = signal(false);
+  readonly eliminandoDemandas = signal(false);
+
+  /** Ids visibles en la tabla; alimenta el «seleccionar todas» de la cabecera. */
+  readonly idsDemandas = computed<readonly string[]>(() =>
+    this.filasDemandas().map((demanda) => demanda.id),
+  );
+
+  readonly todasDemandasSeleccionadas = computed(() => {
+    const ids = this.idsDemandas();
+    const marcadas = this.demandasSeleccionadas();
+    return ids.length > 0 && ids.every((id) => marcadas.has(id));
+  });
+
+  alternarDemanda(id: string): void {
+    const marcadas = new Set(this.demandasSeleccionadas());
+    if (marcadas.has(id)) marcadas.delete(id);
+    else marcadas.add(id);
+    this.demandasSeleccionadas.set(marcadas);
+    this.confirmandoEliminarDemandas.set(false);
+  }
+
+  alternarTodasDemandas(): void {
+    this.demandasSeleccionadas.set(
+      this.todasDemandasSeleccionadas() ? new Set() : new Set(this.idsDemandas()),
+    );
+    this.confirmandoEliminarDemandas.set(false);
+  }
+
+  /**
+   * Copia las demandas marcadas —o todas si no hay ninguna— con el mismo formato
+   * de una línea por registro que «Copiar» de la cronología: rótulo en negrita
+   * y el texto después, listo para pegar en WhatsApp.
+   */
+  async copiarDemandas(): Promise<void> {
+    const marcadas = this.demandasSeleccionadas();
+    const demandas = this.filasDemandas().filter(
+      (demanda) => marcadas.size === 0 || marcadas.has(demanda.id),
+    );
+    if (demandas.length === 0) return;
+
+    const texto = demandas
+      .map((demanda) => {
+        const estado = demanda.estado || 'Sin estado';
+        const descripcion = demanda.descripcion || demanda.problema || 'Sin descripción';
+        const compromisos = this.compromisosDeDemanda(demanda.id)
+          .map((compromiso) => compromiso.codigo)
+          .join(', ');
+        const sufijo = compromisos ? ` (Compromisos: ${compromisos})` : '';
+        return `*${estado}* - ${descripcion}${sufijo}`;
+      })
+      .join('\n');
+
+    const ok = await copiarAlPortapapeles(texto);
+    this.avisoDemanda.set(
+      ok
+        ? 'Demandas copiadas al portapapeles.'
+        : 'No se pudo copiar. Seleccione el texto y use Ctrl + C.',
+    );
+  }
+
+  pedirEliminarDemandas(): void {
+    if (!this.puedeModificar() || this.demandasSeleccionadas().size === 0) return;
+    this.errorDemanda.set(null);
+    this.avisoDemanda.set(null);
+    this.confirmandoEliminarDemandas.set(true);
+  }
+
+  cancelarEliminarDemandas(): void {
+    if (this.eliminandoDemandas()) return;
+    this.confirmandoEliminarDemandas.set(false);
+  }
+
+  /**
+   * `DELETE /v1/demandas/{id}` por cada demanda marcada. La API exige un motivo
+   * (`leerMotivo`), por eso se envía en el cuerpo; la baja es lógica. Al
+   * terminar se recarga la ficha y se limpia la selección.
+   */
+  async confirmarEliminarDemandas(): Promise<void> {
+    const ids = [...this.demandasSeleccionadas()];
+    if (!this.puedeModificar() || ids.length === 0 || this.eliminandoDemandas()) return;
+
+    this.eliminandoDemandas.set(true);
+    this.errorDemanda.set(null);
+    try {
+      for (const id of ids) {
+        await firstValueFrom(
+          this.http.delete(urlApi(`/v1/demandas/${encodeURIComponent(id)}`), {
+            body: { motivo: 'Eliminada desde la ficha del caso' },
+          }),
+        );
+      }
+      this.eliminandoDemandas.set(false);
+      this.confirmandoEliminarDemandas.set(false);
+      this.demandasSeleccionadas.set(new Set());
+      this.recargar();
+      this.avisoDemanda.set(
+        ids.length === 1 ? 'Demanda eliminada.' : `${ids.length} demandas eliminadas.`,
+      );
+    } catch (fallo: unknown) {
+      this.eliminandoDemandas.set(false);
+      this.errorDemanda.set(this.mensajeDeErrorDemanda(fallo));
+    }
   }
 
   abrirAnulacion(): void {

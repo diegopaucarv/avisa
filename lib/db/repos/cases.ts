@@ -3,6 +3,7 @@ import { auditChange } from "../audit";
 import { filtroTexto } from "../busqueda";
 import { ApiError } from "../errors";
 import { normalizarMotivo } from "./anulacion";
+import { excluirCasosMesa, soloCasosMesa } from "./casos-filtro";
 
 const CASE_SELECT = `
   c.id,
@@ -11,6 +12,14 @@ const CASE_SELECT = `
   c.resumen_ejecutivo as summary,
   c.enlace_analisis,
   c.descripcion_riesgo,
+  -- Marca de la Dirección OAIPCS (migración 76): alimenta «Casos priorizados»
+  -- del panorama territorial.
+  c.priorizado,
+  -- Demandas activas del caso: alimenta la columna «Demandas» del cajón del mapa.
+  (select count(*)::int
+     from core.demandas d
+    where d.caso_id = c.id
+      and d.anulado_en is null) as demandas,
   c.pct_avance::float8 as progress,
   to_char(c.fecha_ultima_actualizacion at time zone 'America/Lima', 'YYYY-MM-DD') as updated,
   c.fecha_ultima_actualizacion as updated_at,
@@ -63,7 +72,7 @@ const CASE_FROM = `
   -- una por ubigeo y no por nombre. «dp.id» es PK: el join no duplica filas.
   left join core.distritos dp on dp.id = c.distrito_principal_id
   left join lateral (
-    select rg.nombre
+    select rg.id, rg.nombre
       from core.caso_regiones cr
       join core.regiones rg on rg.id = cr.region_id
      where cr.caso_id = c.id
@@ -88,6 +97,12 @@ export type CaseListQuery = {
   naturaleza?: string;
   unidad?: string;
   region?: string;
+  /**
+   * Ámbito territorial por defecto (regiones asignadas al sectorista). El caso
+   * entra si su región principal está entre estas; la ruta sólo lo rellena
+   * cuando el usuario no pidió un filtro territorial explícito.
+   */
+  regiones?: string[];
   /** Texto a buscar (`ilike`) en el nombre del usuario sectorista del caso. */
   sectorista?: string;
   /** UUID del usuario sectorista (`core.casos.punto_focal_usuario_id`). */
@@ -111,6 +126,12 @@ export type CaseListQuery = {
    * `abiertos`, para que los chips muestren cuántos casos hay al cambiar de chip.
    */
   conteos?: boolean;
+  /**
+   * Espacio lógico del listado. `"mesas"` se queda sólo con los casos espejo
+   * de mesas de diálogo (`MD-AAAA-NNNN`); por defecto (o `"casos"`) se excluyen
+   * como siempre. Es el switch «Casos / Mesas de diálogo» de la barra.
+   */
+  espacio?: "casos" | "mesas";
   page?: number;
   pageSize?: number;
   sort?: string;
@@ -131,7 +152,11 @@ export type CaseListItem = {
   code: string;
   title: string;
   summary: string | null;
+  /** Descripción concreta del riesgo (`core.casos.descripcion_riesgo`). */
+  descripcionRiesgo: string | null;
   enlaceAnalisis: string | null;
+  /** Cantidad de demandas activas del caso (`core.demandas.anulado_en is null`). */
+  demandas: number;
   progress: number | null;
   updated: string | null;
   updatedAt: string | Date | null;
@@ -147,6 +172,8 @@ export type CaseListItem = {
   riskDerived: false;
   prioridad: string | null;
   alcance: string | null;
+  /** Marca de la Dirección OAIPCS (`core.casos.priorizado`), no derivada del riesgo. */
+  priorizado: boolean;
   nivelConflicto: string | null;
   stage: string | null;
   tematica: string | null;
@@ -246,6 +273,15 @@ async function construirWhere(
     params.push(value);
     return `$${params.length}`;
   };
+
+  // Los casos espejo de mesas (`MD-AAAA-NNNN`) no entran en el listado oficial ni
+  // en los chips: no declaran distrito, nivel ni prioridad y sólo inflarían
+  // totales. El modo «Mesas de diálogo» los pide a propósito (`espacio=mesas`),
+  // y entonces el resto de filtros sigue aplicándose con normalidad.
+  // `getCaseByCode` los resuelve siempre porque no pasa por este constructor.
+  where.push(
+    query.espacio === "mesas" ? soloCasosMesa("c") : excluirCasosMesa("c"),
+  );
 
   // Se exige que aparezcan todas las palabras del término: un único `like` con
   // el término completo sólo encontraba las palabras contiguas y en ese orden.
@@ -359,15 +395,28 @@ async function construirWhere(
     query.unidad,
   );
 
-  // «Sin región» complementa el filtro por región: un caso no puede estar en
-  // ambos conjuntos, así que si llegaran los dos manda `sinregion`.
+  // La región del caso es la misma que pinta la columna «Región»: la principal
+  // de `core.caso_regiones` y, si no hay ninguna, la `region_principal_id`.
+  // Se compara por id, no por nombre, para que el etiquetado no dependa de la
+  // grafía y para compartir el criterio con el ámbito por defecto.
   if (esVerdadero(query.sinRegion)) {
-    where.push(`coalesce(reg.nombre, rp.nombre) is null`);
+    where.push(`coalesce(reg.id, rp.id) is null`);
   } else if (query.region) {
-    const nombre = await resolverRegion(client, query.region);
-    where.push(
-      `core.normalizar_ref(coalesce(reg.nombre, rp.nombre)) = core.normalizar_ref(${bind(nombre)})`,
-    );
+    const region = await resolverRegion(client, query.region);
+    where.push(`coalesce(reg.id, rp.id) = ${bind(region.id)}`);
+  }
+
+  // Ámbito territorial de la sesión: el caso entra si su región principal está
+  // entre las asignadas al sectorista. `resolveRegions` entrega ids de
+  // `core.regiones`, así que el filtro no viaja nunca como texto libre. La ruta
+  // sólo rellena `regiones` cuando el usuario no pidió otro territorio, de modo
+  // que este filtro y el de `region` no compiten en la práctica.
+  if (query.regiones && query.regiones.length > 0) {
+    const ambito = await resolveRegions(client, query.regiones);
+    const ids = [...new Set(ambito.map((region) => region.id))];
+    if (ids.length > 0) {
+      where.push(`coalesce(reg.id, rp.id) = any(${bind(ids)}::int[])`);
+    }
   }
 
   // Sectorista: por id (UUID) o por texto sobre el nombre del usuario. Se usa
@@ -455,7 +504,9 @@ export async function listCases(
     code: row.code,
     title: row.title,
     summary: row.summary,
+    descripcionRiesgo: row.descripcion_riesgo ?? null,
     enlaceAnalisis: row.enlace_analisis,
+    demandas: Number(row.demandas ?? 0),
     progress: row.progress,
     updated: row.updated,
     updatedAt: row.updated_at,
@@ -470,6 +521,7 @@ export async function listCases(
     riskDerived: false,
     prioridad: row.prioridad,
     alcance: row.alcance,
+    priorizado: row.priorizado === true,
     nivelConflicto: row.nivel_conflicto,
     stage: row.stage,
     tematica: row.tematica,
@@ -516,6 +568,16 @@ export type CaseActor = {
   funcion: string | null;
   posicionamiento: string | null;
   correo: string | null;
+  /**
+   * Organización a la que se ancla el actor (`core.actores.organizacion_ancla_uid`
+   * o su membresía vigente). `null` si el actor ya es una organización o no
+   * tiene vínculo. Campo aditivo para la tabla del caso.
+   */
+  organizacion: string | null;
+  /** Cargo declarado del actor (`core.actores.cargo_actual`); aditivo. */
+  cargo: string | null;
+  /** Teléfono de contacto público, no PII (`core.actores.telefono_contacto`); aditivo. */
+  telefono: string | null;
 };
 
 export type CaseEvent = {
@@ -536,6 +598,7 @@ export type CaseEvent = {
 export type CaseAlert = {
   id: string;
   codigo: string;
+  titulo: string | null;
   nivel: string | null;
   prioridad: string | null;
   estado: string;
@@ -642,6 +705,46 @@ export type CaseDocument = {
   confianza: number | null;
 };
 
+/**
+ * Mesa de diálogo vinculada al caso (`core.mesas_dialogo`, migración 81).
+ *
+ * Cada mesa tiene su caso espejo `MD-AAAA-NNNN` enlazado por
+ * `mesas_dialogo.caso_id` (único, 1:1). Un caso común no tiene mesa: el campo
+ * llega `null` y la ficha no pinta el bloque.
+ */
+export type CaseMesa = {
+  id: string;
+  codigo: string;
+  titulo: string;
+  naturaleza: string | null;
+  estadoVigencia: string | null;
+  fechaInstalacion: string | null;
+  fechaFinVigencia: string | null;
+  tipoInstrumento: string | null;
+  baseLegal: string | null;
+  ambitoDepartamento: string | null;
+  objetivo: string | null;
+  miembros: number;
+};
+
+/** Normaliza a camelCase la fila de `core.mesas_dialogo` del detalle. */
+function mapCaseMesa(row: Record<string, unknown>): CaseMesa {
+  return {
+    id: String(row.id),
+    codigo: String(row.codigo),
+    titulo: String(row.titulo),
+    naturaleza: (row.naturaleza as string | null) ?? null,
+    estadoVigencia: (row.estado_vigencia as string | null) ?? null,
+    fechaInstalacion: (row.fecha_instalacion as string | null) ?? null,
+    fechaFinVigencia: (row.fecha_fin_vigencia as string | null) ?? null,
+    tipoInstrumento: (row.tipo_instrumento as string | null) ?? null,
+    baseLegal: (row.base_legal as string | null) ?? null,
+    ambitoDepartamento: (row.ambito_departamento as string | null) ?? null,
+    objetivo: (row.objetivo as string | null) ?? null,
+    miembros: Number(row.miembros ?? 0),
+  };
+}
+
 export type CaseDetail = {
   case: CaseListItem & {
     regiones: string[];
@@ -649,6 +752,8 @@ export type CaseDetail = {
     fechaCierre: string | null;
     descripcionRiesgo: string | null;
   };
+  /** Mesa de diálogo enlazada; `null` si el caso no es espejo de una mesa. */
+  mesa: CaseMesa | null;
   actors: CaseActor[];
   events: CaseEvent[];
   demandas: CaseDemanda[];
@@ -687,6 +792,7 @@ export async function getCaseByCode(
     alerts,
     stateHistory,
     completeness,
+    mesaVinculada,
   ] = await Promise.all([
     client.query(
       `select a.actor_uid as id,
@@ -698,12 +804,34 @@ export async function getCaseByCode(
               ta.nombre as tipo,
               ra.nombre as funcion,
               pf.nombre as posicionamiento,
-              a.email_contacto as correo
+              a.email_contacto as correo,
+              -- Datos de ficha que la tabla del caso muestra bajo el nombre: la
+              -- organización de la que depende la persona y su cargo. El ancla
+              -- se resuelve como en el directorio (ACTOR_FROM de actors.ts):
+              -- primero organizacion_ancla_uid y, si no está, la membresía
+              -- vigente más reciente. ADITIVO: no quita campos existentes.
+              coalesce(oa.nombre_actual, om.nombre_actual) as organizacion,
+              a.cargo_actual as cargo,
+              -- Teléfono de contacto público (no PII), columna de la migración 55.
+              a.telefono_contacto as telefono
          from core.casos_actores ca
          join core.actores a on a.actor_uid = ca.actor_id
          left join core.cat_tipos_actor ta on ta.id = a.tipo_actor_id
          left join core.cat_roles_actor ra on ra.id = a.rol_actor_id
          left join core.cat_perfiles_actor pf on pf.id = a.perfil_id
+         left join core.actores oa on oa.actor_uid = a.organizacion_ancla_uid
+         left join lateral (
+           select org.nombre_actual
+             from core.actor_membresia m
+             join core.actores org on org.actor_uid = m.organizacion_uid
+            where m.persona_uid = a.actor_uid
+              and (m.valid_from is null or m.valid_from <= current_date)
+              -- valid_to es fin EXCLUSIVO: una membresía cerrada hoy ya no rige
+              -- (coherente con actors.ts y con config.parametro/domain.artefacto).
+              and (m.valid_to is null or m.valid_to > current_date)
+            order by m.valid_from desc nulls last
+            limit 1
+         ) om on true
         where ca.caso_id = $1
           -- El servidor excluye los vínculos dados de baja lógica; el cliente ya
           -- no tiene que filtrarlos.
@@ -725,6 +853,9 @@ export async function getCaseByCode(
          left join core.cat_tipos_hecho th on th.id = ev.tipo_hecho_id
          left join core.actores act on act.actor_uid = ev.actor_uid
         where ev.caso_id = $1
+          -- «Quitar hecho» hace baja lógica; sin este filtro el hecho seguiría
+          -- apareciendo en la cronología del expediente.
+          and ev.anulado_en is null
         order by ev.fecha_evento desc, ev.created_at desc`,
       [row.id],
     ),
@@ -733,6 +864,7 @@ export async function getCaseByCode(
               d.problema_3p as problema,
               d.propuesta_3p as propuesta,
               d.pedido_3p as pedido,
+              to_char(d.fecha_registro, 'YYYY-MM-DD') as fecha_registro,
               d.descripcion_demanda as descripcion,
               replace(d.estado_atencion, '_', ' ') as estado,
               d.motivo_no_atencion as motivo,
@@ -745,6 +877,9 @@ export async function getCaseByCode(
          left join core.documentos doc on doc.id = d.documento_origen_id
          left join core.cat_tematicas te on te.id = d.tematica_id
         where d.caso_id = $1
+          -- «Eliminar demanda» también es baja lógica; el expediente sólo debe
+          -- listar las vigentes.
+          and d.anulado_en is null
         order by d.fecha_registro desc nulls last`,
       [row.id],
     ),
@@ -810,6 +945,8 @@ export async function getCaseByCode(
     client.query(
       `select a.id,
               a.codigo_alerta as codigo,
+              -- Título bajo el código en «Alertas vinculadas» del expediente.
+              a.titulo,
               na.nombre as nivel,
               pa.codigo as prioridad,
               case
@@ -886,6 +1023,29 @@ export async function getCaseByCode(
         where c.codigo_caso = $1`,
       [code],
     ),
+    // Mesa de diálogo enlazada (migración 81). Una sola consulta por apertura y
+    // por el mismo `client` de `withSession`: la RLS sigue aplicando. `caso_id`
+    // es único, así que devuelve como máximo una fila.
+    client.query(
+      `select m.id,
+              m.codigo,
+              m.titulo,
+              m.naturaleza,
+              m.estado_vigencia,
+              to_char(m.fecha_instalacion, 'YYYY-MM-DD') as fecha_instalacion,
+              to_char(m.fecha_fin_vigencia, 'YYYY-MM-DD') as fecha_fin_vigencia,
+              m.tipo_instrumento,
+              m.base_legal,
+              m.ambito_departamento,
+              m.objetivo,
+              (select count(*)::int
+                 from core.mesa_miembros mm
+                where mm.mesa_id = m.id) as miembros
+         from core.mesas_dialogo m
+        where m.caso_id = $1
+        limit 1`,
+      [row.id],
+    ),
   ]);
 
   const item: CaseListItem = {
@@ -893,7 +1053,9 @@ export async function getCaseByCode(
     code: row.code,
     title: row.title,
     summary: row.summary,
+    descripcionRiesgo: row.descripcion_riesgo ?? null,
     enlaceAnalisis: row.enlace_analisis,
+    demandas: Number(row.demandas ?? 0),
     progress: row.progress,
     updated: row.updated,
     updatedAt: row.updated_at,
@@ -908,6 +1070,7 @@ export async function getCaseByCode(
     riskDerived: false,
     prioridad: row.prioridad,
     alcance: row.alcance,
+    priorizado: row.priorizado === true,
     nivelConflicto: row.nivel_conflicto,
     stage: row.stage,
     tematica: row.tematica,
@@ -936,6 +1099,7 @@ export async function getCaseByCode(
       fechaCierre: row.fecha_cierre,
       descripcionRiesgo: row.descripcion_riesgo,
     },
+    mesa: mesaVinculada.rows[0] ? mapCaseMesa(mesaVinculada.rows[0]) : null,
     actors: actors.rows as CaseActor[],
     events: events.rows as CaseEvent[],
     demandas: demandas.rows as CaseDemanda[],
@@ -983,6 +1147,16 @@ const MAX_TITLE_LENGTH = 255;
 const MAX_URL_LENGTH = 2048;
 const MAX_TEXT_LENGTH = 20000;
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+/**
+ * Roles que pueden marcar un caso como priorizado (`core.casos.priorizado`,
+ * migración 76). Es el mismo conjunto que `esDireccion` en la SPA: si allí se
+ * agrega un rol, aquí también.
+ */
+const ROLES_PRIORIZADO = new Set([
+  "administrador",
+  "direccion_oaipcs",
+  "alta_direccion",
+]);
 const ORIGEN_VALUES = new Set([
   "MANUAL",
   "KAG",
@@ -1012,6 +1186,7 @@ const CASE_WRITE_COLUMNS = [
   "region_principal_id",
   "distrito_principal_id",
   "origen_dato",
+  "priorizado",
 ] as const;
 
 type CatalogKey =
@@ -1085,6 +1260,22 @@ function readField(
 }
 
 /**
+ * Booleano estricto para columnas lógicas: acepta `true`/`false` y sus formas
+ * textuales (incluidas las que envía un formulario HTML), pero nunca coacciona
+ * `null`, `""` ni un número distinto de 0/1 a `false` en silencio.
+ */
+function booleanEstricto(value: unknown, etiqueta: string): boolean {
+  if (typeof value === "boolean") return value;
+  if (value === "true" || value === 1 || value === "1") return true;
+  if (value === "false" || value === 0 || value === "0") return false;
+  throw new ApiError(
+    422,
+    `El campo ${etiqueta} debe ser verdadero o falso.`,
+    "INVALID_INPUT",
+  );
+}
+
+/**
  * El alcance es derivado (`core.alcance_caso`), no un campo de escritura. Se
  * rechaza cualquier intento de fijarlo para no dar la falsa impresión de que el
  * valor enviado se respeta: la columna `core.casos.alcance_id` ya no existe.
@@ -1129,14 +1320,78 @@ function requiredText(value: unknown, max: number): string {
 function urlOpcional(value: unknown): string | null {
   const limpio = text(value, MAX_URL_LENGTH, false);
   if (limpio === null) return null;
+  // El formulario acepta el enlace sin esquema («www.canva.com/…»). Se antepone
+  // `https://` para guardar una URL absoluta; el chequeo de protocolo de abajo
+  // sigue rechazando esquemas peligrosos como `javascript:`.
+  const conProtocolo = /^[a-z][a-z0-9+.-]*:\/\//i.test(limpio)
+    ? limpio
+    : `https://${limpio}`;
   let url: URL;
   try {
-    url = new URL(limpio);
+    url = new URL(conProtocolo);
   } catch {
     invalid();
   }
   if (url.protocol !== "http:" && url.protocol !== "https:") invalid();
-  return limpio;
+  return conProtocolo;
+}
+
+/**
+ * Sectorista del caso, almacenado en `core.casos.punto_focal_usuario_id`.
+ * Sólo se acepta un usuario activo con el rol `sectorista` vigente; cualquier
+ * otro id —o un usuario inexistente— se rechaza con 422 para no guardar un
+ * foco inválido que luego no se pueda resolver en la ficha.
+ */
+async function resolveSectoristaId(
+  client: PoolClient,
+  value: unknown,
+): Promise<string | null> {
+  if (value === null || value === undefined) return null;
+  if (typeof value !== "string" || !UUID_RE.test(value.trim())) {
+    throw new ApiError(
+      422,
+      "El sectorista debe ser un identificador UUID.",
+      "SECTORISTA_INVALIDO",
+    );
+  }
+  const id = value.trim();
+  // La validación se hace con `core.es_sectorista` (migración 74) porque
+  // `core.usuarios` y `core.usuario_roles` tienen RLS: con el rol de la API la
+  // consulta directa no ve filas ajenas y rechazaba con 422 toda asignación
+  // distinta de la del propio usuario. Si la migración no está aplicada se cae
+  // a la consulta directa para no romper el `PATCH` (mismo comportamiento que
+  // había antes).
+  let esSectorista: boolean;
+  try {
+    const result = await client.query<{ ok: boolean }>(
+      `select core.es_sectorista($1::uuid) as ok`,
+      [id],
+    );
+    esSectorista = result.rows[0]?.ok === true;
+  } catch (error) {
+    if ((error as { code?: unknown })?.code !== "42883") throw error;
+    const result = await client.query(
+      `select 1
+         from core.usuarios u
+         join core.usuario_roles ur on ur.usuario_id = u.id
+         join core.roles r on r.id = ur.rol_id
+        where u.id = $1::uuid
+          and u.activo
+          and r.codigo = 'sectorista'
+          and (ur.hasta is null or ur.hasta >= current_date)
+        limit 1`,
+      [id],
+    );
+    esSectorista = (result.rowCount ?? 0) > 0;
+  }
+  if (!esSectorista) {
+    throw new ApiError(
+      422,
+      "El sectorista indicado no existe, no está activo o no tiene el rol sectorista.",
+      "SECTORISTA_INVALIDO",
+    );
+  }
+  return id;
 }
 
 function numericIn(value: unknown, min: number, max: number): number {
@@ -1238,24 +1493,39 @@ async function filtrarPorCatalogo(
   where.push(`${columna} = ${bind(id)}`);
 }
 
-/** El nombre canónico se toma de `core.regiones` para no comparar etiquetas. */
+/**
+ * Llave de ubigeo que corresponde a un valor de filtro: dos dígitos para una
+ * región y los dos primeros de un ubigeo distrital de seis. Cualquier otra
+ * forma —incluido un nombre— se resuelve por nombre.
+ */
+function ubigeoDeRegion(value: string): string | null {
+  if (/^\d{1,2}$/.test(value)) return value.padStart(2, "0");
+  if (/^\d{6}$/.test(value)) return value.slice(0, 2);
+  return null;
+}
+
 async function resolverRegion(
   client: PoolClient,
   raw: string,
-): Promise<string> {
+): Promise<RegionRow> {
   const value = raw.trim();
   if (!value) filtroInvalido("region");
-  const result = await client.query<{ nombre: string }>(
-    `select nombre
+  // El filtro `?region=` sigue aceptando el nombre de siempre y, además, el
+  // ubigeo INEI. El `order by` deja la coincidencia por ubigeo por delante de
+  // la de nombre, sin duplicar filas (una sola fila por `limit 1`).
+  const ubigeo = ubigeoDeRegion(value);
+  const result = await client.query<RegionRow>(
+    `select id, nombre
        from core.regiones
-      where core.normalizar_ref(nombre) = core.normalizar_ref($1)
-      order by id
+      where ($1::text is not null and btrim(ubigeo::text) = $1)
+         or core.normalizar_ref(nombre) = core.normalizar_ref($2)
+      order by ($1::text is not null and btrim(ubigeo::text) = $1) desc, id
       limit 1`,
-    [value],
+    [ubigeo, value],
   );
-  const nombre = result.rows[0]?.nombre;
-  if (!nombre) filtroInvalido("region");
-  return nombre;
+  const region = result.rows[0];
+  if (!region) filtroInvalido("region");
+  return { id: Number(region.id), nombre: String(region.nombre) };
 }
 
 async function resolveCatalog(
@@ -1362,22 +1632,57 @@ async function resolveRegions(
   names: string[],
 ): Promise<RegionRow[]> {
   if (names.length === 0) return [];
-  const result = await client.query(
-    `select id, nombre from core.regiones where lower(nombre) = any($1::text[])`,
-    [names.map((name) => name.toLowerCase())],
+
+  // Cada valor puede ser un nombre o un ubigeo: dos dígitos de región o seis del
+  // distrito, que hereda los dos primeros. La preferencia ubigeo > nombre se
+  // resuelve en el `order by` del lateral y una sola consulta devuelve a lo sumo
+  // una fila por entrada; la deduplicación por id se hace después en memoria
+  // para que «Lima» y «15» no creen dos vínculos a la misma región.
+  const result = await client.query<{
+    entrada: string;
+    id: number;
+    nombre: string;
+  }>(
+    `with entradas as (
+       select v.valor as entrada,
+              case
+                when v.valor ~ '^[0-9]{1,2}$' then lpad(v.valor, 2, '0')
+                when v.valor ~ '^[0-9]{6}$' then left(v.valor, 2)
+              end as ubigeo
+         from unnest($1::text[]) as v(valor)
+     )
+     select e.entrada, r.id, r.nombre
+       from entradas e
+       join lateral (
+         select id, nombre
+           from core.regiones
+          where (e.ubigeo is not null and btrim(ubigeo::text) = e.ubigeo)
+             or core.normalizar_ref(nombre) = core.normalizar_ref(e.entrada)
+          order by (e.ubigeo is not null and btrim(ubigeo::text) = e.ubigeo) desc, id
+          limit 1
+       ) r on true`,
+    [names.map((name) => name.trim())],
   );
-  const byName = new Map<string, RegionRow>();
+
+  const byEntrada = new Map<string, RegionRow>();
   for (const row of result.rows) {
-    byName.set(String(row.nombre).toLowerCase(), {
+    byEntrada.set(String(row.entrada), {
       id: Number(row.id),
       nombre: String(row.nombre),
     });
   }
-  return names.map((name) => {
-    const found = byName.get(name.toLowerCase());
+
+  const resolved: RegionRow[] = [];
+  const vistos = new Set<number>();
+  for (const name of names) {
+    const found = byEntrada.get(name.trim());
     if (!found) invalid();
-    return found;
-  });
+    if (!vistos.has(found.id)) {
+      vistos.add(found.id);
+      resolved.push(found);
+    }
+  }
+  return resolved;
 }
 
 function enteroCrudo(raw: unknown): number {
@@ -1829,6 +2134,21 @@ export async function updateCase(
   if (descripcion.present)
     add("descripcion_riesgo", text(descripcion.value, MAX_TEXT_LENGTH, false));
 
+  // Sectorista: `null` limpia la asignación. Se valida contra usuarios activos
+  // con rol `sectorista` antes de escribir la columna.
+  const sectorista = readField(body, [
+    "sectoristaId",
+    "sectorista_usuario_id",
+    "puntoFocalUsuarioId",
+    "punto_focal_usuario_id",
+  ]);
+  if (sectorista.present) {
+    add(
+      "punto_focal_usuario_id",
+      await resolveSectoristaId(client, sectorista.value),
+    );
+  }
+
   const avance = readField(body, ["pctAvance", "pct_avance", "avance"]);
   if (avance.present) {
     add(
@@ -1959,6 +2279,21 @@ export async function updateCase(
     previousRegions = previous.rows.map((item) => String(item.nombre));
     regions = await resolveRegions(client, regionNames);
     add("region_principal_id", regions[0]?.id ?? null);
+  }
+
+  // «Priorizado» es una decisión de la Dirección OAIPCS (migración 76). Se corta
+  // antes de escribir: si el rol no pertenece al conjunto, se responde 403 en vez
+  // de ignorar el campo en silencio, porque el cliente creería que se guardó.
+  const priorizado = readField(body, ["priorizado"]);
+  if (priorizado.present) {
+    if (!ROLES_PRIORIZADO.has(session.rolCodigo)) {
+      throw new ApiError(
+        403,
+        "Sólo la Dirección OAIPCS puede marcar un caso como priorizado.",
+        "SIN_PERMISO_PRIORIZAR",
+      );
+    }
+    add("priorizado", booleanEstricto(priorizado.value, "priorizado"));
   }
 
   if (sets.length === 0) invalid();
@@ -2504,7 +2839,10 @@ export async function listNudosSemana(
 
   const [casos, filas] = await Promise.all([
     client.query<{ total: number }>(
-      `select count(*)::int as total from core.casos where anulado_en is null`,
+      `select count(*)::int as total
+         from core.casos
+        where anulado_en is null
+          and ${excluirCasosMesa()}`,
     ),
     client.query(
       `select ${NUDO_SELECT},
@@ -3301,11 +3639,24 @@ const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const POSICIONES = new Map<string, string>([
+  // Guía §8.2.4: es el vocabulario que envía el formulario desde la migración 77.
+  ["dialogante", "Dialogante"],
+  ["legitimante", "Legitimante"],
+  ["conflictivo", "Conflictivo"],
+  // Legado: vínculos creados antes de la 77. Se siguen aceptando y la lectura
+  // los devuelve tal cual para no reescribir historia.
   ["apoyo", "Apoyo"],
   ["oposicion", "Oposicion"],
   ["neutral", "Neutral"],
   ["no_dialogante", "No_dialogante"],
 ]);
+
+/**
+ * Influencia neutra para los vínculos que no declaran nivel. El formulario dejó
+ * de pedirlo (lo reemplazó el posicionamiento), pero la columna es NOT NULL: sin
+ * este valor, todo vínculo nuevo fallaría con 23502.
+ */
+const INFLUENCIA_NEUTRA = 50;
 
 function normalizarClave(valor: string): string {
   return valor
@@ -3333,6 +3684,8 @@ export type CasoActor = {
   naturaleza: string | null;
   posicionamiento: string | null;
   correo: string | null;
+  /** Teléfono de contacto público, no PII (`core.actores.telefono_contacto`); aditivo. */
+  telefono: string | null;
   posicion: string | null;
   nivelInfluencia: number | null;
   rolEnCaso: string | null;
@@ -3352,9 +3705,29 @@ export type CasoActoresResult = {
   generadoEn: string;
 };
 
+/**
+ * Órdenes de la tabla de actores del caso.
+ *
+ * `contacto` sigue el orden de la columna de la ficha (teléfono arriba, correo
+ * debajo) y deja los huecos al final; `nombre` es el orden histórico. Cualquier
+ * otro valor —o su ausencia— conserva el orden por nombre.
+ */
+const ORDENES_ACTORES: Record<string, string> = {
+  nombre: "a.nombre_actual",
+  contacto: `nullif(btrim(coalesce(a.telefono_contacto, '')), '') nulls last,
+             nullif(btrim(coalesce(a.email_contacto, '')), '') nulls last,
+             a.nombre_actual`,
+};
+
+function ordenActores(sort: string | undefined): string {
+  const clave = (sort ?? "").trim().toLowerCase();
+  return ORDENES_ACTORES[clave] ?? ORDENES_ACTORES.nombre;
+}
+
 export async function listarActoresCaso(
   client: PoolClient,
   code: string,
+  sort?: string,
 ): Promise<CasoActoresResult> {
   const caso = await casoPorCodigo(client, code);
   const presencia = await presenciaSoportes(client);
@@ -3386,6 +3759,7 @@ export async function listarActoresCaso(
             a.naturaleza,
             pf.nombre as posicionamiento,
             a.email_contacto as correo,
+            a.telefono_contacto as telefono,
             ca.nivel_influencia,
             replace(ca.posicion, '_', ' ') as posicion,
             ${rolExpr} as rol_en_caso,
@@ -3400,7 +3774,7 @@ export async function listarActoresCaso(
        left join core.cat_roles_actor ra on ra.id = a.rol_actor_id
        left join core.cat_perfiles_actor pf on pf.id = a.perfil_id
       where ca.caso_id = $1
-      order by ${presencia.actoresBaja ? "(ca.anulado_en is null) desc," : ""} a.nombre_actual`,
+      order by ${presencia.actoresBaja ? "(ca.anulado_en is null) desc, " : ""}${ordenActores(sort)}`,
     [caso.id],
   );
 
@@ -3413,6 +3787,7 @@ export async function listarActoresCaso(
     naturaleza: (row.naturaleza as string | null) ?? null,
     posicionamiento: (row.posicionamiento as string | null) ?? null,
     correo: (row.correo as string | null) ?? null,
+    telefono: (row.telefono as string | null) ?? null,
     posicion: (row.posicion as string | null) ?? null,
     nivelInfluencia:
       row.nivel_influencia === null || row.nivel_influencia === undefined
@@ -3497,7 +3872,7 @@ export async function vincularActorCaso(
     if (!normalizado) {
       throw new ApiError(
         422,
-        "El posicionamiento debe ser Apoyo, Oposición, Neutral o No dialogante.",
+        "El posicionamiento debe ser Dialogante, Legitimante o Conflictivo.",
         "INVALID_INPUT",
       );
     }
@@ -3528,11 +3903,9 @@ export async function vincularActorCaso(
     nivelInfluencia = numero;
   }
   if (nivelInfluencia === null && presencia.actoresInfluenciaObligatoria) {
-    throw new ApiError(
-      422,
-      "Declara el nivel de influencia (1–100): la base no admite el vínculo sin ese dato.",
-      "INVALID_INPUT",
-    );
+    // El campo salió del formulario: se persiste el valor neutro en vez de
+    // rechazar el alta. La columna histórica es NOT NULL y no admite nulos.
+    nivelInfluencia = INFLUENCIA_NEUTRA;
   }
 
   const rolEnCaso =

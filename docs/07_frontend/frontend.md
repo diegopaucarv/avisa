@@ -3,7 +3,7 @@
 Este documento responde **una sola pregunta**: de todo lo acordado para la interfaz
 del sistema AVISA, ¿qué sigue pendiente y en qué pantalla se nota?
 
-**Fecha de corte:** 2026-11-24, **verificado contra el código** (no contra el catálogo).
+**Fecha de corte:** 2026-11-28, **verificado contra el código** (no contra el catálogo).
 **Dónde se construye:** la SPA Angular, en `angular/src/app`.
 **Dónde se dibuja:** `docs/07_frontend/mockups/`, con su índice en `mockups/index.html`.
 **De dónde sale:** del catálogo de 131 items. El detalle completo —hallazgos de base,
@@ -121,36 +121,39 @@ Sólo las pantallas con algo pendiente. Lo más importante va primero. Los conte
 encargo del **2026-11-25** (paridad con la matriz de conflictividad del equipo), cuyo detalle
 está en `frontend_detalle.md`.
 
-| Pantalla               | Pendientes | Lo más importante                                                          |
-| ---------------------- | ---------: | -------------------------------------------------------------------------- |
-| Ficha del caso         |          9 | Riesgo recalculable, contacto de actores y pestañas de reuniones/productos |
-| Transversal (todas)    |          9 | Recorte por región en servidor, rango de fechas compartido y auditoría     |
-| Panorama territorial   |          5 | Agrupar puntos, leyenda y tasa regional                                    |
-| Perfil territorial     |          6 | Catálogo de artes de pesca; no tiene ruta todavía                          |
-| ETL de tres pestañas   |          6 | Ejecución real, fuentes e historial                                        |
-| Casos                  |          5 | Selector de sectorista, franja de hitos en la tarjeta e importador         |
-| Compromisos            |          7 | Validación del punto focal, recarga de la matriz y directorio de usuarios  |
-| Documentos             |          3 | Validación por fragmento, versiones y lista blanca por fuente              |
-| Reuniones              |          2 | Registro real de reuniones y banderas                                      |
-| Alertas tempranas      |          2 | Motivo de descarte y envío real por WhatsApp                               |
-| Resumen operativo      |          2 | Panel de operación OAIPCS y sincronización global                          |
-| Bandeja de trabajo     |          2 | Mapa y resumen de casos; indicador de completitud                          |
-| Clima social           |          1 | Región y carga desde la pantalla                                           |
-| Auditorios             |          1 | Editar el distrito desde la pantalla                                       |
-| Dashboard              |          1 | Aging / antigüedad de los casos                                            |
-| RED-RADAR              |          1 | Conector de señales y «convertir en alerta»                                |
-| Autoridades            |          1 | Universo fuera de PRODUCE y agenda                                         |
-| Archivo de sugerencias |          1 | Registro automático en `agent.run_log` / `lessons_learned`                 |
-| Envíos y auditoría     |          1 | Vista de envíos con acuse y auditoría consultable (sin ruta)               |
-| Acceso                 |          1 | Segundo factor                                                             |
-| Búsqueda               |          1 | Fichas propias de alertas, compromisos, documentos y actores               |
-| Preferencias           |          1 | Tamaño de página efectivo y ámbito/avisos en servidor                      |
-| Shell                  |          1 | Registrar sin cambiar de pantalla                                          |
+| Pantalla               | Pendientes | Lo más importante                                                                  |
+| ---------------------- | ---------: | ---------------------------------------------------------------------------------- |
+| Ficha del caso         |          9 | Riesgo recalculable, contacto de actores y pestañas de reuniones/productos         |
+| Transversal (todas)    |          6 | Rango de fechas compartido, descriptor único de formularios y ámbito por subsector |
+| Panorama territorial   |          5 | Agrupar puntos, leyenda y tasa regional                                            |
+| Perfil territorial     |          6 | Catálogo de artes de pesca; no tiene ruta todavía                                  |
+| ETL de tres pestañas   |          6 | Ejecución real, fuentes e historial                                                |
+| Casos                  |          5 | Selector de sectorista, franja de hitos en la tarjeta e importador                 |
+| Compromisos            |          7 | Validación del punto focal, recarga de la matriz y directorio de usuarios          |
+| Documentos             |          3 | Validación por fragmento, versiones y lista blanca por fuente                      |
+| Reuniones              |          2 | Registro real de reuniones y banderas                                              |
+| Alertas tempranas      |          1 | Envío real por WhatsApp                                                            |
+| Resumen operativo      |          2 | Panel de operación OAIPCS y sincronización global                                  |
+| Bandeja de trabajo     |          2 | Mapa y resumen de casos; indicador de completitud                                  |
+| Clima social           |          1 | Región y carga desde la pantalla                                                   |
+| Auditorios             |          1 | Editar el distrito desde la pantalla                                               |
+| Dashboard              |          1 | Aging / antigüedad de los casos                                                    |
+| RED-RADAR              |          1 | Conector de señales y «convertir en alerta»                                        |
+| Autoridades            |          1 | Universo fuera de PRODUCE y agenda                                                 |
+| Archivo de sugerencias |          1 | Registro automático en `agent.run_log` / `lessons_learned`                         |
+| Envíos y auditoría     |          1 | Vista de envíos con acuse y auditoría consultable (sin ruta)                       |
+| Acceso                 |          1 | Segundo factor                                                                     |
+| Preferencias           |          1 | Tamaño de página efectivo y ámbito/avisos en servidor                              |
+| Shell                  |          1 | Registrar sin cambiar de pantalla                                                  |
 
 **Sin pendientes de interfaz:** `/casos/sin-caso`, `/reportes`, `/archivo`,
 `/directorio`, `/directorio/actores`, `/directorio/organizaciones`,
-`/directorio/instituciones`, `/direccion`, `/resultados`, `/notificaciones` y `/ayuda`.
+`/directorio/instituciones`, `/direccion`, `/resultados`, `/notificaciones`, `/busqueda` y `/ayuda`.
 En cada una se indica abajo si el hueco es de dato.
+
+Los conteos de esta tabla son del encargo del **2026-11-25** y no se recalculan en
+cada ronda: lo que se va cerrando queda como evidencia en «Cierre del 2026-11-28»
+y en las secciones de pendientes de abajo, que son la fuente de verdad.
 
 ---
 
@@ -162,6 +165,48 @@ Ya están hechos: las tarjetas sin textos de apoyo, «Regiones con al menos un c
 bajo el mapa y sus enlaces a Casos (con `region`/`sinregion`, ámbito vigente y
 `abiertos=true`); el cajón lateral «Ver casos»; el vocabulario **latente / manifiesto**
 en tarjetas y columnas; la tabla de casos priorizados del item 118.
+
+**Rediseño (2026-11-29).** El panorama se reorganizó en torno a cuatro decisiones:
+
+1. **Cabecera de indicadores.** Las tarjetas quedan en este orden: **Casos
+   manifiestos · Casos latentes · Regiones afectadas · Casos con riesgo alto**.
+   Se eliminó la tarjeta «Sin nivel declarado»: esos casos ya se suman a
+   `latentes` en `conteosPorSituacion`, así que una cifra aparte los contaba dos
+   veces. «Regiones con al menos un caso» pasó a llamarse **«Regiones afectadas»**.
+   Se retiró el bloque de chips de ámbito (`Todos / Norte / Centro / Sur`): el
+   ámbito manda desde la cabecera del shell (`?alcance=` + `AlcanceService`).
+2. **Mapa.** Dos bloques de igual alto fijo (`min(62vh, 520px)`): mapa y panel
+   derecho. La capa de **departamentos** (`territorio.region`) es permanente,
+   tenue (`#eef3f8` al 18 %) y suave. Se retiraron el botón «Límites distritales»
+   y el bloque «Capas» de debajo del mapa; en su lugar hay **tres botones
+   flotantes** dentro del mapa, a la izquierda y bajo el zoom:
+   - rojo → coropleta del **riesgo en alertas de los últimos 90 días**;
+   - azul → coropleta del **% de casos manifiestos** por región;
+   - cuadrícula → panel deslizante con los checks de capas opcionales
+     (derechos acuícolas, FONDEPES, desembarcaderos DPA, auditorios, provincias,
+     distritos y **ANP · Reservas Nacionales**).
+     Las dos coropletas son monocromáticas (rampas roja y azul) y mutuamente
+     excluyentes. Al cambiar el **ámbito del shell**, el mapa hace `fitBounds` de
+     sus regiones y **resalta sus bordes** (`alcanceUbigeos`); para eso el endpoint
+     `GET /v1/territorio?recurso=regiones` ahora expone `properties.alcance`
+     (`core.cat_alcances_geograficos.codigo`).
+3. **Panel derecho.** La tabla de regiones se sustituyó por
+   `<app-panorama-distribucion>`: una barra por **sectorista** con los chips de
+   sus regiones (mismo lenguaje que «Casos abiertos»). Los conmutadores cambian
+   la variable y la medida: casos → % total · % manifiestos · % riesgo alto;
+   alertas del trimestre → % alertas · % alertas con riesgo alto. El conmutador
+   **gobierna también la coropleta del mapa** (misma variable y medida). Los
+   datos salen de `GET /api/v1/panorama/indicadores`, que ahora entrega
+   `sectoristas[].regionesDetalle` (una medida por región del sectorista); si el
+   endpoint no responde, el panel cae a distribución por región con los casos
+   locales y declara las alertas como ausentes.
+4. **Casos priorizados.** Debajo quedan sólo los casos con `core.casos.priorizado`
+   (migración 76), no los primeros por riesgo. Para la demo se marcaron a mano
+   los cuatro casos abiertos más recientes (`scripts/_priorizar_ultimos_casos_2026-11-29.mjs`).
+
+**Migración 92.** `territorio.region` (25), `territorio.provincia` (196) y
+`territorio.anp_reserva_nacional` (42 Reservas Nacionales del SERNANP). Las capas
+se sirven como `FeatureCollection` desde `/v1/territorio?recurso=regiones|provincias|anp`.
 
 **Capa distrital (2026-11-24).** El item **128 está hecho** (`migration/47_gis_distritos.sql`
 
@@ -386,10 +431,17 @@ la columna **Acciones** con Aprobar · Solicitar modificación · Anular (item 1
 **archivo con motivo**, distinto de anular (`POST /v1/alerts/{id}/archivar`, con
 desarchivar).
 
-| Item | Qué falta                                                                                                   | Por qué no está | Mockup                    |
-| ---- | ----------------------------------------------------------------------------------------------------------- | --------------- | ------------------------- |
-| 38   | Motivo de descarte, búsqueda de duplicados y conciliación con el documento original (los adjuntos ya están) | `API`           | —                         |
-| 105  | Envío real por WhatsApp: hoy «Enviar por WhatsApp» sólo copia el texto al portapapeles                      | `API`           | `alertas-operativas.html` |
+| Item | Qué falta                                                                              | Por qué no está | Mockup                    |
+| ---- | -------------------------------------------------------------------------------------- | --------------- | ------------------------- |
+| 105  | Envío real por WhatsApp: hoy «Enviar por WhatsApp» sólo copia el texto al portapapeles | `API`           | `alertas-operativas.html` |
+
+**Cerrado el 2026-11-28 (ítem 38).** Motivo de descarte y búsqueda de duplicados:
+`core.alerta_triaje` se escribe con `PATCH /v1/red-radar/{id}/triaje` (uuid o
+código), la lista y la ficha exponen `triajeEstado`, `motivoDescarte` y
+`duplicadaDeCodigo`, y `GET /v1/alerts/duplicados` sugiere candidatas por título
+y distrito. **No** se persiste «no es duplicado» (falta tabla). La conciliación
+con el documento original sigue abierta: es un pendiente de **dato** (los
+adjuntos están, el vínculo documento↔alerta no).
 
 **Nota de archivo.** `archivado_en`/`motivo_archivo` existen en `core.alertas_tempranas`:
 archivar no es anular, y la pantalla ya los separa.
@@ -500,6 +552,17 @@ degradar la lectura; vive en el panel.
 `fecha_vencimiento` y el único hito con fecha está cumplido. Es un hueco de carga, no de
 vista.
 
+**Añadido el 2026-11-28.** La **institución del área responsable** se ve en el listado y en el
+panel: el repositorio une `core.entidades` por la unidad y expone `institucionSiglas` /
+`institucionNombre`. Se agregó la **franja de estadísticas** (`compromisos-franja.component`)
+alimentada por `GET /v1/commitments/estadisticas` —total, cumplidos, en proceso, vencidos y
+ranking de oficinas con su % de cumplimiento—. En el expediente, el bloque **cambió de lugar**:
+va justo después de _Demandas_, antes de _Alertas vinculadas_.
+
+> Conviven **dos franjas de indicadores**: la del listado (sensible a los filtros) y esta de
+> universo. Es deliberado para no perder el conteo filtrado, pero el solapamiento con la
+> pestaña **Estadísticas** y con `app-compromisos-graficos` conviene consolidarlo.
+
 ---
 
 ## Documentos · `/documentos`
@@ -595,12 +658,23 @@ enlace y se conserva sólo como referencia histórica.
 
 **Mockup:** `directorio-crud.html`.
 Los 27 locales tienen aforo y contacto (23 de 27), **27 de 27 tienen `distrito_id`** desde
-`migration/48_locales_distritos.sql`, y el mapa los dibuja en el centroide de su distrito.
-En la navegación el nombre es «Auditorios»; la página todavía titula «Locales».
+`migration/48_locales_distritos.sql`. En la navegación el nombre es «Auditorios»; la página
+todavía titula «Locales».
+
+**Mapa (2026-11-28).** Sin coordenadas: cada local se ubica por su **dirección de texto**.
+El panel embebe un mapa de Google a nivel de calle
+(`maps.google.com/maps?q=<dirección>&z=17&output=embed`) bajo la nota «Vista aproximada por
+dirección», y añade un enlace a **Google Maps** para abrirlo fuera. El `app-mapa-local`
+(Leaflet) se retiró **sólo** de ese bloque; el componente sigue en `shared/ui` porque lo usa
+el panorama territorial. La consulta y los enlaces se arman en `local.mapeo.ts`
+(`consultaMapa`, `enlaceGoogleMaps`, `enlaceMapaIncorporado`, `etiquetaMapa`).
 
 | Item | Qué falta                                                             | Por qué no está | Mockup                 |
 | ---- | --------------------------------------------------------------------- | --------------- | ---------------------- |
 | 115  | Editar el distrito desde la pantalla: la API de locales es sólo `GET` | `API`           | `directorio-crud.html` |
+
+**Pendiente de dato:** coordenadas reales por local (lat/long). Hoy la vista es aproximada
+por dirección; no hay columna que las guarde ni decisión de cargarlas.
 
 ---
 
@@ -738,11 +812,13 @@ y flujo institucional.
 
 ## Búsqueda global · `/busqueda`
 
-| Item | Qué falta                                                                                                                                                                    | Por qué no está | Mockup |
-| ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- | ------ |
-| 30   | Que alertas, compromisos, documentos y actores abran su **ficha propia**: hoy abren un panel con el territorio (región, provincia, distrito y ubigeo) y un enlace al listado | `API`           | —      |
+**Sin pendientes.** El ítem 30 quedó cerrado el 2026-11-28: alertas, compromisos,
+documentos y actores abren su **ficha propia** con `?abrir=` (código, id o
+`actor_uid` según la entidad) y la insignia «Abre ficha propia» lo anuncia
+(`features/busqueda/busqueda.mapeo.ts`, `busqueda-ficha.component.ts`). Ver la
+segunda ronda del cierre, más arriba.
 
-La búsqueda ya cubre las seis entidades, agrupa los resultados y muestra el territorio.
+La búsqueda cubre las seis entidades, agrupa los resultados y muestra el territorio.
 
 ---
 
@@ -789,17 +865,17 @@ visible y deshabilitada hasta que exista la capa de reuniones.
 
 Pendientes que no pertenecen a una vista concreta.
 
-| Item     | Qué falta                                                                                                                                                                     | Por qué no está | Estado    |
-| -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- | --------- |
-| 29       | Rango de fechas compartido: `shared/ui/rango-fechas.component.ts` existe (7 d, 30 d, mes, año y fechas libres) y no lo consume ninguna vista                                  | `Implementar`   | Parcial   |
-| 32       | Pruebas de formularios (19 `*.spec.ts`) y verificar contrastes AA del tema oscuro                                                                                             | `Implementar`   | Parcial   |
-| 35       | Recorte territorial real por región: `/mapa` filtra en cliente y la API acepta `alcance` y `region`, pero no hay RLS de región ni lo aplica `/casos`                          | `Bloqueado`     | Parcial   |
-| 36       | Usar el ubigeo como clave donde todavía se casa por nombre de región                                                                                                          | `Implementar`   | Parcial   |
-| 42, 43   | Registrar en auditoría cada descarga de datos sensibles (hoy sólo se auditan escrituras)                                                                                      | `API`           | Pendiente |
-| 57       | Aging / antigüedad para dashboards y bandeja (series y zona horaria ya están)                                                                                                 | `Dato`          | Parcial   |
-| 66       | Un descriptor por entidad que genere los formularios y lea los catálogos de la API                                                                                            | `Implementar`   | Pendiente |
-| 69       | Un solo componente de tabla: `shared/ui/tabla.component.ts` ya sirve alertas, compromisos, notificaciones y reportes; casos, documentos, actores y demandas mantienen la suya | `Implementar`   | Parcial   |
-| 113 · X6 | Ámbito de subsector por rol: Dirección y Secretaría General ven ambos; cada Vice-ministerio el suyo                                                                           | `Bloqueado`     | Pendiente |
+| Item     | Qué falta                                                                                                                                                                                              | Por qué no está | Estado            |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------- | ----------------- |
+| 29       | Rango de fechas compartido: `shared/ui/rango-fechas.component.ts` existe (7 d, 30 d, mes, año y fechas libres) y no lo consume ninguna vista                                                           | `Implementar`   | Parcial           |
+| 32       | Pruebas de formularios (19 `*.spec.ts`) y verificar contrastes AA del tema oscuro                                                                                                                      | `Implementar`   | Parcial           |
+| 35       | Recorte territorial por región: el sectorista ve por defecto sus regiones en `/casos` y en la exportación. **Falta** la política RLS de región y el recorte de `/mapa`, que sigue filtrando en cliente | `Bloqueado`     | Parcial           |
+| 36       | Usar el ubigeo como clave donde todavía se casa por nombre de región: hecho en `region`/`sinregion` (1, 2 o 6 dígitos), **falta** en el resto de cruces por nombre                                     | `Implementar`   | Parcial           |
+| 42, 43   | Registrar en auditoría cada descarga: `audit.descargas` y su cableado están escritos (migración `88`) y falta **aplicar la migración**                                                                 | `API`           | Hecho sin aplicar |
+| 57       | Aging / antigüedad para dashboards y bandeja (series y zona horaria ya están)                                                                                                                          | `Dato`          | Parcial           |
+| 66       | Un descriptor por entidad que genere los formularios y lea los catálogos de la API                                                                                                                     | `Implementar`   | Pendiente         |
+| 69       | Un solo componente de tabla: `shared/ui/tabla.component.ts` ya sirve alertas, compromisos, notificaciones y reportes; casos, documentos, actores y demandas mantienen la suya                          | `Implementar`   | Parcial           |
+| 113 · X6 | Ámbito de subsector por rol: Dirección y Secretaría General ven ambos; cada Vice-ministerio el suyo                                                                                                    | `Bloqueado`     | Pendiente         |
 
 **Sobre el 113.** No es una pantalla: es una regla de sesión. Hoy no existe rol de
 viceministerio ni ámbito de subsector, así que primero hay que tocarlo en el modelo de
@@ -872,6 +948,198 @@ un documento, un trabajo en lote o un método.
 **X7 aplicado (2026-11-24).** La matriz demandas–intervenciones de la ficha del caso ya no
 pinta la temática bajo la demanda (`caso-detalle.page.html`); el modelo y el selector de
 alta se conservan, porque el segmento temático compone `codigo_caso`.
+
+---
+
+## Cierre del 2026-11-28
+
+Lo que se construyó y verificó en esta ronda. No es una lista de pendientes: es la
+evidencia de que los ítems correspondientes ya no aparecen arriba.
+
+| Vista               | Qué quedó hecho                                                                                                                                                                                  |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Alertas**         | Botón **Exportar todo** (CSV y XLSX) que vuelca el listado completo con los filtros vigentes, vía `GET /api/v1/export/alertas`; tope de 5000 filas con aviso legible al superarlo.               |
+| **Alertas**         | El panel muestra la **herencia del caso vinculado**: resumen, actores (nombre · cargo/rol) y demandas con su estado, tomados del detalle de la alerta y con `GET /cases/{codigo}` como respaldo. |
+| **Alertas**         | Bloque «Pegar reporte completo» en el alta y la edición: copia la plantilla, pega el reporte y lo reparte en los campos con `parsearPlantillaAlerta`.                                            |
+| **Alertas**         | Los hechos ya no guardan la fecha dentro del texto: `85` y `86` la movieron a `alerta_hechos.fecha` y quitaron la viñeta `*`; `hechos_recientes` se recompone como texto derivado.               |
+| **Compromisos**     | Listado con las seis columnas pedidas: Redacción · Fuente · Fecha · Plazo · Oficina responsable · Estado de cumplimiento. El panel muestra la **institución** cuando la API la trae.             |
+| **Directorio**      | Importación de actores desde **`.xlsx`/`.xlsm`** (además del CSV), con columna opcional **Foto** que sube el medio y deja `tieneContenido=false` si no hay bytes.                                |
+| **Directorio**      | `Foto.tieneContenido` en el dominio y helper `urlFoto()`, que prefiere `/api/v1/media/<id>/contenido` y respeta las URL externas.                                                                |
+| **Directorio**      | La ficha de contacto retira «Clasificación de la información» y «Descripción del perfil» pasa a **«Ámbito de acción»**, justificado.                                                             |
+| **Locales**         | Mapa por local con la dirección explícita cuando falta y sección «Otros riesgos» leída de la descripción en markdown.                                                                            |
+| **Casos**           | Cronología y WhatsApp en fecha compacta `02NOV2025`; el formato es único en toda la SPA (`shared/formato-fecha.ts`).                                                                             |
+| **Carga histórica** | `87` amplía a `text` `core.actores.cargo_actual` y `core.reuniones_dialogo.titulo`, para no truncar el libro del sectorista.                                                                     |
+
+**Migraciones aplicadas en la ronda:** `85`, `86`, `87`. Sigue pendiente `82`
+(porteo de mesas). El estado completo está en
+[`../06_operacion/migraciones-neon-estado.md`](../06_operacion/migraciones-neon-estado.md).
+
+### Segunda ronda del 2026-11-28 · backend aditivo, territorio y búsqueda
+
+Capa de servidor y de datos, más el remate de las vistas que dependían de ella.
+
+| Vista / pieza   | Qué quedó hecho                                                                                                                                                                                                                                                             |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Compromisos** | `3.1` · El listado y el detalle **unen `core.entidades`** por la unidad responsable y exponen `institucionSiglas` / `institucionNombre`; la columna y el panel muestran la institución cuando existe.                                                                       |
+| **Compromisos** | Franja de **estadísticas** sobre `GET /v1/commitments/estadisticas`: total · cumplidos · en proceso · vencidos y ranking de oficinas con su % de cumplimiento.                                                                                                              |
+| **Compromisos** | La sección del expediente **cambió de lugar**: ahora va justo después de _Demandas_ (antes quedaba tras _Alertas vinculadas_).                                                                                                                                              |
+| **Casos**       | `3.7` · **Ámbito por defecto** del sectorista: `resolveDataScope` inyecta sus regiones de `core.usuario_territorio` en `GET /v1/cases` salvo que pida otro recorte. La vista preselecciona la región cuando hay una y, con varias, avisa «Tu ámbito: N regiones asignadas». |
+| **Casos**       | La **exportación** aplica el mismo recorte (`entidad=casos`): antes un sectorista podía bajar casos de otras regiones.                                                                                                                                                      |
+| **Casos**       | `3.6` · El **ubigeo** sirve como clave donde antes se casaba por nombre: `region`/`sinregion` aceptan 1, 2 o 6 dígitos (región o distrito) y el nombre normalizado queda como respaldo.                                                                                     |
+| **Alertas**     | **Búsqueda por sectorista** con el mismo `q` del listado (sin input nuevo): `core.nombres_sectoristas()` resuelve el nombre para todos los roles; el placeholder lo declara.                                                                                                |
+| **Alertas**     | **Motivo de descarte** visible: `triajeEstado`, `motivoDescarte` y `duplicadaDeCodigo` viajan en la lista y en la ficha, con sección «Triaje» cuando la alerta está descartada o duplicada.                                                                                 |
+| **Alertas**     | **Búsqueda de duplicados** (`GET /v1/alerts/duplicados` + `alerta-triaje.component`) antes de registrar o como acción de fila; motivos con código de alerta duplicada.                                                                                                      |
+| **Locales**     | Sin coordenadas: **mapa embebido** a nivel de calle por dirección (`maps.google.com/maps?q=…&z=17&output=embed`), nota de vista aproximada y enlace a Google Maps.                                                                                                          |
+| **Búsqueda**    | `3.5` · Las fichas propias abren por `?abrir=`: alertas por código, compromisos y documentos por id, actores por `actor_uid`. La insignia «Abre ficha propia» lo indica.                                                                                                    |
+| **Transversal** | **Auditoría de descargas** (`audit.descargas`, migración `88`): cada exportación registra usuario, rol, entidad, formato, filtros, filas, IP y `user_agent`. Sin la migración, la descarga sigue y sólo queda un aviso.                                                     |
+
+**Migración de esta ronda:** `88` (auditoría de descargas) **aplicada** el
+28/11/2026. No se necesitó DDL para la búsqueda por sectorista: se resolvió con
+`core.nombres_sectoristas()` de la `74`, ya aplicada.
+
+### Tercera ronda del 2026-11-29 · mesas de alcance nacional
+
+Regla de negocio: una mesa de diálogo cuyo ámbito abarque **más de tres
+regiones** se considera de alcance **Nacional**. Lo resuelve la migración `89`,
+ya aplicada:
+
+| Pieza          | Qué quedó hecho                                                                                                                                                                                                                                                             |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Base**       | `core.mesas_dialogo.es_nacional` (DEFAULT `false`) y `core.casos.alcance_override` (nullable, FK a `core.cat_alcances_geograficos`).                                                                                                                                        |
+| **Derivación** | `core.alcance_caso(uuid)` devuelve `coalesce(alcance_override, <cálculo previo>)`: la semántica anterior (macroregión única, o 5 si abarca varias, o NULL sin regiones) queda intacta y el override sólo actúa cuando está definido.                                        |
+| **Datos**      | Se marcan `OAIPCS-001/002/003` (25 regiones), `OAIPCS-013` (5), `OAIPCS-015` y `OAIPCS-034` (texto «Nacional»). Con la `91` se suman `OAIPCS-004` y `OAIPCS-005` (ámbito `Nacional`) y `OAIPCS-012` (los cinco departamentos del VRAEM). Total: **nueve** mesas nacionales. |
+| **API mesas**  | `GET /v1/mesas` y `/v1/mesas/{codigo}` envían `esNacional` y `ambitoDetalle`; `ambito` pasa a `«Nacional»` en esas filas conservando el texto crudo en `ambitoDetalle`. Contra una base sin la 89, `esNacional` degrada a `false`.                                          |
+| **Vista**      | El panel de la mesa muestra el chip **Nacional** y, debajo, la cobertura detallada («Cobertura: …»). El listado muestra «Nacional» en la columna Ámbito.                                                                                                                    |
+
+**Migraciones de esta ronda:** `89` (columnas y override), `90` (trigger que
+deriva `es_nacional` y propaga el alcance al caso espejo) y `91` (ámbito de las
+mesas 004/005/012), aplicadas y verificadas. La regla «más de tres regiones ⇒
+Nacional» ya no se recalcula a mano: es un trigger `SECURITY DEFINER` que
+deriva la marca en cada escritura y mantiene el `alcance_override` del caso.
+
+---
+
+## Ronda 2026-11-28 · ajustes de interfaz
+
+| Área                    | Qué cambió                                                                                                                                                                                                                                                                                                                                                          |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Shell**               | Se eliminó el borde de 1 px entre secciones del menú colapsado: el estado replegado y el instante cero del hover son ya idénticos. El «+ Nuevo» suma **Actor** (persona) junto a Organización e Institución.                                                                                                                                                        |
+| **Casos**               | Fuera el conmutador Abiertos/Archivados y el desplegable Región; los filtros restantes tienen tope de ancho en % (la búsqueda no). Se retiró el botón «Nuevo caso»: el alta vive sólo en el encabezado. En el alta desaparecen Alcance derivado, Naturaleza y Temática, y el check **Nacional** sustituye a la derivación manual.                                   |
+| **Alertas**             | Estado binario en el filtro: **Atendidas / Pendientes** (`Pendiente` se traduce a `coalesce(paso_actual,0) < 5`; los cinco valores del flujo siguen vigentes para las etiquetas). La celda del revisor deja de pintar la fecha.                                                                                                                                     |
+| **Actores**             | Sin menú «Nuevo» propio. El campo Organización es un buscador con despliegue de alto fijo y «＋ Añadir nueva organización» al pie. La ficha muestra **casos en los que participa** (`GET /v1/actors/{uid}/casos`, aditivo) y la **región derivada** de esos casos cuando el actor no la declara.                                                                    |
+| **Lista de asistencia** | Deja de ser estado de la página y pasa a `ListaAsistenciaService` (`providedIn: 'root'`) con componente propio montado en actores y organizaciones. El diálogo del padrón se fusionó en el cajón «Generar lista de asistencia»; las organizaciones entran como grupo y aportan sus integrantes al Excel; el PII del lote es resiliente por actor (`noDescifrados`). |
+| **Organizaciones**      | El detalle muestra región (declarada o derivada de sus integrantes), integrantes con nombre y los botones Editar/Eliminar en la cabecera. La ruta acepta `?alta=organizacion` / `?alta=institucion`.                                                                                                                                                                |
+| **Autoridades**         | Se retiró la nota de «Criterio»; el conmutador Todos/Autoridad/Agente es un `select` en la barra de búsqueda; la ficha inline ya abre el panel de edición.                                                                                                                                                                                                          |
+| **Modales**             | Editar (lápiz) y Eliminar/Baja (papelera) viven en la cabecera, junto a la X, en actor, organización, compromiso, documento, archivo, alerta y sugerencias.                                                                                                                                                                                                         |
+
+**Operación de datos:** `scripts/_marcar_alertas_atendidas_2026-11-28.mjs` llevó a
+`paso_actual = 5` las 53 alertas con `fecha_reporte < 2026-11-01` (respaldo en
+`backups/alertas_paso_actual_2026-11-28.json`, revertible con `--rollback`).
+
+---
+
+## Cuarta ronda del 2026-11-28 · datos, territorio derivado y mensajería
+
+Ronda de backend/datos, directorio, reuniones y remate de bugs del expediente.
+
+| Área                  | Qué quedó hecho                                                                                                                                                                                                                                                                                                                                                                          |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Organizaciones**    | `GET /v1/organizaciones` proyecta `region` (`r.nombre`) por `left join core.regiones` sobre el actor de la organización: **119 de 224** con región. El detalle ya la mostraba; ahora la API la sirve en el listado.                                                                                                                                                                      |
+| **Región de actores** | `scripts/_derivar_region_actores_2026-11-28.mjs`: **+63 actores** con región, sólo donde `region_id is null`. Hoy **619 de 1594 (38,8 %)**. Cuatro pasos: legado (`c13`), membresía, caso ancla y matriz. Nunca sobrescribe; pasos de caso/matriz sólo para `tipo_actor_id = 2` (Actor social). Idempotente, con `--rollback`.                                                           |
+| **Directorio DVPA**   | Carga de **186 actores** desde el XLSX, con 2 membresías y 186 nodos KAG. Sin PII en claro. Idempotente, `--rollback` probado.                                                                                                                                                                                                                                                           |
+| **Membresías**        | `organizacion_ancla_uid` en **292** personas, `caso_ancla_id` en **45**, `cargo` en **249** membresías (de `core.actores.cargo_actual`, respaldo `legacy.dim_actores.c06`). `valid_to` queda NULL: no hay fuente de cese.                                                                                                                                                                |
+| **Expediente**        | `hechosVisibles` deja de aplicar la ventana de 6 meses: la cronología muestra **todos** los eventos con fecha (recientes → antiguos). La ventana sobrevive sólo en la exportación. `filasDemandas` muestra **todas** las demandas de la ficha.                                                                                                                                           |
+| **Mapa**              | Los flotantes y el panel de capas bajan a `96px`; `isolation: isolate` en `.panel-mapa` deja el shell por encima sin tocar el `z-index` de Leaflet. Se elimina la capa de burbujas (y `centroides.regiones.ts`); la selección de región pasa al clic del polígono con borde resaltado.                                                                                                   |
+| **Shell**             | `DIRECTORIOS` desaparece: sus cuatro enlaces viven bajo **INTERVENCIÓN** (Reuniones · Productos del diálogo · Reporte de actividad · Actores · Organizaciones · Autoridades y agentes · Auditorios).                                                                                                                                                                                     |
+| **Mensajería**        | `shared/ui/mensaje-panel.component.ts` (compositor por destinatarios con PII por lote y motivo «Enviar mensaje»), FAB `Enviar mensaje` en actores, organizaciones y autoridades. En auditorios no hay FAB: la acción vive en la ficha y en la barra de selección, con el panel montado como overlay hermano.                                                                             |
+| **Reuniones**         | La vista deja de tener formularios y pasa a **listado CRM**: aviso a participantes, «iniciar ahora» (`PATCH /v1/reuniones/{id}` con `fecha = now()`, `programada = false`) y alta de participantes con búsqueda en actores e instituciones (`GET /v1/reuniones/{id}/participantes` + `POST /v1/resultados/asistentes`). Sembradas 2 reuniones futuras y 15 participantes en 5 reuniones. |
+| **Alertas**           | Sin botón «Registrar alerta» (el alta sigue en el menú «Nuevo» del shell vía `?registrar=alerta`). `app-exportar-alertas-menu` deja de usarse. La barra de selección unifica `N seleccionados · Eliminar · Exportar (N)`.                                                                                                                                                                |
+| **PII**               | «N actores sin DNI/celular» y «M con datos ilegibles» se separan (`PiiLote.noDescifrados` + `desglosarSinPii`), sin doble conteo.                                                                                                                                                                                                                                                        |
+| **Alertas · caso**    | `AlertDetail.alert.casoActualizadoEn` usa `greatest(updated_at)` de casos, demandas, compromisos, cronología y alertas del caso; la UI enlaza el código a `/casos/:codigo` y rotula «Actualizado: …». Mientras carga no se anuncia una ausencia falsa.                                                                                                                                   |
+
+**Diagnósticos sin escritura:** `casos_actores` está casi vacío porque
+`cargar_matriz.py` nunca insertó los vínculos (sólo hay 63, del puente legacy y
+alta manual); del Excel son derivables **176 pares** en **30 casos**
+(`scripts/b2_proponer_casos_actores.py`, dry-run listo, sin ejecutar). El RUC del
+legado son **5** filas ya completas (`c14`): las 22 de `c07` son inscripciones
+SUNARP y cargarlas como RUC habría corrompido el dato. OSPA no tiene fuente en
+ninguna tabla ni documento: ver
+[`../06_operacion/OSPA-sin-fuente-2026-11-28.md`](../06_operacion/OSPA-sin-fuente-2026-11-28.md).
+
+---
+
+## Quinta ronda del 2026-11-28 · exportación limpia y vínculos de datos
+
+Ronda centrada en que **el PDF descargable sea la versión limpia** del documento,
+más las operaciones de datos que aprueban los vínculos caso↔actor y la recarga del
+directorio DVPA.
+
+### Generador de PDF · `lib/export/pdf.ts`
+
+Se reescribió el generador (autocontenido, sin dependencias) y ahora soporta:
+
+| Capacidad               | Detalle                                                                                                                                               |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Orientación**         | `portrait` / `landscape` con `MediaBox` por página.                                                                                                   |
+| **Membrete y pie**      | `membrete` (sólo primera página) y `pie` (todas, con «Página X de Y»). `autor` va a `/Info`.                                                          |
+| **Prosa**               | `TablaPdf.prosa`: párrafos con viñeta y sangría francesa, sin tabla de una columna.                                                                   |
+| **Columnas opcionales** | Si no se declaran, se infiere una por celda; si ninguna tiene título, no se pinta cabecera.                                                           |
+| **Tablas largas**       | Se reparten por página repitiendo cabecera y añadiendo ` (cont.)` al título.                                                                          |
+| **WinAnsi seguro**      | Normaliza por code points: `→` → `->`, emoji descartado y **un** `?` por code point sin equivalente, con nota al pie «N caracteres no representados». |
+| **Fechas**              | `America/Lima`, título en mayúsculas, numeración y `/Info` (`Title`/`Author`/`Producer`/`CreationDate`).                                              |
+
+`lib/export/pdf.spec.ts` cubre 11 casos (orientación, membrete, emoji, flecha,
+multipágina, columnas inferidas, celda de 6000 caracteres, prosa, 14 columnas,
+alineación) con el runner nativo: `npm run test:lib`.
+
+### Consumidores del PDF
+
+- `export/lib/documento.ts`: `documentoPdf` transporta **`orientacion`** (los anexos de 14
+  y 16 columnas ya salen horizontales), añade **membrete institucional**, **pie**
+  («DOCUMENTO OFICIAL OAIPCS — SISTEMA AVISA PRODUCE» + fecha/hora Lima + usuario) y
+  `autor`. Los bloques de párrafos y la lista de campos sin fuente pasan a **`prosa`**
+  en vez de una tabla de una columna «Detalle». Una tabla sin filas imprime su
+  `vacia` como prosa. Se propaga la `alineacion` (y `tipo: 'numero'` ⇒ derecha).
+- `export/route.ts`: el PDF de una entidad deja de imprimir **claves crudas** recortadas
+  a 7 columnas. Ahora usa un **orden de columnas por entidad** (`ORDEN_PREFERIDO`),
+  **títulos legibles** (diccionario + troceado de camelCase con acentos), oculta
+  identificadores internos, URLs y textos largos (`CAMPOS_OCULTOS_PDF`), formatea
+  **fechas `dd/mm/aaaa`** (con hora si la trae), **booleanos Sí/No**, números `es-PE`,
+  **aplana objetos** (`geografia` → valores con `·`) y recorta celdas de más de 240
+  caracteres. Sube el tope a **9 columnas** y pide **horizontal** cuando hay más de 5.
+- `sugerencias/export/route.ts`: la tabla pasa a **11 columnas** (recupera Código,
+  Decisión de y Fecha de decisión) en horizontal; el **Sustento** y el **Motivo del
+  rechazo** se mueven a un bloque propio «Sustento y decisión», sólo con las filas que
+  los tienen.
+
+### Botones de exportación unificados
+
+`casos.page.html` y `demandas-sin-caso.page.html` dejan el `app-exportar-menu` de la
+cabecera y conservan **sólo** `app-barra-seleccion`, que ya implementa
+`N seleccionados · Eliminar (N) · Exportar (N)`. En casos la barra se pinta siempre que
+no estemos en la papelera (antes sólo con selección, así que sin marcar nada no había
+exportación).
+
+### Operaciones de datos aplicadas (autorizadas)
+
+| Operación                                                     | Orden | Resultado                                                                                                     |
+| ------------------------------------------------------------- | ----- | ------------------------------------------------------------------------------------------------------------- |
+| `scripts/b3_cargar_dvpa.py --rollback --apply`                | 1.º   | Borra los 186 actores del DVPA + 2 membresías + 186 nodos KAG (COMMIT).                                       |
+| `scripts/b3_cargar_dvpa.py --apply --excluir-casi-duplicados` | 2.º   | Recarga **164 actores** (excluye 22 casi-duplicados) + 1 membresía + 164 nodos.                               |
+| `scripts/b2_proponer_casos_actores.py --apply`                | 3.º   | **175 vínculos** `casos_actores` (176 propuestos, 1 ya existía), `posicion='Neutral'`, `nivel_influencia=50`. |
+
+Se ejecutó B3 **antes** de B2 para que los vínculos apunten a los actores que
+sobreviven. Estado final verificado: **1572 actores**, **597 con región**, **238
+vínculos**, **31 casos**, **150 actores** vinculados. Respaldos en
+`backups/b2_casos_actores_2026-11-28.json` y `backups/dvpa_2026-11-28.json` (este
+último quedó sobrescrito con el set de 164).
+
+### Mapa · selección desde los chips
+
+`panorama-distribucion.component.ts`: los chips con región son botones que emiten
+`regionSeleccionada`; `mapa.page.ts` lo enlaza con `alSeleccionarRegionChip()`, que
+reutiliza `seleccionarRegion()` e ignora clics mientras carga. Nuevo spec
+`panorama-distribucion.component.spec.ts`.
 
 ---
 

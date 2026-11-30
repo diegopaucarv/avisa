@@ -8,6 +8,16 @@
         [idsSeleccionados]="seleccion.lista()"
         (fallo)="alFallarExportacion($event)"
       />
+      @if (seleccion.cantidad() > 0) {
+      <button
+        type="button"
+        class="button-secondary barra-mensaje"
+        (click)="abrirMensajeSeleccion()"
+      >
+        <app-icono nombre="bandeja" [tamano]="14" />
+        Enviar mensaje ({{ seleccion.cantidad() }})
+      </button>
+      }
     </div>
   </header>
 
@@ -114,7 +124,7 @@
     (paginaCambia)="cambiarPagina($event)"
     (tamanoCambia)="cambiarTamano($event)"
   />
-  } @if (seleccionado(); as local) {
+  } @if (seleccionado(); as local) { @if (!mensajeAbierto()) {
   <div class="drawer-scrim" (click)="alFondo($event)" (keydown)="alTecla($event)">
     <aside
       #panel
@@ -154,16 +164,35 @@
       </header>
 
       <div class="drawer-body">
-        <button type="button" class="button-primary whatsapp-boton" (click)="abrirWhatsapp(local)">
-          <app-icono nombre="bandeja" [tamano]="16" />
-          Generar mensaje para WhatsApp
-        </button>
+        <div class="ficha-acciones">
+          <button
+            type="button"
+            class="button-secondary whatsapp-boton"
+            (click)="abrirWhatsapp(local)"
+          >
+            <app-icono nombre="bandeja" [tamano]="16" />
+            Generar mensaje para WhatsApp
+          </button>
+          <button type="button" class="button-primary whatsapp-boton" (click)="abrirMensaje(local)">
+            <app-icono nombre="bandeja" [tamano]="16" />
+            Enviar mensaje
+          </button>
+        </div>
 
         <figure class="ficha-foto">
           @if (fotoDe(local.id); as foto) {
           <img
             [src]="foto.url"
             [alt]="foto.alt || foto.titulo || local.nombre"
+            loading="lazy"
+            decoding="async"
+            referrerpolicy="no-referrer"
+          />
+          } @else if (local.fotoUrl) {
+          <!-- `core.locales.foto_url`: la ficha la ignoraba y sólo usaba la galería. -->
+          <img
+            [src]="local.fotoUrl"
+            [alt]="local.nombre"
             loading="lazy"
             decoding="async"
             referrerpolicy="no-referrer"
@@ -177,14 +206,57 @@
           <h3 id="local-panel-ubicacion">Ubicación</h3>
           <dl class="ficha-datos">
             <div class="ficha-ancho">
-              <dt>Ubicación</dt>
-              <dd>{{ ubicacion(local) || '—' }}</dd>
+              <dt>Dirección</dt>
+              <dd>
+                @if (local.direccion) { {{ local.direccion }} } @else {
+                <span class="ficha-vacio">Sin dirección registrada</span>
+                }
+              </dd>
+            </div>
+            <div class="ficha-ancho">
+              <dt>Distrito, provincia y región</dt>
+              <dd>{{ territorio(local) || '—' }}</dd>
             </div>
             <div class="ficha-ancho">
               <dt>Referencia de ubicación</dt>
               <dd>{{ local.ubicacionRef || '—' }}</dd>
             </div>
           </dl>
+
+          <!--
+            `core.locales` no registra latitud/longitud, así que la ficha no pinta
+            un marcador exacto. La vista incorporada de Google Maps busca por la
+            dirección y resuelve el nivel de calle en el proveedor; la nota deja
+            claro que es una aproximación. Se retiró el mapa Leaflet de este
+            bloque porque, sin coordenadas, sólo centraba un círculo regional:
+            duplicaba el mapa y sugería más precisión de la que hay. El enlace a
+            Google Maps queda como vía directa y como respaldo si la vista
+            incorporada no carga.
+          -->
+          <div class="ficha-mapa-bloque">
+            @if (enlaceMapaIncorporadoSeleccionado(); as mapa) {
+            <iframe
+              class="ficha-mapa-embed"
+              [src]="mapa"
+              [title]="etiquetaMapaSeleccionado()"
+              loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade"
+              allowfullscreen
+            ></iframe>
+            <p class="ficha-nota" role="note">
+              Vista aproximada por dirección: el local no tiene coordenadas registradas.
+            </p>
+            } @if (enlaceMapsSeleccionado(); as enlace) {
+            <a class="ficha-mapa" [href]="enlace" target="_blank" rel="noopener noreferrer">
+              <app-icono nombre="pin" [tamano]="14" />
+              Abrir en Google Maps
+            </a>
+            } @else {
+            <p class="ficha-nota" role="note">
+              Sin dirección ni distrito registrados: no hay mapa disponible.
+            </p>
+            }
+          </div>
         </section>
 
         <section class="ficha-seccion" aria-labelledby="local-panel-capacidad">
@@ -211,6 +283,44 @@
               <dd>{{ siNo(local.tieneAudioMicro) }}</dd>
             </div>
           </dl>
+        </section>
+
+        <section class="ficha-seccion" aria-labelledby="local-panel-riesgos">
+          <h3 id="local-panel-riesgos">Riesgos del local</h3>
+          @if (sinRiesgos()) {
+          <p class="ficha-vacio">Sin riesgos registrados.</p>
+          } @else {
+          <div class="ficha-riesgos">
+            @if (riesgosSeleccionado().accesibilidad.length > 0) {
+            <div class="ficha-riesgo">
+              <h4>Accesibilidad</h4>
+              <ul class="ficha-lista">
+                @for (nota of riesgosSeleccionado().accesibilidad; track $index) {
+                <li>{{ nota }}</li>
+                }
+              </ul>
+            </div>
+            } @if (riesgosSeleccionado().ventilacion.length > 0) {
+            <div class="ficha-riesgo">
+              <h4>Ventilación</h4>
+              <ul class="ficha-lista">
+                @for (nota of riesgosSeleccionado().ventilacion; track $index) {
+                <li>{{ nota }}</li>
+                }
+              </ul>
+            </div>
+            } @if (riesgosSeleccionado().otros.length > 0) {
+            <div class="ficha-riesgo">
+              <h4>Otros riesgos</h4>
+              <ul class="ficha-lista">
+                @for (nota of riesgosSeleccionado().otros; track $index) {
+                <li>{{ nota }}</li>
+                }
+              </ul>
+            </div>
+            }
+          </div>
+          }
         </section>
 
         <section class="ficha-seccion" aria-labelledby="local-panel-contacto">
@@ -242,16 +352,62 @@
 
         <section class="ficha-seccion" aria-labelledby="local-panel-recomendacion">
           <h3 id="local-panel-recomendacion">Evaluación</h3>
-          @if (local.recomendacion) {
-          <p class="ficha-recomendacion">{{ local.recomendacion }}</p>
+          @if (notasSeleccionado().textoLibre; as textoLibre) {
+          <p class="ficha-recomendacion">{{ textoLibre }}</p>
+          } @else if (notasSeleccionado().evaluacion; as evaluacion) {
+          <p class="ficha-recomendacion">{{ evaluacion }}</p>
           } @else {
           <p class="ficha-vacio">Sin evaluación registrada.</p>
+          } @if (textoCompletoVisible()) {
+          <details class="ficha-texto-completo">
+            <summary>Ver texto completo</summary>
+            <p class="ficha-recomendacion">{{ local.recomendacion }}</p>
+          </details>
           }
         </section>
+
+        <!--
+          Datos de la ficha de texto que no son columnas del local. Sólo se
+          muestran los que no duplican lo ya visible: la dirección se oculta si
+          la columna existe y el mapa se oculta si coincide con el enlace
+          calculado desde la dirección.
+        -->
+        @if (local.recomendacion) {
+        <section class="ficha-seccion" aria-labelledby="local-panel-complementarios">
+          <h3 id="local-panel-complementarios">Datos complementarios</h3>
+          <p class="ficha-nota">Leídos de la ficha de texto; no son columnas de la base.</p>
+          <dl class="ficha-datos">
+            <div class="ficha-ancho">
+              <dt>Ámbito de acción</dt>
+              <dd>{{ complementariosSeleccionado().ambito || '—' }}</dd>
+            </div>
+            @if (!local.direccion) {
+            <div class="ficha-ancho">
+              <dt>Dirección (ficha)</dt>
+              <dd>{{ complementariosSeleccionado().direccion || '—' }}</dd>
+            </div>
+            } @if (enlaceMapaFicha(); as enlaceFicha) {
+            <div class="ficha-ancho">
+              <dt>Enlace de mapa (ficha)</dt>
+              <dd>
+                <a
+                  class="ficha-mapa"
+                  [href]="enlaceFicha"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Abrir enlace de la ficha
+                </a>
+              </dd>
+            </div>
+            }
+          </dl>
+        </section>
+        }
       </div>
     </aside>
   </div>
-  } @if (whatsappLocal(); as local) {
+  } } @if (whatsappLocal(); as local) {
   <div class="modal-scrim" (click)="alFondoWhatsapp($event)" (keydown)="alTeclaWhatsapp($event)">
     <section
       #whatsappDialogo
@@ -331,7 +487,6 @@
           </button>
         </div>
         <div class="modal-pie-grupo">
-          <button type="button" class="button-secondary" (click)="cerrarWhatsapp()">Cerrar</button>
           <button type="button" class="button-primary" (click)="copiarMensaje()">
             <app-icono nombre="documentos" [tamano]="14" />
             Copiar texto
@@ -340,5 +495,14 @@
       </footer>
     </section>
   </div>
+  } @if (mensajeAbierto()) {
+  <app-mensaje-panel
+    [abierto]="true"
+    [contexto]="contextoMensaje()"
+    [destinatarios]="destinatariosMensaje()"
+    [permitirAnadir]="true"
+    (cerrar)="cerrarMensaje()"
+    (destinatariosCambio)="alCambiarDestinatarios($event)"
+  />
   }
 </section>

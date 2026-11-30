@@ -12,6 +12,7 @@ import {
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
+import { DomSanitizer, type SafeResourceUrl } from '@angular/platform-browser';
 import { map } from 'rxjs';
 
 import { urlApi } from '../../core/config/entorno';
@@ -34,6 +35,10 @@ import {
 import { BarraSeleccionComponent } from '../../shared/ui/barra-seleccion.component';
 import { GaleriaFotosComponent } from '../../shared/ui/galeria-fotos.component';
 import { IconoComponent } from '../../shared/ui/icono.component';
+import {
+  MensajePanelComponent,
+  type DestinatarioMensaje,
+} from '../../shared/ui/mensaje-panel.component';
 import { salirModal } from '../../shared/ui/modal-salida';
 import { OrdenTabla } from '../../shared/ui/orden-tabla';
 import { PaginacionComponent } from '../../shared/ui/paginacion.component';
@@ -48,9 +53,16 @@ import {
 import {
   aLocalDirectorio,
   contactoDeLocal,
+  enlaceGoogleMaps,
+  enlaceMapaIncorporado,
+  enlaceMapaLocal,
+  etiquetaMapa,
+  territorioDeLocal,
   ubicacionDeLocal,
   type LocalDirectorio,
 } from './local.mapeo';
+import { leerRiesgosMarkdown, parsearNotasLocal, unirRiesgos } from './local-notas';
+import { parsearFicha } from './ficha-plantilla';
 
 type FiltrosLocales = {
   q: string;
@@ -86,6 +98,7 @@ const FILTROS_INICIALES: FiltrosLocales = {
   selector: 'app-locales',
   imports: [
     IconoComponent,
+    MensajePanelComponent,
     PaginacionComponent,
     BarraSeleccionComponent,
     GaleriaFotosComponent,
@@ -164,6 +177,12 @@ const FILTROS_INICIALES: FiltrosLocales = {
       font-size: 12px;
     }
 
+    .barra-mensaje {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
     .drawer {
       width: min(560px, 100%);
     }
@@ -207,6 +226,18 @@ const FILTROS_INICIALES: FiltrosLocales = {
       justify-content: center;
       gap: 7px;
       width: 100%;
+    }
+
+    /* Dos acciones de contacto del local, repartidas en la misma fila. */
+    .ficha-acciones {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .ficha-acciones .whatsapp-boton {
+      flex: 1 1 180px;
+      width: auto;
     }
 
     .ficha-foto {
@@ -292,6 +323,92 @@ const FILTROS_INICIALES: FiltrosLocales = {
       font-size: 13px;
       line-height: 1.65;
       white-space: pre-line;
+    }
+
+    .ficha-mapa-bloque {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    /*
+     * Alto fijo de nivel de calle dentro del panel lateral estrecho; el borde
+     * redondeado casa con la ficha y el fondo evita un hueco blanco mientras
+     * cargan las teselas de Google.
+     */
+    .ficha-mapa-embed {
+      display: block;
+      width: 100%;
+      height: 320px;
+      border: 1px solid #e6ecf1;
+      border-radius: 10px;
+      background: #f6f8fa;
+    }
+
+    .ficha-mapa {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      align-self: flex-start;
+      margin-top: 2px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: #eef4f9;
+      color: #2f5d86;
+      font-size: 12.5px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .ficha-mapa:hover {
+      background: #e2edf6;
+    }
+
+    .ficha-riesgos {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .ficha-riesgo {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .ficha-riesgo h4 {
+      margin: 0;
+      color: #52677a;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .ficha-lista {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      margin: 0;
+      padding-left: 18px;
+      color: #465a6c;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .ficha-texto-completo {
+      margin-top: 4px;
+    }
+
+    .ficha-texto-completo summary {
+      cursor: pointer;
+      color: #2f5d86;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .ficha-texto-completo[open] summary {
+      margin-bottom: 6px;
     }
 
     .ficha-vacio {
@@ -514,6 +631,7 @@ export class LocalesPage {
   private readonly destruccion = inject(DestroyRef);
   private readonly injector = inject(Injector);
   private readonly capacidades = inject(CapacidadesService);
+  private readonly sanitizador = inject(DomSanitizer);
 
   /** El contacto del local sólo se pinta si el rol puede ver datos personales. */
   readonly puedeVerPii = this.capacidades.puedeVerPii;
@@ -688,6 +806,101 @@ export class LocalesPage {
   /** Local cuya ficha está abierta en el panel lateral. */
   readonly seleccionado = signal<LocalDirectorio | null>(null);
 
+  /** Notas estructuradas de la recomendación del local abierto. */
+  readonly notasSeleccionado = computed(() =>
+    parsearNotasLocal(this.seleccionado()?.recomendacion),
+  );
+
+  /** Riesgos leídos de las secciones markdown de la recomendación. */
+  private readonly riesgosMarkdown = computed(() =>
+    leerRiesgosMarkdown(this.seleccionado()?.recomendacion),
+  );
+
+  /**
+   * Riesgos que pinta la ficha. Accesibilidad y ventilación unen las notas
+   * estructuradas con el parseo markdown sin repetir texto normalizado; «otros»
+   * sale sólo del markdown porque «Otras observaciones» no son riesgos.
+   */
+  readonly riesgosSeleccionado = computed(() => {
+    const notas = this.notasSeleccionado();
+    const markdown = this.riesgosMarkdown();
+
+    return {
+      accesibilidad: unirRiesgos(notas.accesibilidad, markdown.accesibilidad),
+      ventilacion: unirRiesgos(notas.ventilacion, markdown.ventilacion),
+      otros: markdown.otros,
+    };
+  });
+
+  /**
+   * Enlace para abrir el local en Google Maps. Sin coordenadas registradas la
+   * búsqueda va por la dirección o el territorio; una URL de referencia guardada
+   * por el operador (`ubicacion_ref`) tiene prioridad porque es la que se quiso
+   * señalar.
+   */
+  readonly enlaceMapsSeleccionado = computed(() => {
+    const local = this.seleccionado();
+    if (!local) return null;
+
+    const referencia = local.ubicacionRef?.trim() ?? '';
+    if (/^https?:\/\//i.test(referencia)) return referencia;
+
+    return enlaceGoogleMaps(local);
+  });
+
+  /**
+   * Vista incorporada de Google Maps, sin API key. Se sanea como recurso porque
+   * Angular bloquea la URL de un `iframe` no confiable; `null` cuando el local no
+   * tiene ni dirección ni territorio y no hay nada que embeber.
+   */
+  readonly enlaceMapaIncorporadoSeleccionado = computed<SafeResourceUrl | null>(() => {
+    const local = this.seleccionado();
+    const enlace = local ? enlaceMapaIncorporado(local) : null;
+    return enlace ? this.sanitizador.bypassSecurityTrustResourceUrl(enlace) : null;
+  });
+
+  /** Etiqueta accesible del mapa del local abierto (nombre + búsqueda). */
+  readonly etiquetaMapaSeleccionado = computed(() => {
+    const local = this.seleccionado();
+    return local ? etiquetaMapa(local) : 'Mapa del local';
+  });
+
+  /**
+   * Campos de la ficha de texto que no son columnas del local (ámbito, dirección
+   * y enlace de mapa cuando faltan en la tabla). Reutiliza el mismo parser que la
+   * ficha del actor.
+   */
+  readonly complementariosSeleccionado = computed(() =>
+    parsearFicha(this.seleccionado()?.recomendacion),
+  );
+
+  /** Hay una URL de mapa sólo en la ficha y no en `ubicacion_ref`. */
+  readonly enlaceMapaFicha = computed(() => {
+    const local = this.seleccionado();
+    const enlace = this.complementariosSeleccionado().enlaceMapa;
+    if (!local || !enlace) return null;
+    return enlace === enlaceMapaLocal(local) ? null : enlace;
+  });
+
+  /** El local abierto no tiene riesgos de ningún tipo declarados. */
+  readonly sinRiesgos = computed(() => {
+    const riesgos = this.riesgosSeleccionado();
+    return (
+      riesgos.accesibilidad.length === 0 &&
+      riesgos.ventilacion.length === 0 &&
+      riesgos.otros.length === 0
+    );
+  });
+
+  /** Hay evaluación estructurada: se ofrece el texto completo como respaldo. */
+  readonly textoCompletoVisible = computed(() => {
+    const local = this.seleccionado();
+    const notas = this.notasSeleccionado();
+    return Boolean(
+      local?.recomendacion && !notas.textoLibre && local.recomendacion !== notas.evaluacion,
+    );
+  });
+
   /** Local de la ventana de WhatsApp; `null` = ventana cerrada. */
   readonly whatsappLocal = signal<LocalDirectorio | null>(null);
 
@@ -696,6 +909,14 @@ export class LocalesPage {
 
   /** Aviso de copia en la ventana de WhatsApp; vacío si no hubo. */
   readonly avisoCopia = signal<string | null>(null);
+
+  /**
+   * Compositor «Enviar mensaje» abierto. Reemplaza a la ficha del local: mientras
+   * vive, el cajón de la ficha no se pinta y el panel ocupa su lugar.
+   */
+  readonly mensajeAbierto = signal(false);
+  readonly destinatariosMensaje = signal<DestinatarioMensaje[]>([]);
+  readonly contextoMensaje = signal<string | null>(null);
 
   /** Último fallo del botón de exportación; vacío si no hubo. */
   readonly exportarError = signal<string | null>(null);
@@ -718,6 +939,12 @@ export class LocalesPage {
       const alEscape = (evento: KeyboardEvent): void => {
         if (evento.key !== 'Escape') return;
 
+        // Con el compositor abierto, su propio guard manda: Escape no cierra si
+        // hay texto escrito. El panel emite `cerrar` y sólo entonces seguimos.
+        if (this.mensajeAbierto()) return;
+
+        // Las dos ventanas viven en el mismo componente: WhatsApp, que siempre
+        // va encima, se cierra antes que la ficha.
         if (this.whatsappLocal()) {
           evento.preventDefault();
           this.cerrarWhatsapp();
@@ -741,12 +968,14 @@ export class LocalesPage {
     }
 
     this.seleccionado.set(local);
-    afterNextRender(() => this.panel()?.nativeElement.focus(), {
+    afterNextRender(() => this.panel()?.nativeElement.focus({ preventScroll: true }), {
       injector: this.injector,
     });
   }
 
   cerrarPanel(): void {
+    // Ficha y compositor comparten ciclo: cerrar la ficha cierra el panel.
+    this.mensajeAbierto.set(false);
     if (this.seleccionado() === null) return;
 
     // El panel se desmonta en el acto: el mensaje no debe esperar animación.
@@ -811,6 +1040,86 @@ export class LocalesPage {
     return ubicacionDeLocal(local);
   }
 
+  /** Distrito, provincia y región, sin la dirección (que tiene su propia línea). */
+  territorio(local: LocalDirectorio): string | null {
+    return territorioDeLocal(local);
+  }
+
+  /**
+   * Abre el compositor con los contactos del local. Sin contacto —o sin permiso
+   * para leerlo— la lista va vacía y el panel invita a escribirlo o buscarlo; no
+   * se inventa ningún destinatario ni se exponen datos que la ficha oculta.
+   */
+  abrirMensaje(local: LocalDirectorio): void {
+    this.cerrarWhatsappAhora();
+    this.destinatariosMensaje.set(this.destinatariosDeLocal(local));
+    this.contextoMensaje.set(local.codigo ? `${local.codigo} · ${local.nombre}` : local.nombre);
+    this.mensajeAbierto.set(true);
+  }
+
+  /**
+   * Compositor con los locales marcados. Cada local aporta sus responsables con
+   * contacto; el que no tiene queda en la lista con su nombre para que el panel
+   * lo marque «sin teléfono registrado» en vez de desaparecer en silencio.
+   */
+  abrirMensajeSeleccion(): void {
+    const ids = new Set(this.seleccion.lista());
+    const marcados = this.locales().filter((local) => ids.has(local.id));
+    const destinatarios: DestinatarioMensaje[] = [];
+
+    for (const local of marcados) {
+      const propios = this.destinatariosDeLocal(local);
+      if (propios.length > 0) {
+        destinatarios.push(...propios);
+      } else {
+        destinatarios.push({ nombre: local.nombre });
+      }
+    }
+
+    this.contextoMensaje.set(
+      marcados.length === 1 ? '1 local seleccionado' : `${marcados.length} locales seleccionados`,
+    );
+    this.destinatariosMensaje.set(destinatarios);
+    this.mensajeAbierto.set(true);
+  }
+
+  cerrarMensaje(): void {
+    this.mensajeAbierto.set(false);
+
+    // Al volver a la ficha, el foco no debe quedarse en el `body`.
+    if (this.seleccionado()) {
+      afterNextRender(() => this.panel()?.nativeElement.focus({ preventScroll: true }), {
+        injector: this.injector,
+      });
+    }
+  }
+
+  alCambiarDestinatarios(lista: DestinatarioMensaje[]): void {
+    this.destinatariosMensaje.set(lista);
+  }
+
+  /**
+   * Contactos del local listos para `app-mensaje-panel`. Los responsables del
+   * local no son actores: van sin `actorId`, así que el panel no pide PII por
+   * ellos y usa el teléfono/correo que ya trae la ficha.
+   */
+  private destinatariosDeLocal(local: LocalDirectorio): DestinatarioMensaje[] {
+    if (!this.puedeVerPii()) return [];
+
+    const salida: DestinatarioMensaje[] = [];
+    for (const responsable of local.responsables) {
+      const telefono = responsable.telefono?.trim() || null;
+      const correo = responsable.correo?.trim() || null;
+      if (!telefono && !correo) continue;
+      salida.push({
+        nombre: responsable.nombre?.trim() || local.nombre,
+        telefono,
+        correo,
+      });
+    }
+    return salida;
+  }
+
   /** Abre la ventana con el mensaje de WhatsApp ya generado. */
   abrirWhatsapp(local: LocalDirectorio): void {
     if (typeof document !== 'undefined') {
@@ -821,7 +1130,7 @@ export class LocalesPage {
     this.avisoCopia.set(null);
     this.mensajeWhatsapp.set(this.mensajeDeWhatsapp(local));
     this.whatsappLocal.set(local);
-    afterNextRender(() => this.whatsappDialogo()?.nativeElement.focus(), {
+    afterNextRender(() => this.whatsappDialogo()?.nativeElement.focus({ preventScroll: true }), {
       injector: this.injector,
     });
   }

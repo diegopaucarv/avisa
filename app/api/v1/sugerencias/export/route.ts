@@ -94,33 +94,71 @@ function generarCsv(filas: readonly SugerenciaListItem[]): string {
   return `${lineas.join("\r\n")}\r\n`;
 }
 
-function tablaPdf(filas: readonly SugerenciaListItem[]): TablaPdf {
-  return {
+function tablaPdf(filas: readonly SugerenciaListItem[]): TablaPdf[] {
+  const principal: TablaPdf = {
     titulo: "Sugerencias de intervención",
     columnas: [
+      { titulo: "Código", ancho: 0.8 },
       { titulo: "Fecha", ancho: 0.9 },
-      { titulo: "Tipo", ancho: 1.4 },
+      { titulo: "Tipo", ancho: 1.2 },
       { titulo: "Entidad afectada", ancho: 1.4 },
       { titulo: "Qué se sugiere", ancho: 3.2 },
       { titulo: "A quién", ancho: 1.4 },
       { titulo: "Prioridad", ancho: 1 },
       { titulo: "Estado", ancho: 1.2 },
       { titulo: "Atiende", ancho: 1.5 },
+      { titulo: "Decisión de", ancho: 1.4 },
+      { titulo: "Fecha de decisión", ancho: 0.9 },
     ],
     filas: filas.map((fila) => [
+      fila.codigo,
       fechaCorta(fila.fecha),
       fila.tipo,
       fila.entidad,
       fila.titulo,
-      fila.destinatario ?? "—",
+      texto(fila.destinatario),
       fila.prioridad,
       fila.estado,
-      fila.responsable ?? "—",
+      texto(fila.responsable),
+      texto(fila.decididoPorNombre),
+      fechaCorta(fila.decididoEn),
     ]),
   };
+
+  // El sustento y el motivo del rechazo son textos libres: como columnas
+  // ensancharían la tabla principal, van en su propio bloque y sólo las filas
+  // que los tengan.
+  const conDetalle = filas.filter(
+    (fila) =>
+      (fila.sustento ?? "").trim().length > 0 ||
+      (fila.motivoRechazo ?? "").trim().length > 0,
+  );
+
+  if (conDetalle.length === 0) return [principal];
+
+  return [
+    principal,
+    {
+      titulo: "Sustento y decisión",
+      columnas: [
+        { titulo: "Código", ancho: 1 },
+        { titulo: "Sustento", ancho: 4 },
+        { titulo: "Motivo del rechazo", ancho: 3 },
+      ],
+      filas: conDetalle.map((fila) => [
+        fila.codigo,
+        texto(fila.sustento),
+        texto(fila.motivoRechazo),
+      ]),
+    },
+  ];
 }
 
-function respuesta(bytes: Uint8Array | string, tipo: string, nombre: string): Response {
+function respuesta(
+  bytes: Uint8Array | string,
+  tipo: string,
+  nombre: string,
+): Response {
   return new Response(bytes, {
     status: 200,
     headers: {
@@ -201,7 +239,9 @@ export async function GET(request: Request) {
       titulo: "AVISA - Sugerencias de intervención",
       subtitulo: `${filas.length} sugerencia${filas.length === 1 ? "" : "s"} con los filtros vigentes`,
       generadoEn: new Date(),
-      tablas: [tablaPdf(filas)],
+      // Once columnas: en vertical no cabrían de forma legible.
+      orientacion: "landscape",
+      tablas: tablaPdf(filas),
     });
 
     return respuesta(pdf, "application/pdf", `avisa_sugerencias_${fecha}.pdf`);

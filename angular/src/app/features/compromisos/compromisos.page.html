@@ -24,11 +24,16 @@
 
   @if (exportarError(); as mensaje) {
   <p class="form-error" role="alert">{{ mensaje }}</p>
+  } @if (errorApertura(); as mensajeApertura) {
+  <p class="form-error" role="alert">
+    {{ mensajeApertura }}
+    <button type="button" class="link-button" (click)="reintentarApertura()">Reintentar</button>
+  </p>
   } @if (avisoAnulacion(); as aviso) {
   <p class="form-hint aviso-ok" role="status">{{ aviso }}</p>
   } @if (avisoCreacion(); as aviso) {
   <p class="form-hint aviso-ok" role="status">{{ aviso }}</p>
-  } @if (!verPapelera() && !vistaMatriz()) {
+  } @if (!verPapelera() && !vistaMatriz() && !vistaEstadisticas()) {
   <div class="reality-strip" role="group" aria-label="Indicadores del listado de compromisos">
     <button
       type="button"
@@ -63,8 +68,8 @@
       <span>vencidos</span>
     </button>
   </div>
-  } @if (!vistaMatriz()) {
-  <div class="filter-bar">
+  } @if (!vistaMatriz() && !vistaEstadisticas()) {
+  <div class="filter-bar filter-bar-wrap">
     <label class="search-field">
       <app-icono nombre="buscar" [tamano]="14" />
       <input
@@ -96,8 +101,33 @@
       </select>
     </label>
 
+    @if (mesas().length > 0 && !vistaMesas()) {
+    <label class="select-filter">
+      Espacio de diálogo
+      <select aria-label="Filtrar por espacio de diálogo" (change)="filtrarMesa($event)">
+        <option value="" [selected]="!filtros().mesa">Todos</option>
+        @for (mesa of mesas(); track mesa.codigo) {
+        <option
+          [value]="mesa.codigo"
+          [selected]="mesa.codigo === filtros().mesa"
+          [title]="mesa.codigo + ' · ' + mesa.titulo"
+        >
+          {{ mesa.codigo }} · {{ mesa.titulo }}
+        </option>
+        }
+      </select>
+    </label>
+    } @if (filtros().unidad; as unidad) {
+    <span class="filtro-oficina">
+      Oficina responsable: <strong>{{ unidad }}</strong>
+      <button type="button" class="link-button" (click)="quitarUnidad()">Quitar</button>
+    </span>
+    }
+
     <button type="button" class="button-secondary" (click)="limpiar()">Limpiar filtros</button>
   </div>
+  } @if (vistaTabla()) {
+  <app-compromisos-graficos [soloMesas]="vistaMesas()" />
   }
 
   <div class="view-toolbar">
@@ -122,6 +152,9 @@
       >
         Calendario
       </button>
+      <button type="button" [attr.aria-pressed]="modo() === 'mesas'" (click)="cambiarModo('mesas')">
+        Mesas de diálogo
+      </button>
       <button
         type="button"
         [attr.aria-pressed]="modo() === 'resumen'"
@@ -142,6 +175,13 @@
         (click)="cambiarModo('anexo14')"
       >
         Matriz Anexo 14
+      </button>
+      <button
+        type="button"
+        [attr.aria-pressed]="modo() === 'estadisticas'"
+        (click)="cambiarModo('estadisticas')"
+      >
+        Estadísticas
       </button>
     </div>
     }
@@ -183,10 +223,19 @@
     <ng-template appCeldaTabla="estado" let-fila>
       <span
         class="commit-status"
-        [class.commit-cumplido]="fila.estado === 'Cumplido'"
-        [class.commit-en-curso]="fila.estado === 'En proceso'"
+        [class.commit-cumplido]="estadoCumplimiento(fila) === 'Cumplido'"
+        [class.commit-en-curso]="estadoCumplimiento(fila) === 'En proceso'"
+        [class.commit-paralizado]="estadoCumplimiento(fila) === 'No cumplido'"
       >
-        {{ fila.estado }}
+        {{ estadoCumplimiento(fila) }}
+      </span>
+    </ng-template>
+
+    <ng-template appCeldaTabla="plazo" let-fila>
+      <span class="celda-vencimiento">
+        {{ fechaTexto(filaPlazo(fila)) }} @if (filaPlazoOrigen(fila); as origen) {
+        <small>{{ origenTexto(origen) }}</small>
+        }
       </span>
     </ng-template>
 
@@ -195,9 +244,9 @@
     </ng-template>
   </app-tabla>
   <p class="desglose-nota">
-    Compromiso (columnas 1 y 10), Responsable (11), Fecha de inicio (8) y Estado (14) del Anexo 14.
-    «Avance» cuenta los hitos cumplidos y «Observaciones» resume lo declarado; ninguna de las dos es
-    una columna de la matriz.
+    Compromiso (columnas 1 y 10), Responsable (11), Fecha de inicio (8), Plazo y Estado de
+    cumplimiento (14) del Anexo 14. «Avance» cuenta los hitos cumplidos y «Observaciones» resume lo
+    declarado; ninguna de las dos es una columna de la matriz.
   </p>
   @if (total() > 0) {
   <app-paginacion
@@ -264,7 +313,9 @@
     Conteo sobre {{ compromisosResumen().length }} compromisos con los filtros activos; «GORE»
     corresponde al nivel regional.
   </p>
-  } } @else if (!vistaCalendario()) { @if (estado() === 'error') {
+  } } @else if (vistaEstadisticas()) {
+  <app-estadisticas-compromisos />
+  } @else if (!vistaCalendario()) { @if (estado() === 'error') {
   <div class="empty-state" role="alert">
     <p>{{ error()?.message }}</p>
     <button type="button" class="button-secondary" (click)="recargar()">Reintentar</button>
@@ -301,8 +352,9 @@
     </app-tabla>
   </div>
   } @else {
+  <app-compromisos-franja [soloMesas]="vistaMesas()" [unidadActiva]="filtros().unidad" />
   <app-tabla
-    [columnas]="columnasListado"
+    [columnas]="vistaMesas() ? columnasMesas : columnasListado"
     [filas]="filasVisibles()"
     [orden]="ordenTabla()"
     [ordenServidor]="true"
@@ -310,12 +362,16 @@
     [seleccion]="idsSeleccionados()"
     [cargando]="estado() === 'inactivo' || estado() === 'cargando'"
     [clicable]="true"
-    vacio="No hay compromisos para los filtros seleccionados."
+    [vacio]="
+      vistaMesas()
+        ? 'Aún no hay compromisos registrados en mesas de diálogo.'
+        : 'No hay compromisos para los filtros seleccionados.'
+    "
     (ordenCambio)="alCambiarOrden($event)"
     (seleccionCambio)="alCambiarSeleccion($event)"
     (filaClic)="alClicFila($event)"
   >
-    <ng-template appCeldaTabla="compromiso" let-fila>
+    <ng-template appCeldaTabla="redaccion" let-fila>
       <div class="celda-compromiso">
         <button
           type="button"
@@ -326,46 +382,22 @@
           {{ fila.codigo }}
         </button>
         <span class="compromiso-accion">{{ fila.accion }}</span>
-        @if (fila.hitos.length > 0) {
-        <span
-          class="hitos-franja"
-          role="img"
-          [attr.title]="resumenHitos(fila)"
-          [attr.aria-label]="resumenHitos(fila)"
-        >
-          @for (hito of hitosOrdenados(fila); track hito.id) {
-          <span [class]="clasesHito(hito)"></span>
-          }
-        </span>
+      </div>
+    </ng-template>
+
+    <ng-template appCeldaTabla="mesa" let-fila>
+      <div class="celda-mesa">
+        @if (fila.mesaCodigo || fila.mesaTitulo) { @if (fila.mesaCodigo) {
+        <span>{{ fila.mesaCodigo }}</span>
+        } @if (fila.mesaTitulo) {
+        <small>{{ fila.mesaTitulo }}</small>
+        } } @else {
+        <span>—</span>
         }
       </div>
     </ng-template>
 
-    <ng-template appCeldaTabla="caso" let-fila>
-      <span [attr.title]="fila.casoTitulo">{{ fila.casoCodigo || '—' }}</span>
-    </ng-template>
-
-    <ng-template appCeldaTabla="puntoFocal" let-fila>
-      @if (fila.puntoFocal || fila.puntoFocalTexto) {
-      <span class="celda-punto-focal" [attr.title]="puntoFocalTexto(fila)">
-        {{ puntoFocalTexto(fila) }}
-      </span>
-      } @else {
-      <span aria-hidden="true">—</span>
-      }
-    </ng-template>
-
-    <ng-template appCeldaTabla="estado" let-fila>
-      <span
-        class="commit-status"
-        [class.commit-cumplido]="fila.estado === 'Cumplido'"
-        [class.commit-en-curso]="fila.estado === 'En proceso'"
-      >
-        {{ fila.estado }}
-      </span>
-    </ng-template>
-
-    <ng-template appCeldaTabla="vencimiento" let-fila>
+    <ng-template appCeldaTabla="plazo" let-fila>
       <div class="celda-vencimiento">
         @if (vencimiento(fila).fecha; as fechaVenc) { {{ fechaTexto(fechaVenc) }}
         <span [class]="'due-state ' + situacion(fila).clase">{{ situacion(fila).etiqueta }}</span>
@@ -375,6 +407,22 @@
         <small class="aviso-fecha">Añada una fecha de vencimiento manual</small>
         }
       </div>
+    </ng-template>
+
+    <ng-template appCeldaTabla="cumplimiento" let-fila>
+      <span
+        class="commit-status"
+        [class.commit-cumplido]="estadoCumplimiento(fila) === 'Cumplido'"
+        [class.commit-en-curso]="estadoCumplimiento(fila) === 'En proceso'"
+        [class.commit-paralizado]="estadoCumplimiento(fila) === 'No cumplido'"
+        [attr.title]="'Estado registrado: ' + fila.estado"
+      >
+        {{ estadoCumplimiento(fila) }}
+      </span>
+    </ng-template>
+
+    <ng-template appCeldaTabla="avance" let-fila>
+      <span class="celda-avance">{{ avanceTexto(fila) }}</span>
     </ng-template>
   </app-tabla>
   } @if (total() > 0) {

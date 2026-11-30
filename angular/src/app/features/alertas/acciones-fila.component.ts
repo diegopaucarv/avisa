@@ -18,10 +18,14 @@ export type IdAccionAlerta =
   | 'aprobar'
   | 'solicitar-modificacion'
   | 'enviar-revision'
+  | 'remitir'
+  | 'devolver-elaboracion'
   | 'modificar'
-  | 'historial'
   | 'whatsapp'
-  | 'archivar';
+  | 'archivar'
+  | 'archivar-flujo'
+  | 'descartar'
+  | 'marcar-duplicada';
 
 /** Acción ya rotulada; `seccion` agrupa el menú con su encabezado. */
 export type AccionMenu = {
@@ -56,33 +60,36 @@ type UbicacionMenu = { top: number; left: number; ancho: number };
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 26px;
-      height: 26px;
+      width: 28px;
+      height: 28px;
       padding: 0;
-      border: 1px solid #dce3e8;
-      border-radius: 7px;
-      background: #fff;
-      color: #526577;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--muted);
       cursor: pointer;
+      transition:
+        background-color 0.12s ease,
+        color 0.12s ease;
     }
 
     .acciones-boton:hover {
-      background: #f5f7f8;
+      background: var(--canvas);
+      color: var(--ink);
     }
 
     .acciones-boton:focus-visible {
-      outline: 2px solid #5b8fd6;
+      outline: 2px solid var(--blue);
       outline-offset: 1px;
     }
 
     .acciones-boton[aria-expanded='true'] {
-      border-color: #c9d8ea;
-      background: #eef3fa;
-      color: #4a6b93;
+      background: var(--blue-pale);
+      color: var(--blue);
     }
 
     .acciones-boton:disabled {
-      opacity: 0.55;
+      opacity: 0.45;
       cursor: progress;
     }
 
@@ -137,12 +144,6 @@ type UbicacionMenu = { top: number; left: number; ancho: number };
       font-weight: 700;
       letter-spacing: 0.06em;
       text-transform: uppercase;
-    }
-
-    .menu-separador {
-      height: 1px;
-      margin: 5px 6px;
-      background: #e8edf1;
     }
   `,
 })
@@ -249,9 +250,10 @@ export class AccionesFilaComponent {
 
   private altoEstimado(): number {
     const secciones = this.grupos().filter((grupo) => grupo.titulo !== null).length;
+    // «Anular» se pinta dentro del último grupo, no como acción suelta: cuenta
+    // como una acción más y no suma separador propio.
     const anular = this.puedeAnular() ? 1 : 0;
-    const separador = this.acciones().length > 0 && anular > 0 ? 1 : 0;
-    return 12 + secciones * 22 + this.acciones().length * 33 + separador * 11 + anular * 33;
+    return 12 + secciones * 22 + (this.acciones().length + anular) * 33;
   }
 
   private escuchar(activo: boolean): void {

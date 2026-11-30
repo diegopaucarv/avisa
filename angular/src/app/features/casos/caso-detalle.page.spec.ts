@@ -6,10 +6,16 @@ import {
   aDetalleCasoConCompromisos,
   claseEstadoHito,
   codigoHitoVisible,
+  demandasDeFicha,
   esEstadoHitoFicha,
+  fechaHoyIso,
+  hechoEnVentana,
+  hechosCronologia,
+  integrantesTexto,
   referenciaHito,
   textoFechaHito,
   textoFechaRealHito,
+  textoTipologias,
 } from './caso-detalle.page';
 
 describe('hitos de la ficha: columnas', () => {
@@ -140,5 +146,215 @@ describe('hitos de la ficha: esquema del detalle', () => {
     expect(hito.terminal).toBe(false);
     expect(codigoHitoVisible(hito.codigo)).toBe('—');
     expect(textoFechaRealHito(hito.fechaReal, hito.fechaRealTexto)).toBe('Sin fecha real');
+  });
+});
+
+describe('mesa del caso: bloque condicional', () => {
+  it('un caso común no trae mesa', () => {
+    const detalle = aDetalleCasoConCompromisos(CASO_BRUTO);
+
+    expect(detalle.mesa).toBeNull();
+  });
+
+  it('mapea la mesa que entrega la API en camelCase', () => {
+    const detalle = aDetalleCasoConCompromisos({
+      ...CASO_BRUTO,
+      mesa: {
+        id: 'mesa-1',
+        codigo: 'OAIPCS-007',
+        titulo: 'Mesa de diálogo por la educación',
+        naturaleza: 'Temporal',
+        estadoVigencia: 'Por vencer',
+        fechaInstalacion: '2025-03-14',
+        fechaFinVigencia: '2026-12-31',
+        tipoInstrumento: 'Resolución',
+        baseLegal: 'R.M. 123-2025',
+        ambitoDepartamento: 'Lima',
+        objetivo: 'Articular la respuesta institucional.',
+        miembros: 4,
+      },
+    });
+
+    expect(detalle.mesa).toEqual({
+      codigo: 'OAIPCS-007',
+      titulo: 'Mesa de diálogo por la educación',
+      naturaleza: 'Temporal',
+      estadoVigencia: 'Por vencer',
+      fechaInstalacion: '2025-03-14',
+      fechaFinVigencia: '2026-12-31',
+      tipoInstrumento: 'Resolución',
+      baseLegal: 'R.M. 123-2025',
+      ambitoDepartamento: 'Lima',
+      objetivo: 'Articular la respuesta institucional.',
+      miembros: 4,
+    });
+  });
+
+  it('lee también las claves snake_case y no inventa los datos ausentes', () => {
+    const detalle = aDetalleCasoConCompromisos({
+      ...CASO_BRUTO,
+      mesa: {
+        codigo: 'OAIPCS-008',
+        titulo: 'Mesa sin ficha completa',
+        estado_vigencia: 'Vigente',
+        ambito_departamento: 'Cusco',
+      },
+    });
+
+    expect(detalle.mesa?.estadoVigencia).toBe('Vigente');
+    expect(detalle.mesa?.ambitoDepartamento).toBe('Cusco');
+    expect(detalle.mesa?.tipoInstrumento).toBeNull();
+    expect(detalle.mesa?.baseLegal).toBeNull();
+    expect(detalle.mesa?.fechaInstalacion).toBeNull();
+    expect(detalle.mesa?.objetivo).toBeNull();
+    expect(detalle.mesa?.naturaleza).toBeNull();
+    expect(detalle.mesa?.miembros).toBeNull();
+  });
+
+  it('sin estado de vigencia declara «Sin fecha», no un estado inventado', () => {
+    const detalle = aDetalleCasoConCompromisos({
+      ...CASO_BRUTO,
+      mesa: { codigo: 'OAIPCS-009', titulo: 'Mesa sin vigencia' },
+    });
+
+    expect(detalle.mesa?.estadoVigencia).toBe('Sin fecha');
+  });
+});
+
+describe('integrantes de la mesa', () => {
+  it('declara el cero en vez de pintarlo como cifra', () => {
+    expect(integrantesTexto(0)).toBe('sin integrantes registrados');
+    expect(integrantesTexto(null)).toBe('sin integrantes registrados');
+  });
+
+  it('concuerda en singular y plural', () => {
+    expect(integrantesTexto(1)).toBe('1 integrante registrado');
+    expect(integrantesTexto(12)).toBe('12 integrantes registrados');
+  });
+});
+
+/** Fecha local en `YYYY-MM-DD`: se arma con el constructor local a propósito. */
+describe('cronología del expediente: fecha de hoy', () => {
+  it('devuelve la fecha local sin desplazarla por zona horaria', () => {
+    expect(fechaHoyIso(new Date(2026, 10, 27))).toBe('2026-11-27');
+    expect(fechaHoyIso(new Date(2026, 0, 1))).toBe('2026-01-01');
+  });
+});
+
+describe('ventana de exportación: sólo el último hecho reciente', () => {
+  const hoy = '2026-11-27';
+
+  it('elige el hecho más reciente aunque el arreglo llegue desordenado', () => {
+    const eventos = [
+      { id: 'viejo', fecha: '2026-06-10' },
+      { id: 'nuevo', fecha: '2026-11-20' },
+      { id: 'medio', fecha: '2026-09-01' },
+    ];
+
+    expect(hechoEnVentana(eventos, hoy)?.id).toBe('nuevo');
+  });
+
+  it('devuelve null si el último hecho tiene más de seis meses', () => {
+    const eventos = [
+      { id: 'a', fecha: '2026-05-26' },
+      { id: 'b', fecha: '2026-03-01' },
+    ];
+
+    expect(hechoEnVentana(eventos, hoy)).toBeNull();
+  });
+
+  it('incluye el borde de la ventana (seis meses exactos)', () => {
+    expect(hechoEnVentana([{ id: 'borde', fecha: '2026-05-27' }], hoy)?.id).toBe('borde');
+  });
+
+  it('devuelve null sin hechos o con fechas inválidas', () => {
+    expect(hechoEnVentana([], hoy)).toBeNull();
+    expect(hechoEnVentana([{ id: 'x', fecha: '' }], hoy)).toBeNull();
+    expect(hechoEnVentana([{ id: 'y', fecha: 'sin-fecha' }], hoy)).toBeNull();
+  });
+});
+
+describe('cronología de la ficha: se muestran todos los hechos', () => {
+  it('con tres hechos muestra los tres, del más reciente al más antiguo', () => {
+    const eventos = [
+      { id: 'viejo', fecha: '2026-06-10' },
+      { id: 'nuevo', fecha: '2026-11-20' },
+      { id: 'medio', fecha: '2026-09-01' },
+    ];
+
+    const visibles = hechosCronologia(eventos);
+
+    expect(visibles).toHaveLength(3);
+    expect(visibles.map((evento) => evento.id)).toEqual(['nuevo', 'medio', 'viejo']);
+  });
+
+  it('no descarta hechos antiguos: la ventana de seis meses ya no aplica aquí', () => {
+    const eventos = [
+      { id: 'remoto', fecha: '2020-01-15' },
+      { id: 'reciente', fecha: '2026-11-20' },
+    ];
+
+    expect(hechosCronologia(eventos)).toHaveLength(2);
+  });
+
+  it('omite las fechas inválidas sin inventarles posición', () => {
+    const eventos = [
+      { id: 'valido', fecha: '2026-11-20' },
+      { id: 'vacio', fecha: '' },
+      { id: 'texto', fecha: 'sin-fecha' },
+    ];
+
+    expect(hechosCronologia(eventos).map((evento) => evento.id)).toEqual(['valido']);
+  });
+});
+
+describe('demandas de la ficha: se muestran todas', () => {
+  it('un caso con demandas y sin hechos muestra sus demandas', () => {
+    // `demandasDeFicha` no recibe hechos: ya no hay ventana que dependa de ellos.
+    const demandas = [
+      { id: 'dem-1', fechaRegistro: null },
+      { id: 'dem-2', fechaRegistro: '2019-03-01' },
+    ];
+
+    expect(demandasDeFicha(demandas).map((demanda) => demanda.id)).toEqual(['dem-1', 'dem-2']);
+  });
+
+  it('no descarta las demandas sin fecha de registro o muy antiguas', () => {
+    const demandas = [
+      { id: 'sin-fecha', fechaRegistro: null },
+      { id: 'antigua', fechaRegistro: '2018-01-01' },
+      { id: 'reciente', fechaRegistro: '2026-11-20' },
+    ];
+
+    expect(demandasDeFicha(demandas)).toHaveLength(3);
+  });
+});
+
+describe('tipologías del actor en la tabla', () => {
+  it('une tipo, función y posicionamiento separados por coma', () => {
+    expect(
+      textoTipologias({
+        tipo: 'Actor social',
+        funcion: 'Principal',
+        posicionamiento: 'Dialogante',
+      }),
+    ).toBe('Actor social, Principal, Dialogante');
+  });
+
+  it('omite el posicionamiento cuando falta', () => {
+    expect(
+      textoTipologias({ tipo: 'Actor social', funcion: 'Principal', posicionamiento: null }),
+    ).toBe('Actor social, Principal');
+  });
+
+  it('recorta, deduplica y omite los vacíos', () => {
+    expect(
+      textoTipologias({ tipo: '  Actor público  ', funcion: null, posicionamiento: null }),
+    ).toBe('Actor público');
+    expect(
+      textoTipologias({ tipo: 'Principal', funcion: 'Principal', posicionamiento: 'Principal' }),
+    ).toBe('Principal');
+    expect(textoTipologias({ tipo: '', funcion: '   ', posicionamiento: '' })).toBe('');
+    expect(textoTipologias({ tipo: null, funcion: null, posicionamiento: null })).toBe('');
   });
 });

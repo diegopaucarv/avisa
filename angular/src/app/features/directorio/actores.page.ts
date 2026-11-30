@@ -2,16 +2,15 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
-  ElementRef,
   computed,
+  effect,
   inject,
   input,
   signal,
-  viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
-import { map } from 'rxjs';
+import { firstValueFrom, map } from 'rxjs';
 
 import { urlApi } from '../../core/config/entorno';
 import {
@@ -29,14 +28,15 @@ import {
   esFotoPintable,
   fotoPrincipal,
   fotosPorEntidad,
+  urlFoto,
   type Foto,
 } from '../../dominio/medios';
 import { BarraSeleccionComponent } from '../../shared/ui/barra-seleccion.component';
+import { BotonAccionComponent } from '../../shared/ui/boton-accion.component';
 
 import { IconoComponent } from '../../shared/ui/icono.component';
 import { OrdenTabla } from '../../shared/ui/orden-tabla';
 import { PaginacionComponent } from '../../shared/ui/paginacion.component';
-import { SeleccionTabla } from '../../shared/ui/seleccion-tabla';
 import { ThOrdenDirective } from '../../shared/ui/th-orden.directive';
 import {
   AnularPanelComponent,
@@ -45,8 +45,6 @@ import {
 import { ActorPanelComponent } from './actor-panel.component';
 import { ActorPanelAltaComponent, type NaturalezaAlta } from './actor-panel-alta.component';
 import { ActorPanelFusionComponent } from './actor-panel-fusion.component';
-import { alternarActorLista, quitarActorListaPorIndice } from './lista-temporal';
-import { crearCsvPadronAsistencia } from './padron-asistencia';
 import {
   aActorDirectorio,
   aCatalogosDirectorio,
@@ -56,6 +54,10 @@ import {
   type CatalogosDirectorio,
   type MembresiaActor,
 } from './directorio.mapeo';
+import { ListaAsistenciaComponent } from './lista-asistencia.component';
+import { ListaAsistenciaService } from './lista-asistencia.service';
+import { EnviarMensajeComponent } from './enviar-mensaje.component';
+import type { DestinatarioMensaje } from '../../shared/ui/mensaje-panel.component';
 import { HttpClient } from '@angular/common/http';
 
 type FiltrosActores = {
@@ -104,12 +106,15 @@ const SIN_MEMBRESIAS: MembresiaActor[] = [];
   selector: 'app-actores',
   imports: [
     IconoComponent,
+    BotonAccionComponent,
     PaginacionComponent,
     ActorPanelComponent,
     ActorPanelAltaComponent,
     ActorPanelFusionComponent,
     AnularPanelComponent,
     BarraSeleccionComponent,
+    ListaAsistenciaComponent,
+    EnviarMensajeComponent,
     ThOrdenDirective,
   ],
   templateUrl: './actores.page.html',
@@ -126,7 +131,8 @@ const SIN_MEMBRESIAS: MembresiaActor[] = [];
       width: 100%;
       max-width: 1420px;
       margin: 0 auto;
-      padding: 27px 34px 50px;
+      /* Espacio inferior extra: el botón flotante de la lista de asistencia vive ahí. */
+      padding: 27px 34px 96px;
       box-sizing: border-box;
     }
 
@@ -140,65 +146,6 @@ const SIN_MEMBRESIAS: MembresiaActor[] = [];
 
     .view-actions {
       flex-wrap: wrap;
-    }
-
-    /* Menú «Nuevo»: alta no disponible en este entorno. */
-    .menu-nuevo {
-      position: relative;
-    }
-
-    .menu-nuevo summary {
-      list-style: none;
-      cursor: pointer;
-      user-select: none;
-    }
-
-    /* «Nuevo» es un <summary>: se iguala al alto del resto de botones. */
-    .menu-nuevo-toggle {
-      padding: 0 11px;
-      line-height: 1;
-      font-size: 12.5px;
-      border-radius: 6px;
-      display: inline-flex;
-      align-items: center;
-    }
-
-    .menu-nuevo summary::-webkit-details-marker {
-      display: none;
-    }
-
-    .menu-nuevo-lista {
-      position: absolute;
-      right: 0;
-      z-index: 30;
-      display: grid;
-      gap: 2px;
-      min-width: 190px;
-      margin-top: 4px;
-      padding: 6px;
-      border: 1px solid #dce5ef;
-      border-radius: 8px;
-      background: #fff;
-      box-shadow: 0 12px 32px rgb(25 45 68 / 14%);
-    }
-
-    .menu-nuevo-lista button {
-      padding: 7px 10px;
-      border: 0;
-      border-radius: 6px;
-      background: transparent;
-      color: #465a6c;
-      font: inherit;
-      text-align: left;
-    }
-
-    .menu-nuevo-lista button:disabled {
-      color: #aab4bd;
-      cursor: not-allowed;
-    }
-
-    .menu-nuevo-lista button:not(:disabled):hover {
-      background: #f5f7f8;
     }
 
     .actor-nombre {
@@ -226,15 +173,17 @@ const SIN_MEMBRESIAS: MembresiaActor[] = [];
       white-space: normal;
     }
 
+    /* Organización / Institución a la mitad del ancho anterior. */
     .actor-organizacion {
-      max-width: 230px;
+      max-width: 115px;
       white-space: normal;
     }
 
+    /* El cargo va debajo de la organización, más pequeño que el nombre. */
     .actor-organizacion small {
       display: block;
       color: inherit;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 400;
     }
 
@@ -246,11 +195,10 @@ const SIN_MEMBRESIAS: MembresiaActor[] = [];
       list-style: none;
     }
 
+    /* El cargo va siempre debajo del nombre de la organización, no al lado. */
     .actor-organizaciones li {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: baseline;
-      gap: 4px;
+      display: grid;
+      gap: 1px;
     }
 
     .filtro-organizacion {
@@ -295,63 +243,10 @@ const SIN_MEMBRESIAS: MembresiaActor[] = [];
       overflow-wrap: anywhere;
     }
 
-    .boton-copiar-icono {
-      display: inline-flex;
-      flex: none;
-      align-items: center;
-      justify-content: center;
-      width: 22px;
-      height: 22px;
-      padding: 0;
-      border: 0;
-      background: none;
-      color: #526577;
-      cursor: pointer;
-    }
-
-    .boton-copiar-icono:hover {
-      color: #1f5597;
-    }
-
-    .col-acciones {
-      width: 1%;
-    }
-
-    .acciones-fila {
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
-      gap: 4px;
-      white-space: nowrap;
-    }
-
-    .accion {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 28px;
-      height: 28px;
-      padding: 0;
-      border: 1px solid #dce3e8;
-      border-radius: 6px;
-      background: #fff;
-      color: #526577;
-      cursor: pointer;
-    }
-
-    .accion:hover:not(:disabled) {
-      background: #f5f7f8;
-    }
-
-    .accion:disabled {
-      opacity: 0.45;
-      cursor: not-allowed;
-    }
-
-    .accion.activa {
-      border-color: #1f5597;
-      color: #1f5597;
-      background: #eef3fa;
+    /* El correo va debajo del teléfono: 12 px y corte de palabra si no cabe. */
+    .contacto-correo > span {
+      font-size: 12px;
+      word-break: break-word;
     }
 
     /* «sin dato» es información, no un error: tono apagado y sin icono de fallo. */
@@ -390,151 +285,9 @@ const SIN_MEMBRESIAS: MembresiaActor[] = [];
       font-size: 12px;
     }
 
-    .lista-temporal-panel {
-      padding: 14px 16px;
-      border: 1px solid #dce5ef;
-      border-radius: 9px;
-      background: #fff;
-      box-shadow: 0 4px 16px rgb(25 45 68 / 5%);
-    }
-
-    .lista-temporal-cabecera,
-    .lista-temporal-acciones,
-    .lista-temporal-items li {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .lista-temporal-cabecera h2 {
-      margin: 0;
-      color: #1a2b3e;
-      font: 700 15px/1.4 var(--font-display);
-    }
-
-    .lista-temporal-cabecera p,
-    .lista-temporal-vacia {
-      margin: 4px 0 0;
-      color: #7b8896;
-      font-size: 13px;
-      line-height: 1.5;
-    }
-
-    .lista-temporal-items {
-      display: grid;
-      gap: 0;
-      margin: 12px 0 0;
-      padding: 0;
-      list-style: none;
-    }
-
-    .lista-temporal-items li {
-      min-width: 0;
-      padding: 9px 0;
-      border-top: 1px solid #edf0f2;
-    }
-
-    .lista-temporal-items li > div {
-      display: grid;
-      gap: 3px;
-      min-width: 0;
-    }
-
-    .lista-temporal-items strong {
-      color: #465a6c;
-      font-size: 13px;
-    }
-
-    .lista-temporal-items span {
-      color: #8a98a5;
-      font-size: 12.5px;
-    }
-
-    .lista-quitar {
-      flex: none;
-      padding: 5px 8px;
-      border: 1px solid #dce3e8;
-      border-radius: 5px;
-      background: #fff;
-      color: #526577;
-      font-size: 12.5px;
-    }
-
-    /* El diálogo nativo se centra en la ventana: margen automático y alto guiado. */
-    .padron-dialogo {
-      position: fixed;
-      inset: 0;
-      width: min(520px, calc(100vw - 32px));
-      height: fit-content;
-      max-height: calc(100vh - 40px);
-      margin: auto;
-      padding: 0;
-      border: 1px solid #dce5ef;
-      border-radius: 12px;
-      color: #26384a;
-      box-shadow: 0 24px 70px rgb(10 20 30 / 28%);
-    }
-
-    .padron-dialogo::backdrop {
-      background: var(--modal-velo);
-    }
-
-    .padron-form {
-      display: grid;
-      gap: 14px;
-      padding: 20px;
-    }
-
-    .padron-form h2,
-    .padron-form p {
-      margin: 0;
-    }
-
-    .padron-form h2 {
-      font: 700 17.5px/1.35 var(--font-display);
-    }
-
-    .padron-form p {
-      color: #68798a;
-      font-size: 14px;
-      line-height: 1.5;
-    }
-
-    .padron-form label {
-      display: grid;
-      gap: 5px;
-      color: #465a6c;
-      font-size: 13px;
-      font-weight: 600;
-    }
-
-    .padron-form input {
-      min-width: 0;
-      min-height: 38px;
-      padding: 0 10px;
-      border: 1px solid #cfd9e2;
-      border-radius: 6px;
-      background: #fff;
-      color: #26384a;
-      font: inherit;
-    }
-
-    .padron-form input:focus-visible {
-      outline: 2px solid #3576c5;
-      outline-offset: 2px;
-    }
-
-    .padron-actions {
-      display: flex;
-      justify-content: flex-end;
-      gap: 8px;
-      margin-top: 2px;
-    }
-
     @media (max-width: 720px) {
       .view-body {
-        padding: 18px 16px 40px;
+        padding: 18px 16px 88px;
       }
     }
   `,
@@ -576,6 +329,12 @@ export class ActoresPage {
     { initialValue: FILTROS_INICIALES },
   );
 
+  /** `?abrir=<uid>`: actor que la búsqueda global pide abrir en el panel. */
+  private readonly actorAbiertoSolicitado = toSignal(
+    this.ruta.queryParamMap.pipe(map((params) => params.get('abrir'))),
+    { initialValue: null },
+  );
+
   /** `persona` siempre: la naturaleza ya no se elige ni viaja por la URL. */
   private readonly naturalezaActiva = computed(() => this.naturalezaFija().trim() || 'persona');
 
@@ -610,8 +369,11 @@ export class ActoresPage {
   readonly actores = computed(() => this.listado.valor()?.elementos ?? []);
   readonly total = computed(() => this.listado.valor()?.total ?? 0);
 
-  /** Selección de la tabla (página visible) para exportar. */
-  readonly seleccion = new SeleccionTabla();
+  /**
+   * Lista de asistencia de la sesión. Vive en un servicio raíz para no perderse
+   * al cambiar de página ni al navegar entre actores y organizaciones.
+   */
+  readonly lista = inject(ListaAsistenciaService);
 
   /** Orden local de la página visible. */
   readonly orden = new OrdenTabla<ActorDirectorio>();
@@ -629,6 +391,44 @@ export class ActoresPage {
     return this.actores()
       .map((actor) => actor.id)
       .filter((id): id is string => !!id);
+  }
+
+  /** Entradas de persona de la lista; las organizaciones se marcan en su vista. */
+  readonly personasEnLista = computed(() =>
+    this.lista.entradas().filter((entrada) => entrada.tipo === 'persona'),
+  );
+
+  /** Ids de personas en la lista, para la barra de selección y la exportación. */
+  readonly idsPersonasEnLista = computed(() =>
+    this.personasEnLista().map((entrada) => entrada.actor.id),
+  );
+
+  /** Destinatarios iniciales del FAB «Enviar mensaje»: las personas de la lista. */
+  readonly semillaMensaje = computed<DestinatarioMensaje[]>(() =>
+    this.personasEnLista().map((entrada) => ({
+      actorId: entrada.actor.id,
+      nombre: entrada.actor.nombre,
+      correo: entrada.actor.email ?? null,
+    })),
+  );
+
+  /** Estado de la casilla de cabecera: toda la página visible está en la lista. */
+  readonly todasVisiblesEnLista = computed(() => {
+    const ids = this.idsVisibles();
+    return ids.length > 0 && ids.every((id) => this.lista.esta(id));
+  });
+
+  /** Estado intermedio de la casilla de cabecera: hay parte de la página marcada. */
+  readonly algunasVisiblesEnLista = computed(() => {
+    const ids = this.idsVisibles();
+    const marcadas = ids.filter((id) => this.lista.esta(id)).length;
+    return marcadas > 0 && marcadas < ids.length;
+  });
+
+  /** Añade o quita toda la página visible de la lista de asistencia. */
+  alternarPaginaLista(evento: Event): void {
+    const marcar = (evento.target as HTMLInputElement).checked;
+    this.lista.alternarVarios(this.actores(), 'persona', marcar);
   }
 
   /**
@@ -653,9 +453,14 @@ export class ActoresPage {
 
   readonly fotosPorActor = computed(() => this.fotosPagina.valor() ?? new Map<string, Foto[]>());
 
-  /** Foto principal del actor para la columna de la tabla; `null` = sin foto. */
+  /**
+   * Foto principal del actor para la columna de la tabla; `null` = sin foto.
+   * La `url` ya viene resuelta por `urlFoto`, que prefiere el binario cuando el
+   * medio lo declara, de modo que la plantilla sólo pinta `foto.url`.
+   */
   fotoDe(actorId: string): Foto | null {
-    return fotoPrincipal(this.fotosPorActor().get(actorId) ?? []);
+    const principal = fotoPrincipal(this.fotosPorActor().get(actorId) ?? []);
+    return principal ? { ...principal, url: urlFoto(principal) } : null;
   }
 
   /**
@@ -708,6 +513,9 @@ export class ActoresPage {
 
   readonly tiposActor = computed(() => this.catalogos.valor()?.tiposActor ?? []);
 
+  /** Regiones del catálogo territorial; alimentan el select de la ficha. */
+  readonly regiones = computed(() => this.catalogos.valor()?.regiones ?? []);
+
   /** Actor cuya ficha está abierta en el panel lateral. */
   readonly seleccionado = signal<ActorDirectorio | null>(null);
   /** `true` cuando la ficha debe abrirse directamente en modo edición. */
@@ -725,14 +533,6 @@ export class ActoresPage {
   readonly enviandoBaja = signal(false);
   readonly errorBaja = signal<string | null>(null);
 
-  /** Selección de trabajo en memoria, conservada al cambiar página o filtros. */
-  readonly listaTemporal = signal<ActorDirectorio[]>([]);
-  readonly listaTemporalAbierta = signal(false);
-  readonly padronTitulo = signal('');
-  readonly padronLugar = signal('');
-  readonly padronFecha = signal(new Date().toLocaleDateString('en-CA'));
-  private readonly dialogoPadron = viewChild<ElementRef<HTMLDialogElement>>('dialogoPadron');
-
   /** Valor copiado recientemente, para confirmar la acción en la fila. */
   readonly copiado = signal<string | null>(null);
   private temporizadorCopiado?: ReturnType<typeof setTimeout>;
@@ -740,12 +540,21 @@ export class ActoresPage {
   /** Último fallo del botón de exportación; vacío si no hubo. */
   readonly exportarError = signal<string | null>(null);
 
+  /** Fallo al abrir por `?abrir=`, cuando el actor pedido no se puede leer. */
+  readonly errorApertura = signal<string | null>(null);
+
   private temporizadorBusqueda?: ReturnType<typeof setTimeout>;
 
   constructor() {
     this.destruccion.onDestroy(() => {
       clearTimeout(this.temporizadorBusqueda);
       clearTimeout(this.temporizadorCopiado);
+    });
+    // La búsqueda global llega con `?abrir=<uid>`: se pide el actor y se abre el
+    // panel aunque su fila no esté en la página visible.
+    effect(() => {
+      const uid = this.actorAbiertoSolicitado();
+      if (uid) this.abrirActorPorUid(uid);
     });
   }
 
@@ -761,20 +570,12 @@ export class ActoresPage {
   }
 
   estaEnLista(actor: ActorDirectorio): boolean {
-    return this.listaTemporal().some((seleccionado) => seleccionado.id === actor.id);
+    return this.lista.esta(actor.id);
   }
 
   alternarLista(actor: ActorDirectorio, evento?: Event): void {
     evento?.stopPropagation();
-    this.listaTemporal.update((actual) => alternarActorLista(actual, actor));
-  }
-
-  quitarDeListaPorIndice(indice: number): void {
-    this.listaTemporal.update((actual) => quitarActorListaPorIndice(actual, indice));
-  }
-
-  vaciarLista(): void {
-    this.listaTemporal.set([]);
+    this.lista.alternar(actor, 'persona');
   }
 
   /** Copia al portapapeles y confirma el valor copiado durante un instante. */
@@ -788,51 +589,59 @@ export class ActoresPage {
     this.temporizadorCopiado = setTimeout(() => this.copiado.set(null), 1600);
   }
 
-  abrirPadron(): void {
-    if (!this.listaTemporal().length) return;
-    this.padronTitulo.set('');
-    this.padronLugar.set('');
-    this.padronFecha.set(new Date().toISOString().slice(0, 10));
-    this.listaTemporalAbierta.set(true);
-    this.dialogoPadron()?.nativeElement.showModal();
-  }
-
-  descargarPadron(): void {
-    const titulo = this.padronTitulo().trim();
-    const lugar = this.padronLugar().trim();
-    const fecha = this.padronFecha();
-    if (!titulo || !lugar || !fecha) return;
-
-    const contenido = crearCsvPadronAsistencia({
-      titulo,
-      lugar,
-      fecha,
-      actores: this.listaTemporal(),
-    });
-    const archivo = new Blob([contenido], { type: 'text/csv;charset=utf-8' });
-    const url = URL.createObjectURL(archivo);
-    const enlace = document.createElement('a');
-    enlace.href = url;
-    enlace.download = 'lista-de-asistencia.csv';
-    enlace.click();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-    this.dialogoPadron()?.nativeElement.close();
-  }
-
   cerrarPanel(): void {
     this.seleccionado.set(null);
     this.editarAlAbrir.set(false);
+    this.errorApertura.set(null);
+    // Un `?abrir=` de la búsqueda no debe sobrevivir al cierre de la ficha.
+    this.limpiarParametroAbrir();
+  }
+
+  /** Abre la ficha de un actor por uid, venga o no del listado visible. */
+  private abrirActorPorUid(uid: string): void {
+    this.errorApertura.set(null);
+    firstValueFrom(
+      this.http
+        .get<unknown>(urlApi(`/v1/actors/${encodeURIComponent(uid)}`))
+        .pipe(takeUntilDestroyed(this.destruccion)),
+    )
+      .then((bruto) => {
+        const actor = aActorDirectorio(bruto);
+        if (!actor.id) {
+          this.errorApertura.set('No se pudo leer el actor solicitado.');
+          this.limpiarParametroAbrir();
+          return;
+        }
+        this.abrir(actor);
+      })
+      .catch((fallo: unknown) => {
+        this.errorApertura.set(aErrorApi(fallo).message);
+        this.limpiarParametroAbrir();
+      });
+  }
+
+  /** Quita `abrir` de la URL sin recargar el listado. */
+  private limpiarParametroAbrir(): void {
+    if (this.actorAbiertoSolicitado() === null) return;
+    void this.router.navigate([], {
+      relativeTo: this.ruta,
+      queryParams: { abrir: null },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
   }
 
   alActualizarActor(actor: ActorDirectorio): void {
     this.seleccionado.set(actor);
-    this.listaTemporal.update((actual) =>
-      actual.map((seleccionado) => (seleccionado.id === actor.id ? actor : seleccionado)),
-    );
+    this.lista.actualizar(actor);
     this.listado.recargar();
+    // La columna «Organización» de la tabla se pinta desde `/v1/actors/membresias`,
+    // no desde el listado: se invalida para que refleje el vínculo recién editado
+    // sin recargar la página. Su URL no cambia, así que el `effect` no la relanza.
+    this.membresiasPagina.recargar();
   }
 
-  /** Abre el alta con la naturaleza elegida en el menú «Nuevo». */
+  /** Abre el alta con la naturaleza elegida (acción del encabezado del shell). */
   abrirAlta(naturaleza: NaturalezaAlta): void {
     this.altaNaturaleza.set(naturaleza);
   }

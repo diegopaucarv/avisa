@@ -1,4 +1,4 @@
-<div class="drawer-scrim" (keydown)="alTecla($event)">
+<div class="drawer-scrim" (click)="alFondo($event)" (keydown)="alTecla($event)">
   <aside
     #panel
     class="drawer"
@@ -31,19 +31,30 @@
                 >Riesgo {{ etiquetaRiesgo(a.riesgo) }}</span
               >
               <span aria-hidden="true">·</span>
-              <span class="alerta-fecha">{{ fecha(a.fechaReporte) }}</span>
+              <span class="alerta-fecha">Fecha de reporte: {{ fecha(a.fechaReporte) }}</span>
             </div>
           </div>
         }
       }
-      <button
-        type="button"
-        class="icon-button"
-        aria-label="Cerrar la ficha de la alerta"
-        (click)="cerrarConSalida()"
-      >
-        <app-icono nombre="cerrar" [tamano]="18" />
-      </button>
+      <div class="panel-cabecera-acciones">
+        @if (!soloLectura() && !esAlta() && !editando() && puedeModificar()) {
+          <app-boton-accion
+            icono="lapiz"
+            etiqueta="Modificar contenido"
+            ariaLabel="Modificar el contenido de la alerta"
+            titulo="Modificar el contenido de la alerta"
+            (accion)="iniciarEdicion()"
+          />
+        }
+        <button
+          type="button"
+          class="icon-button"
+          aria-label="Cerrar la ficha de la alerta"
+          (click)="cerrarConSalida()"
+        >
+          <app-icono nombre="cerrar" [tamano]="18" />
+        </button>
+      </div>
     </header>
 
     <div class="drawer-body">
@@ -75,6 +86,31 @@
 
       @if (esFormulario()) {
         <form class="alerta-form" (submit)="alEnviarAlta($event)">
+          <details class="reporte-pegado">
+            <summary>Pegar reporte completo</summary>
+            <div class="form-field">
+              <label class="form-label" for="alta-reporte">Reporte de alerta temprana</label>
+              <textarea
+                id="alta-reporte"
+                rows="7"
+                placeholder="Pegue aquí el reporte (título, fecha de emisión, ámbito, situación, hechos, actores, demandas, riesgos y acciones)."
+                [value]="reportePegado()"
+                (input)="editarReporte($event)"
+              ></textarea>
+            </div>
+            @if (reporteAviso(); as avisoReporte) {
+              <p class="form-hint" role="status">{{ avisoReporte }}</p>
+            }
+            <div class="reporte-acciones">
+              <button type="button" class="alerta-agregar" (click)="aplicarReporte()">
+                Aplicar al formulario
+              </button>
+              <button type="button" class="alerta-agregar" (click)="copiarPlantillaAlerta()">
+                Copiar plantilla
+              </button>
+            </div>
+          </details>
+
           <h3>{{ esAlta() ? 'Datos de la alerta' : 'Modificar alerta' }}</h3>
 
           <div class="form-field">
@@ -86,6 +122,55 @@
               (input)="campoAlta('titulo', $event)"
             />
           </div>
+
+          @if (
+            esAlta() &&
+            (verificandoDuplicados() || duplicadosAlta().length > 0 || errorDuplicados())
+          ) {
+            <section class="duplicados-aviso" aria-labelledby="alta-duplicados-titulo">
+              <h3 id="alta-duplicados-titulo">Posibles alertas duplicadas</h3>
+              <p class="form-hint">
+                Revise estas alertas antes de registrar. El aviso no bloquea el alta: puede
+                registrar igualmente.
+              </p>
+              @if (verificandoDuplicados()) {
+                <p class="form-hint" role="status">Buscando alertas parecidas…</p>
+              }
+              @if (errorDuplicados(); as falloDuplicados) {
+                <p class="form-hint" role="alert">{{ falloDuplicados }}</p>
+              }
+              @if (duplicadosAlta().length) {
+                <ul class="duplicados-lista">
+                  @for (candidato of duplicadosAlta(); track candidato.codigo) {
+                    <li class="duplicado-item">
+                      <div class="duplicado-cabecera">
+                        <span class="duplicado-codigo">{{ candidato.codigo }}</span>
+                        <strong class="duplicado-titulo">{{
+                          candidato.titulo || 'Sin título'
+                        }}</strong>
+                      </div>
+                      <p class="duplicado-meta">
+                        {{ fecha(candidato.fecha) }}
+                        @if (candidato.distrito) {
+                          · {{ candidato.distrito }}
+                        }
+                        @if (candidato.estado) {
+                          · {{ candidato.estado }}
+                        }
+                      </p>
+                      @if (candidato.coincidencias.length) {
+                        <p class="duplicado-criterios">
+                          @for (criterio of candidato.coincidencias; track criterio) {
+                            <span class="duplicado-chip">{{ etiquetaCriterio(criterio) }}</span>
+                          }
+                        </p>
+                      }
+                    </li>
+                  }
+                </ul>
+              }
+            </section>
+          }
 
           <div class="rejilla-dos">
             <div class="form-field">
@@ -146,13 +231,18 @@
               />
             </div>
             <div class="form-field">
-              <label class="form-label" for="alta-provincia">Provincia</label>
-              <input
-                id="alta-provincia"
-                type="text"
-                [value]="borradorAlta().provincia"
-                (input)="campoAlta('provincia', $event)"
+              <span class="form-label">Provincia</span>
+              <app-territorio-buscador
+                etiqueta="Provincia"
+                marcador="Provincia: Islay, Maynas…"
+                [soloDistritos]="true"
+                [compacto]="true"
+                [inicial]="inicialProvinciaAlta()"
+                (elegido)="alElegirProvinciaAlta($event)"
               />
+              <p class="form-hint">
+                Busque cualquier distrito de la provincia; se guarda la provincia.
+              </p>
             </div>
           }
 
@@ -163,56 +253,106 @@
               [valor]="borradorAlta().casoCode"
               (cambio)="cambiarCasoAlta($event)"
             />
+            @if (!esAlta()) {
+              @if (alerta(); as aEdicion) {
+                @if (aEdicion.casoCodigo) {
+                  <p class="form-hint caso-edicion">
+                    Caso actual:
+                    <a
+                      class="caso-enlace"
+                      [routerLink]="['/casos', aEdicion.casoCodigo]"
+                      [attr.title]="'Abrir el expediente ' + aEdicion.casoCodigo"
+                      >{{ aEdicion.casoCodigo }}</a
+                    >
+                    @if (aEdicion.casoActualizadoEn) {
+                      · Actualizado: {{ fecha(aEdicion.casoActualizadoEn) }}
+                    } @else {
+                      · <span class="caso-actualizado-vacio">Sin fecha de actualización</span>
+                    }
+                  </p>
+                }
+              }
+            }
           </div>
 
-          <div class="bloque-lista">
-            <span class="form-label">🔍 Situación actual</span>
-            @for (linea of borradorAlta().situacionActual; track linea.id) {
-              <div class="linea-fila">
-                <textarea
-                  rows="2"
-                  aria-label="Situación actual"
-                  [value]="linea.texto"
-                  (input)="editarLinea('situacionActual', linea.id, $event)"
-                ></textarea>
-                <button
-                  type="button"
-                  class="icon-button"
-                  aria-label="Quitar línea de situación actual"
-                  (click)="quitarLinea('situacionActual', linea.id)"
-                >
-                  <app-icono nombre="cerrar" [tamano]="14" />
-                </button>
-              </div>
-            }
-            <button type="button" class="alerta-agregar" (click)="agregarLinea('situacionActual')">
-              ＋ Agregar
-            </button>
+          <div class="form-field">
+            <label class="form-label" for="alta-situacion">🔍 Situación actual</label>
+            <textarea
+              id="alta-situacion"
+              rows="4"
+              [value]="textoSituacion()"
+              (input)="editarSituacion($event)"
+            ></textarea>
           </div>
 
           <div class="bloque-lista">
             <span class="form-label">🏗️ Hechos recientes y acciones en curso</span>
-            @for (linea of borradorAlta().hechosRecientes; track linea.id) {
-              <div class="linea-fila">
-                <textarea
-                  rows="2"
-                  aria-label="Hecho reciente"
-                  [value]="linea.texto"
-                  (input)="editarLinea('hechosRecientes', linea.id, $event)"
-                ></textarea>
-                <button
-                  type="button"
-                  class="icon-button"
-                  aria-label="Quitar hecho"
-                  (click)="quitarLinea('hechosRecientes', linea.id)"
-                >
-                  <app-icono nombre="cerrar" [tamano]="14" />
-                </button>
-              </div>
+            @if (esAlta()) {
+              @for (linea of borradorAlta().hechosRecientes; track linea.id) {
+                <div class="linea-fila">
+                  <textarea
+                    rows="2"
+                    aria-label="Hecho reciente"
+                    [value]="linea.texto"
+                    (input)="editarLinea('hechosRecientes', linea.id, $event)"
+                  ></textarea>
+                  <button
+                    type="button"
+                    class="icon-button"
+                    aria-label="Quitar hecho"
+                    (click)="quitarLinea('hechosRecientes', linea.id)"
+                  >
+                    <app-icono nombre="cerrar" [tamano]="14" />
+                  </button>
+                </div>
+              }
+              <button
+                type="button"
+                class="alerta-agregar"
+                (click)="agregarLinea('hechosRecientes')"
+              >
+                ＋ Agregar hecho
+              </button>
+            } @else {
+              @if (errorHechos(); as falloHechos) {
+                <p class="form-error" role="alert">{{ falloHechos }}</p>
+              }
+              @for (fila of hechosBorrador(); track fila.clave) {
+                <div class="hecho-fila">
+                  <input
+                    type="date"
+                    aria-label="Fecha del hecho (opcional)"
+                    [value]="fila.fecha"
+                    (input)="editarHecho(fila.clave, 'fecha', $event)"
+                  />
+                  <textarea
+                    rows="2"
+                    aria-label="Descripción del hecho"
+                    placeholder="Qué ocurrió"
+                    [value]="fila.descripcion"
+                    (input)="editarHecho(fila.clave, 'descripcion', $event)"
+                  ></textarea>
+                  <button
+                    type="button"
+                    class="icon-button"
+                    aria-label="Quitar hecho"
+                    (click)="quitarHecho(fila.clave)"
+                  >
+                    <app-icono nombre="cerrar" [tamano]="14" />
+                  </button>
+                </div>
+              }
+              @if (!hechosBorrador().length) {
+                <p class="form-hint">Aún no hay hechos registrados.</p>
+              } @else {
+                <p class="form-hint">
+                  La fecha es opcional; sin fecha se guarda sólo la descripción.
+                </p>
+              }
+              <button type="button" class="alerta-agregar" (click)="agregarHecho()">
+                ＋ Agregar hecho
+              </button>
             }
-            <button type="button" class="alerta-agregar" (click)="agregarLinea('hechosRecientes')">
-              ＋ Agregar hecho
-            </button>
           </div>
 
           <div class="bloque-lista">
@@ -235,8 +375,7 @@
                 </button>
               </div>
             }
-            <p class="form-hint">Nombre — Cargo / Organización (texto libre).</p>
-            <span class="form-label">＋ Agregar actor</span>
+            <p class="form-hint">Nombre – Gremio/Institución, Cargo · Teléfono (texto libre).</p>
             <div class="actor-acciones">
               <button type="button" class="button-secondary" (click)="alternarBuscadorActor()">
                 Elegir del directorio
@@ -297,29 +436,33 @@
 
           <div class="bloque-lista">
             <span class="form-label">📌 Demandas inmediatas</span>
-            @for (linea of borradorAlta().demandasInmediatas; track linea.id) {
-              <div class="linea-fila">
+            @for (fila of borradorAlta().demandasInmediatas; track fila.id) {
+              <div class="demanda-fila">
+                <input
+                  type="text"
+                  aria-label="Organización solicitante"
+                  placeholder="Organización solicitante"
+                  [value]="fila.organizacion"
+                  (input)="editarDemanda(fila.id, 'organizacion', $event)"
+                />
                 <textarea
                   rows="2"
-                  aria-label="Demanda inmediata"
-                  [value]="linea.texto"
-                  (input)="editarLinea('demandasInmediatas', linea.id, $event)"
+                  aria-label="Demanda"
+                  placeholder="Demanda"
+                  [value]="fila.demanda"
+                  (input)="editarDemanda(fila.id, 'demanda', $event)"
                 ></textarea>
                 <button
                   type="button"
                   class="icon-button"
                   aria-label="Quitar demanda"
-                  (click)="quitarLinea('demandasInmediatas', linea.id)"
+                  (click)="quitarDemanda(fila.id)"
                 >
                   <app-icono nombre="cerrar" [tamano]="14" />
                 </button>
               </div>
             }
-            <button
-              type="button"
-              class="alerta-agregar"
-              (click)="agregarLinea('demandasInmediatas')"
-            >
+            <button type="button" class="alerta-agregar" (click)="agregarDemanda()">
               ＋ Agregar
             </button>
           </div>
@@ -398,8 +541,19 @@
           <section class="alerta-seccion">
             <h3 class="alerta-seccion-titulo">🏗️ 2. Hechos recientes y acciones en curso</h3>
             <div class="alerta-seccion-cuerpo">
-              @if (a.hechosRecientes) {
-                <p>{{ a.hechosRecientes }}</p>
+              @if (hechosVisibles().length) {
+                <ul class="hechos-lista">
+                  @for (hecho of hechosVisibles(); track $index) {
+                    <li>
+                      @if (hecho.fecha) {
+                        <span class="hecho-fecha">{{ fecha(hecho.fecha) }}</span>
+                        <span class="hecho-texto">{{ hecho.texto }}</span>
+                      } @else {
+                        <span class="hecho-texto">{{ hecho.texto }}</span>
+                      }
+                    </li>
+                  }
+                </ul>
               } @else {
                 <p class="alerta-vacio">Sin contenido.</p>
               }
@@ -470,52 +624,118 @@
             </div>
           </section>
 
-          @if (puedeModificar()) {
-            <div class="acciones-form">
-              <button type="button" class="button-secondary" (click)="iniciarEdicion()">
-                Modificar contenido
-              </button>
-            </div>
-          }
-
           <section class="alerta-seccion">
+            <h3 class="alerta-seccion-titulo">📁 Caso vinculado</h3>
             <div class="alerta-seccion-cuerpo">
               <p>
-                Caso vinculado: <b>{{ a.casoCodigo || 'SIN CASO' }}</b>
-                @if (a.casoTitulo) {
-                  · {{ a.casoTitulo }}
+                @if (a.casoCodigo) {
+                  <a
+                    class="caso-enlace"
+                    [routerLink]="['/casos', a.casoCodigo]"
+                    [attr.title]="'Abrir el expediente ' + a.casoCodigo"
+                    ><b>{{ a.casoCodigo }}</b></a
+                  >
+                } @else {
+                  <b>SIN CASO</b>
+                }
+                @if (casoTituloVisible(); as tituloCaso) {
+                  · {{ tituloCaso }}
                 }
               </p>
+
+              @if (a.casoCodigo) {
+                @if (a.casoActualizadoEn) {
+                  <p class="caso-actualizado">Actualizado: {{ fecha(a.casoActualizadoEn) }}</p>
+                } @else if (!cargando()) {
+                  <!-- Mientras carga el detalle la alerta puede venir de la lista
+                       y no traer el campo; no se anuncia una ausencia falsa. -->
+                  <p class="caso-actualizado caso-actualizado-vacio">Sin fecha de actualización</p>
+                }
+              }
+
+              @if (cargandoCaso()) {
+                <p class="alerta-vacio" role="status">Cargando datos del caso…</p>
+              } @else if (errorCaso()) {
+                <p class="alerta-vacio">No se pudieron cargar los datos del caso.</p>
+              }
+
+              @if (casoResumenVisible(); as resumenCaso) {
+                <p>{{ resumenCaso }}</p>
+              }
+
+              @if (casoActoresVisibles().length) {
+                <h4 class="caso-subtitulo">Actores principales</h4>
+                <ul>
+                  @for (actorCaso of casoActoresVisibles(); track $index) {
+                    <li>
+                      {{ actorCaso.nombre }}
+                      @if (actorCaso.detalle) {
+                        · {{ actorCaso.detalle }}
+                      }
+                    </li>
+                  }
+                </ul>
+              }
+
+              @if (casoDemandasVisibles().length) {
+                <h4 class="caso-subtitulo">Demandas</h4>
+                <ul>
+                  @for (demandaCaso of casoDemandasVisibles(); track $index) {
+                    <li>
+                      {{ demandaCaso.descripcion }}
+                      @if (demandaCaso.estado) {
+                        <span class="demanda-estado">· {{ demandaCaso.estado }}</span>
+                      }
+                    </li>
+                  }
+                </ul>
+              }
             </div>
           </section>
 
-          <section class="alerta-seccion">
-            <h3 class="alerta-seccion-titulo">Fuente</h3>
-            <div class="alerta-seccion-cuerpo">
-              @if (a.fuenteTipo || a.fuenteDescripcion) {
+          <!--
+            Triaje: sólo se pinta cuando hay una fila real de descarte o de
+            duplicado. Si la alerta nunca se trió no se inventa «Pendiente».
+          -->
+          @if (a.triajeEstado === 'descartada' || a.triajeEstado === 'duplicada') {
+            <section class="alerta-seccion triaje-seccion">
+              <h3 class="alerta-seccion-titulo">🧪 Triaje</h3>
+              <div class="alerta-seccion-cuerpo">
                 <p>
-                  <b>{{ a.fuenteTipo || 'Fuente' }}</b>
-                  @if (a.fuenteDescripcion) {
-                    · {{ a.fuenteDescripcion }}
+                  <span
+                    class="triaje-estado"
+                    [class.triaje-duplicada]="a.triajeEstado === 'duplicada'"
+                    >{{ triajeLegible(a.triajeEstado) }}</span
+                  >
+                </p>
+                @if (a.motivoDescarte) {
+                  <p><b>Motivo:</b> {{ a.motivoDescarte }}</p>
+                }
+                @if (a.triajeEstado === 'duplicada') {
+                  @if (a.duplicadaDeCodigo) {
+                    <p>
+                      Duplicada de
+                      <a
+                        class="table-link"
+                        [routerLink]="['/alertas']"
+                        [queryParams]="{ abrir: a.duplicadaDeCodigo }"
+                        >{{ a.duplicadaDeCodigo }}</a
+                      >.
+                    </p>
+                  } @else {
+                    <p class="alerta-vacio">Duplicada de una alerta sin código registrado.</p>
                   }
-                </p>
-              } @else {
-                <p class="alerta-vacio">Sin fuente registrada.</p>
-              }
-              @if (a.fuenteUrl) {
-                <p>
-                  <a [href]="a.fuenteUrl" target="_blank" rel="noopener">Abrir la fuente</a>
-                </p>
-              }
-            </div>
-          </section>
+                }
+              </div>
+            </section>
+          }
 
           <section class="alerta-seccion">
             <app-adjuntos-panel
               entidadTipo="alerta"
               titulo="Adjuntos de la alerta"
               [entidadId]="a.id"
-              [editable]="puedeModificar()"
+              [editable]="puedeModificar() && !soloLectura()"
             />
           </section>
 
@@ -531,63 +751,45 @@
             <span
               >Último revisor: <b>{{ a.ultimoRevisor || '—' }}</b></span
             >
-            <button type="button" class="alerta-traza-boton" (click)="alternarHistorial()">
-              {{ verHistorial() ? 'Ocultar historial' : 'Ver historial' }}
-            </button>
           </div>
-
-          @if (verHistorial()) {
-            <section class="alerta-seccion">
-              <h3 class="alerta-seccion-titulo">Historial de revisiones</h3>
-              <div class="alerta-seccion-cuerpo">
-                @if (a.historial.length) {
-                  <ul class="historial">
-                    @for (revision of a.historial; track $index) {
-                      <li>
-                        <span class="historial-autor">{{ revision.autor }}</span>
-                        <span class="historial-meta">
-                          {{ fecha(revision.fecha) }}
-                          @if (revision.accion) {
-                            · {{ revision.accion }}
-                          }
-                        </span>
-                      </li>
-                    }
-                  </ul>
-                } @else {
-                  <p class="alerta-vacio">Sin revisiones registradas.</p>
-                }
-              </div>
-            </section>
-          }
         }
       }
     </div>
 
-    <footer class="drawer-foot">
-      @if (esAlta()) {
-        <button type="button" class="button-secondary" (click)="cerrarConSalida()">Cancelar</button>
-        <button
-          type="button"
-          class="button-primary"
-          [disabled]="guardando()"
-          (click)="guardarAlta()"
-        >
-          {{ guardando() ? 'Registrando…' : 'Registrar alerta' }}
-        </button>
-      } @else if (editando()) {
-        <button type="button" class="button-secondary" (click)="cancelarEdicion()">Cancelar</button>
-        <button
-          type="button"
-          class="button-primary"
-          [disabled]="guardando()"
-          (click)="guardarAlta()"
-        >
-          {{ guardando() ? 'Guardando…' : 'Guardar cambios' }}
-        </button>
-      } @else {
-        <button type="button" class="button-secondary" (click)="cerrarConSalida()">Cerrar</button>
-      }
-    </footer>
+    @if (!soloLectura()) {
+      <footer class="drawer-foot">
+        @if (esAlta()) {
+          <button type="button" class="button-secondary" (click)="cerrarConSalida()">
+            Cancelar
+          </button>
+          <button
+            type="button"
+            class="button-primary"
+            [disabled]="guardando()"
+            (click)="guardarAlta()"
+          >
+            {{ textoRegistrar() }}
+          </button>
+        } @else if (editando()) {
+          <button type="button" class="button-secondary" (click)="cancelarEdicion()">
+            Cancelar
+          </button>
+          <button
+            type="button"
+            class="button-primary"
+            [disabled]="guardando() || guardandoHechos()"
+            (click)="guardarAlta()"
+          >
+            {{ guardando() || guardandoHechos() ? 'Guardando…' : 'Guardar cambios' }}
+          </button>
+        } @else {
+          @if (puedeModificar()) {
+            <button type="button" class="button-secondary" (click)="enviarWhatsapp()">
+              Enviar por WhatsApp
+            </button>
+          }
+        }
+      </footer>
+    }
   </aside>
 </div>

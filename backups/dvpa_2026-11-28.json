@@ -1,0 +1,1178 @@
+{
+  "tarea": "B3 DVPA",
+  "generado_en": "2026-11-30T06:48:58.382673+00:00",
+  "xlsx": "C:\\Users\\Julia\\Downloads\\avisa\\docs\\05_datos\\23NOV2026 MATRIZ DE CONFLICTOS SOCIALES (2) (1).xlsx",
+  "contexto_rls": {
+    "app.rol_codigo": "administrador",
+    "app.user_id": "00000000-0000-0000-0000-000000000001"
+  },
+  "totales": {
+    "actores": 164,
+    "membresias": 1,
+    "kag_nodos": 164,
+    "kag_aristas": 1
+  },
+  "actores": [
+    {
+      "actor_uid": "958d8dcc-842e-4dae-a6bb-03f99e5015b0",
+      "nombre": "Edwin Jonathan Purisaca",
+      "fila_excel": 6,
+      "region_id": null
+    },
+    {
+      "actor_uid": "34e62d42-2d7d-4365-8683-669326d90e8b",
+      "nombre": "Edwin Hougthon Rosas",
+      "fila_excel": 8,
+      "region_id": 20
+    },
+    {
+      "actor_uid": "3cc39152-f267-4d1c-9023-8a1919cf0ddd",
+      "nombre": "Ever Miltón Candia Cano",
+      "fila_excel": 11,
+      "region_id": 11
+    },
+    {
+      "actor_uid": "dee63cea-25bb-42f0-afba-9ee445d828dd",
+      "nombre": "José Manuel Querevalu Puescas",
+      "fila_excel": 15,
+      "region_id": 20
+    },
+    {
+      "actor_uid": "115e61b3-997a-4b5f-8042-371dc1a72a70",
+      "nombre": "Guillermo Sheyneider Alegre Usquiamo",
+      "fila_excel": 19,
+      "region_id": 15
+    },
+    {
+      "actor_uid": "052c5432-c46b-4d0c-a96c-2e0752ae325a",
+      "nombre": "Carlos Alberto Bayona",
+      "fila_excel": 22,
+      "region_id": 20
+    },
+    {
+      "actor_uid": "e747794c-5aeb-45af-82b5-4607a1a57ff7",
+      "nombre": "Mario Fausto Alvarado Echeandía",
+      "fila_excel": 23,
+      "region_id": 14
+    },
+    {
+      "actor_uid": "b9a6e656-a7ec-4698-b04c-6d8c3e29f1a0",
+      "nombre": "Walter Cayo Ticona",
+      "fila_excel": 27,
+      "region_id": 4
+    },
+    {
+      "actor_uid": "f322266d-7c9e-4f1f-a278-f82a9c8f136a",
+      "nombre": "Segundo Tito Chochevilca",
+      "fila_excel": 28,
+      "region_id": 4
+    },
+    {
+      "actor_uid": "106b666f-a647-4c3e-aa4e-0345c9ecf6a2",
+      "nombre": "Pablo Florencio Espinoza de la Cruz",
+      "fila_excel": 29,
+      "region_id": 4
+    },
+    {
+      "actor_uid": "74ae4106-7998-4373-b850-34efa43feb85",
+      "nombre": "Sixto Roas",
+      "fila_excel": 30,
+      "region_id": 4
+    },
+    {
+      "actor_uid": "35d29a1f-ee4e-4933-8102-b605ba1f78fb",
+      "nombre": "Juan Ramos de la Cruz",
+      "fila_excel": 32,
+      "region_id": 4
+    },
+    {
+      "actor_uid": "f2ff7850-f0c2-4001-aa68-95aa876a866d",
+      "nombre": "Luis Carlos de la Cruz",
+      "fila_excel": 33,
+      "region_id": 4
+    },
+    {
+      "actor_uid": "1d2b643b-1efd-4601-9203-8025711c0c2c",
+      "nombre": "Harry William Lamas Valdivieso",
+      "fila_excel": 34,
+      "region_id": 4
+    },
+    {
+      "actor_uid": "2f097705-7a20-499b-8b68-0498321cb468",
+      "nombre": "Jorge Nazario Cruz Alvarez",
+      "fila_excel": 35,
+      "region_id": 4
+    },
+    {
+      "actor_uid": "9a7a2fe0-516e-4c4c-8f8b-942570d30ce4",
+      "nombre": "Cesar Benavidez (Ex SG)",
+      "fila_excel": 38,
+      "region_id": 4
+    },
+    {
+      "actor_uid": "73162f06-5a11-46b9-a651-ffd7b85fe0be",
+      "nombre": "Juan Carlos Alvarado Yerena (Pdte)",
+      "fila_excel": 40,
+      "region_id": 4
+    },
+    {
+      "actor_uid": "75ba4c3c-c1cb-4b19-a1c1-ffba471b6f13",
+      "nombre": "Derliz Alvarado (ex Pdte.)",
+      "fila_excel": 41,
+      "region_id": 4
+    },
+    {
+      "actor_uid": "83f10a3c-c4fb-4e53-9fd6-75a29df974b8",
+      "nombre": "Jhonny Villajuan",
+      "fila_excel": 43,
+      "region_id": 4
+    },
+    {
+      "actor_uid": "e1e011cc-3b02-4787-8463-152bc0f3092f",
+      "nombre": "Pablo Salinas",
+      "fila_excel": 44,
+      "region_id": 4
+    },
+    {
+      "actor_uid": "ebb01fc8-377c-4338-90f9-d9e58ef7125b",
+      "nombre": "Percy Acaguana",
+      "fila_excel": 45,
+      "region_id": 4
+    },
+    {
+      "actor_uid": "a659dcf9-e818-45c0-963a-457cf8ffca0a",
+      "nombre": "Eugenio Condori",
+      "fila_excel": 46,
+      "region_id": 4
+    },
+    {
+      "actor_uid": "c4003c4a-0000-45ea-b23f-f8cbf2c6cfdd",
+      "nombre": "Henry Colque",
+      "fila_excel": 47,
+      "region_id": 4
+    },
+    {
+      "actor_uid": "eee5c22f-f3ca-4e81-85d4-486093e7d12d",
+      "nombre": "Alfredo Calhuna",
+      "fila_excel": 48,
+      "region_id": 4
+    },
+    {
+      "actor_uid": "295ed652-c57b-4ba4-998e-3f79d5d57409",
+      "nombre": "José Condori",
+      "fila_excel": 49,
+      "region_id": 4
+    },
+    {
+      "actor_uid": "3b4defdf-dffd-4c21-8828-5941fa0ee837",
+      "nombre": "Jorge Hurtado Llayqui",
+      "fila_excel": 50,
+      "region_id": 18
+    },
+    {
+      "actor_uid": "38ea5092-87e8-4d4c-975a-80ba83e3d68d",
+      "nombre": "Miguel Ángel Torres",
+      "fila_excel": 52,
+      "region_id": 18
+    },
+    {
+      "actor_uid": "492b6735-c9b9-4fff-9cc0-ba4aa0e8a62d",
+      "nombre": "José Huisa Ortiz",
+      "fila_excel": 54,
+      "region_id": 18
+    },
+    {
+      "actor_uid": "0dbfd465-d75c-4c2f-b4ff-e117afe13d94",
+      "nombre": "Edwin Huarcaya",
+      "fila_excel": 55,
+      "region_id": 18
+    },
+    {
+      "actor_uid": "e38319a5-416c-4383-810c-6c29364c370a",
+      "nombre": "Marcos Ccama Flores",
+      "fila_excel": 57,
+      "region_id": 18
+    },
+    {
+      "actor_uid": "4473c5c6-14e7-4a2a-889f-0353c36b41de",
+      "nombre": "Raul Cruz Panuera",
+      "fila_excel": 59,
+      "region_id": 18
+    },
+    {
+      "actor_uid": "c9b3bc41-537f-4276-a2c2-67d6ba5db44e",
+      "nombre": "Jaime Daniel Mamani Arii",
+      "fila_excel": 60,
+      "region_id": 18
+    },
+    {
+      "actor_uid": "d2fb3ab1-417a-4a37-a876-c60b731e2b66",
+      "nombre": "Elar Alvarez Lazo",
+      "fila_excel": 61,
+      "region_id": 18
+    },
+    {
+      "actor_uid": "5496103b-ab4d-498d-afd2-6d6714a6a4e8",
+      "nombre": "Mauro Figueroa",
+      "fila_excel": 62,
+      "region_id": 18
+    },
+    {
+      "actor_uid": "40ca991d-3f5e-47d7-9ebf-5071941af0a7",
+      "nombre": "Hernan Garcia Cornejo",
+      "fila_excel": 63,
+      "region_id": 18
+    },
+    {
+      "actor_uid": "b5d8b9ef-c885-4bda-8e73-952977b4c5a6",
+      "nombre": "Angel Benacio Sanchez Puma",
+      "fila_excel": 64,
+      "region_id": 18
+    },
+    {
+      "actor_uid": "997cb1c6-6c2f-459b-b7b0-a1d6dbb6bb04",
+      "nombre": "David Patiño Cutipa",
+      "fila_excel": 66,
+      "region_id": 23
+    },
+    {
+      "actor_uid": "216dfbb7-5fd3-481c-9b76-647ae8286ed9",
+      "nombre": "Juan Moyna",
+      "fila_excel": 67,
+      "region_id": 23
+    },
+    {
+      "actor_uid": "1f92c0d1-4075-44b6-ab89-718def60fc1b",
+      "nombre": "Miguel Angel Plaza Chuquizuta",
+      "fila_excel": 69,
+      "region_id": 23
+    },
+    {
+      "actor_uid": "464872c7-42fb-422a-ba3a-95f056769841",
+      "nombre": "José Antonio León Loza",
+      "fila_excel": 70,
+      "region_id": 23
+    },
+    {
+      "actor_uid": "4ae0a169-1bb1-4424-80a2-eb531ed90559",
+      "nombre": "Israel Mamani Mamani",
+      "fila_excel": 72,
+      "region_id": 23
+    },
+    {
+      "actor_uid": "bfb5ded7-ad21-4df3-8c3e-ac7730035717",
+      "nombre": "Mayela Quispe",
+      "fila_excel": 73,
+      "region_id": 23
+    },
+    {
+      "actor_uid": "45407d6d-d5e9-4757-a1c2-a73a72a101bc",
+      "nombre": "Alfredo Alave",
+      "fila_excel": 74,
+      "region_id": 21
+    },
+    {
+      "actor_uid": "fc7ee620-627f-4258-bf4a-ccbdc313bb73",
+      "nombre": "Clemencia Quispe Apaza",
+      "fila_excel": 75,
+      "region_id": 21
+    },
+    {
+      "actor_uid": "0b296ea6-ca61-4e65-b21c-3375c405afe5",
+      "nombre": "Eduardo Toque Juli",
+      "fila_excel": 76,
+      "region_id": 21
+    },
+    {
+      "actor_uid": "8ad3964e-7327-4ef6-85c4-168393105a08",
+      "nombre": "Gabriel Chipana Quispe",
+      "fila_excel": 77,
+      "region_id": 21
+    },
+    {
+      "actor_uid": "1c33cfd2-b47e-478b-8029-55105f66eec5",
+      "nombre": "Amado Yañez Shavier",
+      "fila_excel": 78,
+      "region_id": 16
+    },
+    {
+      "actor_uid": "385d9ce6-0022-4980-8727-7df3930239fe",
+      "nombre": "Jessica Rojas",
+      "fila_excel": 79,
+      "region_id": 16
+    },
+    {
+      "actor_uid": "85d50633-bd2a-4895-bfd8-35b2a27dba64",
+      "nombre": "Edinson Vilchez",
+      "fila_excel": 80,
+      "region_id": 1
+    },
+    {
+      "actor_uid": "09e2ec40-558e-4894-a49d-703d5bae6112",
+      "nombre": "Wilber Rufo Chuctaya Farfan",
+      "fila_excel": 81,
+      "region_id": 17
+    },
+    {
+      "actor_uid": "bbce40f9-87c1-45c2-84b0-b2ecc5a7a716",
+      "nombre": "Victor Anyosa Cardenas",
+      "fila_excel": 82,
+      "region_id": 17
+    },
+    {
+      "actor_uid": "da6e5bf5-dd44-4355-9350-62883e5f9877",
+      "nombre": "JOSE ZAPATA PANTA",
+      "fila_excel": 84,
+      "region_id": 24
+    },
+    {
+      "actor_uid": "a72e543d-d92c-49bd-bff6-1b954d318965",
+      "nombre": "JUAN JOSE CRUZ POICON",
+      "fila_excel": 85,
+      "region_id": 24
+    },
+    {
+      "actor_uid": "add6f775-ca4a-49e3-a02e-6b7ef269d23d",
+      "nombre": "SANTOS AGAPO MONTOYA PANTA",
+      "fila_excel": 87,
+      "region_id": 24
+    },
+    {
+      "actor_uid": "f188a7ea-065a-42e0-810e-97fc1916a087",
+      "nombre": "ROSENDO ESPINOZA OVIEDO",
+      "fila_excel": 88,
+      "region_id": 24
+    },
+    {
+      "actor_uid": "d8d50111-f0a1-4a4e-aebc-ef72652e2142",
+      "nombre": "JULIO CESAR ARIADEL ROSALES",
+      "fila_excel": 89,
+      "region_id": 24
+    },
+    {
+      "actor_uid": "c57feec1-00d2-49aa-85c4-f0281a800fc7",
+      "nombre": "WILFREDO RUGEL INFANTE",
+      "fila_excel": 90,
+      "region_id": 24
+    },
+    {
+      "actor_uid": "874b47b8-276e-45fb-8b06-99e56441abd9",
+      "nombre": "FILEMÓN YACILA CALDERÓN",
+      "fila_excel": 91,
+      "region_id": 24
+    },
+    {
+      "actor_uid": "9169226f-eebf-4b08-9adc-246c30eb3c3b",
+      "nombre": "SILVIA ORTIZ",
+      "fila_excel": 92,
+      "region_id": 24
+    },
+    {
+      "actor_uid": "1b666591-a042-4742-b967-793ab9adfedd",
+      "nombre": "GRIMALDO GAMBOA FLORES",
+      "fila_excel": 93,
+      "region_id": 24
+    },
+    {
+      "actor_uid": "3a6c466f-de7c-4a0a-aa08-9483e14a2130",
+      "nombre": "EDDYE OLAYA ESCOBAR",
+      "fila_excel": 94,
+      "region_id": 24
+    },
+    {
+      "actor_uid": "d260410a-a481-451c-9e29-1afbff07fd9c",
+      "nombre": "JULIO CALERO CESPEDES",
+      "fila_excel": 95,
+      "region_id": 24
+    },
+    {
+      "actor_uid": "b50700fe-df1c-497e-a682-367497ec0800",
+      "nombre": "JORGE LUIS PANTA RISCO",
+      "fila_excel": 96,
+      "region_id": 24
+    },
+    {
+      "actor_uid": "6ca709d1-3b78-445a-a7e1-9276b6734391",
+      "nombre": "CALIXTO FORTUNATO CHAPILLEQUEN CARLIN",
+      "fila_excel": 98,
+      "region_id": 24
+    },
+    {
+      "actor_uid": "9706ba7b-1b3b-479f-8356-e0bb225070cc",
+      "nombre": "ALEX HERRERA QUEVEDO",
+      "fila_excel": 99,
+      "region_id": 24
+    },
+    {
+      "actor_uid": "89e9a285-045f-465a-aee8-4772b8caaab9",
+      "nombre": "JOSE MANUEL REYES MUÑOZ",
+      "fila_excel": 100,
+      "region_id": 24
+    },
+    {
+      "actor_uid": "fd1011cd-8641-4511-9c07-2b9ecbc67abf",
+      "nombre": "TEÓFILO QUEREVALU TUME",
+      "fila_excel": 101,
+      "region_id": 24
+    },
+    {
+      "actor_uid": "169629c8-0f9a-417e-9fef-737fafe5b457",
+      "nombre": "JORGE CARPIO BALLADARES",
+      "fila_excel": 102,
+      "region_id": 24
+    },
+    {
+      "actor_uid": "3aaabd7b-8da0-4061-b197-3b58e4faa480",
+      "nombre": "DRAUCIN CHEITO TORRES ESPINOZA",
+      "fila_excel": 103,
+      "region_id": 24
+    },
+    {
+      "actor_uid": "1adcb8bc-0d47-4344-a90b-ce31519f7ef6",
+      "nombre": "PEDRO PABLO ECA MORALES",
+      "fila_excel": 105,
+      "region_id": 24
+    },
+    {
+      "actor_uid": "54f5dd89-e347-40aa-8815-be3520cd3a75",
+      "nombre": "JUBENCIO VILCHEZ ELIAS",
+      "fila_excel": 107,
+      "region_id": 24
+    },
+    {
+      "actor_uid": "58d4add2-6477-46c6-99c5-7a08ba5db8ac",
+      "nombre": "TEÓFILO SARANG0 CHAMBA",
+      "fila_excel": 108,
+      "region_id": 24
+    },
+    {
+      "actor_uid": "0dfe4548-e4f8-402a-8046-5de0e255d697",
+      "nombre": "ELISEO CARLIN RAMIREZ",
+      "fila_excel": 109,
+      "region_id": 24
+    },
+    {
+      "actor_uid": "a53ddcf1-1881-486c-bcc0-71eea7ed0482",
+      "nombre": "JULIO QUIROGA",
+      "fila_excel": 110,
+      "region_id": 24
+    },
+    {
+      "actor_uid": "81af7856-144c-4a19-bb35-64fd7456e834",
+      "nombre": "ALBERTO YESQUEN SALDARRIAGA",
+      "fila_excel": 111,
+      "region_id": 24
+    },
+    {
+      "actor_uid": "fad69386-b5cc-4c77-bb11-15460b5e6127",
+      "nombre": "JOSÉ LUIS AMAYA VILLEGAS",
+      "fila_excel": 112,
+      "region_id": 24
+    },
+    {
+      "actor_uid": "8a7f5047-8b86-40d2-932e-79f3e9d1be01",
+      "nombre": "ZACARIAS BENITES MORALES",
+      "fila_excel": 113,
+      "region_id": 24
+    },
+    {
+      "actor_uid": "ec4cf230-703e-4c21-ac61-52acb86f22a9",
+      "nombre": "RAUL TUME JACINTO",
+      "fila_excel": 114,
+      "region_id": 24
+    },
+    {
+      "actor_uid": "5973086e-6091-4a1b-a898-112d131c6473",
+      "nombre": "LUIS MARCELINO ALVAREZ SALDARRIAGA",
+      "fila_excel": 115,
+      "region_id": 24
+    },
+    {
+      "actor_uid": "03f5b7ef-bee9-49d4-aef9-5d9bc0e26487",
+      "nombre": "MARTIN OLIVOS VARGAS",
+      "fila_excel": 117,
+      "region_id": 24
+    },
+    {
+      "actor_uid": "27e84e4f-aed0-4dd1-a325-dca08de1b6a0",
+      "nombre": "Ex pdte. Henry Navarro Carlín",
+      "fila_excel": 118,
+      "region_id": 20
+    },
+    {
+      "actor_uid": "f6506a88-0572-4409-bbdb-ffde3c6cb4c7",
+      "nombre": "Juan Chulle Quiroga",
+      "fila_excel": 120,
+      "region_id": 20
+    },
+    {
+      "actor_uid": "bbcf5daf-c797-49d8-a972-754af8de75ce",
+      "nombre": "Ex rpte. José Pazos Antón",
+      "fila_excel": 121,
+      "region_id": 20
+    },
+    {
+      "actor_uid": "61f8d518-9a68-4639-8a3a-980fd68a32dc",
+      "nombre": "Víctor Hugo Fiestas",
+      "fila_excel": 125,
+      "region_id": 20
+    },
+    {
+      "actor_uid": "8a1f9361-4717-40ee-9437-81c2fde1a7b4",
+      "nombre": "Alejandro Callacondo Choquecota",
+      "fila_excel": 316,
+      "region_id": 23
+    },
+    {
+      "actor_uid": "c5cc8458-a3f8-4cc2-975e-c08991214834",
+      "nombre": "Alejandro Valenzuela Quispe",
+      "fila_excel": 317,
+      "region_id": 4
+    },
+    {
+      "actor_uid": "bf7a44cb-969f-4319-a4e1-74c47cc37355",
+      "nombre": "Ayme Cruz Mamani",
+      "fila_excel": 319,
+      "region_id": 4
+    },
+    {
+      "actor_uid": "b1669f89-1e67-433e-bd6f-3e5655fe757b",
+      "nombre": "Carlos Americó Muñante Vergara",
+      "fila_excel": 320,
+      "region_id": 4
+    },
+    {
+      "actor_uid": "923fc9f8-2435-412e-b858-7f93f0f4df59",
+      "nombre": "Claudio Faustino Quiñonez Nimaja",
+      "fila_excel": 323,
+      "region_id": 18
+    },
+    {
+      "actor_uid": "c7814e9a-c5cb-4b50-8867-31ffef763c62",
+      "nombre": "Diego Gilberto Jimenez Ramos",
+      "fila_excel": 324,
+      "region_id": 18
+    },
+    {
+      "actor_uid": "89af6e89-e28d-4a6c-ad05-0d54ca082a94",
+      "nombre": "Edgar H.O. Jimenez Caipa",
+      "fila_excel": 326,
+      "region_id": 4
+    },
+    {
+      "actor_uid": "2b939d18-3b43-43e0-a4d9-b41b41d27d0f",
+      "nombre": "Edgar Marquez Martinez",
+      "fila_excel": 327,
+      "region_id": 4
+    },
+    {
+      "actor_uid": "13bfdb01-782f-4aef-ba1e-f4bbc15112cd",
+      "nombre": "Edwin Ehbert Villajuan Choque",
+      "fila_excel": 330,
+      "region_id": 4
+    },
+    {
+      "actor_uid": "821ed2e3-73c9-4f80-bff3-a3fcc190c759",
+      "nombre": "Edwin Echara Villanueva",
+      "fila_excel": 331,
+      "region_id": 4
+    },
+    {
+      "actor_uid": "2894c40c-2297-4a9e-99f2-6c72d7930353",
+      "nombre": "Edwin Huarcaya Berrios",
+      "fila_excel": 332,
+      "region_id": 18
+    },
+    {
+      "actor_uid": "49a58284-9f68-4b23-a52a-d7fbf6b4cd53",
+      "nombre": "Felipe Arone Ata",
+      "fila_excel": 333,
+      "region_id": 4
+    },
+    {
+      "actor_uid": "01599663-beef-4180-8e98-4f841a4e054c",
+      "nombre": "Felix Valeriano Maguera",
+      "fila_excel": 334,
+      "region_id": 18
+    },
+    {
+      "actor_uid": "e3f2f759-05c1-4bad-8518-200356c6da08",
+      "nombre": "Fredy Felix Quispe Guzman",
+      "fila_excel": 335,
+      "region_id": 18
+    },
+    {
+      "actor_uid": "af823d65-13c4-42f2-b123-d7df77121c04",
+      "nombre": "Fredy Wilfredo Tarqui Yugra",
+      "fila_excel": 336,
+      "region_id": 18
+    },
+    {
+      "actor_uid": "0e992da5-1216-4001-95be-fa2bd2aafa44",
+      "nombre": "Gladys Quispe Roa",
+      "fila_excel": 337,
+      "region_id": 18
+    },
+    {
+      "actor_uid": "2bd1f73d-bd07-4d3f-bdb8-368abe50d5c6",
+      "nombre": "Hunter Hernan Arias Linares",
+      "fila_excel": 339,
+      "region_id": 23
+    },
+    {
+      "actor_uid": "e0d69be1-b162-4610-bcda-3fdecf3f91bb",
+      "nombre": "Jaime Salazar Riega",
+      "fila_excel": 340,
+      "region_id": 4
+    },
+    {
+      "actor_uid": "e5542931-23d8-41cd-9059-a8f036eebbc7",
+      "nombre": "Javier Jose Chaparro Castellano",
+      "fila_excel": 341,
+      "region_id": 4
+    },
+    {
+      "actor_uid": "bdd8bcc2-b30b-44e9-b9fd-ea8adcf839b7",
+      "nombre": "Jesus Huanca Aquino",
+      "fila_excel": 342,
+      "region_id": 18
+    },
+    {
+      "actor_uid": "35e6384c-bbab-4ce2-af07-573d8b4819dc",
+      "nombre": "Jorge Federico Hurtado Llayqui",
+      "fila_excel": 343,
+      "region_id": 18
+    },
+    {
+      "actor_uid": "42d66e16-68a2-4545-9809-87b276207aa5",
+      "nombre": "Jorge Luis Prado Medina",
+      "fila_excel": 344,
+      "region_id": 4
+    },
+    {
+      "actor_uid": "7d56764d-3044-4bc0-9c03-de3a374adfed",
+      "nombre": "Jose Chafoque Neciosup",
+      "fila_excel": 345,
+      "region_id": 23
+    },
+    {
+      "actor_uid": "aa65de97-936a-4669-8083-8ba5db532722",
+      "nombre": "Jose Fredy Orocolo Gutierez",
+      "fila_excel": 346,
+      "region_id": 23
+    },
+    {
+      "actor_uid": "3c55a796-76e3-4e28-9ba5-d634f4c4dec5",
+      "nombre": "Jose Leon Loza",
+      "fila_excel": 347,
+      "region_id": 23
+    },
+    {
+      "actor_uid": "5e4f66de-9108-4274-ba4d-fc258ea6d4cc",
+      "nombre": "Jose Carlos Pedraza Estrella",
+      "fila_excel": 349,
+      "region_id": 18
+    },
+    {
+      "actor_uid": "b41fb3bb-0dd2-4a98-aec1-9cd126fc1bf5",
+      "nombre": "Juan Carlos Velasquez Ramos",
+      "fila_excel": 350,
+      "region_id": 18
+    },
+    {
+      "actor_uid": "19012b05-16a5-4f25-856a-2f35eb84d8c6",
+      "nombre": "Juan Molina Lerma",
+      "fila_excel": 351,
+      "region_id": 23
+    },
+    {
+      "actor_uid": "74895ecb-a64c-44ba-b09e-31587c5bcde8",
+      "nombre": "Luis Carlos Ramos Nuñez",
+      "fila_excel": 353,
+      "region_id": 4
+    },
+    {
+      "actor_uid": "fd7e6d75-6168-4652-9b6e-c526c121e3a4",
+      "nombre": "Luis Miranda Corvacho",
+      "fila_excel": 354,
+      "region_id": 23
+    },
+    {
+      "actor_uid": "f8b89369-43c4-4745-b019-ad8db9e15fb5",
+      "nombre": "Lumberto L. Herrera Machaca",
+      "fila_excel": 356,
+      "region_id": 4
+    },
+    {
+      "actor_uid": "0a4eb87a-aa32-4705-addc-04caeb2de538",
+      "nombre": "Lyner Pacheco Montiel",
+      "fila_excel": 357,
+      "region_id": 23
+    },
+    {
+      "actor_uid": "15b5ace2-aae9-45e4-92c6-aaafe34c9668",
+      "nombre": "Marcela Montoya Rivera",
+      "fila_excel": 358,
+      "region_id": 23
+    },
+    {
+      "actor_uid": "6f0c3bc6-b425-4725-adc4-aa8745629f29",
+      "nombre": "Marco Reynoso Choque",
+      "fila_excel": 359,
+      "region_id": 23
+    },
+    {
+      "actor_uid": "46121243-1ac3-4b41-a501-e2a4b5fc6842",
+      "nombre": "Maruja Molleapaza Quispe",
+      "fila_excel": 361,
+      "region_id": 18
+    },
+    {
+      "actor_uid": "fb1b066d-2b85-4945-966f-2e120d539dae",
+      "nombre": "Miguel Angel Torres Tapia",
+      "fila_excel": 362,
+      "region_id": 18
+    },
+    {
+      "actor_uid": "1c1f5473-40a3-40ae-baa4-777093c3a862",
+      "nombre": "Nelly Elvira Vasquez Reyes",
+      "fila_excel": 364,
+      "region_id": 23
+    },
+    {
+      "actor_uid": "3bfa073f-b6bb-448e-9b5c-aaeeb677c0a9",
+      "nombre": "Nicolas Alca Fernandez",
+      "fila_excel": 365,
+      "region_id": 23
+    },
+    {
+      "actor_uid": "0a3a4dfa-dc13-457f-951e-90b0c0269a4f",
+      "nombre": "Nilia Apaza Sonco",
+      "fila_excel": 366,
+      "region_id": 18
+    },
+    {
+      "actor_uid": "4885762a-dad6-4178-bcdf-6fc42622e2a7",
+      "nombre": "Percy Aranya Villasante",
+      "fila_excel": 368,
+      "region_id": 18
+    },
+    {
+      "actor_uid": "b26e0b7a-9e88-4f32-9c60-6acb214c11e3",
+      "nombre": "Udelia Abad Reyes",
+      "fila_excel": 371,
+      "region_id": 4
+    },
+    {
+      "actor_uid": "4f6062c9-9e85-4b59-a449-44fd6896144c",
+      "nombre": "Victor Elio Chirapo Mamani",
+      "fila_excel": 372,
+      "region_id": 4
+    },
+    {
+      "actor_uid": "b54f2e13-a438-4c60-ad01-c144273273ef",
+      "nombre": "Victor Jefferson Requena Zuñiga",
+      "fila_excel": 373,
+      "region_id": 4
+    },
+    {
+      "actor_uid": "ecd7b4f4-5533-454c-902a-e79341541451",
+      "nombre": "Wiber Layme Quispe",
+      "fila_excel": 374,
+      "region_id": 18
+    },
+    {
+      "actor_uid": "933fd8fd-af0a-4fe6-9dcb-9725a225b154",
+      "nombre": "Wilson Grover Gomes Blas",
+      "fila_excel": 375,
+      "region_id": null
+    },
+    {
+      "actor_uid": "2f9b97e8-a091-4f6a-9f9a-6e6a3b4dcb13",
+      "nombre": "Yesica Milagros Apaza Llanos",
+      "fila_excel": 376,
+      "region_id": 4
+    },
+    {
+      "actor_uid": "b5da56fa-5831-4568-9816-cec4d3487feb",
+      "nombre": "Jona Gordos Cordova Calle",
+      "fila_excel": 377,
+      "region_id": 15
+    },
+    {
+      "actor_uid": "5b10ce03-9d01-4eee-9252-4d70d98eef48",
+      "nombre": "Marcel Boavenales Valvanzuela",
+      "fila_excel": 378,
+      "region_id": null
+    },
+    {
+      "actor_uid": "d79c7fc2-b49a-42cf-a89f-e22073844f68",
+      "nombre": "Oscar Campasca Jimenez",
+      "fila_excel": 379,
+      "region_id": null
+    },
+    {
+      "actor_uid": "4f718e9b-29e0-4ed1-8bb4-42b0a0f8ff0c",
+      "nombre": "Maria Angelita Arcenio",
+      "fila_excel": 380,
+      "region_id": 11
+    },
+    {
+      "actor_uid": "130acc5a-7db0-4c6b-aad6-194fd9b6908f",
+      "nombre": "Sergio Fiestas Maernez",
+      "fila_excel": 381,
+      "region_id": 11
+    },
+    {
+      "actor_uid": "0d2c9ea0-2f0f-4b40-a87d-1ef1e4ff7f17",
+      "nombre": "Jorge Gonzales Gelau",
+      "fila_excel": 382,
+      "region_id": 11
+    },
+    {
+      "actor_uid": "d15bf42d-0536-4601-a31c-a341f3b453d2",
+      "nombre": "Jose Nuñal Santos Mundmit",
+      "fila_excel": 383,
+      "region_id": 11
+    },
+    {
+      "actor_uid": "5b4e85f5-e284-4328-aa43-ac22e086a024",
+      "nombre": "Ernesto Castillo Yta",
+      "fila_excel": 384,
+      "region_id": 11
+    },
+    {
+      "actor_uid": "0b81be56-d8d2-4041-a026-2fb20e27eee9",
+      "nombre": "Julian Commenti Bonjuntos",
+      "fila_excel": 385,
+      "region_id": 11
+    },
+    {
+      "actor_uid": "d8e3ca7c-b588-49df-bb68-ec1cf1ffbd5d",
+      "nombre": "Enrique Cornejo Guerruand",
+      "fila_excel": 386,
+      "region_id": 11
+    },
+    {
+      "actor_uid": "aeaabccc-ac4b-4207-ae9e-4a78133ef82a",
+      "nombre": "Elgar Sannisteban Bravo",
+      "fila_excel": 387,
+      "region_id": 11
+    },
+    {
+      "actor_uid": "bcd6f9f8-decf-4ca2-a569-e0b22b940cba",
+      "nombre": "Darwin Roil Anton",
+      "fila_excel": 388,
+      "region_id": 20
+    },
+    {
+      "actor_uid": "fc0a9e63-90b7-418c-bbb2-c95dfedd86e7",
+      "nombre": "Jose Luis Panta Risco",
+      "fila_excel": 389,
+      "region_id": 24
+    },
+    {
+      "actor_uid": "d6fbc2ed-f2d7-49e0-ae8d-3d5a8affc57e",
+      "nombre": "Yony Esmertomi Creed Ballena",
+      "fila_excel": 390,
+      "region_id": null
+    },
+    {
+      "actor_uid": "8b38467b-5898-4e0e-9dd0-96b4091d812d",
+      "nombre": "Nelson Muñon Wuinon",
+      "fila_excel": 391,
+      "region_id": null
+    },
+    {
+      "actor_uid": "3f4b1fb6-c209-4596-a80f-5bf1fcc32ef5",
+      "nombre": "Aaron Frain Eche",
+      "fila_excel": 392,
+      "region_id": 14
+    },
+    {
+      "actor_uid": "649c6ef2-5161-49dd-b2de-0cb330de99d6",
+      "nombre": "Grande Renalro Oke Galeemes",
+      "fila_excel": 393,
+      "region_id": 14
+    },
+    {
+      "actor_uid": "3f48c441-899b-42d9-9f95-87ab5f716ac9",
+      "nombre": "Francisca Sosen Chinnghe Hernena",
+      "fila_excel": 394,
+      "region_id": 14
+    },
+    {
+      "actor_uid": "a61ecaa0-c107-476d-9dfd-e8028847ded4",
+      "nombre": "Henry Felix Sanchez Lees",
+      "fila_excel": 395,
+      "region_id": 14
+    },
+    {
+      "actor_uid": "74b54d9c-9225-4a0f-999d-c2aeac1c9b6d",
+      "nombre": "Yenet Alexes Hella Chaca",
+      "fila_excel": 396,
+      "region_id": 14
+    },
+    {
+      "actor_uid": "77686009-dffa-4db0-bcf5-2bb79f2240d9",
+      "nombre": "Jenifer Obosco Huamanchurmo",
+      "fila_excel": 397,
+      "region_id": 14
+    },
+    {
+      "actor_uid": "a3fc4fe3-27fa-4cec-9cc3-e404bc3e0325",
+      "nombre": "Jose Fidel Fiestas Piameres",
+      "fila_excel": 398,
+      "region_id": 14
+    },
+    {
+      "actor_uid": "98851892-3f44-4024-b88c-03f65a3022a8",
+      "nombre": "Ruido Bogela Uruni Paca",
+      "fila_excel": 399,
+      "region_id": 14
+    },
+    {
+      "actor_uid": "c7cd0f7b-947f-4f38-a194-3a873b0231e4",
+      "nombre": "Genuto Chongeno Guena",
+      "fila_excel": 400,
+      "region_id": 20
+    },
+    {
+      "actor_uid": "384e6133-fb54-4145-8ed2-d2a78fe53f1e",
+      "nombre": "Roceco Ruiz Sanchez",
+      "fila_excel": 401,
+      "region_id": 20
+    },
+    {
+      "actor_uid": "adcde913-110d-4f70-b389-46af0a7a273a",
+      "nombre": "Adi.o Edo Eca",
+      "fila_excel": 402,
+      "region_id": 20
+    },
+    {
+      "actor_uid": "171cd61e-30bf-46e9-b7d1-c6c55fbf536d",
+      "nombre": "Orlando Puercas Querevalu",
+      "fila_excel": 403,
+      "region_id": 20
+    },
+    {
+      "actor_uid": "bf876d6d-0e55-4c39-8112-adf5a220a814",
+      "nombre": "Serafo Ringo Pero",
+      "fila_excel": 404,
+      "region_id": 20
+    },
+    {
+      "actor_uid": "93a70b7b-60e8-43ef-a5f0-ad90ba03ef7e",
+      "nombre": "Maxiho Tere Puri",
+      "fila_excel": 405,
+      "region_id": 20
+    },
+    {
+      "actor_uid": "65bc73f0-2c4d-4837-b8e5-36dab3068f44",
+      "nombre": "Jose Gregorio Lmnque Chonmgo",
+      "fila_excel": 406,
+      "region_id": null
+    },
+    {
+      "actor_uid": "1cc08996-59e1-438a-ad25-b1f9a057080e",
+      "nombre": "Alejandro Simoly Commuris",
+      "fila_excel": 407,
+      "region_id": null
+    },
+    {
+      "actor_uid": "3b6767f6-23bd-4703-9ee2-21b2d8377c76",
+      "nombre": "Nestor Simon Germanl",
+      "fila_excel": 408,
+      "region_id": 20
+    },
+    {
+      "actor_uid": "26970cec-20b7-4196-bd05-2ceef30b6080",
+      "nombre": "Julio Sernero Sanluis",
+      "fila_excel": 409,
+      "region_id": 20
+    },
+    {
+      "actor_uid": "aaa63056-2eaa-49fd-bf20-cae574b93699",
+      "nombre": "Pedro Cloards Romero",
+      "fila_excel": 410,
+      "region_id": 20
+    }
+  ],
+  "membresias": [
+    {
+      "id": "f0a9335f-5217-4dd1-b6a7-a1ee58237a3e",
+      "persona_uid": "34e62d42-2d7d-4365-8683-669326d90e8b",
+      "organizacion_uid": "906667e1-e75b-4ae6-8874-b22cdabc09ef",
+      "cargo": "Vicepresidente"
+    }
+  ],
+  "kag_nodos": [
+    "78ea670a-cc79-4812-8eb8-c58126ad073b",
+    "3dc73c93-c2af-47f2-b610-a2f58cb8e07c",
+    "4f75bc8b-39e7-4238-b608-b8482e01eaaf",
+    "8e26155e-16a2-4c12-ae56-e3506db478a9",
+    "e9d307f4-dc69-489b-a7cd-df6f42721f1f",
+    "71263f63-de8d-4b46-b823-07c9b762ed8d",
+    "3724ebef-3075-4d46-8fbf-0a95203257ae",
+    "dfa7d03b-e763-4120-bcd3-1dd0bf8313ee",
+    "f5fb0549-d277-4a5b-9bd9-cc560e5295e5",
+    "3b4707dc-94fa-459d-b7d5-b975fbfed7ee",
+    "ec20fe1b-7e53-4ca9-80e3-9800ed9c9dec",
+    "d0919087-1f7d-4957-aa44-9d823e0f30f5",
+    "f6a4d5a4-a078-4c31-905c-93d92262c9cc",
+    "02d23ed7-7912-4f57-bb42-bd909b24e16e",
+    "b77318d1-55c4-443e-a5d6-0e347ebf29c4",
+    "7c9d75f8-28d0-4c06-87f6-d6113bda21ce",
+    "2a97e7c4-7549-4685-9cfa-eb8b0b8d0ff5",
+    "910fd5d9-8ef2-42ef-961c-69962bf89bbb",
+    "5caf64b7-4ff0-4a0d-b059-8596d81671fe",
+    "1471b15b-f4db-4b60-ae89-dcc60678402a",
+    "24563e54-16fa-4bc4-99f5-b44fd9bdd6fc",
+    "8e26151e-af16-4fa5-b69a-b82c01a55d42",
+    "3ed28264-8d81-4e36-9fb9-db09dcdb6684",
+    "09f7fedb-44ef-43fd-9329-94042c075963",
+    "6a6a87a1-2bf0-4e24-afa2-3a89e83290f8",
+    "e0dfaac4-3b78-42cc-836a-2fa0a4105128",
+    "e1ca153f-89b7-4db8-813a-2d267c0fd82a",
+    "03f02998-ec8b-4adc-9a6d-e9a800aa9253",
+    "e51dc28a-c8aa-4c9f-a930-bdf2c96b7c53",
+    "7fa054be-1b72-455c-b084-0235a8b685f6",
+    "6294eaa6-d405-4463-a23e-e2e87826d5e6",
+    "b80aa5f6-5111-4165-a481-fe5c7cf74ed6",
+    "91a31159-4f6d-48e5-8df4-f5f8f63f36cd",
+    "d5f8a30e-72fe-4ee8-b183-c175701b5c69",
+    "3a944913-a0bd-4ba3-9608-753af5c6e76c",
+    "e25f66e1-49e4-4117-bc3c-7010d8b7c528",
+    "1dbf366d-ca51-4d78-bc2e-81f1f2c53295",
+    "ad3fa6ef-ecc3-4704-b51c-63e17e9af0b2",
+    "05b0c574-6d30-4ead-b28c-5c5b0a7bcce8",
+    "26e9cc67-9d63-4c34-88c8-dcae3ee2d9bb",
+    "c5c3954b-a87c-4f65-b2f4-50c7b93082f1",
+    "5b485be9-1b9d-42a8-a074-cd82f820b929",
+    "ae5e099f-ed86-4463-8c09-e2717f1606d6",
+    "e79b796d-cdf5-46a2-8e53-5bdd1f08ee19",
+    "74c1dc4a-ab76-4344-abaf-79847f35edd9",
+    "ec8ed65a-08e4-49c0-be05-5ffa50dbb0bb",
+    "ddb0e278-6791-46cf-91e8-4998f2f34588",
+    "370c9d40-5401-4032-ab7d-4b59130f6fc5",
+    "568cd7bd-4389-44a9-ab91-115c8729fae4",
+    "297b4554-2683-448d-b155-e28afb88f126",
+    "a29c944b-123f-4d26-b099-4985b58183a6",
+    "bbad59ca-4ab9-4d24-bd8f-da303b4ad234",
+    "983cd2ce-d93f-405f-a40f-023dca5f87b9",
+    "263c2397-f098-4192-a42d-a293dcdf6ec5",
+    "d0c03695-02bc-4208-a51c-f0c26042edb3",
+    "bee5c66a-bf10-4044-9b91-4a4bb8c195eb",
+    "4b3ec584-a495-467b-b79c-897afb1d8876",
+    "75ec17ac-dc76-4b75-ab76-90ae4ebe8f6e",
+    "22de6f27-e9f6-4685-8e71-38318e420f97",
+    "1dbb7a02-adc8-4017-b624-378429327ce1",
+    "f9692962-57a8-4760-975a-cb2622453ae5",
+    "6301da4a-7326-4657-97d2-b680954c6ffd",
+    "c1b78fa4-2c24-4d32-94a3-b8aa0be4a158",
+    "8a2483c9-5663-460f-a193-c8a1d90de052",
+    "383fcde4-9355-4e95-a5c2-12db7a901b2a",
+    "8c5b34bd-7fa4-477b-80d5-a3587b663c17",
+    "9f1af479-656b-4d95-9cb8-ea0339b8acbd",
+    "c60b1ce5-7fc7-4fb8-84a6-f7a22bf81018",
+    "7c610528-f168-469d-a874-0180cea3a58b",
+    "a535d8e3-3c5d-40af-ac32-3951a91ffc49",
+    "365df930-5483-4575-9dcb-26e96adf2ace",
+    "b60f9da5-1514-4c1a-bd5b-166b51f48423",
+    "f60df46d-e5cb-436a-b1c7-10d6e38b1f42",
+    "ea910937-f024-4b23-bf01-8b9de444ee65",
+    "78467f7d-2f3c-4098-a61a-b5cb19275f97",
+    "471cfa73-dc93-4f40-a26c-566a9f2ec530",
+    "50348fb8-f5ea-435f-a472-6f64e92b85d7",
+    "05fe0388-1146-4ef7-bb9e-27360f411cce",
+    "9e6087fa-dfc2-4af7-b2cf-9ca469cad16c",
+    "3267c74d-3795-4a8e-93d3-fe1532febf3d",
+    "75ce23e7-9a0c-4a55-875c-91a6e24d92aa",
+    "f7780470-1cf4-4841-870f-d083aeb3a5e0",
+    "167bfda6-0c2c-4724-b7c3-bc80975d37f9",
+    "471f7adf-c893-4020-9b63-7bbaa8a50876",
+    "1e08f257-6b40-4cd7-892a-5dc058882542",
+    "a469166d-2b27-4621-a691-7d1833fd9f74",
+    "8698a2d7-9f1c-4eb7-a0af-7c654fcb362f",
+    "a9d48f92-37c3-4270-83d0-1e73a324fd08",
+    "cfea9ccf-4784-4dff-91b3-9c177d375b9c",
+    "9a910f7e-4412-471f-b7c3-21826d5335ac",
+    "07c548ef-3c38-498e-8de3-8d2aecdb3ed7",
+    "c46532ea-3e38-4e6f-bad2-a5311396ba02",
+    "762a746a-8555-401d-a378-2eaed3206f60",
+    "005ef869-888a-4d29-9ebf-f6807b00713e",
+    "bc2557d3-81a6-437a-ac8d-23dac631b6e2",
+    "16b00776-7c65-4b0f-95bf-c7dc489593ff",
+    "48f1fb7a-70ef-4ef2-8610-782b7ca45b25",
+    "74ae2de5-2b48-4742-a752-7479c25e1c1d",
+    "c0d3497b-2755-4048-9358-635bfeb81a9a",
+    "a51f5a66-c70e-4720-b064-3d7592a52ce8",
+    "47399078-afbf-46e2-ac73-2b104c348759",
+    "38f27866-fe80-4947-bb1b-78997e17126b",
+    "7a71cd78-ddb0-447f-b28f-e9cb999b24c2",
+    "107ffa4e-f1e2-453d-b67a-751d86666f1b",
+    "c415a801-82e3-42e7-94ff-9705a95e7222",
+    "31b1635b-8cd2-4ac3-b2ad-ada764e35464",
+    "a7321a31-376d-4f9f-ba4e-95842c86a66f",
+    "5f8fd4c2-7be9-43c6-99ea-70cb81b3a79f",
+    "b90a0ba2-95e8-48fd-87d4-80417b3a1999",
+    "aa9d0eb8-ecc9-4751-b384-cb31f1c93418",
+    "f25993b4-7dda-4e8f-9bc4-f7309ac7cac5",
+    "1342601b-cee2-4d23-8657-96e4970fc572",
+    "2199135d-cc69-4982-8f37-d1623e6a1920",
+    "08abc59b-e143-4d9f-ab51-615acdce485d",
+    "c3506ca6-8826-498a-9d37-1223c60f3a67",
+    "6e4f07ff-eca9-4883-b6c0-8aac05859871",
+    "7e29f731-6c35-42b8-9148-f532ccae8219",
+    "9bc77a95-d14b-486e-b745-33c0969f0217",
+    "5e0c5ebe-75fb-4259-9ca1-b57c55b6b74b",
+    "df362784-b6eb-412a-8708-03389b7645b7",
+    "82fa32b8-d5e9-42f4-bd06-f0e61f86839d",
+    "4852d8cd-48c7-44f3-b6a9-de9b89474a92",
+    "862d4c53-cba4-48a7-9f6d-b026251392e1",
+    "093e9690-7b5e-4329-94b0-f8e1d6ac3479",
+    "ac031b8c-c306-4bbc-a46b-ce327322fc9d",
+    "d6088fa9-a9d1-4059-878f-86f32f335afd",
+    "780188b1-5097-40b2-bc39-19660e06a143",
+    "f9122cdb-6c4c-4490-8862-92c10a53e46a",
+    "8df4e06b-e1ae-4c21-845f-74f6ff8d8a67",
+    "b4940866-7d75-43b9-af12-2ebe10200060",
+    "5d14214d-5097-43ae-9791-28bff1195311",
+    "6f144308-1c5f-4c5c-b12f-b0368ac15722",
+    "279fbb3a-86a0-4886-98f0-80e04e707394",
+    "8d4d3767-f479-4374-ad63-ef42024e7918",
+    "e41cdd2e-a4d0-4696-b7e8-ae6b3a4a85f5",
+    "9a947544-f8e5-4c6e-b02a-5a396952320c",
+    "46f18682-f6b8-4ad3-924c-d7db0c9a2b1a",
+    "1baddb5c-caa3-4bf1-9896-eea83bfa166c",
+    "09a11dc7-42d1-43f1-a860-cb833fb924fc",
+    "dcbaa253-9df4-42ad-aebc-f481b2bae009",
+    "a8167eff-a398-4be9-be68-10a315fc4440",
+    "db28a123-d3ab-49d9-8502-77ddc4df4643",
+    "46a5313a-1672-4511-838f-669351275b47",
+    "a439d94b-168b-46dc-b6ca-b02bb780cc53",
+    "5c989970-2c0f-4af2-83e0-ae4deea0fa43",
+    "4c7df72a-bcab-467a-b1ee-627fb98f25cf",
+    "53890877-65af-4275-a4dc-2077ac743900",
+    "9993e290-fee8-4b72-ac47-dd98f86e2acc",
+    "8ab8a12a-4393-41bb-a191-f308a864da8c",
+    "6e2f38af-0812-444f-8ccc-dd4dbe7ccfa2",
+    "c1513e3a-a9b6-45e2-8f95-7704278d96b9",
+    "3c133056-c686-4e6b-987a-4a6421997638",
+    "a31747cd-9488-4942-8525-f2b8494688ca",
+    "504f7a0e-131a-444c-82ea-b51769ed2282",
+    "ef575a9d-2fbb-455d-b444-45fae4e0612d",
+    "e7e80382-559e-4836-89f3-b6805ddc790e",
+    "1beb998a-09e9-43c8-860f-f5d5317c33cf",
+    "3acae390-eb9f-41ff-860d-22577072d936",
+    "92182490-ba0e-4f86-8af8-4a1470244d80",
+    "eee99e69-5fe9-47ed-a2f7-4af534137bf8",
+    "1e9e2766-0e32-4cd8-8c57-d2286c949cf8",
+    "dd822c89-51c6-4105-bafa-a075a389d6ed",
+    "736861b4-1290-454b-8d76-142183b9f42e",
+    "a1fe6a84-6305-4933-a5c9-20935f187992"
+  ],
+  "kag_aristas": [
+    "b2840746-970f-4d8b-a779-034034c0e0f1"
+  ]
+}

@@ -12,11 +12,8 @@ import {
 import { urlApi } from '../../core/config/entorno';
 import { aErrorApi } from '../../core/http/errores';
 import { IconoComponent } from '../../shared/ui/icono.component';
-import {
-  CuerpoVincularActor,
-  POSICIONES_ACTOR,
-  type CasoActorVinculoFlags,
-} from './nudos-matriz.mapeo';
+import { POSICIONAMIENTOS_ACTOR } from '../directorio/directorio.mapeo';
+import { CuerpoVincularActor, type CasoActorVinculoFlags } from './nudos-matriz.mapeo';
 
 /** Actor del Directorio tal como lo devuelve `GET /api/v1/actors`. */
 export type ActorOpcion = {
@@ -24,6 +21,13 @@ export type ActorOpcion = {
   nombre: string;
   tipo: string | null;
   institucion: string | null;
+  /** `cargo_actual` del actor; puede faltar. */
+  cargo: string | null;
+  /**
+   * Teléfono del actor. La lista lo trae cuando está disponible; se usa para
+   * componer la línea de «Actores clave» y nunca se envía por WhatsApp.
+   */
+  telefono: string | null;
 };
 
 function esRegistro(valor: unknown): valor is Record<string, unknown> {
@@ -46,6 +50,8 @@ function aOpcion(valor: unknown): ActorOpcion | null {
     nombre,
     tipo: texto(fila['tipo']),
     institucion: texto(fila['organizacionAncla']) ?? texto(fila['distrito']),
+    cargo: texto(fila['cargo']),
+    telefono: texto(fila['telefono']),
   };
 }
 
@@ -143,8 +149,6 @@ export class VincularActorComponent {
   readonly buscandoAlgo = signal(false);
   readonly seleccionado = signal<ActorOpcion | null>(null);
   readonly posicion = signal('');
-  readonly nivelInfluencia = signal('');
-  readonly rolEnCaso = signal('');
   readonly vigenteDesde = signal('');
   readonly errorLocal = signal<string | null>(null);
 
@@ -152,12 +156,26 @@ export class VincularActorComponent {
   private turno = 0;
 
   constructor() {
+    // Escape cierra el panel aunque el foco esté en el buscador de actores.
+    const alEscape = (evento: KeyboardEvent): void => {
+      if (evento.key !== 'Escape') return;
+      evento.preventDefault();
+      this.cerrar.emit();
+    };
+    document.addEventListener('keydown', alEscape);
     this.destruir.onDestroy(() => {
+      document.removeEventListener('keydown', alEscape);
       if (this.temporizador) clearTimeout(this.temporizador);
     });
   }
 
-  readonly posiciones = POSICIONES_ACTOR;
+  alFondo(evento: MouseEvent): void {
+    if (evento.target === evento.currentTarget) this.cerrar.emit();
+  }
+
+  // Guía §8.2.4: Dialogante, Legitimante o Conflictivo. Es el mismo vocabulario
+  // que valida `vincularActorCaso` en la API (migración 77).
+  readonly posiciones = POSICIONAMIENTOS_ACTOR;
 
   alBuscar(evento: Event): void {
     const valor = (evento.target as HTMLInputElement).value;
@@ -211,29 +229,16 @@ export class VincularActorComponent {
     this.posicion.set((evento.target as HTMLSelectElement).value);
   }
 
-  alCambiarNivel(evento: Event): void {
-    this.nivelInfluencia.set((evento.target as HTMLInputElement).value);
-  }
-
-  alCambiarRol(evento: Event): void {
-    this.rolEnCaso.set((evento.target as HTMLInputElement).value);
-  }
-
   alCambiarVigencia(evento: Event): void {
     this.vigenteDesde.set((evento.target as HTMLInputElement).value);
   }
 
   readonly requierePosicion = () => this.vinculo()?.posicionObligatoria ?? true;
-  readonly requiereNivel = () => this.vinculo()?.influenciaObligatoria ?? true;
 
   puedeGuardar(): boolean {
     if (this.guardando()) return false;
     if (!this.seleccionado()) return false;
     if (this.requierePosicion() && !this.posicion()) return false;
-    if (this.requiereNivel()) {
-      const nivel = Number(this.nivelInfluencia());
-      if (!Number.isInteger(nivel) || nivel < 1 || nivel > 100) return false;
-    }
     return true;
   }
 
@@ -246,21 +251,9 @@ export class VincularActorComponent {
       this.errorLocal.set('Declara el posicionamiento del actor.');
       return;
     }
-    const nivelTexto = this.nivelInfluencia().trim();
-    if (this.requiereNivel() && nivelTexto === '') {
-      this.errorLocal.set('Declara el nivel de influencia (1–100).');
-      return;
-    }
-    const nivel = nivelTexto === '' ? null : Number(nivelTexto);
-    if (nivel !== null && (!Number.isInteger(nivel) || nivel < 1 || nivel > 100)) {
-      this.errorLocal.set('El nivel de influencia debe ser un entero entre 1 y 100.');
-      return;
-    }
 
     const cuerpo: CuerpoVincularActor = { actorId: actor.id };
     if (this.posicion()) cuerpo.posicion = this.posicion();
-    if (nivel !== null) cuerpo.nivelInfluencia = nivel;
-    if (this.rolEnCaso().trim()) cuerpo.rolEnCaso = this.rolEnCaso().trim();
     if (this.vigenteDesde().trim()) {
       cuerpo.vigenteDesde = this.vigenteDesde().trim();
     }

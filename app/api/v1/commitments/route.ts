@@ -19,6 +19,7 @@ export const dynamic = "force-dynamic";
 const FILTERS = [
   "q",
   "caso",
+  "mesa",
   "estado",
   "unidad",
   "tipo",
@@ -70,7 +71,17 @@ function leerFecha(
  *
  * `GET` devuelve el sobre paginado de siempre (`items`, `total`, `page`,
  * `pageSize`, más los alias `pagina`/`tamanoPagina`) y acepta los filtros
- * `q`, `caso`, `estado`, `unidad`, `tipo`, `nivelGobierno` y `atiendeGenero`.
+ * `q`, `caso`, `mesa`, `estado`, `unidad`, `tipo`, `nivelGobierno` y
+ * `atiendeGenero`.
+ *
+ * `mesa` recibe el **código** de la mesa de diálogo (`OAIPCS-XXX`, no su id) y
+ * acota a los compromisos que cuelgan del caso espejo `MD-AAAA-NNNN` enlazado a
+ * `core.mesas_dialogo`. Un código inexistente devuelve la lista vacía.
+ *
+ * `soloMesas=1` devuelve únicamente los compromisos cuyo caso está enlazado a
+ * una mesa de diálogo (`core.mesas_dialogo.caso_id`, migración 81). Acepta el
+ * mismo booleano tolerante que `anulados`; sin el parámetro el resultado no
+ * cambia.
  *
  * Para la vista de calendario se añaden `vencimiento_desde` y
  * `vencimiento_hasta` (ISO `YYYY-MM-DD`, ambos inclusivos). El rango se
@@ -134,6 +145,11 @@ export async function GET(request: Request) {
     }
     if (leerBooleano(params.get("excluir_terminales"))) {
       query.excluirTerminales = true;
+    }
+    // «Solo mesas»: restringe a los compromisos cuyo caso está enlazado a una
+    // mesa de diálogo. Sin el parámetro, el listado no cambia.
+    if (leerBooleano(params.get("soloMesas"))) {
+      query.soloMesas = true;
     }
 
     const result = await withSession(

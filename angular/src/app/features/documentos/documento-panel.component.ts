@@ -27,8 +27,9 @@ import { aErrorApi } from '../../core/http/errores';
 import { CapacidadesService } from '../../core/permisos/capacidades.service';
 import { aCaso } from '../../dominio/mapeo';
 import type { Caso } from '../../dominio/modelos';
+import { BotonAccionComponent } from '../../shared/ui/boton-accion.component';
 import { IconoComponent } from '../../shared/ui/icono.component';
-import { salirModal } from '../../shared/ui/modal-salida';
+import { esDialogoSuperior, salirModal } from '../../shared/ui/modal-salida';
 import { AdjuntosPanelComponent } from '../../shared/ui/adjuntos-panel.component';
 import {
   ACEPTADOS_DOCUMENTO,
@@ -107,7 +108,7 @@ function diferenciaTexto(valor: string, original: string | null): string | null 
  */
 @Component({
   selector: 'app-documento-panel',
-  imports: [IconoComponent, AdjuntosPanelComponent],
+  imports: [IconoComponent, BotonAccionComponent, AdjuntosPanelComponent],
   templateUrl: './documento-panel.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
@@ -125,6 +126,13 @@ function diferenciaTexto(valor: string, original: string | null): string | null 
       flex-direction: column;
       gap: 3px;
       min-width: 0;
+    }
+
+    .panel-cabecera-acciones {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-left: auto;
     }
 
     .panel-codigo {
@@ -814,12 +822,14 @@ export class DocumentoPanelComponent {
   private idAnterior: string | null = null;
 
   constructor() {
-    afterNextRender(() => this.panel()?.nativeElement.focus());
+    afterNextRender(() => this.panel()?.nativeElement.focus({ preventScroll: true }));
 
     if (typeof document !== 'undefined') {
       // Escape cierra el panel aunque el foco se haya ido a un bloque de texto.
       const alEscape = (evento: KeyboardEvent): void => {
         if (evento.key !== 'Escape') return;
+        // La guarda de pila evita cerrar el panel cuando la anulación está encima.
+        if (!esDialogoSuperior(this.panel()?.nativeElement)) return;
         evento.preventDefault();
         this.cerrarConSalida();
       };

@@ -19,6 +19,11 @@ const COMMITMENT_COLUMNS = `
   cmp.caso_id as caso_id,
   c.codigo_caso as caso_code,
   c.nombre_caso as caso_titulo,
+  -- Espacio de diálogo real del caso, derivado por la 1:1 mesas_dialogo.caso_id
+  -- (migración 81). Un caso común no tiene mesa y estos campos vienen nulos.
+  m.id as mesa_id,
+  m.codigo as mesa_codigo,
+  m.titulo as mesa_titulo,
   cmp.tipo_compromiso as tipo,
   replace(cmp.nivel_gobierno, '_', ' ') as nivel_gobierno,
   ec.codigo as estado,
@@ -27,6 +32,10 @@ const COMMITMENT_COLUMNS = `
   to_char(cmp.fecha_inicio, 'YYYY-MM-DD') as fecha_inicio,
   to_char(cmp.fecha_vencimiento, 'YYYY-MM-DD') as fecha_vencimiento,
   uo.siglas as unidad,
+  -- Institución dueña del área responsable: la unidad orgánica pertenece a una
+  -- entidad (tenant), así que el compromiso hereda siglas y nombre de ella.
+  en.siglas as entidad_siglas,
+  en.nombre as entidad_nombre,
   ag.codigo as alcance,
   te.nombre as tematica,
   -- Vínculo a la demanda y punto focal del compromiso (migración 41).
@@ -57,8 +66,10 @@ const COMMITMENT_COLUMNS = `
 const COMMITMENT_FROM = `
   from core.compromisos cmp
   left join core.casos c on c.id = cmp.caso_id
+  left join core.mesas_dialogo m on m.caso_id = cmp.caso_id
   left join core.cat_estados_compromiso ec on ec.id = cmp.estado_id
   left join core.cat_unidades_organicas uo on uo.id = cmp.unidad_responsable_id
+  left join core.entidades en on en.id = uo.entidad_id
   left join core.cat_alcances_geograficos ag on ag.id = cmp.alcance_id
   left join core.cat_tematicas te on te.id = cmp.tematica_id
   left join core.demandas dm on dm.id = cmp.demanda_id
@@ -135,6 +146,14 @@ const HITOS_DETAIL_JSON = `
 export type CommitmentListQuery = {
   q?: string;
   caso?: string;
+  /** Código de la mesa de diálogo (`core.mesas_dialogo.codigo`, p. ej. `OAIPCS-001`). */
+  mesa?: string;
+  /**
+   * `true` restringe a los compromisos cuyo caso está enlazado a una mesa de
+   * diálogo (`core.mesas_dialogo.caso_id`, migración 81). Es el filtro «solo
+   * mesas»; un caso común sin mesa queda fuera. Sin el campo no se filtra.
+   */
+  soloMesas?: boolean;
   estado?: string;
   unidad?: string;
   tipo?: string;
@@ -181,6 +200,7 @@ export type CommitmentHitoDetail = CommitmentHito & {
 
 export type CommitmentProximoHito = {
   id: string;
+  codigo: string | null;
   descripcion: string | null;
   fecha: string;
   estado: string | null;
@@ -193,6 +213,10 @@ export type CommitmentListItem = {
   casoId: string | null;
   casoCode: string | null;
   casoTitulo: string | null;
+  /** Espacio de diálogo real del caso (`core.mesas_dialogo`), si el caso lo es. */
+  mesaId: string | null;
+  mesaCodigo: string | null;
+  mesaTitulo: string | null;
   tipo: string | null;
   /** Item 16: progresivo_parcial | entendimiento_operativo | condicionado. */
   clasificacionAlcance: ClasificacionAlcance | null;
@@ -209,6 +233,10 @@ export type CommitmentListItem = {
   fechaVencimientoEfectiva: string | null;
   origenVencimiento: "manual" | "hito" | null;
   unidad: string | null;
+  /** Siglas de la institución dueña del área responsable (`core.entidades`). */
+  institucionSiglas: string | null;
+  /** Nombre completo de la institución dueña del área responsable. */
+  institucionNombre: string | null;
   alcance: string | null;
   tematica: string | null;
   /** Demanda del caso que este compromiso atiende (`core.compromisos.demanda_id`). */
@@ -306,6 +334,7 @@ function pickProximoHito(
     if (hito.fecha && !hito.terminal) {
       return {
         id: hito.id,
+        codigo: hito.codigo,
         descripcion: hito.descripcion,
         fecha: hito.fecha,
         estado: hito.estado,
@@ -333,6 +362,9 @@ function mapItem(row: CommitmentRow): CommitmentListItem {
     casoId: row.caso_id,
     casoCode: row.caso_code,
     casoTitulo: row.caso_titulo,
+    mesaId: row.mesa_id ?? null,
+    mesaCodigo: row.mesa_codigo ?? null,
+    mesaTitulo: row.mesa_titulo ?? null,
     tipo: row.tipo,
     clasificacionAlcance: row.clasificacion_alcance ?? null,
     formalVerbal: row.formal_verbal ?? null,
@@ -350,6 +382,8 @@ function mapItem(row: CommitmentRow): CommitmentListItem {
         ? "hito"
         : null,
     unidad: row.unidad,
+    institucionSiglas: row.entidad_siglas ?? null,
+    institucionNombre: row.entidad_nombre ?? null,
     alcance: row.alcance,
     tematica: row.tematica,
     demandaId: row.demanda_id ?? null,
@@ -397,6 +431,10 @@ export async function listCommitments(
   );
   if (porTexto) where.push(porTexto);
   if (query.caso) where.push(`c.codigo_caso = ${bind(query.caso)}`);
+  if (query.mesa) where.push(`m.codigo = ${bind(query.mesa)}`);
+  // «Solo mesas»: el caso tiene que estar enlazado a una mesa. Se apoya en el
+  // left join a `core.mesas_dialogo` que ya forma parte de COMMITMENT_FROM.
+  if (query.soloMesas) where.push("m.id is not null");
   if (query.estado) {
     where.push(
       `core.normalizar_ref(ec.codigo) = core.normalizar_ref(${bind(query.estado)})`,
@@ -1667,6 +1705,281 @@ export async function getCommitmentsSummary(
     hitosCumplidos: row?.hitos_cumplidos ?? 0,
     hitosCumplidosConFecha: row?.hitos_cumplidos_con_fecha ?? 0,
     compromisosConPlazo: row?.compromisos_con_plazo ?? 0,
+    generatedAt: new Date().toISOString(),
+  };
+}
+
+/* ------------------------------------------------------------------ */
+/* Estadísticas: conteos, ranking por área y situación de plazo        */
+/* ------------------------------------------------------------------ */
+
+/** Conteo por estado del catálogo `core.cat_estados_compromiso`. */
+export type CommitmentEstadisticaEstado = {
+  estado: string;
+  categoria: string;
+  total: number;
+};
+
+/** Fila del ranking por área responsable (unidad orgánica). */
+export type CommitmentEstadisticaArea = {
+  area: string;
+  nombre: string;
+  total: number;
+  cumplidos: number;
+  noCumplidos: number;
+  /** Porcentaje de cumplimiento redondeado a un decimal; 0 si no hay filas. */
+  porcentajeCumplimiento: number;
+};
+
+/** Conteo de hitos por estado (`core.cat_estados_hito`). */
+export type CommitmentEstadisticaEstadoHito = {
+  estado: string;
+  total: number;
+};
+
+/**
+ * Sobre de estadísticas de compromisos (Guía §8.3.2 / C1).
+ *
+ * Los bloques se derivan del catálogo real `core.cat_estados_compromiso`
+ * (Por iniciar · En proceso · Cumplido · Redefinido · Desestimado):
+ *   · `vigentes`    = estados no terminales (abiertos).
+ *   · `cumplidos`   = estado `Cumplido`.
+ *   · `noCumplidos` = estados terminales distintos de `Cumplido`
+ *                     (`Redefinido`, `Desestimado`). Es la misma regla que
+ *                     aplica `estadoCumplimientoDe` en la SPA para pintar la
+ *                     columna «Estado de cumplimiento».
+ *   · `enProceso`   = estado `En proceso`.
+ *   · `pendientes`  = estado `Por iniciar`.
+ *
+ * El plazo se mide con `hitos_compromiso.fecha_vencimiento`, igual que
+ * `getCommitmentsSummary`: `core.compromisos` no guarda un vencimiento propio
+ * del que fiarse para este corte.
+ */
+export type CommitmentsEstadisticas = {
+  total: number;
+  vigentes: number;
+  cumplidos: number;
+  noCumplidos: number;
+  enProceso: number;
+  pendientes: number;
+  porEstado: CommitmentEstadisticaEstado[];
+  porArea: CommitmentEstadisticaArea[];
+  porPlazo: {
+    /** Compromisos con al menos un hito vencido y sin cumplir. */
+    vencidos: number;
+    /** Con plazo y sin hitos vencidos pendientes. */
+    alDia: number;
+    /** Sin ningún hito con `fecha_vencimiento` (no se puede medir el plazo). */
+    sinPlazo: number;
+  };
+  porEstadoHito: CommitmentEstadisticaEstadoHito[];
+  generatedAt: string;
+};
+
+type CommitmentsEstadisticasRow = {
+  total: number;
+  vigentes: number;
+  cumplidos: number;
+  no_cumplidos: number;
+  en_proceso: number;
+  pendientes: number;
+  plazo_vencidos: number;
+  plazo_al_dia: number;
+  plazo_sin_plazo: number;
+  por_estado: CommitmentEstadisticaEstado[] | null;
+  por_area:
+    | {
+        area: string;
+        nombre: string;
+        total: number;
+        cumplidos: number;
+        noCumplidos: number;
+      }[]
+    | null;
+  por_estado_hito: CommitmentEstadisticaEstadoHito[] | null;
+};
+
+/**
+ * Porcentaje de cumplimiento de un área, redondeado a un decimal.
+ * Un total de cero no produce `NaN`: se declara 0.
+ */
+function porcentajeCumplimiento(cumplidos: number, total: number): number {
+  if (!total) return 0;
+  return Math.round((cumplidos / total) * 1000) / 10;
+}
+
+/**
+ * Opciones de `getCommitmentsEstadisticas`. Hoy sólo el filtro «solo mesas».
+ */
+export type CommitmentsEstadisticasOpciones = {
+  /**
+   * `true` limita los agregados a los compromisos cuyo caso está enlazado a una
+   * mesa de diálogo (`core.mesas_dialogo.caso_id`, migración 81). Mismo
+   * contrato que `soloMesas` en el listado; sin el campo no se filtra.
+   */
+  soloMesas?: boolean;
+};
+
+/**
+ * Estadísticas agregadas de compromisos para la pestaña «Estadísticas».
+ *
+ * Se resuelve en **una sola consulta** con una CTE `base` que marca, por
+ * compromiso, su estado y si tiene hitos vencidos o con plazo. Así todos los
+ * bloques leen la misma instantánea y, sobre todo, la misma RLS: la función
+ * recibe el cliente de `withSession` (nunca abre uno propio ni eleva el rol),
+ * y `core.compromisos` / `core.hitos_compromiso` siguen protegidos por sus
+ * políticas.
+ *
+ * Los `json_agg(... order by ...)` ya devuelven el ranking y el orden del
+ * catálogo listos; el porcentaje se calcula aquí, en JS, para no depender de
+ * cómo serialice `numeric` el driver.
+ */
+export async function getCommitmentsEstadisticas(
+  client: PoolClient,
+  opciones: CommitmentsEstadisticasOpciones = {},
+): Promise<CommitmentsEstadisticas> {
+  // El filtro se inyecta como fragmento constante (nunca con datos del usuario)
+  // en la CTE `base` y en el agregado de estados de hito, que consulta
+  // `core.compromisos` por su cuenta y no lee de `base`.
+  const filtroMesas = opciones.soloMesas
+    ? "and exists (select 1 from core.mesas_dialogo m where m.caso_id = c.caso_id)"
+    : "";
+  const result = await client.query<CommitmentsEstadisticasRow>(`
+    with base as (
+      select
+        c.id,
+        c.unidad_responsable_id,
+        ec.id as estado_id,
+        ec.codigo as estado_codigo,
+        ec.categoria as estado_categoria,
+        ec.es_terminal as terminal,
+        exists (
+          select 1
+            from core.hitos_compromiso h
+            left join core.cat_estados_hito eh on eh.id = h.estado_id
+           where h.compromiso_id = c.id
+             and h.anulado_en is null
+             and h.fecha_vencimiento is not null
+             and h.fecha_vencimiento < current_date
+             and coalesce(eh.codigo, '') <> 'Cumplido'
+        ) as vencido,
+        exists (
+          select 1
+            from core.hitos_compromiso h
+           where h.compromiso_id = c.id
+             and h.anulado_en is null
+             and h.fecha_vencimiento is not null
+        ) as con_plazo
+      from core.compromisos c
+      join core.cat_estados_compromiso ec on ec.id = c.estado_id
+     where c.anulado_en is null ${filtroMesas}
+    )
+    select
+      (select count(*)::int from base) as total,
+      (select count(*)::int from base b where not b.terminal) as vigentes,
+      (select count(*)::int from base b
+        where b.estado_codigo = 'Cumplido') as cumplidos,
+      (select count(*)::int from base b
+        where b.terminal and b.estado_codigo <> 'Cumplido') as no_cumplidos,
+      (select count(*)::int from base b
+        where b.estado_codigo = 'En proceso') as en_proceso,
+      (select count(*)::int from base b
+        where b.estado_codigo = 'Por iniciar') as pendientes,
+      (select count(*)::int from base b where b.vencido) as plazo_vencidos,
+      (select count(*)::int from base b
+        where b.con_plazo and not b.vencido) as plazo_al_dia,
+      (select count(*)::int from base b where not b.con_plazo) as plazo_sin_plazo,
+      coalesce((
+        select json_agg(json_build_object(
+                 'estado', e.estado_codigo,
+                 'categoria', e.estado_categoria,
+                 'total', e.total
+               ) order by e.estado_id)
+          from (
+            select
+              b.estado_id,
+              b.estado_codigo,
+              b.estado_categoria,
+              count(*)::int as total
+              from base b
+             group by b.estado_id, b.estado_codigo, b.estado_categoria
+          ) e
+      ), '[]'::json) as por_estado,
+      coalesce((
+        select json_agg(json_build_object(
+                 'area', a.area,
+                 'nombre', a.nombre,
+                 'total', a.total,
+                 'cumplidos', a.cumplidos,
+                 'noCumplidos', a.no_cumplidos
+               ) order by a.total desc, a.area)
+          from (
+            select
+              uo.siglas as area,
+              uo.nombre_completo as nombre,
+              count(*)::int as total,
+              (count(*) filter (
+                 where b.estado_codigo = 'Cumplido'
+               ))::int as cumplidos,
+              (count(*) filter (
+                 where b.terminal and b.estado_codigo <> 'Cumplido'
+               ))::int as no_cumplidos
+              from base b
+              join core.cat_unidades_organicas uo
+                on uo.id = b.unidad_responsable_id
+             group by uo.id, uo.siglas, uo.nombre_completo
+          ) a
+      ), '[]'::json) as por_area,
+      coalesce((
+        select json_agg(json_build_object(
+                 'estado', eh.codigo,
+                 'total', h.total
+               ) order by eh.id)
+          from (
+            select hh.estado_id, count(*)::int as total
+              from core.hitos_compromiso hh
+              join core.compromisos c on c.id = hh.compromiso_id
+             where hh.anulado_en is null and c.anulado_en is null ${filtroMesas}
+             group by hh.estado_id
+          ) h
+          join core.cat_estados_hito eh on eh.id = h.estado_id
+      ), '[]'::json) as por_estado_hito
+  `);
+
+  const row = result.rows[0];
+
+  // El porcentaje se calcula en JS: `numeric` llega como texto con el driver de
+  // `pg` y aquí el valor es un entero pequeño que conviene redondear de forma
+  // explícita antes de exponerlo al cliente.
+  const porArea: CommitmentEstadisticaArea[] = (row?.por_area ?? []).map(
+    (fila) => ({
+      area: fila.area,
+      nombre: fila.nombre,
+      total: fila.total,
+      cumplidos: fila.cumplidos,
+      noCumplidos: fila.noCumplidos,
+      porcentajeCumplimiento: porcentajeCumplimiento(
+        fila.cumplidos,
+        fila.total,
+      ),
+    }),
+  );
+
+  return {
+    total: row?.total ?? 0,
+    vigentes: row?.vigentes ?? 0,
+    cumplidos: row?.cumplidos ?? 0,
+    noCumplidos: row?.no_cumplidos ?? 0,
+    enProceso: row?.en_proceso ?? 0,
+    pendientes: row?.pendientes ?? 0,
+    porEstado: row?.por_estado ?? [],
+    porArea,
+    porPlazo: {
+      vencidos: row?.plazo_vencidos ?? 0,
+      alDia: row?.plazo_al_dia ?? 0,
+      sinPlazo: row?.plazo_sin_plazo ?? 0,
+    },
+    porEstadoHito: row?.por_estado_hito ?? [],
     generatedAt: new Date().toISOString(),
   };
 }

@@ -10,8 +10,11 @@ import { anularRegistro, restaurarRegistro } from "./anulacion";
  * se deriva en SQL para que la lista y los filtros usen exactamente el mismo
  * criterio. Cuando el paso llega a 5 la alerta ya está atendida aunque
  * `aprobada_por` / `validada_por` sigan nulos.
+ *
+ * Se exporta para que la búsqueda de duplicados de alertas pinte el mismo
+ * estado derivado sin duplicar el `case` y arriesgar que diverjan.
  */
-const ALERT_STATE = `case
+export const ALERT_STATE = `case
     when a.paso_actual >= 5 then 'Atendida'
     when a.aprobada_por is not null then 'Aprobada'
     when a.validada_por is not null then 'Validada'
@@ -21,6 +24,11 @@ const ALERT_STATE = `case
 
 const ALERT_ATENDIDA = `(a.paso_actual >= 5)`;
 
+// Complemento binario de «Atendida». No basta negar `ALERT_ATENDIDA`: con
+// `paso_actual` nulo la comparación da NULL y la fila se caería; el coalesce la
+// cuenta como no atendida, igual que hace `ALERT_STATE` al clasificarla.
+const ALERT_PENDIENTE = `coalesce(a.paso_actual, 0) < 5`;
+
 /**
  * Eje de riesgo de la alerta: el declarado en `nivel_riesgo_id` y, si falta, el
  * del caso vinculado ("riesgo heredado del caso"). La SPA pinta esta etiqueta
@@ -29,6 +37,11 @@ const ALERT_ATENDIDA = `(a.paso_actual >= 5)`;
 const ALERT_RIESGO = `coalesce(nr.codigo, nrc.codigo)`;
 const ALERT_RIESGO_ORDEN = `coalesce(nr.orden, nrc.orden)`;
 
+/**
+ * Proyección común del listado y del detalle. Incluye el triaje persistido
+ * (`core.alerta_triaje`) para que la ficha muestre el motivo del descarte y la
+ * alerta duplicada sin una segunda consulta.
+ */
 const ALERT_SELECT = `
   a.id,
   a.codigo_alerta as codigo,
@@ -82,6 +95,7 @@ const ALERT_SELECT = `
   ss.nombre as subsector,
   a.mesa_id,
   a.sectorista_usuario_id,
+  coalesce(nsr.nombre, su.nombre) as sectorista,
   a.origen_dato as origen,
   a.confidence::float8 as confianza,
   a.es_validado_humano as validado,
@@ -95,10 +109,16 @@ const ALERT_SELECT = `
   a.motivo_archivo as motivo_archivo,
   a.archivado_por as archivado_por,
   ur.nombre as archivado_por_nombre,
+  t.estado as triaje_estado,
+  t.motivo as motivo_descarte,
+  dup.codigo_alerta as duplicada_de_codigo,
   ${ALERT_STATE} as estado,
   ${ALERT_ATENDIDA} as atendida
 `;
 
+// El triaje es una fila por alerta (`unique (alerta_id)`), así que el join no
+// puede multiplicar las filas del listado; `dup` sólo aporta el código legible
+// de la alerta de la que ésta es duplicada.
 const ALERT_FROM = `
   from core.alertas_tempranas a
   left join core.casos c on c.id = a.caso_id
@@ -119,6 +139,16 @@ const ALERT_FROM = `
   left join core.usuarios ua on ua.id = a.anulado_por
   left join core.usuarios ur on ur.id = a.archivado_por
   left join core.usuarios mu on mu.id = a.updated_by
+  left join core.usuarios su on su.id = a.sectorista_usuario_id
+  -- El nombre del sectorista no se puede leer con el join a core.usuarios
+  -- cuando el rol de la sesión no es administrador: p18_usuarios_sel sólo deja
+  -- ver la fila propia. core.nombres_sectoristas() (migración 74) es security
+  -- definer y expone únicamente (id, nombre) de los sectoristas activos, así que
+  -- resuelve el nombre para cualquier rol. Se deja el join original como
+  -- respaldo por si el asignado no es un sectorista vigente.
+  left join core.nombres_sectoristas() nsr on nsr.id = a.sectorista_usuario_id
+  left join core.alerta_triaje t on t.alerta_id = a.id
+  left join core.alertas_tempranas dup on dup.id = t.duplicada_de
   left join lateral (
     select (array_agg(coalesce(urv.nombre, 'Sin identificar') order by r.created_at desc))[1] as ultimo_revisor,
            json_agg(
@@ -135,6 +165,18 @@ const ALERT_FROM = `
 `;
 
 export type AlertListQuery = {
+  /**
+   * Búsqueda libre por código, título, descripción del riesgo, nombre del
+   * sectorista asignado y último revisor. No hay parámetro nuevo: comparte el
+   * mismo `q` que ya usaba el listado.
+   *
+   * El sectorista se resuelve con `core.nombres_sectoristas()` (migración 74),
+   * que es `security definer` y por eso funciona para todos los roles. El
+   * último revisor, en cambio, sale del historial contra `core.usuarios`, que
+   * la RLS sólo deja leer ajeno a `administrador`: para el resto llega como
+   * «Sin identificar». El `coalesce` del filtro evita que el nulo apague el
+   * resto del `or`.
+   */
   q?: string;
   caso?: string;
   /**
@@ -165,8 +207,11 @@ export type AlertListQuery = {
   /**
    * `true` lista sólo las alertas archivadas; por omisión el listado de trabajo
    * oculta las archivadas (`archivado_en is null`). Archivar no es anular.
+   *
+   * Acepta también su forma en texto porque la exportación reenvía los filtros
+   * tal como llegan en la URL (`archivados=true|false`).
    */
-  incluirArchivados?: boolean;
+  incluirArchivados?: boolean | string;
   page?: number;
   pageSize?: number;
 };
@@ -180,6 +225,21 @@ export type AlertRevision = {
   accion: string | null;
 };
 
+/** Actor vigente del caso vinculado; sólo lo puebla el detalle de la alerta. */
+export type AlertCasoActor = {
+  id: string | null;
+  nombre: string;
+  cargo: string | null;
+  rol: string | null;
+};
+
+/** Demanda vigente del caso vinculado; sólo la puebla el detalle de la alerta. */
+export type AlertCasoDemanda = {
+  id: string | null;
+  descripcion: string;
+  estado: string | null;
+};
+
 export type AlertItem = {
   id: string;
   codigo: string;
@@ -187,6 +247,12 @@ export type AlertItem = {
   casoId: string | null;
   casoCode: string | null;
   casoTitulo: string | null;
+  /** Resumen ejecutivo del caso vinculado (`core.casos.resumen_ejecutivo`). */
+  casoResumen: string | null;
+  /** Actores vigentes del caso vinculado (tope 20, orden estable). */
+  casoActores: AlertCasoActor[];
+  /** Demandas vigentes del caso vinculado (tope 20, orden estable). */
+  casoDemandas: AlertCasoDemanda[];
   /** Riesgo declarado o heredado del caso (`core.cat_niveles_riesgo.codigo`). */
   riesgo: string | null;
   /** Granularidad geográfica declarada (`core.cat_alcances_alerta.codigo`). */
@@ -250,12 +316,23 @@ export type AlertItem = {
   subsector: string | null;
   mesaId: string | null;
   sectoristaUsuarioId: string | null;
+  /** Nombre legible del sectorista asignado; `null` si no se resuelve. */
+  sectorista: string | null;
   origen: string;
   confianza: number | null;
   validado: boolean;
   clasificacion: number;
   estado: string;
   atendida: boolean;
+  /**
+   * Estado de triaje persistido en `core.alerta_triaje`; `null` cuando la
+   * alerta todavía no tiene fila (equivale a «pendiente» en la cola RED-RADAR).
+   */
+  triajeEstado: string | null;
+  /** Motivo declarado al descartar o marcar la alerta como duplicada. */
+  motivoDescarte: string | null;
+  /** Código de la alerta de la que ésta es duplicada, si se declaró. */
+  duplicadaDeCodigo: string | null;
   /** Fecha de anulación en ISO 8601, o `null` si la alerta está vigente. */
   anuladoEn: string | null;
   /** Motivo declarado al anular; sólo se puebla en la papelera. */
@@ -298,7 +375,12 @@ export type AlertDemanda = {
 };
 
 export type AlertDetail = {
-  alert: AlertItem;
+  /**
+   * `casoActualizadoEn` sólo viaja en el detalle: es el instante de la última
+   * actividad del expediente vinculado (ver `getAlertById`). En la lista no se
+   * calcula (sería costoso y no se pinta).
+   */
+  alert: AlertItem & { casoActualizadoEn: string | null };
   demandas: AlertDemanda[];
   generatedAt: string;
 };
@@ -311,8 +393,10 @@ const SORTS: Record<string, string> = {
   riesgo: `${ALERT_RIESGO_ORDEN} desc nulls last, a.fecha_reporte desc nulls last, a.codigo_alerta asc`,
 };
 
-// Sólo estos estados derivados se pueden filtrar; cualquier otro valor se ignora.
-// «En revisión» se emite desde `ALERT_STATE`, así que también se ofrece.
+// Estos cinco estados derivados se pueden filtrar por su valor canónico;
+// cualquier otro texto se ignora. «En revisión» se emite desde `ALERT_STATE`,
+// así que también se ofrece. Además se acepta `Pendiente` (ver más abajo), que
+// no es una etiqueta del flujo sino el complemento binario de «Atendida».
 const ESTADOS = new Set([
   "Atendida",
   "Aprobada",
@@ -320,6 +404,46 @@ const ESTADOS = new Set([
   "En revisión",
   "Pendiente de revisión",
 ]);
+
+/** Texto recortado o `null`; tolera que el agregado JSON traiga nulos. */
+function textoONull(value: unknown): string | null {
+  return typeof value === "string" && value.trim() ? value.trim() : null;
+}
+
+function mapCasoActores(value: unknown): AlertCasoActor[] {
+  if (!Array.isArray(value)) return [];
+  const actores: AlertCasoActor[] = [];
+  for (const raw of value) {
+    if (!raw || typeof raw !== "object") continue;
+    const row = raw as Record<string, unknown>;
+    const nombre = textoONull(row.nombre);
+    if (!nombre) continue;
+    actores.push({
+      id: typeof row.id === "string" ? row.id : null,
+      nombre,
+      cargo: textoONull(row.cargo),
+      rol: textoONull(row.rol),
+    });
+  }
+  return actores;
+}
+
+function mapCasoDemandas(value: unknown): AlertCasoDemanda[] {
+  if (!Array.isArray(value)) return [];
+  const demandas: AlertCasoDemanda[] = [];
+  for (const raw of value) {
+    if (!raw || typeof raw !== "object") continue;
+    const row = raw as Record<string, unknown>;
+    const descripcion = textoONull(row.descripcion);
+    if (!descripcion) continue;
+    demandas.push({
+      id: typeof row.id === "string" ? row.id : null,
+      descripcion,
+      estado: textoONull(row.estado),
+    });
+  }
+  return demandas;
+}
 
 function mapAlert(row: Record<string, any>): AlertItem {
   return {
@@ -329,6 +453,9 @@ function mapAlert(row: Record<string, any>): AlertItem {
     casoId: row.caso_id,
     casoCode: row.caso_code,
     casoTitulo: row.caso_titulo,
+    casoResumen: textoONull(row.caso_resumen),
+    casoActores: mapCasoActores(row.caso_actores),
+    casoDemandas: mapCasoDemandas(row.caso_demandas),
     riesgo: row.riesgo,
     alcance: row.alcance,
     region: row.region,
@@ -372,12 +499,16 @@ function mapAlert(row: Record<string, any>): AlertItem {
     subsector: row.subsector,
     mesaId: row.mesa_id,
     sectoristaUsuarioId: row.sectorista_usuario_id,
+    sectorista: row.sectorista,
     origen: row.origen,
     confianza: row.confianza,
     validado: row.validado,
     clasificacion: row.clasificacion,
     estado: row.estado,
     atendida: row.atendida,
+    triajeEstado: row.triaje_estado,
+    motivoDescarte: row.motivo_descarte,
+    duplicadaDeCodigo: row.duplicada_de_codigo,
     anuladoEn: isoOrNull(row.anulado_en),
     motivoAnulacion: row.motivo_anulacion,
     anuladoPor: row.anulado_por,
@@ -411,8 +542,25 @@ export async function listAlerts(
     return `$${params.length}`;
   };
 
+  // Un solo término para todo el listado: código, título, descripción del
+  // riesgo, sectorista asignado y último revisor. Los `coalesce` no son
+  // decorativos: la RLS de `core.usuarios` deja nombres en nulo y un nulo en el
+  // `or` no rompe el resultado, pero sí apaga esa columna; con el coalesce el
+  // `or` conserva las demás.
+  //
+  // El sectorista se busca por la función de la migración 74 (no por el join a
+  // `core.usuarios`) porque el rol `sectorista` o `direccion_oaipcs` no ve la
+  // fila del compañero. El último revisor sigue viniendo del historial, que aún
+  // depende de esa RLS: sólo acierta para `administrador`. Ver pendiente en
+  // `docs/06_operacion/migraciones-neon-estado.md`.
   const porTexto = filtroTexto(
-    ["a.codigo_alerta", "a.titulo", "coalesce(a.descripcion_riesgo, '')"],
+    [
+      "a.codigo_alerta",
+      "a.titulo",
+      "coalesce(a.descripcion_riesgo, '')",
+      "coalesce(nsr.nombre, su.nombre, '')",
+      "coalesce(ar.ultimo_revisor, '')",
+    ],
     query.q,
     bind,
   );
@@ -436,7 +584,11 @@ export async function listAlerts(
     where.push(`a.distrito_id = ${bind(id)}`);
   }
   const estado = query.estado?.trim();
-  if (estado && ESTADOS.has(estado)) {
+  if (estado === "Pendiente") {
+    // Filtro binario: «Pendiente» es todo lo que no está atendida, no sólo
+    // «Pendiente de revisión».
+    where.push(ALERT_PENDIENTE);
+  } else if (estado && ESTADOS.has(estado)) {
     where.push(`${ALERT_STATE} = ${bind(estado)}`);
   }
 
@@ -450,7 +602,7 @@ export async function listAlerts(
   // Archivo: no es un estado ni un borrado lógico. Por omisión las archivadas
   // salen de la cola de trabajo; `archivados=true` las lista. La papelera las
   // sigue mostrando porque ya está acotada a las anuladas.
-  if (query.incluirArchivados) {
+  if (query.incluirArchivados === true || query.incluirArchivados === "true") {
     where.push("a.archivado_en is not null");
   } else if (!query.incluirAnulados) {
     where.push("a.archivado_en is null");
@@ -487,8 +639,88 @@ export async function getAlertById(
 ): Promise<AlertDetail | null> {
   // Se compara como texto para aceptar tanto el uuid como el código legible sin
   // arriesgar un 22P02 al castear cualquier entrada a uuid.
+  //
+  // Los datos heredados del caso vinculado se agregan aquí (y sólo aquí): la
+  // lista no necesita cargar actores ni demandas. Los topes de 20 y los órdenes
+  // se aplican dentro de cada subconsulta para que el resultado sea estable.
   const result = await client.query(
-    `select ${ALERT_SELECT}
+    `select ${ALERT_SELECT},
+            c.resumen_ejecutivo as caso_resumen,
+            (
+              select coalesce(json_agg(
+                       json_build_object(
+                         'id', x.id,
+                         'nombre', x.nombre,
+                         'cargo', x.cargo,
+                         'rol', x.rol
+                       ) order by x.orden
+                     ), '[]'::json)
+                from (
+                  select ac.actor_uid as id,
+                         ac.nombre_actual as nombre,
+                         ac.cargo_actual as cargo,
+                         ca.rol_en_caso as rol,
+                         row_number() over (
+                           order by ca.nivel_influencia desc nulls last,
+                                    ac.nombre_actual asc,
+                                    ac.actor_uid asc
+                         ) as orden
+                    from core.casos_actores ca
+                    join core.actores ac on ac.actor_uid = ca.actor_id
+                   where ca.caso_id = a.caso_id
+                     and ca.anulado_en is null
+                   order by ca.nivel_influencia desc nulls last,
+                            ac.nombre_actual asc,
+                            ac.actor_uid asc
+                   limit 20
+                ) x
+            ) as caso_actores,
+            (
+              select coalesce(json_agg(
+                       json_build_object(
+                         'id', x.id,
+                         'descripcion', x.descripcion,
+                         'estado', x.estado
+                       ) order by x.orden
+                     ), '[]'::json)
+                from (
+                  select d.id,
+                         coalesce(
+                           nullif(btrim(d.descripcion_demanda), ''),
+                           nullif(btrim(d.pedido_3p), ''),
+                           nullif(btrim(d.problema_3p), ''),
+                           nullif(btrim(d.propuesta_3p), '')
+                         ) as descripcion,
+                         replace(d.estado_atencion, '_', ' ') as estado,
+                         row_number() over (
+                           order by d.fecha_registro desc nulls last,
+                                    d.created_at desc,
+                                    d.id asc
+                         ) as orden
+                    from core.demandas d
+                   where d.caso_id = a.caso_id
+                     and d.anulado_en is null
+                   order by d.fecha_registro desc nulls last,
+                            d.created_at desc,
+                            d.id asc
+                   limit 20
+                ) x
+               where x.descripcion is not null
+            ) as caso_demandas,
+            -- Última actividad del expediente: el mayor updated_at entre el
+            -- propio caso, sus demandas, compromisos, hechos de cronología y
+            -- alertas vinculadas. greatest() ignora los nulos, así que un
+            -- agregado vacío no arrastra el resultado; si no hay caso, todas
+            -- las fuentes son nulas y el campo queda en null. No se filtra por
+            -- anulado_en: una anulación también es actividad del expediente.
+            greatest(
+              c.fecha_ultima_actualizacion,
+              c.updated_at,
+              (select max(dem.updated_at) from core.demandas dem where dem.caso_id = a.caso_id),
+              (select max(comp.updated_at) from core.compromisos comp where comp.caso_id = a.caso_id),
+              (select max(cron.updated_at) from core.caso_cronologia cron where cron.caso_id = a.caso_id),
+              (select max(alrt.updated_at) from core.alertas_tempranas alrt where alrt.caso_id = a.caso_id)
+            ) as caso_actualizado_en
      ${ALERT_FROM}
      where a.id::text = $1 or a.codigo_alerta = $1
      limit 1`,
@@ -513,7 +745,10 @@ export async function getAlertById(
   );
 
   return {
-    alert: mapAlert(row),
+    alert: {
+      ...mapAlert(row),
+      casoActualizadoEn: isoOrNull(row.caso_actualizado_en),
+    },
     demandas: demandas.rows.map((d) => ({
       id: d.id,
       descripcion: d.descripcion,
@@ -1231,6 +1466,115 @@ export async function createAlert(
   return detail;
 }
 
+/**
+ * Roles con potestad de dirección sobre el circuito de alertas.
+ */
+const ROLES_DIRECCION_FLUJO: ReadonlySet<string> = new Set([
+  "direccion_oaipcs",
+  "alta_direccion",
+]);
+
+const ROL_ADMINISTRADOR = "administrador";
+
+/**
+ * Quién recorre cada arista del circuito (§3.4 de `docs/03_ejecucion/mvp.md`).
+ *
+ * Es la misma tabla que pinta la SPA (`ACCIONES_POR_PASO`), pero aquí manda:
+ * el cliente no decide el flujo. `direccion` abrevia los dos roles de
+ * dirección; cualquier arista ausente queda cerrada —incluido reabrir desde el
+ * paso 5, que la Guía prohíbe («5 → ninguna»).
+ */
+type RolFlujo = "sectorista" | "direccion" | "servicio_agente";
+
+const TRANSICIONES_LEGALES: Readonly<Record<string, readonly RolFlujo[]>> = {
+  "1>2": ["sectorista"],
+  "2>3": ["direccion"],
+  "2>1": ["sectorista"],
+  "3>4": ["servicio_agente"],
+  "3>2": ["direccion"],
+  "3>1": ["direccion"],
+  "4>5": ["sectorista"],
+};
+
+function rolRecorreArista(
+  rolCodigo: string,
+  exigidos: readonly RolFlujo[],
+): boolean {
+  return exigidos.some((exigido) =>
+    exigido === "direccion"
+      ? ROLES_DIRECCION_FLUJO.has(rolCodigo)
+      : exigido === rolCodigo,
+  );
+}
+
+/**
+ * Guardia de dirección del flujo (E10).
+ *
+ * Antes el PATCH aceptaba cualquier `pasoActual`: un sectorista podía rebobinar
+ * la alerta y cualquier rol podía saltar a la aprobación definitiva o darla por
+ * atendida. Ahora sólo se recorre una arista con el rol que la Guía le asigna, y
+ * `administrador` puede corregir cualquier paso.
+ *
+ * Se evalúa sólo cuando el paso cambia: reenviar el mismo valor sigue siendo un
+ * no-op sin traza, porque la SPA repite el paso al pulsar sin comprobarlo.
+ *
+ * Excepción deliberada: el «Deshacer» de la SPA devuelve al paso previo exacto.
+ * Se permite retroceder a quien hizo el último cambio según
+ * `core.alerta_revision` —no a cualquier portador del rol— y sólo por esa
+ * traza, nunca porque el cliente lo afirme.
+ */
+async function validarTransicionPaso(
+  client: PoolClient,
+  session: WriteSession,
+  alertaId: string,
+  desde: unknown,
+  hasta: number,
+): Promise<void> {
+  // Un `NULL` en `paso_actual` no describe un punto del circuito: sin origen no
+  // hay arista que validar, y bloquearlo rompería las alertas del legado.
+  if (desde === null || desde === undefined) return;
+  const actual = Number(desde);
+  if (!Number.isFinite(actual)) return;
+  if (hasta === actual) return;
+  if (session.rolCodigo === ROL_ADMINISTRADOR) return;
+
+  const exigidos = TRANSICIONES_LEGALES[`${actual}>${hasta}`];
+  if (exigidos && rolRecorreArista(session.rolCodigo, exigidos)) return;
+
+  if (
+    hasta < actual &&
+    (await esAutorDelUltimoCambio(client, alertaId, session.usuarioId))
+  ) {
+    return;
+  }
+
+  throw new ApiError(
+    409,
+    hasta < actual
+      ? "No puede devolver la alerta a un paso anterior: sólo quien hizo el último cambio, o administración, puede deshacerlo."
+      : "Ese paso no corresponde a su rol en el circuito de alertas.",
+    "TRANSICION_NO_PERMITIDA",
+  );
+}
+
+/** `true` si el usuario registró la última revisión de la alerta. */
+async function esAutorDelUltimoCambio(
+  client: PoolClient,
+  alertaId: string,
+  usuarioId: string,
+): Promise<boolean> {
+  const result = await client.query<{ usuario_id: string | null }>(
+    `select usuario_id
+       from core.alerta_revision
+      where alerta_id = $1::uuid
+      order by created_at desc, id desc
+      limit 1`,
+    [alertaId],
+  );
+  const autor = result.rows[0]?.usuario_id;
+  return Boolean(autor) && autor === usuarioId;
+}
+
 export async function updateAlert(
   client: PoolClient,
   session: WriteSession,
@@ -1254,6 +1598,15 @@ export async function updateAlert(
   let pasoNuevo: number | null = null;
   if (paso.present) {
     pasoNuevo = intIn(paso.value, 1, 99);
+    // Corta antes de escribir: una transición ilegal no debe tocar la fila ni
+    // dejar traza de revisión.
+    await validarTransicionPaso(
+      client,
+      session,
+      String(row.id),
+      row.paso_actual,
+      pasoNuevo,
+    );
     add("paso_actual", pasoNuevo);
   }
 

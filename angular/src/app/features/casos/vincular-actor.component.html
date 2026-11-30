@@ -1,5 +1,11 @@
-<div class="drawer-scrim">
-  <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="vincular-actor-titulo">
+<div class="drawer-scrim" (click)="alFondo($event)">
+  <aside
+    #panel
+    class="drawer"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="vincular-actor-titulo"
+  >
     <header class="drawer-head">
       <div>
         <p class="evento-panel-codigo">{{ codigoCaso() }}</p>
@@ -87,39 +93,9 @@
               }
             </select>
             <span class="form-hint">
-              Apoyo, Oposición, Neutral o No dialogante. No se asume un valor.
+              Dialogante, Legitimante o Conflictivo. No se asume un valor.
             </span>
           </label>
-
-          <label class="form-campo">
-            <span>
-              Nivel de influencia (1–100)
-              @if (requiereNivel()) {
-                <span aria-hidden="true">*</span>
-              }
-            </span>
-            <input
-              class="form-input"
-              type="number"
-              min="1"
-              max="100"
-              [value]="nivelInfluencia()"
-              (input)="alCambiarNivel($event)"
-            />
-          </label>
-
-          @if (vinculo()?.rolEnCaso) {
-            <label class="form-campo">
-              <span>Rol en el caso</span>
-              <input
-                class="form-input"
-                type="text"
-                maxlength="120"
-                [value]="rolEnCaso()"
-                (input)="alCambiarRol($event)"
-              />
-            </label>
-          }
 
           @if (vinculo()?.vigencia) {
             <label class="form-campo">
@@ -133,8 +109,8 @@
             </label>
           } @else {
             <p class="form-hint">
-              El rol en el caso y la vigencia requieren la migración 50 de
-              <code>core.casos_actores</code>; hoy no se capturan.
+              La vigencia requiere la migración 50 de <code>core.casos_actores</code>; hoy no se
+              captura.
             </p>
           }
 

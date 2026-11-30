@@ -1,0 +1,707 @@
+{
+  "tarea": "B2 casos_actores",
+  "generado_en": "2026-11-30T06:49:35.206918+00:00",
+  "pares": [
+    {
+      "caso_id": "0875694e-68e8-4bb2-a972-dd101e3543cc",
+      "actor_id": "611e9694-e93f-4bb3-bdfa-3c12f55ad7f5"
+    },
+    {
+      "caso_id": "0875694e-68e8-4bb2-a972-dd101e3543cc",
+      "actor_id": "c7b02451-92bb-41cd-9053-957b118c3676"
+    },
+    {
+      "caso_id": "0875694e-68e8-4bb2-a972-dd101e3543cc",
+      "actor_id": "c914d82f-8179-4025-8159-8ec7ca8764a6"
+    },
+    {
+      "caso_id": "0abe46a6-1402-4f38-8e0a-6e25ed5437a7",
+      "actor_id": "33a3bb74-1ced-4915-ad18-6d126666c797"
+    },
+    {
+      "caso_id": "0abe46a6-1402-4f38-8e0a-6e25ed5437a7",
+      "actor_id": "3c894781-7538-4483-bc3a-e77bb8026e20"
+    },
+    {
+      "caso_id": "0abe46a6-1402-4f38-8e0a-6e25ed5437a7",
+      "actor_id": "4a4b2399-c244-4dbf-ad01-78c0c9eb82ac"
+    },
+    {
+      "caso_id": "0abe46a6-1402-4f38-8e0a-6e25ed5437a7",
+      "actor_id": "a9d4bfa7-ad89-4c2c-bbb4-c832db12fb04"
+    },
+    {
+      "caso_id": "0abe46a6-1402-4f38-8e0a-6e25ed5437a7",
+      "actor_id": "b69c87e4-908c-4e48-b64a-82a02e268f7f"
+    },
+    {
+      "caso_id": "1662b8ea-7ee9-445d-95cc-0ad57dc394d0",
+      "actor_id": "22dfa80c-ba1a-4922-9930-37c7ee4e1528"
+    },
+    {
+      "caso_id": "1662b8ea-7ee9-445d-95cc-0ad57dc394d0",
+      "actor_id": "4888072d-52ab-4060-a2e3-668f74eca1d0"
+    },
+    {
+      "caso_id": "1662b8ea-7ee9-445d-95cc-0ad57dc394d0",
+      "actor_id": "62270dfb-38ab-4e73-9dab-48eab238ffa9"
+    },
+    {
+      "caso_id": "1662b8ea-7ee9-445d-95cc-0ad57dc394d0",
+      "actor_id": "d9995dce-1d1f-4532-bba4-eec2259609e3"
+    },
+    {
+      "caso_id": "1c498c8a-ee79-48c6-9f9e-e4475e6f8c2e",
+      "actor_id": "4a4b2399-c244-4dbf-ad01-78c0c9eb82ac"
+    },
+    {
+      "caso_id": "1c498c8a-ee79-48c6-9f9e-e4475e6f8c2e",
+      "actor_id": "5fbdb447-d59c-41b4-a1bd-3d9767c79aab"
+    },
+    {
+      "caso_id": "1c498c8a-ee79-48c6-9f9e-e4475e6f8c2e",
+      "actor_id": "b9127674-7fef-462c-9255-17e6982a0e54"
+    },
+    {
+      "caso_id": "1c498c8a-ee79-48c6-9f9e-e4475e6f8c2e",
+      "actor_id": "e401aca9-523f-4dfa-bd22-da81f7037974"
+    },
+    {
+      "caso_id": "1ddf5690-f24f-47e0-9c3a-e7990ef956bd",
+      "actor_id": "3ef92304-aa97-4f69-b325-179919d4486c"
+    },
+    {
+      "caso_id": "1ddf5690-f24f-47e0-9c3a-e7990ef956bd",
+      "actor_id": "4a4b2399-c244-4dbf-ad01-78c0c9eb82ac"
+    },
+    {
+      "caso_id": "1ddf5690-f24f-47e0-9c3a-e7990ef956bd",
+      "actor_id": "98499d1e-fc59-4f6f-85e8-1eb8457a45a2"
+    },
+    {
+      "caso_id": "1ddf5690-f24f-47e0-9c3a-e7990ef956bd",
+      "actor_id": "d7d73d34-a3f0-4d62-8ab2-718170f0898a"
+    },
+    {
+      "caso_id": "21b43ede-6348-4330-baa4-a1166c00e1f0",
+      "actor_id": "06eff884-9ea7-44d2-8adf-75986523d6e3"
+    },
+    {
+      "caso_id": "21b43ede-6348-4330-baa4-a1166c00e1f0",
+      "actor_id": "4888072d-52ab-4060-a2e3-668f74eca1d0"
+    },
+    {
+      "caso_id": "21b43ede-6348-4330-baa4-a1166c00e1f0",
+      "actor_id": "4a4b2399-c244-4dbf-ad01-78c0c9eb82ac"
+    },
+    {
+      "caso_id": "21b43ede-6348-4330-baa4-a1166c00e1f0",
+      "actor_id": "56ba3fab-e018-4225-bf58-de461421a8b6"
+    },
+    {
+      "caso_id": "21b43ede-6348-4330-baa4-a1166c00e1f0",
+      "actor_id": "70eccd9f-4b26-4e37-948b-884c081ca759"
+    },
+    {
+      "caso_id": "21b43ede-6348-4330-baa4-a1166c00e1f0",
+      "actor_id": "80589038-94af-4e11-90b7-38620a393df9"
+    },
+    {
+      "caso_id": "21b43ede-6348-4330-baa4-a1166c00e1f0",
+      "actor_id": "a52e882c-5ffb-49ee-897a-7b86e685e1bf"
+    },
+    {
+      "caso_id": "21b43ede-6348-4330-baa4-a1166c00e1f0",
+      "actor_id": "a5a2a708-7c96-4131-8ba8-a315c4d8540e"
+    },
+    {
+      "caso_id": "21b43ede-6348-4330-baa4-a1166c00e1f0",
+      "actor_id": "e0109692-d0db-4127-892e-adb34db40e9f"
+    },
+    {
+      "caso_id": "21b43ede-6348-4330-baa4-a1166c00e1f0",
+      "actor_id": "e401aca9-523f-4dfa-bd22-da81f7037974"
+    },
+    {
+      "caso_id": "21b43ede-6348-4330-baa4-a1166c00e1f0",
+      "actor_id": "e640e7d0-f4c3-49b2-b75c-d67a82906355"
+    },
+    {
+      "caso_id": "25c62486-8629-4763-81d5-94d3e49851c8",
+      "actor_id": "134603ba-76c1-4baf-94ae-f32e264dfa4a"
+    },
+    {
+      "caso_id": "25c62486-8629-4763-81d5-94d3e49851c8",
+      "actor_id": "4a4b2399-c244-4dbf-ad01-78c0c9eb82ac"
+    },
+    {
+      "caso_id": "25c62486-8629-4763-81d5-94d3e49851c8",
+      "actor_id": "7a15231b-5278-4d02-bab2-2c4e817da90e"
+    },
+    {
+      "caso_id": "25c62486-8629-4763-81d5-94d3e49851c8",
+      "actor_id": "accf5070-bd1e-465e-9743-ded0af591684"
+    },
+    {
+      "caso_id": "25c62486-8629-4763-81d5-94d3e49851c8",
+      "actor_id": "ba5a8e7b-ac61-4bca-a40c-bbade71de1af"
+    },
+    {
+      "caso_id": "25c62486-8629-4763-81d5-94d3e49851c8",
+      "actor_id": "d32ff0f7-5d3a-4bb0-bf6f-61ff7ae93610"
+    },
+    {
+      "caso_id": "29e86bcf-e3ed-4657-99ea-2be454aaa611",
+      "actor_id": "3e7cb4e3-76f9-454e-b4de-48fb28cecb84"
+    },
+    {
+      "caso_id": "29e86bcf-e3ed-4657-99ea-2be454aaa611",
+      "actor_id": "53dd0a89-9585-4826-8fa7-b6422037ad18"
+    },
+    {
+      "caso_id": "29e86bcf-e3ed-4657-99ea-2be454aaa611",
+      "actor_id": "7043b543-7f5c-4463-8348-d62f3317305e"
+    },
+    {
+      "caso_id": "29e86bcf-e3ed-4657-99ea-2be454aaa611",
+      "actor_id": "80589038-94af-4e11-90b7-38620a393df9"
+    },
+    {
+      "caso_id": "29e86bcf-e3ed-4657-99ea-2be454aaa611",
+      "actor_id": "d60def64-c281-47a5-a8d9-8a6e1875a79a"
+    },
+    {
+      "caso_id": "29e86bcf-e3ed-4657-99ea-2be454aaa611",
+      "actor_id": "e401aca9-523f-4dfa-bd22-da81f7037974"
+    },
+    {
+      "caso_id": "29e86bcf-e3ed-4657-99ea-2be454aaa611",
+      "actor_id": "f9b71d05-7694-4c0d-bd7c-3f6ad8e2856f"
+    },
+    {
+      "caso_id": "2d2b362d-b10d-4617-a9d5-99fd756cd558",
+      "actor_id": "4a4b2399-c244-4dbf-ad01-78c0c9eb82ac"
+    },
+    {
+      "caso_id": "2d2b362d-b10d-4617-a9d5-99fd756cd558",
+      "actor_id": "5d922466-ac81-4887-af64-5c62b8dce993"
+    },
+    {
+      "caso_id": "2d2b362d-b10d-4617-a9d5-99fd756cd558",
+      "actor_id": "9b1f0ebf-6a2c-4b2b-8ac8-24bed0961e9b"
+    },
+    {
+      "caso_id": "2d2b362d-b10d-4617-a9d5-99fd756cd558",
+      "actor_id": "d60def64-c281-47a5-a8d9-8a6e1875a79a"
+    },
+    {
+      "caso_id": "34cea09c-6fdf-4da2-8732-1f40ed51fa26",
+      "actor_id": "0047335f-70bb-447f-9283-0331685c0b6a"
+    },
+    {
+      "caso_id": "34cea09c-6fdf-4da2-8732-1f40ed51fa26",
+      "actor_id": "27e7d0c5-efb3-4b9b-944d-17195395a3bb"
+    },
+    {
+      "caso_id": "34cea09c-6fdf-4da2-8732-1f40ed51fa26",
+      "actor_id": "4888072d-52ab-4060-a2e3-668f74eca1d0"
+    },
+    {
+      "caso_id": "34cea09c-6fdf-4da2-8732-1f40ed51fa26",
+      "actor_id": "5c00ebe7-5301-4614-bf3d-ed6f15be096e"
+    },
+    {
+      "caso_id": "34cea09c-6fdf-4da2-8732-1f40ed51fa26",
+      "actor_id": "bc13689a-f651-43fa-bbd3-9f779ac2f492"
+    },
+    {
+      "caso_id": "34cea09c-6fdf-4da2-8732-1f40ed51fa26",
+      "actor_id": "e640e7d0-f4c3-49b2-b75c-d67a82906355"
+    },
+    {
+      "caso_id": "39c091af-b98b-4a38-aa17-8914923560cd",
+      "actor_id": "3d166ec9-7649-467f-a2cd-d4082108e09f"
+    },
+    {
+      "caso_id": "39c091af-b98b-4a38-aa17-8914923560cd",
+      "actor_id": "3eceb769-6b19-4791-ac01-35770ad0b885"
+    },
+    {
+      "caso_id": "39c091af-b98b-4a38-aa17-8914923560cd",
+      "actor_id": "4753c4b7-d83c-4f1e-9b12-a7f892c2c76f"
+    },
+    {
+      "caso_id": "43629500-8c6d-4521-b448-84636150067c",
+      "actor_id": "4a4b2399-c244-4dbf-ad01-78c0c9eb82ac"
+    },
+    {
+      "caso_id": "43629500-8c6d-4521-b448-84636150067c",
+      "actor_id": "649ae83b-3e9b-4089-b2e6-fec1b1c8d1b2"
+    },
+    {
+      "caso_id": "43629500-8c6d-4521-b448-84636150067c",
+      "actor_id": "7ac74ce1-b39c-4ff8-ae60-644700d0475c"
+    },
+    {
+      "caso_id": "43629500-8c6d-4521-b448-84636150067c",
+      "actor_id": "bb584e11-d50b-4243-95e8-70effdf1b47c"
+    },
+    {
+      "caso_id": "492b5f31-233f-410d-9b52-3e8365144fd0",
+      "actor_id": "06eff884-9ea7-44d2-8adf-75986523d6e3"
+    },
+    {
+      "caso_id": "492b5f31-233f-410d-9b52-3e8365144fd0",
+      "actor_id": "0e08dd92-ad23-40d8-98b1-563fb9c2624e"
+    },
+    {
+      "caso_id": "492b5f31-233f-410d-9b52-3e8365144fd0",
+      "actor_id": "136d93b7-66b5-4bc4-8b7c-6a93b29fb956"
+    },
+    {
+      "caso_id": "492b5f31-233f-410d-9b52-3e8365144fd0",
+      "actor_id": "2c5f2a64-1306-48a7-9ec5-9f0969f37681"
+    },
+    {
+      "caso_id": "492b5f31-233f-410d-9b52-3e8365144fd0",
+      "actor_id": "3c894781-7538-4483-bc3a-e77bb8026e20"
+    },
+    {
+      "caso_id": "492b5f31-233f-410d-9b52-3e8365144fd0",
+      "actor_id": "4a4b2399-c244-4dbf-ad01-78c0c9eb82ac"
+    },
+    {
+      "caso_id": "492b5f31-233f-410d-9b52-3e8365144fd0",
+      "actor_id": "68b895d7-3651-42f9-a5f6-8b08e57ad81d"
+    },
+    {
+      "caso_id": "492b5f31-233f-410d-9b52-3e8365144fd0",
+      "actor_id": "70eccd9f-4b26-4e37-948b-884c081ca759"
+    },
+    {
+      "caso_id": "492b5f31-233f-410d-9b52-3e8365144fd0",
+      "actor_id": "763aae8f-28c6-4dce-96ae-793adfb1857e"
+    },
+    {
+      "caso_id": "492b5f31-233f-410d-9b52-3e8365144fd0",
+      "actor_id": "79208333-26e6-4ff7-9e0e-ae0d81a838a4"
+    },
+    {
+      "caso_id": "492b5f31-233f-410d-9b52-3e8365144fd0",
+      "actor_id": "856a6f6a-68a1-41b1-afe0-4110512bacc8"
+    },
+    {
+      "caso_id": "492b5f31-233f-410d-9b52-3e8365144fd0",
+      "actor_id": "b69c87e4-908c-4e48-b64a-82a02e268f7f"
+    },
+    {
+      "caso_id": "492b5f31-233f-410d-9b52-3e8365144fd0",
+      "actor_id": "c6009d34-797a-42e6-b8e0-94f2bccfaf43"
+    },
+    {
+      "caso_id": "4b23bf41-a361-445d-ba58-5a713524428a",
+      "actor_id": "4888072d-52ab-4060-a2e3-668f74eca1d0"
+    },
+    {
+      "caso_id": "4b23bf41-a361-445d-ba58-5a713524428a",
+      "actor_id": "4a4b2399-c244-4dbf-ad01-78c0c9eb82ac"
+    },
+    {
+      "caso_id": "4b23bf41-a361-445d-ba58-5a713524428a",
+      "actor_id": "4c023522-96f9-4d82-a014-71223e1a571b"
+    },
+    {
+      "caso_id": "4b23bf41-a361-445d-ba58-5a713524428a",
+      "actor_id": "70eccd9f-4b26-4e37-948b-884c081ca759"
+    },
+    {
+      "caso_id": "4b23bf41-a361-445d-ba58-5a713524428a",
+      "actor_id": "fb1bf6de-2603-4ec8-94d3-5a3408168d8f"
+    },
+    {
+      "caso_id": "654f5056-022b-4316-93c8-083d3d562ed9",
+      "actor_id": "1ae80b55-b10d-4199-ad08-f38640db8548"
+    },
+    {
+      "caso_id": "654f5056-022b-4316-93c8-083d3d562ed9",
+      "actor_id": "3592026d-12b1-4216-be2a-2e81ac88425f"
+    },
+    {
+      "caso_id": "654f5056-022b-4316-93c8-083d3d562ed9",
+      "actor_id": "654b5b9a-71ed-487c-8cac-367ec84f4065"
+    },
+    {
+      "caso_id": "654f5056-022b-4316-93c8-083d3d562ed9",
+      "actor_id": "a5a2a708-7c96-4131-8ba8-a315c4d8540e"
+    },
+    {
+      "caso_id": "6e53ff24-4513-4469-b469-008c945ec7a7",
+      "actor_id": "0047335f-70bb-447f-9283-0331685c0b6a"
+    },
+    {
+      "caso_id": "6e53ff24-4513-4469-b469-008c945ec7a7",
+      "actor_id": "126fc6c5-30b5-4242-8168-2870a942fb3e"
+    },
+    {
+      "caso_id": "6e53ff24-4513-4469-b469-008c945ec7a7",
+      "actor_id": "23c0e87a-d482-44f2-8792-41a1232b2ac6"
+    },
+    {
+      "caso_id": "6e53ff24-4513-4469-b469-008c945ec7a7",
+      "actor_id": "3e7cb4e3-76f9-454e-b4de-48fb28cecb84"
+    },
+    {
+      "caso_id": "6e53ff24-4513-4469-b469-008c945ec7a7",
+      "actor_id": "43d7e1ee-b9e0-4280-a22b-b7b4e8a69208"
+    },
+    {
+      "caso_id": "6e53ff24-4513-4469-b469-008c945ec7a7",
+      "actor_id": "4a4b2399-c244-4dbf-ad01-78c0c9eb82ac"
+    },
+    {
+      "caso_id": "6e53ff24-4513-4469-b469-008c945ec7a7",
+      "actor_id": "62270dfb-38ab-4e73-9dab-48eab238ffa9"
+    },
+    {
+      "caso_id": "6e53ff24-4513-4469-b469-008c945ec7a7",
+      "actor_id": "70ba9960-ef49-4a64-bac3-5c32111c7b56"
+    },
+    {
+      "caso_id": "6e53ff24-4513-4469-b469-008c945ec7a7",
+      "actor_id": "bdfd2116-1afe-4a9d-9fbb-ef156e58855c"
+    },
+    {
+      "caso_id": "6e53ff24-4513-4469-b469-008c945ec7a7",
+      "actor_id": "f7ce342e-a8ed-410e-b46a-ac387d569905"
+    },
+    {
+      "caso_id": "710f2bb1-374b-4603-869d-dd65f225e930",
+      "actor_id": "4a4b2399-c244-4dbf-ad01-78c0c9eb82ac"
+    },
+    {
+      "caso_id": "710f2bb1-374b-4603-869d-dd65f225e930",
+      "actor_id": "56ba3fab-e018-4225-bf58-de461421a8b6"
+    },
+    {
+      "caso_id": "710f2bb1-374b-4603-869d-dd65f225e930",
+      "actor_id": "649ae83b-3e9b-4089-b2e6-fec1b1c8d1b2"
+    },
+    {
+      "caso_id": "710f2bb1-374b-4603-869d-dd65f225e930",
+      "actor_id": "ede8da54-e864-426c-ab19-8cd965db01cd"
+    },
+    {
+      "caso_id": "75f1de99-b8fa-49f5-bf48-3330c444993f",
+      "actor_id": "0181d529-15d0-4c42-ad5e-43a8d4f6cb8e"
+    },
+    {
+      "caso_id": "75f1de99-b8fa-49f5-bf48-3330c444993f",
+      "actor_id": "134603ba-76c1-4baf-94ae-f32e264dfa4a"
+    },
+    {
+      "caso_id": "75f1de99-b8fa-49f5-bf48-3330c444993f",
+      "actor_id": "53dd0a89-9585-4826-8fa7-b6422037ad18"
+    },
+    {
+      "caso_id": "75f1de99-b8fa-49f5-bf48-3330c444993f",
+      "actor_id": "629637ab-d039-47d0-9965-244d75dbb6c5"
+    },
+    {
+      "caso_id": "75f1de99-b8fa-49f5-bf48-3330c444993f",
+      "actor_id": "a5a2a708-7c96-4131-8ba8-a315c4d8540e"
+    },
+    {
+      "caso_id": "75f1de99-b8fa-49f5-bf48-3330c444993f",
+      "actor_id": "ae4c15ee-8e83-4455-aa12-4d5ec7bc9c9c"
+    },
+    {
+      "caso_id": "75f1de99-b8fa-49f5-bf48-3330c444993f",
+      "actor_id": "b69c87e4-908c-4e48-b64a-82a02e268f7f"
+    },
+    {
+      "caso_id": "781a2eab-79b3-4b60-85a8-9598ec25a81f",
+      "actor_id": "4888072d-52ab-4060-a2e3-668f74eca1d0"
+    },
+    {
+      "caso_id": "781a2eab-79b3-4b60-85a8-9598ec25a81f",
+      "actor_id": "70ba9960-ef49-4a64-bac3-5c32111c7b56"
+    },
+    {
+      "caso_id": "781a2eab-79b3-4b60-85a8-9598ec25a81f",
+      "actor_id": "70eccd9f-4b26-4e37-948b-884c081ca759"
+    },
+    {
+      "caso_id": "781a2eab-79b3-4b60-85a8-9598ec25a81f",
+      "actor_id": "a8238bcd-dadd-4f9c-91bb-3cd4e5740438"
+    },
+    {
+      "caso_id": "781a2eab-79b3-4b60-85a8-9598ec25a81f",
+      "actor_id": "f9ea6373-3ae4-4efc-ab88-6693284ff3de"
+    },
+    {
+      "caso_id": "7c81ab23-62f4-4799-9cd1-9d3cabe2ef0d",
+      "actor_id": "02c5aa51-b4fc-438c-bdb7-4b891befa289"
+    },
+    {
+      "caso_id": "7c81ab23-62f4-4799-9cd1-9d3cabe2ef0d",
+      "actor_id": "172b20e2-3a91-4ead-808c-5c10bcafd836"
+    },
+    {
+      "caso_id": "7c81ab23-62f4-4799-9cd1-9d3cabe2ef0d",
+      "actor_id": "29f481d8-b152-4612-b9e0-1b76c688b413"
+    },
+    {
+      "caso_id": "7c81ab23-62f4-4799-9cd1-9d3cabe2ef0d",
+      "actor_id": "b7bce98d-a183-420c-8972-3f4af1e8e1fe"
+    },
+    {
+      "caso_id": "7c81ab23-62f4-4799-9cd1-9d3cabe2ef0d",
+      "actor_id": "c6b44b96-d9cc-4fdd-884f-cb8148385fa7"
+    },
+    {
+      "caso_id": "7d30cb36-46aa-4b78-90ac-0ac79b013f9e",
+      "actor_id": "7043b543-7f5c-4463-8348-d62f3317305e"
+    },
+    {
+      "caso_id": "7d30cb36-46aa-4b78-90ac-0ac79b013f9e",
+      "actor_id": "80589038-94af-4e11-90b7-38620a393df9"
+    },
+    {
+      "caso_id": "7d30cb36-46aa-4b78-90ac-0ac79b013f9e",
+      "actor_id": "87704ae8-a75d-4819-9bf5-494f45b34bbb"
+    },
+    {
+      "caso_id": "7d30cb36-46aa-4b78-90ac-0ac79b013f9e",
+      "actor_id": "d60def64-c281-47a5-a8d9-8a6e1875a79a"
+    },
+    {
+      "caso_id": "7d30cb36-46aa-4b78-90ac-0ac79b013f9e",
+      "actor_id": "e401aca9-523f-4dfa-bd22-da81f7037974"
+    },
+    {
+      "caso_id": "86040c3a-e81e-46ba-a564-f5d7e351c78c",
+      "actor_id": "27e22a68-ff54-49d8-8376-37a0fac6b1f7"
+    },
+    {
+      "caso_id": "86040c3a-e81e-46ba-a564-f5d7e351c78c",
+      "actor_id": "29f481d8-b152-4612-b9e0-1b76c688b413"
+    },
+    {
+      "caso_id": "86040c3a-e81e-46ba-a564-f5d7e351c78c",
+      "actor_id": "47bbcdda-5c9f-487e-bc62-2aeab299307f"
+    },
+    {
+      "caso_id": "86040c3a-e81e-46ba-a564-f5d7e351c78c",
+      "actor_id": "70ba9960-ef49-4a64-bac3-5c32111c7b56"
+    },
+    {
+      "caso_id": "86040c3a-e81e-46ba-a564-f5d7e351c78c",
+      "actor_id": "70eccd9f-4b26-4e37-948b-884c081ca759"
+    },
+    {
+      "caso_id": "86040c3a-e81e-46ba-a564-f5d7e351c78c",
+      "actor_id": "cf2cce2d-ccc1-4e7a-8de8-1560db625446"
+    },
+    {
+      "caso_id": "86040c3a-e81e-46ba-a564-f5d7e351c78c",
+      "actor_id": "d18cd123-d906-4f8d-b9b6-b245f18d78a7"
+    },
+    {
+      "caso_id": "86040c3a-e81e-46ba-a564-f5d7e351c78c",
+      "actor_id": "e0109692-d0db-4127-892e-adb34db40e9f"
+    },
+    {
+      "caso_id": "8676ce35-2456-4754-b37b-01ab44427886",
+      "actor_id": "1f458d7b-2dc6-4617-8293-4bcc05fc39b8"
+    },
+    {
+      "caso_id": "8676ce35-2456-4754-b37b-01ab44427886",
+      "actor_id": "4a4b2399-c244-4dbf-ad01-78c0c9eb82ac"
+    },
+    {
+      "caso_id": "8676ce35-2456-4754-b37b-01ab44427886",
+      "actor_id": "61195572-5d66-4d66-b7b4-c97718c4c3a0"
+    },
+    {
+      "caso_id": "8676ce35-2456-4754-b37b-01ab44427886",
+      "actor_id": "70ba9960-ef49-4a64-bac3-5c32111c7b56"
+    },
+    {
+      "caso_id": "8676ce35-2456-4754-b37b-01ab44427886",
+      "actor_id": "b121a60b-6423-4be0-8f2b-84c04127f48e"
+    },
+    {
+      "caso_id": "8676ce35-2456-4754-b37b-01ab44427886",
+      "actor_id": "e1d7d5d8-0391-4070-9e60-d936d72fce47"
+    },
+    {
+      "caso_id": "8676ce35-2456-4754-b37b-01ab44427886",
+      "actor_id": "ffe3f99e-5062-409a-8c37-2d30dc2bd157"
+    },
+    {
+      "caso_id": "88431141-f918-4f78-9775-11555aef32ec",
+      "actor_id": "4888072d-52ab-4060-a2e3-668f74eca1d0"
+    },
+    {
+      "caso_id": "88431141-f918-4f78-9775-11555aef32ec",
+      "actor_id": "886876f0-85f2-40e2-ac8f-e23434d46d93"
+    },
+    {
+      "caso_id": "88431141-f918-4f78-9775-11555aef32ec",
+      "actor_id": "b0fd885f-bb66-409a-b57c-46aa4f53fb36"
+    },
+    {
+      "caso_id": "88431141-f918-4f78-9775-11555aef32ec",
+      "actor_id": "fedefa68-44ff-46a7-9947-4eb560515ddb"
+    },
+    {
+      "caso_id": "9373ad12-ded1-4484-b33f-05228422f24d",
+      "actor_id": "06eff884-9ea7-44d2-8adf-75986523d6e3"
+    },
+    {
+      "caso_id": "9373ad12-ded1-4484-b33f-05228422f24d",
+      "actor_id": "3e7cb4e3-76f9-454e-b4de-48fb28cecb84"
+    },
+    {
+      "caso_id": "9373ad12-ded1-4484-b33f-05228422f24d",
+      "actor_id": "7043b543-7f5c-4463-8348-d62f3317305e"
+    },
+    {
+      "caso_id": "9373ad12-ded1-4484-b33f-05228422f24d",
+      "actor_id": "70eccd9f-4b26-4e37-948b-884c081ca759"
+    },
+    {
+      "caso_id": "9373ad12-ded1-4484-b33f-05228422f24d",
+      "actor_id": "80589038-94af-4e11-90b7-38620a393df9"
+    },
+    {
+      "caso_id": "9373ad12-ded1-4484-b33f-05228422f24d",
+      "actor_id": "9e7e9326-fc8a-48c5-8171-5191b3b88505"
+    },
+    {
+      "caso_id": "9373ad12-ded1-4484-b33f-05228422f24d",
+      "actor_id": "a5a2a708-7c96-4131-8ba8-a315c4d8540e"
+    },
+    {
+      "caso_id": "9373ad12-ded1-4484-b33f-05228422f24d",
+      "actor_id": "e401aca9-523f-4dfa-bd22-da81f7037974"
+    },
+    {
+      "caso_id": "b52f1a9c-7cee-4685-bf12-34e1c6fd39f9",
+      "actor_id": "158c7f62-7869-4896-9866-2d2e1d5b59e1"
+    },
+    {
+      "caso_id": "b52f1a9c-7cee-4685-bf12-34e1c6fd39f9",
+      "actor_id": "4888072d-52ab-4060-a2e3-668f74eca1d0"
+    },
+    {
+      "caso_id": "b52f1a9c-7cee-4685-bf12-34e1c6fd39f9",
+      "actor_id": "654b5b9a-71ed-487c-8cac-367ec84f4065"
+    },
+    {
+      "caso_id": "b52f1a9c-7cee-4685-bf12-34e1c6fd39f9",
+      "actor_id": "8e4c1ca2-8c39-456f-87c1-47ef531f36ea"
+    },
+    {
+      "caso_id": "b52f1a9c-7cee-4685-bf12-34e1c6fd39f9",
+      "actor_id": "a5a2a708-7c96-4131-8ba8-a315c4d8540e"
+    },
+    {
+      "caso_id": "bd4ff4cb-7151-4dfa-9024-2984359f3625",
+      "actor_id": "1e0b2505-20c6-410b-9e19-968a0a87226d"
+    },
+    {
+      "caso_id": "bd4ff4cb-7151-4dfa-9024-2984359f3625",
+      "actor_id": "3921684b-6234-44b5-8713-965531810724"
+    },
+    {
+      "caso_id": "bd4ff4cb-7151-4dfa-9024-2984359f3625",
+      "actor_id": "4a4b2399-c244-4dbf-ad01-78c0c9eb82ac"
+    },
+    {
+      "caso_id": "bd4ff4cb-7151-4dfa-9024-2984359f3625",
+      "actor_id": "5fbdb447-d59c-41b4-a1bd-3d9767c79aab"
+    },
+    {
+      "caso_id": "bd4ff4cb-7151-4dfa-9024-2984359f3625",
+      "actor_id": "671b6c16-1161-4514-a485-0ad7910fed90"
+    },
+    {
+      "caso_id": "bd4ff4cb-7151-4dfa-9024-2984359f3625",
+      "actor_id": "96f573a8-565a-495b-a9ff-3c11f1420e80"
+    },
+    {
+      "caso_id": "bd4ff4cb-7151-4dfa-9024-2984359f3625",
+      "actor_id": "e401aca9-523f-4dfa-bd22-da81f7037974"
+    },
+    {
+      "caso_id": "bd4ff4cb-7151-4dfa-9024-2984359f3625",
+      "actor_id": "ffe3f99e-5062-409a-8c37-2d30dc2bd157"
+    },
+    {
+      "caso_id": "d6971147-329e-46ad-9c20-144924e41593",
+      "actor_id": "1f458d7b-2dc6-4617-8293-4bcc05fc39b8"
+    },
+    {
+      "caso_id": "d6971147-329e-46ad-9c20-144924e41593",
+      "actor_id": "4a4b2399-c244-4dbf-ad01-78c0c9eb82ac"
+    },
+    {
+      "caso_id": "d6971147-329e-46ad-9c20-144924e41593",
+      "actor_id": "4e631509-820a-4d36-a55c-65f930b24ac3"
+    },
+    {
+      "caso_id": "d6971147-329e-46ad-9c20-144924e41593",
+      "actor_id": "70ba9960-ef49-4a64-bac3-5c32111c7b56"
+    },
+    {
+      "caso_id": "d6971147-329e-46ad-9c20-144924e41593",
+      "actor_id": "b121a60b-6423-4be0-8f2b-84c04127f48e"
+    },
+    {
+      "caso_id": "d6971147-329e-46ad-9c20-144924e41593",
+      "actor_id": "ce3b925e-32eb-45c2-8a15-7486c976eafa"
+    },
+    {
+      "caso_id": "e81d2df8-bcd0-4efa-8b3c-416b168f7598",
+      "actor_id": "345725a3-d1a6-48d8-95c2-238cd2965061"
+    },
+    {
+      "caso_id": "e81d2df8-bcd0-4efa-8b3c-416b168f7598",
+      "actor_id": "70eccd9f-4b26-4e37-948b-884c081ca759"
+    },
+    {
+      "caso_id": "e81d2df8-bcd0-4efa-8b3c-416b168f7598",
+      "actor_id": "7508c2ca-f8e7-4470-bd44-f31aac519815"
+    },
+    {
+      "caso_id": "e81d2df8-bcd0-4efa-8b3c-416b168f7598",
+      "actor_id": "979147fc-f8f3-4494-b07d-3b7ec77a756d"
+    },
+    {
+      "caso_id": "faf74217-945e-425d-9dc8-6691985edbd1",
+      "actor_id": "3c894781-7538-4483-bc3a-e77bb8026e20"
+    },
+    {
+      "caso_id": "faf74217-945e-425d-9dc8-6691985edbd1",
+      "actor_id": "654b5b9a-71ed-487c-8cac-367ec84f4065"
+    },
+    {
+      "caso_id": "faf74217-945e-425d-9dc8-6691985edbd1",
+      "actor_id": "70eccd9f-4b26-4e37-948b-884c081ca759"
+    },
+    {
+      "caso_id": "faf74217-945e-425d-9dc8-6691985edbd1",
+      "actor_id": "7594b854-4029-46fa-af0c-80bc324e10f9"
+    },
+    {
+      "caso_id": "faf74217-945e-425d-9dc8-6691985edbd1",
+      "actor_id": "a5a2a708-7c96-4131-8ba8-a315c4d8540e"
+    },
+    {
+      "caso_id": "faf74217-945e-425d-9dc8-6691985edbd1",
+      "actor_id": "b69c87e4-908c-4e48-b64a-82a02e268f7f"
+    }
+  ],
+  "insertados": 175
+}

@@ -73,6 +73,19 @@ const EXPORTA_COMPLETO = new Set<string>([
   ROL.direccionOaipcs,
 ]);
 
+/**
+ * Quiénes componen la Dirección en la vista de alertas.
+ *
+ * Reúne al rol que aprueba (`direccion_oaipcs`), a la alta dirección —el
+ * ministerio que recibe la alerta— y al administrador, que acumula todos los
+ * códigos de `core.roles`. Es un cuadro de lectura de la UI, no de permisos:
+ * aprobar, archivar o anular siguen exigiendo además `puedeEditar` y
+ * `puedeEliminar`, que replican la matriz de la base. En particular,
+ * `direccion_oaipcs` entra aquí para aprobar, pero no borra (`puede_eliminar =
+ * false` en el parche 20), así que la vista no le ofrece «Anular».
+ */
+const DIRECCION = new Set<string>([ROL.administrador, ROL.direccionOaipcs, ROL.altaDireccion]);
+
 const FORMATOS_COMPLETOS: readonly FormatoExportacion[] = ['json', 'excel', 'pdf'];
 
 /** El sectorista en campo descarga hoja y PDF; el JSON queda para Dirección. */
@@ -107,9 +120,40 @@ export class CapacidadesService {
 
   readonly esAdmin = computed(() => this.roles().includes(ROL.administrador));
 
+  /**
+   * Códigos de rol crudos (`core.roles.codigo`), para las matrices que la UI
+   * replica del backend —hoy el circuito de alertas—.
+   *
+   * Los permisos se preguntan con los métodos de arriba; esto es la salida de
+   * escape para comparar contra una tabla de transiciones sin inventar un
+   * método por arista.
+   */
+  readonly codigosRoles = computed<readonly string[]>(() => this.roles());
+
+  /** Perfiles de dirección (ver el cuadro `DIRECCION`). */
+  readonly esDireccion = computed(() => this.roles().some((rol) => DIRECCION.has(rol)));
+
+  /**
+   * Alias de `esDireccion` con el nombre que usa la vista de alertas («Edith» y
+   * la Dirección OAIPCS comparten rol). Apunta a la misma señal: no hay dos
+   * cuadros de roles que puedan desincronizarse.
+   */
+  readonly esDirectora = this.esDireccion;
+
   readonly puedeEditar = computed(() => this.roles().some((rol) => ESCRIBEN.has(rol)));
 
   readonly puedeEliminar = computed(() => this.roles().some((rol) => ANULAN.has(rol)));
+
+  /**
+   * Anulación de alertas: la matriz de roles se la niega a `direccion_oaipcs`
+   * (`puede_eliminar = false`), pero la baja de una alerta es una acción de su
+   * flujo y la base la admite desde la migración 78 (`core.exigir_anulacion` con
+   * la tabla como argumento). Cualquier otra entidad sigue exigiendo
+   * `puedeEliminar`.
+   */
+  readonly puedeAnularAlertas = computed(
+    () => this.puedeEliminar() || this.roles().includes(ROL.direccionOaipcs),
+  );
 
   readonly puedeVerPii = computed(() => this.roles().some((rol) => VEN_PII.has(rol)));
 

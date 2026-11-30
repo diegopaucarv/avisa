@@ -14,14 +14,37 @@
           {{ modoAlta() ? 'Registrar compromiso' : cabecera().accion }}
         </h2>
       </div>
-      <button
-        type="button"
-        class="button-secondary"
-        aria-label="Cerrar el panel del compromiso"
-        (click)="cerrar()"
-      >
-        <app-icono nombre="cerrar" [tamano]="14" />
-      </button>
+      <div class="panel-cabecera-acciones">
+        @if (!formularioVisible()) {
+          @if (puedeAnular()) {
+            <app-boton-accion
+              icono="papelera"
+              etiqueta="Anular"
+              tono="peligro"
+              [ariaLabel]="'Anular el compromiso ' + cabecera().codigo"
+              [titulo]="'Anular el compromiso ' + cabecera().codigo"
+              (accion)="anular.emit()"
+            />
+          }
+          @if (puedeModificar()) {
+            <app-boton-accion
+              icono="lapiz"
+              etiqueta="Modificar"
+              [ariaLabel]="'Modificar el compromiso ' + cabecera().codigo"
+              [titulo]="'Modificar el compromiso ' + cabecera().codigo"
+              (accion)="abrirEdicion()"
+            />
+          }
+        }
+        <button
+          type="button"
+          class="icon-button"
+          aria-label="Cerrar el panel del compromiso"
+          (click)="cerrar()"
+        >
+          <app-icono nombre="cerrar" [tamano]="18" />
+        </button>
+      </div>
     </header>
 
     <div class="drawer-body">
@@ -38,13 +61,6 @@
         }
 
         <div class="panel-badges">
-          <span
-            class="commit-status"
-            [class.commit-cumplido]="cabecera().estado === 'Cumplido'"
-            [class.commit-en-curso]="cabecera().estado === 'En proceso'"
-          >
-            {{ cabecera().estado }}
-          </span>
           <span class="badge">{{ cabecera().tipo }}</span>
           @if (cabecera().clasificacionAlcance) {
             <span class="badge">
@@ -72,42 +88,94 @@
           <h3 id="datos-compromiso">Datos del compromiso</h3>
           <div class="detail-data-row">
             <div>
-              <span>Tipo de compromiso <app-glosario termino="tipo-compromiso" /></span>
-              <strong>{{ cabecera().tipo }}</strong>
+              <span>Caso / Espacio de diálogo</span>
+              <strong>{{ casoTexto() }}</strong>
+              @if (detalle()?.caso?.estado; as estadoCaso) {
+                <small class="form-hint">Estado del caso: {{ estadoCaso }}</small>
+              }
+              @if (cabecera().mesaCodigo || cabecera().mesaTitulo) {
+                <small class="form-hint">
+                  Espacio de diálogo: {{ cabecera().mesaCodigo
+                  }}{{ cabecera().mesaCodigo && cabecera().mesaTitulo ? ' · ' : ''
+                  }}{{ cabecera().mesaTitulo }}
+                </small>
+              }
             </div>
             <div>
-              <span>Unidad responsable</span>
+              <span>Área responsable</span>
               <strong>{{ cabecera().unidad || '—' }}</strong>
-            </div>
-            <div>
-              <span>Alcance (registrado)</span>
-              <strong>{{ cabecera().alcance || '—' }}</strong>
-              <small class="form-hint">Se registra a mano; no se deriva de la región.</small>
-            </div>
-            <div>
-              <span>Nivel de gobierno <app-glosario termino="nivel-gobierno" /></span>
-              <strong>{{ nivelTexto(cabecera().nivelGobierno) }}</strong>
-            </div>
-            <div>
-              <span>Brecha de género</span>
-              <strong>{{ cabecera().atiendeGenero ? 'Sí' : 'No' }}</strong>
-            </div>
-            <div>
-              <span>Fecha de inicio</span>
-              <strong>{{ fechaTexto(cabecera().fechaInicio) }}</strong>
-            </div>
-            <div>
-              <span>Demanda que atiende</span>
-              <strong>{{ etiquetaDemanda(cabecera()) }}</strong>
+              <small class="form-hint">
+                Institución: {{ institucionTexto() }}
+                @if (!institucion()) {
+                  · la API aún no expone la entidad de la oficina responsable
+                }
+              </small>
+              @if (!cabecera().unidad && (cabecera().puntoFocal || cabecera().puntoFocalTexto)) {
+                <small class="form-hint">Sin área registrada; el punto focal va aparte.</small>
+              }
             </div>
             <div>
               <span>Punto focal</span>
               <strong>{{ etiquetaPuntoFocal(cabecera()) }}</strong>
             </div>
+            <div>
+              <span>Redacción</span>
+              <strong>{{ cabecera().accion }}</strong>
+            </div>
+            <div>
+              <span>Fuente</span>
+              <strong>{{ fuenteTexto() }}</strong>
+              @if (fuente()?.fecha; as fechaFuente) {
+                <small class="form-hint">{{ fechaTexto(fechaFuente) }}</small>
+              }
+            </div>
+            <div>
+              <span>Fecha</span>
+              <strong>{{ fechaTexto(cabecera().fechaInicio) }}</strong>
+              @if (cabecera().fechaInicio) {
+                <small class="form-hint">Fecha de inicio</small>
+              }
+            </div>
+            <div>
+              <span>Plazo</span>
+              @if (vencimiento().fecha; as fechaPlazo) {
+                <strong>{{ fechaTexto(fechaPlazo) }}</strong>
+                <span [class]="'due-state ' + situacion().clase">{{ situacion().etiqueta }}</span>
+                <small class="form-hint">
+                  {{
+                    vencimiento().origen === 'manual' ? 'Fecha manual' : 'Derivada del próximo hito'
+                  }}
+                </small>
+              } @else {
+                <strong>—</strong>
+                <small class="form-hint">Sin fecha de vencimiento registrada.</small>
+              }
+            </div>
+            <div>
+              <span>Estado de cumplimiento</span>
+              <strong
+                class="commit-status"
+                [class.commit-cumplido]="cumplimiento() === 'Cumplido'"
+                [class.commit-en-curso]="cumplimiento() === 'En proceso'"
+                [class.commit-paralizado]="cumplimiento() === 'No cumplido'"
+              >
+                {{ cumplimiento() }}
+              </strong>
+              @if (motivoCumplimiento(); as motivoEstado) {
+                <small class="form-hint">{{ motivoEstado }}</small>
+              }
+            </div>
+            <div>
+              <span>Estado de hitos / validación</span>
+              <strong>{{ hitosResumen() }}</strong>
+              @if (validacionResumen(); as validacion) {
+                <small class="form-hint">{{ validacion }}</small>
+              }
+            </div>
           </div>
 
           <div class="panel-linea">
-            <span class="form-label">Medios de verificación</span>
+            <span class="form-label">Evidencia</span>
             @if (cabecera().evidenciaUri; as evidencia) {
               @if (esEnlace(evidencia)) {
                 <a [href]="evidencia" target="_blank" rel="noopener">{{ evidencia }}</a>
@@ -115,19 +183,37 @@
                 <span>{{ evidencia }}</span>
               }
             } @else {
-              <span class="form-hint">Sin medios de verificación registrados.</span>
+              <span class="form-hint">Sin evidencia registrada.</span>
             }
           </div>
 
-          @if (detalle()?.documento; as documentoOrigen) {
-            <div class="panel-linea">
-              <span class="form-label">Documento de origen</span>
-              <span>
-                {{ documentoOrigen.codigo || '—' }} · {{ documentoOrigen.titulo || 'Sin título' }} ·
-                {{ fechaTexto(documentoOrigen.fecha) }}
-              </span>
-            </div>
-          }
+          <div class="panel-linea">
+            <span class="form-label">Clasificación y vínculos</span>
+            <dl class="criterios-lista">
+              <div>
+                <dt>Tipo de compromiso <app-glosario termino="tipo-compromiso" /></dt>
+                <dd>{{ cabecera().tipo }}</dd>
+              </div>
+              <div>
+                <dt>Nivel de gobierno <app-glosario termino="nivel-gobierno" /></dt>
+                <dd>{{ nivelTexto(cabecera().nivelGobierno) }}</dd>
+              </div>
+              <div>
+                <dt>Alcance (registrado)</dt>
+                <dd>
+                  {{ cabecera().alcance || '—' }} · se registra a mano, no se deriva de la región.
+                </dd>
+              </div>
+              <div>
+                <dt>Demanda que atiende</dt>
+                <dd>{{ etiquetaDemanda(cabecera()) }}</dd>
+              </div>
+              <div>
+                <dt>Brecha de género</dt>
+                <dd>{{ cabecera().atiendeGenero ? 'Sí' : 'No' }}</dd>
+              </div>
+            </dl>
+          </div>
 
           @if (criteriosLegibles(); as criteriosVista) {
             <div class="panel-linea">
@@ -530,38 +616,14 @@
       }
 
       @if (!modoAlta()) {
-        <section class="detail-section" aria-labelledby="vencimiento-compromiso">
-          <h3 id="vencimiento-compromiso">Vencimiento</h3>
-          @if (vencimiento().fecha; as fechaVencimiento) {
-            <p class="panel-fecha">
-              <strong>{{ fechaTexto(fechaVencimiento) }}</strong>
-              <span [class]="'due-state ' + situacion().clase">{{ situacion().etiqueta }}</span>
-              <span class="badge">
-                {{
-                  vencimiento().origen === 'manual' ? 'Fecha manual' : 'Derivada del próximo hito'
-                }}
-              </span>
-            </p>
-            <p class="form-hint">
-              @if (vencimiento().origen === 'manual') {
-                La fecha manual prevalece sobre la del próximo hito.
-              } @else {
-                No hay fecha manual: se muestra la del próximo hito con fecha.
-              }
-            </p>
-          } @else {
-            <p>
-              <span class="due-state due-sin-fecha">Sin fecha</span>
-            </p>
-            <p class="panel-aviso">Añada una fecha de vencimiento manual.</p>
-          }
-        </section>
-
         <section class="detail-section" aria-labelledby="proximo-hito">
           <h3 id="proximo-hito">Próximo hito</h3>
           @if (proximoHito(); as siguienteHito) {
+            @let etiquetaSiguiente = etiquetaHito(siguienteHito.codigo, siguienteHito.descripcion);
             <p class="panel-fecha">
-              <strong>{{ siguienteHito.descripcion || 'Sin descripción' }}</strong>
+              <strong class="hito-etiqueta" [attr.title]="etiquetaSiguiente">{{
+                etiquetaSiguiente
+              }}</strong>
               <span class="commit-status">{{ siguienteHito.estado }}</span>
             </p>
             <p class="form-hint">Planificado para {{ fechaTexto(siguienteHito.fecha) }}.</p>
@@ -583,6 +645,7 @@
           } @else {
             <ol class="timeline">
               @for (hito of hitos(); track hito.id) {
+                @let etiquetaActual = etiquetaHito(hito.codigo, hito.descripcion);
                 <li class="timeline-event">
                   <span
                     class="timeline-dot"
@@ -591,20 +654,26 @@
                   ></span>
                   <div>
                     <div class="timeline-meta">
-                      <strong>{{ codigoHito(hito.codigo) }}</strong>
+                      <strong class="hito-etiqueta" [attr.title]="etiquetaActual">{{
+                        etiquetaActual
+                      }}</strong>
                       <time>{{ fechaTexto(hito.fecha) }}</time>
                     </div>
-                    <p>{{ hito.descripcion || 'Sin descripción' }}</p>
                     <div class="timeline-actions">
                       <span
                         class="commit-status"
                         [class.commit-cumplido]="hito.estado === 'Cumplido'"
-                        [class.commit-paralizado]="hito.estado === 'Paralizado'"
+                        [class.commit-paralizado]="
+                          hito.estado === 'Paralizado' || hito.estado === 'No cumplido'
+                        "
                       >
                         {{ hito.estado }}
                       </span>
                       @if (hito.terminal) {
                         <span class="badge">Terminal</span>
+                      }
+                      @if (hito.validacion) {
+                        <span class="badge">Validación: {{ hito.validacion }}</span>
                       }
                       @if (hito.fechaReal) {
                         <span class="badge badge-formal">
@@ -663,6 +732,23 @@
                         </label>
                       }
                     </div>
+                    @if (hito.descripcionEvidencia || hito.linkEvidencia) {
+                      <div class="panel-linea">
+                        <span class="form-label">Evidencia</span>
+                        @if (hito.descripcionEvidencia) {
+                          <span>{{ hito.descripcionEvidencia }}</span>
+                        }
+                        @if (hito.linkEvidencia; as enlaceEvidencia) {
+                          @if (esEnlace(enlaceEvidencia)) {
+                            <a [href]="enlaceEvidencia" target="_blank" rel="noopener">
+                              {{ enlaceEvidencia }}
+                            </a>
+                          } @else {
+                            <span>{{ enlaceEvidencia }}</span>
+                          }
+                        }
+                      </div>
+                    }
                     @if (adjuntosHitoAbiertos(hito.id)) {
                       <div class="panel-hito-adjuntos">
                         <app-adjuntos-panel
@@ -817,13 +903,16 @@
                       }
 
                       @if (item.hito; as hitoHistorial) {
+                        @let etiquetaHistorial =
+                          etiquetaHito(hitoHistorial.codigo, hitoHistorial.descripcion);
                         <div class="timeline-meta">
-                          <strong>Hito {{ codigoHito(hitoHistorial.codigo) }}</strong>
+                          <strong class="hito-etiqueta" [attr.title]="etiquetaHistorial">{{
+                            etiquetaHistorial
+                          }}</strong>
                           <time>{{
                             fechaTexto(hitoHistorial.fechaReal ?? hitoHistorial.fecha)
                           }}</time>
                         </div>
-                        <p>{{ hitoHistorial.descripcion || 'Sin descripción' }}</p>
                         <div class="timeline-actions">
                           <span
                             class="commit-status"
@@ -854,11 +943,16 @@
                           <span class="badge">
                             {{ adjuntoHistorial.entidadTipo === 'hito' ? 'Hito' : 'Compromiso' }}
                           </span>
-                          @if (adjuntoHistorial.hitoCodigo) {
-                            <span class="badge">{{ codigoHito(adjuntoHistorial.hitoCodigo) }}</span>
-                          }
-                          @if (adjuntoHistorial.descripcion) {
-                            <span class="badge">{{ adjuntoHistorial.descripcion }}</span>
+                          @if (codigoHitoCorto(adjuntoHistorial.hitoCodigo); as codigoAdjunto) {
+                            @let etiquetaAdjunto =
+                              etiquetaHito(codigoAdjunto, adjuntoHistorial.descripcion);
+                            <span class="badge" [attr.title]="etiquetaAdjunto">{{
+                              etiquetaAdjunto
+                            }}</span>
+                          } @else if (adjuntoHistorial.descripcion) {
+                            <span class="badge" [attr.title]="adjuntoHistorial.descripcion">{{
+                              adjuntoHistorial.descripcion
+                            }}</span>
                           }
                         </div>
                       }
@@ -903,39 +997,33 @@
       }
     </div>
 
-    <footer class="drawer-foot">
-      @if (!puedeModificar()) {
-        <p class="form-hint panel-permiso">
-          @if (modoAlta()) {
-            Su rol no permite registrar compromisos.
-          } @else {
-            Sólo lectura: su rol no puede modificar este compromiso.
-          }
-        </p>
-      }
-      @if (formularioVisible()) {
-        <button
-          type="button"
-          class="button-secondary"
-          [disabled]="guardando()"
-          (click)="cancelar()"
-        >
-          Cancelar
-        </button>
-        <button type="button" class="button-primary" [disabled]="guardando()" (click)="guardar()">
-          {{ guardando() ? 'Guardando…' : modoAlta() ? 'Registrar compromiso' : 'Guardar cambios' }}
-        </button>
-      } @else {
-        <button type="button" class="button-secondary" (click)="cerrar()">Cerrar</button>
-        @if (puedeAnular()) {
-          <button type="button" class="button-danger" (click)="anular.emit()">
-            Anular compromiso
+    @if (formularioVisible() || !puedeModificar()) {
+      <footer class="drawer-foot">
+        @if (!puedeModificar()) {
+          <p class="form-hint panel-permiso">
+            @if (modoAlta()) {
+              Su rol no permite registrar compromisos.
+            } @else {
+              Sólo lectura: su rol no puede modificar este compromiso.
+            }
+          </p>
+        }
+        @if (formularioVisible()) {
+          <button
+            type="button"
+            class="button-secondary"
+            [disabled]="guardando()"
+            (click)="cancelar()"
+          >
+            Cancelar
+          </button>
+          <button type="button" class="button-primary" [disabled]="guardando()" (click)="guardar()">
+            {{
+              guardando() ? 'Guardando…' : modoAlta() ? 'Registrar compromiso' : 'Guardar cambios'
+            }}
           </button>
         }
-        @if (puedeModificar()) {
-          <button type="button" class="button-primary" (click)="abrirEdicion()">Modificar</button>
-        }
-      }
-    </footer>
+      </footer>
+    }
   </aside>
 </div>

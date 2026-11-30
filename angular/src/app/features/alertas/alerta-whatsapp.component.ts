@@ -1,10 +1,12 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   ElementRef,
   afterNextRender,
   computed,
   effect,
+  inject,
   input,
   output,
   signal,
@@ -14,6 +16,7 @@ import {
 import type { Riesgo } from '../../dominio/modelos';
 import { IconoComponent } from '../../shared/ui/icono.component';
 import { salirModal } from '../../shared/ui/modal-salida';
+import { claveRiesgo } from './alerta.mapeo';
 import { copiarAlPortapapeles } from './portapapeles';
 
 /**
@@ -23,7 +26,9 @@ import { copiarAlPortapapeles } from './portapapeles';
  * de WhatsApp (negritas `*` y emojis) y permite copiarlo al portapapeles.
  *
  * No conoce HTTP ni persiste nada: el texto llega ya armado por `mensaje` y
- * copiar es una operación local, sin permiso del backend.
+ * copiar es una operación local, sin permiso del backend. Ese texto puede
+ * incluir ya la sección «📎 Caso vinculado»: la pantalla que abre la ventana es
+ * quien pide el caso y arma la plantilla.
  */
 @Component({
   selector: 'app-alerta-whatsapp',
@@ -86,15 +91,36 @@ import { copiarAlPortapapeles } from './portapapeles';
       align-items: center;
       gap: 2px 8px;
       margin: 0;
-      color: #4a6b93;
+      color: #5d6d7c;
       font-size: 11.5px;
-      font-weight: 600;
+      font-weight: 400;
     }
 
     .modal-contexto span:not(:first-child)::before {
       content: '·';
       margin-right: 8px;
       color: #b6c2cd;
+    }
+
+    /*
+     * El riesgo conserva el color de la tabla, sin el peso de la negrita del
+     * resto del contexto: mismo lenguaje que la celda de título. La ventana
+     * tiene fondo blanco en ambos temas, así que usa los tonos claros fijos.
+     */
+    .alerta-riesgo {
+      font-weight: 400;
+    }
+
+    .alerta-riesgo.risk-bajo {
+      color: #1f5597;
+    }
+
+    .alerta-riesgo.risk-medio {
+      color: #93621d;
+    }
+
+    .alerta-riesgo.risk-alto {
+      color: #ad4d46;
     }
 
     .modal-body {
@@ -178,7 +204,13 @@ export class AlertaWhatsappComponent {
     salirModal(this.dialogo()?.nativeElement, () => this.cerrar.emit());
   }
 
+  /** El clic fuera cierra; arrastrar dentro del contenido no. */
+  alFondo(evento: MouseEvent): void {
+    if (evento.target === evento.currentTarget) this.cerrarConSalida();
+  }
+
   private readonly dialogo = viewChild<ElementRef<HTMLElement>>('dialogo');
+  private readonly destruccion = inject(DestroyRef);
 
   readonly texto = signal('');
   readonly copiado = signal(false);
@@ -189,8 +221,20 @@ export class AlertaWhatsappComponent {
     this.riesgo() === 'Alto' ? 'alto' : this.riesgo() === 'Medio' ? 'moderado' : 'bajo',
   );
 
+  /** Clase con el color del nivel, la misma que usa la celda de la tabla. */
+  readonly claseRiesgo = computed(() => `alerta-riesgo risk-${claveRiesgo(this.riesgo())}`);
+
   constructor() {
-    afterNextRender(() => this.dialogo()?.nativeElement.focus());
+    afterNextRender(() => this.dialogo()?.nativeElement.focus({ preventScroll: true }));
+
+    // Escape cierra la ventana aunque el foco esté dentro del cuerpo del mensaje.
+    const alEscape = (evento: KeyboardEvent): void => {
+      if (evento.key !== 'Escape') return;
+      evento.preventDefault();
+      this.cerrarConSalida();
+    };
+    document.addEventListener('keydown', alEscape);
+    this.destruccion.onDestroy(() => document.removeEventListener('keydown', alEscape));
 
     // Sólo se resiembra cuando el mensaje de entrada cambia de verdad: el
     // cuerpo es de sólo lectura y la confirmación de copia caduca con el texto.

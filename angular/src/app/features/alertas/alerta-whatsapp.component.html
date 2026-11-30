@@ -1,4 +1,4 @@
-<div class="modal-scrim">
+<div class="modal-scrim" (click)="alFondo($event)">
   <section
     #dialogo
     class="modal"
@@ -15,7 +15,7 @@
         <p class="modal-contexto">
           <span>{{ titulo() }}</span>
           <span>{{ sitio() }}</span>
-          <span>Riesgo {{ etiquetaRiesgo() }}</span>
+          <span [class]="claseRiesgo()">Riesgo {{ etiquetaRiesgo() }}</span>
         </p>
       </div>
       <button
@@ -54,7 +54,6 @@
         <app-icono nombre="copiar" [tamano]="14" />
         {{ copiado() ? 'Copiado ✓' : 'Copiar mensaje' }}
       </button>
-      <button type="button" class="button-secondary" (click)="cerrarConSalida()">Cerrar</button>
     </footer>
   </section>
 </div>

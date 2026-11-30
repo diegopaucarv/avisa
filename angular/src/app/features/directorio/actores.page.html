@@ -2,56 +2,23 @@
   <header class="view-head">
     <h1 id="titulo-actores">{{ titulo() }}</h1>
     <div class="view-actions">
-      <details class="menu-nuevo">
-        <summary class="button-primary menu-nuevo-toggle">Nuevo</summary>
-        <div class="menu-nuevo-lista" role="menu" aria-label="Crear registro">
-          <button
-            type="button"
-            role="menuitem"
-            [disabled]="!capacidades.puedeEditar()"
-            [title]="capacidades.puedeEditar() ? 'Registrar un actor persona' : 'Su rol no permite crear actores'"
-            (click)="abrirAlta('persona')"
-          >
-            Nuevo actor
-          </button>
-          <button
-            type="button"
-            role="menuitem"
-            [disabled]="!capacidades.puedeEditar()"
-            [title]="capacidades.puedeEditar() ? 'Registrar una organización' : 'Su rol no permite crear organizaciones'"
-            (click)="abrirAlta('organizacion')"
-          >
-            Nueva organización
-          </button>
-        </div>
-      </details>
-
       <!--
-        La fusión de duplicados y la baja lógica masiva se retiraron del
-        encabezado; la baja y la restauración siguen accesibles desde la ficha
-        del actor seleccionado.
+        El alta se ofrece desde el encabezado del shell («+ Nuevo»): aquí no se
+        repite un menú que compita con esas acciones.
       -->
-
-      <button
-        type="button"
-        class="button-secondary"
-        [attr.aria-expanded]="listaTemporalAbierta()"
-        aria-controls="lista-temporal-actores"
-        (click)="listaTemporalAbierta.set(!listaTemporalAbierta())"
-      >
-        Lista temporal ({{ listaTemporal().length }})
-      </button>
 
       <app-barra-seleccion
         entidad="actores"
-        [cantidad]="seleccion.cantidad()"
-        [idsSeleccionados]="seleccion.lista()"
+        [cantidad]="idsPersonasEnLista().length"
+        [idsSeleccionados]="idsPersonasEnLista()"
         (fallo)="alFallarExportacion($event)"
       />
     </div>
   </header>
 
   @if (exportarError(); as mensaje) {
+  <p class="form-error" role="alert">{{ mensaje }}</p>
+  } @if (errorApertura(); as mensaje) {
   <p class="form-error" role="alert">{{ mensaje }}</p>
   } @if (filtros().organizacion) {
   <div class="filtro-organizacion" role="status">
@@ -94,105 +61,13 @@
     <button type="button" class="button-secondary" (click)="limpiar()">Limpiar filtros</button>
   </div>
 
-  @if (listaTemporalAbierta()) {
-  <section
-    class="lista-temporal-panel"
-    id="lista-temporal-actores"
-    aria-labelledby="titulo-lista-temporal"
-  >
-    <header class="lista-temporal-cabecera">
-      <div>
-        <h2 id="titulo-lista-temporal">Lista temporal de actores</h2>
-        <p>
-          Selección de trabajo de esta sesión; se conserva al cambiar los filtros y las páginas.
-        </p>
-      </div>
-      <div class="lista-temporal-acciones">
-        @if (listaTemporal().length > 0) {
-        <button type="button" class="button-secondary" (click)="abrirPadron()">
-          Generar lista
-        </button>
-        <button type="button" class="button-secondary" (click)="vaciarLista()">Vaciar lista</button>
-        }
-        <button type="button" class="button-secondary" (click)="listaTemporalAbierta.set(false)">
-          Cerrar
-        </button>
-      </div>
-    </header>
-    @if (listaTemporal().length === 0) {
-    <p class="lista-temporal-vacia">
-      Aún no agregaste actores. Usa el icono «Agregar a lista temporal» en cualquier fila del
-      directorio.
-    </p>
-    } @else {
-    <ul class="lista-temporal-items">
-      @for (actor of listaTemporal(); track $index) {
-      <li>
-        <div>
-          <strong>{{ actor.nombre }}</strong>
-          <span
-            >{{ actor.cargo || actor.tipo || actor.naturaleza }} · {{ actor.region || 'Región no
-            registrada' }}</span
-          >
-        </div>
-        <button
-          type="button"
-          class="lista-quitar"
-          [attr.aria-label]="'Quitar ' + actor.nombre + ' de la lista temporal'"
-          (click)="quitarDeListaPorIndice($index)"
-        >
-          Quitar
-        </button>
-      </li>
-      }
-    </ul>
-    }
-  </section>
-  }
+  <app-lista-asistencia />
 
-  <dialog #dialogoPadron class="padron-dialogo" aria-labelledby="titulo-padron">
-    <form class="padron-form" (submit)="$event.preventDefault(); descargarPadron()">
-      <h2 id="titulo-padron">Lista de asistencia</h2>
-      <p>
-        El archivo incluye sólo datos institucionales públicos de la lista temporal; no incorpora
-        DNI, teléfonos ni correos personales.
-      </p>
-      <label>
-        Título de la sesión
-        <input
-          required
-          maxlength="180"
-          [value]="padronTitulo()"
-          (input)="padronTitulo.set($any($event.target).value)"
-        />
-      </label>
-      <label>
-        Lugar / sede
-        <input
-          required
-          maxlength="180"
-          [value]="padronLugar()"
-          (input)="padronLugar.set($any($event.target).value)"
-        />
-      </label>
-      <label>
-        Fecha
-        <input
-          required
-          type="date"
-          [value]="padronFecha()"
-          (input)="padronFecha.set($any($event.target).value)"
-        />
-      </label>
-      <p>Las firmas se dejan en blanco.</p>
-      <div class="padron-actions">
-        <button type="button" class="button-secondary" (click)="dialogoPadron.close()">
-          Cancelar
-        </button>
-        <button type="submit" class="button-primary">Descargar CSV</button>
-      </div>
-    </form>
-  </dialog>
+  <app-enviar-mensaje
+    contexto="Lista de actores"
+    [sobreLista]="true"
+    [semilla]="semillaMensaje()"
+  />
 
   @if (estado() === "error") {
   <div class="empty-state" role="alert">
@@ -218,22 +93,21 @@
           <th scope="col" class="col-seleccion">
             <input
               type="checkbox"
-              aria-label="Seleccionar todos los registros de esta página"
-              [checked]="seleccion.todas(idsVisibles())"
-              [indeterminate]="seleccion.algunas(idsVisibles())"
-              (change)="seleccion.alternarPagina(idsVisibles(), $event)"
+              aria-label="Añadir todos los actores de esta página a la lista de asistencia"
+              [checked]="todasVisiblesEnLista()"
+              [indeterminate]="algunasVisiblesEnLista()"
+              (change)="alternarPaginaLista($event)"
             />
           </th>
           <th scope="col" class="col-foto">Foto</th>
           <th scope="col" class="col-nombre" [appThOrden]="'nombre'" [orden]="orden">
             Apellidos y Nombres
           </th>
-          <th scope="col">Contacto</th>
+          <th scope="col" class="col-nombre">Contacto</th>
           <th scope="col" [appThOrden]="'organizacion'" [orden]="orden">
             Organización / Institución
           </th>
           <th scope="col" [appThOrden]="'region'" [orden]="orden">Región</th>
-          <th scope="col" class="col-acciones">Acciones</th>
         </tr>
       </thead>
       <tbody>
@@ -247,10 +121,10 @@
           <td class="col-seleccion" (click)="$event.stopPropagation()">
             <input
               type="checkbox"
-              [checked]="seleccion.esta(actor.id)"
-              [attr.aria-label]="'Seleccionar a ' + actor.nombre"
+              [checked]="lista.esta(actor.id)"
+              [attr.aria-label]="'Añadir a ' + actor.nombre + ' a la lista de asistencia'"
               (click)="$event.stopPropagation()"
-              (change)="seleccion.alternar(actor.id)"
+              (change)="alternarLista(actor)"
             />
           </td>
           <td class="col-foto">
@@ -280,32 +154,26 @@
               }
             </button>
           </td>
-          <td class="actor-contacto">
+          <td class="actor-contacto col-nombre">
             @if (actor.telefono; as tel) {
             <span class="contacto-linea">
               <span>{{ tel }}</span>
-              <button
-                type="button"
-                class="boton-copiar-icono"
-                [attr.aria-label]="'Copiar el teléfono de ' + actor.nombre"
-                [attr.title]="copiado() === tel ? 'Copiado' : 'Copiar teléfono'"
-                (click)="copiar(tel, $event)"
-              >
-                <app-icono [nombre]="copiado() === tel ? 'check' : 'copiar'" [tamano]="13" />
-              </button>
+              <app-boton-accion
+                [icono]="copiado() === tel ? 'check' : 'copiar'"
+                [ariaLabel]="'Copiar el teléfono de ' + actor.nombre"
+                [titulo]="copiado() === tel ? 'Copiado' : 'Copiar teléfono'"
+                (accion)="copiar(tel, $event)"
+              />
             </span>
             } @if (actor.email; as correo) {
-            <span class="contacto-linea">
+            <span class="contacto-linea contacto-correo">
               <span>{{ correo }}</span>
-              <button
-                type="button"
-                class="boton-copiar-icono"
-                [attr.aria-label]="'Copiar el correo de ' + actor.nombre"
-                [attr.title]="copiado() === correo ? 'Copiado' : 'Copiar correo'"
-                (click)="copiar(correo, $event)"
-              >
-                <app-icono [nombre]="copiado() === correo ? 'check' : 'copiar'" [tamano]="13" />
-              </button>
+              <app-boton-accion
+                [icono]="copiado() === correo ? 'check' : 'copiar'"
+                [ariaLabel]="'Copiar el correo de ' + actor.nombre"
+                [titulo]="copiado() === correo ? 'Copiado' : 'Copiar correo'"
+                (accion)="copiar(correo, $event)"
+              />
             </span>
             } @if (!actor.telefono && !actor.email) {
             <span class="sin-dato">{{ sinDato }}</span>
@@ -316,69 +184,18 @@
             <ul class="actor-organizaciones">
               @for (membresia of membresiasDe(actor); track membresia.organizacionId) {
               <li>
-                <strong>{{ membresia.nombre }}</strong>
+                <span>{{ membresia.nombre }}</span>
                 @if (membresia.cargo) { <small>{{ membresia.cargo }}</small> }
               </li>
               }
             </ul>
             } @else if (actor.organizacionAncla || actor.abreviatura) {
-            <strong>{{ actor.organizacionAncla || actor.abreviatura }}</strong>
+            <span>{{ actor.organizacionAncla || actor.abreviatura }}</span>
             @if (actor.cargo) { <small>{{ actor.cargo }}</small> } } @else if (actor.cargo) {
             <small>{{ actor.cargo }}</small>
             } @else { {{ sinDato }} }
           </td>
           <td>{{ actor.region || sinDato }}</td>
-          <td class="col-acciones" (click)="$event.stopPropagation()">
-            <div class="acciones-fila">
-              <button
-                type="button"
-                class="accion"
-                [attr.aria-label]="'Ver la ficha de ' + actor.nombre"
-                [attr.title]="'Ver la ficha de ' + actor.nombre"
-                (click)="abrir(actor)"
-              >
-                <app-icono nombre="ojo" [tamano]="15" />
-              </button>
-              <button
-                type="button"
-                class="accion"
-                [attr.aria-label]="'Editar a ' + actor.nombre"
-                [attr.title]="'Editar a ' + actor.nombre"
-                (click)="abrirEdicion(actor, $event)"
-              >
-                <app-icono nombre="lapiz" [tamano]="15" />
-              </button>
-              <button
-                type="button"
-                class="accion"
-                [class.activa]="estaEnLista(actor)"
-                [attr.aria-pressed]="estaEnLista(actor)"
-                [attr.aria-label]="
-                  (estaEnLista(actor) ? 'Quitar de' : 'Agregar a') +
-                  ' lista temporal: ' +
-                  actor.nombre
-                "
-                [attr.title]="
-                  (estaEnLista(actor) ? 'Quitar de' : 'Agregar a') +
-                  ' lista temporal: ' +
-                  actor.nombre
-                "
-                (click)="alternarLista(actor, $event)"
-              >
-                <app-icono nombre="reloj-mas" [tamano]="15" />
-              </button>
-              <button
-                type="button"
-                class="accion"
-                [disabled]="!capacidades.puedeModificar(actor.clasificacion)"
-                [attr.aria-label]="(actor.activo ? 'Dar de baja a ' : 'Restaurar a ') + actor.nombre"
-                [attr.title]="(actor.activo ? 'Dar de baja a ' : 'Restaurar a ') + actor.nombre"
-                (click)="abrirBaja(actor, actor.activo ? 'anular' : 'restaurar')"
-              >
-                <app-icono nombre="papelera" [tamano]="15" />
-              </button>
-            </div>
-          </td>
         </tr>
         }
       </tbody>
@@ -396,6 +213,7 @@
   <app-actor-panel
     [actor]="actorAbierto"
     [membresias]="membresiasDe(actorAbierto)"
+    [regiones]="regiones()"
     [editarInicial]="editarAlAbrir()"
     [enLista]="estaEnLista(actorAbierto)"
     (cerrar)="cerrarPanel()"

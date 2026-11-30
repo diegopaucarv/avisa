@@ -3,13 +3,6 @@
     <div>
       <h1 id="titulo-demandas">Demandas sin caso</h1>
     </div>
-    <div class="view-actions">
-      <app-exportar-menu
-        entidad="demandas"
-        [consulta]="filtrosExportacion()"
-        (fallo)="alFallarExportacion($event)"
-      />
-    </div>
   </header>
 
   <div class="view-toolbar">
@@ -169,7 +162,7 @@
 </section>
 
 @if (demandaElegida(); as demandaActual) {
-<div class="drawer-scrim" #vinculoScrim (click)="cerrarVinculo()">
+<div class="drawer-scrim" #vinculoScrim (click)="alFondo($event)">
   <aside
     class="drawer drawer-narrow"
     role="dialog"
@@ -185,11 +178,11 @@
       </div>
       <button
         type="button"
-        class="button-secondary"
+        class="icon-button"
         aria-label="Cerrar el panel de vinculación"
         (click)="cerrarVinculo()"
       >
-        Cerrar
+        <app-icono nombre="cerrar" [tamano]="18" />
       </button>
     </header>
 

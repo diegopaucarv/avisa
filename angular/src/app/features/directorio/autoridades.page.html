@@ -8,42 +8,35 @@
       </p>
     </div>
     <div class="view-actions">
+      <app-barra-seleccion
+        entidad="actores"
+        [cantidad]="seleccion.cantidad()"
+        [idsSeleccionados]="seleccion.lista()"
+        (fallo)="alFallarExportacion($event)"
+      />
       <span class="view-total"> {{ totalUniverso() }} registros </span>
     </div>
   </header>
 
-  <!-- Criterio aplicado: la base no tiene una columna «autoridad». -->
-  <p class="criterio-nota">
-    <app-icono nombre="info" [tamano]="14" />
-    <span><strong>Criterio:</strong> {{ notaCriterio() }}</span>
-  </p>
-
-  <nav class="tab-bar" aria-label="Filtrar por tipo">
-    <button
-      type="button"
-      class="tab-button"
-      [class.active]="filtros().tipo === ''"
-      [attr.aria-pressed]="filtros().tipo === ''"
-      (click)="cambiarTipo('')"
-    >
-      Todos
-      <span class="tab-count">{{ totalUniverso() }}</span>
-    </button>
-    @for (tipo of tipos(); track tipo.valor) {
-    <button
-      type="button"
-      class="tab-button"
-      [class.active]="filtros().tipo === tipo.valor"
-      [attr.aria-pressed]="filtros().tipo === tipo.valor"
-      (click)="cambiarTipo(tipo.valor)"
-    >
-      {{ tipo.etiqueta }}
-      <span class="tab-count">{{ tipo.conteo }}</span>
-    </button>
-    }
-  </nav>
+  @if (exportarError(); as mensaje) {
+  <p class="form-error" role="alert">{{ mensaje }}</p>
+  } @if (errorAccion(); as mensaje) {
+  <p class="form-error" role="alert">{{ mensaje }}</p>
+  }
 
   <div class="filter-bar filter-bar-wrap">
+    <label class="select-filter">
+      Tipo
+      <select aria-label="Filtrar por tipo" (change)="cambiarTipo($event)">
+        <option value="" [selected]="filtros().tipo === ''">Todos ({{ totalUniverso() }})</option>
+        @for (tipo of tipos(); track tipo.valor) {
+        <option [value]="tipo.valor" [selected]="filtros().tipo === tipo.valor">
+          {{ tipo.etiqueta }} ({{ tipo.conteo }})
+        </option>
+        }
+      </select>
+    </label>
+
     <label class="search-field">
       <app-icono nombre="buscar" [tamano]="14" />
       <input
@@ -111,6 +104,15 @@
     <table class="data-table">
       <thead>
         <tr>
+          <th scope="col" class="col-seleccion">
+            <input
+              type="checkbox"
+              aria-label="Seleccionar todos los registros de esta página"
+              [checked]="seleccion.todas(idsVisibles())"
+              [indeterminate]="seleccion.algunas(idsVisibles())"
+              (change)="seleccion.alternarPagina(idsVisibles(), $event)"
+            />
+          </th>
           <th scope="col" class="col-foto">Foto</th>
           <th scope="col" class="col-nombre">Apellidos y Nombres</th>
           <th scope="col">Contacto</th>
@@ -128,6 +130,15 @@
           [class.fila-inactiva]="!fila.activo"
           (click)="abrir(fila)"
         >
+          <td class="col-seleccion" (click)="$event.stopPropagation()">
+            <input
+              type="checkbox"
+              [checked]="seleccion.esta(fila.id)"
+              [attr.aria-label]="'Seleccionar a ' + fila.nombre"
+              (click)="$event.stopPropagation()"
+              (change)="seleccion.alternar(fila.id)"
+            />
+          </td>
           <td class="col-foto">
             @if (fila.abreviatura) {
             <span class="tabla-foto-texto">{{ fila.abreviatura }}</span>
@@ -152,15 +163,12 @@
             @if (fila.email) {
             <span class="contacto-linea">
               <span>{{ fila.email }}</span>
-              <button
-                type="button"
-                class="boton-copiar-icono"
-                [attr.aria-label]="'Copiar el correo de ' + fila.nombre"
-                [attr.title]="copiado() === fila.email ? 'Copiado' : 'Copiar correo'"
-                (click)="copiar(fila.email, $event)"
-              >
-                <app-icono [nombre]="copiado() === fila.email ? 'check' : 'copiar'" [tamano]="13" />
-              </button>
+              <app-boton-accion
+                [icono]="copiado() === fila.email ? 'check' : 'copiar'"
+                [ariaLabel]="'Copiar el correo de ' + fila.nombre"
+                [titulo]="copiado() === fila.email ? 'Copiado' : 'Copiar correo'"
+                (accion)="copiar(fila.email, $event)"
+              />
             </span>
             } @else {
             <span class="sin-dato" title="sin dato">{{ sinDato }}</span>
@@ -190,15 +198,30 @@
           </td>
           <td class="col-acciones" (click)="$event.stopPropagation()">
             <div class="acciones-fila">
-              <button
-                type="button"
-                class="accion"
-                [attr.aria-label]="'Ver la ficha de ' + fila.nombre"
-                [attr.title]="'Ver la ficha de ' + fila.nombre"
-                (click)="abrir(fila)"
-              >
-                <app-icono nombre="ojo" [tamano]="15" />
-              </button>
+              <app-boton-accion
+                icono="ojo"
+                etiqueta="Ver"
+                [ariaLabel]="'Ver la ficha de ' + fila.nombre"
+                [titulo]="'Ver la ficha de ' + fila.nombre"
+                (accion)="abrir(fila)"
+              />
+              <app-boton-accion
+                icono="lapiz"
+                etiqueta="Editar"
+                [deshabilitado]="!capacidades.puedeModificar(fila.clasificacion)"
+                [ariaLabel]="'Editar a ' + fila.nombre"
+                [titulo]="'Editar a ' + fila.nombre"
+                (accion)="editar(fila, $event)"
+              />
+              <app-boton-accion
+                icono="papelera"
+                [etiqueta]="fila.activo ? 'Dar de baja' : 'Restaurar'"
+                [tono]="fila.activo ? 'peligro' : 'neutro'"
+                [deshabilitado]="!capacidades.puedeModificar(fila.clasificacion)"
+                [ariaLabel]="(fila.activo ? 'Dar de baja a ' : 'Restaurar a ') + fila.nombre"
+                [titulo]="(fila.activo ? 'Dar de baja a ' : 'Restaurar a ') + fila.nombre"
+                (accion)="abrirBaja(fila, $event)"
+              />
             </div>
           </td>
         </tr>
@@ -215,11 +238,17 @@
     (tamanoCambia)="cambiarTamano($event)"
   />
   }
+
+  <app-enviar-mensaje contexto="Autoridades y agentes" [semilla]="semillaMensaje()" />
 </section>
 
 @if (seleccionada(); as ficha) {
-<div class="drawer-scrim" (document:keydown.escape)="cerrarFicha()">
-  <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="ficha-titulo">
+<div
+  class="drawer-scrim"
+  (click)="alFondo($event)"
+  (document:keydown.escape)="cerrarFichaConEscape()"
+>
+  <aside #fichaPanel class="drawer" role="dialog" aria-modal="true" aria-labelledby="ficha-titulo">
     <header class="drawer-head">
       <div class="ficha-cabecera">
         <span class="ficha-avatar" aria-hidden="true">{{ inicialesDe(ficha.nombre) }}</span>
@@ -243,14 +272,24 @@
         </div>
       </div>
 
-      <button
-        type="button"
-        class="icon-button"
-        aria-label="Cerrar la ficha"
-        (click)="cerrarFicha()"
-      >
-        <app-icono nombre="cerrar" [tamano]="18" />
-      </button>
+      <div class="ficha-cabecera-acciones">
+        <app-boton-accion
+          icono="lapiz"
+          etiqueta="Editar"
+          [deshabilitado]="!capacidades.puedeModificar(ficha.clasificacion)"
+          [ariaLabel]="'Editar a ' + ficha.nombre"
+          [titulo]="'Editar a ' + ficha.nombre"
+          (accion)="editar(ficha, $event)"
+        />
+        <button
+          type="button"
+          class="icon-button"
+          aria-label="Cerrar la ficha"
+          (click)="cerrarFicha()"
+        >
+          <app-icono nombre="cerrar" [tamano]="18" />
+        </button>
+      </div>
     </header>
 
     <div class="drawer-body">
@@ -437,10 +476,28 @@
         }
       </section>
     </div>
-
-    <footer class="drawer-foot">
-      <button type="button" class="button-secondary" (click)="cerrarFicha()">Cerrar</button>
-    </footer>
   </aside>
 </div>
+} @if (cargandoEdicion()) {
+<p class="actualizando" role="status">Cargando la ficha editable…</p>
+} @if (actorEdicion(); as actor) {
+<app-actor-panel
+  [actor]="actor"
+  [regiones]="regionesCatalogo()"
+  [editarInicial]="true"
+  (cerrar)="cerrarEdicion()"
+  (actualizado)="alActualizarActor($event)"
+  (solicitarBaja)="abrirBajaDesdePanel('anular')"
+  (solicitarRestaurar)="abrirBajaDesdePanel('restaurar')"
+/>
+} @if (bajaAbierta(); as baja) {
+<app-anular-panel
+  [modo]="baja.modo"
+  entidad="autoridad"
+  [codigo]="baja.abreviatura || baja.nombre"
+  [enviando]="enviandoBaja()"
+  [errorEnvio]="errorBaja()"
+  (cerrar)="cerrarBaja()"
+  (hecho)="alConfirmarBaja($event)"
+/>
 }

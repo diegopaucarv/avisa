@@ -1,19 +1,16 @@
-import { normalizarRegion } from './panorama.agregados';
-
 /**
- * Centroides **referenciales** de las 25 regiones del Perú.
+ * Centroides **referenciales** de las 25 regiones del Perú para `mapa-local`.
  *
- * Cada fila es un centroide de región: el punto aproximado del área
- * departamental, útil sólo para ubicar un círculo en el mapa. **No** es un
- * ubigeo distrital, no es la capital de la región, no es un límite
- * administrativo y no reemplaza la capa cartográfica oficial. `ubigeo` es el
- * código INEI de dos dígitos que ya entrega `core.regiones` (`01` Amazonas …
- * `25` Ucayali); el nombre canónico es el que usa la UI.
+ * Es una copia deliberada del mínimo necesario de
+ * `features/mapa/centroides.regiones.ts`: un componente de `shared/ui` no debe
+ * depender de una feature, así que la tabla se duplica aquí en lugar de
+ * importarse. Si esa tabla cambia, hay que replicar el cambio en ambos sitios.
  *
- * Los valores están redondeados a dos decimales y compilados de la extensión
- * pública de cada región; no provienen de un shapefile ni de la API. Si el
- * nombre de una región no coincide con esta tabla, no se dibuja: la vista no
- * inventa una ubicación.
+ * Cada fila es el punto aproximado del área departamental, útil sólo para
+ * centrar un círculo de aproximación. **No** es un ubigeo distrital, no es la
+ * capital de la región, no es un límite administrativo y no reemplaza la capa
+ * cartográfica oficial. Si el nombre de la región no coincide, no se dibuja
+ * nada: la vista no inventa una ubicación.
  */
 
 export type CentroideRegion = {
@@ -53,27 +50,31 @@ export const CENTROIDES_REGION: readonly CentroideRegion[] = [
   { ubigeo: '25', region: 'Ucayali', lat: -9.55, lng: -73.6 },
 ];
 
+/** Minúsculas, sin tildes y con espacios simples, igual que la tabla canónica. */
+function normalizarRegion(valor: string): string {
+  return valor
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, ' ');
+}
+
 const POR_NOMBRE = new Map<string, CentroideRegion>(
   CENTROIDES_REGION.map((centroide) => [normalizarRegion(centroide.region), centroide]),
 );
 
-/**
- * Variantes que aparecen en los datos y no son el nombre canónico. Se
- * normalizan igual que la tabla; no se agregan regiones nuevas.
- */
+/** Variante que aparece en los datos y no es el nombre canónico. */
 const ALIAS: Readonly<Record<string, string>> = {
   'provincia constitucional del callao': 'callao',
 };
 
-/** Centroide de la región, con la misma normalización que `normalizarRegion`. */
-export function centroideDeRegion(region: string): CentroideRegion | null {
-  const clave = normalizarRegion(region);
+/** Centroide de la región; `null` si el nombre no coincide con la tabla. */
+export function centroideDeRegion(region: string | null | undefined): CentroideRegion | null {
+  const texto = typeof region === 'string' ? region.trim() : '';
+  if (!texto) return null;
+
+  const clave = normalizarRegion(texto);
   const alias = ALIAS[clave];
   return POR_NOMBRE.get(clave) ?? (alias ? (POR_NOMBRE.get(alias) ?? null) : null);
-}
-
-/** Coordenada `[lat, lng]` lista para Leaflet; `null` si no es una región. */
-export function coordenadaDeRegion(region: string): [number, number] | null {
-  const centroide = centroideDeRegion(region);
-  return centroide ? [centroide.lat, centroide.lng] : null;
 }

@@ -25,7 +25,13 @@ export type EstadoCompromiso =
   | 'Redefinido'
   | 'Desestimado';
 
-export type EstadoHito = 'Registrado' | 'En ejecución' | 'Paralizado' | 'Cumplido' | 'Desestimado';
+export type EstadoHito =
+  | 'Registrado'
+  | 'En ejecución'
+  | 'Paralizado'
+  | 'Cumplido'
+  | 'Desestimado'
+  | 'No cumplido';
 
 export type TipoCompromiso = 'Actividad' | 'PIP';
 
@@ -46,6 +52,7 @@ export const ESTADOS_HITO = [
   'Paralizado',
   'Cumplido',
   'Desestimado',
+  'No cumplido',
 ] as const satisfies readonly EstadoHito[];
 
 export const TIPOS_COMPROMISO = ['Actividad', 'PIP'] as const satisfies readonly TipoCompromiso[];
@@ -105,6 +112,7 @@ export type Hito = {
 
 export type ProximoHito = {
   id: string;
+  codigo: string | null;
   descripcion: string | null;
   fecha: string;
   estado: EstadoHito;
@@ -117,6 +125,10 @@ export type Compromiso = {
   casoId: string | null;
   casoCodigo: string | null;
   casoTitulo: string | null;
+  /** Espacio de diálogo real del caso (`core.mesas_dialogo`), si el caso lo es. */
+  mesaId: string | null;
+  mesaCodigo: string | null;
+  mesaTitulo: string | null;
   /** Demanda que atiende el compromiso; `null` cuando no se vinculó ninguna. */
   demandaId: string | null;
   demandaCodigo: string | null;
@@ -136,6 +148,13 @@ export type Compromiso = {
   fechaVencimientoEfectiva: string | null;
   origenVencimiento: OrigenVencimiento;
   unidad: string | null;
+  /**
+   * Institución a la que pertenece la unidad responsable (`core.entidades`).
+   * La API la envía como `institucionSiglas` / `institucionNombre`; si no
+   * llega, la ficha deja el hueco con «—» en lugar de inventar el nombre.
+   */
+  institucionSiglas: string | null;
+  institucionNombre: string | null;
   alcance: string | null;
   tematica: string | null;
   atiendeGenero: boolean;
@@ -183,7 +202,15 @@ export type DetalleCompromiso = {
   compromiso: Compromiso;
   caso: CasoCompromiso | null;
   documento: DocumentoCompromiso | null;
+  /**
+   * Reunión de la que nace el compromiso. La API todavía no la envía, pero se
+   * lee por si llega: la versión ampliada la usa como segunda fuente.
+   */
+  reunion: DocumentoCompromiso | null;
 };
+
+/** Documento o reunión del que nace el compromiso (fuente de la versión ampliada). */
+export type FuenteCompromiso = DocumentoCompromiso;
 
 export type OpcionCatalogo = {
   valor: string;
@@ -331,6 +358,7 @@ function aProximoHito(bruto: unknown): ProximoHito | null {
   if (!fecha) return null;
   return {
     id: texto(bruto, ['id']) ?? '',
+    codigo: texto(bruto, ['codigo']),
     descripcion: texto(bruto, ['descripcion']),
     fecha,
     estado: estadoHitoDe(texto(bruto, ['estado'])),
@@ -348,6 +376,9 @@ export function aCompromiso(bruto: unknown): Compromiso {
     casoId: texto(registro, ['casoId', 'caso_id']),
     casoCodigo: texto(registro, ['casoCode', 'caso_code']),
     casoTitulo: texto(registro, ['casoTitulo', 'caso_titulo']),
+    mesaId: texto(registro, ['mesaId', 'mesa_id']),
+    mesaCodigo: texto(registro, ['mesaCodigo', 'mesa_codigo']),
+    mesaTitulo: texto(registro, ['mesaTitulo', 'mesa_titulo']),
     demandaId: texto(registro, ['demandaId', 'demanda_id']),
     demandaCodigo: texto(registro, ['demandaCodigo', 'demanda_codigo']),
     demandaTexto: texto(registro, ['demandaTexto', 'demanda_texto']),
@@ -367,6 +398,20 @@ export function aCompromiso(bruto: unknown): Compromiso {
       texto(registro, ['origenVencimiento', 'origen_vencimiento']),
     ),
     unidad: texto(registro, ['unidad']),
+    institucionSiglas: texto(registro, [
+      'institucionSiglas',
+      'institucion_siglas',
+      'entidadSiglas',
+      'entidad_siglas',
+    ]),
+    institucionNombre: texto(registro, [
+      'institucionNombre',
+      'institucion_nombre',
+      'entidadNombre',
+      'entidad_nombre',
+      'institucion',
+      'entidad',
+    ]),
     alcance: texto(registro, ['alcance']),
     tematica: texto(registro, ['tematica']),
     atiendeGenero: booleano(registro, ['atiendeGenero', 'atiende_genero']),
@@ -414,6 +459,97 @@ export function etiquetaPuntoFocal(
   return compromiso.puntoFocal ?? compromiso.puntoFocalTexto ?? 'Sin punto focal';
 }
 
+/**
+ * Fuente del compromiso: primero el documento de origen y, si no hay, la
+ * reunión. Sin ninguna de las dos se devuelve `null` (la UI muestra «—»).
+ */
+export function fuenteDe(
+  documento: FuenteCompromiso | null,
+  reunion: FuenteCompromiso | null,
+): FuenteCompromiso | null {
+  if (documento && (documento.codigo || documento.titulo)) return documento;
+  if (reunion && (reunion.codigo || reunion.titulo)) return reunion;
+  return null;
+}
+
+/**
+ * Texto visible de la fuente: código y título si llegan ambos, o el que exista.
+ * Sin dato se declara «—»: no se inventa la fuente.
+ */
+export function etiquetaFuente(fuente: FuenteCompromiso | null | undefined): string {
+  const codigo = fuente?.codigo;
+  const titulo = fuente?.titulo;
+  if (codigo && titulo) return `${codigo} · ${titulo}`;
+  return codigo ?? titulo ?? '—';
+}
+
+/** Estado de cumplimiento legible que ofrece la versión ampliada. */
+export type EstadoCumplimiento = 'Cumplido' | 'No cumplido' | 'En proceso' | 'Por iniciar';
+
+/**
+ * Regla de derivación del estado de cumplimiento (sólo con datos que la API ya
+ * devuelve):
+ *   · `Cumplido` cuando el estado registrado es `Cumplido`.
+ *   · `No cumplido` cuando el estado es terminal y distinto de `Cumplido`
+ *     (`Redefinido`, `Desestimado`) o cuando todos los hitos del compromiso
+ *     están en `No cumplido`.
+ *   · `Por iniciar` cuando el estado registrado es ese; en cualquier otro caso,
+ *     `En proceso`.
+ */
+export function estadoCumplimientoDe(
+  compromiso: Pick<Compromiso, 'estado' | 'terminal' | 'hitos'>,
+): EstadoCumplimiento {
+  if (compromiso.estado === 'Cumplido') return 'Cumplido';
+
+  const terminal =
+    compromiso.terminal ||
+    compromiso.estado === 'Redefinido' ||
+    compromiso.estado === 'Desestimado';
+  if (terminal) return 'No cumplido';
+
+  const hitos = compromiso.hitos;
+  if (hitos.length > 0 && hitos.every((hito) => hito.estado === 'No cumplido')) {
+    return 'No cumplido';
+  }
+
+  return compromiso.estado === 'Por iniciar' ? 'Por iniciar' : 'En proceso';
+}
+
+/**
+ * Resumen legible del estado de los hitos para la columna «Estado de hitos»:
+ * `2 de 4 cumplidos · 1 en ejecución`. Sólo cuenta lo registrado; nunca
+ * estima hitos que la API no devuelve.
+ */
+export function avanceHitosDe(hitos: readonly Pick<Hito, 'estado'>[]): string {
+  const total = hitos.length;
+  if (total === 0) return 'Sin hitos';
+
+  const cumplidos = hitos.filter((hito) => hito.estado === 'Cumplido').length;
+  const pendientes = hitos.filter((hito) => hito.estado !== 'Cumplido');
+  // El orden del catálogo fija el orden del texto: dos filas iguales se leen igual.
+  const otros = ESTADOS_HITO.filter((estado) => estado !== 'Cumplido')
+    .map((estado) => {
+      const cuenta = pendientes.filter((hito) => hito.estado === estado).length;
+      return cuenta > 0 ? `${cuenta} ${estado.toLowerCase()}` : null;
+    })
+    .filter((parte): parte is string => parte !== null);
+
+  const detalle = otros.length > 0 ? ` · ${otros.join(' · ')}` : '';
+  return `${cumplidos}/${total} cumplidos${detalle}`;
+}
+
+/**
+ * Cuántos hitos traen una validación declarada. Sólo el detalle del compromiso
+ * devuelve `validacion`; en el listado no llega, así que se declara `null` en
+ * lugar de inventar una validación.
+ */
+export function resumenValidacionHitos(hitos: readonly Pick<Hito, 'validacion'>[]): string | null {
+  if (hitos.length === 0) return null;
+  const conValidacion = hitos.filter((hito) => (hito.validacion ?? '').trim() !== '').length;
+  if (conValidacion === 0) return null;
+  return `${conValidacion} de ${hitos.length} hitos con validación registrada.`;
+}
+
 /** Usuario sugerido para el punto focal, tal como lo entrega el directorio. */
 export type SugerenciaUsuario = { id: string; nombre: string };
 
@@ -433,9 +569,12 @@ export function aDetalleCompromiso(bruto: unknown): DetalleCompromiso {
   const registro = esRegistro(bruto) ? bruto : {};
   const crudoCaso = leer(registro, ['caso']);
   const crudoDocumento = leer(registro, ['documentoOrigen', 'documento_origen']);
+  // La API aún no devuelve la reunión; se acepta por si el detalle la agrega.
+  const crudoReunion = leer(registro, ['reunion', 'reunión']);
 
   const caso = esRegistro(crudoCaso) ? crudoCaso : null;
   const documento = esRegistro(crudoDocumento) ? crudoDocumento : null;
+  const reunion = esRegistro(crudoReunion) ? crudoReunion : null;
 
   return {
     compromiso: aCompromiso(leer(registro, ['commitment', 'compromiso']) ?? registro),
@@ -451,6 +590,13 @@ export function aDetalleCompromiso(bruto: unknown): DetalleCompromiso {
           codigo: texto(documento, ['codigo', 'code']),
           titulo: texto(documento, ['titulo', 'title']),
           fecha: texto(documento, ['fecha']),
+        }
+      : null,
+    reunion: reunion
+      ? {
+          codigo: texto(reunion, ['codigo', 'code', 'codigoReunion', 'codigo_reunion']),
+          titulo: texto(reunion, ['titulo', 'title']),
+          fecha: texto(reunion, ['fecha']),
         }
       : null,
   };

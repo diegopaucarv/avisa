@@ -2,17 +2,25 @@ import { describe, expect, it } from 'vitest';
 
 import type { CompromisoCaso } from '../../dominio/mapeo';
 import {
+  ESTADOS_HITO,
   aCompromiso,
   aCompromisosCaso,
   aSugerenciaUsuario,
+  avanceHitosDe,
+  estadoCumplimientoDe,
+  estadoHitoDe,
   etiquetaClasificacionAlcance,
   etiquetaDemandaVinculada,
   etiquetaFormalVerbal,
+  etiquetaFuente,
   etiquetaPuntoFocal,
   formatearFecha,
+  fuenteDe,
   resolverVencimiento,
+  resumenValidacionHitos,
   situacionDe,
   type Compromiso,
+  type Hito,
 } from './compromiso.mapeo';
 
 /** 23/11/2026, fecha fija para no depender del reloj de la máquina. */
@@ -26,6 +34,9 @@ function compromiso(parcial: Partial<Compromiso> = {}): Compromiso {
     casoId: null,
     casoCodigo: null,
     casoTitulo: null,
+    mesaId: null,
+    mesaCodigo: null,
+    mesaTitulo: null,
     demandaId: null,
     demandaCodigo: null,
     demandaTexto: null,
@@ -42,6 +53,8 @@ function compromiso(parcial: Partial<Compromiso> = {}): Compromiso {
     fechaVencimientoEfectiva: null,
     origenVencimiento: null,
     unidad: null,
+    institucionSiglas: null,
+    institucionNombre: null,
     alcance: null,
     tematica: null,
     atiendeGenero: false,
@@ -66,6 +79,110 @@ function compromiso(parcial: Partial<Compromiso> = {}): Compromiso {
     ...parcial,
   };
 }
+
+function hito(parcial: Partial<Hito> = {}): Hito {
+  return {
+    id: 'hito-1',
+    codigo: null,
+    descripcion: null,
+    fecha: null,
+    fechaReal: null,
+    estado: 'Registrado',
+    terminal: false,
+    validacion: null,
+    descripcionEvidencia: null,
+    linkEvidencia: null,
+    responsableTexto: null,
+    responsableUsuarioId: null,
+    fechaTexto: null,
+    fechaRealTexto: null,
+    ...parcial,
+  };
+}
+
+describe('estadoCumplimientoDe', () => {
+  it('etiqueta «Cumplido» cuando el estado registrado lo es', () => {
+    expect(estadoCumplimientoDe(compromiso({ estado: 'Cumplido' }))).toBe('Cumplido');
+  });
+
+  it('etiqueta «No cumplido» para un estado terminal distinto de Cumplido', () => {
+    expect(estadoCumplimientoDe(compromiso({ estado: 'Redefinido', terminal: true }))).toBe(
+      'No cumplido',
+    );
+    expect(estadoCumplimientoDe(compromiso({ estado: 'Desestimado', terminal: true }))).toBe(
+      'No cumplido',
+    );
+  });
+
+  it('deduce el terminal por el estado aunque la API no mande la bandera', () => {
+    expect(estadoCumplimientoDe(compromiso({ estado: 'Redefinido' }))).toBe('No cumplido');
+    expect(estadoCumplimientoDe(compromiso({ estado: 'Desestimado' }))).toBe('No cumplido');
+  });
+
+  it('etiqueta «No cumplido» cuando todos los hitos lo están', () => {
+    expect(
+      estadoCumplimientoDe(
+        compromiso({
+          estado: 'En proceso',
+          hitos: [
+            hito({ id: 'h1', estado: 'No cumplido' }),
+            hito({ id: 'h2', estado: 'No cumplido' }),
+          ],
+        }),
+      ),
+    ).toBe('No cumplido');
+  });
+
+  it('se queda en «En proceso» si algún hito no está en «No cumplido»', () => {
+    expect(
+      estadoCumplimientoDe(
+        compromiso({
+          estado: 'En proceso',
+          hitos: [
+            hito({ id: 'h1', estado: 'No cumplido' }),
+            hito({ id: 'h2', estado: 'Cumplido' }),
+          ],
+        }),
+      ),
+    ).toBe('En proceso');
+  });
+
+  it('conserva «Por iniciar» y cae en «En proceso» en cualquier otro caso', () => {
+    expect(estadoCumplimientoDe(compromiso({ estado: 'Por iniciar' }))).toBe('Por iniciar');
+    expect(estadoCumplimientoDe(compromiso({ estado: 'En proceso' }))).toBe('En proceso');
+  });
+
+  it('no marca «No cumplido» cuando no hay hitos', () => {
+    expect(estadoCumplimientoDe(compromiso({ estado: 'En proceso', hitos: [] }))).toBe(
+      'En proceso',
+    );
+  });
+});
+
+describe('fuente del compromiso', () => {
+  it('prefiere el documento de origen y, si no hay, la reunión', () => {
+    const documento = { codigo: 'DOC-1', titulo: 'Acta', fecha: '2026-11-20' };
+    const reunion = { codigo: 'REU-1', titulo: 'Mesa de diálogo', fecha: null };
+
+    expect(fuenteDe(documento, reunion)).toBe(documento);
+    expect(fuenteDe(null, reunion)).toBe(reunion);
+    expect(fuenteDe({ codigo: null, titulo: null, fecha: null }, reunion)).toBe(reunion);
+    expect(fuenteDe(null, null)).toBeNull();
+  });
+
+  it('compone código y título, o muestra sólo el que exista', () => {
+    expect(etiquetaFuente({ codigo: 'DOC-1', titulo: 'Acta', fecha: null })).toBe('DOC-1 · Acta');
+    expect(etiquetaFuente({ codigo: 'DOC-2', titulo: null, fecha: null })).toBe('DOC-2');
+    expect(etiquetaFuente({ codigo: null, titulo: 'Sólo título', fecha: null })).toBe(
+      'Sólo título',
+    );
+  });
+
+  it('declara «—» cuando no hay fuente', () => {
+    expect(etiquetaFuente(null)).toBe('—');
+    expect(etiquetaFuente({ codigo: null, titulo: null, fecha: '2026-11-20' })).toBe('—');
+  });
+});
 
 describe('resolverVencimiento', () => {
   it('prefiere la fecha manual y marca su origen', () => {
@@ -268,6 +385,37 @@ describe('columnas nuevas del compromiso', () => {
     expect(leido.hitos[1].fechaTexto).toBe('02.01.2026');
     expect(leido.hitos[1].fechaRealTexto).toBe('03.01.2026');
   });
+
+  it('lee la validación y la evidencia de cada hito', () => {
+    const leido = aCompromiso({
+      id: 'comp-13',
+      hitos: [
+        {
+          id: 'hito-1',
+          validacion: 'Aprobada',
+          descripcionEvidencia: 'Acta firmada',
+          linkEvidencia: 'https://ejemplo.test/acta.pdf',
+        },
+      ],
+    });
+
+    expect(leido.hitos[0].validacion).toBe('Aprobada');
+    expect(leido.hitos[0].descripcionEvidencia).toBe('Acta firmada');
+    expect(leido.hitos[0].linkEvidencia).toBe('https://ejemplo.test/acta.pdf');
+  });
+});
+
+describe('estados de hito del catálogo', () => {
+  it('incluye «No cumplido» entre los seis estados', () => {
+    expect(ESTADOS_HITO).toContain('No cumplido');
+    expect(ESTADOS_HITO).toHaveLength(6);
+  });
+
+  it('normaliza «No cumplido» sin caer en «Registrado»', () => {
+    expect(estadoHitoDe('No cumplido')).toBe('No cumplido');
+    expect(estadoHitoDe('no_cumplido')).toBe('No cumplido');
+    expect(estadoHitoDe(null)).toBe('Registrado');
+  });
 });
 
 describe('demanda y punto focal del compromiso', () => {
@@ -408,5 +556,128 @@ describe('compromisos del detalle del caso', () => {
     expect(compromiso.formalVerbal).toBeNull();
     expect(compromiso.asumidoMinistro).toBe(false);
     expect(compromiso.hitos[0].responsableTexto).toBeNull();
+  });
+});
+
+describe('resumen de hitos para la columna de seguimiento', () => {
+  it('declara «Sin hitos» cuando el compromiso no tiene ninguno', () => {
+    expect(avanceHitosDe([])).toBe('Sin hitos');
+  });
+
+  it('cuenta los cumplidos y resume el resto en orden del catálogo', () => {
+    const resumen = avanceHitosDe([
+      { estado: 'Cumplido' },
+      { estado: 'Cumplido' },
+      { estado: 'En ejecución' },
+      { estado: 'No cumplido' },
+    ]);
+
+    expect(resumen).toBe('2/4 cumplidos · 1 en ejecución · 1 no cumplido');
+  });
+
+  it('no inventa cumplidos: sin hitos cumplidos empieza en 0', () => {
+    expect(avanceHitosDe([{ estado: 'Paralizado' }])).toBe('0/1 cumplidos · 1 paralizado');
+  });
+});
+
+describe('resumen de validación de hitos', () => {
+  it('no declara validación cuando ningún hito la registra', () => {
+    expect(resumenValidacionHitos([{ validacion: null }, { validacion: '   ' }])).toBeNull();
+  });
+
+  it('cuenta los hitos con validación declarada', () => {
+    expect(
+      resumenValidacionHitos([{ validacion: 'Verificado en campo' }, { validacion: null }]),
+    ).toBe('1 de 2 hitos con validación registrada.');
+  });
+
+  it('no inventa validación para un compromiso sin hitos', () => {
+    expect(resumenValidacionHitos([])).toBeNull();
+  });
+});
+
+describe('próximo hito del compromiso', () => {
+  it('conserva el código para componer la etiqueta de la ficha', () => {
+    const leido = aCompromiso({
+      id: 'comp-1',
+      proximoHito: {
+        id: 'hito-1',
+        codigo: 'CS-2026-0001_COMP001_H002',
+        descripcion: 'Texto del hito',
+        fecha: '2026-12-01',
+        estado: 'Registrado',
+      },
+    });
+
+    expect(leido.proximoHito?.codigo).toBe('CS-2026-0001_COMP001_H002');
+  });
+});
+
+describe('espacio de diálogo del compromiso', () => {
+  it('lee mesaId, mesaCodigo y mesaTitulo cuando el caso es una mesa', () => {
+    const leido = aCompromiso({
+      id: 'comp-mesa',
+      casoCodigo: 'MD-2026-0001',
+      mesaId: 'mesa-1',
+      mesaCodigo: 'OAIPCS-001',
+      mesaTitulo: 'Mesa de concertación de prueba',
+    });
+
+    expect(leido.mesaId).toBe('mesa-1');
+    expect(leido.mesaCodigo).toBe('OAIPCS-001');
+    expect(leido.mesaTitulo).toBe('Mesa de concertación de prueba');
+  });
+
+  it('los deja nulos cuando el caso no es una mesa', () => {
+    const leido = aCompromiso({ id: 'comp-caso', casoCodigo: 'CS-2026-0001' });
+
+    expect(leido.mesaId).toBeNull();
+    expect(leido.mesaCodigo).toBeNull();
+    expect(leido.mesaTitulo).toBeNull();
+  });
+
+  it('acepta snake_case del contrato del repositorio', () => {
+    const leido = aCompromiso({
+      id: 'comp-mesa-2',
+      mesa_id: 'mesa-2',
+      mesa_codigo: 'OAIPCS-002',
+      mesa_titulo: 'Otra mesa',
+    });
+
+    expect(leido.mesaCodigo).toBe('OAIPCS-002');
+    expect(leido.mesaTitulo).toBe('Otra mesa');
+  });
+});
+
+describe('institución de la oficina responsable', () => {
+  it('lee siglas y nombre de la entidad en camelCase', () => {
+    const leido = aCompromiso({
+      id: 'comp-entidad',
+      unidad: 'OAIPCS',
+      institucionSiglas: 'PRODUCE',
+      institucionNombre: 'Ministerio de la Producción',
+    });
+
+    expect(leido.unidad).toBe('OAIPCS');
+    expect(leido.institucionSiglas).toBe('PRODUCE');
+    expect(leido.institucionNombre).toBe('Ministerio de la Producción');
+  });
+
+  it('acepta snake_case y las grafas entidad/entidad_nombre', () => {
+    const leido = aCompromiso({
+      id: 'comp-entidad-2',
+      entidad_siglas: 'PCM',
+      entidad_nombre: 'Presidencia del Consejo de Ministros',
+    });
+
+    expect(leido.institucionSiglas).toBe('PCM');
+    expect(leido.institucionNombre).toBe('Presidencia del Consejo de Ministros');
+  });
+
+  it('deja null cuando la API no la envía: la ficha pinta «—»', () => {
+    const leido = aCompromiso({ id: 'comp-sin-entidad', unidad: 'OAIPCS' });
+
+    expect(leido.institucionSiglas).toBeNull();
+    expect(leido.institucionNombre).toBeNull();
   });
 });

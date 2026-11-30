@@ -46,25 +46,6 @@
   font-weight: 600;
 }
 
-.criterio-nota {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  margin: 0;
-  padding: 9px 12px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--canvas);
-  color: var(--muted);
-  font-size: 12.5px;
-  line-height: 1.5;
-}
-
-.criterio-nota app-icono {
-  margin-top: 2px;
-  color: var(--blue);
-}
-
 .col-foto {
   width: 64px;
   text-align: center;
@@ -141,26 +122,6 @@
   white-space: nowrap;
 }
 
-.boton-copiar-icono {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-  width: 22px;
-  height: 22px;
-  padding: 0;
-  border: 0;
-  border-radius: 5px;
-  background: transparent;
-  color: var(--muted);
-  cursor: pointer;
-}
-
-.boton-copiar-icono:hover {
-  background: var(--canvas);
-  color: var(--ink);
-}
-
 .actor-organizacion {
   display: flex;
   flex-direction: column;
@@ -176,25 +137,6 @@
   display: flex;
   justify-content: flex-end;
   gap: 4px;
-}
-
-.accion {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  padding: 0;
-  border: 1px solid transparent;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--muted);
-  cursor: pointer;
-}
-
-.accion:hover {
-  background: var(--canvas);
-  color: var(--ink);
 }
 
 .sin-dato {
@@ -232,6 +174,13 @@
   align-items: center;
   gap: 12px;
   min-width: 0;
+}
+
+.ficha-cabecera-acciones {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
 }
 
 .ficha-avatar {
