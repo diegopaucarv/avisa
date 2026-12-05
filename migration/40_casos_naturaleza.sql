@@ -25,9 +25,7 @@
 --  ----------
 --  1 · `core.cat_naturalezas_caso` (id, codigo, descripcion) con dos filas:
 --      `Territorial` y `Nacional o sectorial`.
---  2 · `core.casos.naturaleza_id` (FK, **anulable**). `NULL` = **sin declarar**:
---      el dato se declara, no se estima. La interfaz debe pintar «Sin declarar»
---      y nunca un valor verosímil.
+
 --  3 · Siembra de 7 casos con evidencia inequívoca (tabla más abajo). El resto
 --      queda en `NULL` a propósito.
 --  4 · Respaldo del estado previo en `core.casos_naturaleza_backup_20261123`.

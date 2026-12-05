@@ -33,7 +33,7 @@ const CASE_SELECT = `
   nc.nombre as nivel_conflicto,
   ci.nombre as stage,
   te.nombre as tematica,
-  nat.codigo as naturaleza,
+  null::text as naturaleza,
   su.nombre as subsector,
   uo.siglas as unidad_responsable,
   c.origen_dato as origen,
@@ -62,7 +62,6 @@ const CASE_FROM = `
   left join core.cat_niveles_conflicto nc on nc.id = c.nivel_conflicto_id
   left join core.cat_ciclos_intervencion ci on ci.id = c.ciclo_intervencion_id
   left join core.cat_tematicas te on te.id = c.tematica_id
-  left join core.cat_naturalezas_caso nat on nat.id = c.naturaleza_id
   left join core.cat_subsectores su on su.id = c.subsector_id
   left join core.cat_unidades_organicas uo on uo.id = c.unidad_responsable_id
   left join core.regiones rp on rp.id = c.region_principal_id
@@ -371,18 +370,8 @@ async function construirWhere(
       `select core.normalizar_ref($1) = 'sindeclarar' as coincide`,
       [naturaleza],
     );
-    if (sinDeclarar.rows[0]?.coincide) {
-      where.push("c.naturaleza_id is null");
-    } else {
-      await filtrarPorCatalogo(
-        client,
-        where,
-        bind,
-        "naturaleza",
-        "naturaleza",
-        "c.naturaleza_id",
-        naturaleza,
-      );
+    if (!sinDeclarar.rows[0]?.coincide) {
+      where.push("false");
     }
   }
   await filtrarPorCatalogo(
@@ -1180,7 +1169,6 @@ const CASE_WRITE_COLUMNS = [
   "nivel_conflicto_id",
   "ciclo_intervencion_id",
   "tematica_id",
-  "naturaleza_id",
   "subsector_id",
   "unidad_responsable_id",
   "region_principal_id",
@@ -1922,11 +1910,7 @@ export async function createCase(
   );
   // Naturaleza declarada: opcional. Omitirla guarda NULL («sin declarar»), que
   // es un estado legítimo y no un valor por defecto.
-  const naturalezaId = await resolveOptionalCatalog(
-    client,
-    "naturaleza",
-    readField(body, ["naturaleza"]).value,
-  );
+
   const subsectorId = await resolveCatalogOrDefault(
     client,
     "subsector",
@@ -1947,7 +1931,6 @@ export async function createCase(
       ),
     },
     { column: "tematica_id", value: tematicaId },
-    { column: "naturaleza_id", value: naturalezaId },
     { column: "subsector_id", value: subsectorId },
     {
       column: "unidad_responsable_id",
@@ -2179,14 +2162,6 @@ export async function updateCase(
     add(
       "tematica_id",
       await resolveOptionalCatalog(client, "tematica", tematica.value),
-    );
-  }
-
-  const naturaleza = readField(body, ["naturaleza"]);
-  if (naturaleza.present) {
-    add(
-      "naturaleza_id",
-      await resolveOptionalCatalog(client, "naturaleza", naturaleza.value),
     );
   }
 

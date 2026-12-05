@@ -1,0 +1,1123 @@
+{
+ "casos": [
+  {
+   "codigo_caso": "CS-2022-0001",
+   "nombre_caso": "Ocupación informal del predio destinado al PIP de SANIPES en Sechura ('La Paradita')",
+   "fecha_inicio": "2027-01-01T05:00:00.000Z",
+   "creado": "2026-10-31T05:00:00.000Z",
+   "anulado": null,
+   "origen_dato": "AVISA_HISTORICO",
+   "codigo_legado": "CS-PRODUCE-2026-034",
+   "fuente_original": "avisa_historico",
+   "alertas": "4",
+   "demandas": "5",
+   "documentos": "4"
+  },
+  {
+   "codigo_caso": "CS-2025-0001",
+   "nombre_caso": "La Asociación Agrupación de Micro Empresarios Confraternidad (AAMEC) se adjudica ser posesionarios de 450 has dentro del polígono que comprende el Parque Industrial ANCON",
+   "fecha_inicio": "2025-07-01T05:00:00.000Z",
+   "creado": "2026-10-31T05:00:00.000Z",
+   "anulado": null,
+   "origen_dato": "AVISA_HISTORICO",
+   "codigo_legado": "CS-PRODUCE-2026-015",
+   "fuente_original": "avisa_historico",
+   "alertas": "4",
+   "demandas": "0",
+   "documentos": "4"
+  }
+ ],
+ "todosLosCasos": [
+  {
+   "codigo_caso": "CS-2012-0001",
+   "nombre_caso": "Reubicación de embarcaciones pesqueras del Callao fondeadas en zona concesionada a la empresa APM Terminals.",
+   "fecha_inicio": "2012-08-01T05:00:00.000Z",
+   "alertas": "1"
+  },
+  {
+   "codigo_caso": "CS-2017-0001",
+   "nombre_caso": "Limitaciones de infraestructura pesquera artesanal en el DPA Supe en Lima Provincias, para el cumplimiento sanitario",
+   "fecha_inicio": "2017-01-01T05:00:00.000Z",
+   "alertas": "0"
+  },
+  {
+   "codigo_caso": "CS-2022-0001",
+   "nombre_caso": "Ocupación informal del predio destinado al PIP de SANIPES en Sechura ('La Paradita')",
+   "fecha_inicio": "2027-01-01T05:00:00.000Z",
+   "alertas": "4"
+  },
+  {
+   "codigo_caso": "CS-2022-0002",
+   "nombre_caso": "Atención a pescadores afectados por derrame de petróleo (2022-2026)",
+   "fecha_inicio": "2022-01-15T05:00:00.000Z",
+   "alertas": "5"
+  },
+  {
+   "codigo_caso": "CS-2024-0001",
+   "nombre_caso": "Demanda de rehabilitación y mejoramiento de la infraestructura del DPA Los Órganos por riesgos a la seguridad y continuidad de las actividades pesqueras",
+   "fecha_inicio": "2024-12-01T05:00:00.000Z",
+   "alertas": "0"
+  },
+  {
+   "codigo_caso": "CS-2024-0002",
+   "nombre_caso": "La OSPA José Olaya Balandra permanece en la administración de la Infraestructura Pesquera Artesanal (IPA) Chorillos, sin convenio vigente.",
+   "fecha_inicio": "2024-12-04T05:00:00.000Z",
+   "alertas": "1"
+  },
+  {
+   "codigo_caso": "CS-2024-0003",
+   "nombre_caso": "Rechazo de OSPAS de Lambayeque y La Libertad a los proyectos de exploración de hidrocarburos en los lotes Z-61, Z-62 y Z-63 por el posible impacto sobre los recursos hidrobiológicos y la actividad pesquera artesanal.",
+   "fecha_inicio": "2024-07-01T05:00:00.000Z",
+   "alertas": "0"
+  },
+  {
+   "codigo_caso": "CS-2024-0004",
+   "nombre_caso": "Conflicto intergremial por el uso de redes de enmalle de fondo y la delimitación de zonas de pesca en Cabo Blanco y Los Órganos",
+   "fecha_inicio": "2024-10-15T05:00:00.000Z",
+   "alertas": "3"
+  },
+  {
+   "codigo_caso": "CS-2024-0005",
+   "nombre_caso": "Los OSPAS de artes pasivas muestran disconformidad por la emisión de cuotas de los recursos Jurel y Caballa, para las Embarcaciones Pesqueras (EP) de cerco de Boliche.",
+   "fecha_inicio": "2024-12-30T05:00:00.000Z",
+   "alertas": "0"
+  },
+  {
+   "codigo_caso": "CS-2025-0001",
+   "nombre_caso": "La Asociación Agrupación de Micro Empresarios Confraternidad (AAMEC) se adjudica ser posesionarios de 450 has dentro del polígono que comprende el Parque Industrial ANCON",
+   "fecha_inicio": "2025-07-01T05:00:00.000Z",
+   "alertas": "4"
+  },
+  {
+   "codigo_caso": "CS-2025-0002",
+   "nombre_caso": "Gran Mercado de Belén - Iquitos, Loreto.",
+   "fecha_inicio": "2025-01-01T05:00:00.000Z",
+   "alertas": "0"
+  },
+  {
+   "codigo_caso": "CS-2025-0003",
+   "nombre_caso": "Presunta Contaminación por Plomo por parte de la empresa Baterías ETNA",
+   "fecha_inicio": "2025-08-01T05:00:00.000Z",
+   "alertas": "0"
+  },
+  {
+   "codigo_caso": "CS-2025-0004",
+   "nombre_caso": "Maricultores de Sechura demandan la habilitación de áreas acuáticas y medidas para el fortalecimiento de la maricultura.",
+   "fecha_inicio": "2025-01-01T05:00:00.000Z",
+   "alertas": "1"
+  },
+  {
+   "codigo_caso": "CS-2025-0005",
+   "nombre_caso": "DPA La Punchana: mejoramiento integral del muelle pesquero",
+   "fecha_inicio": "2025-01-01T05:00:00.000Z",
+   "alertas": "0"
+  },
+  {
+   "codigo_caso": "CS-2025-0006",
+   "nombre_caso": "DPA Chimbote en Ancash, para el cumplimiento sanitario",
+   "fecha_inicio": "2025-02-01T05:00:00.000Z",
+   "alertas": "0"
+  },
+  {
+   "codigo_caso": "CS-2025-0007",
+   "nombre_caso": "DPA Faro Matarani en Arequipa",
+   "fecha_inicio": "2025-08-01T05:00:00.000Z",
+   "alertas": "0"
+  },
+  {
+   "codigo_caso": "CS-2025-0008",
+   "nombre_caso": "DPA Huacho en Lima Provincias, para el cumplimiento sanitario",
+   "fecha_inicio": "2025-10-01T05:00:00.000Z",
+   "alertas": "0"
+  },
+  {
+   "codigo_caso": "CS-2025-0009",
+   "nombre_caso": "DPA San Juan de Marcona",
+   "fecha_inicio": "2025-11-01T05:00:00.000Z",
+   "alertas": "1"
+  },
+  {
+   "codigo_caso": "CS-2025-0010",
+   "nombre_caso": "DPA Atico en Arequipa",
+   "fecha_inicio": "2025-11-01T05:00:00.000Z",
+   "alertas": "0"
+  },
+  {
+   "codigo_caso": "CS-2025-0011",
+   "nombre_caso": "Conflictividad intergremial por la implementación de la Ley N.° 31749 y el DS N.° 002-2025-PRODUCE y sus efectos en la actividad pesquera artesanal",
+   "fecha_inicio": "2025-02-27T05:00:00.000Z",
+   "alertas": "1"
+  },
+  {
+   "codigo_caso": "CS-2026-0001",
+   "nombre_caso": "Presunto impacto ambiental y sanitario por proyecto de planta de cal – CALCESUR",
+   "fecha_inicio": "2026-01-01T05:00:00.000Z",
+   "alertas": "0"
+  },
+  {
+   "codigo_caso": "CS-2026-0002",
+   "nombre_caso": "Descontento de MYPES por denuncias de corrpución y retraso en proceso de Compras MYPErú.",
+   "fecha_inicio": "2026-01-16T05:00:00.000Z",
+   "alertas": "7"
+  },
+  {
+   "codigo_caso": "CS-2026-0003",
+   "nombre_caso": "Disconformidad ciudadan en Chilca en horarios para de asistencia para mecanismos de participación ciudadana del EIA-d Aceros Americanos",
+   "fecha_inicio": "2026-05-01T05:00:00.000Z",
+   "alertas": "4"
+  },
+  {
+   "codigo_caso": "CS-2026-0004",
+   "nombre_caso": "Demandas de mayor seguridad y control de la actividad pesquera dentro de las cinco millas en Tumbes ante la pesca presuntamente ilegal",
+   "fecha_inicio": null,
+   "alertas": "0"
+  },
+  {
+   "codigo_caso": "CS-2026-0005",
+   "nombre_caso": "Pescadores y armadores artesanales de Piura y Lambayeque demandan la ampliación del proceso de formalización pesquera.",
+   "fecha_inicio": null,
+   "alertas": "0"
+  },
+  {
+   "codigo_caso": "CS-2026-0006",
+   "nombre_caso": "Convocatoria Urgente de Administrador de DPA San José en Lambayeque",
+   "fecha_inicio": "2026-01-01T05:00:00.000Z",
+   "alertas": "0"
+  },
+  {
+   "codigo_caso": "CS-2026-0007",
+   "nombre_caso": "DPA Ilo en Moquegua",
+   "fecha_inicio": "2026-01-01T05:00:00.000Z",
+   "alertas": "0"
+  },
+  {
+   "codigo_caso": "CS-2026-0008",
+   "nombre_caso": "Presunta contaminación por dragado en la Bahía del Callao",
+   "fecha_inicio": "2026-01-01T05:00:00.000Z",
+   "alertas": "0"
+  },
+  {
+   "codigo_caso": "CS-2026-0009",
+   "nombre_caso": "Impacto Fenómeno El Niño (FEN)",
+   "fecha_inicio": "2026-02-01T05:00:00.000Z",
+   "alertas": "0"
+  },
+  {
+   "codigo_caso": "CS-2026-0010",
+   "nombre_caso": "Mortandad masiva de truchas (~2 millones) en Pariahuanca, Junín.",
+   "fecha_inicio": "2026-04-27T05:00:00.000Z",
+   "alertas": "1"
+  },
+  {
+   "codigo_caso": "CS-2026-0011",
+   "nombre_caso": "Extracción ilegal del recurso “Erizo Rojo” en zonas de controversia entre Marcona y Lomas.",
+   "fecha_inicio": null,
+   "alertas": "1"
+  },
+  {
+   "codigo_caso": "CS-2026-0012",
+   "nombre_caso": "Conflictividad social por la asignación de cuotas de captura y las medidas de ordenamiento pesquero del recurso pota",
+   "fecha_inicio": "2026-02-20T05:00:00.000Z",
+   "alertas": "6"
+  },
+  {
+   "codigo_caso": "CS-2026-0013",
+   "nombre_caso": "OSPAS de artes pasivas muestran disconformidad por emisión de cuotas de los recursos Bonito",
+   "fecha_inicio": "2026-02-25T05:00:00.000Z",
+   "alertas": "5"
+  },
+  {
+   "codigo_caso": "CS-2026-0014",
+   "nombre_caso": "Demandas de las OSPAS de la Macrorregión Sur (Arequipa, Moquegua y Tacna) sobre la regulación, fiscalización y comercialización de aletas de tiburón",
+   "fecha_inicio": "2026-04-25T05:00:00.000Z",
+   "alertas": "1"
+  },
+  {
+   "codigo_caso": "CS-2026-0015",
+   "nombre_caso": "Presunta depredación de Anchoveta por alta pesca juvenil",
+   "fecha_inicio": "2026-04-28T05:00:00.000Z",
+   "alertas": "3"
+  },
+  {
+   "codigo_caso": "CS-2026-0016",
+   "nombre_caso": "Brechas en la gestión e infraestructura del DPA Callao",
+   "fecha_inicio": null,
+   "alertas": "0"
+  },
+  {
+   "codigo_caso": "CS-2026-0017",
+   "nombre_caso": "Demandas de apoyo técnico, normativo y financiero para el desarrollo del cultivo de concha de abanico y el aprovechamiento de recursos hidrobiológicos en Lambayeque",
+   "fecha_inicio": null,
+   "alertas": "0"
+  },
+  {
+   "codigo_caso": "CS-2026-0018",
+   "nombre_caso": "Expectativa por DS 002-2025 Modificar el Reglamento de la Ley General de Pesca, aprobado por DS Nº 012-2001-PE, en el marco del cumplimiento de la Ley Nº 31749.",
+   "fecha_inicio": null,
+   "alertas": "0"
+  },
+  {
+   "codigo_caso": "CS-2026-0019",
+   "nombre_caso": "Retraso en la rehabilitación del DPA Bahía Serena y demandas de pescadores artesanales – Zorritos",
+   "fecha_inicio": "2026-03-12T05:00:00.000Z",
+   "alertas": "0"
+  },
+  {
+   "codigo_caso": "MD-2026-0001",
+   "nombre_caso": "Comisión Intergubernamental del Sector Producción en materia de MYPE e Industria",
+   "fecha_inicio": null,
+   "alertas": "0"
+  },
+  {
+   "codigo_caso": "MD-2026-0002",
+   "nombre_caso": "Comisión Intergubernamental del Sector Producción en materia de Pesca y Acuicultura",
+   "fecha_inicio": null,
+   "alertas": "0"
+  },
+  {
+   "codigo_caso": "MD-2026-0003",
+   "nombre_caso": "Comisión Sectorial de Transferencia del Ministerio de la Producción, en materia de Pesca y Acuicultura",
+   "fecha_inicio": null,
+   "alertas": "0"
+  },
+  {
+   "codigo_caso": "MD-2026-0004",
+   "nombre_caso": "Comisión Sectorial de Transferencia del Ministerio de la Producción, en materia de MYPE e Industria",
+   "fecha_inicio": null,
+   "alertas": "0"
+  },
+  {
+   "codigo_caso": "MD-2026-0005",
+   "nombre_caso": "Grupo de Trabajo Multisectorial - Política de Descentralización",
+   "fecha_inicio": null,
+   "alertas": "0"
+  },
+  {
+   "codigo_caso": "MD-2026-0006",
+   "nombre_caso": "Plan de Cierre de Brechas - Loreto",
+   "fecha_inicio": null,
+   "alertas": "0"
+  },
+  {
+   "codigo_caso": "MD-2026-0007",
+   "nombre_caso": "Grupo de Trabajo de naturaleza temporal denominado \"Mesa Técnica para el Desarrollo de la Provincia de Condorcanqui del departamento de Amazonas\"",
+   "fecha_inicio": null,
+   "alertas": "0"
+  },
+  {
+   "codigo_caso": "MD-2026-0008",
+   "nombre_caso": "Grupo de Trabajo para el desarrollo sostenible de la provincia de Carabaya, departamento de Puno",
+   "fecha_inicio": null,
+   "alertas": "0"
+  },
+  {
+   "codigo_caso": "MD-2026-0009",
+   "nombre_caso": "Grupo de Trabajo de naturaleza temporal denominado \"Espacio de diálogo para el desarrollo de la provincia de Cotabambas y distrito de Progreso de la provincia de Grau del departamento de Apurímac\"",
+   "fecha_inicio": null,
+   "alertas": "0"
+  },
+  {
+   "codigo_caso": "MD-2026-0010",
+   "nombre_caso": "Grupo de Trabajo Multisectorial de naturaleza temporal denominado \"Mesa de Desarrollo Integral de la provincia de Pataz, del departamento de La Libertad\"",
+   "fecha_inicio": null,
+   "alertas": "0"
+  },
+  {
+   "codigo_caso": "MD-2026-0011",
+   "nombre_caso": "Mesa de Diálogo para atender la problemática de la cuenca del río Coralaque mediante el Plan de Acción Integrado",
+   "fecha_inicio": null,
+   "alertas": "0"
+  },
+  {
+   "codigo_caso": "MD-2026-0012",
+   "nombre_caso": "Comisión Multisectorial de naturaleza permanente denominada \"VRAEM Productivo\"",
+   "fecha_inicio": null,
+   "alertas": "0"
+  },
+  {
+   "codigo_caso": "MD-2026-0013",
+   "nombre_caso": "Comisión Multisectorial para proponer y fiscalizar la implementación de medidas y acciones estratégicas para el desarrollo sostenible e integral de los pueblos indígenas u originarios (ARPI SC y ORNASEC)",
+   "fecha_inicio": null,
+   "alertas": "0"
+  },
+  {
+   "codigo_caso": "MD-2026-0014",
+   "nombre_caso": "Grupo de trabajo para atender la problemática de las comunidades que forman parte del proceso de Consulta Previa del Lote 8",
+   "fecha_inicio": null,
+   "alertas": "0"
+  },
+  {
+   "codigo_caso": "MD-2026-0015",
+   "nombre_caso": "Grupo de Trabajo Multisectorial de naturaleza temporal denominado \"Mesa Nacional del Bambú\"",
+   "fecha_inicio": null,
+   "alertas": "0"
+  },
+  {
+   "codigo_caso": "MD-2026-0016",
+   "nombre_caso": "Grupo de Trabajo Multisectorial de naturaleza temporal denominado \"Mesa de Trabajo para promover el desarrollo del distrito de Santa Rosa de Loreto de la provincia de Mariscal Ramón Castilla del departamento de Loreto\"",
+   "fecha_inicio": null,
+   "alertas": "0"
+  },
+  {
+   "codigo_caso": "MD-2026-0017",
+   "nombre_caso": "Grupo de Trabajo Multisectorial de naturaleza temporal denominado \"Espacio de diálogo para atender las demandas planteadas por la Central Única Regional de Rondas Campesinas de La Libertad\"",
+   "fecha_inicio": null,
+   "alertas": "0"
+  },
+  {
+   "codigo_caso": "MD-2026-0018",
+   "nombre_caso": "Grupo de Trabajo para el desarrollo integral de la provincia de Purús, departamento de Ucayali",
+   "fecha_inicio": null,
+   "alertas": "0"
+  },
+  {
+   "codigo_caso": "MD-2026-0019",
+   "nombre_caso": "Mesa de Diálogo para el Desarrollo de Marcona",
+   "fecha_inicio": null,
+   "alertas": "0"
+  },
+  {
+   "codigo_caso": "MD-2026-0020",
+   "nombre_caso": "Mesa de Trabajo \"Atención Integral a la Crisis Acuícola de la Laguna Punrun\"",
+   "fecha_inicio": null,
+   "alertas": "0"
+  },
+  {
+   "codigo_caso": "MD-2026-0021",
+   "nombre_caso": "Grupo de Trabajo para impulsar los encadenamientos productivos de la industria manufacturera en la industria naval en el Perú y en la zona de influencia del Proyecto Terminal Portuario Multipropósito de Chancay",
+   "fecha_inicio": null,
+   "alertas": "0"
+  }
+ ],
+ "alertasDelCaso": [
+  {
+   "codigo_caso": "CS-2022-0001",
+   "codigo_alerta": "AT-2026-20",
+   "titulo": "🔔 REPORTE DE ALERTA TEMPRANA | Construcción Ilegal de infraestructura en terreno de SANIPES vinculado PIP CUI N° 2287962",
+   "fecha_reporte": "2025-04-17T05:00:00.000Z",
+   "codigo_legado": "AT-2026-20",
+   "creado": "2026-10-31T05:00:00.000Z",
+   "situacion": "Se reportó la construcción ilegal de un baño tipo silo en el terreno del PIP CUI N° 228796",
+   "cita_2022": false,
+   "cita_2025": false
+  },
+  {
+   "codigo_caso": "CS-2022-0001",
+   "codigo_alerta": "AT-2026-22",
+   "titulo": "🔔 REPORTE DE ALERTA TEMPRANA | Construcción Ilegal de infraestructura en terreno de SANIPES vinculado PIP CUI N° 2287962.",
+   "fecha_reporte": "2026-05-16T05:00:00.000Z",
+   "codigo_legado": "AT-2026-22",
+   "creado": "2026-10-31T05:00:00.000Z",
+   "situacion": "Se reporta la construcción y colocación ilegal de infraestructura de concreto y metal en e",
+   "cita_2022": false,
+   "cita_2025": false
+  },
+  {
+   "codigo_caso": "CS-2022-0001",
+   "codigo_alerta": "AT-2026-25",
+   "titulo": "🔔 REPORTE DE ALERTA TEMPRANA | Intentos de invasión de la Asociación AAMEC en terrenos del Parque Industrial de Ancón (PIA)",
+   "fecha_reporte": "2026-07-20T05:00:00.000Z",
+   "codigo_legado": "AT-2026-25",
+   "creado": "2026-10-31T05:00:00.000Z",
+   "situacion": "Se reporta la presencia de aproximadamente siete personas de la AAMEC, quienes intentaron ",
+   "cita_2022": false,
+   "cita_2025": false
+  },
+  {
+   "codigo_caso": "CS-2022-0001",
+   "codigo_alerta": "AT-2026-43",
+   "titulo": "🔔 REPORTE DE ALERTA TEMPRANA | Bloqueo de acceso peatonal y vehicular al Parque Industrial de Ancón (PIA) por la Asociación AAMEC; riesgo de incidente por ingreso de contenedores del Desarrollador",
+   "fecha_reporte": "2026-07-20T05:00:00.000Z",
+   "codigo_legado": "historico_sectorista_iaes-AT-012",
+   "creado": "2026-10-31T05:00:00.000Z",
+   "situacion": "AAMEC mantiene ocupación informal del terreno colindante al PIA mediante un muro paralelo ",
+   "cita_2022": false,
+   "cita_2025": false
+  },
+  {
+   "codigo_caso": "CS-2025-0001",
+   "codigo_alerta": "AT-2026-49",
+   "titulo": "🔔 REPORTE DE ALERTA TEMPRANA | PARQUE INDUSTRIAL ANCÓN",
+   "fecha_reporte": "2025-11-28T05:00:00.000Z",
+   "codigo_legado": "AT-2026-49",
+   "creado": "2026-11-26T05:00:00.000Z",
+   "situacion": "Aproximadamente 150 personas concentradas frente al Parque Industrial de Ancón.\n- La Asoci",
+   "cita_2022": false,
+   "cita_2025": false
+  },
+  {
+   "codigo_caso": "CS-2025-0001",
+   "codigo_alerta": "AT-2026-11",
+   "titulo": "📢REPORTE DE ALERTA TEMPRANA | Identificación de instalación ilegal de muros prefabricados en terreno contiguo al PIA de ANCÓN",
+   "fecha_reporte": "2026-01-19T05:00:00.000Z",
+   "codigo_legado": "AT-2026-11",
+   "creado": "2026-11-26T05:00:00.000Z",
+   "situacion": "El conflicto en torno al Parque Industrial Ancón (PIA) surge por la oposición de la Asocia",
+   "cita_2022": false,
+   "cita_2025": false
+  },
+  {
+   "codigo_caso": "CS-2025-0001",
+   "codigo_alerta": "AT-2026-14",
+   "titulo": "🔔 REPORTE DE ALERTA TEMPRANA | AAMEC INICIA INSTALACIÓN DE LOGÍSTICA PARA ACTO CÍVICO Y FERIA DEL 07FEB2026",
+   "fecha_reporte": "2026-02-06T05:00:00.000Z",
+   "codigo_legado": "AT-2026-14",
+   "creado": "2026-11-26T05:00:00.000Z",
+   "situacion": "La Asociación Agrupación Micro Empresarios de Confraternidad (AAMEC) muestra interés en po",
+   "cita_2022": false,
+   "cita_2025": false
+  },
+  {
+   "codigo_caso": "CS-2025-0001",
+   "codigo_alerta": "AT-2026-87",
+   "titulo": "🔔 REPORTE DE ALERTA TEMPRANA | INTENTOS DE INVASIÓN DE LA ASOCIACIÓN AAMEC EN TERRENOS DEL PARQUE INDUSTRIAL DE ANCÓN (PIA)",
+   "fecha_reporte": "2026-04-22T05:00:00.000Z",
+   "codigo_legado": "historico_sectorista_iaes-AT-001",
+   "creado": "2026-11-26T05:00:00.000Z",
+   "situacion": "Se reporta la presencia de aproximadamente siete personas de la AAMEC, quienes intentaron ",
+   "cita_2022": false,
+   "cita_2025": false
+  }
+ ],
+ "duplicadosAlertaMismoTitulo": [
+  {
+   "titulo": "🔔 reporte de alerta temprana | intentos de invasión de la asociación aamec en terrenos del parque industrial de ancón (pia)",
+   "n": "2",
+   "casos": [
+    "CS-2022-0001",
+    "CS-2025-0001"
+   ],
+   "codigos": [
+    "AT-2026-25",
+    "AT-2026-87"
+   ]
+  }
+ ],
+ "duplicadosAlertaTituloFecha": [],
+ "demandasDelCaso": [
+  {
+   "codigo_caso": "CS-2022-0001",
+   "demanda": "No los retiren de ese lugar.",
+   "fecha_registro": "2026-09-03T05:00:00.000Z",
+   "codigo_legado": "DEM-2026-0066",
+   "origen_dato": "AVISA_HISTORICO"
+  },
+  {
+   "codigo_caso": "CS-2022-0001",
+   "demanda": "AAMEC reclama derechos en el uso de los terrenos del MINDEF y PRODUCE",
+   "fecha_registro": "2026-09-04T05:00:00.000Z",
+   "codigo_legado": "DEM-2026-0122",
+   "origen_dato": "AVISA_HISTORICO"
+  },
+  {
+   "codigo_caso": "CS-2022-0001",
+   "demanda": "Anulación de la Resolución N° 00627-2025-PRODUCE/DGPCHDI por considerar que autoriza ilegalmente inv",
+   "fecha_registro": "2026-09-09T05:00:00.000Z",
+   "codigo_legado": "DEM-2026-0141",
+   "origen_dato": "AVISA_HISTORICO"
+  },
+  {
+   "codigo_caso": "CS-2022-0001",
+   "demanda": "Explicación técnica y legal detallada sobre los criterios que sustentaron la autorización.",
+   "fecha_registro": "2026-09-09T05:00:00.000Z",
+   "codigo_legado": "DEM-2026-0142",
+   "origen_dato": "AVISA_HISTORICO"
+  },
+  {
+   "codigo_caso": "CS-2022-0001",
+   "demanda": "Garantías de que las capturas (23 toneladas anuales por embarcación) no serán comercializadas y se d",
+   "fecha_registro": "2026-09-09T05:00:00.000Z",
+   "codigo_legado": "DEM-2026-0143",
+   "origen_dato": "AVISA_HISTORICO"
+  }
+ ],
+ "documentosDelCaso": [
+  {
+   "codigo_caso": "CS-2022-0001",
+   "codigo": "AT-2026-20_pdf",
+   "titulo": "🔔 REPORTE DE ALERTA TEMPRANA | Construcción Ilegal de infraestructura en terreno",
+   "fecha": "2025-04-17T05:00:00.000Z",
+   "estado": null,
+   "codigo_legado": "AT-2026-20_pdf",
+   "tiene_pdf": true
+  },
+  {
+   "codigo_caso": "CS-2022-0001",
+   "codigo": "AT-2026-22_pdf",
+   "titulo": "🔔 REPORTE DE ALERTA TEMPRANA | Construcción Ilegal de infraestructura en terreno",
+   "fecha": "2026-05-16T05:00:00.000Z",
+   "estado": null,
+   "codigo_legado": "AT-2026-22_pdf",
+   "tiene_pdf": true
+  },
+  {
+   "codigo_caso": "CS-2022-0001",
+   "codigo": "AT-2026-43_pdf",
+   "titulo": "🔔 REPORTE DE ALERTA TEMPRANA | Bloqueo de acceso peatonal y vehicular al Parque ",
+   "fecha": "2026-07-20T05:00:00.000Z",
+   "estado": null,
+   "codigo_legado": "AT-2026-43_pdf",
+   "tiene_pdf": true
+  },
+  {
+   "codigo_caso": "CS-2022-0001",
+   "codigo": "AT-2026-25_pdf",
+   "titulo": "🔔 REPORTE DE ALERTA TEMPRANA | Intentos de invasión de la Asociación AAMEC en te",
+   "fecha": "2026-07-20T05:00:00.000Z",
+   "estado": null,
+   "codigo_legado": "AT-2026-25_pdf",
+   "tiene_pdf": true
+  },
+  {
+   "codigo_caso": "CS-2025-0001",
+   "codigo": "AT-2026-49_pdf",
+   "titulo": "🔔 REPORTE DE ALERTA TEMPRANA | PARQUE INDUSTRIAL ANCÓN",
+   "fecha": "2025-11-28T05:00:00.000Z",
+   "estado": null,
+   "codigo_legado": "AT-2026-49_pdf",
+   "tiene_pdf": true
+  },
+  {
+   "codigo_caso": "CS-2025-0001",
+   "codigo": "AT-2026-11_pdf",
+   "titulo": "📢REPORTE DE ALERTA TEMPRANA | Identificación de instalación ilegal de muros pref",
+   "fecha": "2026-01-19T05:00:00.000Z",
+   "estado": null,
+   "codigo_legado": "AT-2026-11_pdf",
+   "tiene_pdf": true
+  },
+  {
+   "codigo_caso": "CS-2025-0001",
+   "codigo": "AT-2026-14_pdf",
+   "titulo": "🔔 REPORTE DE ALERTA TEMPRANA | AAMEC INICIA INSTALACIÓN DE LOGÍSTICA PARA ACTO C",
+   "fecha": "2026-02-06T05:00:00.000Z",
+   "estado": null,
+   "codigo_legado": "AT-2026-14_pdf",
+   "tiene_pdf": true
+  },
+  {
+   "codigo_caso": "CS-2025-0001",
+   "codigo": "AT-2026-87_pdf",
+   "titulo": "🔔 REPORTE DE ALERTA TEMPRANA | INTENTOS DE INVASIÓN DE LA ASOCIACIÓN AAMEC EN TE",
+   "fecha": "2026-04-22T05:00:00.000Z",
+   "estado": null,
+   "codigo_legado": "AT-2026-87_pdf",
+   "tiene_pdf": true
+  }
+ ],
+ "documentosSinCaso": [
+  {
+   "total": 78
+  }
+ ],
+ "duplicadosActor": [
+  {
+   "nombre": "fernando alarcón díaz",
+   "n": "3",
+   "uids": [
+    "b10876e3-dd96-4d6d-bcc3-51b7af1893a1",
+    "42accd9a-df36-40d0-a73c-59f8661baff6",
+    "d9c2d43b-4d19-4f29-ace1-c191d3e675c7"
+   ],
+   "codigos": [
+    "ACT-EST-002",
+    "ACT-EST-074",
+    "ACT-EST-101"
+   ]
+  },
+  {
+   "nombre": "néstor sipion bernal",
+   "n": "3",
+   "uids": [
+    "257ba48e-67af-4403-b15e-94c56d10c0ba",
+    "7f0342b5-709a-45a2-9c24-6436a15e4156",
+    "50ff0efc-6557-4dac-9f31-21d765a50535"
+   ],
+   "codigos": [
+    "ACT-517",
+    "ACT-521",
+    "ACT-524"
+   ]
+  },
+  {
+   "nombre": "absalon asencio acuña",
+   "n": "2",
+   "uids": [
+    "ba41e265-09b2-4c1a-92d6-68ee23524682",
+    "d7791fc5-03bc-4230-a101-9b516fecd3ad"
+   ],
+   "codigos": [
+    "ACT-653",
+    "ACT-654"
+   ]
+  },
+  {
+   "nombre": "ampa paita",
+   "n": "2",
+   "uids": [
+    "0bd88f88-e6f3-45c4-9652-7868683a226b",
+    "cfd17aa4-8532-4109-9474-5964c1998982"
+   ],
+   "codigos": [
+    "ORG-043",
+    "ORG-044"
+   ]
+  },
+  {
+   "nombre": "angella ivonne guzmán alejos",
+   "n": "2",
+   "uids": [
+    "bed41dd8-01b8-4d9e-866f-ae674f51cb21",
+    "bd474664-3960-48e0-b620-379f468052a6"
+   ],
+   "codigos": [
+    "ACT-EST-064",
+    "ACT-EST-086"
+   ]
+  },
+  {
+   "nombre": "carlos moulet cedillo",
+   "n": "2",
+   "uids": [
+    "73481c25-0e6c-4c9f-a14e-e69090240902",
+    "373275b0-0ddf-4a3d-aeb3-9e93b1dd78f8"
+   ],
+   "codigos": [
+    "ACT-EST-068",
+    "ACT-EST-090"
+   ]
+  },
+  {
+   "nombre": "christian antonio flores magino",
+   "n": "2",
+   "uids": [
+    "3e7587f8-e504-4386-b622-5ff33f65f6ba",
+    "223c5262-3be3-4353-bf7d-362c00e53eb7"
+   ],
+   "codigos": [
+    "ACT-EST-080",
+    "ACT-EST-107"
+   ]
+  },
+  {
+   "nombre": "cooperativa pesquera de armadores de altura parachique",
+   "n": "2",
+   "uids": [
+    "9ea25b8c-0b3f-4325-a0d8-b235687afc58",
+    "c26faa1c-a556-4fa2-ad3d-4b177ba99bf3"
+   ],
+   "codigos": [
+    "ORG-159",
+    "ORG-171"
+   ]
+  },
+  {
+   "nombre": "césar josé bernabé pérez",
+   "n": "2",
+   "uids": [
+    "f52b1ee3-20e3-4267-9ead-17a5cd1659b1",
+    "4cb8e943-0bf1-472c-b034-acd5b8c9c1d1"
+   ],
+   "codigos": [
+    "ACT-EST-076",
+    "ACT-EST-103"
+   ]
+  },
+  {
+   "nombre": "daniel hermoza negreiros",
+   "n": "2",
+   "uids": [
+    "e179b4c6-5502-40a6-9318-af646ea2a4f1",
+    "81a11130-2130-49f1-86a6-3cbcb71c4dfe"
+   ],
+   "codigos": [
+    "ACT-648",
+    "ACT-649"
+   ]
+  },
+  {
+   "nombre": "edgar quispe remon",
+   "n": "2",
+   "uids": [
+    "69474895-712a-4406-a3ec-e74dd51ee96b",
+    "3c3443c4-8d24-4f10-8653-209bb194466b"
+   ],
+   "codigos": [
+    "ACT-EST-081",
+    "ACT-EST-108"
+   ]
+  },
+  {
+   "nombre": "edith bautista leon",
+   "n": "2",
+   "uids": [
+    "9331fd65-743a-46b3-9544-c47a3b3007bb",
+    "f118d323-c90d-4dd7-9478-667dd8d6c55f"
+   ],
+   "codigos": [
+    "ACT-EST-067",
+    "ACT-EST-089"
+   ]
+  },
+  {
+   "nombre": "félix fabián puente de la vega chumbe",
+   "n": "2",
+   "uids": [
+    "ef7af604-eff5-4334-8b51-3c682bc3f00b",
+    "dfd57147-e6ed-4299-a087-e6b253a222e4"
+   ],
+   "codigos": [
+    "ACT-EST-062",
+    "ACT-EST-084"
+   ]
+  },
+  {
+   "nombre": "gilmer marcelo flores",
+   "n": "2",
+   "uids": [
+    "059d75ef-636f-4693-8945-ac3a665f3b15",
+    "2685a9b6-8521-41d2-89e0-112046a980fd"
+   ],
+   "codigos": [
+    "ACT-EST-008",
+    "ACT-EST-010"
+   ]
+  },
+  {
+   "nombre": "harriet jasmine gómez moncada",
+   "n": "2",
+   "uids": [
+    "742ac1b0-069c-47d0-9c1e-06cf1915201b",
+    "5f18a39f-e00a-4715-bdb6-458bdddd3e81"
+   ],
+   "codigos": [
+    "ACT-EST-070",
+    "ACT-EST-092"
+   ]
+  },
+  {
+   "nombre": "harry jhon hawkins mederos",
+   "n": "2",
+   "uids": [
+    "7da311d2-fd6a-472c-bd84-08a76e4d7fb2",
+    "35f9d7dc-68af-4a95-a187-93b536845364"
+   ],
+   "codigos": [
+    "ACT-EST-066",
+    "ACT-EST-088"
+   ]
+  },
+  {
+   "nombre": "heberton lópez dávila",
+   "n": "2",
+   "uids": [
+    "2e30f3e7-7659-4949-8184-718c8f76ad22",
+    "dfc58f11-443b-4e4d-b284-3005a9a05eec"
+   ],
+   "codigos": [
+    "ACT-EST-063",
+    "ACT-EST-085"
+   ]
+  },
+  {
+   "nombre": "hugo vila gómez (s)",
+   "n": "2",
+   "uids": [
+    "b5977cb9-5c03-413a-a3a1-3cf6b2ad02fc",
+    "f4589a33-368c-4e7c-afdc-8e8c798a2469"
+   ],
+   "codigos": [
+    "ACT-EST-079",
+    "ACT-EST-106"
+   ]
+  },
+  {
+   "nombre": "jose luis alvarez saba",
+   "n": "2",
+   "uids": [
+    "29a89642-c40e-43c0-a6ee-2542c8ce950e",
+    "ba1cb1d4-d529-457a-b0aa-b540b97633b3"
+   ],
+   "codigos": [
+    "ACT-641",
+    "ACT-642"
+   ]
+  },
+  {
+   "nombre": "josé ernesto montalva de falla",
+   "n": "2",
+   "uids": [
+    "1e5d8239-430c-4a6a-bcf5-55e6e0718965",
+    "5bedc339-63c2-4a47-b90b-c5fcd77a6459"
+   ],
+   "codigos": [
+    "ACT-EST-075",
+    "ACT-EST-102"
+   ]
+  },
+  {
+   "nombre": "juan felix vite fiestas",
+   "n": "2",
+   "uids": [
+    "986eb016-a5cb-4187-b5f2-2b6d53808de9",
+    "db5b7319-3bbc-4b64-892d-681c026caac3"
+   ],
+   "codigos": [
+    "ACT-529",
+    "ACT-756"
+   ]
+  },
+  {
+   "nombre": "lourdes del pilar álvarez chávez",
+   "n": "2",
+   "uids": [
+    "236f4860-78ac-42a4-98d6-ee78eabd541e",
+    "a2b7235e-4d27-4450-a1e1-af8874b5aa53"
+   ],
+   "codigos": [
+    "ACT-EST-069",
+    "ACT-EST-091"
+   ]
+  },
+  {
+   "nombre": "luis díaz",
+   "n": "2",
+   "uids": [
+    "e107d3ba-7534-41ef-bd03-5fa6611e0bdf",
+    "3a5d5da1-75d7-4ad5-bc02-1296e9075bf7"
+   ],
+   "codigos": [
+    "ACT-010",
+    "ACT-715"
+   ]
+  },
+  {
+   "nombre": "marybel vidal matos",
+   "n": "2",
+   "uids": [
+    "ab02e98a-7dd4-4453-85a6-dc198a256cca",
+    "656ba756-eea4-448d-adaf-6070a2471f5b"
+   ],
+   "codigos": [
+    "ACT-EST-078",
+    "ACT-EST-105"
+   ]
+  },
+  {
+   "nombre": "mónica patricia saavedra chumbe",
+   "n": "2",
+   "uids": [
+    "ac991691-5b76-4fbe-b970-48a8322c9799",
+    "5ba16dbf-5c75-4813-9e27-4f11e72cc47c"
+   ],
+   "codigos": [
+    "ACT-EST-072",
+    "ACT-EST-099"
+   ]
+  },
+  {
+   "nombre": "patricia lacey morales franco",
+   "n": "2",
+   "uids": [
+    "010997c6-2843-4570-aadf-50874d60cbb1",
+    "0c7bf0e1-60ac-4be5-a4f1-e1933d6c2ccb"
+   ],
+   "codigos": [
+    "ACT-EST-065",
+    "ACT-EST-087"
+   ]
+  },
+  {
+   "nombre": "renato guevara carrasco",
+   "n": "2",
+   "uids": [
+    "7ce20ed8-5dc3-438a-b56c-aef0f896d368",
+    "02e605b0-2df9-4fb8-b42b-d6a84cb17362"
+   ],
+   "codigos": [
+    "ACT-EST-073",
+    "ACT-EST-100"
+   ]
+  },
+  {
+   "nombre": "renzo josé figueroa palomino",
+   "n": "2",
+   "uids": [
+    "da2d9116-bab3-41b8-8666-b6bdcbfffc25",
+    "7f71d8b8-f6fd-48e7-8651-d1f0b6526d25"
+   ],
+   "codigos": [
+    "ACT-EST-071",
+    "ACT-EST-093"
+   ]
+  },
+  {
+   "nombre": "sergio rodriguez soria",
+   "n": "2",
+   "uids": [
+    "edcb640b-8731-4af5-905c-e025622db4b9",
+    "d9e27297-438a-407b-8700-3269d1c86b2f"
+   ],
+   "codigos": [
+    "ACT-EST-077",
+    "ACT-EST-104"
+   ]
+  },
+  {
+   "nombre": "sociedad nacional de pesca artesanal del perú",
+   "n": "2",
+   "uids": [
+    "32a9793a-6464-4e6b-b634-25f1f87a3bd5",
+    "4a457a8f-feaf-4d07-aab8-53ead7a31ca5"
+   ],
+   "codigos": [
+    "ORG-205",
+    "ORG-216"
+   ]
+  },
+  {
+   "nombre": "valeria mezarina avia",
+   "n": "2",
+   "uids": [
+    "ecd2103a-8a0a-4ad4-b5fa-1ec3593cfd8b",
+    "d4b8c4ea-2503-4b72-a1a5-8fc4394e556b"
+   ],
+   "codigos": [
+    "ACT-630",
+    "ACT-631"
+   ]
+  },
+  {
+   "nombre": "veronica alberca estela",
+   "n": "2",
+   "uids": [
+    "6c0b67f5-4f07-490a-83e1-69fad041d89b",
+    "d968c009-398c-46c3-97ce-761caadc12c8"
+   ],
+   "codigos": [
+    "ACT-655",
+    "ACT-656"
+   ]
+  }
+ ],
+ "duplicadosOrganizacion": [
+  {
+   "nombre": "ampa paita",
+   "n": "2",
+   "uids": [
+    "cfd17aa4-8532-4109-9474-5964c1998982",
+    "0bd88f88-e6f3-45c4-9652-7868683a226b"
+   ]
+  },
+  {
+   "nombre": "cooperativa pesquera de armadores de altura parachique",
+   "n": "2",
+   "uids": [
+    "9ea25b8c-0b3f-4325-a0d8-b235687afc58",
+    "c26faa1c-a556-4fa2-ad3d-4b177ba99bf3"
+   ]
+  },
+  {
+   "nombre": "sociedad nacional de pesca artesanal del perú",
+   "n": "2",
+   "uids": [
+    "32a9793a-6464-4e6b-b634-25f1f87a3bd5",
+    "4a457a8f-feaf-4d07-aab8-53ead7a31ca5"
+   ]
+  }
+ ],
+ "duplicadosDocumento": [
+  {
+   "hash": "",
+   "titulo": "* la región piura, particularmente la provincia de sechura, presenta un nivel de conflictividad social alto en el subsector pesca artesanal y de menor escala, vinculado principalmente a la gestión del recurso calamar gigante (pota) y a la reciente rm n.º",
+   "n": "2",
+   "codigos": [
+    "CS-2026-04",
+    "CS-2026-04-2"
+   ]
+  },
+  {
+   "hash": "",
+   "titulo": "el 14 de noviembre de 2025 se realizará en pisco la ii audiencia pública descentralizada de la comisión de la producción, micro y pequeña empresa y cooperativas 2025–2026.",
+   "n": "2",
+   "codigos": [
+    "CS-2026-01",
+    "CS-2026-01-2"
+   ]
+  },
+  {
+   "hash": "",
+   "titulo": "el clima social en la región piura presenta una tensión creciente en el marco del paro agrario nacional indefinido acatado por gremios vinculados a conveagro desde el 25 de mayo, detonado por la crisis de precios del arroz, altos costos de producción e im",
+   "n": "2",
+   "codigos": [
+    "CS-2026-06",
+    "CS-2026-06-2"
+   ]
+  },
+  {
+   "hash": "",
+   "titulo": "inauguración del desembarcadero pesquero artesanal (dpa) chancay con presencia del presidente de la república, ministro de la producción, fondepes, autoridades regionales y comunidad pesquera de chancay.",
+   "n": "2",
+   "codigos": [
+    "CS-2026-02",
+    "CS-2026-02-2"
+   ]
+  },
+  {
+   "hash": "",
+   "titulo": "la región piura mantiene un nivel de conflictividad social moderado a alto, con ocho conflictos socioambientales activos (defensoría del pueblo) y 4 tensiones latentes vinculados al subsector  pesca.",
+   "n": "2",
+   "codigos": [
+    "CS-2026-03",
+    "CS-2026-03-2"
+   ]
+  },
+  {
+   "hash": "",
+   "titulo": "reunión con ospas selectivas y cerco",
+   "n": "2",
+   "codigos": [
+    "RED-2026-021",
+    "RED-2026-022"
+   ]
+  },
+  {
+   "hash": "",
+   "titulo": "reunión de diálogo con organizaciones de pescadores artesanales de la región piura",
+   "n": "2",
+   "codigos": [
+    "RED-2026-023",
+    "RED-2026-024"
+   ]
+  },
+  {
+   "hash": "",
+   "titulo": "sechura mantiene un nivel de conflictividad alto, con 3 temas principales de tensión en el subsector pesca y  1 tema colateral adicional.",
+   "n": "2",
+   "codigos": [
+    "CS-2026-05",
+    "CS-2026-05-2"
+   ]
+  },
+  {
+   "hash": "",
+   "titulo": "🔔 reporte de alerta temprana | intentos de invasión de la asociación aamec en terrenos del parque industrial de ancón (pia)",
+   "n": "2",
+   "codigos": [
+    "AT-2026-25_pdf",
+    "AT-2026-87_pdf"
+   ]
+  }
+ ],
+ "clavesHuerfanas": [
+  {
+   "clave": "66_fk_borrado_cascada_2026_11_26",
+   "aplicada_en": "2026-11-26T20:09:22.796Z"
+  }
+ ],
+ "hechosTabla": [
+  {
+   "existe": true
+  }
+ ]
+}

@@ -214,10 +214,20 @@ export async function GET(
 
     const descarga = decidirDescarga(params, formato);
 
+    // Los anexos verticales de la Guía (actas, ayudas memorias, relatorías) van
+    // en A4 vertical; el resto usa el horizontal de las matrices. El constructor
+    // puede fijar la orientación y en ese caso se respeta.
+    const orientacion =
+      documento.orientacion ?? (definicion.vertical ? "portrait" : "landscape");
+    const documentoFinal =
+      orientacion === documento.orientacion
+        ? documento
+        : { ...documento, orientacion };
+
     if (formato === "pdf") {
       await auditar();
       return respuestaPdf(
-        documentoPdf(documento, contexto),
+        documentoPdf(documentoFinal, contexto),
         `${base}.pdf`,
         descarga,
       );
@@ -225,7 +235,7 @@ export async function GET(
 
     await auditar();
     return respuestaHtml(
-      documentoHtml(documento, contexto),
+      documentoHtml(documentoFinal, contexto),
       `${base}.html`,
       descarga,
     );

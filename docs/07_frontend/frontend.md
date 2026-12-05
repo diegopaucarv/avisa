@@ -1141,6 +1141,34 @@ vínculos**, **31 casos**, **150 actores** vinculados. Respaldos en
 reutiliza `seleccionarRegion()` e ignora clics mientras carga. Nuevo spec
 `panorama-distribucion.component.spec.ts`.
 
+### Corrección del 2026-11-30 · mapeo de columnas del PDF
+
+`ORDEN_PREFERIDO`, `ETIQUETAS` y `PALABRAS` referenciaban claves que **no existen**
+en los mapeos de `lib/db/repos/*` (por ejemplo `titulo`, `riesgo`, `distrito`,
+`inicio`), porque los repos ya entregan un contrato camelCase en inglés
+(`title`, `risk`, `region`, `fechaInicio`). Como el PDF no reetiqueta los datos, el
+de casos imprimía en este orden `estado, prioridad, nivelConflicto, region,
+demandas, code, title, summary, descripcionRiesgo` y con cabeceras **«Code»** y
+**«Title»**.
+
+Las tablas se extrajeron a
+`app/api/v1/export/lib/columnas-documento.ts` (`ORDEN_PREFERIDO`,
+`ETIQUETAS`, `PALABRAS`, `CAMPOS_OCULTOS_PDF`, `etiquetaDeCampo`,
+`anchoDeColumna`, `ordenarColumnas`) con las claves reales de cada entidad, y
+`route.ts` sólo orquesta. `app/api/v1/export/lib/columnas-documento.spec.ts` fija
+el orden y las cabeceras de `casos` y `alertas` contra las claves reales, y se
+ejecuta en `npm run test:lib`.
+
+Además, `geografia` (objeto `distrito` + ubigeo) pasó a `CAMPOS_OCULTOS_PDF` para
+no imprimir el ubigeo crudo, y el ancho reducido de las columnas de código ahora
+cubre `code`, `codigoCaso`, `casoCode` y `codigoReporte`.
+
+También se corrigió la **orientación de los anexos**: `documentoPdf` y
+`documentoHtml` tienen `landscape` por defecto y el flag `vertical` del catálogo
+no se usaba, así que las actas (10), ayudas memorias (12) y relatorías (13)
+salían apaisadas. `export/anexos/[numero]/route.ts` aplica ahora
+`portrait` cuando `definicion.vertical` y el constructor no fijó orientación.
+
 ---
 
 ## Dónde está el detalle
@@ -1148,6 +1176,9 @@ reutiliza `seleccionarRegion()` e ignora clics mientras carga. Nuevo spec
 - [`frontend_detalle.md`](frontend_detalle.md) — catálogo de los 131 items, hallazgos de
   base y carga, capa GIS, contratos de API, duplicidades y prioridad de mockups, más la
   **verificación del 2026-11-24** con evidencia de archivo y línea.
+- [`flujos-import-export.md`](flujos-import-export.md) — qué archivo, formato y campos
+  espera cada flujo de importación, y qué exporta cada endpoint con qué columnas y
+  formatos.
 - `mockups/index.html` — índice de los 18 artboards canónicos y 17 variantes.
 - [`mapa-sitio.md`](mapa-sitio.md) — barra lateral, rutas y criterio de agrupación.
 - [`angular/CONTRATO_API_SPA.md`](angular/CONTRATO_API_SPA.md) — qué endpoint y qué campo

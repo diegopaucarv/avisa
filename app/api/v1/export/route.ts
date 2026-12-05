@@ -28,6 +28,12 @@ import {
 import { generarPdf, type TablaPdf } from "@/lib/export/pdf";
 import { escribirXlsx } from "@/lib/export/xlsx";
 
+import {
+  anchoDeColumna,
+  etiquetaDeCampo,
+  ordenarColumnas,
+} from "./lib/columnas-documento";
+
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
@@ -166,161 +172,6 @@ const FECHA_HORA = new Intl.DateTimeFormat("es-PE", {
   minute: "2-digit",
   hour12: false,
 });
-
-/**
- * Campos que no se imprimen: identificadores internos, enlaces y textos largos.
- * El JSON y el Excel los conservan; el PDF es una pieza para leer en papel.
- */
-const CAMPOS_OCULTOS_PDF = new Set([
-  "id",
-  "anulacionId",
-  "anuladoPor",
-  "enlaceAnalisis",
-  "fuenteUrl",
-  "plantillaWhatsapp",
-  "hechosRecientes",
-  "situacionActual",
-  "accionesOaipcs",
-  "descripcionLarga",
-  "observacionesInternas",
-]);
-
-/** Orden de columnas por entidad; el resto se añade detrás en orden natural. */
-const ORDEN_PREFERIDO: Record<string, readonly string[]> = {
-  casos: [
-    "codigo",
-    "titulo",
-    "estado",
-    "riesgo",
-    "prioridad",
-    "nivelConflicto",
-    "etapa",
-    "region",
-    "distrito",
-    "inicio",
-    "actualizado",
-    "demandas",
-  ],
-  alertas: [
-    "codigo",
-    "titulo",
-    "estado",
-    "riesgo",
-    "region",
-    "provincia",
-    "distrito",
-    "fechaReporte",
-    "casoCodigo",
-    "ultimoRevisor",
-    "ultimaModificacion",
-  ],
-  actores: [
-    "nombre",
-    "apellidos",
-    "cargo",
-    "organizacion",
-    "organizacionNombre",
-    "tipo",
-    "region",
-    "activo",
-  ],
-  organizaciones: ["nombre", "abreviatura", "tipo", "region", "activo"],
-  compromisos: [
-    "codigo",
-    "casoCodigo",
-    "descripcion",
-    "responsable",
-    "fechaCompromiso",
-    "fechaVencimiento",
-    "estado",
-  ],
-  demandas: [
-    "codigo",
-    "casoCodigo",
-    "descripcion",
-    "estado",
-    "origen",
-    "fecha",
-  ],
-  documentos: ["titulo", "tipo", "fecha", "casoCodigo", "alertaCodigo"],
-  locales: ["nombre", "tipo", "region", "provincia", "distrito", "direccion"],
-};
-
-/** Etiquetas completas donde el troceado por palabras no basta. */
-const ETIQUETAS: Record<string, string> = {
-  codigo: "Código",
-  codigoCaso: "Caso",
-  codigoAlerta: "Alerta",
-  casoCodigo: "Caso",
-  casoTitulo: "Título del caso",
-  casoId: "Caso",
-  enlaceAnalisis: "Enlace de análisis",
-  distritoUbigeo: "Ubigeo del distrito",
-  nivelConflicto: "Nivel de conflictividad",
-  nivelRiesgo: "Nivel de riesgo",
-  unidadResponsable: "Unidad responsable",
-  anuladoEn: "Anulado el",
-  motivoAnulacion: "Motivo de anulación",
-  fechaReporte: "Fecha de reporte",
-  fechaValidacion: "Fecha de validación",
-  fechaAprobacion: "Fecha de aprobación",
-  ultimoRevisor: "Último revisor",
-  ultimaModificacion: "Última modificación",
-  modificadoPor: "Modificado por",
-  fechaUltimaActualizacion: "Última actualización",
-  sectorista: "Sectorista",
-  sectoristaNombre: "Sectorista",
-  organizacionNombre: "Organización",
-  fechaCompromiso: "Fecha del compromiso",
-  fechaVencimiento: "Fecha de vencimiento",
-  dni: "DNI",
-  ruc: "RUC",
-};
-
-/** Acentos que el troceado automático no puede adivinar. */
-const PALABRAS: Record<string, string> = {
-  codigo: "código",
-  region: "región",
-  ultima: "última",
-  ultimo: "último",
-  actualizacion: "actualización",
-  descripcion: "descripción",
-  informacion: "información",
-  revision: "revisión",
-  geografia: "geografía",
-  ambito: "ámbito",
-  numero: "número",
-  anio: "año",
-  telefono: "teléfono",
-  direccion: "dirección",
-  organizacion: "organización",
-  institucion: "institución",
-  ubicacion: "ubicación",
-  validacion: "validación",
-  aprobacion: "aprobación",
-  anulacion: "anulación",
-  modificacion: "modificación",
-  clasificacion: "clasificación",
-  identificacion: "identificación",
-  participacion: "participación",
-  convocatoria: "convocatoria",
-};
-
-function etiquetaDeCampo(clave: string): string {
-  const directa = ETIQUETAS[clave];
-  if (directa) return directa;
-
-  const palabras = clave
-    .replace(/[_-]+/g, " ")
-    .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
-    .toLowerCase()
-    .split(" ")
-    .filter(Boolean)
-    .map((palabra) => PALABRAS[palabra] ?? palabra);
-
-  const texto = palabras.join(" ");
-  return texto.charAt(0).toUpperCase() + texto.slice(1);
-}
 
 /**
  * Adapta el `listar` de un repositorio —que tipa su propia consulta— al lector
@@ -525,7 +376,11 @@ function filtrarPorId(filas: readonly unknown[], id: string | null): unknown[] {
  */
 const CLAVES_SELECCION: Record<string, readonly string[]> = {
   casos: ["code", "codigo", "id"],
-  reportes: ["codigoReporte", "codigo_reporte"],
+  // La vista `analytics.vw_anexo_17_registro_reportes` es un UNION ALL de
+  // documentos y alertas y **no expone `id`** (sus columnas son tipo,
+  // codigo_reporte, codigo_caso, …). La clave estable es el par
+  // `codigoReporte` + `codigoCaso`; ver `COMPONER_SELECCION`.
+  reportes: ["codigoReporte"],
   alertas: ["id", "codigo"],
   compromisos: ["id", "codigo"],
   documentos: ["id", "codigo"],
@@ -534,6 +389,29 @@ const CLAVES_SELECCION: Record<string, readonly string[]> = {
   organizaciones: ["id"],
   locales: ["id"],
   notificaciones: ["id"],
+};
+
+/**
+ * Clave compuesta para las fuentes que no tienen un identificador único propio.
+ *
+ * `reportes` se apoya en la vista del Anexo 17, que no trae `id`: como une
+ * documentos y alertas, un mismo código podría repetirse entre ambas ramas. El
+ * par `codigoReporte::codigoCaso` desambigua sin inventar un identificador.
+ * `filtrarPorIds` acepta tanto el código suelto (lo que envía la tabla) como el
+ * compuesto, de modo que la selección actual sigue funcionando y un llamador
+ * que necesite distinguir códigos repetidos puede mandar el par.
+ */
+const COMPONER_SELECCION: Record<
+  string,
+  (fila: Record<string, unknown>) => string | null
+> = {
+  reportes: (fila) => {
+    const codigo =
+      typeof fila.codigoReporte === "string" ? fila.codigoReporte : "";
+    if (!codigo) return null;
+    const caso = typeof fila.codigoCaso === "string" ? fila.codigoCaso : "";
+    return `${codigo}::${caso}`;
+  },
 };
 
 /**
@@ -546,16 +424,24 @@ function filtrarPorIds(
   filas: readonly unknown[],
   ids: ReadonlySet<string>,
   claves: readonly string[],
+  componer?: (fila: Record<string, unknown>) => string | null,
 ): unknown[] {
   if (ids.size === 0) return [...filas];
-  return filas.filter(
-    (fila) =>
-      esFila(fila) &&
+  return filas.filter((fila) => {
+    if (!esFila(fila)) return false;
+    if (
       claves.some((clave) => {
         const valor = fila[clave];
         return typeof valor === "string" && ids.has(valor);
-      }),
-  );
+      })
+    ) {
+      return true;
+    }
+    // Fuentes sin `id` (hoy, reportes): además del código suelto se acepta la
+    // clave compuesta que arma `COMPONER_SELECCION`.
+    const compuesta = componer?.(fila);
+    return !!compuesta && ids.has(compuesta);
+  });
 }
 
 function filasObjeto(filas: readonly unknown[]): Record<string, unknown>[] {
@@ -577,21 +463,13 @@ function columnasPdf(
     }
   }
 
-  // Campos que no aportan en una tabla impresa: identificadores internos,
-  // URLs y textos largos (el JSON y el Excel los conservan completos).
-  const utiles = claves.filter(
-    (campo) =>
-      !CAMPOS_OCULTOS_PDF.has(campo) &&
-      filas.some((fila) => celdaPdf(fila[campo]) !== ""),
+  // Campos que no aportan en una tabla impresa: los que vienen vacíos en todas
+  // las filas y los que `ordenarColumnas` descarta por ocultos.
+  const utiles = claves.filter((campo) =>
+    filas.some((fila) => celdaPdf(fila[campo]) !== ""),
   );
 
-  const preferidas = ORDEN_PREFERIDO[clave] ?? [];
-  const ordenadas = [
-    ...preferidas.filter((campo) => utiles.includes(campo)),
-    ...utiles.filter((campo) => !preferidas.includes(campo)),
-  ];
-
-  return ordenadas.slice(0, MAX_COLUMNAS_PDF);
+  return ordenarColumnas(utiles, clave).slice(0, MAX_COLUMNAS_PDF);
 }
 
 function celdaPdf(valor: unknown): string {
@@ -651,12 +529,13 @@ function tablaParaPdf(tabla: TablaExportada, clave: string): TablaPdf {
 
   return {
     titulo: tabla.titulo,
-    columnas: columnas.map((columna) => ({
-      titulo: etiquetaDeCampo(columna),
-      ...(columna === "codigo" || columna === "casoCodigo"
-        ? { ancho: 1.2 }
-        : {}),
-    })),
+    columnas: columnas.map((columna) => {
+      const ancho = anchoDeColumna(columna);
+      return {
+        titulo: etiquetaDeCampo(columna),
+        ...(ancho !== undefined ? { ancho } : {}),
+      };
+    }),
     filas: filas.map((fila) =>
       columnas.map((columna) => celdaPdf(fila[columna])),
     ),
