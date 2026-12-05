@@ -30,7 +30,7 @@ Ocho grupos y 18 enlaces, en el orden del arreglo:
 | DIRECTORIOS          | Actores                | `/directorio/personas`       | —                     |
 | DIRECTORIOS          | Organizaciones         | `/directorio/organizaciones` | —                     |
 | DIRECTORIOS          | Autoridades y agentes  | `/directorio/autoridades`    | —                     |
-| DIRECTORIOS          | Auditorios             | `/directorio/locales`        | —                     |
+| DIRECTORIOS          | Locales             | `/directorio/locales`        | —                     |
 | MI ESPACIO           | Resumen operativo      | `/resumen`                   | —                     |
 | MI ESPACIO           | Bandeja de trabajo     | `/bandeja`                   | —                     |
 | MI ESPACIO           | Archivo                | `/archivo`                   | `soloSiPuedeEliminar` |
@@ -119,8 +119,8 @@ listadas aquí tienen componente salvo las que se marcan como redirección.
 Las etiquetas de `docs/07_frontend/mockups/` son la referencia, con estas
 decisiones explícitas:
 
-- **Auditorios** en el menú, **Locales** en la página: la navegación dice
-  «Auditorios» (`ENLACES_NAV`) y la ruta sigue siendo `/directorio/locales`;
+- **Locales** en el menú, **Locales** en la página: la navegación dice
+  «Locales» (`ENLACES_NAV`) y la ruta sigue siendo `/directorio/locales`;
   el sustantivo interno de la vista es «local». Es una inconsistencia declarada
   y pendiente de unificar.
 - **Archivo de sugerencias** es el rótulo literal de `ENLACES_NAV` para

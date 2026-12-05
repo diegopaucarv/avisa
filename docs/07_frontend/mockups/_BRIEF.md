@@ -33,7 +33,7 @@ La app real es la SPA Angular (`angular/src/app`). Los mockups no entran al buil
   /directorio/personas · Actores (filtro personas)
   /directorio/organizaciones
   /directorio/instituciones
-  /directorio/locales ·· Auditorios
+  /directorio/locales ·· Locales
 /direccion ····· Resumen de Dirección
 /acceso ········ Inicio de sesión
 /busqueda ······ Búsqueda global
@@ -60,7 +60,7 @@ Si un artboard no corresponde a ninguna ruta, se dice explícitamente en su cabe
 | caso **abierto**                                            | — (sí es válido para el estado)      |
 | **Pesca y acuicultura** / **MYPE e industria**              | Pesca / MYPE                         |
 | **Aplicativo de Vigilancia y Sistematización de Información en Prevención y Gestión de Conflictos Sociales** | PRODUCCION - OAIPCS                  |
-| **Auditorios**                                              | locales                              |
+| **Locales**                                              | locales                              |
 | **Nivel de conflictividad**                                 | nivel / conflictividad (a secas)     |
 
 Regla X3, ratificada: **latente** = `Diferencia` + `Controversia`;
