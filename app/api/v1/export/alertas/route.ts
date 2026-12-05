@@ -10,33 +10,47 @@ import { withSession } from "@/lib/db/tenant";
 import { BOM, generarCsv } from "@/lib/export/csv";
 import { escribirXlsx } from "@/lib/export/xlsx";
 
+import {
+  documentoPdf,
+  fechaDdMmAaaa,
+  respuestaPdf,
+  type DocumentoAnexo,
+} from "../lib/documento";
+import { contextoDesdeSesion } from "../lib/contexto";
+
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /**
  * Exportación completa del listado de alertas tempranas.
  *
- * `GET /api/v1/export/alertas?formato=csv|xlsx` reenvía los mismos filtros de
- * `GET /api/v1/alerts` (`q`, `caso`, `sinCaso`, `prioridad`, `riesgo`, `nivel`,
- * `estado`, `distritoId`, `sort` y `archivados`) para que el archivo coincida
- * con lo que muestra la vista. Sin filtros exporta todas las alertas visibles
- * para el rol.
+ * `GET /api/v1/export/alertas?formato=csv|xlsx|pdf` reenvía los mismos filtros
+ * de `GET /api/v1/alerts` (`q`, `caso`, `sinCaso`, `prioridad`, `riesgo`,
+ * `nivel`, `estado`, `distritoId`, `sort` y `archivados`) para que el archivo
+ * coincida con lo que muestra la vista. Sin filtros exporta todas las alertas
+ * visibles para el rol.
+ *
+ * El PDF usa el mismo documento oficial que los anexos (`../lib/documento.ts`):
+ * membrete, pie institucional y hoja horizontal, con las mismas columnas que el
+ * CSV/XLSX para que las tres salidas no se contradigan.
  *
  * Es aditivo: no reemplaza la exportación genérica de `/api/v1/export`, que
  * sigue sirviendo JSON, Excel y PDF por entidad.
  */
 
-const FORMATOS = ["csv", "xlsx"] as const;
+const FORMATOS = ["csv", "xlsx", "pdf"] as const;
 type Formato = (typeof FORMATOS)[number];
 
 const EXTENSIONES: Record<Formato, string> = {
   csv: "csv",
   xlsx: "xlsx",
+  pdf: "pdf",
 };
 
 const TIPOS: Record<Formato, string> = {
   csv: "text/csv; charset=utf-8",
   xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  pdf: "application/pdf",
 };
 
 /** Filtros del listado que la exportación reenvía tal cual. */
@@ -110,7 +124,7 @@ function respuesta(
   tipo: string,
   nombre: string,
 ): Response {
-  return new Response(cuerpo, {
+  return new Response(cuerpo as BodyInit, {
     status: 200,
     headers: {
       "Content-Type": tipo,
@@ -118,6 +132,49 @@ function respuesta(
       "Cache-Control": "no-store, max-age=0",
     },
   });
+}
+
+/** Fecha `aaaa-mm-dd` del nombre del archivo (UTC, como el resto de exportaciones). */
+function fechaArchivoParaNombre(fecha: Date): string {
+  return fecha.toISOString().slice(0, 10);
+}
+
+/**
+ * Documento imprimible de las alertas: hoja horizontal con la tabla del
+ * listado. Usa las mismas columnas del CSV y del XLSX; una celda sin dato queda
+ * vacía. No inventa metadatos: el encabezado sólo declara el conteo y la fecha.
+ */
+function documentoAlertas(
+  registros: readonly Record<string, unknown>[],
+  generadoEn: Date,
+): DocumentoAnexo {
+  return {
+    titulo: "Alertas tempranas",
+    subtitulo: `${registros.length} registro${
+      registros.length === 1 ? "" : "s"
+    }`,
+    referencia: `Generado el ${fechaDdMmAaaa(generadoEn)}`,
+    orientacion: "landscape",
+    meta: [],
+    bloques: [
+      {
+        tipo: "tabla",
+        titulo: "Alertas tempranas",
+        tabla: {
+          vacia: "Sin alertas con los filtros aplicados.",
+          columnas: COLUMNAS.map((titulo) => ({ titulo })),
+          filas: registros.map((fila) =>
+            COLUMNAS.map((columna) => {
+              const valor = fila[columna];
+              return typeof valor === "string" || typeof valor === "number"
+                ? valor
+                : "";
+            }),
+          ),
+        },
+      },
+    ],
+  };
 }
 
 export async function GET(request: Request) {
@@ -168,19 +225,29 @@ export async function GET(request: Request) {
     );
 
     const registros = filas.map(filaExportada);
-    const fecha = new Date().toISOString().slice(0, 10);
+    const generadoEn = new Date();
+    const fecha = fechaArchivoParaNombre(generadoEn);
     const nombre = `avisa_alertas_${fecha}.${EXTENSIONES[formato]}`;
 
-    const cuerpo =
-      formato === "xlsx"
-        ? escribirXlsx([
-            { nombre: "Alertas", filas: registros, columnas: COLUMNAS },
-          ])
-        : BOM +
-          generarCsv(
-            COLUMNAS,
-            registros.map((fila) => COLUMNAS.map((columna) => fila[columna])),
-          );
+    let cuerpo: string | Uint8Array;
+
+    if (formato === "pdf") {
+      cuerpo = documentoPdf(
+        documentoAlertas(registros, generadoEn),
+        contextoDesdeSesion(sesion, generadoEn),
+      );
+    } else if (formato === "xlsx") {
+      cuerpo = escribirXlsx([
+        { nombre: "Alertas", filas: registros, columnas: COLUMNAS },
+      ]);
+    } else {
+      cuerpo =
+        BOM +
+        generarCsv(
+          COLUMNAS,
+          registros.map((fila) => COLUMNAS.map((columna) => fila[columna])),
+        );
+    }
 
     await registrarDescarga(request, sesion, {
       entidad: "alertas",
@@ -189,7 +256,11 @@ export async function GET(request: Request) {
       filas: filas.length,
     });
 
-    return respuesta(cuerpo, TIPOS[formato], nombre);
+    if (formato === "pdf") {
+      return respuestaPdf(cuerpo as Uint8Array, nombre);
+    }
+
+    return respuesta(cuerpo as string, TIPOS[formato], nombre);
   } catch (error) {
     return jsonError(error);
   }
