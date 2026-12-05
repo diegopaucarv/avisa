@@ -124,7 +124,7 @@ El menú se organiza en grupos:
 | INTERVENCIÓN | Productos del diálogo |
 | SEGUIMIENTO | Compromisos · Mesas de diálogo |
 | GESTIÓN DE IYC | Documentos · Archivo de sugerencias · Plantillas |
-| DIRECTORIOS | Actores · Organizaciones · Autoridades y agentes · Auditorios |
+| DIRECTORIOS | Actores · Organizaciones · Autoridades y agentes · Locales |
 | MI ESPACIO | Resumen operativo · Bandeja de trabajo · Archivo (solo si puede anular) |
 | ADMINISTRACIÓN | Administración · Consola ETL (solo administrador) |
 

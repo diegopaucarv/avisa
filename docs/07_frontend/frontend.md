@@ -76,7 +76,7 @@ DIRECTORIOS
 /directorio/personas ······· Actores (mismo componente que /directorio/actores)
 /directorio/organizaciones · Organizaciones
 /directorio/autoridades ···· Autoridades y agentes
-/directorio/locales ········ Auditorios
+/directorio/locales ········ Locales
 
 MI ESPACIO
 /resumen ··················· Resumen operativo
@@ -136,7 +136,7 @@ está en `frontend_detalle.md`.
 | Resumen operativo      |          2 | Panel de operación OAIPCS y sincronización global                                  |
 | Bandeja de trabajo     |          2 | Mapa y resumen de casos; indicador de completitud                                  |
 | Clima social           |          1 | Región y carga desde la pantalla                                                   |
-| Auditorios             |          1 | Editar el distrito desde la pantalla                                               |
+| Locales             |          1 | Editar el distrito desde la pantalla                                               |
 | Dashboard              |          1 | Aging / antigüedad de los casos                                                    |
 | RED-RADAR              |          1 | Conector de señales y «convertir en alerta»                                        |
 | Autoridades            |          1 | Universo fuera de PRODUCE y agenda                                                 |
@@ -222,7 +222,7 @@ se sirven como `FeatureCollection` desde `/v1/territorio?recurso=regiones|provin
 `GET /api/v1/territorio/capas`, y el mapa dibuja en una capa propia los **13 229 derechos
 acuícolas** y las **227 sedes institucionales** con su control de capa.
 
-**Auditorios por centroide (2026-11-24).** El item **130 está hecho**: la migración
+**Locales por centroide (2026-11-24).** El item **130 está hecho**: la migración
 `48_locales_distritos.sql` asignó `distrito_id` a los **27** locales y el mapa los dibuja
 en el centroide del distrito, rotulados «distrito» (no «dirección»).
 
@@ -658,7 +658,7 @@ enlace y se conserva sólo como referencia histórica.
 
 **Mockup:** `directorio-crud.html`.
 Los 27 locales tienen aforo y contacto (23 de 27), **27 de 27 tienen `distrito_id`** desde
-`migration/48_locales_distritos.sql`. En la navegación el nombre es «Auditorios»; la página
+`migration/48_locales_distritos.sql`. En la navegación el nombre es «Locales»; la página
 todavía titula «Locales».
 
 **Mapa (2026-11-28).** Sin coordenadas: cada local se ubica por su **dirección de texto**.

@@ -125,7 +125,7 @@ const ENLACES_NAV: readonly EnlaceNav[] = [
   },
   {
     grupo: 'INTERVENCIÓN',
-    etiqueta: 'Auditorios',
+    etiqueta: 'Locales',
     ruta: '/directorio/locales',
     icono: 'mapa',
   },

@@ -114,7 +114,7 @@ es un componente standalone con su `.html` al lado.
 │  ├─ Actores                     /directorio/personas         features/directorio/actores.page
 │  ├─ Organizaciones              /directorio/organizaciones   features/directorio/organizaciones.page
 │  ├─ Autoridades y agentes       /directorio/autoridades      features/directorio/autoridades.page
-│  └─ Auditorios                  /directorio/locales          features/directorio/locales.page
+│  └─ Locales                  /directorio/locales          features/directorio/locales.page
 ├─ MI ESPACIO
 │  ├─ Resumen operativo           /resumen                     features/resumen/resumen.page
 │  ├─ Bandeja de trabajo          /bandeja                     features/bandeja/bandeja.page
