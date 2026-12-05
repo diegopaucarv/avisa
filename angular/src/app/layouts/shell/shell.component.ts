@@ -131,7 +131,7 @@ const ENLACES_NAV: readonly EnlaceNav[] = [
   },
   {
     grupo: 'INTERVENCIÓN',
-    etiqueta: 'Reuniones',
+    etiqueta: 'Reunioness',
     ruta: '/reuniones',
     icono: 'reloj',
     oculto: false,
