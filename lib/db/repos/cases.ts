@@ -888,18 +888,11 @@ export async function getCaseByCode(
                          'id', h.id,
                          'codigo', h.codigo_hito,
                          'descripcion', h.descripcion_hito,
-                         'fecha', to_char(h.fecha_vencimiento, 'YYYY-MM-DD'),
-                         'fechaTexto', h.fecha_vencimiento_texto,
-                         'fechaReal', to_char(h.fecha_real, 'YYYY-MM-DD'),
-                         'fechaRealTexto', h.fecha_real_texto,
                          'estado', replace(eh.codigo, '_', ' '),
                          'terminal', coalesce(eh.es_terminal, false),
-                         'validacion', h.validacion,
-                         'descripcionEvidencia', h.descripcion_evidencia,
-                         'linkEvidencia', h.link_evidencia,
                          'responsableTexto', h.responsable_texto,
                          'responsableUsuarioId', h.responsable_usuario_id::text
-                       ) order by h.fecha_vencimiento nulls last, h.codigo_hito)
+                       ) order by h.codigo_hito)
                   from core.hitos_compromiso h
                   left join core.cat_estados_hito eh on eh.id = h.estado_id
                  where h.compromiso_id = cmp.id
