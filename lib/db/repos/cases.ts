@@ -10,7 +10,6 @@ const CASE_SELECT = `
   c.codigo_caso as code,
   c.nombre_caso as title,
   c.resumen_ejecutivo as summary,
-  c.enlace_analisis,
   c.descripcion_riesgo,
   -- Marca de la Dirección OAIPCS (migración 76): alimenta «Casos priorizados»
   -- del panorama territorial.
@@ -153,7 +152,6 @@ export type CaseListItem = {
   summary: string | null;
   /** Descripción concreta del riesgo (`core.casos.descripcion_riesgo`). */
   descripcionRiesgo: string | null;
-  enlaceAnalisis: string | null;
   /** Cantidad de demandas activas del caso (`core.demandas.anulado_en is null`). */
   demandas: number;
   progress: number | null;
@@ -494,7 +492,6 @@ export async function listCases(
     title: row.title,
     summary: row.summary,
     descripcionRiesgo: row.descripcion_riesgo ?? null,
-    enlaceAnalisis: row.enlace_analisis,
     demandas: Number(row.demandas ?? 0),
     progress: row.progress,
     updated: row.updated,
@@ -888,18 +885,11 @@ export async function getCaseByCode(
                          'id', h.id,
                          'codigo', h.codigo_hito,
                          'descripcion', h.descripcion_hito,
-                         'fecha', to_char(h.fecha_vencimiento, 'YYYY-MM-DD'),
-                         'fechaTexto', h.fecha_vencimiento_texto,
-                         'fechaReal', to_char(h.fecha_real, 'YYYY-MM-DD'),
-                         'fechaRealTexto', h.fecha_real_texto,
                          'estado', replace(eh.codigo, '_', ' '),
                          'terminal', coalesce(eh.es_terminal, false),
-                         'validacion', h.validacion,
-                         'descripcionEvidencia', h.descripcion_evidencia,
-                         'linkEvidencia', h.link_evidencia,
                          'responsableTexto', h.responsable_texto,
                          'responsableUsuarioId', h.responsable_usuario_id::text
-                       ) order by h.fecha_vencimiento nulls last, h.codigo_hito)
+                       ) order by h.codigo_hito)
                   from core.hitos_compromiso h
                   left join core.cat_estados_hito eh on eh.id = h.estado_id
                  where h.compromiso_id = cmp.id
@@ -1043,7 +1033,6 @@ export async function getCaseByCode(
     title: row.title,
     summary: row.summary,
     descripcionRiesgo: row.descripcion_riesgo ?? null,
-    enlaceAnalisis: row.enlace_analisis,
     demandas: Number(row.demandas ?? 0),
     progress: row.progress,
     updated: row.updated,
@@ -1158,7 +1147,6 @@ const CASE_WRITE_COLUMNS = [
   "codigo_caso",
   "nombre_caso",
   "resumen_ejecutivo",
-  "enlace_analisis",
   "descripcion_riesgo",
   "pct_avance",
   "fecha_inicio",
@@ -2107,8 +2095,6 @@ export async function updateCase(
   if (resumen.present)
     add("resumen_ejecutivo", text(resumen.value, MAX_TEXT_LENGTH, false));
 
-  const enlace = readField(body, ["enlaceAnalisis", "enlace_analisis"]);
-  if (enlace.present) add("enlace_analisis", urlOpcional(enlace.value));
 
   const descripcion = readField(body, [
     "descripcionRiesgo",
