@@ -367,10 +367,15 @@
                     <option value="">Cargando regiones…</option>
                   </select>
                 } @else {
-                  <select [value]="borrador().region" (change)="actualizarTexto('region', $event)">
-                    <option value="">Sin región</option>
+                  <select (change)="actualizarTexto('region', $event)">
+                    <option [selected]="!borrador().region" value="">Sin región</option>
                     @for (region of regiones(); track region.valor) {
-                      <option [value]="region.valor">{{ region.etiqueta }}</option>
+                      <option
+                        [selected]="borrador().region === region.valor"
+                        [value]="region.valor"
+                      >
+                        {{ region.etiqueta }}
+                      </option>
                     }
                   </select>
                 }
