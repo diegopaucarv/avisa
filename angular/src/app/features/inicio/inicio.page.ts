@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 
 import { CapacidadesService } from '../../core/permisos/capacidades.service';
 import { IconoComponent } from '../../shared/ui/icono.component';
+import { BuscadorFlotanteComponent } from '../../shared/ui/buscador-flotante.component';
 import { agruparEnlaces, enlaceVisible, SECCIONES_LAUNCHER, TRANSVERSAL } from './navegacion';
 import { TarjetaAccesoComponent } from './tarjeta-acceso.component';
 
@@ -15,12 +16,11 @@ import { TarjetaAccesoComponent } from './tarjeta-acceso.component';
  */
 @Component({
   selector: 'app-inicio',
-  imports: [TarjetaAccesoComponent, IconoComponent],
+  imports: [TarjetaAccesoComponent, IconoComponent, BuscadorFlotanteComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="view-body inicio" aria-labelledby="titulo-inicio">
       <header class="inicio-hero">
-        <span class="section-eyebrow">AVISA · Inicio</span>
         <h1 id="titulo-inicio">¿Qué quieres hacer?</h1>
         <p>
           Elige una etapa y abre la acción que necesitas. Cada botón lleva a la vista o al modal
@@ -28,20 +28,13 @@ import { TarjetaAccesoComponent } from './tarjeta-acceso.component';
         </p>
       </header>
 
-      <form class="inicio-busqueda" role="search" (submit)="buscar($event)">
-        <label class="search-field">
-          <app-icono nombre="buscar" [tamano]="14" />
-          <input
-            type="search"
-            placeholder="Buscar casos, alertas, compromisos, documentos, actores y demandas…"
-            aria-label="Búsqueda transversal"
-            autocomplete="off"
-            [value]="consulta()"
-            (input)="consulta.set($any($event.target).value)"
-          />
-        </label>
-        <button type="submit" class="button-primary">Buscar</button>
-      </form>
+      <div class="inicio-busqueda">
+        <app-buscador-flotante
+          placeholder="Buscar casos, alertas, compromisos, documentos, actores y demandas…"
+          etiqueta="Búsqueda transversal"
+          (enviar)="buscar($event)"
+        />
+      </div>
 
       @for (seccion of secciones(); track seccion.id) {
         <section class="inicio-seccion" [class.abierta]="estaAbierta(seccion.id)">
@@ -72,9 +65,6 @@ import { TarjetaAccesoComponent } from './tarjeta-acceso.component';
                   <div class="inicio-fila-grid">
                     @for (accion of fila.acciones; track accion.ruta + accion.etiqueta) {
                       <app-tarjeta-acceso [acceso]="accion" [compacta]="true" />
-                    }
-                    @if (fila.analizar; as analizar) {
-                      <app-tarjeta-acceso [acceso]="analizar" [compacta]="true" />
                     }
                   </div>
                   @if (fila.bulk.length > 0) {
@@ -147,14 +137,8 @@ import { TarjetaAccesoComponent } from './tarjeta-acceso.component';
     }
 
     .inicio-busqueda {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      max-width: 720px;
-    }
-
-    .inicio-busqueda .search-field {
-      flex: 1;
+      width: 100%;
+      max-width: none;
     }
 
     .inicio-seccion {
@@ -285,24 +269,25 @@ export class InicioPage {
   private readonly capacidades = inject(CapacidadesService);
   private readonly router = inject(Router);
 
-  readonly consulta = signal('');
-
   readonly secciones = computed(() =>
     SECCIONES_LAUNCHER.map((seccion) => ({
       ...seccion,
       filas: seccion.filas
         .map((fila) => ({
           ...fila,
-          acciones: fila.acciones.filter((accion) => enlaceVisible(accion, this.capacidades)),
+          acciones: fila.acciones.filter(
+            (accion) =>
+              enlaceVisible(accion, this.capacidades) &&
+              !(
+                seccion.id === 'entrada' &&
+                accion.tipo === 'ir' &&
+                accion.ruta.startsWith('/repositorios/')
+              ),
+          ),
           bulk: (fila.bulk ?? []).filter((accion) => enlaceVisible(accion, this.capacidades)),
-          analizar:
-            fila.analizar && enlaceVisible(fila.analizar, this.capacidades)
-              ? fila.analizar
-              : undefined,
+          analizar: undefined,
         }))
-        .filter(
-          (fila) => fila.acciones.length > 0 || fila.bulk.length > 0 || fila.analizar !== undefined,
-        ),
+        .filter((fila) => fila.acciones.length > 0 || fila.bulk.length > 0),
     })).filter((seccion) => seccion.filas.length > 0),
   );
 
@@ -314,9 +299,7 @@ export class InicioPage {
     ),
   );
 
-  private readonly abiertas = signal<ReadonlySet<string>>(
-    new Set(SECCIONES_LAUNCHER.map((seccion) => seccion.id)),
-  );
+  private readonly abiertas = signal<ReadonlySet<string>>(new Set<string>());
 
   estaAbierta(id: string): boolean {
     return this.abiertas().has(id);
@@ -331,9 +314,8 @@ export class InicioPage {
     });
   }
 
-  buscar(evento: Event): void {
-    evento.preventDefault();
-    const q = this.consulta().trim();
-    void this.router.navigate(['/busqueda'], { queryParams: q ? { q } : {} });
+  buscar(q: string): void {
+    const termino = q.trim();
+    void this.router.navigate(['/busqueda'], { queryParams: termino ? { q: termino } : {} });
   }
 }

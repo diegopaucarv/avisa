@@ -103,6 +103,13 @@
 - Los botones «Analizar …» de las filas de Repositorios se retiraron de la fila **Directorios** en Inicio.
 - Las rutas `/analisis/casos`, `/analisis/reuniones`, `/analisis/actores` y `/analisis/documentos` siguen existiendo para acceso directo.
 
+### 2.17 Autocompletado flotante (buscador flotante)
+- Componente `app-buscador-flotante` (`shared/ui/buscador-flotante.component.ts`).
+- Con `minimo` letras (3 por defecto) consulta `GET /api/v1/search` y muestra hasta `tamano` resultados (8) en un panel flotante bajo el campo.
+- Filas clicables que navegan a la ficha/listado del registro; teclado (flechas, Enter, Escape); cierre al clic fuera.
+- Emite `buscar` (texto) y `enviar` (Enter sin resultado activo).
+- Usado en Inicio y en `/busqueda`.
+
 ---
 
 ## 3. Patrones de datos y API

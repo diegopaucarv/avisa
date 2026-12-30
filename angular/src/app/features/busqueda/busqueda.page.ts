@@ -20,6 +20,7 @@ import {
 } from '../../core/sector/sector-filtro';
 import { REGIONES_UBIGEO } from '../../core/territorio/ubigeo';
 import { IconoComponent } from '../../shared/ui/icono.component';
+import { BuscadorFlotanteComponent } from '../../shared/ui/buscador-flotante.component';
 import {
   BuscadorEntidadComponent,
   type OpcionEntidadVinculo,
@@ -81,7 +82,13 @@ const FILTROS_INICIALES = { q: '' };
  */
 @Component({
   selector: 'app-busqueda',
-  imports: [RouterLink, IconoComponent, BusquedaFichaComponent, BuscadorEntidadComponent],
+  imports: [
+    RouterLink,
+    IconoComponent,
+    BusquedaFichaComponent,
+    BuscadorEntidadComponent,
+    BuscadorFlotanteComponent,
+  ],
   templateUrl: './busqueda.page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
@@ -481,11 +488,6 @@ export class BusquedaPage {
 
   constructor() {
     this.destruccion.onDestroy(() => clearTimeout(this.temporizador));
-  }
-
-  buscar(evento: Event): void {
-    const valor = (evento.target as HTMLInputElement).value;
-    this.buscarTexto(valor);
   }
 
   buscarTexto(valor: string): void {

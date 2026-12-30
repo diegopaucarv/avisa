@@ -20,7 +20,6 @@ import { TarjetaAccesoComponent } from './tarjeta-acceso.component';
     <section class="view-body modo" aria-labelledby="titulo-modo">
       <header class="modo-head">
         <div>
-          <span class="section-eyebrow">Modo</span>
           <h1 id="titulo-modo">{{ modoNav().etiqueta }}</h1>
           <p class="modo-descripcion">{{ modoNav().descripcion }}</p>
         </div>

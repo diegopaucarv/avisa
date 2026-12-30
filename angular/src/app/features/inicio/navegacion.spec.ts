@@ -123,7 +123,7 @@ describe('navegación por intención', () => {
     expect(repositorios?.filas.map((fila) => fila.analizar?.etiqueta)).toEqual([
       'Analizar casos',
       'Analizar reuniones',
-      undefined,
+      'Analizar actores',
       'Analizar documentos',
     ]);
   });
