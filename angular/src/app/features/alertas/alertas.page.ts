@@ -42,6 +42,7 @@ import { BarraSeleccionComponent } from '../../shared/ui/barra-seleccion.compone
 
 import { BotonAccionComponent } from '../../shared/ui/boton-accion.component';
 import { IconoComponent } from '../../shared/ui/icono.component';
+import { EMOJI_SECCION } from '../../shared/ui/entidad-emojis';
 import { crearOrdenServidorUrl } from '../../shared/ui/orden-tabla';
 import { PaginacionComponent } from '../../shared/ui/paginacion.component';
 import { SeleccionTabla } from '../../shared/ui/seleccion-tabla';
@@ -992,7 +993,7 @@ export class AlertasPage {
   }
 
   tituloAlerta(alerta: Alerta): string {
-    return `🔔 ${tituloLimpio(alerta.titulo) || 'Sin título'}`;
+    return `${EMOJI_SECCION.alerta} ${tituloLimpio(alerta.titulo) || 'Sin título'}`;
   }
 
   geografia(alerta: Alerta): string {

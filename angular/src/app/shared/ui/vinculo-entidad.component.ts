@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 
 import { IconoComponent } from './icono.component';
+import { emojiEntidad } from './entidad-emojis';
 
 /** Tipos de entidad que se pueden vincular desde cualquier modal. */
 export type TipoEntidadVinculo =
@@ -94,9 +95,7 @@ export const ENTIDAD_VINCULO: Record<TipoEntidadVinculo, { icono: string; etique
           (click)="abrir.emit(v)"
           [attr.aria-label]="'Abrir ' + etiqueta()"
         >
-          <span class="vinculo-icono">
-            <app-icono [nombre]="icono()" [tamano]="14" />
-          </span>
+          <span class="vinculo-icono" aria-hidden="true">{{ emoji() }}</span>
           <span class="vinculo-texto">
             <strong>{{ texto() }}</strong>
             @if (subtexto()) {
@@ -126,9 +125,7 @@ export const ENTIDAD_VINCULO: Record<TipoEntidadVinculo, { icono: string; etique
         <span class="vinculo-mas">
           <app-icono nombre="mas" [tamano]="11" />
         </span>
-        <span class="vinculo-icono">
-          <app-icono [nombre]="icono()" [tamano]="14" />
-        </span>
+        <span class="vinculo-icono" aria-hidden="true">{{ emoji() }}</span>
       </button>
     }
   `,
@@ -171,7 +168,8 @@ export const ENTIDAD_VINCULO: Record<TipoEntidadVinculo, { icono: string; etique
       flex: none;
       border-radius: 6px;
       background: var(--blue-pale);
-      color: var(--blue);
+      font-size: 14px;
+      line-height: 1;
     }
 
     .vinculo-texto {
@@ -257,7 +255,7 @@ export class VinculoEntidadComponent {
   readonly abrir = output<VinculoEntidad>();
 
   readonly meta = computed(() => ENTIDAD_VINCULO[this.tipo()]);
-  readonly icono = computed(() => this.meta().icono);
+  readonly emoji = computed(() => emojiEntidad(this.tipo()));
   readonly etiqueta = computed(() => this.meta().etiqueta);
   readonly texto = computed(() => {
     const v = this.vinculo();

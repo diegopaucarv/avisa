@@ -27,7 +27,7 @@ import {
   type OpcionEntidadVinculo,
 } from '../../shared/ui/buscador-entidad.component';
 import { IconoComponent } from '../../shared/ui/icono.component';
-import { rutaCrearEntidad } from '../../shared/ui/entidad-emojis';
+import { EMOJI_SECCION, rutaCrearEntidad } from '../../shared/ui/entidad-emojis';
 import { esDialogoSuperior, salirModal } from '../../shared/ui/modal-salida';
 import { AdjuntosPanelComponent } from '../../shared/ui/adjuntos-panel.component';
 import {
@@ -471,7 +471,7 @@ function diferenciaId(
     }
 
     .flag::before {
-      content: '⚑';
+      content: '${EMOJI_SECCION.bandera}';
       font-size: 13px;
       line-height: 1.25;
     }

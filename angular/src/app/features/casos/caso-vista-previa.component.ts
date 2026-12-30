@@ -16,6 +16,7 @@ import { RouterLink } from '@angular/router';
 import { formatearFecha } from '../../shared/formato-fecha';
 import type { Caso } from '../../dominio/modelos';
 import { IconoComponent } from '../../shared/ui/icono.component';
+import { EMOJI_SECCION } from '../../shared/ui/entidad-emojis';
 import { salirModal } from '../../shared/ui/modal-salida';
 
 /**
@@ -219,6 +220,7 @@ import { salirModal } from '../../shared/ui/modal-salida';
   `,
 })
 export class CasoVistaPreviaComponent {
+  readonly emoji = EMOJI_SECCION;
   readonly caso = input.required<Caso>();
   readonly puedeEditar = input(false);
   readonly cerrar = output<void>();

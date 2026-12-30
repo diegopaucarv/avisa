@@ -1337,7 +1337,7 @@ export class AlertaPanelComponent {
         .trim() ||
       alerta.codigo ||
       'Alerta sin título';
-    return `🔔 ${base}`;
+    return `${EMOJI_SECCION.alerta} ${base}`;
   }
 
   geografia(alerta: Alerta): string {

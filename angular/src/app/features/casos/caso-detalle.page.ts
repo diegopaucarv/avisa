@@ -42,6 +42,7 @@ import { AlertaPanelComponent } from '../alertas/alerta-panel.component';
 import { aDetalleAlerta, type DetalleAlerta } from '../alertas/alerta.mapeo';
 import { GlosarioComponent } from '../../shared/ui/glosario.component';
 import { IconoComponent } from '../../shared/ui/icono.component';
+import { EMOJI_SECCION } from '../../shared/ui/entidad-emojis';
 import { OrdenTabla } from '../../shared/ui/orden-tabla';
 import { ThOrdenDirective } from '../../shared/ui/th-orden.directive';
 import {
@@ -1474,6 +1475,7 @@ export function aDetalleCasoConCompromisos(bruto: unknown): DetalleCasoConCompro
   `,
 })
 export class CasoDetallePage {
+  readonly emoji = EMOJI_SECCION;
   private readonly ruta = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly http = inject(HttpClient);

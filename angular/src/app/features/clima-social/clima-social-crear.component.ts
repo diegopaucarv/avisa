@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 
 import { aErrorApi } from '../../core/http/errores';
+import { EMOJI_SECCION } from '../../shared/ui/entidad-emojis';
 import { copiarAlPortapapeles } from '../alertas/portapapeles';
 import {
   ACEPTADOS_DOCUMENTO,
@@ -76,7 +77,7 @@ function etiquetaTipo(valor: TipoReporteClima): string {
             [disabled]="enviando()"
             (click)="cerrar()"
           >
-            ✕
+            ${EMOJI_SECCION.cerrar}
           </button>
         </header>
 

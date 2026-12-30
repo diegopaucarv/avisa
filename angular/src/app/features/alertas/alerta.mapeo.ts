@@ -27,6 +27,7 @@ import {
 } from '../../dominio/mapeo';
 import type { Riesgo } from '../../dominio/modelos';
 import { formatearFechaCompacta } from '../../shared/formato-fecha';
+import { EMOJI_SECCION } from '../../shared/ui/entidad-emojis';
 
 /* ------------------------------------------------------------------------- *
  * Vocabulario congelado
@@ -1066,7 +1067,7 @@ function seccionCasoVinculado(caso: CasoVinculadoWhatsapp | null | undefined): s
     return null;
   }
 
-  return bloque('📎 Caso vinculado', [
+  return bloque(`${EMOJI_SECCION.documento} Caso vinculado`, [
     identificacion,
     resumen,
     ...(actores.length ? ['Actores principales:', ...actores.map((actor) => `- ${actor}`)] : []),
@@ -1107,22 +1108,22 @@ export function plantillaWhatsapp(alerta: Alerta, caso?: CasoVinculadoWhatsapp |
 
   const partes = [
     [
-      `*🔔 REPORTE DE ALERTA TEMPRANA | ${titulo}*`,
-      `📅 _*Fecha de emisión*: ${fecha}_`,
-      `🌍 _*Ámbito*: ${ambitoAlerta(alerta)}_`,
+      `*${EMOJI_SECCION.alerta} REPORTE DE ALERTA TEMPRANA | ${titulo}*`,
+      `${EMOJI_SECCION.fecha} _*Fecha de emisión*: ${fecha}_`,
+      `${EMOJI_SECCION.ambito} _*Ámbito*: ${ambitoAlerta(alerta)}_`,
     ].join('\n'),
-    bloque('🔍 1. SITUACIÓN ACTUAL', [alerta.situacionActual ?? '']),
-    bloque('🏗️ 2. HECHOS RECIENTES Y ACCIONES EN CURSO', [alerta.hechosRecientes ?? '']),
+    bloque(`${EMOJI_SECCION.situacion} 1. SITUACIÓN ACTUAL`, [alerta.situacionActual ?? '']),
+    bloque(`${EMOJI_SECCION.hechos} 2. HECHOS RECIENTES Y ACCIONES EN CURSO`, [alerta.hechosRecientes ?? '']),
     bloque(
-      '👥 3. ACTORES CLAVE',
+      `${EMOJI_SECCION.actores} 3. ACTORES CLAVE`,
       alerta.actoresClave.map((actor) => `- ${actorSinTelefono(actor)}`),
     ),
     bloque(
-      '📌 4. DEMANDAS INMEDIATAS',
+      `${EMOJI_SECCION.demandas} 4. DEMANDAS INMEDIATAS`,
       alerta.demandasInmediatas.map((demanda) => `- ${demanda}`),
     ),
-    bloque('⚠️ RIESGOS', [descripcion, ...riesgos.map((riesgo) => `- ${riesgo}`)]),
-    bloque('🧭 ACCIONES SUGERIDAS', acciones),
+    bloque(`${EMOJI_SECCION.riesgo} RIESGOS`, [descripcion, ...riesgos.map((riesgo) => `- ${riesgo}`)]),
+    bloque(`${EMOJI_SECCION.acciones} ACCIONES SUGERIDAS`, acciones),
   ];
 
   const seccionCaso = seccionCasoVinculado(caso);

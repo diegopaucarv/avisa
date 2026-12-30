@@ -10,9 +10,9 @@
     <header class="drawer-head">
       <div>
         <div class="previa-cabecera">
-          <p class="previa-codigo">📁 {{ caso().codigo }}</p>
+          <p class="previa-codigo">{{ emoji.caso }} {{ caso().codigo }}</p>
           <span class="previa-actualizacion"
-            >🕒 Última actualización: {{ fechaTexto(caso().actualizado) }}</span
+            >{{ emoji.reloj }} Última actualización: {{ fechaTexto(caso().actualizado) }}</span
           >
         </div>
         <h2 id="vista-previa-titulo">{{ caso().titulo }}</h2>
@@ -31,7 +31,7 @@
     <div class="drawer-body">
       <div class="previa-badges">
         <div class="previa-badges-linea">
-          <span class="status-badge">📍 Región: {{ caso().region || 'Sin región' }}</span>
+          <span class="status-badge">{{ emoji.mapa }} Región: {{ caso().region || 'Sin región' }}</span>
           <span [class]="claseRiesgo()">
             <span class="status-dot"></span>
             Nivel de riesgo: {{ riesgoVisible() }}
@@ -45,7 +45,7 @@
         </div>
       </div>
 
-      <h3 class="previa-resumen-titulo">☰ Resumen del caso</h3>
+      <h3 class="previa-resumen-titulo">{{ emoji.menu }} Resumen del caso</h3>
       <p class="previa-resumen">{{ caso().resumen || 'Sin resumen registrado.' }}</p>
 
       <ul class="previa-accesos">

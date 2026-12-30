@@ -34,6 +34,7 @@ import {
 import { GlosarioComponent } from '../../shared/ui/glosario.component';
 import { BotonAccionComponent } from '../../shared/ui/boton-accion.component';
 import { IconoComponent } from '../../shared/ui/icono.component';
+import { EMOJI_SECCION } from '../../shared/ui/entidad-emojis';
 import { crearOrdenServidorUrl } from '../../shared/ui/orden-tabla';
 import { PaginacionComponent } from '../../shared/ui/paginacion.component';
 import { ThOrdenDirective } from '../../shared/ui/th-orden.directive';
@@ -681,6 +682,7 @@ type OpcionSimple = { codigo: string; etiqueta: string };
   `,
 })
 export class GobiernoSugerenciasPage {
+  readonly emoji = EMOJI_SECCION;
   private readonly ruta = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly http = inject(HttpClient);

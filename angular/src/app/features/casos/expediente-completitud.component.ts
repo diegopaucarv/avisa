@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 import { RouterLink } from '@angular/router';
 
 import type { CompletitudCaso } from '../../dominio/mapeo';
+import { EMOJI_SECCION } from '../../shared/ui/entidad-emojis';
 
 type MarcoSituacional = NonNullable<CompletitudCaso['marcoSituacional']>;
 
@@ -265,6 +266,7 @@ export function criteriosExpediente(completitud: CompletitudCaso): CriterioExped
   `,
 })
 export class ExpedienteCompletitudComponent {
+  readonly emoji = EMOJI_SECCION;
   readonly completitud = input.required<CompletitudCaso | null>();
 
   readonly criterios = computed<readonly CriterioExpediente[]>(() => {

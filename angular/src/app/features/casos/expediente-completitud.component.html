@@ -16,7 +16,7 @@
       @for (criterio of criterios(); track criterio.clave) {
         <li class="expediente-item" [class.expediente-item--cumplido]="criterio.cumplido">
           <span class="expediente-marca" aria-hidden="true">{{
-            criterio.cumplido ? '✓' : '·'
+            criterio.cumplido ? emoji.check : '·'
           }}</span>
           <span class="expediente-texto">
             <strong>{{ criterio.etiqueta }}</strong>
