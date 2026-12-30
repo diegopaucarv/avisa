@@ -1,0 +1,118 @@
+<app-modal-panel
+  #panel
+  variante="centrado"
+  [titulo]="tituloModal()"
+  [subtitulo]="subtituloModal()"
+  codigo="Institución"
+  etiquetaCerrar="Cerrar el formulario de la institución"
+  [bloqueado]="enviando()"
+  (cerrar)="cerrar.emit()"
+>
+  <form class="institucion-form" (submit)="guardar($event)">
+    @if (regionCaso() || caso() || reunion() || organizacion()) {
+      <p class="institucion-pista">
+        Contexto heredado:
+        @if (regionCaso()) {
+          región {{ regionCaso() }}
+        }
+        @if (caso()) {
+          · caso {{ caso() }}
+        }
+        @if (reunion()) {
+          · reunión {{ reunion() }}
+        }
+        @if (organizacion()) {
+          · organización {{ organizacion() }}
+        }
+      </p>
+    }
+
+    <div class="institucion-grid">
+      <label>
+        Siglas *
+        <input
+          type="text"
+          required
+          maxlength="40"
+          autocomplete="off"
+          placeholder="PRODUCE"
+          [value]="siglas()"
+          (input)="siglas.set($any($event.target).value)"
+        />
+      </label>
+      <label>
+        Clave
+        <input
+          type="text"
+          maxlength="80"
+          autocomplete="off"
+          [value]="clave()"
+          (input)="clave.set($any($event.target).value)"
+        />
+      </label>
+
+      <label class="institucion-ancho">
+        Nombre *
+        <input
+          type="text"
+          required
+          maxlength="255"
+          autocomplete="off"
+          placeholder="Ministerio de la Producción"
+          [value]="nombre()"
+          (input)="nombre.set($any($event.target).value)"
+        />
+      </label>
+
+      <label>
+        Tipo
+        <select [value]="tipo()" (change)="tipo.set($any($event.target).value)">
+          <option value="entidad">Entidad</option>
+          <option value="unidad">Unidad orgánica</option>
+        </select>
+      </label>
+      <label>
+        Estado
+        <select [value]="estado()" (change)="estado.set($any($event.target).value)">
+          <option value="Activo">Activo</option>
+          <option value="Inactivo">Inactivo</option>
+        </select>
+      </label>
+
+      <label class="institucion-ancho">
+        Institución padre (id)
+        <input
+          type="text"
+          maxlength="80"
+          autocomplete="off"
+          placeholder="Sólo para unidades orgánicas"
+          [value]="padreId()"
+          (input)="padreId.set($any($event.target).value)"
+        />
+      </label>
+    </div>
+
+    @if (error(); as mensaje) {
+      <p class="institucion-error" role="alert">{{ mensaje }}</p>
+    }
+  </form>
+
+  <button
+    modal-pie
+    type="button"
+    class="button-secondary"
+    [disabled]="enviando()"
+    (click)="panel.cerrarConSalida()"
+  >
+    Cancelar
+  </button>
+  <button
+    modal-pie
+    type="button"
+    class="button-primary"
+    [disabled]="enviando() || !siglas().trim() || !nombre().trim()"
+    (click)="guardar($event)"
+  >
+    {{ enviando() ? 'Guardando…' : esEdicion() ? 'Guardar cambios' : 'Crear institución' }}
+  </button>
+</app-modal-panel>

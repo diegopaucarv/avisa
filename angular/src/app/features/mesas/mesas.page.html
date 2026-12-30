@@ -5,6 +5,10 @@
       <p class="view-subtitle">Espacios de diálogo registrados y su vigencia</p>
     </div>
     <div class="view-actions">
+      <button type="button" class="button-primary" (click)="abrirAltaMesa()">
+        <app-icono nombre="documentos" [tamano]="14" />
+        Nueva mesa
+      </button>
       <button type="button" class="button-secondary" (click)="abrirReunion()">
         <app-icono nombre="documentos" [tamano]="14" />
         Abrir reunión
@@ -151,6 +155,7 @@
     [codigo]="codigo"
     (cerrado)="cerrarPanel()"
     (abrirReunion)="abrirReunion($event)"
+    (editar)="abrirEdicionMesa($event)"
   />
   }
 </section>
@@ -160,5 +165,13 @@
     [casoInicial]="casoReunion()"
     (cerrado)="cerrarReunion()"
     (actualizado)="alActualizarReunion()"
+  />
+}
+
+@if (mesaModalAbierta()) {
+  <app-mesa-modal
+    [mesa]="mesaEdicion()"
+    (cerrar)="cerrarModalMesa()"
+    (guardado)="alGuardarMesa()"
   />
 }

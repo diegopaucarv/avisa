@@ -276,6 +276,15 @@ export type Compromiso = {
   version: number;
   esLegado: boolean;
   mesaOrigenId: string | null;
+  /** Reunión de origen (`core.compromisos.reunion_id`, relación N:1). */
+  reunionId: string | null;
+  reunionCodigo: string | null;
+  reunionTitulo: string | null;
+  reunionFecha: string | null;
+  /** Caso de la reunión (cadena compromiso → reunión → caso). */
+  reunionCasoId: string | null;
+  reunionCasoCodigo: string | null;
+  reunionCasoTitulo: string | null;
   hitos: Hito[];
   proximoHito: ProximoHito | null;
   vencido: boolean;
@@ -318,6 +327,18 @@ export type DocumentoCompromiso = {
   fecha: string | null;
 };
 
+/** Reunión de origen del compromiso y su caso (cadena de pertenencia). */
+export type ReunionCompromiso = {
+  id: string | null;
+  codigo: string | null;
+  titulo: string | null;
+  fecha: string | null;
+  casoId: string | null;
+  casoCodigo: string | null;
+  casoTitulo: string | null;
+  casoEstado: string | null;
+};
+
 export type ActorVinculoDetalle = {
   id: string;
   actorId: string | null;
@@ -344,11 +365,8 @@ export type DetalleCompromiso = {
   puntoFocalActores: ActorVinculoDetalle[];
   /** Reportes de clima social vinculados (migración 121). */
   climaReportes: ClimaReporte[];
-  /**
-   * Reunión de la que nace el compromiso. La API todavía no la envía, pero se
-   * lee por si llega: la versión ampliada la usa como segunda fuente.
-   */
-  reunion: DocumentoCompromiso | null;
+  /** Reunión de la que nace el compromiso y su caso (cadena de pertenencia). */
+  reunion: ReunionCompromiso | null;
   vinculos: Vinculo[];
   actualizaciones: ActualizacionCorte[];
   propuestas: Propuesta[];
@@ -704,6 +722,13 @@ export function aCompromiso(bruto: unknown): Compromiso {
     version: numero(registro, ['version']) ?? 1,
     esLegado: booleano(registro, ['esLegado', 'es_legado']),
     mesaOrigenId: texto(registro, ['mesaOrigenId', 'mesa_origen_id']),
+    reunionId: texto(registro, ['reunionId', 'reunion_id']),
+    reunionCodigo: texto(registro, ['reunionCodigo', 'reunion_codigo']),
+    reunionTitulo: texto(registro, ['reunionTitulo', 'reunion_titulo']),
+    reunionFecha: texto(registro, ['reunionFecha', 'reunion_fecha']),
+    reunionCasoId: texto(registro, ['reunionCasoId', 'reunion_caso_id']),
+    reunionCasoCodigo: texto(registro, ['reunionCasoCodigo', 'reunion_caso_codigo']),
+    reunionCasoTitulo: texto(registro, ['reunionCasoTitulo', 'reunion_caso_titulo']),
     hitos: lista(registro, ['hitos']).map(aHito),
     proximoHito: aProximoHito(leer(registro, ['proximoHito', 'proximo_hito'])),
     vencido: booleano(registro, ['vencido']),
@@ -1124,6 +1149,10 @@ export function aDetalleCompromiso(bruto: unknown): DetalleCompromiso {
           codigo: texto(reunion, ['codigo', 'code', 'codigoReunion', 'codigo_reunion']),
           titulo: texto(reunion, ['titulo', 'title']),
           fecha: texto(reunion, ['fecha']),
+          casoId: texto(reunion, ['casoId', 'caso_id']),
+          casoCodigo: texto(reunion, ['casoCodigo', 'caso_codigo']),
+          casoTitulo: texto(reunion, ['casoTitulo', 'caso_titulo']),
+          casoEstado: texto(reunion, ['casoEstado', 'caso_estado']),
         }
       : null,
     vinculos: lista(registro, ['vinculos']).map(aVinculo),

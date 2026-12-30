@@ -2,6 +2,10 @@
   <header class="view-head">
     <h1 id="titulo-locales">Locales</h1>
     <div class="view-actions">
+      <button type="button" class="button-primary" (click)="abrirAltaLocal()">
+        <app-icono nombre="documentos" [tamano]="14" />
+        Nuevo local
+      </button>
       <app-barra-seleccion
         entidad="locales"
         [cantidad]="seleccion.cantidad()"
@@ -164,6 +168,14 @@
 
       <div class="drawer-body">
         <div class="ficha-acciones">
+          <button
+            type="button"
+            class="button-secondary whatsapp-boton"
+            (click)="abrirEdicionLocal(local)"
+          >
+            <app-icono nombre="lapiz" [tamano]="16" />
+            Editar local
+          </button>
           <button
             type="button"
             class="button-secondary whatsapp-boton"
@@ -505,3 +517,11 @@
   />
   }
 </section>
+
+@if (localModalAbierta()) {
+  <app-local-modal
+    [local]="localEdicion()"
+    (cerrar)="cerrarModalLocal()"
+    (guardado)="alGuardarLocal($event)"
+  />
+}

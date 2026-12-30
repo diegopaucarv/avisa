@@ -12,6 +12,7 @@ import {
 
 import { aErrorApi } from '../../core/http/errores';
 import { formatearFecha } from '../../shared/formato-fecha';
+import { ModalPanelComponent } from '../../shared/ui/modal-panel.component';
 import {
   ESTADOS_CONSENTIMIENTO,
   ESTADOS_SESION_MEDIACION,
@@ -59,6 +60,7 @@ function consentimientoVacio(): ConsentimientoArea {
  */
 @Component({
   selector: 'app-sesion-mediacion',
+  imports: [ModalPanelComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="sesion" aria-label="Sesión de mediación">
@@ -81,8 +83,23 @@ function consentimientoVacio(): ConsentimientoArea {
       }
 
       @if (!soloLectura()) {
-        <div class="panel-bloque">
-          <h5>Nueva convocatoria / sesión</h5>
+        <div class="sesion-acciones">
+          <button type="button" class="button-primary" (click)="abrirFormulario()">
+            Nueva convocatoria / sesión
+          </button>
+        </div>
+      }
+
+      @if (formularioAbierto()) {
+        <app-modal-panel
+          variante="centrado"
+          codigo="Sesión de mediación"
+          titulo="Nueva convocatoria / sesión"
+          subtitulo="Convocatoria, posiciones y restricciones por área, acuerdos y consentimiento antes de consolidar."
+          etiquetaCerrar="Cerrar el formulario de sesión"
+          [bloqueado]="guardando()"
+          (cerrar)="cerrarFormulario()"
+        >
           <div class="form-grid">
             <div class="form-field sesion-ancho">
               <label class="form-label" for="sesion-titulo">Título de la sesión</label>
@@ -342,17 +359,25 @@ function consentimientoVacio(): ConsentimientoArea {
             </button>
           </div>
 
-          <div class="sesion-acciones">
-            <button
-              type="button"
-              class="button-primary"
-              [disabled]="guardando() || !fecha().trim()"
-              (click)="crear()"
-            >
-              {{ guardando() ? 'Registrando…' : 'Registrar sesión' }}
-            </button>
-          </div>
-        </div>
+          <button
+            modal-pie
+            type="button"
+            class="button-secondary"
+            [disabled]="guardando()"
+            (click)="cerrarFormulario()"
+          >
+            Cancelar
+          </button>
+          <button
+            modal-pie
+            type="button"
+            class="button-primary"
+            [disabled]="guardando() || !fecha().trim()"
+            (click)="crear()"
+          >
+            {{ guardando() ? 'Registrando…' : 'Registrar sesión' }}
+          </button>
+        </app-modal-panel>
       }
 
       @if (cargando()) {
@@ -688,6 +713,7 @@ export class SesionMediacionComponent {
   readonly error = signal<string | null>(null);
   readonly aviso = signal<string | null>(null);
 
+  readonly formularioAbierto = signal(false);
   readonly titulo = signal('');
   readonly fecha = signal(new Date().toISOString().slice(0, 10));
   readonly hora = signal('');
@@ -730,6 +756,16 @@ export class SesionMediacionComponent {
   etiquetaEstado = etiquetaEstadoSesionMediacion;
   etiquetaConsentimiento = etiquetaEstadoConsentimiento;
   claseConsentimiento = claseEstadoConsentimiento;
+
+  abrirFormulario(): void {
+    this.error.set(null);
+    this.aviso.set(null);
+    this.formularioAbierto.set(true);
+  }
+
+  cerrarFormulario(): void {
+    this.formularioAbierto.set(false);
+  }
 
   participacionDe(sesion: SesionMediacion) {
     return participacionDeSesion(sesion);
@@ -837,6 +873,7 @@ export class SesionMediacionComponent {
       this.sesiones.update((actual) => [creada, ...actual]);
       this.aviso.set('Sesión de mediación registrada.');
       this.limpiarFormulario();
+      this.formularioAbierto.set(false);
       this.sesionCreada.emit(creada);
       this.cambio.emit();
     } catch (fallo) {

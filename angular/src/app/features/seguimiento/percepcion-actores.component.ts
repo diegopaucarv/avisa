@@ -11,6 +11,7 @@ import {
 
 import { aErrorApi } from '../../core/http/errores';
 import { formatearFecha } from '../../shared/formato-fecha';
+import { ModalPanelComponent } from '../../shared/ui/modal-panel.component';
 import {
   EXPECTATIVAS_CONFIANZA,
   PERCEPCIONES_ACTORES,
@@ -30,6 +31,7 @@ import { SeguimientoService } from './seguimiento.service';
  */
 @Component({
   selector: 'app-percepcion-actores',
+  imports: [ModalPanelComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="percepcion" aria-label="Percepción de actores">
@@ -51,8 +53,24 @@ import { SeguimientoService } from './seguimiento.service';
       }
 
       @if (!soloLectura()) {
-        <div class="panel-bloque">
-          <h5>Registrar percepción</h5>
+        <div class="percepcion-acciones">
+          <button type="button" class="button-primary" (click)="abrirFormulario()">
+            Registrar percepción
+          </button>
+        </div>
+      }
+
+      @if (formularioAbierto()) {
+        <app-modal-panel
+          variante="centrado"
+          tamano="compacto"
+          codigo="Percepción de actores"
+          titulo="Registrar percepción"
+          subtitulo="Registre cómo perciben los actores el avance o la respuesta institucional."
+          etiquetaCerrar="Cerrar el formulario de percepción"
+          [bloqueado]="guardando()"
+          (cerrar)="cerrarFormulario()"
+        >
           <div class="form-grid">
             <div class="form-field">
               <label class="form-label" for="percepcion-actor">Actor / OSPA</label>
@@ -121,17 +139,26 @@ import { SeguimientoService } from './seguimiento.service';
               ></textarea>
             </div>
           </div>
-          <div class="percepcion-acciones">
-            <button
-              type="button"
-              class="button-primary"
-              [disabled]="guardando() || !percepcion()"
-              (click)="crear()"
-            >
-              {{ guardando() ? 'Registrando…' : 'Registrar percepción' }}
-            </button>
-          </div>
-        </div>
+
+          <button
+            modal-pie
+            type="button"
+            class="button-secondary"
+            [disabled]="guardando()"
+            (click)="cerrarFormulario()"
+          >
+            Cancelar
+          </button>
+          <button
+            modal-pie
+            type="button"
+            class="button-primary"
+            [disabled]="guardando() || !percepcion()"
+            (click)="crear()"
+          >
+            {{ guardando() ? 'Registrando…' : 'Registrar percepción' }}
+          </button>
+        </app-modal-panel>
       }
 
       @if (cargando()) {
@@ -283,6 +310,7 @@ export class PercepcionActoresComponent {
   readonly error = signal<string | null>(null);
   readonly aviso = signal<string | null>(null);
 
+  readonly formularioAbierto = signal(false);
   readonly actor = signal('');
   readonly percepcion = signal<PercepcionActores | null>(null);
   readonly expectativa = signal<ExpectativaConfianza | null>(null);
@@ -318,6 +346,16 @@ export class PercepcionActoresComponent {
   fechaTexto = formatearFecha;
   etiqueta = etiquetaPercepcionActores;
   clase = clasePercepcionActores;
+
+  abrirFormulario(): void {
+    this.error.set(null);
+    this.aviso.set(null);
+    this.formularioAbierto.set(true);
+  }
+
+  cerrarFormulario(): void {
+    this.formularioAbierto.set(false);
+  }
 
   async cargar(): Promise<void> {
     const id = this.compromisoId();
@@ -359,6 +397,7 @@ export class PercepcionActoresComponent {
       this.nota.set('');
       this.fuente.set('');
       this.aviso.set('Percepción registrada.');
+      this.formularioAbierto.set(false);
       this.percepcionCreada.emit(creada);
       this.cambio.emit();
     } catch (fallo) {

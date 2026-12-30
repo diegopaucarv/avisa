@@ -1,0 +1,218 @@
+<app-modal-panel
+  #panel
+  variante="centrado"
+  [titulo]="tituloModal()"
+  [subtitulo]="subtituloModal()"
+  codigo="Local"
+  etiquetaCerrar="Cerrar el formulario del local"
+  [bloqueado]="enviando()"
+  (cerrar)="cerrar.emit()"
+>
+  <form class="local-form" (submit)="guardar($event)">
+    @if (regionCaso() || caso() || reunion() || organizacion()) {
+      <p class="local-pista">
+        Contexto heredado:
+        @if (regionCaso()) {
+          región {{ regionCaso() }}
+        }
+        @if (caso()) {
+          · caso {{ caso() }}
+        }
+        @if (reunion()) {
+          · reunión {{ reunion() }}
+        }
+        @if (organizacion()) {
+          · organización {{ organizacion() }}
+        }
+      </p>
+    }
+
+    <div class="local-grid">
+      <label>
+        Código
+        <input
+          type="text"
+          maxlength="60"
+          autocomplete="off"
+          placeholder="LOC-001"
+          [value]="codigo()"
+          (input)="codigo.set($any($event.target).value)"
+        />
+      </label>
+      <label>
+        Nombre *
+        <input
+          type="text"
+          required
+          maxlength="255"
+          autocomplete="off"
+          placeholder="Local comunal…"
+          [value]="nombre()"
+          (input)="nombre.set($any($event.target).value)"
+        />
+      </label>
+
+      <label class="local-ancho">
+        Dirección
+        <input
+          type="text"
+          maxlength="255"
+          [value]="direccion()"
+          (input)="direccion.set($any($event.target).value)"
+        />
+      </label>
+
+      <label>
+        Distrito
+        <input
+          type="text"
+          maxlength="120"
+          [value]="distrito()"
+          (input)="distrito.set($any($event.target).value)"
+        />
+      </label>
+      <label>
+        Provincia
+        <input
+          type="text"
+          maxlength="120"
+          [value]="provincia()"
+          (input)="provincia.set($any($event.target).value)"
+        />
+      </label>
+      <label>
+        Región
+        <input
+          type="text"
+          maxlength="120"
+          [value]="region()"
+          (input)="region.set($any($event.target).value)"
+        />
+      </label>
+      <label>
+        Referencia de ubicación
+        <input
+          type="text"
+          maxlength="500"
+          placeholder="Enlace de mapa o referencia"
+          [value]="ubicacionRef()"
+          (input)="ubicacionRef.set($any($event.target).value)"
+        />
+      </label>
+
+      <label>
+        Aforo
+        <input
+          type="number"
+          min="0"
+          [value]="aforo()"
+          (input)="aforo.set($any($event.target).value)"
+        />
+      </label>
+      <label>
+        Ingresos
+        <input
+          type="text"
+          maxlength="255"
+          [value]="ingresos()"
+          (input)="ingresos.set($any($event.target).value)"
+        />
+      </label>
+
+      <label class="local-check">
+        <input
+          type="checkbox"
+          [checked]="tieneProyector()"
+          (change)="tieneProyector.set($any($event.target).checked)"
+        />
+        <span>Proyector</span>
+      </label>
+      <label class="local-check">
+        <input
+          type="checkbox"
+          [checked]="tieneEquiposComputo()"
+          (change)="tieneEquiposComputo.set($any($event.target).checked)"
+        />
+        <span>Equipos de cómputo</span>
+      </label>
+      <label class="local-check">
+        <input
+          type="checkbox"
+          [checked]="tieneAudioMicro()"
+          (change)="tieneAudioMicro.set($any($event.target).checked)"
+        />
+        <span>Audio y micrófono</span>
+      </label>
+      <label class="local-check">
+        <input
+          type="checkbox"
+          [checked]="disponible()"
+          (change)="disponible.set($any($event.target).checked)"
+        />
+        <span>Disponible</span>
+      </label>
+
+      <label>
+        Responsable
+        <input
+          type="text"
+          maxlength="150"
+          [value]="responsable()"
+          (input)="responsable.set($any($event.target).value)"
+        />
+      </label>
+      <label>
+        Teléfono de contacto
+        <input
+          type="text"
+          maxlength="30"
+          autocomplete="off"
+          [value]="contactoCelular()"
+          (input)="contactoCelular.set($any($event.target).value)"
+        />
+      </label>
+      <label>
+        Correo de contacto
+        <input
+          type="text"
+          maxlength="254"
+          autocomplete="off"
+          [value]="contactoEmail()"
+          (input)="contactoEmail.set($any($event.target).value)"
+        />
+      </label>
+      <label class="local-ancho">
+        Recomendación
+        <textarea
+          rows="2"
+          maxlength="1000"
+          [value]="recomendacion()"
+          (input)="recomendacion.set($any($event.target).value)"
+        ></textarea>
+      </label>
+    </div>
+
+    @if (error(); as mensaje) {
+      <p class="local-error" role="alert">{{ mensaje }}</p>
+    }
+  </form>
+
+  <button
+    modal-pie
+    type="button"
+    class="button-secondary"
+    [disabled]="enviando()"
+    (click)="panel.cerrarConSalida()"
+  >
+    Cancelar
+  </button>
+  <button
+    modal-pie
+    type="button"
+    class="button-primary"
+    [disabled]="enviando() || !nombre().trim()"
+    (click)="guardar($event)"
+  >
+    {{ enviando() ? 'Guardando…' : esEdicion() ? 'Guardar cambios' : 'Crear local' }}
+  </button>
+</app-modal-panel>

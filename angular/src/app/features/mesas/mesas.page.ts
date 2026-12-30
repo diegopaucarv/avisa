@@ -35,9 +35,11 @@ import {
   claseVigencia,
   leerResumen,
   type Mesa,
+  type MesaFicha,
   type MesaResumen,
 } from './mesa.mapeo';
 import { ReunionModalComponent } from '../reuniones/reunion-modal.component';
+import { MesaModalComponent } from './mesa-modal.component';
 import { MesaPanelComponent } from './mesa-panel.component';
 import { MesasGraficosComponent } from './mesas-graficos.component';
 
@@ -67,6 +69,7 @@ type RespuestaMesas = {
     TablaComponent,
     CeldaTablaDirectiva,
     MesasGraficosComponent,
+    MesaModalComponent,
     MesaPanelComponent,
     ReunionModalComponent,
   ],
@@ -106,6 +109,10 @@ export class MesasPage {
   readonly reunionAbierta = signal(false);
   /** Caso espejo de la mesa desde la que se abrió la reunión, si lo hay. */
   readonly casoReunion = signal<string | null>(null);
+
+  /** Modal canónico de alta/edición de mesa. */
+  readonly mesaModalAbierta = signal(false);
+  readonly mesaEdicion = signal<MesaFicha | null>(null);
 
   private readonly parametros = toSignal(
     this.ruta.queryParamMap.pipe(
@@ -275,6 +282,26 @@ export class MesasPage {
 
   cerrarPanel(): void {
     this.seleccionada.set(null);
+  }
+
+  abrirAltaMesa(): void {
+    this.mesaEdicion.set(null);
+    this.mesaModalAbierta.set(true);
+  }
+
+  abrirEdicionMesa(mesa: MesaFicha): void {
+    this.mesaEdicion.set(mesa);
+    this.mesaModalAbierta.set(true);
+  }
+
+  cerrarModalMesa(): void {
+    this.mesaModalAbierta.set(false);
+    this.mesaEdicion.set(null);
+  }
+
+  alGuardarMesa(): void {
+    this.cerrarModalMesa();
+    this.recurso.recargar();
   }
 
   abrirReunion(caso: string | null = null): void {

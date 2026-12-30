@@ -27,6 +27,8 @@ const FILTERS = [
   "compromiso",
   "mesa",
   "mesaId",
+  "reunionId",
+  "reunion",
   "estado",
   "estadoSeguimiento",
   "climaSocial",

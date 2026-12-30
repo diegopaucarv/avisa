@@ -62,6 +62,7 @@ import {
 } from './local.mapeo';
 import { leerRiesgosMarkdown, parsearNotasLocal, unirRiesgos } from './local-notas';
 import { parsearFicha } from './ficha-plantilla';
+import { LocalModalComponent } from './local-modal.component';
 
 type FiltrosLocales = {
   q: string;
@@ -105,6 +106,7 @@ const FILTROS_INICIALES: FiltrosLocales = {
     GaleriaFotosComponent,
     TablaComponent,
     CeldaTablaDirectiva,
+    LocalModalComponent,
   ],
   templateUrl: './locales.page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -677,6 +679,10 @@ export class LocalesPage {
   /** Selección de la tabla (página visible) para exportar. */
   readonly seleccion = new SeleccionTabla();
 
+  /** Modal canónico de alta/edición de local. */
+  readonly localModalAbierta = signal(false);
+  readonly localEdicion = signal<LocalDirectorio | null>(null);
+
   /** Ids marcados, en una referencia estable para `app-tabla`. */
   readonly idsSeleccionados = computed(() => this.seleccion.lista());
 
@@ -942,6 +948,27 @@ export class LocalesPage {
       document.addEventListener('keydown', alEscape);
       this.destruccion.onDestroy(() => document.removeEventListener('keydown', alEscape));
     }
+  }
+
+  abrirAltaLocal(): void {
+    this.localEdicion.set(null);
+    this.localModalAbierta.set(true);
+  }
+
+  abrirEdicionLocal(local: LocalDirectorio): void {
+    this.localEdicion.set(local);
+    this.localModalAbierta.set(true);
+  }
+
+  cerrarModalLocal(): void {
+    this.localModalAbierta.set(false);
+    this.localEdicion.set(null);
+  }
+
+  alGuardarLocal(local: LocalDirectorio): void {
+    this.cerrarModalLocal();
+    this.listado.recargar();
+    this.seleccionado.set(local);
   }
 
   abrir(local: LocalDirectorio): void {

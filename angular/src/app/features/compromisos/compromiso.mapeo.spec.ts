@@ -107,6 +107,13 @@ function compromiso(parcial: Partial<Compromiso> = {}): Compromiso {
     version: 1,
     esLegado: false,
     mesaOrigenId: null,
+    reunionId: null,
+    reunionCodigo: null,
+    reunionTitulo: null,
+    reunionFecha: null,
+    reunionCasoId: null,
+    reunionCasoCodigo: null,
+    reunionCasoTitulo: null,
     hitos: [],
     proximoHito: null,
     vencido: false,
@@ -948,5 +955,72 @@ describe('extensiones internas del compromiso (migración 115)', () => {
     expect(leido.esTardia).toBe(false);
     expect(leido.climaHistorial).toEqual([]);
     expect(leido.calidadRespuesta).toBeNull();
+  });
+});
+
+describe('reunión de origen del compromiso (relación N:1)', () => {
+  it('lee reunionId y la cadena reunión → caso en camelCase', () => {
+    const leido = aCompromiso({
+      id: 'comp-reunion-1',
+      reunionId: 'reunion-1',
+      reunionCodigo: 'RD-2026-001',
+      reunionTitulo: 'Reunión de coordinación',
+      reunionFecha: '2026-12-20',
+      reunionCasoId: 'caso-1',
+      reunionCasoCodigo: 'CS-2026-001',
+      reunionCasoTitulo: 'Caso de prueba',
+    });
+
+    expect(leido.reunionId).toBe('reunion-1');
+    expect(leido.reunionCodigo).toBe('RD-2026-001');
+    expect(leido.reunionTitulo).toBe('Reunión de coordinación');
+    expect(leido.reunionFecha).toBe('2026-12-20');
+    expect(leido.reunionCasoId).toBe('caso-1');
+    expect(leido.reunionCasoCodigo).toBe('CS-2026-001');
+    expect(leido.reunionCasoTitulo).toBe('Caso de prueba');
+  });
+
+  it('acepta snake_case del contrato del repositorio', () => {
+    const leido = aCompromiso({
+      id: 'comp-reunion-2',
+      reunion_id: 'reunion-2',
+      reunion_codigo: 'RD-2026-002',
+      reunion_titulo: 'Reunión sin caso',
+      reunion_fecha: '2026-12-21',
+      reunion_caso_id: null,
+    });
+
+    expect(leido.reunionId).toBe('reunion-2');
+    expect(leido.reunionCodigo).toBe('RD-2026-002');
+    expect(leido.reunionTitulo).toBe('Reunión sin caso');
+    expect(leido.reunionFecha).toBe('2026-12-21');
+    expect(leido.reunionCasoId).toBeNull();
+  });
+
+  it('mapea el objeto reunion del detalle con su caso', () => {
+    const detalle = aDetalleCompromiso({
+      commitment: { id: 'comp-reunion-3', codigo: 'CM-3' },
+      reunion: {
+        id: 'reunion-3',
+        codigo: 'RD-2026-003',
+        titulo: 'Reunión de seguimiento',
+        fecha: '2026-12-22',
+        casoId: 'caso-3',
+        casoCodigo: 'CS-2026-003',
+        casoTitulo: 'Caso de seguimiento',
+        casoEstado: 'Abierto',
+      },
+    });
+
+    expect(detalle.reunion).toEqual({
+      id: 'reunion-3',
+      codigo: 'RD-2026-003',
+      titulo: 'Reunión de seguimiento',
+      fecha: '2026-12-22',
+      casoId: 'caso-3',
+      casoCodigo: 'CS-2026-003',
+      casoTitulo: 'Caso de seguimiento',
+      casoEstado: 'Abierto',
+    });
   });
 });

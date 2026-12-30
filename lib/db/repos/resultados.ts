@@ -67,6 +67,8 @@ export type ReunionResumen = {
   lugar: string | null;
   casoCodigo: string | null;
   casoNombre: string | null;
+  /** Mesa de diálogo a la que pertenece la reunión (opcional). */
+  mesaId: string | null;
   asistentes: number;
 };
 
@@ -122,6 +124,7 @@ type FilaReunion = {
   lugar: string | null;
   caso_codigo: string | null;
   caso_nombre: string | null;
+  mesa_id: string | null;
   asistentes: string | number;
 };
 
@@ -196,6 +199,7 @@ export async function listarReuniones(
         r.lugar,
         c.codigo_caso as caso_codigo,
         c.nombre_caso as caso_nombre,
+        r.mesa_id::text as mesa_id,
         (select count(*)::int
            from core.reunion_participantes p
           where p.reunion_id = r.id and p.asistio) as asistentes
@@ -215,6 +219,7 @@ export async function listarReuniones(
       lugar: fila.lugar,
       casoCodigo: fila.caso_codigo,
       casoNombre: fila.caso_nombre,
+      mesaId: fila.mesa_id ?? null,
       asistentes: Number(fila.asistentes ?? 0),
     })),
     total,
@@ -527,6 +532,7 @@ type FilaReunionDetalle = {
   duracion_minutos: number | null;
   caso_codigo: string | null;
   caso_nombre: string | null;
+  mesa_id: string | null;
   asistentes: string | number;
 };
 
@@ -572,6 +578,7 @@ export async function listarParticipantesReunion(
         r.duracion_minutos,
         c.codigo_caso as caso_codigo,
         c.nombre_caso as caso_nombre,
+        r.mesa_id::text as mesa_id,
         (select count(*)::int
            from core.reunion_participantes p
           where p.reunion_id = r.id and p.asistio) as asistentes
@@ -639,6 +646,7 @@ export async function listarParticipantesReunion(
       lugar: cabecera.lugar,
       casoCodigo: cabecera.caso_codigo,
       casoNombre: cabecera.caso_nombre,
+      mesaId: cabecera.mesa_id ?? null,
       asistentes: Number(cabecera.asistentes ?? 0),
       programada: cabecera.programada,
       region: cabecera.region,
@@ -683,7 +691,7 @@ export async function iniciarReunion(
               programada = false,
               updated_at = now()
         where id = $1::uuid
-       returning id, codigo_reunion, titulo, fecha, lugar, programada, caso_id, region_texto, duracion_minutos
+       returning id, codigo_reunion, titulo, fecha, lugar, programada, caso_id, region_texto, duracion_minutos, mesa_id
      )
      select
          a.id::text as id,
@@ -696,6 +704,7 @@ export async function iniciarReunion(
          a.duracion_minutos,
          c.codigo_caso as caso_codigo,
          c.nombre_caso as caso_nombre,
+         a.mesa_id::text as mesa_id,
          (select count(*)::int
             from core.reunion_participantes p
            where p.reunion_id = a.id and p.asistio) as asistentes
@@ -735,6 +744,7 @@ export async function iniciarReunion(
     lugar: fila.lugar,
     casoCodigo: fila.caso_codigo,
     casoNombre: fila.caso_nombre,
+    mesaId: fila.mesa_id ?? null,
     asistentes: Number(fila.asistentes ?? 0),
     programada: fila.programada,
     region: fila.region,
@@ -779,6 +789,8 @@ export type ReunionEntrada = {
   /** `YYYY-MM-DD`; se interpreta al mediodía de Lima. */
   fechaInicio?: string | null;
   casoCodigo?: string | null;
+  /** Mesa de diálogo (UUID o código) a la que pertenece la reunión. */
+  mesaId?: string | null;
   tipoId?: number | null;
   programada?: boolean;
   origenDato?: string | null;
@@ -845,6 +857,29 @@ async function resolverCasoId(
   return rows[0].id;
 }
 
+async function resolverMesaId(
+  client: PoolClient,
+  ref: unknown,
+): Promise<string | null> {
+  const valor = texto(ref);
+  if (!valor) return null;
+  const { rows } = await client.query<{ id: string }>(
+    `select id::text as id
+       from core.mesas_dialogo
+      where id::text = $1 or codigo = $1
+      limit 1`,
+    [valor],
+  );
+  if (!rows[0]) {
+    throw new ApiError(
+      422,
+      `La mesa «${valor}» no existe.`,
+      "MESA_NO_ENCONTRADA",
+    );
+  }
+  return rows[0].id;
+}
+
 async function resolverLocal(
   client: PoolClient,
   localId: unknown,
@@ -889,6 +924,7 @@ async function leerReunionDetalle(
         r.duracion_minutos,
         c.codigo_caso as caso_codigo,
         c.nombre_caso as caso_nombre,
+        r.mesa_id::text as mesa_id,
         (select count(*)::int
            from core.reunion_participantes p
           where p.reunion_id = r.id and p.asistio) as asistentes
@@ -913,6 +949,7 @@ async function leerReunionDetalle(
     lugar: fila.lugar,
     casoCodigo: fila.caso_codigo,
     casoNombre: fila.caso_nombre,
+    mesaId: fila.mesa_id ?? null,
     asistentes: Number(fila.asistentes ?? 0),
     programada: fila.programada,
     region: fila.region,
@@ -954,6 +991,7 @@ export async function crearReunion(
   }
 
   const casoId = await resolverCasoId(client, entrada.casoCodigo);
+  const mesaId = await resolverMesaId(client, entrada.mesaId);
   const local = await resolverLocal(
     client,
     entrada.localId,
@@ -980,11 +1018,11 @@ export async function crearReunion(
         `insert into core.reuniones_dialogo
             (codigo_reunion, titulo, fecha, lugar, region_texto, caso_id,
              tipo_id, programada, origen_dato, nivel_clasificacion,
-             es_validado_humano, responsable_usuario_id)
+             es_validado_humano, responsable_usuario_id, mesa_id)
          values ($1, $2,
                  coalesce(($3::date + time '12:00') at time zone 'America/Lima', now()),
                  $4, $5, $6::uuid, $7, $8, $9, 2, false,
-                 (select id from core.usuarios where id = $10::uuid))
+                 (select id from core.usuarios where id = $10::uuid), $11::uuid)
          returning id::text as id`,
         [
           codigo,
@@ -997,6 +1035,7 @@ export async function crearReunion(
           programada,
           origen,
           scope.usuarioId,
+          mesaId,
         ],
       );
       await client.query("release savepoint sp_reunion_codigo");
@@ -1033,6 +1072,7 @@ export async function crearReunion(
       lugar: local.nombre,
       region,
       casoId,
+      mesaId,
       tipoId,
       programada,
       origen,
@@ -1139,6 +1179,11 @@ export async function actualizarReunion(
     add("caso_id", casoId, "::uuid");
   }
 
+  if (entrada.mesaId !== undefined) {
+    const mesaId = await resolverMesaId(client, entrada.mesaId);
+    add("mesa_id", mesaId, "::uuid");
+  }
+
   if (entrada.tipoId !== undefined) {
     add("tipo_id", entrada.tipoId);
   }
@@ -1172,6 +1217,7 @@ export async function actualizarReunion(
       localNombre: entrada.localNombre,
       region: entrada.region,
       casoCodigo: entrada.casoCodigo,
+      mesaId: entrada.mesaId,
       tipoId: entrada.tipoId,
       programada: entrada.programada,
     },
@@ -1317,6 +1363,7 @@ export async function obtenerReunion(
         r.region_texto as region,
         r.duracion_minutos,
         r.caso_id::text as caso_id,
+        r.mesa_id::text as mesa_id,
         r.convocante_unidad_id,
         r.tipo_id,
         tr.nombre as tipo_nombre,
@@ -1359,6 +1406,7 @@ export async function obtenerReunion(
     lugar: fila.lugar,
     casoCodigo: fila.caso_codigo,
     casoNombre: fila.caso_nombre,
+    mesaId: fila.mesa_id ?? null,
     asistentes: Number(fila.asistentes ?? 0),
     programada: fila.programada,
     region: fila.region,

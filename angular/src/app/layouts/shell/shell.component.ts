@@ -9,7 +9,15 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import {
+  ActivatedRouteSnapshot,
+  NavigationEnd,
+  Router,
+  RouterLink,
+  RouterLinkActive,
+  RouterOutlet,
+} from '@angular/router';
+import { Title } from '@angular/platform-browser';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { filter, map, startWith } from 'rxjs';
 
@@ -27,226 +35,15 @@ import {
   tiposPorGrupo,
   type TipoImportacionId,
 } from '../../features/importacion/importacion.tipos';
+import {
+  enlaceVisible,
+  MODOS,
+  TRANSVERSAL,
+  type EnlaceNav,
+} from '../../features/inicio/navegacion';
 import { AvisosComponent } from '../../shared/ui/avisos.component';
 import { AvisosService } from '../../shared/ui/avisos.service';
 import { IconoComponent } from '../../shared/ui/icono.component';
-
-type EnlaceNav = {
-  etiqueta: string;
-  ruta: string;
-  icono: string;
-  grupo: string;
-  exacto?: boolean;
-  soloSiPuedeEliminar?: boolean;
-  /** Sólo se dibuja para roles con capacidad de escritura (`puedeEditar`). */
-  soloSiPuedeEditar?: boolean;
-  /** Sólo se dibuja para el rol `administrador`. */
-  soloSiEsAdmin?: boolean;
-  /** Retirada del menú: la ruta sigue viva y se alcanza por URL. */
-  oculto?: boolean;
-};
-
-/**
- * Menú lateral único. El orden del arreglo es el orden de la barra y los
- * grupos se forman por contigüidad, de modo que no hay dos listas que puedan
- * desincronizarse. Los rótulos de grupo van en mayúsculas porque
- * `.sidebar-label` no aplica `text-transform`.
- *
- * «Casos» vive en Prevención porque la gestión del caso es el trabajo
- * preventivo; el panorama territorial queda como la puerta de entrada
- * geográfica y enlaza al listado ya filtrado por región.
- */
-const ENLACES_NAV: readonly EnlaceNav[] = [
-  {
-    grupo: 'PANORAMA TERRITORIAL',
-    etiqueta: 'Panorama territorial',
-    ruta: '/mapa',
-    icono: 'mapa',
-    oculto: false,
-  },
-  {
-    grupo: 'PANORAMA TERRITORIAL',
-    etiqueta: 'Dashboard analítico',
-    ruta: '/dashboard',
-    icono: 'analisis',
-    oculto: false,
-  },
-  { grupo: 'PREVENCIÓN', etiqueta: 'Casos', ruta: '/casos', icono: 'casos' },
-  {
-    grupo: 'PREVENCIÓN',
-    etiqueta: 'Alertas tempranas',
-    ruta: '/alertas',
-    icono: 'alertas',
-  },
-  {
-    grupo: 'PREVENCIÓN',
-    etiqueta: 'Bandeja RED-RADAR',
-    ruta: '/red-radar',
-    icono: 'alertas',
-    oculto: false,
-  },
-  {
-    grupo: 'PREVENCIÓN',
-    etiqueta: 'Matriz de conflictividad',
-    ruta: '/matriz-conflictividad',
-    icono: 'casos',
-    oculto: false,
-  },
-  {
-    grupo: 'PREVENCIÓN',
-    etiqueta: 'Clima social',
-    ruta: '/clima-social',
-    icono: 'analisis',
-    oculto: false,
-  },
-
-  {
-    grupo: 'INTERVENCIÓN',
-    etiqueta: 'Reporte de actividad',
-    ruta: '/reportes',
-    icono: 'actividad',
-    oculto: true,
-  },
-  {
-    grupo: 'INTERVENCIÓN',
-    etiqueta: 'Actores',
-    ruta: '/directorio/personas',
-    icono: 'actores',
-  },
-  {
-    grupo: 'INTERVENCIÓN',
-    etiqueta: 'Organizaciones',
-    ruta: '/directorio/organizaciones',
-    icono: 'organizaciones',
-  },
-  {
-    grupo: 'INTERVENCIÓN',
-    etiqueta: 'Instituciones',
-    ruta: '/directorio/instituciones',
-    icono: 'instituciones',
-  },
-  {
-    grupo: 'INTERVENCIÓN',
-    etiqueta: 'Autoridades y agentes',
-    ruta: '/directorio/autoridades',
-    icono: 'instituciones',
-  },
-  {
-    grupo: 'INTERVENCIÓN',
-    etiqueta: 'Locales',
-    ruta: '/directorio/locales',
-    icono: 'mapa',
-    oculto: false,
-  },
-  {
-    grupo: 'INTERVENCIÓN',
-    etiqueta: 'Reuniones',
-    ruta: '/reuniones',
-    icono: 'reloj',
-    oculto: false,
-  },
-  {
-    grupo: 'INTERVENCIÓN',
-    etiqueta: 'Productos del diálogo',
-    ruta: '/resultados',
-    icono: 'check',
-    oculto: false,
-  },
-  {
-    grupo: 'SEGUIMIENTO',
-    etiqueta: 'Compromisos',
-    ruta: '/compromisos',
-    icono: 'compromisos',
-    exacto: true,
-  },
-  {
-    grupo: 'SEGUIMIENTO',
-    etiqueta: 'Acciones sensibles',
-    ruta: '/acciones-sensibles',
-    icono: 'alertas',
-    exacto: true,
-  },
-  {
-    grupo: 'SEGUIMIENTO',
-    etiqueta: 'Compromisos multisectoriales',
-    ruta: '/compromisos-multisectoriales',
-    icono: 'organizaciones',
-    exacto: true,
-  },
-  {
-    grupo: 'SEGUIMIENTO',
-    etiqueta: 'Validación de compromisos',
-    ruta: '/compromisos/validacion',
-    icono: 'check',
-    exacto: true,
-  },
-
-  {
-    grupo: 'GESTIÓN DE IYC',
-    etiqueta: 'Documentos',
-    ruta: '/documentos',
-    icono: 'documentos',
-    oculto: false,
-  },
-  {
-    grupo: 'GESTIÓN DE IYC',
-    etiqueta: 'Extracción de mensajes',
-    ruta: '/extraccion',
-    icono: 'bandeja',
-    soloSiPuedeEditar: true,
-  },
-  {
-    grupo: 'GESTIÓN DE IYC',
-    etiqueta: 'Archivo de sugerencias',
-    ruta: '/gobierno-sugerencias',
-    icono: 'analisis',
-  },
-  {
-    grupo: 'GESTIÓN DE IYC',
-    etiqueta: 'Plantillas',
-    ruta: '/exportaciones',
-    icono: 'documentos',
-  },
-  {
-    grupo: 'GESTIÓN DE IYC',
-    etiqueta: 'Anexos',
-    ruta: '/anexos',
-    icono: 'documentos',
-  },
-  {
-    grupo: 'MI ESPACIO',
-    etiqueta: 'Resumen operativo',
-    ruta: '/resumen',
-    icono: 'cuadricula',
-  },
-  {
-    grupo: 'MI ESPACIO',
-    etiqueta: 'Bandeja de trabajo',
-    ruta: '/bandeja',
-    icono: 'bandeja',
-  },
-  {
-    grupo: 'MI ESPACIO',
-    etiqueta: 'Archivo',
-    ruta: '/archivo',
-    icono: 'archivo',
-    soloSiPuedeEliminar: true,
-  },
-  {
-    grupo: 'ADMINISTRACIÓN',
-    etiqueta: 'Administración',
-    ruta: '/administracion',
-    icono: 'ajustes',
-    soloSiEsAdmin: true,
-  },
-  {
-    grupo: 'ADMINISTRACIÓN',
-    etiqueta: 'Consola ETL',
-    ruta: '/administracion/etl',
-    icono: 'actividad',
-    soloSiEsAdmin: true,
-  },
-];
 
 /**
  * Variante del alta de actor que ofrece el menú «Nuevo»: «Persona» y
@@ -254,6 +51,32 @@ const ENLACES_NAV: readonly EnlaceNav[] = [
  * (se abre con tipo y nivel de gobierno preseleccionados).
  */
 type AltaDesdeMenu = 'persona' | 'organizacion' | 'institucion';
+
+/**
+ * Accesos transversales del Slice 7 (AUD-01 y PAN-09).
+ *
+ * Se declaran aquí, junto al shell, para no tocar el catálogo de navegación de
+ * los modos; se insertan en el grupo ADMINISTRACIÓN y se filtran con las
+ * capacidades de la sesión.
+ */
+const ENLACES_TRANSVERSALES_NUEVOS: readonly EnlaceNav[] = [
+  {
+    modo: 'transversal',
+    grupo: 'ADMINISTRACIÓN',
+    etiqueta: 'Auditoría',
+    ruta: '/auditoria',
+    icono: 'escudo',
+    descripcion: 'Bitácora de accesos a datos personales y descargas.',
+  },
+  {
+    modo: 'transversal',
+    grupo: 'ADMINISTRACIÓN',
+    etiqueta: 'Envíos y comunicaciones',
+    ruta: '/envios',
+    icono: 'correo',
+    descripcion: 'Registro de envíos por correo, WhatsApp u otro canal.',
+  },
+];
 
 @Component({
   selector: 'app-shell',
@@ -627,6 +450,7 @@ export class ShellComponent {
   private readonly destroyRef = inject(DestroyRef);
   private readonly sector = inject(SectorService);
   private readonly notificaciones = inject(NotificacionesService);
+  private readonly title = inject(Title);
 
   /** Avisos sin leer para el globo de la campana. */
   readonly avisosSinLeer = this.notificaciones.etiqueta;
@@ -666,7 +490,7 @@ export class ShellComponent {
   private readonly ambitoPanel = viewChild<ElementRef<HTMLElement>>('ambitoPanel');
 
   readonly codigoCasoActual = computed(() => {
-    const coincidencia = this.urlActual().match(/^\/casos\/([^/?#]+)/);
+    const coincidencia = this.urlActual().match(/^\/(?:repositorios\/)?casos\/([^/?#]+)/);
     if (!coincidencia) return null;
     try {
       const codigo = decodeURIComponent(coincidencia[1]);
@@ -694,35 +518,49 @@ export class ShellComponent {
   constructor() {
     this.destroyRef.onDestroy(this.atajos.instalar());
     void this.sector.cargar();
+    this.actualizarTitulo();
+    const suscripcion = this.router.events
+      .pipe(filter((evento): evento is NavigationEnd => evento instanceof NavigationEnd))
+      .subscribe(() => this.actualizarTitulo());
+    this.destroyRef.onDestroy(() => suscripcion.unsubscribe());
   }
 
-  /**
-   * Enlaces que la sesión puede ver. La papelera depende de la capacidad de
-   * anular y restaurar; el resto es común.
-   */
-  readonly enlacesVisibles = computed(() =>
-    ENLACES_NAV.filter(
-      (enlace) =>
-        !enlace.oculto &&
-        (!enlace.soloSiPuedeEliminar || this.capacidades.puedeEliminar()) &&
-        (!enlace.soloSiPuedeEditar || this.capacidades.puedeEditar()) &&
-        (!enlace.soloSiEsAdmin || this.capacidades.esAdmin()),
-    ),
-  );
+  /** Los cuatro modos del shell; cada uno abre su vista de aterrizaje. */
+  readonly modos = MODOS;
 
-  /** Grupos por contigüidad: el orden del arreglo define la barra. */
-  readonly grupos = computed(() => {
-    const grupos: Array<{ etiqueta: string; enlaces: EnlaceNav[] }> = [];
-    for (const enlace of this.enlacesVisibles()) {
-      const ultimo = grupos[grupos.length - 1];
-      if (ultimo && ultimo.etiqueta === enlace.grupo) {
-        ultimo.enlaces.push(enlace);
-      } else {
-        grupos.push({ etiqueta: enlace.grupo, enlaces: [enlace] });
-      }
+  /** Accesos transversales visibles para el rol de la sesión. */
+  readonly transversal = computed(() => {
+    const grupos = TRANSVERSAL.map((grupo) => ({
+      etiqueta: grupo.etiqueta,
+      enlaces: grupo.enlaces.filter((enlace) => enlaceVisible(enlace, this.capacidades)),
+    }));
+
+    const nuevos = ENLACES_TRANSVERSALES_NUEVOS.filter((enlace) => {
+      if (enlace.ruta === '/auditoria') return this.capacidades.puedeVerAuditoria();
+      if (enlace.ruta === '/envios') return this.capacidades.puedeVerEnvios();
+      return true;
+    });
+
+    if (nuevos.length > 0) {
+      const administracion = grupos.find((grupo) => grupo.etiqueta === 'ADMINISTRACIÓN');
+      if (administracion) administracion.enlaces = [...administracion.enlaces, ...nuevos];
+      else grupos.push({ etiqueta: 'ADMINISTRACIÓN', enlaces: [...nuevos] });
     }
-    return grupos;
+
+    return grupos.filter((grupo) => grupo.enlaces.length > 0);
   });
+
+  /** Título de pestaña a partir de `data.titulo` de la ruta activa. */
+  private actualizarTitulo(): void {
+    let ruta: ActivatedRouteSnapshot | null = this.router.routerState.snapshot.root;
+    let titulo = '';
+    while (ruta) {
+      const dataTitulo = ruta.data?.['titulo'];
+      if (typeof dataTitulo === 'string' && dataTitulo) titulo = dataTitulo;
+      ruta = ruta.firstChild;
+    }
+    this.title.setTitle(titulo ? `${titulo} · AVISA` : 'AVISA');
+  }
 
   /** La papelera sólo se muestra a quien puede anular y restaurar. */
   readonly puedeVerPapelera = this.capacidades.puedeEliminar;
@@ -870,7 +708,7 @@ export class ShellComponent {
     this.ambitoAbierto.set(false);
   }
 
-  abrirRegistro(tipo: 'caso' | 'alerta' | 'demanda' | 'compromiso' | 'clima'): void {
+  abrirRegistro(tipo: 'caso' | 'alerta' | 'demanda' | 'compromiso' | 'clima' | 'documento'): void {
     this.registrarAbierto.set(false);
     this.perfilAbierto.set(false);
     if (!this.puedeRegistrar()) return;
@@ -878,21 +716,23 @@ export class ShellComponent {
     if (tipo === 'demanda') {
       const codigo = this.codigoCasoActual();
       if (!codigo) return;
-      void this.router.navigate(['/casos', codigo], { queryParams: { registrar: tipo } });
+      void this.router.navigate(['/repositorios/casos', codigo], {
+        queryParams: { registrar: tipo },
+      });
       return;
     }
 
     const rutas = {
-      caso: '/casos',
-      alerta: '/alertas',
-      compromiso: '/compromisos',
-      clima: '/clima-social',
+      caso: '/repositorios/casos',
+      alerta: '/productos/alertas',
+      compromiso: '/entrada/compromisos',
+      clima: '/productos/clima-social',
+      documento: '/repositorios/documentos',
     } as const;
 
-    // Clima social aún no tiene formulario propio: la entrada lleva a su vista,
-    // donde el reporte se arma a partir de los documentos.
+    // Clima social abre su modal de creación con `?crear=1`.
     if (tipo === 'clima') {
-      void this.router.navigateByUrl(rutas[tipo]);
+      void this.router.navigate([rutas.clima], { queryParams: { crear: 1 } });
       return;
     }
 

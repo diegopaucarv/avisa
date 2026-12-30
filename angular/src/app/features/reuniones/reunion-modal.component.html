@@ -521,6 +521,42 @@
             <p class="form-error" role="alert">{{ mensaje }}</p>
           }
         </section>
+
+        <section class="reunion-bloque" aria-labelledby="titulo-compromisos-reunion">
+          <div class="reunion-bloque-cabecera">
+            <h3 id="titulo-compromisos-reunion">Compromisos de la reunión</h3>
+            <div class="reunion-bloque-acciones">
+              <span class="reunion-contador">{{ compromisos().length }}</span>
+              @if (esEdicion()) {
+                <button type="button" class="button-secondary" (click)="abrirCompromisoNuevo()">
+                  <app-icono nombre="documentos" [tamano]="14" />
+                  Nuevo compromiso
+                </button>
+              }
+            </div>
+          </div>
+          @if (!esEdicion()) {
+            <p class="reunion-nota">Guarda la reunión para asociarle compromisos.</p>
+          } @else if (cargandoCompromisos()) {
+            <p class="reunion-nota" role="status">Cargando compromisos…</p>
+          } @else if (errorCompromisos(); as fallo) {
+            <p class="form-error" role="alert">{{ fallo }}</p>
+          } @else if (compromisos().length === 0) {
+            <p class="reunion-nota">Sin compromisos asociados a esta reunión.</p>
+          } @else {
+            <ul class="reunion-compromisos-lista">
+              @for (compromiso of compromisos(); track compromiso.id) {
+                <li>
+                  <a [routerLink]="['/compromisos']" [queryParams]="{ abrir: compromiso.id }">
+                    <strong>{{ compromiso.codigo }}</strong>
+                    <span>{{ compromiso.titulo || compromiso.accion }}</span>
+                  </a>
+                  <small>{{ compromiso.estado }}</small>
+                </li>
+              }
+            </ul>
+          }
+        </section>
       }
     </div>
 
@@ -543,6 +579,15 @@
     </footer>
   </aside>
 </div>
+
+@if (compromisoAbierto()) {
+  <app-compromiso-panel
+    [reunionInicial]="reunionParaCompromiso()"
+    (cerrado)="cerrarCompromiso()"
+    (creado)="alCrearCompromiso()"
+    (actualizado)="alCrearCompromiso()"
+  />
+}
 
 @if (mostrandoProgramar()) {
   <app-programar-reunion

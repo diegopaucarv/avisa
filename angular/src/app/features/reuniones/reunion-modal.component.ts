@@ -1,3 +1,4 @@
+import { HttpClient } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -13,9 +14,16 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 
+import { urlApi } from '../../core/config/entorno';
 import { MAX_ADJUNTO_BYTES, AdjuntosService, type Adjunto } from '../../core/http/adjuntos.service';
+import {
+  normalizarColeccion,
+  paramsDePagina,
+  urlConParametros,
+} from '../../core/http/coleccion';
 import { aErrorApi } from '../../core/http/errores';
 import { diaIso, hoyIso } from '../../core/fecha/zona-horaria';
 import type { Caso } from '../../dominio/modelos';
@@ -30,6 +38,11 @@ import {
   ActorPanelAltaComponent,
   type NaturalezaAlta,
 } from '../directorio/actor-panel-alta.component';
+import {
+  CompromisoPanelComponent,
+  type ReunionOpcion,
+} from '../compromisos/compromiso-panel.component';
+import { aCompromiso, type Compromiso } from '../compromisos/compromiso.mapeo';
 import type { ActorDirectorio } from '../directorio/directorio.mapeo';
 import type { LocalDirectorio } from '../directorio/local.mapeo';
 import {
@@ -137,8 +150,10 @@ function archivoDesdeCache(cache: ArchivoListaCache): File {
 @Component({
   selector: 'app-reunion-modal',
   imports: [
+    RouterLink,
     IconoComponent,
     ActorPanelAltaComponent,
+    CompromisoPanelComponent,
     MensajePanelComponent,
     ProgramarReunionComponent,
   ],
@@ -150,6 +165,7 @@ function archivoDesdeCache(cache: ArchivoListaCache): File {
   },
 })
 export class ReunionModalComponent {
+  private readonly http = inject(HttpClient);
   private readonly servicio = inject(ResultadosService);
   private readonly adjuntos = inject(AdjuntosService);
   private readonly borradorServicio = inject(ReunionesBorradorService);
@@ -203,6 +219,12 @@ export class ReunionModalComponent {
 
   readonly mensajeAbierto = signal(false);
   readonly destinatariosMensaje = signal<DestinatarioMensaje[]>([]);
+
+  /* Compromisos asociados a la reunión (relación N:1). */
+  readonly compromisos = signal<readonly Compromiso[]>([]);
+  readonly cargandoCompromisos = signal(false);
+  readonly errorCompromisos = signal<string | null>(null);
+  readonly compromisoAbierto = signal(false);
 
   /* ----------------------------- Ficha ----------------------------- */
 
@@ -289,6 +311,21 @@ export class ReunionModalComponent {
     if (this.guardando() || this.cargando()) return false;
     if (!this.esEdicion()) return true;
     return this.hayCambios() || this.hayCambiosFicha();
+  });
+
+  /** Reunión como contexto para el alta canónica de compromiso. */
+  readonly reunionParaCompromiso = computed<ReunionOpcion | null>(() => {
+    const reunion = this.reunionActual();
+    if (!reunion) return null;
+    return {
+      id: reunion.id,
+      codigo: reunion.codigo,
+      titulo: reunion.titulo,
+      fecha: reunion.fecha,
+      casoId: null,
+      casoCodigo: reunion.casoCodigo,
+      casoTitulo: reunion.casoNombre,
+    };
   });
 
   readonly contextoMensaje = computed(() => {
@@ -385,6 +422,9 @@ export class ReunionModalComponent {
   private iniciarNueva(): void {
     this.reunionActual.set(null);
     this.participantes.set([]);
+    this.compromisos.set([]);
+    this.errorCompromisos.set(null);
+    this.compromisoAbierto.set(false);
     this.hayCambios.set(false);
     this.aviso.set(null);
     this.errorGuardado.set(null);
@@ -439,6 +479,7 @@ export class ReunionModalComponent {
     this.archivoLista.set(null);
 
     if (resumen) this.aplicarFichaResumen(resumen);
+    void this.cargarCompromisos(id);
 
     this.servicio.listarParticipantes(id).subscribe({
       next: ({ items, reunion }) => {
@@ -461,6 +502,44 @@ export class ReunionModalComponent {
         );
       },
     });
+  }
+
+  private async cargarCompromisos(reunionId: string): Promise<void> {
+    this.cargandoCompromisos.set(true);
+    this.errorCompromisos.set(null);
+    try {
+      const bruto = await firstValueFrom(
+        this.http.get<unknown>(
+          urlConParametros(urlApi('/v1/commitments'), {
+            reunionId,
+            ...paramsDePagina({ pagina: 1, tamano: 50 }),
+          }),
+        ),
+      );
+      const coleccion = normalizarColeccion<unknown>(bruto);
+      this.compromisos.set(coleccion.elementos.map(aCompromiso));
+    } catch (fallo) {
+      this.errorCompromisos.set(
+        aErrorApi(fallo, 'No se pudieron cargar los compromisos de la reunión.').message,
+      );
+    } finally {
+      this.cargandoCompromisos.set(false);
+    }
+  }
+
+  abrirCompromisoNuevo(): void {
+    this.compromisoAbierto.set(true);
+  }
+
+  cerrarCompromiso(): void {
+    this.compromisoAbierto.set(false);
+  }
+
+  alCrearCompromiso(): void {
+    this.compromisoAbierto.set(false);
+    const reunion = this.reunionActual();
+    if (reunion) void this.cargarCompromisos(reunion.id);
+    this.actualizado.emit();
   }
 
   private aplicarFichaResumen(reunion: ReunionDetalle | ReunionResumen): void {
@@ -1042,6 +1121,7 @@ export class ReunionModalComponent {
       this.reunionActual.set(detalle);
       this.titulo.set(detalle.titulo ?? this.titulo());
       this.fijarFichaOriginal();
+      void this.cargarCompromisos(detalle.id);
       this.avisoTipo.set('ok');
       this.aviso.set('Reunión creada.');
       this.actualizado.emit();

@@ -276,6 +276,8 @@ export class ProductoPanelComponent {
   readonly cerrar = output<void>();
   readonly reintentar = output<void>();
   readonly accion = output<AccionFlujo>();
+  /** Pide abrir el modal canónico de edición del producto. */
+  readonly editar = output<void>();
 
   /** Acción elegida a la espera de confirmación explícita. */
   readonly accionPendiente = signal<AccionFlujo | null>(null);

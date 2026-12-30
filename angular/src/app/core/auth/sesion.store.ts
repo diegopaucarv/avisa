@@ -30,8 +30,11 @@ export class SesionStore {
   /** Códigos de rol vigentes. Un ADMIN acumula todos. */
   readonly roles = computed(() => this._usuario()?.roles ?? []);
 
+  /** Código del rol único con el que opera la sesión. */
+  readonly rolCodigo = computed(() => this._usuario()?.rolCodigo ?? '');
+
   esRol(codigo: string): boolean {
-    return this.roles().includes(codigo);
+    return this.rolCodigo() === codigo;
   }
 
   /** Restaura la sesión. Un 401 es el caso normal de "nadie ha entrado". */

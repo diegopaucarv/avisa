@@ -57,6 +57,10 @@ const DOCUMENT_SELECT = `
   d.responsable_usuario_id,
   ur.nombre as responsable_nombre,
   d.reunion_id,
+  d.mesa_id,
+  d.compromiso_id,
+  d.alerta_id,
+  d.demanda_id,
   d.distrito_id,
   d.anulado_en as anulado_en,
   d.motivo_anulacion as motivo_anulacion,
@@ -143,6 +147,10 @@ export type DocumentListItem = {
   /** Nombre legible del responsable; `null` si no se puede resolver. */
   responsableNombre: string | null;
   reunionId: string | null;
+  mesaId: string | null;
+  compromisoId: string | null;
+  alertaId: string | null;
+  demandaId: string | null;
   distritoId: number | null;
   /** Fecha de anulación en ISO 8601, o `null` si el documento está vigente. */
   anuladoEn: string | null;
@@ -277,6 +285,10 @@ function mapDocument(row: Record<string, unknown>): DocumentListItem {
     responsableUsuarioId: row.responsable_usuario_id as string | null,
     responsableNombre: row.responsable_nombre as string | null,
     reunionId: row.reunion_id as string | null,
+    mesaId: row.mesa_id as string | null,
+    compromisoId: row.compromiso_id as string | null,
+    alertaId: row.alerta_id as string | null,
+    demandaId: row.demanda_id as string | null,
     distritoId: row.distrito_id as number | null,
     anuladoEn: isoOrNull(row.anulado_en),
     motivoAnulacion: row.motivo_anulacion as string | null,
@@ -787,6 +799,82 @@ async function resolveCasoId(
   return row.id;
 }
 
+async function resolveMesaId(
+  client: PoolClient,
+  ref: string,
+): Promise<string> {
+  const result = await client.query<{ id: string }>(
+    `select id from core.mesas_dialogo where id::text = $1 or codigo = $1 limit 1`,
+    [ref],
+  );
+  const row = result.rows[0];
+  if (!row) {
+    throw new ApiError(422, `La mesa «${ref}» no existe.`, "MESA_NO_ENCONTRADA");
+  }
+  return row.id;
+}
+
+async function resolveCompromisoId(
+  client: PoolClient,
+  ref: string,
+): Promise<string> {
+  const result = await client.query<{ id: string }>(
+    `select id from core.compromisos
+      where id::text = $1 or codigo_compromiso = $1
+      limit 1`,
+    [ref],
+  );
+  const row = result.rows[0];
+  if (!row) {
+    throw new ApiError(
+      422,
+      `El compromiso «${ref}» no existe.`,
+      "COMPROMISO_NO_ENCONTRADO",
+    );
+  }
+  return row.id;
+}
+
+async function resolveAlertaId(
+  client: PoolClient,
+  ref: string,
+): Promise<string> {
+  const result = await client.query<{ id: string }>(
+    `select id from core.alertas_tempranas
+      where id::text = $1 or codigo_alerta = $1
+      limit 1`,
+    [ref],
+  );
+  const row = result.rows[0];
+  if (!row) {
+    throw new ApiError(
+      422,
+      `La alerta «${ref}» no existe.`,
+      "ALERTA_NO_ENCONTRADA",
+    );
+  }
+  return row.id;
+}
+
+async function resolveDemandaId(
+  client: PoolClient,
+  ref: string,
+): Promise<string> {
+  const result = await client.query<{ id: string }>(
+    `select id from core.demandas where id::text = $1 limit 1`,
+    [ref],
+  );
+  const row = result.rows[0];
+  if (!row) {
+    throw new ApiError(
+      422,
+      `La demanda «${ref}» no existe.`,
+      "DEMANDA_NO_ENCONTRADA",
+    );
+  }
+  return row.id;
+}
+
 /**
  * Fila de escritura. Deliberadamente NO selecciona `contenido` (bytea):
  * estas filas alimentan la auditoría y no deben arrastrar el binario. Cuando
@@ -800,7 +888,8 @@ async function fetchDocumentRow(
     `select id, tipo_id, codigo, caso_id, titulo, fecha, resumen_ejecutivo,
             estado, contenido_json, url_pdf, url_lista, url_foto, origen_dato,
             confidence, es_validado_humano, nivel_clasificacion,
-            responsable_usuario_id, reunion_id, distrito_id, anulado_en,
+            responsable_usuario_id, reunion_id, mesa_id, compromiso_id,
+            alerta_id, demanda_id, distrito_id, anulado_en,
             motivo_anulacion, anulado_por, anulacion_id, mime, tamano_bytes,
             hash_sha256, (contenido is not null) as tiene_archivo
        from core.documentos
@@ -860,6 +949,19 @@ export async function createDocument(
     }
     reunionId = reunionIdRaw;
   }
+
+  const mesaIdRaw = optionalText(input, "mesaId");
+  const mesaId = mesaIdRaw ? await resolveMesaId(client, mesaIdRaw) : null;
+  const compromisoIdRaw = optionalText(input, "compromisoId");
+  const compromisoId = compromisoIdRaw
+    ? await resolveCompromisoId(client, compromisoIdRaw)
+    : null;
+  const alertaIdRaw = optionalText(input, "alertaId");
+  const alertaId = alertaIdRaw ? await resolveAlertaId(client, alertaIdRaw) : null;
+  const demandaIdRaw = optionalText(input, "demandaId");
+  const demandaId = demandaIdRaw
+    ? await resolveDemandaId(client, demandaIdRaw)
+    : null;
 
   const nivelRaw = input["nivelClasificacion"];
   const nivelSolicitado =
@@ -922,10 +1024,11 @@ export async function createDocument(
       (tipo_id, codigo, caso_id, reunion_id, titulo, fecha, resumen_ejecutivo,
        estado, contenido_json, url_pdf, url_lista, url_foto, origen_dato,
        nivel_clasificacion, es_validado_humano, confidence, contenido, mime,
-       tamano_bytes, hash_sha256)
+       tamano_bytes, hash_sha256, mesa_id, compromiso_id, alerta_id, demanda_id)
     values ($1, $2, $3, $4::uuid, $5, coalesce($6::date, current_date), $7,
             $8, coalesce($9::jsonb, '{}'::jsonb), $10, $11, $12, $13,
-            $14, $15, $16, $17, $18, $19, $20)
+            $14, $15, $16, $17, $18, $19, $20,
+            $21::uuid, $22::uuid, $23::uuid, $24::uuid)
     returning *
   `;
 
@@ -960,6 +1063,10 @@ export async function createDocument(
       mimeArchivo,
       binario ? binario.length : null,
       hashArchivo,
+      mesaId,
+      compromisoId,
+      alertaId,
+      demandaId,
     ]);
     return result.rows[0] as Record<string, any>;
   });
@@ -1030,6 +1137,46 @@ export async function updateDocument(
     add(
       "caso_id",
       casoCode === null ? null : await resolveCasoId(client, casoCode),
+    );
+  }
+
+  const mesaIdRaw = optionalText(input, "mesaId");
+  if (mesaIdRaw !== undefined) {
+    add(
+      "mesa_id",
+      mesaIdRaw === null ? null : await resolveMesaId(client, mesaIdRaw),
+      "::uuid",
+    );
+  }
+
+  const compromisoIdRaw = optionalText(input, "compromisoId");
+  if (compromisoIdRaw !== undefined) {
+    add(
+      "compromiso_id",
+      compromisoIdRaw === null
+        ? null
+        : await resolveCompromisoId(client, compromisoIdRaw),
+      "::uuid",
+    );
+  }
+
+  const alertaIdRaw = optionalText(input, "alertaId");
+  if (alertaIdRaw !== undefined) {
+    add(
+      "alerta_id",
+      alertaIdRaw === null ? null : await resolveAlertaId(client, alertaIdRaw),
+      "::uuid",
+    );
+  }
+
+  const demandaIdRaw = optionalText(input, "demandaId");
+  if (demandaIdRaw !== undefined) {
+    add(
+      "demanda_id",
+      demandaIdRaw === null
+        ? null
+        : await resolveDemandaId(client, demandaIdRaw),
+      "::uuid",
     );
   }
 

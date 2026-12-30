@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 
 import { aErrorApi } from '../../core/http/errores';
+import { ModalPanelComponent } from '../../shared/ui/modal-panel.component';
 import {
   ESTADOS_ACUSE,
   claseEstadoAcuse,
@@ -27,6 +28,7 @@ import { SeguimientoService } from './seguimiento.service';
  */
 @Component({
   selector: 'app-sensemaking-panel',
+  imports: [ModalPanelComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="sensemaking" aria-label="Entendimiento compartido">
@@ -49,8 +51,24 @@ import { SeguimientoService } from './seguimiento.service';
       }
 
       @if (!soloLectura()) {
-        <div class="panel-bloque">
-          <h5>Nueva nota de entendimiento</h5>
+        <div class="sensemaking-acciones">
+          <button type="button" class="button-primary" (click)="abrirFormulario()">
+            Nueva nota de entendimiento
+          </button>
+        </div>
+      }
+
+      @if (formularioAbierto()) {
+        <app-modal-panel
+          variante="centrado"
+          tamano="compacto"
+          codigo="Entendimiento compartido"
+          titulo="Nueva nota de entendimiento"
+          subtitulo="Registre qué entendió cada área, qué quedó ambiguo y qué se acordó."
+          etiquetaCerrar="Cerrar el formulario de entendimiento"
+          [bloqueado]="guardando()"
+          (cerrar)="cerrarFormulario()"
+        >
           <div class="form-grid">
             <div class="form-field">
               <label class="form-label" for="sensemaking-area">Área</label>
@@ -109,17 +127,26 @@ import { SeguimientoService } from './seguimiento.service';
               ></textarea>
             </div>
           </div>
-          <div class="sensemaking-acciones">
-            <button
-              type="button"
-              class="button-primary"
-              [disabled]="guardando() || !queSeEntendio().trim()"
-              (click)="crear()"
-            >
-              {{ guardando() ? 'Registrando…' : 'Registrar nota' }}
-            </button>
-          </div>
-        </div>
+
+          <button
+            modal-pie
+            type="button"
+            class="button-secondary"
+            [disabled]="guardando()"
+            (click)="cerrarFormulario()"
+          >
+            Cancelar
+          </button>
+          <button
+            modal-pie
+            type="button"
+            class="button-primary"
+            [disabled]="guardando() || !queSeEntendio().trim()"
+            (click)="crear()"
+          >
+            {{ guardando() ? 'Registrando…' : 'Registrar nota' }}
+          </button>
+        </app-modal-panel>
       }
 
       @if (cargando()) {
@@ -302,6 +329,7 @@ export class SensemakingPanelComponent {
   readonly error = signal<string | null>(null);
   readonly aviso = signal<string | null>(null);
 
+  readonly formularioAbierto = signal(false);
   readonly area = signal('');
   readonly queSeEntendio = signal('');
   readonly queQuedoAmbiguo = signal('');
@@ -331,6 +359,16 @@ export class SensemakingPanelComponent {
 
   etiquetaAcuse = etiquetaEstadoAcuse;
   claseAcuse = claseEstadoAcuse;
+
+  abrirFormulario(): void {
+    this.error.set(null);
+    this.aviso.set(null);
+    this.formularioAbierto.set(true);
+  }
+
+  cerrarFormulario(): void {
+    this.formularioAbierto.set(false);
+  }
 
   async cargar(): Promise<void> {
     const id = this.compromisoId();
@@ -374,6 +412,7 @@ export class SensemakingPanelComponent {
       this.queSeAcordo.set('');
       this.acuse.set('pendiente');
       this.aviso.set('Nota de entendimiento registrada.');
+      this.formularioAbierto.set(false);
       this.cambio.emit();
     } catch (fallo) {
       this.error.set(aErrorApi(fallo, 'No se pudo registrar la nota de entendimiento.').message);

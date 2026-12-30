@@ -1,0 +1,143 @@
+<app-modal-panel
+  #panel
+  variante="centrado"
+  [titulo]="tituloModal()"
+  [subtitulo]="subtituloModal()"
+  codigo="Producto del diálogo"
+  etiquetaCerrar="Cerrar el formulario del producto"
+  [bloqueado]="enviando()"
+  (cerrar)="cerrar.emit()"
+>
+  <form class="producto-form" (submit)="guardar($event)">
+    @if (regionCaso() || caso() || reunion() || organizacion()) {
+      <p class="producto-pista">
+        Contexto heredado:
+        @if (regionCaso()) {
+          región {{ regionCaso() }}
+        }
+        @if (caso()) {
+          · caso {{ caso() }}
+        }
+        @if (reunion()) {
+          · reunión {{ reunion() }}
+        }
+        @if (organizacion()) {
+          · organización {{ organizacion() }}
+        }
+      </p>
+    }
+
+    <div class="producto-grid">
+      <label class="producto-ancho">
+        Título *
+        <input
+          type="text"
+          required
+          maxlength="255"
+          autocomplete="off"
+          placeholder="Acta de la reunión…"
+          [value]="titulo()"
+          (input)="titulo.set($any($event.target).value)"
+        />
+      </label>
+
+      <label>
+        Tipo *
+        <select [value]="tipo()" (change)="tipo.set($any($event.target).value)">
+          @for (opcion of tipos(); track opcion.valor) {
+            <option [value]="opcion.valor">{{ opcion.etiqueta }}</option>
+          }
+        </select>
+      </label>
+      <label>
+        Fecha de la reunión
+        <input
+          type="date"
+          [value]="fecha()"
+          (input)="fecha.set($any($event.target).value)"
+        />
+      </label>
+
+      <label>
+        Caso vinculado
+        <input
+          type="text"
+          maxlength="60"
+          placeholder="CS-2026-0001"
+          [value]="casoCode()"
+          (input)="casoCode.set($any($event.target).value)"
+        />
+      </label>
+      @if (esEdicion()) {
+        <label>
+          Estado
+          <select [value]="estado()" (change)="estado.set($any($event.target).value)">
+            @for (opcion of estados; track opcion) {
+              <option [value]="opcion">{{ opcion }}</option>
+            }
+          </select>
+        </label>
+      }
+
+      <label class="producto-ancho">
+        Resumen ejecutivo
+        <textarea
+          rows="3"
+          maxlength="2000"
+          [value]="resumen()"
+          (input)="resumen.set($any($event.target).value)"
+        ></textarea>
+      </label>
+    </div>
+
+    <div class="producto-archivo">
+      <input
+        type="file"
+        accept=".pdf,.doc,.docx,.txt"
+        aria-label="Archivo del resultado"
+        (change)="elegirArchivo($event)"
+      />
+      <strong>{{ archivoNombre() || 'Sin archivo seleccionado' }}</strong>
+      <small>PDF, DOCX o TXT. La extracción con IA todavía no está disponible.</small>
+      <button
+        type="button"
+        class="button-secondary"
+        [disabled]="!archivoNombre() || procesandoIa()"
+        (click)="procesarConIa()"
+      >
+        {{ procesandoIa() ? 'Procesando…' : 'Procesar con IA' }}
+      </button>
+      <button
+        type="button"
+        class="button-secondary"
+        [disabled]="!archivoNombre()"
+        (click)="limpiarArchivo()"
+      >
+        Quitar archivo
+      </button>
+    </div>
+
+    @if (error(); as mensaje) {
+      <p class="producto-error" role="alert">{{ mensaje }}</p>
+    }
+  </form>
+
+  <button
+    modal-pie
+    type="button"
+    class="button-secondary"
+    [disabled]="enviando()"
+    (click)="panel.cerrarConSalida()"
+  >
+    Cancelar
+  </button>
+  <button
+    modal-pie
+    type="button"
+    class="button-primary"
+    [disabled]="enviando() || !titulo().trim()"
+    (click)="guardar($event)"
+  >
+    {{ enviando() ? 'Guardando…' : esEdicion() ? 'Guardar cambios' : 'Crear producto' }}
+  </button>
+</app-modal-panel>

@@ -38,6 +38,7 @@ import { ThOrdenDirective } from '../../shared/ui/th-orden.directive';
 import { SeleccionTabla } from '../../shared/ui/seleccion-tabla';
 import type { DestinatarioMensaje } from '../../shared/ui/mensaje-panel.component';
 import { ActorPanelComponent } from './actor-panel.component';
+import { AutoridadModalComponent } from './autoridad-modal.component';
 import { EnviarMensajeComponent } from './enviar-mensaje.component';
 import {
   aActorDirectorio,
@@ -298,6 +299,7 @@ function aDatosPersonales(bruto: unknown): { tieneFicha: boolean; datos: DatosPe
     PaginacionComponent,
     BarraSeleccionComponent,
     ActorPanelComponent,
+    AutoridadModalComponent,
     AnularPanelComponent,
     EnviarMensajeComponent,
     ThOrdenDirective,
@@ -418,6 +420,9 @@ export class AutoridadesPage {
     }));
   });
 
+  /** Modal canónico de alta de autoridad. */
+  readonly altaAbierta = signal(false);
+
   /** Actor completo de la fila que se edita; `null` cuando no hay panel abierto. */
   readonly actorEdicion = signal<ActorDirectorio | null>(null);
   readonly cargandoEdicion = signal(false);
@@ -495,6 +500,19 @@ export class AutoridadesPage {
       .slice(0, 2)
       .map((parte) => parte[0]?.toUpperCase() ?? '')
       .join('');
+  }
+
+  abrirAlta(): void {
+    this.altaAbierta.set(true);
+  }
+
+  cerrarAlta(): void {
+    this.altaAbierta.set(false);
+  }
+
+  alCrearAutoridad(): void {
+    this.altaAbierta.set(false);
+    this.listado.recargar();
   }
 
   abrir(fila: AutoridadFila): void {

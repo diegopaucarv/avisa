@@ -61,17 +61,6 @@ const VEN_PII = new Set<string>([
   ROL.sectorista,
 ]);
 
-/**
- * Perfiles que conservan las tres salidas de exportación (item 107).
- *
- * «Dirección» incluye a quien dirige la oficina y a la alta dirección; el
- * administrador acumula todos los códigos, así que también cae aquí.
- */
-const EXPORTA_COMPLETO = new Set<string>([
-  ROL.administrador,
-  ROL.altaDireccion,
-  ROL.direccionOaipcs,
-]);
 
 /**
  * Quiénes componen la Dirección en la vista de alertas.
@@ -152,20 +141,36 @@ export class CapacidadesService {
 
   private readonly roles = this.sesion.roles;
 
-  readonly esAdmin = computed(() => this.roles().includes(ROL.administrador));
+  /**
+   * Rol único con el que opera la sesión (decisión D-05).
+   *
+   * La base fija `app.rol_codigo` con el rol de mayor jerarquía y no suma
+   * permisos entre roles. Se prefiere el código explícito de la sesión y se cae
+   * al primer rol de `roles` (ya ordenado por jerarquía) para no romper dobles
+   * de prueba que sólo exponen `roles`.
+   */
+  private readonly rol = computed(() => {
+    const codigo = this.sesion.rolCodigo?.();
+    return codigo || this.roles()[0] || '';
+  });
+
+  readonly esAdmin = computed(() => this.rol() === ROL.administrador);
 
   /**
    * Códigos de rol crudos (`core.roles.codigo`), para las matrices que la UI
    * replica del backend —hoy el circuito de alertas—.
    *
-   * Los permisos se preguntan con los métodos de arriba; esto es la salida de
-   * escape para comparar contra una tabla de transiciones sin inventar un
-   * método por arista.
+   * Con un rol por sesión la lista tiene a lo sumo un elemento. Los permisos se
+   * preguntan con los métodos de arriba; esto es la salida de escape para
+   * comparar contra una tabla de transiciones sin inventar un método por arista.
    */
-  readonly codigosRoles = computed<readonly string[]>(() => this.roles());
+  readonly codigosRoles = computed<readonly string[]>(() => {
+    const rol = this.rol();
+    return rol ? [rol] : [];
+  });
 
   /** Perfiles de dirección (ver el cuadro `DIRECCION`). */
-  readonly esDireccion = computed(() => this.roles().some((rol) => DIRECCION.has(rol)));
+  readonly esDireccion = computed(() => DIRECCION.has(this.rol()));
 
   /**
    * Alias de `esDireccion` con el nombre que usa la vista de alertas («Edith» y
@@ -174,21 +179,19 @@ export class CapacidadesService {
    */
   readonly esDirectora = this.esDireccion;
 
-  readonly puedeEditar = computed(() => this.roles().some((rol) => ESCRIBEN.has(rol)));
+  readonly puedeEditar = computed(() => ESCRIBEN.has(this.rol()));
 
   /** Alias de `puedeEditar` para la vista de extracción de mensajes. */
   readonly puedeExtraer = this.puedeEditar;
 
-  readonly puedeEliminar = computed(() => this.roles().some((rol) => ANULAN.has(rol)));
+  readonly puedeEliminar = computed(() => ANULAN.has(this.rol()));
 
   /**
    * Los hitos los escribe quien puede operar el seguimiento (sectorista,
    * Dirección OAIPCS o Administrador). La RLS de `core.hitos_compromiso` sigue
    * siendo la última barrera.
    */
-  readonly puedeEscribirHitos = computed(() =>
-    this.roles().some((rol) => ESCRIBEN_SEGUIMIENTO.has(rol)),
-  );
+  readonly puedeEscribirHitos = computed(() => ESCRIBEN_SEGUIMIENTO.has(this.rol()));
 
   /**
    * El área técnica (punto focal) puede adjuntar archivos al compromiso sin
@@ -196,7 +199,7 @@ export class CapacidadesService {
    * corresponde a `consulta_lectura`; los roles con escritura también adjuntan.
    */
   readonly puedeAdjuntarCompromiso = computed(
-    () => this.puedeEditar() || this.roles().includes(ROL.consultaLectura),
+    () => this.puedeEditar() || this.rol() === ROL.consultaLectura,
   );
 
   /**
@@ -207,7 +210,7 @@ export class CapacidadesService {
    * `puedeEliminar`.
    */
   readonly puedeAnularAlertas = computed(
-    () => this.puedeEliminar() || this.roles().includes(ROL.direccionOaipcs),
+    () => this.puedeEliminar() || this.rol() === ROL.direccionOaipcs,
   );
 
   /* ------------------------------------------------------------------ */
@@ -215,20 +218,19 @@ export class CapacidadesService {
   /* ------------------------------------------------------------------ */
 
   /** Alta Dirección: solo lectura, pero ve el tablero político. */
-  readonly esAltaDireccion = computed(() => this.roles().includes(ROL.altaDireccion));
+  readonly esAltaDireccion = computed(() => this.rol() === ROL.altaDireccion);
 
   /**
    * Acceso de lectura a las vistas de seguimiento. Todos los roles internos
    * leen; `externo_publico` solo entra por token al formulario público.
    */
-  readonly puedeVerSeguimiento = computed(() =>
-    this.roles().some((rol) => rol !== ROL.externoPublico),
-  );
+  readonly puedeVerSeguimiento = computed(() => {
+    const rol = this.rol();
+    return rol !== '' && rol !== ROL.externoPublico;
+  });
 
   /** Crear/editar canónico y actualizar con corte idempotente. */
-  readonly puedeEscribirSeguimiento = computed(() =>
-    this.roles().some((rol) => ESCRIBEN_SEGUIMIENTO.has(rol)),
-  );
+  readonly puedeEscribirSeguimiento = computed(() => ESCRIBEN_SEGUIMIENTO.has(this.rol()));
 
   /** Alias de `puedeEscribirSeguimiento` para el formulario de actualización. */
   readonly puedeActualizarSeguimiento = this.puedeEscribirSeguimiento;
@@ -247,21 +249,13 @@ export class CapacidadesService {
 
   readonly puedeRedactarMensajeRetorno = computed(() => this.puedeEscribirSeguimiento());
 
-  readonly puedeGenerarPropuestaIA = computed(() =>
-    this.roles().some((rol) => GENERAN_IA.has(rol)),
-  );
+  readonly puedeGenerarPropuestaIA = computed(() => GENERAN_IA.has(this.rol()));
 
-  readonly puedeVerTableroPolitico = computed(() =>
-    this.roles().some((rol) => VEN_TABLERO_POLITICO.has(rol)),
-  );
+  readonly puedeVerTableroPolitico = computed(() => VEN_TABLERO_POLITICO.has(this.rol()));
 
-  readonly puedeReabrirTerminal = computed(() =>
-    this.roles().some((rol) => REABREN_TERMINAL.has(rol)),
-  );
+  readonly puedeReabrirTerminal = computed(() => REABREN_TERMINAL.has(this.rol()));
 
-  readonly puedeMarcarPriorizado = computed(() =>
-    this.roles().some((rol) => REABREN_TERMINAL.has(rol)),
-  );
+  readonly puedeMarcarPriorizado = computed(() => REABREN_TERMINAL.has(this.rol()));
 
   /** El sectorista opera el inbox de acciones sensibles y consolida diff. */
   readonly puedeOperarInboxAccionesSensibles = computed(() =>
@@ -270,7 +264,35 @@ export class CapacidadesService {
 
   // Protección de PII desactivada temporalmente (migración 101): todos los
   // perfiles ven los datos personales. Se restaurará cuando se configure bien.
+  // Decisión D-04: queda como deuda, no se reactiva en este refactor.
   readonly puedeVerPii = computed(() => true);
+
+  /* ------------------------------------------------------------------ */
+  /* Transversales (Slice 7)                                             */
+  /* ------------------------------------------------------------------ */
+
+  /**
+   * Bitácora de accesos y descargas (AUD-01).
+   *
+   * Espejo de `core.puede_auditar()`: administrador, auditor y alta dirección.
+   * La RLS de `audit.datos_personales_acceso` y `audit.descargas` aplica el
+   * mismo cuadro; la UI no debe ofrecer la pantalla a un rol que la base niega.
+   */
+  readonly puedeVerAuditoria = computed(() => {
+    const rol = this.rol();
+    return (
+      rol === ROL.administrador || rol === ROL.auditor || rol === ROL.altaDireccion
+    );
+  });
+
+  /** Envíos y comunicaciones (PAN-09): todos los roles internos leen. */
+  readonly puedeVerEnvios = computed(() => {
+    const rol = this.rol();
+    return rol !== '' && rol !== ROL.externoPublico;
+  });
+
+  /** Registrar envíos: los mismos perfiles que escriben en la aplicación. */
+  readonly puedeRegistrarEnvios = computed(() => ESCRIBEN.has(this.rol()));
 
   /**
    * Salidas de exportación que ofrece el perfil (item 107).
@@ -280,17 +302,10 @@ export class CapacidadesService {
    * de la base acumula todos los códigos y no debe perder salidas.
    */
   readonly formatosExportacion = computed<readonly FormatoExportacion[]>(() =>
-    this.roles().includes(ROL.sectorista) && !this.roles().some((rol) => EXPORTA_COMPLETO.has(rol))
-      ? FORMATOS_SECTORISTA
-      : FORMATOS_COMPLETOS,
+    this.rol() === ROL.sectorista ? FORMATOS_SECTORISTA : FORMATOS_COMPLETOS,
   );
 
-  readonly maxClasificacion = computed(() => {
-    const valores = this.roles()
-      .map((rol) => MAX_CLASIFICACION[rol] ?? 1)
-      .filter((valor): valor is number => typeof valor === 'number');
-    return valores.length ? Math.max(...valores) : 1;
-  });
+  readonly maxClasificacion = computed(() => MAX_CLASIFICACION[this.rol()] ?? 1);
 
   /** Permiso de escritura sobre un registro concreto según su clasificación. */
   puedeModificar(clasificacion: number | null | undefined): boolean {
@@ -313,6 +328,7 @@ export class CapacidadesService {
       [ROL.auditor]: 'Auditor',
       [ROL.externoPublico]: 'Externo',
     };
-    return this.roles().map((rol) => MAPA[rol] ?? rol);
+    const rol = this.rol();
+    return rol ? [MAPA[rol] ?? rol] : [];
   }
 }

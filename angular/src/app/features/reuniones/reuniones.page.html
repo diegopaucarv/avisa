@@ -272,6 +272,7 @@
 @if (modalReunionAbierto()) {
   <app-reunion-modal
     [reunion]="reunionSeleccionada()"
+    [reunionId]="reunionIdAbierta()"
     [regiones]="regionesEfectivas()"
     (cerrado)="cerrarModalReunion()"
     (actualizado)="alActualizarReunion()"

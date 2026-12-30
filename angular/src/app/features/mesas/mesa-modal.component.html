@@ -1,0 +1,226 @@
+<app-modal-panel
+  #panel
+  variante="centrado"
+  [titulo]="tituloModal()"
+  [subtitulo]="subtituloModal()"
+  codigo="Mesa de diálogo"
+  etiquetaCerrar="Cerrar el formulario de la mesa"
+  [bloqueado]="enviando()"
+  (cerrar)="cerrar.emit()"
+>
+  <form class="mesa-form" (submit)="guardar($event)">
+    @if (regionCaso() || caso() || reunion() || organizacion()) {
+      <p class="mesa-pista">
+        Contexto heredado:
+        @if (regionCaso()) {
+          región {{ regionCaso() }}
+        }
+        @if (caso()) {
+          · caso {{ caso() }}
+        }
+        @if (reunion()) {
+          · reunión {{ reunion() }}
+        }
+        @if (organizacion()) {
+          · organización {{ organizacion() }}
+        }
+      </p>
+    }
+
+    <div class="mesa-grid">
+      <label>
+        Código *
+        <input
+          type="text"
+          required
+          maxlength="60"
+          autocomplete="off"
+          placeholder="OAIPCS-001"
+          [value]="codigo()"
+          [readonly]="esEdicion()"
+          (input)="codigo.set($any($event.target).value)"
+        />
+      </label>
+      <label>
+        Título *
+        <input
+          type="text"
+          required
+          maxlength="255"
+          autocomplete="off"
+          placeholder="Mesa de diálogo…"
+          [value]="titulo()"
+          (input)="titulo.set($any($event.target).value)"
+        />
+      </label>
+
+      <label>
+        Tipo de instrumento
+        <input
+          type="text"
+          maxlength="120"
+          placeholder="Acta, ordenanza…"
+          [value]="tipoInstrumento()"
+          (input)="tipoInstrumento.set($any($event.target).value)"
+        />
+      </label>
+      <label>
+        Naturaleza
+        <select
+          [value]="naturaleza()"
+          (change)="naturaleza.set($any($event.target).value)"
+        >
+          @for (opcion of naturalezas; track opcion) {
+            <option [value]="opcion">{{ opcion }}</option>
+          }
+        </select>
+      </label>
+
+      <label>
+        Vigencia
+        <select
+          [value]="estadoVigencia()"
+          (change)="estadoVigencia.set($any($event.target).value)"
+        >
+          @for (opcion of vigencias; track opcion) {
+            <option [value]="opcion">{{ opcion }}</option>
+          }
+        </select>
+      </label>
+      <label>
+        Ámbito
+        <input
+          type="text"
+          maxlength="255"
+          placeholder="Nacional, Loreto…"
+          [value]="ambito()"
+          (input)="ambito.set($any($event.target).value)"
+        />
+      </label>
+
+      <label>
+        Fecha de instalación
+        <input
+          type="date"
+          [value]="fechaInstalacion()"
+          (input)="fechaInstalacion.set($any($event.target).value)"
+        />
+      </label>
+      <label>
+        Fin de vigencia
+        <input
+          type="date"
+          [value]="fechaFinVigencia()"
+          (input)="fechaFinVigencia.set($any($event.target).value)"
+        />
+      </label>
+
+      <label class="mesa-ancho">
+        Objetivo
+        <textarea
+          rows="2"
+          maxlength="1000"
+          [value]="objetivo()"
+          (input)="objetivo.set($any($event.target).value)"
+        ></textarea>
+      </label>
+
+      <label>
+        Base legal
+        <input
+          type="text"
+          maxlength="255"
+          [value]="baseLegal()"
+          (input)="baseLegal.set($any($event.target).value)"
+        />
+      </label>
+      <label>
+        Fecha de la norma
+        <input
+          type="date"
+          [value]="fechaNorma()"
+          (input)="fechaNorma.set($any($event.target).value)"
+        />
+      </label>
+
+      <label>
+        Rol que produce
+        <input
+          type="text"
+          maxlength="255"
+          [value]="rolProduce()"
+          (input)="rolProduce.set($any($event.target).value)"
+        />
+      </label>
+      <label>
+        Documento de designación
+        <input
+          type="text"
+          maxlength="255"
+          [value]="docDesignacion()"
+          (input)="docDesignacion.set($any($event.target).value)"
+        />
+      </label>
+
+      <label class="mesa-ancho">
+        Evidencia (enlace o referencia)
+        <input
+          type="text"
+          maxlength="500"
+          [value]="linkEvidencia()"
+          (input)="linkEvidencia.set($any($event.target).value)"
+        />
+      </label>
+
+      <label>
+        Caso vinculado
+        <input
+          type="text"
+          maxlength="60"
+          placeholder="MD-2026-0001"
+          [value]="casoCodigo()"
+          (input)="casoCodigo.set($any($event.target).value)"
+        />
+      </label>
+      <label class="mesa-check">
+        <input
+          type="checkbox"
+          [checked]="esNacional()"
+          (change)="esNacional.set($any($event.target).checked)"
+        />
+        <span>Alcance nacional</span>
+      </label>
+      <label class="mesa-check">
+        <input
+          type="checkbox"
+          [checked]="priorizado()"
+          (change)="priorizado.set($any($event.target).checked)"
+        />
+        <span>Priorizado</span>
+      </label>
+    </div>
+
+    @if (error(); as mensaje) {
+      <p class="mesa-error" role="alert">{{ mensaje }}</p>
+    }
+  </form>
+
+  <button
+    modal-pie
+    type="button"
+    class="button-secondary"
+    [disabled]="enviando()"
+    (click)="panel.cerrarConSalida()"
+  >
+    Cancelar
+  </button>
+  <button
+    modal-pie
+    type="button"
+    class="button-primary"
+    [disabled]="enviando() || !codigo().trim() || !titulo().trim()"
+    (click)="guardar($event)"
+  >
+    {{ enviando() ? 'Guardando…' : esEdicion() ? 'Guardar cambios' : 'Crear mesa' }}
+  </button>
+</app-modal-panel>

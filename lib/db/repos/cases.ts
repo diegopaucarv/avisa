@@ -1551,24 +1551,6 @@ async function catalogValue(
   return resolveCatalog(client, key, raw);
 }
 
-/**
- * Catálogo anulable: `null`, `undefined` o cadena vacía significan «pendiente»
- * y se guardan como NULL. Cualquier otro valor debe existir en el catálogo;
- * si no, es un dato inválido (422) y no un borrado encubierto.
- *
- * `tematica` (migración 0003) y `naturaleza` (migración 40) son anulables: en
- * ambas, NULL significa «pendiente» y la interfaz lo pinta como tal. El resto de
- * columnas de catálogo de `core.casos` siguen siendo NOT NULL.
- */
-async function resolveOptionalCatalog(
-  client: PoolClient,
-  key: CatalogKey,
-  raw: unknown,
-): Promise<number | null> {
-  if (raw === null || raw === undefined) return null;
-  if (typeof raw === "string" && !raw.trim()) return null;
-  return resolveCatalog(client, key, raw);
-}
 
 async function resolveCatalogOrDefault(
   client: PoolClient,
@@ -1718,6 +1700,29 @@ async function resolveDistritoId(
     );
   }
   return id;
+}
+
+/**
+ * Primer distrito de una región. Es el fallback del alta cuando el cuerpo no
+ * trae distrito principal y la columna es NOT NULL (migración 122).
+ */
+async function distritoDeRegion(
+  client: PoolClient,
+  regionId: number | null,
+): Promise<number> {
+  if (regionId === null) invalid();
+  const result = await client.query(
+    `select d.id
+       from core.distritos d
+       join core.provincias p on p.id = d.provincia_id
+      where p.region_id = $1
+      order by d.id
+      limit 1`,
+    [regionId],
+  );
+  const id = result.rows[0]?.id;
+  if (id === undefined || id === null) invalid();
+  return Number(id);
 }
 
 /**
@@ -1910,17 +1915,20 @@ export async function createCase(
   // El código del caso se compone con estos dos catálogos, así que se resuelven
   // antes de construir las columnas.
   //
-  // `core.casos.tematica_id` es anulable (migración 0003): omitir la temática
-  // guarda NULL y `core.siguiente_codigo_caso` emite el sufijo `GEN`
-  // (`core.codigo_tematica(NULL) = 'GEN'`). No se siembra un «sin clasificar»
-  // en el catálogo: el código del caso es inmutable y quedaría marcado para
-  // siempre.
+  // `core.casos.tematica_id` es NOT NULL tras la migración 122. Si el cuerpo no
+  // la envía se usa «Gobernanza» (mismo fallback del backfill); un `null` o
+  // cadena vacía explícitos se rechazan porque ya no se puede limpiar.
   const tematica = readField(body, ["tematica"]);
-  const tematicaId = await resolveOptionalCatalog(
-    client,
-    "tematica",
-    tematica.value,
-  );
+  if (
+    tematica.present &&
+    (tematica.value === null ||
+      (typeof tematica.value === "string" && !tematica.value.trim()))
+  ) {
+    invalid();
+  }
+  const tematicaId = tematica.present
+    ? await resolveCatalog(client, "tematica", tematica.value)
+    : await resolveCatalog(client, "tematica", "Gobernanza");
   // Naturaleza declarada: opcional. Omitirla guarda NULL («sin declarar»), que
   // es un estado legítimo y no un valor por defecto.
 
@@ -2018,13 +2026,23 @@ export async function createCase(
     });
   }
 
+  // `nivel_conflicto_id` es NOT NULL tras la migración 122. Si no llega, se usa
+  // «Diferencia» (mismo fallback del backfill); un `null`/vacío explícito se
+  // rechaza.
   const conflicto = readField(body, ["nivelConflicto", "nivel_conflicto"]);
-  if (conflicto.present && conflicto.value !== null) {
-    fields.push({
-      column: "nivel_conflicto_id",
-      value: await resolveCatalog(client, "nivelConflicto", conflicto.value),
-    });
+  if (
+    conflicto.present &&
+    (conflicto.value === null ||
+      (typeof conflicto.value === "string" && !conflicto.value.trim()))
+  ) {
+    invalid();
   }
+  fields.push({
+    column: "nivel_conflicto_id",
+    value: conflicto.present
+      ? await resolveCatalog(client, "nivelConflicto", conflicto.value)
+      : await resolveCatalog(client, "nivelConflicto", "Diferencia"),
+  });
 
   const ciclo = readField(body, ["ciclo"]);
   if (ciclo.present && ciclo.value !== null) {
@@ -2042,18 +2060,28 @@ export async function createCase(
   // Ubicación del caso. El distrito es del catálogo INEI y el lugar es un punto
   // operativo dentro de un distrito (Matarani es puerto de Islay): se guardan en
   // columnas distintas para no confundir un puerto con un distrito.
+  // `distrito_principal_id` es NOT NULL tras la migración 122. Si no llega, se
+  // deriva el primer distrito de la región principal (mismo fallback del
+  // backfill); un `null`/vacío explícito se rechaza.
   const distrito = readField(body, [
     "distritoPrincipalId",
     "distrito_principal_id",
     "distritoId",
     "distrito_id",
   ]);
-  if (distrito.present && distrito.value !== null) {
-    fields.push({
-      column: "distrito_principal_id",
-      value: await resolveDistritoId(client, distrito.value),
-    });
+  if (
+    distrito.present &&
+    (distrito.value === null ||
+      (typeof distrito.value === "string" && !distrito.value.trim()))
+  ) {
+    invalid();
   }
+  fields.push({
+    column: "distrito_principal_id",
+    value: distrito.present
+      ? await resolveDistritoId(client, distrito.value)
+      : await distritoDeRegion(client, regions[0]?.id ?? null),
+  });
 
   const lugar = readLugarIds(body);
   const lugarIds = lugar.present
@@ -2184,12 +2212,16 @@ export async function updateCase(
     }
   }
 
+  // `tematica_id` es NOT NULL tras la migración 122: no se puede limpiar.
   const tematica = readField(body, ["tematica"]);
   if (tematica.present) {
-    add(
-      "tematica_id",
-      await resolveOptionalCatalog(client, "tematica", tematica.value),
-    );
+    if (
+      tematica.value === null ||
+      (typeof tematica.value === "string" && !tematica.value.trim())
+    ) {
+      invalid();
+    }
+    add("tematica_id", await resolveCatalog(client, "tematica", tematica.value));
   }
 
   const subsector = readField(body, ["subsector"]);
@@ -2219,13 +2251,18 @@ export async function updateCase(
     );
   }
 
+  // `nivel_conflicto_id` es NOT NULL tras la migración 122: no se puede limpiar.
   const conflicto = readField(body, ["nivelConflicto", "nivel_conflicto"]);
   if (conflicto.present) {
+    if (
+      conflicto.value === null ||
+      (typeof conflicto.value === "string" && !conflicto.value.trim())
+    ) {
+      invalid();
+    }
     add(
       "nivel_conflicto_id",
-      conflicto.value === null
-        ? null
-        : await resolveCatalog(client, "nivelConflicto", conflicto.value),
+      await resolveCatalog(client, "nivelConflicto", conflicto.value),
     );
   }
 
@@ -2242,7 +2279,7 @@ export async function updateCase(
   const origen = readField(body, ["origenDato", "origen_dato"]);
   if (origen.present) add("origen_dato", origenValue(origen.value));
 
-  // Ubicación: `null` limpia la relación, igual que `prioridad` o `ciclo`.
+  // `distrito_principal_id` es NOT NULL tras la migración 122: no se puede limpiar.
   const distrito = readField(body, [
     "distritoPrincipalId",
     "distrito_principal_id",
@@ -2250,11 +2287,15 @@ export async function updateCase(
     "distrito_id",
   ]);
   if (distrito.present) {
+    if (
+      distrito.value === null ||
+      (typeof distrito.value === "string" && !distrito.value.trim())
+    ) {
+      invalid();
+    }
     add(
       "distrito_principal_id",
-      distrito.value === null
-        ? null
-        : await resolveDistritoId(client, distrito.value),
+      await resolveDistritoId(client, distrito.value),
     );
   }
 

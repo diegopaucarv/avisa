@@ -126,6 +126,8 @@ export async function POST(request: Request) {
         typeof registro["casoCodigo"] === "string"
           ? registro["casoCodigo"]
           : null,
+      mesaId:
+        typeof registro["mesaId"] === "string" ? registro["mesaId"] : null,
       tipoId:
         typeof registro["tipoId"] === "number" ? registro["tipoId"] : null,
       programada:

@@ -11,6 +11,7 @@ import {
 
 import { aErrorApi } from '../../core/http/errores';
 import { formatearFecha } from '../../shared/formato-fecha';
+import { ModalPanelComponent } from '../../shared/ui/modal-panel.component';
 import {
   VINCULOS_TIPO,
   claseEstadoSeguimiento,
@@ -32,6 +33,7 @@ import { SeguimientoService } from './seguimiento.service';
  */
 @Component({
   selector: 'app-vinculos-panel',
+  imports: [ModalPanelComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="vinculos" aria-label="Vínculos del compromiso">
@@ -95,43 +97,73 @@ import { SeguimientoService } from './seguimiento.service';
 
       @if (editable()) {
         <div class="vinculos-form">
-          <div class="form-field">
-            <label class="form-label" for="vinculo-destino">Destino (UUID o código)</label>
-            <input
-              id="vinculo-destino"
-              class="form-input"
-              type="text"
-              placeholder="CS-2026-0001_COMP001"
-              [value]="destinoId()"
-              (input)="destinoId.set(valorDe($event))"
-            />
+          <button type="button" class="button-primary" (click)="abrirFormulario()">
+            Nuevo vínculo
+          </button>
+        </div>
+      }
+
+      @if (formularioAbierto()) {
+        <app-modal-panel
+          variante="centrado"
+          tamano="compacto"
+          codigo="Vínculos"
+          titulo="Nuevo vínculo"
+          subtitulo="Relaciones suaves con compromisos, acciones sensibles o multisectoriales."
+          etiquetaCerrar="Cerrar el formulario de vínculo"
+          [bloqueado]="guardando()"
+          (cerrar)="cerrarFormulario()"
+        >
+          <div class="form-grid">
+            <div class="form-field">
+              <label class="form-label" for="vinculo-destino">Destino (UUID o código)</label>
+              <input
+                id="vinculo-destino"
+                class="form-input"
+                type="text"
+                placeholder="CS-2026-0001_COMP001"
+                [value]="destinoId()"
+                (input)="destinoId.set(valorDe($event))"
+              />
+            </div>
+            <div class="form-field">
+              <label class="form-label" for="vinculo-tipo">Tipo</label>
+              <select
+                id="vinculo-tipo"
+                class="form-select"
+                [value]="tipo()"
+                (change)="tipo.set(tipoDe($event))"
+              >
+                @for (opcion of tipos; track opcion.valor) {
+                  <option [value]="opcion.valor" [selected]="opcion.valor === tipo()">
+                    {{ opcion.etiqueta }}
+                  </option>
+                }
+              </select>
+            </div>
+            <div class="form-field">
+              <label class="form-label" for="vinculo-nota">Nota (opcional)</label>
+              <input
+                id="vinculo-nota"
+                class="form-input"
+                type="text"
+                [value]="nota()"
+                (input)="nota.set(valorDe($event))"
+              />
+            </div>
           </div>
-          <div class="form-field">
-            <label class="form-label" for="vinculo-tipo">Tipo</label>
-            <select
-              id="vinculo-tipo"
-              class="form-select"
-              [value]="tipo()"
-              (change)="tipo.set(tipoDe($event))"
-            >
-              @for (opcion of tipos; track opcion.valor) {
-                <option [value]="opcion.valor" [selected]="opcion.valor === tipo()">
-                  {{ opcion.etiqueta }}
-                </option>
-              }
-            </select>
-          </div>
-          <div class="form-field">
-            <label class="form-label" for="vinculo-nota">Nota (opcional)</label>
-            <input
-              id="vinculo-nota"
-              class="form-input"
-              type="text"
-              [value]="nota()"
-              (input)="nota.set(valorDe($event))"
-            />
-          </div>
+
           <button
+            modal-pie
+            type="button"
+            class="button-secondary"
+            [disabled]="guardando()"
+            (click)="cerrarFormulario()"
+          >
+            Cancelar
+          </button>
+          <button
+            modal-pie
             type="button"
             class="button-primary"
             [disabled]="guardando() || !destinoId().trim()"
@@ -139,7 +171,7 @@ import { SeguimientoService } from './seguimiento.service';
           >
             {{ guardando() ? 'Guardando…' : 'Crear vínculo' }}
           </button>
-        </div>
+        </app-modal-panel>
       }
     </section>
   `,
@@ -249,6 +281,7 @@ export class VinculosPanelComponent {
   readonly guardando = signal(false);
   readonly error = signal<string | null>(null);
   readonly aviso = signal<string | null>(null);
+  readonly formularioAbierto = signal(false);
   readonly destinoId = signal('');
   readonly tipo = signal<VinculoTipo>('deriva_de');
   readonly nota = signal('');
@@ -281,6 +314,16 @@ export class VinculosPanelComponent {
   etiquetaEstadoSeguimiento = etiquetaEstadoSeguimiento;
   claseEstadoSeguimiento = claseEstadoSeguimiento;
 
+  abrirFormulario(): void {
+    this.error.set(null);
+    this.aviso.set(null);
+    this.formularioAbierto.set(true);
+  }
+
+  cerrarFormulario(): void {
+    this.formularioAbierto.set(false);
+  }
+
   async cargar(): Promise<void> {
     const id = this.compromisoId();
     if (!id) return;
@@ -311,6 +354,7 @@ export class VinculosPanelComponent {
       this.destinoId.set('');
       this.nota.set('');
       this.aviso.set('Vínculo creado.');
+      this.formularioAbierto.set(false);
       await this.cargar();
       this.cambio.emit();
     } catch (fallo) {

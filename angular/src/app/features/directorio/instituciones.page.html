@@ -7,6 +7,12 @@
         ver sus contactos.
       </p>
     </div>
+    <div class="view-actions">
+      <button type="button" class="button-primary" (click)="abrirAlta()">
+        <app-icono nombre="documentos" [tamano]="14" />
+        Nueva institución
+      </button>
+    </div>
   </header>
 
   <div class="filter-bar filter-bar-wrap">
@@ -112,8 +118,20 @@
 
       <aside class="panel-contactos" aria-live="polite">
         @if (seleccionada(); as institucion) {
-          <h2>{{ institucion.siglas }}</h2>
-          <p>{{ institucion.nombre }}</p>
+          <div class="panel-contactos-cabecera">
+            <div>
+              <h2>{{ institucion.siglas }}</h2>
+              <p>{{ institucion.nombre }}</p>
+            </div>
+            <button
+              type="button"
+              class="button-secondary"
+              (click)="abrirEdicion(institucion)"
+            >
+              <app-icono nombre="lapiz" [tamano]="14" />
+              Editar
+            </button>
+          </div>
 
           @if (cargandoContactos()) {
             <p role="status">Cargando contactos…</p>
@@ -145,3 +163,11 @@
     </div>
   }
 </section>
+
+@if (modalAbierto()) {
+  <app-institucion-modal
+    [institucion]="institucionEdicion()"
+    (cerrar)="cerrarModal()"
+    (guardado)="alGuardarInstitucion()"
+  />
+}

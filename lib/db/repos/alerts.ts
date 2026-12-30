@@ -1258,6 +1258,13 @@ export async function createAlert(
     MAX_TITLE_LENGTH,
   );
   const prioridad = readField(body, ["prioridad", "priority"]);
+  if (
+    prioridad.present &&
+    (prioridad.value === null ||
+      (typeof prioridad.value === "string" && !prioridad.value.trim()))
+  ) {
+    invalid();
+  }
   const riesgo = readField(body, ["riesgo"]);
 
   const paso = readField(body, ["pasoActual", "paso_actual"]);
@@ -1269,18 +1276,24 @@ export async function createAlert(
   }
 
   let prioridadId: number | null = null;
-  if (prioridad.present && prioridad.value !== null) {
+  if (prioridad.present) {
     prioridadId = await resolveCatalog(client, "prioridad", prioridad.value);
   }
   // Regla de priorización automática: riesgo Alto fija la prioridad en Crítica.
   if (riesgoId !== null && (await esRiesgoAlto(client, riesgoId))) {
     prioridadId = await resolveCatalog(client, "prioridad", "Crítica inmediata");
   }
-
-  const fields: SqlField[] = [{ column: "titulo", value: titulo }];
-  if (prioridadId !== null) {
-    fields.push({ column: "prioridad_id", value: prioridadId });
+  // `prioridad_id` es NOT NULL tras la migración 122. Si el cuerpo no la trae
+  // (la interfaz no la envía en el alta), se usa «Seguimiento», la prioridad
+  // menos urgente del catálogo.
+  if (prioridadId === null) {
+    prioridadId = await resolveCatalog(client, "prioridad", "Seguimiento");
   }
+
+  const fields: SqlField[] = [
+    { column: "titulo", value: titulo },
+    { column: "prioridad_id", value: prioridadId },
+  ];
   if (riesgoId !== null) {
     fields.push({ column: "nivel_riesgo_id", value: riesgoId });
   }
@@ -1297,12 +1310,22 @@ export async function createAlert(
     },
   );
 
+  // `caso_id` es NOT NULL tras la migración 122: toda alerta debe colgar de un
+  // caso. Un `null`/vacío o la ausencia del campo se rechazan con 422.
   const caso = readField(body, ["casoCode", "caso", "caso_codigo"]);
-  let casoId: string | null = null;
-  if (caso.present && caso.value !== null) {
-    casoId = await resolveCaseId(client, caso.value);
-    fields.push({ column: "caso_id", value: casoId });
+  if (
+    !caso.present ||
+    caso.value === null ||
+    (typeof caso.value === "string" && !caso.value.trim())
+  ) {
+    throw new ApiError(
+      422,
+      "El caso es obligatorio para registrar la alerta.",
+      "CASO_REQUERIDO",
+    );
   }
+  const casoId = await resolveCaseId(client, caso.value);
+  fields.push({ column: "caso_id", value: casoId });
 
   const nivel = readField(body, ["nivel", "nivelAlerta"]);
   if (nivel.present && nivel.value !== null) {
@@ -1702,10 +1725,13 @@ export async function updateAlert(
   const riesgo = readField(body, ["riesgo"]);
   let prioridadId: number | null | undefined = undefined;
   if (prioridad.present) {
-    prioridadId =
-      prioridad.value === null
-        ? null
-        : await resolveCatalog(client, "prioridad", prioridad.value);
+    if (
+      prioridad.value === null ||
+      (typeof prioridad.value === "string" && !prioridad.value.trim())
+    ) {
+      invalid();
+    }
+    prioridadId = await resolveCatalog(client, "prioridad", prioridad.value);
   }
   if (riesgo.present) {
     const riesgoId =
@@ -1804,11 +1830,17 @@ export async function updateAlert(
     add("plantilla_whatsapp", text(plantilla.value, MAX_TEXT_LENGTH, false));
   }
 
+  // `caso_id` es NOT NULL tras la migración 122: no se puede desvincular.
   const caso = readField(body, ["casoCode", "caso", "caso_codigo"]);
   let casoVinculado: string | null = null;
   if (caso.present) {
-    casoVinculado =
-      caso.value === null ? null : await resolveCaseId(client, caso.value);
+    if (
+      caso.value === null ||
+      (typeof caso.value === "string" && !caso.value.trim())
+    ) {
+      invalid();
+    }
+    casoVinculado = await resolveCaseId(client, caso.value);
     add("caso_id", casoVinculado);
   }
 

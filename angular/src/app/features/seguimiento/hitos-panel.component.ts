@@ -11,6 +11,7 @@ import {
 
 import { aErrorApi } from '../../core/http/errores';
 import { formatearFecha, formatearFechaHora } from '../../shared/formato-fecha';
+import { ModalPanelComponent } from '../../shared/ui/modal-panel.component';
 import { MadurezProbatoriaComponent } from './madurez-probatoria.component';
 import {
   FUENTES_TIPO,
@@ -59,7 +60,7 @@ function hitoVacio(): FormularioHito {
  */
 @Component({
   selector: 'app-hitos-panel',
-  imports: [MadurezProbatoriaComponent],
+  imports: [MadurezProbatoriaComponent, ModalPanelComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section
@@ -173,6 +174,14 @@ function hitoVacio(): FormularioHito {
                     type="button"
                     class="button-secondary"
                     [disabled]="cambiando() === hito.id"
+                    (click)="abrirEdicionHito(hito)"
+                  >
+                    Editar
+                  </button>
+                  <button
+                    type="button"
+                    class="button-secondary"
+                    [disabled]="cambiando() === hito.id"
                     (click)="proponerIa(hito)"
                   >
                     Proponer con IA
@@ -252,7 +261,23 @@ function hitoVacio(): FormularioHito {
 
       @if (editable() && !compacto()) {
         <div class="hito-nuevo">
-          <h5>Nuevo hito</h5>
+          <button type="button" class="button-primary" (click)="abrirAltaHito()">
+            Nuevo hito
+          </button>
+        </div>
+      }
+
+      @if (modalAbierto()) {
+        <app-modal-panel
+          variante="centrado"
+          tamano="compacto"
+          codigo="Hito"
+          [titulo]="hitoEditando() ? 'Editar hito' : 'Nuevo hito'"
+          subtitulo="Registre el avance y su fuente. El hito queda en la línea de tiempo del compromiso."
+          etiquetaCerrar="Cerrar el formulario del hito"
+          [bloqueado]="guardando()"
+          (cerrar)="cerrarModalHito()"
+        >
           <div class="hito-campos">
             <div class="form-field hito-ancho">
               <label class="form-label" for="hito-nuevo-descripcion">Descripción</label>
@@ -323,15 +348,26 @@ function hitoVacio(): FormularioHito {
               />
             </div>
           </div>
+
           <button
+            modal-pie
+            type="button"
+            class="button-secondary"
+            [disabled]="guardando()"
+            (click)="cerrarModalHito()"
+          >
+            Cancelar
+          </button>
+          <button
+            modal-pie
             type="button"
             class="button-primary"
             [disabled]="guardando() || !nuevo().descripcion.trim()"
-            (click)="agregar()"
+            (click)="guardarModalHito()"
           >
-            {{ guardando() ? 'Agregando…' : 'Agregar hito' }}
+            {{ guardando() ? 'Guardando…' : hitoEditando() ? 'Guardar cambios' : 'Agregar hito' }}
           </button>
-        </div>
+        </app-modal-panel>
       }
     </section>
   `,
@@ -495,6 +531,8 @@ export class HitosPanelComponent {
   readonly historial = signal<Record<string, HitoHistoricoItem[]>>({});
   readonly anulandoId = signal<string | null>(null);
   readonly motivoAnulacion = signal('');
+  readonly modalAbierto = signal(false);
+  readonly hitoEditando = signal<HitoSeguimiento | null>(null);
 
   private ultimoId = '';
 
@@ -551,6 +589,53 @@ export class HitosPanelComponent {
   actualizarFuenteTipo(evento: Event): void {
     const valor = (evento.target as HTMLSelectElement).value;
     this.nuevo.update((actual) => ({ ...actual, fuenteTipo: fuenteTipoDe(valor) }));
+  }
+
+  abrirAltaHito(): void {
+    this.hitoEditando.set(null);
+    this.nuevo.set(this.nuevoHitoVacio());
+    this.error.set(null);
+    this.modalAbierto.set(true);
+  }
+
+  abrirEdicionHito(hito: HitoSeguimiento): void {
+    this.hitoEditando.set(hito);
+    this.nuevo.set({
+      descripcion: hito.descripcion ?? '',
+      estado: hito.estado,
+      responsableTexto: hito.responsableTexto ?? '',
+      unidad: hito.unidad ?? '',
+      madurezProbatoria: hito.madurezProbatoria,
+      fuenteTipo: hito.fuenteTipo,
+      fuenteActualizacion: hito.fuenteActualizacion ?? '',
+    });
+    this.error.set(null);
+    this.modalAbierto.set(true);
+  }
+
+  cerrarModalHito(): void {
+    this.modalAbierto.set(false);
+    this.hitoEditando.set(null);
+  }
+
+  async guardarModalHito(): Promise<void> {
+    const editando = this.hitoEditando();
+    if (editando) {
+      const form = this.nuevo();
+      const descripcion = form.descripcion.trim();
+      if (!descripcion) return;
+      await this.actualizar(editando, {
+        descripcion,
+        estado: form.estado,
+        responsableTexto: form.responsableTexto.trim() || null,
+        madurezProbatoria: form.madurezProbatoria,
+        fuenteActualizacion: form.fuenteActualizacion.trim() || null,
+      });
+      if (!this.error()) this.cerrarModalHito();
+      return;
+    }
+    await this.agregar();
+    if (!this.error()) this.cerrarModalHito();
   }
 
   async cargar(): Promise<void> {

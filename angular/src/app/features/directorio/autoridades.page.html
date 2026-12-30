@@ -8,6 +8,10 @@
       </p>
     </div>
     <div class="view-actions">
+      <button type="button" class="button-primary" (click)="abrirAlta()">
+        <app-icono nombre="documentos" [tamano]="14" />
+        Nueva autoridad
+      </button>
       <app-barra-seleccion
         entidad="actores"
         [cantidad]="seleccion.cantidad()"
@@ -501,5 +505,10 @@
   [errorEnvio]="errorBaja()"
   (cerrar)="cerrarBaja()"
   (hecho)="alConfirmarBaja($event)"
+/>
+} @if (altaAbierta()) {
+<app-autoridad-modal
+  (cerrar)="cerrarAlta()"
+  (guardado)="alCrearAutoridad()"
 />
 }

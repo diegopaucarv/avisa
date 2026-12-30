@@ -1,0 +1,51 @@
+<div [class]="claseScrim()" (click)="alFondo($event)" (keydown)="alTecla($event)">
+  <aside
+    #panel
+    [class]="clasePanel()"
+    tabindex="-1"
+    role="dialog"
+    aria-modal="true"
+    [attr.aria-labelledby]="tituloId"
+  >
+    <header class="modal-panel-cabecera" data-swipe-handle>
+      <div class="modal-panel-cabecera-texto">
+        @if (codigo(); as cod) {
+          <p class="modal-panel-codigo">{{ cod }}</p>
+        }
+        <div class="modal-panel-titulo-fila">
+          <ng-content select="[modal-icono]" />
+          <h2 [id]="tituloId">{{ titulo() }}</h2>
+          <ng-content select="[modal-insignia]" />
+        </div>
+        @if (subtitulo()) {
+          <p class="modal-panel-sub">{{ subtitulo() }}</p>
+        }
+        <ng-content select="[modal-cabecera]" />
+      </div>
+
+      <div class="modal-panel-cabecera-acciones">
+        <ng-content select="[modal-acciones]" />
+        @if (mostrarCerrar()) {
+          <button
+            type="button"
+            class="icon-button"
+            [attr.aria-label]="etiquetaCerrar()"
+            (click)="cerrarConSalida()"
+          >
+            <app-icono nombre="cerrar" [tamano]="18" />
+          </button>
+        }
+      </div>
+    </header>
+
+    <ng-content select="[modal-subcabecera]" />
+
+    @if (mostrarCuerpo()) {
+      <div class="modal-panel-cuerpo"><ng-content /></div>
+    }
+
+    @if (mostrarPie()) {
+      <footer class="modal-panel-pie"><ng-content select="[modal-pie]" /></footer>
+    }
+  </aside>
+</div>

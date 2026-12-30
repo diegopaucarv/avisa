@@ -3,15 +3,13 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
-  ElementRef,
-  afterNextRender,
   computed,
   effect,
   inject,
   input,
   output,
   signal,
-  viewChild,
+  untracked,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
@@ -19,8 +17,7 @@ import { urlApi } from '../../core/config/entorno';
 import { normalizarColeccion, urlConParametros } from '../../core/http/coleccion';
 import { consulta } from '../../core/http/consulta';
 import { aErrorApi } from '../../core/http/errores';
-import { IconoComponent } from '../../shared/ui/icono.component';
-import { salirModal } from '../../shared/ui/modal-salida';
+import { ModalPanelComponent } from '../../shared/ui/modal-panel.component';
 import {
   TerritorioBuscadorComponent,
   type OpcionTerritorio,
@@ -72,65 +69,12 @@ const MOTIVO_DUPLICADOS = 5;
  */
 @Component({
   selector: 'app-actor-panel-alta',
-  imports: [IconoComponent, TerritorioBuscadorComponent],
+  imports: [ModalPanelComponent, TerritorioBuscadorComponent],
   templateUrl: './actor-panel-alta.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
     :host {
       display: contents;
-    }
-
-    .alta-scrim {
-      position: fixed;
-      inset: 0;
-      display: grid;
-      place-items: center;
-      padding: 24px;
-      box-sizing: border-box;
-    }
-
-    .alta-modal {
-      display: flex;
-      flex-direction: column;
-      width: min(760px, 100%);
-      max-height: min(92vh, 900px);
-      overflow: hidden;
-      border: 1px solid #e1e7ec;
-      border-radius: 14px;
-      background: #fff;
-      box-shadow: 0 24px 60px rgba(15, 35, 55, 0.28);
-    }
-    .alta-modal-compacto {
-      width: min(560px, 100%);
-    }
-
-    .alta-cabecera {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 18px 22px 12px;
-      border-bottom: 1px solid #eef2f6;
-    }
-
-    .alta-cabecera h2 {
-      margin: 0;
-      color: #1c2a38;
-      font: 700 19px/1.3 var(--font-display);
-    }
-
-    .alta-cabecera p {
-      margin: 3px 0 0;
-      color: #647487;
-      font-size: 12.5px;
-      line-height: 1.5;
-    }
-
-    .alta-cuerpo {
-      flex: 1 1 auto;
-      min-height: 0;
-      overflow-y: auto;
-      padding: 16px 22px 4px;
     }
 
     .alta-bloque {
@@ -272,16 +216,6 @@ const MOTIVO_DUPLICADOS = 5;
       line-height: 1.5;
     }
 
-    .alta-pie {
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
-      gap: 8px;
-      padding: 14px 22px;
-      border-top: 1px solid #eef2f6;
-      background: #fbfcfd;
-    }
-
     @media (max-width: 640px) {
       .alta-grid {
         grid-template-columns: 1fr;
@@ -305,17 +239,17 @@ export class ActorPanelAltaComponent {
   /** Nivel de gobierno preseleccionado; sólo tiene sentido con `tipoInicial`. */
   readonly nivelGobiernoInicial = input('');
   /**
-   * Región del caso en curso, si el contenedor la conoce. Acota las
-   * sugerencias de coincidencia y dispara el aviso de región divergente.
+   /** Región del caso en curso, si el contenedor la conoce. Acota las
+   * sugerencias de coincidencia, precarga la región editable y dispara el
+   * aviso de región divergente.
    */
   readonly regionCaso = input('');
+  /** Nombre con el que se abre el alta (p. ej. la fila de la lista de asistencia). */
+  readonly nombreInicial = input('');
+  /** Cargo con el que se abre el alta (p. ej. la fila de la lista de asistencia). */
+  readonly cargoInicial = input('');
 
   readonly cerrar = output<void>();
-
-  /** Cierra con la animación de salida y luego avisa al contenedor. */
-  cerrarConSalida(): void {
-    salirModal(this.modal()?.nativeElement, () => this.cerrar.emit());
-  }
   readonly creado = output<ActorDirectorio>();
 
   private readonly http = inject(HttpClient);
@@ -372,6 +306,12 @@ export class ActorPanelAltaComponent {
     return this.tipo() === TIPO_ACTOR_PUBLICO ? 'Nueva institución' : 'Nueva organización';
   });
 
+  readonly subtituloAlta = computed(() =>
+    this.compacto()
+      ? 'Datos clave del actor: naturaleza, nombre, tipo, organización, cargo y contacto.'
+      : 'Alta con o sin documento, membresía OSPA opcional y contacto opcional. El aviso de duplicados compara el nombre contra el directorio mientras escribe.',
+  );
+
   readonly nivelesGobierno = NIVELES_GOBIERNO;
   readonly tiposActor = TIPOS_ACTOR;
   readonly nivelesIdentificacion = NIVELES_IDENTIFICACION;
@@ -399,17 +339,13 @@ export class ActorPanelAltaComponent {
 
   readonly opcionesOrganizacion = computed(() => this.organizaciones.valor() ?? []);
 
-  private readonly modal = viewChild<ElementRef<HTMLElement>>('modal');
-
-  private readonly focoPrevio =
-    typeof document === 'undefined' ? null : (document.activeElement as HTMLElement | null);
-
   constructor() {
     effect(() => {
       const naturaleza = this.naturalezaInicial();
+      const compacto = this.compacto();
       this.naturaleza.set(naturaleza);
       this.nivelIdentificacion.set(
-        this.compacto()
+        compacto
           ? naturaleza === 'organizacion'
             ? 'IDENTIFICADO_OTRO_DOC'
             : 'IDENTIFICADO_SIN_DOC'
@@ -421,23 +357,31 @@ export class ActorPanelAltaComponent {
       if (tipo) this.tipo.set(tipo);
       const nivel = this.nivelGobiernoInicial();
       if (nivel) this.nivelGobierno.set(nivel);
+
+      // Herencia de contexto: la región del caso precarga el campo editable y,
+      // en modo compacto, queda fijada al no mostrarse el selector. «Nacional»
+      // es un ámbito, no una región del catálogo: sólo se muestra en compacto.
+      const regionCaso = this.regionCaso().trim();
+      if (
+        regionCaso &&
+        !untracked(this.region) &&
+        (compacto || regionCaso.toLowerCase() !== 'nacional')
+      ) {
+        this.region.set(regionCaso);
+      }
+
+      const nombreInicial = this.nombreInicial().trim();
+      if (nombreInicial) this.nombre.set(nombreInicial);
+      const cargoInicial = this.cargoInicial().trim();
+      if (cargoInicial) this.cargo.set(cargoInicial);
+
+      // El modo compacto es un alta rápida: queda marcada «Por completar».
+      if (compacto) this.porCompletar.set(true);
     });
 
-    afterNextRender(() => this.modal()?.nativeElement.focus({ preventScroll: true }));
-
-    // Escape cierra el alta aunque el foco esté en un campo de texto.
-    const alEscape = (evento: KeyboardEvent): void => {
-      if (evento.key !== 'Escape') return;
-      evento.preventDefault();
-      this.cerrarConSalida();
-    };
-    document.addEventListener('keydown', alEscape);
-
     this.destruccion.onDestroy(() => {
-      document.removeEventListener('keydown', alEscape);
       clearTimeout(this.temporizadorDuplicados);
       clearTimeout(this.temporizadorRegion);
-      this.focoPrevio?.focus?.();
     });
   }
 
@@ -526,7 +470,7 @@ export class ActorPanelAltaComponent {
     this.temporizadorDuplicados = setTimeout(() => {
       // Se acota al ámbito territorial del caso si está disponible; sin caso,
       // se usa la región elegida en el formulario.
-      const region = (this.regionCaso().trim() || this.region().trim());
+      const region = this.regionCaso().trim() || this.region().trim();
       const url = urlConParametros(urlApi('/v1/actors'), {
         q,
         naturaleza: this.esOrganizacion() ? 'organizacion' : 'persona',
@@ -598,6 +542,7 @@ export class ActorPanelAltaComponent {
     }
 
     const esOrganizacion = this.esOrganizacion();
+    const region = this.region().trim();
     const payload: Record<string, unknown> = {
       naturaleza: esOrganizacion ? 'organizacion' : 'persona',
       nombre: this.nombre().trim(),
@@ -607,7 +552,8 @@ export class ActorPanelAltaComponent {
       tipo: this.tipo() || undefined,
       funcion: this.funcion() || undefined,
       posicionamiento: this.posicionamiento() || undefined,
-      region: this.region() || undefined,
+      // «Nacional» es un ámbito, no una región del catálogo: no se envía.
+      region: region && region.toLowerCase() !== 'nacional' ? region : undefined,
       distritoId: this.distritoId() ?? undefined,
       nivelIdentificacion: this.nivelIdentificacion() || undefined,
       priorizado: this.priorizado(),
@@ -657,39 +603,5 @@ export class ActorPanelAltaComponent {
           this.error.set(aErrorApi(fallo).message);
         },
       });
-  }
-
-  alTecla(evento: KeyboardEvent): void {
-    if (evento.key === 'Tab') this.atraparFoco(evento);
-  }
-
-  /** El clic fuera cierra; arrastrar dentro del contenido no. */
-  alFondo(evento: MouseEvent): void {
-    if (evento.target === evento.currentTarget) this.cerrarConSalida();
-  }
-
-  private atraparFoco(evento: KeyboardEvent): void {
-    const modal = this.modal()?.nativeElement;
-    if (!modal) return;
-
-    const enfocables = Array.from(
-      modal.querySelectorAll<HTMLElement>(
-        'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])',
-      ),
-    );
-    const primero = enfocables[0];
-    const ultimo = enfocables[enfocables.length - 1];
-    if (!primero || !ultimo) return;
-
-    const activo = document.activeElement;
-    if (!evento.shiftKey && activo === ultimo) {
-      evento.preventDefault();
-      primero.focus();
-      return;
-    }
-    if (evento.shiftKey && (activo === primero || !modal.contains(activo))) {
-      evento.preventDefault();
-      ultimo.focus();
-    }
   }
 }

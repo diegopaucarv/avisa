@@ -25,6 +25,7 @@ import {
   type Documento,
 } from '../documentos/documento.mapeo';
 import { ListaAsistenciaComponent } from './lista-asistencia.component';
+import { ProductoModalComponent } from './producto-modal.component';
 import { ProductoPanelComponent } from './producto-panel.component';
 import {
   claseEstadoProducto,
@@ -76,6 +77,7 @@ const PESTANAS: readonly { codigo: Pestana; etiqueta: string; descripcion: strin
     IconoComponent,
     ThOrdenDirective,
     ListaAsistenciaComponent,
+    ProductoModalComponent,
     ProductoPanelComponent,
   ],
   template: `
@@ -104,6 +106,14 @@ const PESTANAS: readonly { codigo: Pestana; etiqueta: string; descripcion: strin
           <button
             type="button"
             class="button-primary"
+            (click)="abrirAltaProducto()"
+          >
+            <app-icono nombre="documentos" [tamano]="14" />
+            Nuevo producto
+          </button>
+          <button
+            type="button"
+            class="button-secondary"
             title="Toma o elige una foto de la lista y revísala antes de vincular"
             (click)="abrirLista()"
           >
@@ -121,46 +131,6 @@ const PESTANAS: readonly { codigo: Pestana; etiqueta: string; descripcion: strin
         </div>
       </header>
 
-      <section class="surface panel" aria-labelledby="titulo-cargar">
-        <div class="surface-heading">
-          <div>
-            <h3 id="titulo-cargar">Cargar un resultado</h3>
-          </div>
-        </div>
-
-        <div class="carga-cuerpo">
-          <label class="zona-archivo" [class.zona-archivo--llena]="archivoNombre()">
-            <input type="file" accept=".pdf,.doc,.docx,.txt" (change)="elegirArchivo($event)" />
-            <app-icono nombre="documentos" [tamano]="22" />
-            <strong>{{ archivoNombre() || 'Arrastra o elige un archivo' }}</strong>
-            <small>PDF, DOCX o TXT</small>
-          </label>
-
-          <div class="carga-acciones">
-            <button
-              type="button"
-              class="button-primary"
-              [disabled]="!archivoNombre() || procesandoIa()"
-              (click)="procesarConIa()"
-            >
-              <app-icono nombre="actividad" [tamano]="14" />
-              {{ procesandoIa() ? 'Procesando…' : 'Procesar con IA' }}
-            </button>
-            <button
-              type="button"
-              class="button-secondary"
-              [disabled]="!archivoNombre()"
-              (click)="limpiarArchivo()"
-            >
-              Quitar archivo
-            </button>
-            <p class="carga-nota">
-              La extracción con IA todavía no está disponible. Al activarse, el texto reconocido se
-              inyectará en las ventanas de Prevención y Seguimiento.
-            </p>
-          </div>
-        </div>
-      </section>
 
       <div class="segmented" role="tablist" aria-label="Tipo de resultado">
         @for (opcion of pestanas; track opcion.codigo) {
@@ -330,9 +300,20 @@ const PESTANAS: readonly { codigo: Pestana; etiqueta: string; descripcion: strin
           [aviso]="avisoFlujo()"
           (cerrar)="cerrarPanel()"
           (accion)="alAccionFlujo($event)"
+          (editar)="abrirEdicionProducto()"
         />
       }
     </section>
+
+    @if (productoModalAbierto()) {
+      <app-producto-modal
+        [producto]="productoEdicion()"
+        [tipoInicial]="tipoInicialProducto()"
+        [regionCaso]="region() ?? ''"
+        (cerrar)="cerrarModalProducto()"
+        (guardado)="alGuardarProducto($event)"
+      />
+    }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
@@ -703,23 +684,35 @@ export class ResultadosPage {
     return 'No se pudo cambiar la etapa del producto.';
   }
 
-  readonly archivoNombre = signal<string | null>(null);
-  readonly procesandoIa = signal(false);
+  /* -------- Modal canónico de alta/edición de producto -------- */
 
-  elegirArchivo(evento: Event): void {
-    const entrada = evento.target as HTMLInputElement;
-    this.archivoNombre.set(entrada.files?.[0]?.name ?? null);
+  readonly productoModalAbierto = signal(false);
+  readonly productoEdicion = signal<Documento | null>(null);
+  readonly tipoInicialProducto = signal<string>('acta');
+
+  abrirAltaProducto(): void {
+    this.productoEdicion.set(null);
+    this.tipoInicialProducto.set(this.activa());
+    this.productoModalAbierto.set(true);
   }
 
-  limpiarArchivo(): void {
-    this.archivoNombre.set(null);
+  abrirEdicionProducto(): void {
+    const producto = this.productoPanel();
+    if (!producto) return;
+    this.productoEdicion.set(producto);
+    this.tipoInicialProducto.set(producto.tipo ?? this.activa());
+    this.productoModalAbierto.set(true);
   }
 
-  procesarConIa(): void {
-    if (!this.archivoNombre() || this.procesandoIa()) return;
-    // Pendiente: subir el archivo y llamar al servicio de extracción.
-    this.procesandoIa.set(true);
-    setTimeout(() => this.procesandoIa.set(false), 700);
+  cerrarModalProducto(): void {
+    this.productoModalAbierto.set(false);
+    this.productoEdicion.set(null);
+  }
+
+  alGuardarProducto(producto: Documento): void {
+    this.cerrarModalProducto();
+    this.listado.recargar();
+    this.productoPanel.set(producto);
   }
 
   /**

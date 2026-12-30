@@ -17,6 +17,7 @@ import { IconoComponent } from '../../shared/ui/icono.component';
 import { crearOrdenServidorUrl } from '../../shared/ui/orden-tabla';
 import { PaginacionComponent } from '../../shared/ui/paginacion.component';
 import { ThOrdenDirective } from '../../shared/ui/th-orden.directive';
+import { InstitucionModalComponent } from './institucion-modal.component';
 
 type Institucion = {
   id: string;
@@ -105,7 +106,7 @@ function aContacto(bruto: unknown): Contacto | null {
  */
 @Component({
   selector: 'app-instituciones-page',
-  imports: [IconoComponent, PaginacionComponent, ThOrdenDirective],
+  imports: [IconoComponent, PaginacionComponent, ThOrdenDirective, InstitucionModalComponent],
   templateUrl: './instituciones.page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
@@ -172,6 +173,18 @@ function aContacto(bruto: unknown): Contacto | null {
       margin: 0 0 10px;
       color: var(--muted);
       font-size: 12px;
+    }
+    .panel-contactos-cabecera {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .panel-contactos-cabecera .button-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex: none;
     }
     .contacto {
       padding: 9px 0;
@@ -246,6 +259,8 @@ export class InstitucionesPage {
   readonly errorListado = this.listado.error;
 
   readonly seleccionada = signal<Institucion | null>(null);
+  readonly modalAbierto = signal(false);
+  readonly institucionEdicion = signal<Institucion | null>(null);
   readonly contactos = signal<readonly Contacto[]>([]);
   readonly cargandoContactos = signal(false);
   readonly errorContactos = signal<string | null>(null);
@@ -282,6 +297,26 @@ export class InstitucionesPage {
       queryParams: {},
       replaceUrl: true,
     });
+  }
+
+  abrirAlta(): void {
+    this.institucionEdicion.set(null);
+    this.modalAbierto.set(true);
+  }
+
+  abrirEdicion(institucion: Institucion): void {
+    this.institucionEdicion.set(institucion);
+    this.modalAbierto.set(true);
+  }
+
+  cerrarModal(): void {
+    this.modalAbierto.set(false);
+    this.institucionEdicion.set(null);
+  }
+
+  alGuardarInstitucion(): void {
+    this.cerrarModal();
+    this.listado.recargar();
   }
 
   async seleccionar(institucion: Institucion): Promise<void> {

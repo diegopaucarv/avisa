@@ -30,6 +30,14 @@ export async function GET(request: Request) {
     if (desde) query.desde = desde;
     const hasta = params.get("hasta")?.trim();
     if (hasta) query.hasta = hasta;
+    const casoId = params.get("casoId")?.trim();
+    if (casoId) query.casoId = casoId;
+    const reunionId = params.get("reunionId")?.trim();
+    if (reunionId) query.reunionId = reunionId;
+    const mesaId = params.get("mesaId")?.trim();
+    if (mesaId) query.mesaId = mesaId;
+    const compromisoId = params.get("compromisoId")?.trim();
+    if (compromisoId) query.compromisoId = compromisoId;
 
     const result = await withSession(
       { usuarioId: session.uid, rolCodigo: session.rol },

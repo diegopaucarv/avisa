@@ -140,6 +140,12 @@ export async function PATCH(
           : typeof registro["casoCodigo"] === "string"
             ? registro["casoCodigo"]
             : null,
+      mesaId:
+        registro["mesaId"] === undefined
+          ? undefined
+          : typeof registro["mesaId"] === "string"
+            ? registro["mesaId"]
+            : null,
       tipoId:
         registro["tipoId"] === undefined
           ? undefined

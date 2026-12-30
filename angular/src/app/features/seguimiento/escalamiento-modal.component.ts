@@ -11,6 +11,7 @@ import {
 
 import { aErrorApi } from '../../core/http/errores';
 import { formatearFecha, formatearFechaHora } from '../../shared/formato-fecha';
+import { ModalPanelComponent } from '../../shared/ui/modal-panel.component';
 import type { Escalamiento } from './seguimiento.mapeo';
 import { SeguimientoService } from './seguimiento.service';
 
@@ -23,144 +24,131 @@ import { SeguimientoService } from './seguimiento.service';
  */
 @Component({
   selector: 'app-escalamiento-modal',
+  imports: [ModalPanelComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (abierto()) {
-      <div class="modal-scrim" (click)="alFondo($event)">
-        <section
-          class="modal escalamiento-modal"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="escalamiento-titulo"
-        >
-          <header class="drawer-head">
-            <div>
-              <p class="micro-label">Escalamiento</p>
-              <h2 id="escalamiento-titulo">Escalar a Alta Dirección</h2>
-              <p>
-                Registre el motivo y el oficio. El escalamiento queda en la bitácora del compromiso.
-              </p>
-            </div>
-            <button type="button" class="icon-button" aria-label="Cerrar" (click)="cerrar()">
-              ✕
-            </button>
-          </header>
+      <app-modal-panel
+        class="escalamiento-modal"
+        variante="centrado"
+        tamano="compacto"
+        codigo="Escalamiento"
+        titulo="Escalar a Alta Dirección"
+        subtitulo="Registre el motivo y el oficio. El escalamiento queda en la bitácora del compromiso."
+        etiquetaCerrar="Cerrar el escalamiento"
+        [bloqueado]="guardando()"
+        (cerrar)="cerrar()"
+      >
+        @if (error(); as mensaje) {
+          <p class="form-error" role="alert">{{ mensaje }}</p>
+        }
+        @if (aviso(); as mensaje) {
+          <p class="form-hint" role="status">{{ mensaje }}</p>
+        }
 
-          <div class="drawer-body">
-            @if (error(); as mensaje) {
-              <p class="form-error" role="alert">{{ mensaje }}</p>
-            }
-            @if (aviso(); as mensaje) {
-              <p class="form-hint" role="status">{{ mensaje }}</p>
-            }
-
-            @if (!soloLectura()) {
-              <div class="panel-bloque">
-                <h4>Nuevo escalamiento</h4>
-                <div class="form-grid">
-                  <div class="form-field escalamiento-ancho">
-                    <label class="form-label" for="escalamiento-motivo">Motivo</label>
-                    <textarea
-                      id="escalamiento-motivo"
-                      class="form-textarea"
-                      rows="3"
-                      placeholder="Bloqueo recurrente, riesgo político, incumplimiento…"
-                      [value]="motivo()"
-                      (input)="motivo.set(valorDe($event))"
-                    ></textarea>
-                  </div>
-                  <div class="form-field">
-                    <label class="form-label" for="escalamiento-destinatario">Destinatario</label>
-                    <input
-                      id="escalamiento-destinatario"
-                      class="form-input"
-                      type="text"
-                      placeholder="Alta Dirección / Secretaría General"
-                      [value]="destinatario()"
-                      (input)="destinatario.set(valorDe($event))"
-                    />
-                  </div>
-                  <div class="form-field">
-                    <label class="form-label" for="escalamiento-oficio">Oficio</label>
-                    <input
-                      id="escalamiento-oficio"
-                      class="form-input"
-                      type="text"
-                      placeholder="Oficio 123-2026-OAIPCS"
-                      [value]="oficio()"
-                      (input)="oficio.set(valorDe($event))"
-                    />
-                  </div>
-                  <div class="form-field">
-                    <label class="form-label" for="escalamiento-fecha">Fecha</label>
-                    <input
-                      id="escalamiento-fecha"
-                      class="form-input"
-                      type="date"
-                      [value]="fecha()"
-                      (input)="fecha.set(valorDe($event))"
-                    />
-                  </div>
-                </div>
+        @if (!soloLectura()) {
+          <div class="panel-bloque">
+            <h4>Nuevo escalamiento</h4>
+            <div class="form-grid">
+              <div class="form-field escalamiento-ancho">
+                <label class="form-label" for="escalamiento-motivo">Motivo</label>
+                <textarea
+                  id="escalamiento-motivo"
+                  class="form-textarea"
+                  rows="3"
+                  placeholder="Bloqueo recurrente, riesgo político, incumplimiento…"
+                  [value]="motivo()"
+                  (input)="motivo.set(valorDe($event))"
+                ></textarea>
               </div>
-            }
-
-            <div class="panel-bloque">
-              <h4>Bitácora de escalamientos ({{ escalamientos().length }})</h4>
-              @if (cargando()) {
-                <p class="form-hint" role="status">Cargando escalamientos…</p>
-              } @else if (escalamientos().length === 0) {
-                <p class="form-hint">Sin escalamientos registrados.</p>
-              } @else {
-                <ul class="escalamiento-lista">
-                  @for (item of escalamientos(); track item.id) {
-                    <li class="escalamiento-item">
-                      <div class="escalamiento-cabecera">
-                        <strong>{{ item.destinatario || 'Alta Dirección' }}</strong>
-                        <span class="escalamiento-fecha">
-                          {{ fechaTexto(item.fecha) }} · {{ item.estado || 'registrado' }}
-                        </span>
-                      </div>
-                      @if (item.oficio) {
-                        <span class="escalamiento-oficio">{{ item.oficio }}</span>
-                      }
-                      <p>{{ item.motivo || 'Sin motivo registrado' }}</p>
-                      @if (item.respuesta) {
-                        <p class="escalamiento-respuesta">Respuesta: {{ item.respuesta }}</p>
-                      }
-                      @if (item.creadoEn) {
-                        <small>Registrado: {{ fechaHora(item.creadoEn) }}</small>
-                      }
-                    </li>
-                  }
-                </ul>
-              }
+              <div class="form-field">
+                <label class="form-label" for="escalamiento-destinatario">Destinatario</label>
+                <input
+                  id="escalamiento-destinatario"
+                  class="form-input"
+                  type="text"
+                  placeholder="Alta Dirección / Secretaría General"
+                  [value]="destinatario()"
+                  (input)="destinatario.set(valorDe($event))"
+                />
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="escalamiento-oficio">Oficio</label>
+                <input
+                  id="escalamiento-oficio"
+                  class="form-input"
+                  type="text"
+                  placeholder="Oficio 123-2026-OAIPCS"
+                  [value]="oficio()"
+                  (input)="oficio.set(valorDe($event))"
+                />
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="escalamiento-fecha">Fecha</label>
+                <input
+                  id="escalamiento-fecha"
+                  class="form-input"
+                  type="date"
+                  [value]="fecha()"
+                  (input)="fecha.set(valorDe($event))"
+                />
+              </div>
             </div>
           </div>
+        }
 
-          <footer class="drawer-foot">
-            <button type="button" class="button-secondary" (click)="cerrar()">Cerrar</button>
-            @if (!soloLectura()) {
-              <button
-                type="button"
-                class="button-primary"
-                [disabled]="guardando() || !motivo().trim()"
-                (click)="guardar()"
-              >
-                {{ guardando() ? 'Registrando…' : 'Registrar escalamiento' }}
-              </button>
-            }
-          </footer>
-        </section>
-      </div>
+        <div class="panel-bloque">
+          <h4>Bitácora de escalamientos ({{ escalamientos().length }})</h4>
+          @if (cargando()) {
+            <p class="form-hint" role="status">Cargando escalamientos…</p>
+          } @else if (escalamientos().length === 0) {
+            <p class="form-hint">Sin escalamientos registrados.</p>
+          } @else {
+            <ul class="escalamiento-lista">
+              @for (item of escalamientos(); track item.id) {
+                <li class="escalamiento-item">
+                  <div class="escalamiento-cabecera">
+                    <strong>{{ item.destinatario || 'Alta Dirección' }}</strong>
+                    <span class="escalamiento-fecha">
+                      {{ fechaTexto(item.fecha) }} · {{ item.estado || 'registrado' }}
+                    </span>
+                  </div>
+                  @if (item.oficio) {
+                    <span class="escalamiento-oficio">{{ item.oficio }}</span>
+                  }
+                  <p>{{ item.motivo || 'Sin motivo registrado' }}</p>
+                  @if (item.respuesta) {
+                    <p class="escalamiento-respuesta">Respuesta: {{ item.respuesta }}</p>
+                  }
+                  @if (item.creadoEn) {
+                    <small>Registrado: {{ fechaHora(item.creadoEn) }}</small>
+                  }
+                </li>
+              }
+            </ul>
+          }
+        </div>
+
+        <button modal-pie type="button" class="button-secondary" (click)="cerrar()">
+          Cerrar
+        </button>
+        @if (!soloLectura()) {
+          <button
+            modal-pie
+            type="button"
+            class="button-primary"
+            [disabled]="guardando() || !motivo().trim()"
+            (click)="guardar()"
+          >
+            {{ guardando() ? 'Registrando…' : 'Registrar escalamiento' }}
+          </button>
+        }
+      </app-modal-panel>
     }
   `,
   styles: `
     :host {
       display: contents;
-    }
-    .escalamiento-modal {
-      width: min(640px, 94vw);
     }
     .escalamiento-ancho {
       grid-column: 1 / -1;
@@ -313,7 +301,4 @@ export class EscalamientoModalComponent {
     this.cerrado.emit();
   }
 
-  alFondo(evento: Event): void {
-    if (evento.target === evento.currentTarget) this.cerrar();
-  }
 }

@@ -7,7 +7,8 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { firstValueFrom } from 'rxjs';
 
 import { urlApi } from '../../core/config/entorno';
@@ -195,6 +196,7 @@ function aCandidato(bruto: unknown): Candidato | null {
 })
 export class ReunionesPage {
   private readonly http = inject(HttpClient);
+  private readonly ruta = inject(ActivatedRoute);
   private readonly destruccion = inject(DestroyRef);
   private readonly sector = inject(SectorService);
 
@@ -246,6 +248,8 @@ export class ReunionesPage {
   /** Modal de reunión compartido: abierto con o sin reunión preseleccionada. */
   readonly modalReunionAbierto = signal(false);
   readonly reunionSeleccionada = signal<ReunionFila | null>(null);
+  /** Reunión a cargar por id cuando se llega con `?abrir=<id>`. */
+  readonly reunionIdAbierta = signal<string | null>(null);
 
   /** Vista activa: primero Eventos, luego Espacios de diálogo. */
   readonly vista = signal<'reuniones' | 'eventos'>('eventos');
@@ -281,6 +285,13 @@ export class ReunionesPage {
   private temporizadorAsistencia?: ReturnType<typeof setTimeout>;
 
   constructor() {
+    this.ruta.queryParamMap.pipe(takeUntilDestroyed(this.destruccion)).subscribe((params) => {
+      const abrir = params.get('abrir')?.trim();
+      if (!abrir) return;
+      this.reunionIdAbierta.set(abrir);
+      this.reunionSeleccionada.set(null);
+      this.modalReunionAbierto.set(true);
+    });
     this.destruccion.onDestroy(() => {
       clearTimeout(this.temporizadorAsistencia);
     });
@@ -315,12 +326,14 @@ export class ReunionesPage {
   }
 
   abrir(reunion: ReunionFila): void {
+    this.reunionIdAbierta.set(null);
     this.reunionSeleccionada.set(reunion);
     this.modalReunionAbierto.set(true);
   }
 
   /** Abre el modal sin reunión preseleccionada (vista de Eventos). */
   abrirModalReunion(): void {
+    this.reunionIdAbierta.set(null);
     this.reunionSeleccionada.set(null);
     this.modalReunionAbierto.set(true);
   }
@@ -339,6 +352,7 @@ export class ReunionesPage {
   cerrarModalReunion(): void {
     this.modalReunionAbierto.set(false);
     this.reunionSeleccionada.set(null);
+    this.reunionIdAbierta.set(null);
   }
 
   alActualizarReunion(): void {

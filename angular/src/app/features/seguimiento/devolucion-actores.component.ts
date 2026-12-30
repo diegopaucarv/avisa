@@ -11,6 +11,7 @@ import {
 
 import { aErrorApi } from '../../core/http/errores';
 import { formatearFecha } from '../../shared/formato-fecha';
+import { ModalPanelComponent } from '../../shared/ui/modal-panel.component';
 import {
   CANALES_DEVOLUCION,
   ESTADOS_DEVOLUCION,
@@ -33,6 +34,7 @@ import { SeguimientoService, type CuerpoDevolucion } from './seguimiento.service
  */
 @Component({
   selector: 'app-devolucion-actores',
+  imports: [ModalPanelComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="devolucion" aria-label="Devolución a actores">
@@ -55,8 +57,24 @@ import { SeguimientoService, type CuerpoDevolucion } from './seguimiento.service
       }
 
       @if (!soloLectura()) {
-        <div class="panel-bloque">
-          <h5>Nueva devolución</h5>
+        <div class="devolucion-acciones">
+          <button type="button" class="button-primary" (click)="abrirFormulario()">
+            Nueva devolución
+          </button>
+        </div>
+      }
+
+      @if (formularioAbierto()) {
+        <app-modal-panel
+          variante="centrado"
+          tamano="compacto"
+          codigo="Devolución a actores"
+          titulo="Nueva devolución"
+          subtitulo="Registre el mensaje devuelto al espacio de diálogo o a líderes, su canal y el estado de recepción."
+          etiquetaCerrar="Cerrar el formulario de devolución"
+          [bloqueado]="guardando()"
+          (cerrar)="cerrarFormulario()"
+        >
           <div class="form-grid">
             <div class="form-field devolucion-ancho">
               <label class="form-label" for="devolucion-mensaje">Mensaje</label>
@@ -132,17 +150,26 @@ import { SeguimientoService, type CuerpoDevolucion } from './seguimiento.service
               />
             </div>
           </div>
-          <div class="devolucion-acciones">
-            <button
-              type="button"
-              class="button-primary"
-              [disabled]="guardando() || !mensaje().trim()"
-              (click)="crear()"
-            >
-              {{ guardando() ? 'Registrando…' : 'Registrar devolución' }}
-            </button>
-          </div>
-        </div>
+
+          <button
+            modal-pie
+            type="button"
+            class="button-secondary"
+            [disabled]="guardando()"
+            (click)="cerrarFormulario()"
+          >
+            Cancelar
+          </button>
+          <button
+            modal-pie
+            type="button"
+            class="button-primary"
+            [disabled]="guardando() || !mensaje().trim()"
+            (click)="crear()"
+          >
+            {{ guardando() ? 'Registrando…' : 'Registrar devolución' }}
+          </button>
+        </app-modal-panel>
       }
 
       @if (cargando()) {
@@ -399,6 +426,7 @@ export class DevolucionActoresComponent {
   readonly error = signal<string | null>(null);
   readonly aviso = signal<string | null>(null);
 
+  readonly formularioAbierto = signal(false);
   readonly mensaje = signal('');
   readonly canal = signal<CanalDevolucion>('correo');
   readonly fecha = signal(new Date().toISOString().slice(0, 10));
@@ -450,6 +478,16 @@ export class DevolucionActoresComponent {
   etiquetaEstado = etiquetaEstadoDevolucion;
   claseEstado = claseEstadoDevolucion;
 
+  abrirFormulario(): void {
+    this.error.set(null);
+    this.aviso.set(null);
+    this.formularioAbierto.set(true);
+  }
+
+  cerrarFormulario(): void {
+    this.formularioAbierto.set(false);
+  }
+
   async cargar(): Promise<void> {
     const id = this.compromisoId();
     if (!id) return;
@@ -488,6 +526,7 @@ export class DevolucionActoresComponent {
       this.destinatario.set('');
       this.actorId.set('');
       this.aviso.set('Devolución registrada.');
+      this.formularioAbierto.set(false);
       this.devolucionCreada.emit(creada);
       this.cambio.emit();
     } catch (fallo) {

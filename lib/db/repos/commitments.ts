@@ -203,6 +203,15 @@ const COMMITMENT_COLUMNS = `
   mo.titulo as mesa_origen_titulo,
   mo.tipo_espacio_id as mesa_origen_tipo_espacio_id,
   te_mo.nombre as mesa_origen_tipo_espacio,
+  -- Reunión de origen del compromiso (relación N:1, migración 114).
+  cmp.reunion_id as reunion_id,
+  rd.codigo_reunion as reunion_codigo,
+  rd.titulo as reunion_titulo,
+  to_char((rd.fecha at time zone 'America/Lima')::date, 'YYYY-MM-DD') as reunion_fecha,
+  rd.caso_id as reunion_caso_id,
+  rc.codigo_caso as reunion_caso_codigo,
+  rc.nombre_caso as reunion_caso_titulo,
+  replace(ecr.codigo, '_', ' ') as reunion_caso_estado,
   cmp.tipo_compromiso as tipo,
   replace(cmp.nivel_gobierno, '_', ' ') as nivel_gobierno,
   ec.codigo as estado,
@@ -308,6 +317,9 @@ const COMMITMENT_FROM = `
   left join core.cat_tipos_espacio_dialogo te_esp on te_esp.id = m.tipo_espacio_id
   left join core.mesas_dialogo mo on mo.id = cmp.mesa_id
   left join core.cat_tipos_espacio_dialogo te_mo on te_mo.id = mo.tipo_espacio_id
+  left join core.reuniones_dialogo rd on rd.id = cmp.reunion_id
+  left join core.casos rc on rc.id = rd.caso_id
+  left join core.cat_estados_caso ecr on ecr.id = rc.estado_id
   left join core.cat_estados_compromiso ec on ec.id = cmp.estado_id
   left join core.cat_estados_seguimiento es on es.id = cmp.estado_seguimiento_id
   left join core.cat_unidades_organicas uo on uo.id = cmp.unidad_responsable_id
@@ -491,6 +503,10 @@ export type CommitmentListQuery = {
   percepcionActores?: string;
   /** UUID de la mesa de origen (compromisos multisectoriales). */
   mesaId?: string;
+  /** UUID de la reunión de origen (relación N:1). */
+  reunionId?: string;
+  /** Código de la reunión de origen (`core.reuniones_dialogo.codigo_reunion`). */
+  reunion?: string;
   /** Siglas del área responsable (alias de `unidad`). */
   area?: string;
   /** Tipo de vínculo: deriva_de o vinculado_a. */
@@ -662,6 +678,15 @@ export type CommitmentListItem = {
   calidadRespuesta: CalidadRespuesta;
   /** Mesa de origen del compromiso multisectorial (`core.compromisos.mesa_id`). */
   mesaOrigenId: string | null;
+  /** Reunión de origen del compromiso (`core.compromisos.reunion_id`). */
+  reunionId: string | null;
+  reunionCodigo: string | null;
+  reunionTitulo: string | null;
+  reunionFecha: string | null;
+  /** Caso de la reunión (cadena compromiso → reunión → caso). */
+  reunionCasoId: string | null;
+  reunionCasoCodigo: string | null;
+  reunionCasoTitulo: string | null;
   hitos: CommitmentHito[];
   proximoHito: CommitmentProximoHito | null;
   vencido: boolean;
@@ -694,6 +719,17 @@ export type CommitmentDetail = {
   caso: CommitmentCaso | null;
   documentoOrigen: CommitmentDocumento | null;
   mesa: { id: string; codigo: string | null; titulo: string | null } | null;
+  /** Reunión de origen y su caso (cadena de pertenencia). */
+  reunion: {
+    id: string;
+    codigo: string | null;
+    titulo: string | null;
+    fecha: string | null;
+    casoId: string | null;
+    casoCodigo: string | null;
+    casoTitulo: string | null;
+    casoEstado: string | null;
+  } | null;
   vinculos?: VinculoItem[];
   actualizaciones?: ActualizacionCorte[];
   propuestas?: Record<string, unknown>[];
@@ -975,6 +1011,13 @@ function mapItem(row: CommitmentRow): CommitmentListItem {
     legitimidad,
     calidadRespuesta,
     mesaOrigenId: row.mesa_origen_id ?? null,
+    reunionId: row.reunion_id ?? null,
+    reunionCodigo: row.reunion_codigo ?? null,
+    reunionTitulo: row.reunion_titulo ?? null,
+    reunionFecha: row.reunion_fecha ?? null,
+    reunionCasoId: row.reunion_caso_id ?? null,
+    reunionCasoCodigo: row.reunion_caso_codigo ?? null,
+    reunionCasoTitulo: row.reunion_caso_titulo ?? null,
     hitos,
     proximoHito,
     vencido,
@@ -1067,6 +1110,15 @@ export async function listCommitments(
     }
     const ref = bind(query.mesaId);
     where.push(`(cmp.mesa_id = ${ref}::uuid or m.id = ${ref}::uuid)`);
+  }
+  if (query.reunionId) {
+    if (!UUID.test(query.reunionId)) {
+      throw new ApiError(422, "reunionId inválido.", "INVALID_INPUT");
+    }
+    where.push(`cmp.reunion_id = ${bind(query.reunionId)}::uuid`);
+  }
+  if (query.reunion) {
+    where.push(`rd.codigo_reunion = ${bind(query.reunion)}`);
   }
   // «Solo mesas»: el caso tiene que estar enlazado a una mesa. Se apoya en el
   // left join a `core.mesas_dialogo` que ya forma parte de COMMITMENT_FROM.
@@ -1376,7 +1428,14 @@ export async function getCommitmentById(
           title: row.caso_titulo,
           estado: row.caso_estado,
         }
-      : null,
+      : row.reunion_caso_id
+        ? {
+            id: row.reunion_caso_id,
+            code: row.reunion_caso_codigo,
+            title: row.reunion_caso_titulo,
+            estado: row.reunion_caso_estado,
+          }
+        : null,
     documentoOrigen: row.doc_id
       ? {
           id: row.doc_id,
@@ -1390,6 +1449,18 @@ export async function getCommitmentById(
           id: row.mesa_origen_id,
           codigo: row.mesa_origen_codigo ?? null,
           titulo: row.mesa_origen_titulo ?? null,
+        }
+      : null,
+    reunion: row.reunion_id
+      ? {
+          id: row.reunion_id,
+          codigo: row.reunion_codigo ?? null,
+          titulo: row.reunion_titulo ?? null,
+          fecha: row.reunion_fecha ?? null,
+          casoId: row.reunion_caso_id ?? null,
+          casoCodigo: row.reunion_caso_codigo ?? null,
+          casoTitulo: row.reunion_caso_titulo ?? null,
+          casoEstado: row.reunion_caso_estado ?? null,
         }
       : null,
     generatedAt: new Date().toISOString(),
@@ -1943,6 +2014,55 @@ async function resolveUnidadPorDefecto(client: PoolClient): Promise<number> {
   return Number(id);
 }
 
+async function resolveReunion(
+  client: PoolClient,
+  ref: string,
+): Promise<{
+  id: string;
+  codigo: string;
+  titulo: string | null;
+  fecha: string | null;
+  casoId: string | null;
+  casoCodigo: string | null;
+  casoTitulo: string | null;
+}> {
+  const result = await client.query<{
+    id: string;
+    codigo: string;
+    titulo: string | null;
+    fecha: string | null;
+    caso_id: string | null;
+    caso_codigo: string | null;
+    caso_titulo: string | null;
+  }>(
+    `select r.id,
+            r.codigo_reunion as codigo,
+            r.titulo,
+            to_char((r.fecha at time zone 'America/Lima')::date, 'YYYY-MM-DD') as fecha,
+            r.caso_id,
+            c.codigo_caso as caso_codigo,
+            c.nombre_caso as caso_titulo
+       from core.reuniones_dialogo r
+       left join core.casos c on c.id = r.caso_id
+      where r.id::text = $1 or r.codigo_reunion = $1
+      limit 1`,
+    [ref],
+  );
+  const row = result.rows[0];
+  if (!row) {
+    throw new ApiError(422, `Reunión inexistente: ${ref}.`, "INVALID_INPUT");
+  }
+  return {
+    id: row.id,
+    codigo: row.codigo,
+    titulo: row.titulo ?? null,
+    fecha: row.fecha ?? null,
+    casoId: row.caso_id ?? null,
+    casoCodigo: row.caso_codigo ?? null,
+    casoTitulo: row.caso_titulo ?? null,
+  };
+}
+
 async function resolveMesa(
   client: PoolClient,
   ref: string,
@@ -2310,15 +2430,26 @@ export async function createCommitment(
 
     const casoRef =
       optionalText(input, "casoCode") ?? optionalText(input, "casoId");
-    if (clase === "compromiso" && !casoRef) invalid();
+
+    // D-03: relación N:1 (`compromisos.reunion_id`). Si la reunión no tiene
+    // caso, el compromiso puede quedar solo con `reunion_id`; el CHECK
+    // `chk_compromisos_caso_por_clase` de la base viva sigue exigiendo caso
+    // para `clase='compromiso'` (pendiente de relajar en migración).
+    const reunionRef =
+      optionalText(input, "reunionId") ?? optionalText(input, "reunion");
+    const reunion = reunionRef ? await resolveReunion(client, reunionRef) : null;
 
     const mesaRef =
       optionalText(input, "mesaId") ?? optionalText(input, "mesa");
     if (clase === "multisectorial" && !mesaRef) invalid();
+    if (clase === "compromiso" && !casoRef && !reunionRef && !mesaRef) invalid();
 
     const mesa = mesaRef ? await resolveMesa(client, mesaRef) : null;
 
     let caso = casoRef ? await resolveCaso(client, casoRef) : null;
+    if (!caso && reunion?.casoId) {
+      caso = await resolveCaso(client, reunion.casoId);
+    }
     if (!caso && mesa?.casoId) {
       caso = await resolveCaso(client, mesa.casoId);
     }
@@ -2329,7 +2460,7 @@ export async function createCommitment(
       unidadId = await resolveUnidad(client, unidadSiglas);
     } else if (caso) {
       unidadId = caso.unidadId;
-    } else if (clase === "multisectorial") {
+    } else if (clase === "multisectorial" || reunion) {
       unidadId = await resolveUnidadPorDefecto(client);
     } else {
       invalid();
@@ -2598,7 +2729,11 @@ export async function createCommitment(
 
     const codigoPrefix =
       clase === "compromiso"
-        ? `${caso!.codigo}_COMP`
+        ? caso
+          ? `${caso.codigo}_COMP`
+          : reunion
+            ? `${reunion.codigo}_COMP`
+            : `${mesa!.codigo}_COMP`
         : clase === "multisectorial"
           ? `${mesa!.codigo}_COMP`
           : `AS-${await anioActualLima(client)}_COMP`;
@@ -2616,7 +2751,7 @@ export async function createCommitment(
          fuente_tipo, fuente_actualizacion, documento_fuente_id,
          cadencia_meses, cadencia_dias, madurez_probatoria,
          clima_social, clima_social_nota, estado_seguimiento_id,
-         mesa_id, es_legado, version,
+         mesa_id, reunion_id, es_legado, version,
          respaldo_directivo, requerimiento_oficio, requerimiento_fecha,
          requerimiento_destinatario, causa_raiz, medida_preventiva,
          riesgo_recurrencia, proxima_revision_recurrencia,
@@ -2627,9 +2762,9 @@ export async function createCommitment(
               $9, $10, $11, $12, $13, $14, $15::jsonb, 'MANUAL',
               $16, $17, $18, $19, $20, $21, $22, $23,
               $24, $25, $26, $27, $28, $29, $30::uuid,
-              $31, $32, $33, $34, $35, $36, $37::uuid, $38, $39,
-              $40, $41, $42::date, $43, $44, $45, $46, $47::date,
-              $48, $49, $50, $51, $52, $53, $54::uuid, $55::jsonb)
+              $31, $32, $33, $34, $35, $36, $37::uuid, $38::uuid, $39, $40,
+              $41, $42, $43::date, $44, $45, $46, $47, $48::date,
+              $49, $50, $51, $52, $53, $54, $55::uuid, $56::jsonb)
       returning *
     `;
 
@@ -2679,6 +2814,7 @@ export async function createCommitment(
         climaNota,
         estadoSeguimientoId,
         mesa?.id ?? null,
+        reunion?.id ?? null,
         false,
         1,
         respaldoDirectivo,
@@ -3092,17 +3228,54 @@ export async function updateCommitment(
       const casoId = optionalText(input, "casoId");
       const casoRef = casoCode ?? casoId ?? null;
       if (casoRef === null) {
-        if (clase === "compromiso") {
-          throw new ApiError(
-            422,
-            "El compromiso exige un caso vinculado.",
-            "INVALID_INPUT",
-          );
+        const tieneReunion =
+          has(input, "reunionId") ||
+          has(input, "reunion") ||
+          Boolean(current.reunion_id);
+        let casoDerivado: string | null = null;
+        if (has(input, "reunionId") || has(input, "reunion")) {
+          const reunionRef = has(input, "reunionId")
+            ? optionalText(input, "reunionId")
+            : optionalText(input, "reunion");
+          if (reunionRef) {
+            casoDerivado = (await resolveReunion(client, reunionRef)).casoId;
+          }
         }
-        add("caso_id", null, "::uuid");
+        if (casoDerivado) {
+          add("caso_id", casoDerivado, "::uuid");
+        } else {
+          if (clase === "compromiso" && !tieneReunion && !current.mesa_id) {
+            throw new ApiError(
+              422,
+              "El compromiso exige un caso, una reunión o una mesa vinculada.",
+              "INVALID_INPUT",
+            );
+          }
+          add("caso_id", null, "::uuid");
+        }
       } else {
         const caso = await resolveCaso(client, casoRef);
         add("caso_id", caso.id, "::uuid");
+      }
+    }
+
+    if (has(input, "reunionId") || has(input, "reunion")) {
+      const reunionRef = has(input, "reunionId")
+        ? optionalText(input, "reunionId")
+        : optionalText(input, "reunion");
+      if (reunionRef === null) {
+        add("reunion_id", null, "::uuid");
+      } else if (reunionRef !== undefined) {
+        const reunion = await resolveReunion(client, reunionRef);
+        add("reunion_id", reunion.id, "::uuid");
+        if (
+          reunion.casoId &&
+          !has(input, "casoId") &&
+          !has(input, "casoCode") &&
+          !current.caso_id
+        ) {
+          add("caso_id", reunion.casoId, "::uuid");
+        }
       }
     }
 

@@ -20,6 +20,7 @@ import {
 } from '../../core/http/coleccion';
 import { consulta } from '../../core/http/consulta';
 import { aErrorApi } from '../../core/http/errores';
+import { ModalPanelComponent } from '../../shared/ui/modal-panel.component';
 import {
   aCatalogosCompromiso,
   type CatalogosCompromiso,
@@ -74,6 +75,7 @@ import { SeguimientoService, type CuerpoAltaCompromiso } from './seguimiento.ser
 @Component({
   selector: 'app-alta-seguimiento',
   imports: [
+    ModalPanelComponent,
     CampoCadenciaComponent,
     CampoClasificacionComponent,
     CampoDescripcionesComponent,
@@ -91,21 +93,13 @@ import { SeguimientoService, type CuerpoAltaCompromiso } from './seguimiento.ser
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="drawer-scrim" (click)="alFondo($event)">
-      <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="alta-seg-titulo">
-        <header class="drawer-head">
-          <div>
-            <p class="micro-label">Nuevo registro</p>
-            <h2 id="alta-seg-titulo">
-              {{ clase() === 'accion_sensible' ? 'Nueva acción sensible' : 'Nuevo compromiso multisectorial' }}
-            </h2>
-          </div>
-          <button type="button" class="icon-button" aria-label="Cerrar" (click)="cerrar()">
-            ✕
-          </button>
-        </header>
-
-        <div class="drawer-body">
+    <app-modal-panel
+      codigo="Nuevo registro"
+      [titulo]="clase() === 'accion_sensible' ? 'Nueva acción sensible' : 'Nuevo compromiso multisectorial'"
+      etiquetaCerrar="Cerrar el formulario de alta"
+      [bloqueado]="guardando()"
+      (cerrar)="cerrar()"
+    >
           @if (error(); as mensaje) {
             <p class="form-error" role="alert">{{ mensaje }}</p>
           }
@@ -320,21 +314,20 @@ import { SeguimientoService, type CuerpoAltaCompromiso } from './seguimiento.ser
               </div>
             </div>
           </section>
-        </div>
 
-        <footer class="drawer-foot">
-          <button type="button" class="button-secondary" (click)="cerrar()">Cancelar</button>
-          <button
-            type="button"
-            class="button-primary"
-            [disabled]="guardando() || !accion().trim()"
-            (click)="guardar()"
-          >
-            {{ guardando() ? 'Guardando…' : 'Registrar' }}
-          </button>
-        </footer>
-      </aside>
-    </div>
+      <button modal-pie type="button" class="button-secondary" (click)="cerrar()">
+        Cancelar
+      </button>
+      <button
+        modal-pie
+        type="button"
+        class="button-primary"
+        [disabled]="guardando() || !accion().trim()"
+        (click)="guardar()"
+      >
+        {{ guardando() ? 'Guardando…' : 'Registrar' }}
+      </button>
+    </app-modal-panel>
   `,
   styles: `
     :host {
@@ -516,10 +509,6 @@ export class AltaSeguimientoComponent {
 
   valorDe(evento: Event): string {
     return (evento.target as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement).value;
-  }
-
-  alFondo(evento: MouseEvent): void {
-    if (evento.target === evento.currentTarget) this.cerrar();
   }
 
   cerrar(): void {

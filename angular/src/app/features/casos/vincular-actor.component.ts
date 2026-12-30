@@ -13,8 +13,9 @@ import {
 import { urlApi } from '../../core/config/entorno';
 import { urlConParametros } from '../../core/http/coleccion';
 import { aErrorApi } from '../../core/http/errores';
-import { IconoComponent } from '../../shared/ui/icono.component';
-import { POSICIONAMIENTOS_ACTOR } from '../directorio/directorio.mapeo';
+import { ModalPanelComponent } from '../../shared/ui/modal-panel.component';
+import { ActorPanelAltaComponent } from '../directorio/actor-panel-alta.component';
+import { POSICIONAMIENTOS_ACTOR, type ActorDirectorio } from '../directorio/directorio.mapeo';
 import { CuerpoVincularActor, type CasoActorVinculoFlags } from './nudos-matriz.mapeo';
 
 /** Actor del Directorio tal como lo devuelve `GET /api/v1/actors`. */
@@ -77,10 +78,31 @@ export function aOpciones(bruto: unknown): readonly ActorOpcion[] {
  */
 @Component({
   selector: 'app-vincular-actor',
-  imports: [IconoComponent],
+  imports: [ModalPanelComponent, ActorPanelAltaComponent],
   templateUrl: './vincular-actor.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .form-campo {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .form-campo > span {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
     .actor-resultados {
       display: flex;
       flex-direction: column;
@@ -167,14 +189,8 @@ export class VincularActorComponent {
   readonly vigenteDesde = signal('');
   readonly errorLocal = signal<string | null>(null);
 
-  /** Alta rápida de actor/organización sin salir del vínculo al caso (A-S9). */
-  readonly altaRapidaAbierta = signal(false);
-  readonly altaNombre = signal('');
-  readonly altaNaturaleza = signal<'persona' | 'organizacion'>('persona');
-  readonly altaOrganizacion = signal('');
-  readonly altaTipo = signal('');
-  readonly altaEnviando = signal(false);
-  readonly altaError = signal<string | null>(null);
+  /** Alta canónica de actor/organización sin salir del vínculo al caso (A-S9). */
+  readonly altaActorAbierta = signal(false);
 
   private temporizador: ReturnType<typeof setTimeout> | null = null;
   private turno = 0;
@@ -187,21 +203,9 @@ export class VincularActorComponent {
       if (!this.region()) this.region.set(heredada);
     });
 
-    // Escape cierra el panel aunque el foco esté en el buscador de actores.
-    const alEscape = (evento: KeyboardEvent): void => {
-      if (evento.key !== 'Escape') return;
-      evento.preventDefault();
-      this.cerrar.emit();
-    };
-    document.addEventListener('keydown', alEscape);
     this.destruir.onDestroy(() => {
-      document.removeEventListener('keydown', alEscape);
       if (this.temporizador) clearTimeout(this.temporizador);
     });
-  }
-
-  alFondo(evento: MouseEvent): void {
-    if (evento.target === evento.currentTarget) this.cerrar.emit();
   }
 
   // Guía §8.2.4: Dialogante, Legitimante o Conflictivo. Es el mismo vocabulario
@@ -293,72 +297,30 @@ export class VincularActorComponent {
     this.vigenteDesde.set((evento.target as HTMLInputElement).value);
   }
 
-  abrirAltaRapida(): void {
-    this.altaError.set(null);
-    this.altaRapidaAbierta.set(true);
+  abrirAltaActor(): void {
+    this.altaActorAbierta.set(true);
   }
 
-  cerrarAltaRapida(): void {
-    if (this.altaEnviando()) return;
-    this.altaRapidaAbierta.set(false);
+  cerrarAltaActor(): void {
+    this.altaActorAbierta.set(false);
   }
 
-  alCambiarAltaNombre(evento: Event): void {
-    this.altaNombre.set((evento.target as HTMLInputElement).value);
-  }
-
-  alCambiarAltaNaturaleza(evento: Event): void {
-    const valor = (evento.target as HTMLSelectElement).value;
-    this.altaNaturaleza.set(valor === 'organizacion' ? 'organizacion' : 'persona');
-  }
-
-  alCambiarAltaOrganizacion(evento: Event): void {
-    this.altaOrganizacion.set((evento.target as HTMLInputElement).value);
-  }
-
-  alCambiarAltaTipo(evento: Event): void {
-    this.altaTipo.set((evento.target as HTMLInputElement).value);
-  }
-
-  guardarAltaRapida(evento: Event): void {
-    evento.preventDefault();
-    const nombre = this.altaNombre().trim();
-    if (!nombre || this.altaEnviando()) return;
-
-    const region = this.region().trim();
-    const cuerpo: Record<string, unknown> = {
-      nombre,
-      naturaleza: this.altaNaturaleza(),
-      region: region && region.toLowerCase() !== 'nacional' ? region : undefined,
-      porCompletar: true,
+  /** El alta canónica ya creó el actor; queda seleccionado para vincularlo. */
+  alCrearActor(actor: ActorDirectorio): void {
+    this.altaActorAbierta.set(false);
+    const opcion: ActorOpcion = {
+      id: actor.id,
+      nombre: actor.nombre,
+      tipo: actor.tipo,
+      institucion: actor.organizacionAncla ?? actor.distrito ?? null,
+      cargo: actor.cargo,
+      telefono: actor.telefono ?? null,
     };
-    if (this.altaNaturaleza() === 'persona' && this.altaOrganizacion().trim()) {
-      cuerpo['organizacion'] = this.altaOrganizacion().trim();
-    }
-    if (this.altaTipo().trim()) cuerpo['tipo'] = this.altaTipo().trim();
-
-    this.altaEnviando.set(true);
-    this.altaError.set(null);
-    this.http.post<unknown>(urlApi('/v1/actors'), cuerpo).subscribe({
-      next: (bruto) => {
-        const opcion = aOpcion(bruto);
-        this.altaEnviando.set(false);
-        this.altaRapidaAbierta.set(false);
-        this.altaNombre.set('');
-        this.altaOrganizacion.set('');
-        this.altaTipo.set('');
-        if (opcion) {
-          this.seleccionado.set(opcion);
-          this.busqueda.set(opcion.nombre);
-          this.institucion.set(opcion.institucion ?? '');
-          this.cargo.set(opcion.cargo ?? '');
-        }
-      },
-      error: (fallo: unknown) => {
-        this.altaEnviando.set(false);
-        this.altaError.set(aErrorApi(fallo).message);
-      },
-    });
+    this.seleccionado.set(opcion);
+    this.busqueda.set(opcion.nombre);
+    this.institucion.set(opcion.institucion ?? '');
+    this.cargo.set(opcion.cargo ?? '');
+    this.errorLocal.set(null);
   }
 
   readonly requierePosicion = () => this.vinculo()?.posicionObligatoria ?? true;
