@@ -55,14 +55,36 @@ export class ExtractoresService {
 
   /**
    * Lanza la extracción manual. Devuelve el Observable para que la pantalla
-   * pueda cancelar la espera con «Detener extracción» (unsubscribe).
+   * pueda cancelar la espera con «Detener extracción» (unsubscribe). El
+   * `corridaId` lo genera la SPA para poder consultar el progreso y cancelar
+   * la corrida en el servidor mientras descarga.
    */
-  sincronizarWhatsapp$(): Observable<RespuestaSincronizar> {
-    const params = new HttpParams().set('forzar', '1');
+  sincronizarWhatsapp$(corridaId?: string): Observable<RespuestaSincronizar> {
+    let params = new HttpParams().set('forzar', '1');
+    if (corridaId) params = params.set('corridaId', corridaId);
     return this.http.post<RespuestaSincronizar>(
       urlApi('/v1/extraccion/whatsapp/sincronizar'),
       null,
       { params },
+    );
+  }
+
+  obtenerCorrida(id: string): Promise<{ corrida: CorridaEtl }> {
+    return this.pedir(
+      this.http.get<{ corrida: CorridaEtl }>(
+        urlApi(`/v1/etl/corridas/${encodeURIComponent(id)}`),
+      ),
+      'No se pudo consultar la corrida.',
+    );
+  }
+
+  cancelarCorrida(id: string): Promise<{ corrida: CorridaEtl }> {
+    return this.pedir(
+      this.http.post<{ corrida: CorridaEtl }>(
+        urlApi(`/v1/etl/corridas/${encodeURIComponent(id)}/cancelar`),
+        null,
+      ),
+      'No se pudo cancelar la corrida.',
     );
   }
 

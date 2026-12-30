@@ -226,7 +226,8 @@ test("propuestasDeMensaje mapea cada tipo a su punto ETL y tabla destino", () =>
     id: "msg-1",
     fecha: "2026-12-30T12:00:00.000Z",
     autor: "Ana",
-    texto: "Paro en la caleta\nDetalle del paro",
+    texto:
+      "Paro en la caleta\nAlerta por conflicto social, compromiso de reunión con acta, lista de asistencia y decreto supremo",
     tieneAdjuntos: false,
     payload: {},
   };
@@ -260,4 +261,38 @@ test("propuestasDeMensaje mapea cada tipo a su punto ETL y tabla destino", () =>
   assert.equal(alerta.grupoNombre, "Mesa Piura");
   assert.equal(propuestas[1].datosJson.tipo, "clima_social_general");
   assert.equal(propuestas[5].datosJson.tipo, "otro");
+});
+
+test("propuestasDeMensaje descarta ruido y mensajes sin señal del tipo", () => {
+  const grupo = { id: "1203630@g.us", nombre: "Mesa Piura" };
+  const ruido = ["Ok gracias", "🚨", "[media: chat]", "Hola"];
+  for (const texto of ruido) {
+    const propuestas = propuestasDeMensaje(
+      {
+        id: `msg-${texto}`,
+        fecha: "2026-12-30T12:00:00.000Z",
+        autor: "Ana",
+        texto,
+        tieneAdjuntos: false,
+        payload: {},
+      },
+      grupo,
+      ["alertas_tempranas"],
+    );
+    assert.equal(propuestas.length, 0, texto);
+  }
+
+  const sinSenal = propuestasDeMensaje(
+    {
+      id: "msg-2",
+      fecha: "2026-12-30T12:00:00.000Z",
+      autor: "Ana",
+      texto: "A partir de la reunión de hoy, creo que para un buen análisis y planteamiento de fortalecimiento de capacidades en nuestra oficina",
+      tieneAdjuntos: false,
+      payload: {},
+    },
+    grupo,
+    ["alertas_tempranas"],
+  );
+  assert.equal(sinSenal.length, 0);
 });

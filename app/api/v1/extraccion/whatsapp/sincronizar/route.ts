@@ -4,11 +4,14 @@ import { ApiError, jsonError } from "@/lib/db/errors";
 import { jsonOk, queryParams } from "@/lib/db/http";
 import { readSession } from "@/lib/db/auth";
 import {
+  corridaCancelada,
   importarExtraccionWhatsapp,
   leerConfigAutomatica,
   obtenerMensajesWhatsapp,
   prepararExtraccionWhatsapp,
+  registrarProgresoCorrida,
 } from "@/lib/db/repos/extraccion-automatica";
+import { crearCorrida } from "@/lib/db/repos/etl-corridas";
 import { withSession } from "@/lib/db/tenant";
 import { debeEjecutarAhora } from "@/lib/extraccion/automatica";
 
@@ -58,6 +61,7 @@ async function manejar(request: Request) {
     const params = queryParams(request);
     const esCron = request.headers.get("x-vercel-cron") !== null;
     const forzar = params.get("forzar") === "1";
+    const corridaId = params.get("corridaId")?.trim() || undefined;
     const ahora = new Date();
     const usuarioId = session?.uid ?? USUARIO_SISTEMA_ID;
     // Sólo administración o el cron llegan aquí; se fija el rol para que la RLS
@@ -95,7 +99,26 @@ async function manejar(request: Request) {
             "SIN_GRUPOS",
           );
         }
-        return prepararExtraccionWhatsapp(client, config, { ahora });
+        const prep = await prepararExtraccionWhatsapp(client, config, { ahora });
+        const corrida = await crearCorrida(
+          client,
+          { usuarioId, rolCodigo },
+          {
+            punto: "whatsapp",
+            origen: esCron ? "cron" : "manual",
+            payloadJson: {
+              grupos: config.grupos.map((grupo) => grupo.id),
+              desde: prep.rango.desde,
+              hasta: prep.rango.hasta,
+              tipos: config.tipos,
+            },
+          },
+          {
+            operadorId: session ? session.uid : null,
+            id: corridaId,
+          },
+        );
+        return { prep, corrida };
       },
     );
 
@@ -105,21 +128,34 @@ async function manejar(request: Request) {
 
     // 2) Descarga de WAHA FUERA de la transacción: el pooler de Neon corta
     // conexiones inactivas y la transacción no debe quedar abierta durante la
-    // llamada HTTP (puede tardar > 10 s).
-    const extraido = await obtenerMensajesWhatsapp(preparacion);
+    // llamada HTTP (puede tardar > 10 s). El progreso se escribe en una
+    // transacción aparte para que la SPA lo vea mientras descarga.
+    const extraido = await obtenerMensajesWhatsapp(preparacion.prep, {
+      onProgreso: (progreso) =>
+        registrarProgresoCorrida(
+          { usuarioId, rolCodigo },
+          preparacion.corrida.id,
+          progreso,
+        ),
+      esCancelada: () =>
+        withSession({ usuarioId, rolCodigo }, (client) =>
+          corridaCancelada(client, preparacion.corrida.id),
+        ),
+    });
 
-    // 3) Transacción corta: crear la corrida, importar y cerrar.
+    // 3) Transacción corta: importar sobre la corrida ya creada y cerrarla.
     const resultado = await withSession(
       { usuarioId, rolCodigo },
       (client) =>
         importarExtraccionWhatsapp(
           client,
           { usuarioId, rolCodigo },
-          preparacion,
+          preparacion.prep,
           extraido,
           {
             origen: esCron ? "cron" : "manual",
             operadorId: session ? session.uid : null,
+            corrida: preparacion.corrida,
           },
         ),
     );

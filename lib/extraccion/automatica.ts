@@ -345,6 +345,149 @@ export type PropuestaWhatsapp = {
   confianza: number | null;
 };
 
+/** Palabras que delatan un mensaje de ruido (acuses, saludos, emojis). */
+const PALABRAS_RUIDO = [
+  "ok",
+  "okay",
+  "okey",
+  "gracias",
+  "muchas gracias",
+  "buenos dias",
+  "buenas tardes",
+  "buenas noches",
+  "hola",
+  "saludos",
+  "perfecto",
+  "listo",
+  "de acuerdo",
+  "enterado",
+  "recibido",
+  "conforme",
+  "bien",
+  "excelente",
+  "genial",
+  "si",
+  "no",
+  "jaja",
+  "jajaja",
+] as const;
+
+/** Señales mínimas por tipo de extracción (heurística determinista). */
+const PALABRAS_POR_TIPO: Record<TipoExtraccion, readonly string[]> = {
+  alertas_tempranas: [
+    "alerta",
+    "reporte de alerta",
+    "paro",
+    "protesta",
+    "bloqueo",
+    "huelga",
+    "marcha",
+    "planton",
+    "movilizacion",
+    "conflicto",
+    "emergencia",
+    "denuncia",
+    "reclamo",
+    "paralizacion",
+    "toma",
+    "cierre",
+    "manifestacion",
+    "violencia",
+    "enfrentamiento",
+    "herido",
+    "detenido",
+    "amenaza",
+    "quema",
+    "saqueo",
+    "disturbios",
+    "represion",
+    "crisis",
+    "exigen",
+    "ultimatum",
+  ],
+  climas_sociales: [
+    "clima social",
+    "percepcion",
+    "encuesta",
+    "situacion social",
+    "conflicto social",
+    "malestar",
+    "descontento",
+    "opinion",
+    "sondeo",
+    "reporte de clima",
+  ],
+  compromisos: [
+    "compromiso",
+    "acuerdo",
+    "se compromete",
+    "plazo",
+    "hito",
+    "responsable",
+    "cumplimiento",
+    "cumplir",
+    "obligacion",
+  ],
+  actas: [
+    "acta",
+    "reunion",
+    "sesion",
+    "asistentes",
+    "relatoria",
+    "ayuda memoria",
+    "acuerdo",
+    "mesa de dialogo",
+  ],
+  listas_asistencia: [
+    "lista de asistencia",
+    "asistencia",
+    "participantes",
+    "padron",
+    "dni",
+    "firmas",
+    "asistentes",
+  ],
+  normativas: [
+    "decreto",
+    "resolucion",
+    "ley",
+    "norma",
+    "ordenanza",
+    "reglamento",
+    "decreto supremo",
+    "decreto legislativo",
+  ],
+};
+
+function normalizarTexto(texto: string): string {
+  return texto
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/** Descarta acuses, saludos, emojis sueltos y mensajes demasiado cortos. */
+export function esMensajeRuido(texto: string): boolean {
+  const limpio = normalizarTexto(texto);
+  if (!limpio) return true;
+  if (/^\[media: [^\]]+\]$/.test(limpio)) return true;
+  if (!/[a-z0-9]/.test(limpio)) return true;
+  if (limpio.length < 25) return true;
+  return (PALABRAS_RUIDO as readonly string[]).includes(limpio);
+}
+
+/** `true` si el mensaje parece candidato para el tipo elegido. */
+export function esCandidatoParaTipo(
+  mensaje: MensajeImportar,
+  tipo: TipoExtraccion,
+): boolean {
+  if (esMensajeRuido(mensaje.texto)) return false;
+  const texto = normalizarTexto(mensaje.texto);
+  return PALABRAS_POR_TIPO[tipo].some((palabra) => texto.includes(palabra));
+}
+
 /** Punto ETL y tabla destino por tipo de extracción de WhatsApp. */
 const DESTINO_POR_TIPO: Record<
   TipoExtraccion,
@@ -450,15 +593,17 @@ export function propuestasDeMensaje(
   grupo: { id: string; nombre?: string | null },
   tipos: readonly TipoExtraccion[],
 ): PropuestaWhatsapp[] {
-  return tipos.map((tipo) => {
-    const destino = DESTINO_POR_TIPO[tipo];
-    return {
-      punto: destino.punto,
-      tablaDestino: destino.tablaDestino,
-      datosJson: datosDePropuesta(tipo, mensaje, grupo),
-      confianza: null,
-    };
-  });
+  return tipos
+    .filter((tipo) => esCandidatoParaTipo(mensaje, tipo))
+    .map((tipo) => {
+      const destino = DESTINO_POR_TIPO[tipo];
+      return {
+        punto: destino.punto,
+        tablaDestino: destino.tablaDestino,
+        datosJson: datosDePropuesta(tipo, mensaje, grupo),
+        confianza: null,
+      };
+    });
 }
 
 export function dividirLotes<T>(

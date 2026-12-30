@@ -221,6 +221,26 @@
           </form>
         }
 
+        @if (extrayendo()) {
+          <div class="extractor-progreso" role="status" aria-live="polite">
+            <div class="extractor-progreso-head">
+              <strong>{{ progreso()?.mensaje || 'Iniciando extracción…' }}</strong>
+              @if (progreso(); as p) {
+                <span>{{ p.actual }} / {{ p.total }} · {{ porcentajeProgreso() }}%</span>
+              }
+            </div>
+            <div
+              class="extractor-progreso-barra"
+              role="progressbar"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              [attr.aria-valuenow]="porcentajeProgreso()"
+            >
+              <span [style.width.%]="porcentajeProgreso()"></span>
+            </div>
+          </div>
+        }
+
         @if (resultadoOmitido(); as omitido) {
           <div class="extractor-resultado" role="status">
             <strong>Extracción omitida</strong>
@@ -239,6 +259,7 @@
               {{ resumen.grupos }} grupo(s) ·
               {{ resumen.mensajes }} mensajes ·
               {{ resumen.propuestas }} propuestas ·
+              {{ resumen.filtrados }} filtrados ·
               {{ resumen.duplicados }} duplicados ·
               {{ resumen.errores.length }} error(es).
             </p>

@@ -68,6 +68,7 @@ export type DetalleGrupoWhatsapp = {
   readonly nombre: string;
   readonly mensajes: number;
   readonly propuestas: number;
+  readonly filtrados: number;
   readonly duplicados: number;
   readonly truncado: boolean;
 };
@@ -78,6 +79,7 @@ export type ResumenSincronizacion = {
   readonly grupos: number;
   readonly mensajes: number;
   readonly propuestas: number;
+  readonly filtrados: number;
   readonly duplicados: number;
   readonly tipos: readonly TipoExtraccion[];
   readonly desde: string;
@@ -95,6 +97,14 @@ export type SincronizacionOmitida = {
 export type RespuestaSincronizar = ResumenSincronizacion | SincronizacionOmitida;
 
 export type EstadoCorrida = 'en_curso' | 'completada' | 'fallida' | 'cancelada';
+
+/** Progreso visible de una corrida (`payloadJson.progreso`). */
+export type ProgresoExtraccion = {
+  readonly fase: 'descargando' | 'importando' | 'propuestas' | 'cerrando';
+  readonly actual: number;
+  readonly total: number;
+  readonly mensaje: string;
+};
 
 export type CorridaEtl = {
   readonly id: string;

@@ -232,7 +232,7 @@ export async function crearCorrida(
   client: PoolClient,
   session: { usuarioId: string; rolCodigo: string },
   input: unknown,
-  opciones: { operadorId?: string | null } = {},
+  opciones: { operadorId?: string | null; id?: string } = {},
 ): Promise<EtlCorrida> {
   let datos: ReturnType<typeof validarCorridaInput>;
   try {
@@ -241,15 +241,25 @@ export async function crearCorrida(
     convertirRegla(error);
   }
 
+  let id: string | null = null;
+  if (opciones.id) {
+    try {
+      id = validarUuid(opciones.id, "La corrida");
+    } catch (error) {
+      convertirRegla(error);
+    }
+  }
+
   const operadorId =
     opciones.operadorId === undefined ? session.usuarioId : opciones.operadorId;
 
   const result = await client.query<CorridaRow>(
     `insert into core.etl_corrida
-       (punto, origen, estado, operador_id, payload_json)
-     values ($1, $2, 'en_curso', $3::uuid, $4::jsonb)
+       (id, punto, origen, estado, operador_id, payload_json)
+     values (coalesce($1::uuid, gen_random_uuid()), $2, $3, 'en_curso', $4::uuid, $5::jsonb)
      returning ${CORRIDA_SELECT}`,
     [
+      id,
       datos.punto,
       datos.origen ?? "manual",
       operadorId,
@@ -674,6 +684,91 @@ export async function eliminarCorrida(
     antes: mapCorrida(actual.rows[0]) as unknown as Record<string, unknown>,
     despues: null,
   });
+}
+
+/** Lee una corrida por id; `null` si no existe. */
+export async function obtenerCorrida(
+  client: PoolClient,
+  id: string,
+): Promise<EtlCorrida | null> {
+  let corridaId: string;
+  try {
+    corridaId = validarUuid(id, "El identificador");
+  } catch (error) {
+    convertirRegla(error);
+  }
+  const result = await client.query<CorridaRow>(
+    `select ${CORRIDA_SELECT} from core.etl_corrida where id = $1::uuid`,
+    [corridaId],
+  );
+  return result.rows[0] ? mapCorrida(result.rows[0]) : null;
+}
+
+/**
+ * Marca una corrida en curso como cancelada. Es idempotente: si ya no está en
+ * curso devuelve el estado actual. El proceso de extracción consulta este
+ * estado entre grupos y lotes para detenerse.
+ */
+export async function cancelarCorrida(
+  client: PoolClient,
+  session: { usuarioId: string; rolCodigo: string },
+  id: string,
+): Promise<EtlCorrida> {
+  let corridaId: string;
+  try {
+    corridaId = validarUuid(id, "El identificador");
+  } catch (error) {
+    convertirRegla(error);
+  }
+  const actual = await client.query<CorridaRow>(
+    `select ${CORRIDA_SELECT} from core.etl_corrida where id = $1::uuid`,
+    [corridaId],
+  );
+  if (!actual.rows[0]) {
+    throw new ApiError(404, "La corrida no existe.", "CORRIDA_NO_ENCONTRADA");
+  }
+  const previa = mapCorrida(actual.rows[0]);
+  if (previa.estado !== "en_curso") return previa;
+
+  const result = await client.query<CorridaRow>(
+    `update core.etl_corrida
+        set estado = 'cancelada',
+            fin = coalesce(fin, now()),
+            error = coalesce(error, 'Cancelada por el usuario.')
+      where id = $1::uuid
+      returning ${CORRIDA_SELECT}`,
+    [corridaId],
+  );
+  const corrida = mapCorrida(result.rows[0]);
+  await auditChange(client, {
+    tabla: "core.etl_corrida",
+    registroId: corridaId,
+    accion: "UPDATE",
+    usuarioId: session.usuarioId,
+    rolCodigo: session.rolCodigo,
+    antes: previa as unknown as Record<string, unknown>,
+    despues: corrida as unknown as Record<string, unknown>,
+  });
+  return corrida;
+}
+
+/** Actualiza el progreso visible de una corrida (`payload_json.progreso`). */
+export async function actualizarProgresoCorrida(
+  client: PoolClient,
+  id: string,
+  progreso: Record<string, unknown>,
+): Promise<void> {
+  await client.query(
+    `update core.etl_corrida
+        set payload_json = jsonb_set(
+              coalesce(payload_json, '{}'::jsonb),
+              '{progreso}',
+              $2::jsonb,
+              true
+            )
+      where id = $1::uuid`,
+    [id, JSON.stringify(progreso)],
+  );
 }
 
 async function recalcularContadoresCorrida(

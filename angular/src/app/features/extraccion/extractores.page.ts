@@ -11,7 +11,7 @@ import {
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { map, type Subscription } from 'rxjs';
+import { map, timer, type Subscription } from 'rxjs';
 
 import {
   formatearFecha,
@@ -45,6 +45,7 @@ import {
   type FuenteAutorizada,
   type GrupoAutomatico,
   type GrupoWhatsapp,
+  type ProgresoExtraccion,
   type PropuestaEtl,
   type RespuestaAplicar,
   type RespuestaSincronizar,
@@ -102,6 +103,8 @@ function etiquetaTipo(tipo: TipoExtraccion): string {
 
 function tipoDePropuesta(propuesta: PropuestaEtl): TipoExtraccion | null {
   if (esTipoExtraccion(propuesta.punto)) return propuesta.punto;
+  const tipoExtraccion = propuesta.datosJson['tipoExtraccion'];
+  if (esTipoExtraccion(tipoExtraccion)) return tipoExtraccion;
   const tipo = propuesta.datosJson['tipo'];
   if (esTipoExtraccion(tipo)) return tipo;
   return null;
@@ -134,8 +137,11 @@ function resumenDatos(datos: Record<string, unknown>): string {
     'nombre',
     'descripcion',
     'texto',
+    'situacionActual',
     'situacion_actual',
+    'accion',
     'compromiso',
+    'resumen',
     'asunto',
   ];
   for (const clave of claves) {
@@ -167,6 +173,49 @@ function etiquetaOrigen(origen: unknown): string {
 function formatearConfianza(valor: unknown): string {
   if (typeof valor !== 'number' || !Number.isFinite(valor)) return '—';
   return `${Math.round(valor * 100)}%`;
+}
+
+/** UUID v4 para la corrida; el servidor lo valida como uuid. */
+function nuevoCorridaId(): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
+  }
+  const bytes = new Uint8Array(16);
+  if (typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
+    crypto.getRandomValues(bytes);
+  } else {
+    for (let i = 0; i < bytes.length; i += 1) {
+      bytes[i] = Math.floor(Math.random() * 256);
+    }
+  }
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  const hex = Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+}
+
+/** Lee `payloadJson.progreso` de una corrida; `null` si aún no hay progreso. */
+function leerProgreso(payload: Record<string, unknown>): ProgresoExtraccion | null {
+  const raw = payload['progreso'];
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const obj = raw as Record<string, unknown>;
+  const fase = obj['fase'];
+  const actual = obj['actual'];
+  const total = obj['total'];
+  const mensaje = obj['mensaje'];
+  if (
+    typeof fase !== 'string' ||
+    typeof actual !== 'number' ||
+    typeof total !== 'number'
+  ) {
+    return null;
+  }
+  return {
+    fase: fase as ProgresoExtraccion['fase'],
+    actual,
+    total,
+    mensaje: typeof mensaje === 'string' ? mensaje : '',
+  };
 }
 
 /**
@@ -442,6 +491,40 @@ function formatearConfianza(valor: unknown): string {
       text-decoration: none;
     }
 
+    .extractor-progreso {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--paper);
+    }
+
+    .extractor-progreso-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.9rem;
+    }
+
+    .extractor-progreso-barra {
+      height: 8px;
+      border-radius: 999px;
+      background: var(--line);
+      overflow: hidden;
+    }
+
+    .extractor-progreso-barra span {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: var(--blue);
+      transition: width 0.3s ease;
+    }
+
     .extractor-resultado {
       display: flex;
       flex-direction: column;
@@ -606,8 +689,20 @@ export class ExtractoresPage implements OnInit, OnDestroy {
   readonly extrayendo = signal(false);
   /** Suscripción de la extracción en curso; «Detener extracción» la cancela. */
   private extraccionSub: Subscription | null = null;
+  /** Suscripción del polling de progreso de la corrida en curso. */
+  private progresoSub: Subscription | null = null;
+  /** Corrida que se está ejecutando desde esta pantalla. */
+  readonly corridaEnCursoId = signal<string | null>(null);
+  /** Último progreso recibido del servidor (`payloadJson.progreso`). */
+  readonly progreso = signal<ProgresoExtraccion | null>(null);
   readonly errorExtraccion = signal<string | null>(null);
   readonly resultadoExtraccion = signal<RespuestaSincronizar | null>(null);
+
+  readonly porcentajeProgreso = computed(() => {
+    const actual = this.progreso();
+    if (!actual || actual.total <= 0) return 0;
+    return Math.min(100, Math.round((actual.actual / actual.total) * 100));
+  });
 
   /* ── Corridas y propuestas del extractor activo ────────────────────────── */
 
@@ -1067,10 +1162,14 @@ export class ExtractoresPage implements OnInit, OnDestroy {
 
   extraerAhora(): void {
     if (!this.puedeExtraerAhora()) return;
+    const corridaId = nuevoCorridaId();
     this.extrayendo.set(true);
     this.errorExtraccion.set(null);
     this.resultadoExtraccion.set(null);
-    this.extraccionSub = this.servicio.sincronizarWhatsapp$().subscribe({
+    this.progreso.set(null);
+    this.corridaEnCursoId.set(corridaId);
+    this.iniciarPollingProgreso(corridaId);
+    this.extraccionSub = this.servicio.sincronizarWhatsapp$(corridaId).subscribe({
       next: (resultado) => {
         this.resultadoExtraccion.set(resultado);
         if ('omitido' in resultado && resultado.omitido) {
@@ -1087,8 +1186,7 @@ export class ExtractoresPage implements OnInit, OnDestroy {
           this.cargarCorridas(),
           this.cargarPropuestas(),
         ]).finally(() => {
-          this.extrayendo.set(false);
-          this.extraccionSub = null;
+          this.finalizarExtraccion();
         });
       },
       error: (error: unknown) => {
@@ -1099,27 +1197,65 @@ export class ExtractoresPage implements OnInit, OnDestroy {
           api.message,
           api.codigo,
         );
-        this.extrayendo.set(false);
-        this.extraccionSub = null;
+        this.finalizarExtraccion();
       },
     });
   }
 
-  /** Cancela la espera de la extracción en curso (no detiene la corrida en el servidor). */
+  /**
+   * Cancela la corrida en el servidor y deja de esperar la respuesta. El
+   * servidor consulta el estado entre grupos y lotes y se detiene solo.
+   */
   detenerExtraccion(): void {
     if (!this.extrayendo()) return;
+    const corridaId = this.corridaEnCursoId();
     this.extraccionSub?.unsubscribe();
     this.extraccionSub = null;
-    this.extrayendo.set(false);
+    this.finalizarExtraccion();
+    if (corridaId) {
+      void this.servicio.cancelarCorrida(corridaId).catch(() => {
+        // La cancelación es best-effort: la corrida puede haber terminado ya.
+      });
+    }
     this.avisos.info(
       'Extracción detenida',
-      'Se detuvo la espera de la extracción. La corrida puede seguir en el servidor.',
+      'Se solicitó cancelar la corrida en el servidor.',
     );
+  }
+
+  private iniciarPollingProgreso(corridaId: string): void {
+    this.detenerPollingProgreso();
+    this.progresoSub = timer(0, 1000).subscribe(() => {
+      void this.servicio
+        .obtenerCorrida(corridaId)
+        .then(({ corrida }) => {
+          if (this.corridaEnCursoId() !== corridaId) return;
+          const progreso = leerProgreso(corrida.payloadJson);
+          if (progreso) this.progreso.set(progreso);
+        })
+        .catch(() => {
+          // El polling es best-effort: no debe interrumpir la extracción.
+        });
+    });
+  }
+
+  private detenerPollingProgreso(): void {
+    this.progresoSub?.unsubscribe();
+    this.progresoSub = null;
+  }
+
+  private finalizarExtraccion(): void {
+    this.detenerPollingProgreso();
+    this.extrayendo.set(false);
+    this.corridaEnCursoId.set(null);
+    this.progreso.set(null);
+    this.extraccionSub = null;
   }
 
   ngOnDestroy(): void {
     this.extraccionSub?.unsubscribe();
     this.extraccionSub = null;
+    this.detenerPollingProgreso();
   }
 
   /* ── Paginación ────────────────────────────────────────────────────────── */
