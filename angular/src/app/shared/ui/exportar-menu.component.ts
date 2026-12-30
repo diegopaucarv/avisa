@@ -10,9 +10,21 @@ import {
   signal,
 } from '@angular/core';
 
-import { descargarExportacion, type FormatoExportacion } from '../../core/http/descargas';
+import {
+  descargarExportacion,
+  descargarRuta,
+  type FormatoExportacion,
+} from '../../core/http/descargas';
 import { CapacidadesService } from '../../core/permisos/capacidades.service';
 import { IconoComponent } from './icono.component';
+
+/** Descarga adicional que una pantalla ofrece dentro del menú Exportar. */
+export type DescargaExtra = {
+  readonly etiqueta: string;
+  readonly descripcion: string;
+  readonly url: string;
+  readonly nombre: string;
+};
 
 /**
  * Botón «Exportar» con menú JSON / Excel / PDF.
@@ -113,11 +125,29 @@ import { IconoComponent } from './icono.component';
       margin: 5px 6px;
       background: var(--line);
     }
+
+    .menu-opcion {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 8px 10px;
+      color: var(--ink);
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .menu-opcion small {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 400;
+    }
   `,
 })
 export class ExportarMenuComponent {
   readonly entidad = input.required<string>();
   readonly id = input<string | null>(null);
+
   /** Exporta sólo estos registros; tiene prioridad sobre la vista completa. */
   readonly ids = input<readonly string[] | null>(null);
   readonly etiqueta = input('Exportar');
@@ -131,12 +161,19 @@ export class ExportarMenuComponent {
   readonly consulta = input<Record<string, string> | null>(null);
   /** Recorte explícito de salidas; por defecto manda la regla del perfil. */
   readonly formatos = input<readonly FormatoExportacion[] | null>(null);
+  /** Ofrece la opción «Con datos de contacto» (actores y organizaciones). */
+  readonly permiteDatosContacto = input(false);
+  /** Descargas propias de la entidad (Anexo 14, Reporte Mensual…). */
+  readonly extras = input<readonly DescargaExtra[]>([]);
 
   /** Mensaje legible para la pantalla que contiene el botón. */
   readonly fallo = output<string>();
 
   readonly abierto = signal(false);
   readonly descargando = signal<FormatoExportacion | null>(null);
+  readonly conContacto = signal(false);
+
+  readonly descargandoExtra = signal<string | null>(null);
 
   private readonly capacidades = inject(CapacidadesService);
 
@@ -175,6 +212,22 @@ export class ExportarMenuComponent {
     this.abierto.set(false);
   }
 
+  async descargarExtra(extra: DescargaExtra): Promise<void> {
+    if (this.descargandoExtra()) return;
+
+    this.cerrar();
+    this.descargandoExtra.set(extra.etiqueta);
+
+    try {
+      await descargarRuta(extra.url, extra.nombre);
+    } catch (error) {
+      this.fallo.emit(error instanceof Error ? error.message : 'No se pudo generar la descarga.');
+    } finally {
+      this.descargandoExtra.set(null);
+    }
+  }
+
+
   async descargar(formato: FormatoExportacion, entidad: string = this.entidad()): Promise<void> {
     if (this.descargando()) return;
 
@@ -190,6 +243,7 @@ export class ExportarMenuComponent {
         id: entidad === 'base' ? null : this.id(),
         ids: entidad === 'base' ? null : this.ids(),
         consulta: entidad === 'base' ? null : this.consulta(),
+        conContacto: this.permiteDatosContacto() && this.conContacto(),
       });
     } catch (error) {
       this.fallo.emit(

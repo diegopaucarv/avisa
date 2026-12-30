@@ -2,8 +2,9 @@ import { HttpClient } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
   Component,
-  computed,
   DestroyRef,
+  ElementRef,
+  computed,
   effect,
   inject,
   signal,
@@ -23,9 +24,15 @@ import {
   urlConParametros,
   type Coleccion,
 } from '../../core/http/coleccion';
-import { consulta, type Consulta } from '../../core/http/consulta';
+import { consulta } from '../../core/http/consulta';
 import { aErrorApi } from '../../core/http/errores';
 import { CapacidadesService } from '../../core/permisos/capacidades.service';
+import { SectorService } from '../../core/sector/sector.service';
+import {
+  ayudaAmbitoSectorista,
+  leerRegiones,
+  parametroRegiones,
+} from '../../core/sector/sector-filtro';
 import {
   AnularPanelComponent,
   type ModoAnulacion,
@@ -33,8 +40,9 @@ import {
 } from '../../shared/ui/anular-panel.component';
 import { BarraSeleccionComponent } from '../../shared/ui/barra-seleccion.component';
 
+import { GlosarioComponent } from '../../shared/ui/glosario.component';
 import { IconoComponent } from '../../shared/ui/icono.component';
-import { OrdenTabla } from '../../shared/ui/orden-tabla';
+import { crearOrdenServidorUrl } from '../../shared/ui/orden-tabla';
 import { PaginacionComponent } from '../../shared/ui/paginacion.component';
 import { SeleccionTabla } from '../../shared/ui/seleccion-tabla';
 import {
@@ -42,22 +50,26 @@ import {
   TablaComponent,
   type ClicFila,
   type ColumnaTabla,
-  type OrdenColumna,
 } from '../../shared/ui/tabla.component';
 import {
   ESTADOS_COMPROMISO,
   TIPOS_COMPROMISO,
+  aCatalogosCompromiso,
   aCompromiso,
   aDetalleCompromiso,
   estadoCumplimientoDe,
-  etiquetaNivelGobierno,
+  estadoCuatroDe,
+  etiquetaEstadoCuatro,
   etiquetaPuntoFocal,
   formatearFecha,
   formatearFechaHora,
   avanceHitosDe,
+  hitosVencidosDe,
+  progresoHitosDe,
   resolverVencimiento,
   situacionDe,
   type Compromiso,
+  type CatalogosCompromiso,
   type EstadoCumplimiento,
   type EstadoHito,
   type Hito,
@@ -65,12 +77,48 @@ import {
   type ResolucionVencimiento,
   type Situacion,
 } from './compromiso.mapeo';
+import { AccionesFilaCompromisoComponent, type AccionMenuCompromiso, type IdAccionCompromiso } from './acciones-fila-compromiso.component';
+import { CompartirFormularioComponent } from './compartir-formulario.component';
 import { CompromisoPanelComponent } from './compromiso-panel.component';
-import { CompromisosFranjaComponent } from './compromisos-franja.component';
-import { CompromisosGraficosComponent } from './compromisos-graficos.component';
 import { EstadisticasCompromisosComponent } from './estadisticas-compromisos.component';
-import { MatrizEquipoComponent } from './matriz-equipo.component';
+import {
+  aEstadisticasCompromisos,
+  type EstadisticasCompromisos,
+} from './estadisticas-compromisos';
+
+import { REGIONES_UBIGEO } from '../../core/territorio/ubigeo';
 import { aMesa, type Mesa } from '../mesas/mesa.mapeo';
+import {
+  CLIMAS_SOCIALES,
+  ESTADOS_SEGUIMIENTO,
+  EXPECTATIVAS_CONFIANZA,
+  LEGITIMIDADES,
+  PERCEPCIONES_ACTORES,
+  RESPALDOS_DIRECTIVOS,
+  RIESGOS_NIVEL,
+  claseClima,
+  claseEstadoSeguimiento,
+  claseExpectativaConfianza,
+  claseLegitimidad,
+  clasePercepcionActores,
+  claseRespaldoDirectivo,
+  claseRiesgoNivel,
+  etiquetaClima,
+  etiquetaEstadoSeguimiento,
+  etiquetaExpectativaConfianza,
+  etiquetaLegitimidad,
+  etiquetaPercepcionActores,
+  etiquetaRespaldoDirectivo,
+  etiquetaRiesgoNivel,
+  type ClimaSocial,
+  type EstadoSeguimiento,
+} from '../seguimiento/seguimiento.mapeo';
+import {
+  FEATURE_FLAGS_BACKEND,
+  FEATURE_FLAGS_COMPROMISOS,
+  FeatureFlagsService,
+} from '../../core/feature-flags/feature-flags.service';
+import { TableroPoliticoComponent } from '../seguimiento/tablero-politico.component';
 
 type FiltrosCompromisos = {
   q: string;
@@ -84,25 +132,53 @@ type FiltrosCompromisos = {
   atiendeGenero: string;
   /** Siglas de la unidad orgánica responsable; vacío = todas. */
   unidad: string;
+  /** Región heredada del caso; vacío = todas. */
+  region: string;
+  /** Regiones efectivas del filtro (lista separada por comas). */
+  regiones: string;
+  /** `true` cuando el filtro territorial viene del ámbito de la cabecera. */
+  usaAmbito: boolean;
+  /** Temática del compromiso; vacío = todas. */
+  tematica: string;
+  /** Pestaña del listado: vigentes, cumplidos, desestimados o todos. */
+  tab: string;
+  /** Origen derivado del tipo de espacio: espacio o mesa. */
+  origen: string;
+  /** «Priorizado»: vacío = todos, `true` / `false` (migración 108). */
+  priorizado: string;
+  /** Estado de seguimiento de 5 valores (migración 114). */
+  estadoSeguimiento: string;
+  /** Clima social: alineado, tension_latente o cuestionado. */
+  climaSocial: string;
+  /** Alerta de cadencia: vacío = todas, `true` / `false`. */
+  alertaActualizacion: string;
+  /** Respaldo directivo (migración 115). */
+  respaldoDirectivo: string;
+  /** Bloqueo crónico: vacío = todos, `true` / `false`. */
+  bloqueoCronico: string;
+  /** Cumplido en papel: vacío = todos, `true` / `false`. */
+  cumplidoEnPapel: string;
+  /** Riesgo político inmediato: vacío = todos, `true` / `false`. */
+  riesgoPolitico: string;
+  /** Semáforo de legitimidad: alta, media o baja. */
+  legitimidad: string;
+  /** Riesgo de recurrencia: alto, medio o bajo. */
+  riesgoRecurrencia: string;
+  /** Expectativa / confianza: alta, media o baja. */
+  expectativaConfianza: string;
+  /** Percepción de actores: favorable, neutra o desfavorable. */
+  percepcionActores: string;
+  /** Cadencia en meses (1–10); filtro de UI sobre la página visible. */
+  cadencia: string;
   /** `?vencidos=1`: sólo compromisos con vencimiento efectivo anterior a hoy. */
   vencidos: boolean;
   ver: VerRegistros;
+  /** Orden por columna en el servidor (`columna:asc|desc`). */
+  sort: string;
 };
 
-/** Cifra de la franja de indicadores; cada una filtra la tabla. */
-type IndicadorCompromisos = 'todos' | 'cumplido' | 'enProceso' | 'vencidos';
 
-type ModoVista =
-  | 'tabla'
-  | 'mesas'
-  | 'calendario'
-  | 'resumen'
-  | 'matriz'
-  | 'anexo14'
-  | 'estadisticas';
-
-/** Una fila del desglose: la etiqueta agrupada y cuántos compromisos suma. */
-type FilaDesglose = { etiqueta: string; total: number };
+type ModoVista = 'tabla' | 'calendario' | 'estadisticas' | 'tablero';
 
 /** La papelera lista sólo lo anulado; «activos» es la vista de siempre. */
 type VerRegistros = 'activos' | 'anulados';
@@ -172,31 +248,7 @@ const MAX_PASTILLAS = 3;
 /** Tope de la vista de calendario: coincide con el máximo de la API. */
 const TAMANO_CALENDARIO = 100;
 
-/** Tope de lectura del desglose: también el máximo por página que admite la API. */
-const TAMANO_DESGLOSE = 100;
-
 const MS_DIA = 86_400_000;
-
-/**
- * Conteo por etiqueta, de mayor a menor y luego alfabético en español. Un
- * valor ausente se cuenta como «—», nunca se descarta el registro.
- */
-function agruparPor(
-  compromisos: readonly Compromiso[],
-  etiquetaDe: (compromiso: Compromiso) => string,
-): FilaDesglose[] {
-  const conteo = new Map<string, number>();
-
-  for (const compromiso of compromisos) {
-    const etiqueta = etiquetaDe(compromiso) || '—';
-    conteo.set(etiqueta, (conteo.get(etiqueta) ?? 0) + 1);
-  }
-
-  return Array.from(conteo, ([etiqueta, total]) => ({ etiqueta, total })).sort(
-    (izquierda, derecha) =>
-      derecha.total - izquierda.total || izquierda.etiqueta.localeCompare(derecha.etiqueta, 'es'),
-  );
-}
 
 /** Fecha de una rejilla construida en UTC (`YYYY-MM-DD`). */
 function isoDia(fecha: Date): string {
@@ -225,23 +277,21 @@ function isoAyer(): string {
   return `${anio}-${mes}-${dia}`;
 }
 
-/** `total` del sobre paginado sin construir las filas (consultas de indicadores). */
-function totalDe(bruto: unknown): number {
-  return normalizarColeccion<unknown>(bruto).total;
-}
 
 @Component({
   selector: 'app-compromisos',
   imports: [
+    GlosarioComponent,
     IconoComponent,
     PaginacionComponent,
     CompromisoPanelComponent,
+    CompartirFormularioComponent,
+    AccionesFilaCompromisoComponent,
     AnularPanelComponent,
     BarraSeleccionComponent,
-    CompromisosFranjaComponent,
-    CompromisosGraficosComponent,
     EstadisticasCompromisosComponent,
-    MatrizEquipoComponent,
+    TableroPoliticoComponent,
+
     TablaComponent,
     CeldaTablaDirectiva,
   ],
@@ -249,7 +299,89 @@ function totalDe(bruto: unknown): number {
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
     .filter-bar {
-      flex-wrap: wrap;
+      position: relative;
+      flex-wrap: nowrap;
+    }
+    .filter-bar .search-field {
+      min-width: 180px;
+    }
+    .filter-bar .select-filter {
+      flex: 0 0 auto;
+    }
+    .busqueda-avanzada-boton {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .busqueda-avanzada-boton[aria-expanded='true'] {
+      border-color: #96acd0;
+      background: var(--blue-pale);
+      color: var(--blue);
+    }
+    .busqueda-avanzada-contador {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: var(--blue);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1;
+    }
+    .busqueda-avanzada-panel {
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      z-index: 40;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 10px;
+      width: min(760px, calc(100vw - 32px));
+      max-height: min(70vh, 560px);
+      padding: 14px;
+      overflow-y: auto;
+      border: 1px solid #dce3e8;
+      border-radius: 10px;
+      background: #fff;
+      box-shadow:
+        0 18px 38px -12px rgb(16 38 58 / 30%),
+        0 2px 8px rgb(16 38 58 / 8%);
+    }
+    .busqueda-avanzada-panel .select-filter {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 4px;
+      height: auto;
+      padding: 0;
+      border: 0;
+      background: transparent;
+    }
+    .busqueda-avanzada-panel .select-filter select {
+      width: 100%;
+      max-width: none;
+      height: 34px;
+      padding: 0 8px;
+      border: 1px solid #e0e5e9;
+      border-radius: 6px;
+      background: #fff;
+    }
+    .busqueda-avanzada-panel .filtro-oficina {
+      grid-column: 1 / -1;
+      justify-self: start;
+    }
+    .busqueda-avanzada-pie {
+      grid-column: 1 / -1;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+    .tabs-estado {
+      margin-left: auto;
     }
     /* El ranking de la franja fija la oficina por URL; el chip la hace visible
        y permite quitarla aunque el panel de ranking no esté a la vista. */
@@ -320,6 +452,60 @@ function totalDe(bruto: unknown): number {
       text-overflow: ellipsis;
       white-space: nowrap;
     }
+    .resumen-metrica {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 3px;
+      min-width: 0;
+      padding: 10px 12px;
+      background: var(--paper);
+      color: var(--muted);
+      font-size: 12.5px;
+    }
+    .resumen-etiqueta {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .resumen-metrica b {
+      color: var(--ink);
+      font-size: 18px;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+    }
+    .resumen-metrica small {
+      color: var(--muted);
+      font-size: 11.5px;
+      white-space: normal;
+    }
+    .resumen-barra {
+      display: flex;
+      width: 100%;
+      height: 6px;
+      overflow: hidden;
+      border-radius: 4px;
+      background: var(--line);
+    }
+    .resumen-barra i {
+      display: block;
+      height: 100%;
+    }
+    .resumen-barra i.pendientes {
+      background: var(--green);
+    }
+    .resumen-barra i.vencidos {
+      background: var(--red);
+    }
+    .resumen-barra i.cumplidos {
+      background: #8b97a1;
+    }
+    .resumen-barra i.desestimados {
+      background: var(--muted);
+    }
     .aviso-ok {
       margin: 0;
       color: var(--green);
@@ -335,14 +521,66 @@ function totalDe(bruto: unknown): number {
       display: block;
       max-width: 320px;
       white-space: normal;
+      overflow-wrap: anywhere;
+    }
+    .celda-compromiso .compromiso-titulo {
+      display: block;
+      color: var(--ink);
+      font-weight: 600;
+      line-height: 1.35;
     }
     .celda-compromiso .compromiso-codigo {
-      display: block;
-      margin: 0 0 2px;
+      display: inline-block;
+      margin: 2px 0 0;
       font-size: 12px;
     }
     .compromiso-accion {
       display: block;
+    }
+    .actualizado-si {
+      color: var(--green);
+      font-weight: 600;
+    }
+    .actualizado-no {
+      color: var(--red);
+      font-weight: 600;
+    }
+    .celda-indicadores {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+      margin-top: 4px;
+    }
+    .indicador-badge {
+      display: inline-flex;
+      align-items: center;
+      width: max-content;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .indicador-riesgo {
+      background: #fdeceb;
+      color: #a3402f;
+    }
+    .indicador-ok {
+      background: var(--canvas, #f1f4f7);
+      color: var(--muted, #5d6d7c);
+    }
+    .indicador-badge.percepcion-favorable {
+      background: #e7f4ec;
+      color: #1f6b3a;
+    }
+    .indicador-badge.percepcion-neutra {
+      background: #fdf3dc;
+      color: #8a5a12;
+    }
+    .indicador-badge.percepcion-desfavorable {
+      background: #fdeceb;
+      color: #a3402f;
     }
     /*
      * Franja de hitos de una fila: un punto por hito, en orden de fecha. El
@@ -393,6 +631,7 @@ function totalDe(bruto: unknown): number {
     .celda-vencimiento {
       display: block;
       white-space: normal;
+      overflow-wrap: anywhere;
     }
     .celda-vencimiento small {
       display: block;
@@ -432,6 +671,7 @@ function totalDe(bruto: unknown): number {
       display: block;
       max-width: 220px;
       white-space: normal;
+      overflow-wrap: anywhere;
     }
     .celda-mesa small {
       display: block;
@@ -442,6 +682,50 @@ function totalDe(bruto: unknown): number {
     .celda-avance {
       color: var(--muted);
       font-size: 12.5px;
+    }
+    .celda-estado-cuatro {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 150px;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+    .estado-cuatro-texto {
+      color: var(--ink-2);
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .estado-cuatro-barra {
+      display: block;
+      height: 6px;
+      overflow: hidden;
+      border-radius: 4px;
+      background: var(--line);
+    }
+    .estado-cuatro-barra i {
+      display: block;
+      height: 100%;
+      border-radius: 4px;
+      background: var(--green);
+    }
+    .celda-estado-cuatro small {
+      color: var(--muted);
+      font-size: 11.5px;
+    }
+    .estado-cuatro-vencidos {
+      color: var(--red);
+    }
+    .celda-area {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+    .celda-area small {
+      color: var(--muted);
+      font-size: 11.5px;
     }
     /* La franja dejó el bloque de redacción: ahora acompaña al resumen de hitos. */
     .celda-hitos {
@@ -467,10 +751,12 @@ function totalDe(bruto: unknown): number {
     .anexo-observaciones {
       display: block;
       min-width: 220px;
+      max-width: 320px;
       color: var(--muted);
       font-size: 12px;
       line-height: 1.4;
       white-space: normal;
+      overflow-wrap: anywhere;
     }
 
     /* La papelera la nombra el código, no una acción: conserva su ancho menor. */
@@ -684,6 +970,110 @@ function totalDe(bruto: unknown): number {
       font-size: 12px;
       line-height: 1.5;
     }
+    .seg-badge {
+      display: inline-flex;
+      align-items: center;
+      width: max-content;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .seg-cumplido {
+      background: #f5f7f8;
+      color: #8b97a1;
+    }
+    .seg-desestimado {
+      background: #eef1f4;
+      color: #5d6d7c;
+    }
+    .seg-incumplido {
+      background: var(--red-pale, #fbeceb);
+      color: var(--red, #ad4d46);
+    }
+    .seg-en-proceso {
+      background: var(--green-pale, #e9f5ef);
+      color: var(--green, #34785b);
+    }
+    .seg-sin-informacion {
+      background: transparent;
+      color: var(--muted);
+    }
+    .seg-signo {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 14px;
+      height: 14px;
+      margin-right: 4px;
+      border-radius: 50%;
+      background: var(--red, #ad4d46);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      line-height: 1;
+    }
+    .clima-badge {
+      display: inline-flex;
+      align-items: center;
+      width: max-content;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .clima-alineado {
+      background: #e7f4ec;
+      color: #1f6b3a;
+    }
+    .clima-tension {
+      background: #fdf3dc;
+      color: #8a5a12;
+    }
+    .clima-cuestionado {
+      background: #fdeceb;
+      color: #a3402f;
+    }
+    .clima-sin-dato {
+      background: var(--canvas, #f1f4f7);
+      color: var(--muted, #5d6d7c);
+    }
+    .alerta-mini {
+      display: inline-flex;
+      align-items: center;
+      width: max-content;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #fdeceb;
+      color: #a3402f;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .alerta-ok-mini {
+      display: inline-flex;
+      align-items: center;
+      width: max-content;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #e7f4ec;
+      color: #1f6b3a;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .legado-sin-fuente {
+      color: #8a5a12;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+    .celda-fuente {
+      max-width: 220px;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
   `,
 })
 export class CompromisosPage {
@@ -710,179 +1100,172 @@ export class CompromisosPage {
   /** Error al resolver `?abrir`; se puede reintentar sin recargar la página. */
   readonly errorApertura = signal<string | null>(null);
 
-  private readonly franja = viewChild(CompromisosFranjaComponent);
   private readonly http = inject(HttpClient);
   private readonly capacidades = inject(CapacidadesService);
+  private readonly sector = inject(SectorService);
 
   /** La papelera sólo se ofrece a quien puede anular y restaurar. */
   readonly puedeVerPapelera = this.capacidades.puedeEliminar;
 
   readonly estados = ESTADOS_COMPROMISO as readonly string[];
   readonly tipos = TIPOS_COMPROMISO as readonly string[];
+  readonly estadosSeguimiento = ESTADOS_SEGUIMIENTO;
+  readonly climasSociales = CLIMAS_SOCIALES;
+  readonly respaldosDirectivos = RESPALDOS_DIRECTIVOS;
+  readonly legitimidades = LEGITIMIDADES;
+  readonly riesgosNivel = RIESGOS_NIVEL;
+  readonly expectativasConfianza = EXPECTATIVAS_CONFIANZA;
+  readonly percepcionesActores = PERCEPCIONES_ACTORES;
+  readonly puedeVerTablero = this.capacidades.puedeVerTableroPolitico;
+
+  private readonly flags = inject(FeatureFlagsService);
+  /** Extensiones internas activas por feature flag (migración 115). */
+  readonly extAlertas21d = computed(() =>
+    this.flags.activo(FEATURE_FLAGS_COMPROMISOS.alertas21d),
+  );
+  readonly extEscalamientos = computed(() =>
+    this.flags.activo(FEATURE_FLAGS_COMPROMISOS.escalamientos),
+  );
+  readonly extDevolucion = computed(() =>
+    this.flags.activo(FEATURE_FLAGS_COMPROMISOS.devolucionActores),
+  );
+  readonly extSensemaking = computed(() =>
+    this.flags.activo(FEATURE_FLAGS_COMPROMISOS.sensemaking),
+  );
+  readonly extSesionMediacion = computed(() =>
+    this.flags.activo(FEATURE_FLAGS_COMPROMISOS.sesionMediacion),
+  );
+  readonly extIa = computed(() => this.flags.activo(FEATURE_FLAGS_COMPROMISOS.ia));
+  readonly extEnlacesExternos = computed(() =>
+    this.flags.activo(FEATURE_FLAGS_BACKEND.enlacesExternos),
+  );
 
   readonly seleccionado = signal<Compromiso | null>(null);
 
   /** Alta abierta en el panel; el panel sin compromiso es el modo alta. */
   readonly altaAbierta = signal(false);
 
+  /** Panel de filtros adicionales de la barra de búsqueda. */
+  readonly busquedaAvanzadaAbierta = signal(false);
+  private readonly filtrosBarra = viewChild<ElementRef<HTMLElement>>('filtrosBarra');
+  private readonly botonBusquedaAvanzada =
+    viewChild<ElementRef<HTMLButtonElement>>('botonBusquedaAvanzada');
+
+  /** Modal para generar un enlace de formulario de avance. */
+  readonly compartirAbierto = signal(false);
+  /** Compromisos seleccionados para el enlace de compartir. */
+  readonly compartirCompromisos = signal<readonly string[]>([]);
+
+  /** Regiones del catálogo INEI para el filtro y el modal de compartir. */
+  readonly regiones = REGIONES_UBIGEO.map((region) => region.nombre);
+
+  /** Pestañas del listado: Vigentes · Cumplidos · Desestimados · Todos. */
+  readonly tabs = [
+    { valor: 'vigentes', etiqueta: 'Vigentes' },
+    { valor: 'cumplidos', etiqueta: 'Cumplidos' },
+    { valor: 'desestimados', etiqueta: 'Desestimados' },
+    { valor: '', etiqueta: 'Todos' },
+  ] as const;
+
+  /** Catálogos para los filtros de área y temática y para el modal de compartir. */
+  private readonly catalogoRecurso = consulta<CatalogosCompromiso>({
+    fuente: () => urlApi('/v1/catalogs'),
+    esquema: aCatalogosCompromiso,
+  });
+
+  readonly unidades = computed(() => this.catalogoRecurso.valor()?.unidades ?? []);
+  readonly tematicas = computed(() => this.catalogoRecurso.valor()?.tematicas ?? []);
+
+  /** Filtros activos que se copian al formulario compartido. */
+  readonly filtrosCompartir = computed(() =>
+    parametrosConValor({
+      q: this.filtros().q,
+      estado: this.filtros().estado,
+      tipo: this.filtros().tipo,
+      mesa: this.filtros().mesa,
+      unidad: this.filtros().unidad,
+      region: this.filtros().region,
+      tematica: this.filtros().tematica,
+      tab: this.filtros().tab,
+      origen: this.filtros().origen,
+      priorizado: this.filtros().priorizado,
+      estadoSeguimiento: this.filtros().estadoSeguimiento,
+      climaSocial: this.filtros().climaSocial,
+      alertaActualizacion: this.filtros().alertaActualizacion,
+      respaldoDirectivo: this.filtros().respaldoDirectivo,
+      bloqueoCronico: this.filtros().bloqueoCronico,
+      cumplidoEnPapel: this.filtros().cumplidoEnPapel,
+      riesgoPolitico: this.filtros().riesgoPolitico,
+      legitimidad: this.filtros().legitimidad,
+      riesgoRecurrencia: this.filtros().riesgoRecurrencia,
+      expectativaConfianza: this.filtros().expectativaConfianza,
+      percepcionActores: this.filtros().percepcionActores,
+    }),
+  );
+
+
   /** Aviso posterior a un alta correcta. */
   readonly avisoCreacion = signal<string | null>(null);
 
-  /** El alta se ofrece a quien tiene permiso de escritura. */
-  readonly puedeRegistrar = this.capacidades.puedeEditar;
+  /** El alta se ofrece a quien puede escribir el seguimiento (migración 114). */
+  readonly puedeRegistrar = this.capacidades.puedeEscribirSeguimiento;
 
   /** Selección de la tabla (página visible) para exportar o anular en lote. */
   readonly seleccion = new SeleccionTabla();
 
-  /** Orden local de la página visible. */
-  readonly orden = new OrdenTabla<Compromiso>();
+  /** Orden en el servidor: `sort=columna:asc|desc` sobre todos los registros. */
+  readonly orden = crearOrdenServidorUrl({
+    leer: () => this.filtros().sort,
+    escribir: (sort) => void this.actualizar({ sort, pagina: 1 }),
+  });
 
-  private readonly accesoresCompromiso: Record<string, (compromiso: Compromiso) => unknown> = {
-    codigo: (compromiso) => compromiso.codigo,
-    compromiso: (compromiso) => compromiso.accion,
-    caso: (compromiso) => compromiso.casoCodigo,
-    unidad: (compromiso) => compromiso.unidad,
-    puntoFocal: (compromiso) => etiquetaPuntoFocal(compromiso),
-    redaccion: (compromiso) => compromiso.accion,
-    fuente: (compromiso) => compromiso.documentoOrigenId,
-    fecha: (compromiso) => compromiso.fechaInicio,
-    estado: (compromiso) => compromiso.estado,
-    // Ordenar por el mismo valor que pinta la columna «Estado de cumplimiento».
-    cumplimiento: (compromiso) => estadoCumplimientoDe(compromiso),
-    plazo: (compromiso) => resolverVencimiento(compromiso).fecha,
-    vencimiento: (compromiso) => compromiso.fechaVencimiento,
-    anulado: (compromiso) => compromiso.anuladoEn,
-    mesa: (compromiso) => compromiso.mesaCodigo ?? compromiso.mesaTitulo ?? '',
-    avance: (compromiso) => this.avanceTexto(compromiso),
-  };
-
-  readonly filasVisibles = computed(() =>
-    this.orden.ordenar(this.compromisos(), this.accesoresCompromiso),
-  );
+  readonly filasVisibles = computed(() => {
+    const cadencia = this.filtros().cadencia.trim();
+    if (!cadencia) return this.compromisos();
+    const meses = Number(cadencia);
+    if (!Number.isFinite(meses)) return this.compromisos();
+    return this.compromisos().filter((item) => (item.cadenciaMeses ?? 1) === meses);
+  });
 
   /** Ids marcados, en una referencia estable para `app-tabla`. */
   readonly idsSeleccionados = computed(() => this.seleccion.lista());
 
-  /** Columnas de la matriz del Anexo 14, en el orden del mockup. */
-  readonly columnasAnexo14: readonly ColumnaTabla[] = [
-    { clave: 'compromiso', titulo: 'Compromiso', ordenable: true },
-    { clave: 'unidad', titulo: 'Responsable', ordenable: true },
-    {
-      clave: 'fechaInicio',
-      titulo: 'Fecha de inicio',
-      formato: (valor) => this.fechaTexto(valor as string | null),
-    },
-    {
-      clave: 'plazo',
-      titulo: 'Plazo',
-      ordenable: true,
-      acceso: (fila) => resolverVencimiento(fila as Compromiso).fecha,
-      formato: (valor) => this.fechaTexto(valor as string | null),
-    },
-    { clave: 'estado', titulo: 'Estado de cumplimiento', ordenable: true },
-    {
-      clave: 'avance',
-      titulo: 'Avance',
-      acceso: (fila) => this.avanceTexto(fila as Compromiso),
-    },
-    { clave: 'observaciones', titulo: 'Observaciones' },
-  ];
 
   /** Columnas de la papelera: mismo orden que el listado de anulados. */
   readonly columnasPapelera: readonly ColumnaTabla[] = [
-    { clave: 'codigo', titulo: 'Código', ordenable: true },
-    { clave: 'compromiso', titulo: 'Compromiso', ordenable: true },
-    { clave: 'caso', titulo: 'Caso', ordenable: true },
+    { clave: 'codigo', titulo: 'Código', ancho: '150px', ordenable: true },
+    { clave: 'compromiso', titulo: 'Compromiso', ancho: '320px', ordenable: true },
+    { clave: 'caso', titulo: 'Caso', ancho: '150px', ordenable: true },
     {
       clave: 'anulado',
       titulo: 'Fecha de anulación',
+      ancho: '150px',
       ordenable: true,
       acceso: (fila) => (fila as Compromiso).anuladoEn,
       formato: (valor) => this.fechaHoraTexto(valor as string | null),
     },
-    { clave: 'accion', titulo: 'Acción' },
+    { clave: 'accion', titulo: 'Acción', ancho: '72px' },
   ];
 
   /**
-   * Columnas del listado activo, en el orden que pide el seguimiento: redacción,
-   * fuente, fecha, plazo, oficina responsable y estado de cumplimiento.
+   * Columnas del listado activo: compromiso (título + código), priorizado,
+   * estado, actualizado, área responsable, compartir y el menú de acciones.
    *
-   * El caso/espacio de diálogo, el punto focal, la validación de hitos y la
-   * evidencia viven en la versión ampliada (ficha) para no saturar la tabla.
-   * «Estado» y «Cumplimiento» no se duplican: sólo se muestra el estado
-   * derivado de cumplimiento.
+   * El resto de la información (región, tipo, clima, legitimidad, respaldo,
+   * cumplido en papel, alerta de cadencia, fuente, plazo, hitos, etc.) sigue
+   * accesible en el panel de detalle del compromiso.
    */
   readonly columnasListado: readonly ColumnaTabla[] = [
-    { clave: 'redaccion', titulo: 'Redacción', ordenable: true },
-    {
-      clave: 'fuente',
-      titulo: 'Fuente',
-      ordenable: true,
-      // El listado sólo trae el id del documento de origen; el título completo
-      // se ve en la versión ampliada. No se inventa el nombre del documento.
-      formato: (valor) => (valor ? 'Documento de origen' : '—'),
-    },
-    {
-      clave: 'fecha',
-      titulo: 'Fecha',
-      ordenable: true,
-      formato: (valor) => this.fechaTexto(valor as string | null),
-    },
-    {
-      clave: 'plazo',
-      titulo: 'Plazo',
-      ordenable: true,
-      acceso: (fila) => resolverVencimiento(fila as Compromiso).fecha,
-    },
-    {
-      clave: 'unidad',
-      titulo: 'Oficina responsable',
-      ordenable: true,
-    },
-    { clave: 'cumplimiento', titulo: 'Estado de cumplimiento', ordenable: true },
+    { clave: 'compromiso', titulo: 'Compromiso', ancho: '360px', ordenable: true },
+    { clave: 'priorizado', titulo: 'Priorizado', ancho: '100px', ordenable: true },
+    { clave: 'estadoSeguimiento', titulo: 'Estado', ancho: '130px', ordenable: true },
+    { clave: 'actualizacion', titulo: 'Actualizado', ancho: '110px', ordenable: true },
+    { clave: 'area', titulo: 'Área responsable', ancho: '150px', ordenable: true },
+    { clave: 'compartir', titulo: 'Compartir', ancho: '72px' },
+    { clave: 'acciones', titulo: '', ancho: '48px', alineacion: 'centro' },
   ];
 
-  /**
-   * Columnas del modo mesas: compromiso, espacio de diálogo, plazo, estado y
-   * avance. La primera clave reutiliza la plantilla «redaccion» (código y
-   * acción) y las demás sus plantillas de seguimiento; la fila sigue abriendo
-   * el modal de siempre.
-   */
-  readonly columnasMesas: readonly ColumnaTabla[] = [
-    { clave: 'redaccion', titulo: 'Compromiso', ordenable: true },
-    {
-      clave: 'mesa',
-      titulo: 'Espacio de diálogo',
-      ordenable: true,
-      acceso: (fila) => {
-        const compromiso = fila as Compromiso;
-        return compromiso.mesaCodigo ?? compromiso.mesaTitulo ?? '';
-      },
-    },
-    {
-      clave: 'plazo',
-      titulo: 'Plazo',
-      ordenable: true,
-      acceso: (fila) => resolverVencimiento(fila as Compromiso).fecha,
-    },
-    { clave: 'cumplimiento', titulo: 'Estado de cumplimiento', ordenable: true },
-    {
-      clave: 'avance',
-      titulo: 'Avance',
-      acceso: (fila) => this.avanceTexto(fila as Compromiso),
-    },
-  ];
 
-  /** Orden que pinta `app-tabla`; la página sigue ordenando con `OrdenTabla`. */
-  readonly ordenTabla = computed<OrdenColumna | null>(() => {
-    const clave = this.orden.columna();
-    return clave ? { clave, direccion: this.orden.direccion() } : null;
-  });
-
-  alCambiarOrden(cambio: OrdenColumna | null): void {
-    const clave = cambio?.clave ?? this.orden.columna();
-    if (clave) this.orden.alternar(clave);
-  }
 
   /** Refleja en `SeleccionTabla` lo que marca la tabla (barra de selección). */
   alCambiarSeleccion(ids: readonly string[]): void {
@@ -925,7 +1308,7 @@ export class CompromisosPage {
 
   private readonly parametros = toSignal(
     this.ruta.queryParamMap.pipe(
-      map((params) => ({
+      map((params): FiltrosCompromisos => ({
         q: params.get('q') ?? '',
         pagina: Math.max(1, Number(params.get('pagina') ?? '1') || 1),
         tamano: Math.max(1, Number(params.get('tamano') ?? String(TAMANO_PAGINA)) || TAMANO_PAGINA),
@@ -935,8 +1318,28 @@ export class CompromisosPage {
         nivelGobierno: params.get('nivelGobierno') ?? '',
         atiendeGenero: params.get('atiendeGenero') ?? '',
         unidad: params.get('unidad') ?? '',
+        region: params.get('region') ?? '',
+        regiones: params.get('regiones') ?? '',
+        usaAmbito: false,
+        tematica: params.get('tematica') ?? '',
+        tab: params.get('tab') ?? '',
+        origen: params.get('origen') ?? '',
+        priorizado: params.get('priorizado') ?? '',
+        estadoSeguimiento: params.get('estadoSeguimiento') ?? '',
+        climaSocial: params.get('climaSocial') ?? '',
+        alertaActualizacion: params.get('alertaActualizacion') ?? '',
+        respaldoDirectivo: params.get('respaldoDirectivo') ?? '',
+        bloqueoCronico: params.get('bloqueoCronico') ?? '',
+        cumplidoEnPapel: params.get('cumplidoEnPapel') ?? '',
+        riesgoPolitico: params.get('riesgoPolitico') ?? '',
+        legitimidad: params.get('legitimidad') ?? '',
+        riesgoRecurrencia: params.get('riesgoRecurrencia') ?? '',
+        expectativaConfianza: params.get('expectativaConfianza') ?? '',
+        percepcionActores: params.get('percepcionActores') ?? '',
+        cadencia: params.get('cadencia') ?? '',
         vencidos: params.get('vencidos') === '1',
         ver: params.get('ver') === 'anulados' ? 'anulados' : 'activos',
+        sort: params.get('sort') ?? '',
       })),
     ),
     {
@@ -950,13 +1353,93 @@ export class CompromisosPage {
         nivelGobierno: '',
         atiendeGenero: '',
         unidad: '',
+        region: '',
+        regiones: '',
+        usaAmbito: false,
+        tematica: '',
+        tab: '',
+        origen: '',
+        priorizado: '',
+        estadoSeguimiento: '',
+        climaSocial: '',
+        alertaActualizacion: '',
+        respaldoDirectivo: '',
+        bloqueoCronico: '',
+        cumplidoEnPapel: '',
+        riesgoPolitico: '',
+        legitimidad: '',
+        riesgoRecurrencia: '',
+        expectativaConfianza: '',
+        percepcionActores: '',
+        cadencia: '',
         vencidos: false,
         ver: 'activos',
+        sort: '',
       } satisfies FiltrosCompromisos,
     },
   );
 
-  readonly filtros = computed(() => this.parametros());
+  /** Filtros efectivos: la URL manda; si no, el ámbito de la cabecera. */
+  readonly filtros = computed<FiltrosCompromisos>(() => {
+    const raw = this.parametros();
+    const seleccion = leerRegiones(raw.regiones);
+    const delSectorista = this.sector.regiones();
+    const explicito = Boolean(raw.region) || seleccion.presente;
+    const regionesEfectivas = explicito
+      ? seleccion.presente
+        ? seleccion.regiones
+        : []
+      : delSectorista;
+    const regiones = seleccion.presente
+      ? seleccion.todas
+        ? ''
+        : seleccion.regiones.join(',')
+      : !explicito
+        ? (parametroRegiones(regionesEfectivas) ?? '')
+        : '';
+    return {
+      ...raw,
+      regiones,
+      usaAmbito: !explicito && regionesEfectivas.length > 0,
+    };
+  });
+
+  /** Regiones del sectorista activo, para el selector de la barra. */
+  readonly ambitoSectorista = computed(() => this.sector.regiones());
+  readonly etiquetaAmbito = computed(() =>
+    ayudaAmbitoSectorista(this.sector.nombreActivo(), this.ambitoSectorista()),
+  );
+  readonly valorRegion = computed(() => {
+    const filtros = this.filtros();
+    if (filtros.usaAmbito) return '__ambito__';
+    if (filtros.region) return filtros.region;
+    if (filtros.regiones) return '__multi__';
+    return '';
+  });
+
+  /** Cuántos filtros de la búsqueda avanzada están activos. */
+  readonly filtrosAvanzadosActivos = computed(() => {
+    const filtros = this.filtros();
+    return [
+      filtros.tipo,
+      filtros.origen,
+      filtros.priorizado,
+      filtros.estadoSeguimiento,
+      filtros.climaSocial,
+      filtros.alertaActualizacion,
+      filtros.respaldoDirectivo,
+      filtros.legitimidad,
+      filtros.riesgoPolitico,
+      filtros.bloqueoCronico,
+      filtros.cumplidoEnPapel,
+      filtros.riesgoRecurrencia,
+      filtros.expectativaConfianza,
+      filtros.percepcionActores,
+      filtros.cadencia,
+      filtros.mesa,
+      filtros.tematica,
+    ].filter(Boolean).length;
+  });
 
   /**
    * Filtros, búsqueda y orden vigentes, con los nombres que acepta
@@ -973,6 +1456,24 @@ export class CompromisosPage {
       nivelGobierno: filtros.nivelGobierno,
       atiendeGenero: filtros.atiendeGenero,
       unidad: filtros.unidad,
+      region: filtros.region,
+      regiones: filtros.regiones,
+      tematica: filtros.tematica,
+      tab: filtros.tab,
+      origen: filtros.origen,
+      priorizado: filtros.priorizado,
+      estadoSeguimiento: filtros.estadoSeguimiento,
+      climaSocial: filtros.climaSocial,
+      alertaActualizacion: filtros.alertaActualizacion,
+      respaldoDirectivo: filtros.respaldoDirectivo,
+      bloqueoCronico: filtros.bloqueoCronico,
+      cumplidoEnPapel: filtros.cumplidoEnPapel,
+      riesgoPolitico: filtros.riesgoPolitico,
+      legitimidad: filtros.legitimidad,
+      riesgoRecurrencia: filtros.riesgoRecurrencia,
+      expectativaConfianza: filtros.expectativaConfianza,
+      percepcionActores: filtros.percepcionActores,
+      mesa: filtros.mesa,
     };
 
     if (this.vistaCalendario()) {
@@ -981,43 +1482,101 @@ export class CompromisosPage {
       parametros['vencimiento_hasta'] = calendario.hasta;
     }
 
-    // El modo mesas exporta el mismo recorte que lista la tabla.
-    if (this.vistaMesas()) parametros['soloMesas'] = '1';
-
     return parametrosConValor(parametros);
   });
 
+  /**
+   * Franja de resumen: Vigentes (pendientes y vencidos), Cerrado
+   * (cumplidos y desestimados) y Establecidos (vigentes + cerrados). Usa el
+   * mismo sobre agregado que la vista de Indicadores y respeta los filtros
+   * activos.
+   */
+  private readonly resumenRecurso = consulta<EstadisticasCompromisos>({
+    fuente: () => {
+      if (this.verPapelera() || this.vistaEstadisticas() || this.vistaTablero()) return null;
+      return urlConParametros(urlApi('/v1/commitments/estadisticas'), this.filtrosExportacion());
+    },
+    esquema: aEstadisticasCompromisos,
+  });
+
+  readonly resumen = computed(() => this.resumenRecurso.valor());
+
+  readonly resumenVigentes = computed(() => {
+    const datos = this.resumen();
+    const pendientes = datos?.vigentesPendientes ?? 0;
+    const vencidos = datos?.vigentesVencidos ?? 0;
+    const total = pendientes + vencidos || datos?.vigentes || 0;
+    return {
+      total,
+      pendientes,
+      vencidos,
+      porcentajePendientes: total ? Math.round((pendientes / total) * 100) : 0,
+      porcentajeVencidos: total ? Math.round((vencidos / total) * 100) : 0,
+    };
+  });
+
+  /** Cerrado = Cumplidos + Desestimados. */
+  readonly resumenCerrados = computed(() => {
+    const datos = this.resumen();
+    const cumplidos = datos?.cumplidos ?? 0;
+    const desestimados = datos?.desestimados ?? 0;
+    const total = cumplidos + desestimados;
+    return {
+      total,
+      cumplidos,
+      desestimados,
+      porcentajeCumplidos: total ? Math.round((cumplidos / total) * 100) : 0,
+      porcentajeDesestimados: total ? Math.round((desestimados / total) * 100) : 0,
+    };
+  });
+
+  /** Establecidos = vigentes + cerrados. */
+  readonly resumenEstablecidos = computed(() => {
+    const datos = this.resumen();
+    const vigentes = this.resumenVigentes().total;
+    const cerrados = this.resumenCerrados().total;
+    return {
+      total: datos?.establecidos ?? vigentes + cerrados,
+      vigentes,
+      cerrados,
+    };
+  });
+
+  /** Descargas específicas de Compromisos que se ofrecen dentro del menú Exportar. */
+  readonly extrasExportacion = computed(() => {
+    const parametros = new URLSearchParams({ formato: 'xlsx' });
+    for (const [clave, valor] of Object.entries(this.filtrosExportacion())) {
+      if (valor) parametros.set(clave, valor);
+    }
+    const consulta = parametros.toString();
+    return [
+      {
+        etiqueta: 'Reporte Mensual',
+        descripcion: 'Excel (.xlsx)',
+        url: `${urlApi('/v1/export/reporte-mensual')}?${consulta}`,
+        nombre: 'avisa_reporte_mensual.xlsx',
+      },
+    ];
+  });
+
   /** `?ver=anulados`: la tabla muestra la papelera y el calendario no aplica. */
-  readonly verPapelera = computed(() => this.parametros().ver === 'anulados');
+  readonly verPapelera = computed(() => this.filtros().ver === 'anulados');
 
   /** El calendario no existe para registros anulados. */
   readonly vistaCalendario = computed(() => !this.verPapelera() && this.modo() === 'calendario');
 
-  /**
-   * Modo mesas: la tabla se acota a compromisos con espacio de diálogo
-   * (`soloMesas=1`) y añade las columnas del seguimiento de mesas. La papelera
-   * sigue siendo una tabla aparte de restauración.
-   */
-  readonly vistaMesas = computed(() => !this.verPapelera() && this.modo() === 'mesas');
 
-  /** El desglose tampoco: la papelera se lista como tabla de restauración. */
-  readonly vistaResumen = computed(() => !this.verPapelera() && this.modo() === 'resumen');
-
-  /** La matriz del equipo (Anexo 15 × Anexo 14, formato A..W) tampoco lista la papelera. */
-  readonly vistaMatriz = computed(() => !this.verPapelera() && this.modo() === 'matriz');
-
-  /** La matriz del Anexo 14 lista los compromisos con sus columnas de seguimiento. */
-  readonly vistaAnexo14 = computed(() => !this.verPapelera() && this.modo() === 'anexo14');
 
   /** La pestaña de estadísticas agrega el conjunto; tampoco lista la papelera. */
   readonly vistaEstadisticas = computed(
     () => !this.verPapelera() && this.modo() === 'estadisticas',
   );
 
-  /** Los gráficos acompañan a las vistas que listan la tabla (y su modo mesas). */
-  readonly vistaTabla = computed(
-    () => !this.verPapelera() && (this.modo() === 'tabla' || this.vistaMesas()),
+  /** Tablero político: pestaña visible para Alta Dirección, Dirección, sectorista y admin. */
+  readonly vistaTablero = computed(
+    () => !this.verPapelera() && this.modo() === 'tablero' && this.puedeVerTablero(),
   );
+
 
   /**
    * Rejilla del mes visible, de lunes a domingo. Incluye los días de los meses
@@ -1035,7 +1594,7 @@ export class CompromisosPage {
 
   private readonly recurso = consulta<Coleccion<Compromiso>>({
     fuente: () => {
-      const filtros = this.parametros();
+      const filtros = this.filtros();
       return urlConParametros(urlApi('/v1/commitments'), {
         ...paramsDePagina({ pagina: filtros.pagina, tamano: filtros.tamano }),
         anulados: filtros.ver === 'anulados' ? 'true' : '',
@@ -1046,8 +1605,24 @@ export class CompromisosPage {
         nivelGobierno: filtros.nivelGobierno,
         atiendeGenero: filtros.atiendeGenero,
         unidad: filtros.unidad,
-        // El modo mesas acota el listado a compromisos con espacio de diálogo.
-        soloMesas: this.vistaMesas() ? '1' : '',
+        region: filtros.region,
+        regiones: filtros.regiones,
+        tematica: filtros.tematica,
+        tab: filtros.tab,
+        origen: filtros.origen,
+        priorizado: filtros.priorizado,
+        estadoSeguimiento: filtros.estadoSeguimiento,
+        climaSocial: filtros.climaSocial,
+        alertaActualizacion: filtros.alertaActualizacion,
+        respaldoDirectivo: filtros.respaldoDirectivo,
+        bloqueoCronico: filtros.bloqueoCronico,
+        cumplidoEnPapel: filtros.cumplidoEnPapel,
+        riesgoPolitico: filtros.riesgoPolitico,
+        legitimidad: filtros.legitimidad,
+        riesgoRecurrencia: filtros.riesgoRecurrencia,
+        expectativaConfianza: filtros.expectativaConfianza,
+        percepcionActores: filtros.percepcionActores,
+        sort: filtros.sort,
         // «Vencidos» es el mismo corte que usa el semáforo de la fila:
         // vencimiento efectivo anterior a hoy (la API compara <= hasta).
         vencimiento_hasta: filtros.vencidos ? isoAyer() : '',
@@ -1094,87 +1669,6 @@ export class CompromisosPage {
 
   readonly mesas = computed(() => this.recursoMesas.valor() ?? []);
 
-  /**
-   * Indicadores de la pantalla (item 112): totales del servidor, no de la página
-   * visible. Cada cifra repite el recorte de filtros con un `estado` adicional (o
-   * el corte de vencidos) y lee `total` con `pageSize=1`. Se ocultan en la papelera.
-   */
-  private contar(extra: Record<string, string | undefined>) {
-    return consulta<number>({
-      fuente: () => {
-        const filtros = this.parametros();
-        return urlConParametros(urlApi('/v1/commitments'), {
-          ...paramsDePagina({ pagina: 1, tamano: 1 }),
-          anulados: filtros.ver === 'anulados' ? 'true' : '',
-          q: filtros.q,
-          estado: filtros.estado,
-          tipo: filtros.tipo,
-          mesa: filtros.mesa,
-          nivelGobierno: filtros.nivelGobierno,
-          atiendeGenero: filtros.atiendeGenero,
-          unidad: filtros.unidad,
-          soloMesas: this.vistaMesas() ? '1' : '',
-          vencimiento_hasta: filtros.vencidos ? isoAyer() : '',
-          ...extra,
-        });
-      },
-      esquema: totalDe,
-    });
-  }
-
-  /*
-   * Cuatro cifras, cada una independiente de la dimensión que representa:
-   * «compromisos» ignora estado y vencidos; «cumplidos» y «en proceso» fijan su
-   * estado; «vencidos» aplica el mismo corte de vencimiento efectivo que el
-   * semáforo de la tabla. «Sin hitos» y «sin validar» no se muestran porque la
-   * API no ofrece ni filtro ni agregado para ellos.
-   */
-  private readonly todosRec = this.contar({ estado: undefined, vencimiento_hasta: undefined });
-  private readonly cumplidosRec = this.contar({
-    estado: 'Cumplido',
-    vencimiento_hasta: undefined,
-  });
-  private readonly enProcesoRec = this.contar({
-    estado: 'En proceso',
-    vencimiento_hasta: undefined,
-  });
-  private readonly vencidosRec = this.contar({ estado: undefined, vencimiento_hasta: isoAyer() });
-
-  /**
-   * Texto de una cifra: «…» mientras la consulta no resuelve y «—» sólo si
-   * falló. Antes cualquier valor ausente (incluida la carga) se pintaba «—»,
-   * que se leía como un cero desconocido.
-   */
-  private textoCifra(recurso: Consulta<number>): string {
-    if (recurso.estado() === 'error') return '—';
-    const valor = recurso.valor();
-    return valor === undefined ? '…' : String(valor);
-  }
-
-  readonly cifraCompromisos = computed(() => this.textoCifra(this.todosRec));
-  readonly cifraCumplidos = computed(() => this.textoCifra(this.cumplidosRec));
-  readonly cifraEnProceso = computed(() => this.textoCifra(this.enProcesoRec));
-  readonly cifraVencidos = computed(() => this.textoCifra(this.vencidosRec));
-
-  /** Cifra que corresponde al filtro vigente; se marca con `aria-pressed`. */
-  readonly indicadorActivo = computed<IndicadorCompromisos>(() => {
-    const { estado, vencidos } = this.parametros();
-    if (vencidos) return 'vencidos';
-    if (estado === 'Cumplido') return 'cumplido';
-    if (estado === 'En proceso') return 'enProceso';
-    return 'todos';
-  });
-
-  /** Cada cifra filtra la tabla: fija su dimensión y reinicia la paginación. */
-  filtrarIndicador(indicador: IndicadorCompromisos): void {
-    const cambios: Partial<FiltrosCompromisos> = { pagina: 1, estado: '', vencidos: false };
-    if (indicador === 'cumplido') cambios.estado = 'Cumplido';
-    if (indicador === 'enProceso') cambios.estado = 'En proceso';
-    if (indicador === 'vencidos') cambios.vencidos = true;
-    // Las cifras describen la tabla; si se pulsa desde otra vista, se vuelve a ella.
-    this.modo.set('tabla');
-    void this.actualizar(cambios);
-  }
 
   /**
    * El calendario no pagina de 25 en 25: pide el rango completo de la rejilla
@@ -1185,7 +1679,7 @@ export class CompromisosPage {
     fuente: () => {
       if (!this.vistaCalendario()) return null;
 
-      const filtros = this.parametros();
+      const filtros = this.filtros();
       const rango = this.rejilla();
 
       return urlConParametros(urlApi('/v1/commitments'), {
@@ -1199,6 +1693,23 @@ export class CompromisosPage {
         nivelGobierno: filtros.nivelGobierno,
         atiendeGenero: filtros.atiendeGenero,
         unidad: filtros.unidad,
+        region: filtros.region,
+        regiones: filtros.regiones,
+        tematica: filtros.tematica,
+        tab: filtros.tab,
+        origen: filtros.origen,
+        priorizado: filtros.priorizado,
+        estadoSeguimiento: filtros.estadoSeguimiento,
+        climaSocial: filtros.climaSocial,
+        alertaActualizacion: filtros.alertaActualizacion,
+        respaldoDirectivo: filtros.respaldoDirectivo,
+        bloqueoCronico: filtros.bloqueoCronico,
+        cumplidoEnPapel: filtros.cumplidoEnPapel,
+        riesgoPolitico: filtros.riesgoPolitico,
+        legitimidad: filtros.legitimidad,
+        riesgoRecurrencia: filtros.riesgoRecurrencia,
+        expectativaConfianza: filtros.expectativaConfianza,
+        percepcionActores: filtros.percepcionActores,
       });
     },
     esquema: (bruto) => {
@@ -1215,57 +1726,6 @@ export class CompromisosPage {
   readonly estadoCalendario = this.recursoCalendario.estado;
   readonly errorCalendario = this.recursoCalendario.error;
 
-  /**
-   * Conjunto filtrado para el desglose por responsable y nivel de gobierno. Se
-   * calcula sobre lo que devuelve el filtro, no sobre la página: se pide el tope
-   * de la API y, si quedan filas fuera, la pantalla lo avisa (misma regla que
-   * el calendario) en lugar de inventar el resto.
-   */
-  private readonly recursoResumen = consulta<Coleccion<Compromiso>>({
-    fuente: () => {
-      if (!this.vistaResumen()) return null;
-
-      const filtros = this.parametros();
-
-      return urlConParametros(urlApi('/v1/commitments'), {
-        ...paramsDePagina({ pagina: 1, tamano: TAMANO_DESGLOSE }),
-        q: filtros.q,
-        estado: filtros.estado,
-        tipo: filtros.tipo,
-        mesa: filtros.mesa,
-        nivelGobierno: filtros.nivelGobierno,
-        atiendeGenero: filtros.atiendeGenero,
-        unidad: filtros.unidad,
-      });
-    },
-    esquema: (bruto) => {
-      const coleccion = normalizarColeccion<unknown>(bruto);
-      return {
-        ...coleccion,
-        elementos: coleccion.elementos.map(aCompromiso),
-      } satisfies Coleccion<Compromiso>;
-    },
-  });
-
-  readonly compromisosResumen = computed(() => this.recursoResumen.valor()?.elementos ?? []);
-  readonly totalResumen = computed(() => this.recursoResumen.valor()?.total ?? 0);
-  readonly estadoResumen = this.recursoResumen.estado;
-  readonly errorResumen = this.recursoResumen.error;
-
-  /** `true` cuando el filtro devuelve más filas que el tope leído. */
-  readonly desgloseTruncado = computed(
-    () => this.totalResumen() > this.compromisosResumen().length,
-  );
-
-  readonly desgloseResponsable = computed(() =>
-    agruparPor(this.compromisosResumen(), (compromiso) => compromiso.unidad ?? '—'),
-  );
-
-  readonly desgloseNivel = computed(() =>
-    agruparPor(this.compromisosResumen(), (compromiso) =>
-      etiquetaNivelGobierno(compromiso.nivelGobierno),
-    ),
-  );
 
   readonly maxPastillas = MAX_PASTILLAS;
   readonly diasSemana = DIAS_SEMANA;
@@ -1364,6 +1824,46 @@ export class CompromisosPage {
     }, 300);
   }
 
+  /** Abre o cierra el panel de filtros adicionales de la barra. */
+  alternarBusquedaAvanzada(evento: MouseEvent): void {
+    evento.stopPropagation();
+    if (this.busquedaAvanzadaAbierta()) {
+      this.cerrarBusquedaAvanzada(true);
+      return;
+    }
+    this.busquedaAvanzadaAbierta.set(true);
+    this.escucharBusquedaAvanzada(true);
+  }
+
+  cerrarBusquedaAvanzada(enfocar = false): void {
+    if (!this.busquedaAvanzadaAbierta()) return;
+    this.escucharBusquedaAvanzada(false);
+    this.busquedaAvanzadaAbierta.set(false);
+    if (enfocar) this.botonBusquedaAvanzada()?.nativeElement.focus();
+  }
+
+  private readonly cerrarAvanzadaFuera = (evento: MouseEvent): void => {
+    const destino = evento.target as Node | null;
+    const barra = this.filtrosBarra()?.nativeElement;
+    if (!destino || !barra || !barra.contains(destino)) this.cerrarBusquedaAvanzada();
+  };
+
+  private readonly cerrarAvanzadaTecla = (evento: KeyboardEvent): void => {
+    if (evento.key !== 'Escape') return;
+    evento.stopPropagation();
+    this.cerrarBusquedaAvanzada(true);
+  };
+
+  private escucharBusquedaAvanzada(activo: boolean): void {
+    if (activo) {
+      document.addEventListener('click', this.cerrarAvanzadaFuera);
+      document.addEventListener('keydown', this.cerrarAvanzadaTecla);
+      return;
+    }
+    document.removeEventListener('click', this.cerrarAvanzadaFuera);
+    document.removeEventListener('keydown', this.cerrarAvanzadaTecla);
+  }
+
   filtrarEstado(evento: Event): void {
     // Elegir un estado a mano descarta el corte de «vencidos» de la franja.
     void this.actualizar({ estado: this.valorDe(evento), vencidos: false, pagina: 1 });
@@ -1375,6 +1875,221 @@ export class CompromisosPage {
 
   filtrarMesa(evento: Event): void {
     void this.actualizar({ mesa: this.valorDe(evento), pagina: 1 });
+  }
+
+  filtrarRegion(evento: Event): void {
+    const valor = this.valorDe(evento);
+    if (valor === '__multi__') return;
+    if (valor === '__ambito__') {
+      void this.actualizar({ region: '', regiones: '', pagina: 1 });
+      return;
+    }
+    if (valor === '') {
+      void this.actualizar({ region: '', regiones: 'todos', pagina: 1 });
+      return;
+    }
+    void this.actualizar({ region: valor, regiones: '', pagina: 1 });
+  }
+
+  filtrarTematica(evento: Event): void {
+    void this.actualizar({ tematica: this.valorDe(evento), pagina: 1 });
+  }
+
+  filtrarOrigen(evento: Event): void {
+    void this.actualizar({ origen: this.valorDe(evento), pagina: 1 });
+  }
+
+  filtrarPriorizado(evento: Event): void {
+    void this.actualizar({ priorizado: this.valorDe(evento), pagina: 1 });
+  }
+
+  filtrarUnidad(evento: Event): void {
+    void this.actualizar({ unidad: this.valorDe(evento), pagina: 1 });
+  }
+
+  filtrarEstadoSeguimiento(evento: Event): void {
+    void this.actualizar({ estadoSeguimiento: this.valorDe(evento), pagina: 1 });
+  }
+
+  filtrarClima(evento: Event): void {
+    void this.actualizar({ climaSocial: this.valorDe(evento), pagina: 1 });
+  }
+
+  filtrarAlerta(evento: Event): void {
+    void this.actualizar({ alertaActualizacion: this.valorDe(evento), pagina: 1 });
+  }
+
+  filtrarCadencia(evento: Event): void {
+    void this.actualizar({ cadencia: this.valorDe(evento), pagina: 1 });
+  }
+
+  filtrarRespaldo(evento: Event): void {
+    void this.actualizar({ respaldoDirectivo: this.valorDe(evento), pagina: 1 });
+  }
+
+  filtrarBloqueoCronico(evento: Event): void {
+    void this.actualizar({ bloqueoCronico: this.valorDe(evento), pagina: 1 });
+  }
+
+  filtrarCumplidoEnPapel(evento: Event): void {
+    void this.actualizar({ cumplidoEnPapel: this.valorDe(evento), pagina: 1 });
+  }
+
+  filtrarRiesgoPolitico(evento: Event): void {
+    void this.actualizar({ riesgoPolitico: this.valorDe(evento), pagina: 1 });
+  }
+
+  filtrarLegitimidad(evento: Event): void {
+    void this.actualizar({ legitimidad: this.valorDe(evento), pagina: 1 });
+  }
+
+  filtrarRiesgoRecurrencia(evento: Event): void {
+    void this.actualizar({ riesgoRecurrencia: this.valorDe(evento), pagina: 1 });
+  }
+
+  filtrarExpectativa(evento: Event): void {
+    void this.actualizar({ expectativaConfianza: this.valorDe(evento), pagina: 1 });
+  }
+
+  filtrarPercepcion(evento: Event): void {
+    void this.actualizar({ percepcionActores: this.valorDe(evento), pagina: 1 });
+  }
+
+  readonly etiquetaEstadoSeg = etiquetaEstadoSeguimiento;
+  readonly etiquetaClimaSeg = etiquetaClima;
+  readonly claseEstadoSeg = claseEstadoSeguimiento;
+
+  /**
+   * Rótulo del badge de estado: usa las mismas categorías que la franja de
+   * resumen (pendiente / vencido / cumplido / desestimado). «Sin información»
+   * no pinta badge.
+   */
+  etiquetaEstadoBadge(estado: EstadoSeguimiento): string {
+    switch (estado) {
+      case 'en_proceso':
+        return 'Pendiente';
+      case 'incumplido':
+        return 'Vencido';
+      case 'cumplido':
+        return 'Cumplido';
+      case 'desestimado':
+        return 'Desestimado';
+      default:
+        return '';
+    }
+  }
+
+  /**
+   * «Actualizado» sólo aplica a compromisos vigentes (en proceso o vencido).
+   * Para el resto queda vacío. En vigentes: «Sí» si no hay alerta de cadencia
+   * vencida y «No» si la hay.
+   */
+  actualizadoTexto(compromiso: Compromiso): string {
+    const vigente =
+      compromiso.estadoSeguimiento === 'en_proceso' ||
+      compromiso.estadoSeguimiento === 'incumplido';
+    if (!vigente) return '';
+    return compromiso.alertaActualizacion ? 'No' : 'Sí';
+  }
+
+  actualizadoClase(compromiso: Compromiso): string {
+    const texto = this.actualizadoTexto(compromiso);
+    if (texto === 'Sí') return 'actualizado-si';
+    if (texto === 'No') return 'actualizado-no';
+    return '';
+  }
+
+  /** Acciones del menú hamburguesa de una fila, según permisos. */
+  accionesFila(compromiso: Compromiso): readonly AccionMenuCompromiso[] {
+    const acciones: AccionMenuCompromiso[] = [
+      { id: 'ver', etiqueta: 'Ver registro', seccion: 'Registro' },
+    ];
+    if (this.puedeEditarCompromiso(compromiso)) {
+      acciones.push({ id: 'editar', etiqueta: 'Edición', seccion: 'Registro' });
+    }
+    if (this.extEnlacesExternos()) {
+      acciones.push({ id: 'compartir', etiqueta: 'Compartir', seccion: 'Otras acciones' });
+    }
+    return acciones;
+  }
+
+  puedeEditarCompromiso(compromiso: Compromiso): boolean {
+    return (
+      this.puedeRegistrar() && this.capacidades.puedeModificar(compromiso.clasificacion)
+    );
+  }
+
+  accionFila(compromiso: Compromiso, id: IdAccionCompromiso): void {
+    switch (id) {
+      case 'ver':
+        this.abrir(compromiso);
+        break;
+      case 'editar':
+        this.abrirEdicion(compromiso);
+        break;
+      case 'compartir':
+        this.abrirCompartir(compromiso);
+        break;
+    }
+  }
+
+  /** Abre el panel y lleva la vista a la sección de actualización. */
+  abrirEdicion(compromiso: Compromiso): void {
+    if (!this.puedeEditarCompromiso(compromiso)) return;
+    this.abrir(compromiso);
+    setTimeout(() => {
+      document
+        .querySelector('.act-form')
+        ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 150);
+  }
+  readonly claseClimaSeg = claseClima;
+  readonly etiquetaRespaldo = etiquetaRespaldoDirectivo;
+  readonly claseRespaldo = claseRespaldoDirectivo;
+  readonly etiquetaLegitimidad = etiquetaLegitimidad;
+  readonly claseLegitimidad = claseLegitimidad;
+  readonly etiquetaRiesgo = etiquetaRiesgoNivel;
+  readonly claseRiesgo = claseRiesgoNivel;
+  readonly etiquetaExpectativa = etiquetaExpectativaConfianza;
+  readonly claseExpectativa = claseExpectativaConfianza;
+  readonly etiquetaPercepcion = etiquetaPercepcionActores;
+  readonly clasePercepcion = clasePercepcionActores;
+
+  cambiarTab(tab: string): void {
+    void this.actualizar({ tab, pagina: 1 });
+  }
+
+  abrirCompartir(compromiso?: Compromiso): void {
+    this.compartirCompromisos.set(compromiso ? [compromiso.id] : []);
+    this.compartirAbierto.set(true);
+  }
+
+  /** Comparte un formulario sólo con los compromisos marcados en la tabla. */
+  abrirCompartirSeleccion(): void {
+    const ids = this.seleccion.lista();
+    if (ids.length === 0) return;
+    this.compartirCompromisos.set(ids);
+    this.compartirAbierto.set(true);
+  }
+
+  cerrarCompartir(): void {
+    this.compartirAbierto.set(false);
+    this.compartirCompromisos.set([]);
+  }
+
+  /** Estado del compromiso en el modelo de cuatro estados. */
+  estadoCuatro(compromiso: Compromiso): string {
+    return etiquetaEstadoCuatro(estadoCuatroDe(compromiso));
+  }
+
+  /** Porcentaje de avance: cumplidos ÷ hitos no desestimados × 100. */
+  progreso(compromiso: Compromiso): number {
+    return progresoHitosDe(compromiso.hitos);
+  }
+
+  /** Cantidad de hitos vencidos del compromiso. */
+  hitosVencidos(compromiso: Compromiso): number {
+    return hitosVencidosDe(compromiso.hitos);
   }
 
   /** Quita el filtro de oficina que pudo llegar desde el ranking de la franja. */
@@ -1392,17 +2107,14 @@ export class CompromisosPage {
 
   cambiarModo(modo: ModoVista): void {
     this.modo.set(modo);
+    // La selección sólo existe en la tabla; al salir de ella no debe quedar
+    // una barra de acciones ni el botón de compartir apuntando a filas ocultas.
+    if (modo !== 'tabla') this.seleccion.limpiar();
     const cambios: Partial<FiltrosCompromisos> = {};
-    // «Vencidos» sólo filtra las vistas que listan la tabla; en calendario,
-    // resumen o matriz no aplica.
-    if (modo !== 'tabla' && modo !== 'mesas' && modo !== 'anexo14' && this.parametros().vencidos) {
+    // «Vencidos» sólo filtra las vistas que listan la tabla; en calendario o
+    // indicadores no aplica.
+    if (modo !== 'tabla' && this.filtros().vencidos) {
       cambios.vencidos = false;
-    }
-    // En mesas el espacio de diálogo es la propia vista: el select se oculta y
-    // su filtro no puede quedar activo sin un control visible.
-    if (modo === 'mesas' && this.parametros().mesa) {
-      cambios.mesa = '';
-      cambios.pagina = 1;
     }
     if (Object.keys(cambios).length > 0) void this.actualizar(cambios);
   }
@@ -1412,6 +2124,7 @@ export class CompromisosPage {
     this.cerrarPanel();
     this.cerrarAlta();
     this.cerrarAnulacion();
+    this.seleccion.limpiar();
     // La papelera oculta la franja: no puede quedar un filtro de vencidos invisible.
     void this.actualizar({ ver, vencidos: false, pagina: 1 });
   }
@@ -1443,15 +2156,6 @@ export class CompromisosPage {
     this.recursoCalendario.recargar();
   }
 
-  recargarResumen(): void {
-    this.recursoResumen.recargar();
-  }
-
-  /** Porcentaje de una fila del desglose sobre el conjunto leído. */
-  porcentaje(cantidad: number): number {
-    const base = this.compromisosResumen().length;
-    return base ? Math.round((cantidad / base) * 100) : 0;
-  }
 
   limpiar(): void {
     void this.router.navigate([], {
@@ -1500,7 +2204,10 @@ export class CompromisosPage {
 
   constructor() {
     // Una navegación de filtro pendiente no debe ejecutarse tras salir.
-    inject(DestroyRef).onDestroy(() => clearTimeout(this.temporizador));
+    inject(DestroyRef).onDestroy(() => {
+      clearTimeout(this.temporizador);
+      this.escucharBusquedaAvanzada(false);
+    });
 
     effect(() => {
       if (this.registroSolicitado() !== 'compromiso') return;
@@ -1525,6 +2232,8 @@ export class CompromisosPage {
       this.aperturaEnCurso = referencia;
       this.abrirPorReferencia(referencia);
     });
+
+    void this.flags.cargar();
   }
 
   /**
@@ -1584,11 +2293,10 @@ export class CompromisosPage {
     this.alActualizar();
   }
 
+
   alActualizar(): void {
     this.recurso.recargar();
-    this.franja()?.recargar();
     if (this.vistaCalendario()) this.recursoCalendario.recargar();
-    if (this.vistaResumen()) this.recursoResumen.recargar();
   }
 
   /** Anular exige el privilegio de anulación y escritura sobre la clasificación. */
@@ -1755,15 +2463,6 @@ export class CompromisosPage {
     return estadoCumplimientoDe(compromiso);
   }
 
-  /** Plazo efectivo de una fila del Anexo 14 (fecha manual o del próximo hito). */
-  filaPlazo(fila: Compromiso): string | null {
-    return resolverVencimiento(fila).fecha;
-  }
-
-  /** Procedencia del plazo efectivo, para la nota de la celda. */
-  filaPlazoOrigen(fila: Compromiso): OrigenVencimiento {
-    return resolverVencimiento(fila).origen;
-  }
 
   /**
    * Avance del Anexo 14: hitos cumplidos sobre hitos registrados del
@@ -1776,16 +2475,6 @@ export class CompromisosPage {
     return `${cumplidos}/${total} hitos cumplidos`;
   }
 
-  /**
-   * La matriz del Anexo 14 no tiene columna de observaciones y AVISA no guarda
-   * texto libre por compromiso: se muestra sólo lo declarado, sin inventar.
-   */
-  observacionesTexto(compromiso: Compromiso): string {
-    const partes = [`Vencimiento: ${situacionDe(compromiso).etiqueta}`];
-    if (compromiso.tematica) partes.push(`Temática: ${compromiso.tematica}`);
-    if (compromiso.alcance) partes.push(`Alcance: ${compromiso.alcance}`);
-    return partes.join(' · ');
-  }
 
   origenTexto(origen: OrigenVencimiento): string {
     if (origen === 'manual') return 'Fecha manual';
@@ -1838,7 +2527,9 @@ export class CompromisosPage {
   }
 
   private actualizar(cambios: Partial<FiltrosCompromisos>): void {
-    const siguiente = { ...this.parametros(), ...cambios };
+    const siguiente = { ...this.filtros(), ...cambios };
+    const regionUrl = this.ruta.snapshot.queryParamMap.get('region');
+    const regionesUrl = this.ruta.snapshot.queryParamMap.get('regiones');
 
     void this.router.navigate([], {
       relativeTo: this.ruta,
@@ -1852,8 +2543,29 @@ export class CompromisosPage {
         nivelGobierno: siguiente.nivelGobierno || null,
         atiendeGenero: siguiente.atiendeGenero || null,
         unidad: siguiente.unidad || null,
+        region:
+          cambios.region !== undefined ? siguiente.region || null : regionUrl,
+        regiones:
+          cambios.regiones !== undefined ? siguiente.regiones || null : regionesUrl,
+        tematica: siguiente.tematica || null,
+        tab: siguiente.tab || null,
+        origen: siguiente.origen || null,
+        priorizado: siguiente.priorizado || null,
+        estadoSeguimiento: siguiente.estadoSeguimiento || null,
+        climaSocial: siguiente.climaSocial || null,
+        alertaActualizacion: siguiente.alertaActualizacion || null,
+        respaldoDirectivo: siguiente.respaldoDirectivo || null,
+        bloqueoCronico: siguiente.bloqueoCronico || null,
+        cumplidoEnPapel: siguiente.cumplidoEnPapel || null,
+        riesgoPolitico: siguiente.riesgoPolitico || null,
+        legitimidad: siguiente.legitimidad || null,
+        riesgoRecurrencia: siguiente.riesgoRecurrencia || null,
+        expectativaConfianza: siguiente.expectativaConfianza || null,
+        percepcionActores: siguiente.percepcionActores || null,
+        cadencia: siguiente.cadencia || null,
         vencidos: siguiente.vencidos ? '1' : null,
         ver: siguiente.ver === 'anulados' ? 'anulados' : null,
+        sort: siguiente.sort || null,
       },
       queryParamsHandling: 'merge',
       replaceUrl: true,

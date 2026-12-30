@@ -7,6 +7,7 @@ import {
   requireSession,
 } from "@/lib/db/http";
 import { listarReuniones } from "@/lib/db/repos/resultados";
+import { leerRegionesParam } from "@/lib/db/repos/regiones-filtro";
 import { withSession } from "@/lib/db/tenant";
 
 export const runtime = "nodejs";
@@ -27,10 +28,14 @@ export async function GET(request: Request) {
     const params = queryParams(request);
     const { page, pageSize } = leerPagina(params);
     const q = params.get("q") ?? undefined;
+    const sort = params.get("sort") ?? undefined;
+    const region = params.get("region")?.trim() || undefined;
+    const regiones = leerRegionesParam(params.get("regiones"));
 
     const result = await withSession(
       { usuarioId: session.uid, rolCodigo: session.rol },
-      (client) => listarReuniones(client, { q, page, pageSize }),
+      (client) =>
+        listarReuniones(client, { q, region, regiones, sort, page, pageSize }),
     );
 
     return jsonOk(conAliasDePagina(result));

@@ -1,12 +1,22 @@
 <section class="view-body" aria-labelledby="titulo-mesas">
   <header class="view-head">
     <div>
-      <h1 id="titulo-mesas">Mesas de diálogo</h1>
+      <h1 id="titulo-mesas">Espacios de Diálogo</h1>
       <p class="view-subtitle">Espacios de diálogo registrados y su vigencia</p>
+    </div>
+    <div class="view-actions">
+      <button type="button" class="button-primary" (click)="abrirAltaMesa()">
+        <app-icono nombre="documentos" [tamano]="14" />
+        Nueva mesa
+      </button>
+      <button type="button" class="button-secondary" (click)="abrirReunion()">
+        <app-icono nombre="documentos" [tamano]="14" />
+        Abrir reunión
+      </button>
     </div>
   </header>
 
-  <div class="reality-strip" role="group" aria-label="Indicadores de las mesas de diálogo">
+  <div class="reality-strip" role="group" aria-label="Indicadores de los espacios de diálogo">
     <button
       type="button"
       [attr.aria-pressed]="indicadorActivo() === 'todos'"
@@ -48,7 +58,7 @@
         type="search"
         placeholder="Buscar por código, título o ámbito"
         [value]="filtros().q"
-        aria-label="Buscar mesas de diálogo"
+        aria-label="Buscar espacios de diálogo"
         (input)="buscar($event)"
       />
     </label>
@@ -95,7 +105,9 @@
     vacio="No hay mesas que coincidan con los filtros."
     [claveFila]="'codigo'"
     [clicable]="true"
-    resumen="Mesas de diálogo y su vigencia"
+    [control]="orden"
+    [ordenServidor]="true"
+    resumen="Espacios de Diálogo y su vigencia"
     (filaClic)="alClicFila($event)"
   >
     <ng-template appCeldaTabla="mesa" let-fila>
@@ -105,6 +117,16 @@
         <span class="mesa-titulo">{{ fila.titulo }}</span>
         }
       </div>
+    </ng-template>
+
+    <ng-template appCeldaTabla="priorizado" let-fila>
+      @if (fila.priorizado) {
+      <span class="badge badge-formal" [attr.title]="fila.priorizadoOrigen === 'AUTOMATICO' ? 'Priorizado (automático)' : 'Priorizado'">
+        Priorizado
+      </span>
+      } @else {
+      <span>—</span>
+      }
     </ng-template>
 
     <ng-template appCeldaTabla="vigencia" let-fila>
@@ -129,6 +151,27 @@
     (tamanoCambia)="cambiarTamano($event)"
   />
   } } @if (seleccionada(); as codigo) {
-  <app-mesa-panel [codigo]="codigo" (cerrado)="cerrarPanel()" />
+  <app-mesa-panel
+    [codigo]="codigo"
+    (cerrado)="cerrarPanel()"
+    (abrirReunion)="abrirReunion($event)"
+    (editar)="abrirEdicionMesa($event)"
+  />
   }
 </section>
+
+@if (reunionAbierta()) {
+  <app-reunion-modal
+    [casoInicial]="casoReunion()"
+    (cerrado)="cerrarReunion()"
+    (actualizado)="alActualizarReunion()"
+  />
+}
+
+@if (mesaModalAbierta()) {
+  <app-mesa-modal
+    [mesa]="mesaEdicion()"
+    (cerrar)="cerrarModalMesa()"
+    (guardado)="alGuardarMesa()"
+  />
+}

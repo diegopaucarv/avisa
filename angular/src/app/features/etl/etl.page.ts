@@ -4,7 +4,9 @@ import { urlApi } from '../../core/config/entorno';
 import { TAMANO_PAGINA, paramsDePagina, urlConParametros } from '../../core/http/coleccion';
 import { consulta } from '../../core/http/consulta';
 import { IconoComponent } from '../../shared/ui/icono.component';
+import { crearOrdenServidorUrl } from '../../shared/ui/orden-tabla';
 import { PaginacionComponent } from '../../shared/ui/paginacion.component';
+import { ThOrdenDirective } from '../../shared/ui/th-orden.directive';
 import {
   DESTINOS,
   DESTINOS_PRINCIPALES,
@@ -51,7 +53,7 @@ const PESTANAS: readonly PestanaEtl[] = ['extraccion', 'fuentes', 'historial'];
  */
 @Component({
   selector: 'app-etl-page',
-  imports: [IconoComponent, PaginacionComponent],
+  imports: [IconoComponent, PaginacionComponent, ThOrdenDirective],
   templateUrl: './etl.page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
@@ -638,6 +640,16 @@ export class EtlPage {
   readonly migracionSeleccionada = signal<string | null>(null);
   readonly pagina = signal(1);
   readonly tamano = signal(TAMANO_PAGINA);
+  /** Orden en el servidor: `sort=clave:dir,clave:dir` sobre todos los registros. */
+  readonly ordenUrl = signal('');
+
+  readonly orden = crearOrdenServidorUrl({
+    leer: () => this.ordenUrl(),
+    escribir: (sort) => {
+      this.ordenUrl.set(sort);
+      this.pagina.set(1);
+    },
+  });
 
   private readonly resumenConsulta = consulta({
     fuente: () => urlApi('/v1/etl/resumen'),
@@ -646,10 +658,10 @@ export class EtlPage {
 
   private readonly ejecucionesConsulta = consulta({
     fuente: () =>
-      urlConParametros(
-        urlApi('/v1/etl/ejecuciones'),
-        paramsDePagina({ pagina: this.pagina(), tamano: this.tamano() }),
-      ),
+      urlConParametros(urlApi('/v1/etl/ejecuciones'), {
+        sort: this.ordenUrl(),
+        ...paramsDePagina({ pagina: this.pagina(), tamano: this.tamano() }),
+      }),
     esquema: (bruto) => aEjecucionColeccion(bruto),
   });
 

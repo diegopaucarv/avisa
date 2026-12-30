@@ -4,7 +4,12 @@ import { auditChange } from "../audit";
 import { filtroTexto } from "../busqueda";
 import { nextSequentialCode } from "../codes";
 import { ApiError } from "../errors";
+import { ordenTexto, parsearOrdenLegado } from "../orden";
 import { anularRegistro, restaurarRegistro } from "./anulacion";
+import { filtroRegionesSql } from "./regiones-filtro";
+
+const UUID_RE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /**
  * `core.documentos.estado` es texto libre (`varchar(40)`, sin CHECK). Los
@@ -52,6 +57,10 @@ const DOCUMENT_SELECT = `
   d.responsable_usuario_id,
   ur.nombre as responsable_nombre,
   d.reunion_id,
+  d.mesa_id,
+  d.compromiso_id,
+  d.alerta_id,
+  d.demanda_id,
   d.distrito_id,
   d.anulado_en as anulado_en,
   d.motivo_anulacion as motivo_anulacion,
@@ -64,15 +73,34 @@ const DOCUMENT_FROM = `
   from core.documentos d
   left join core.cat_tipos_documento td on td.id = d.tipo_id
   left join core.casos c on c.id = d.caso_id
+  left join core.distritos dd on dd.id = d.distrito_id
+  left join core.provincias dp on dp.id = dd.provincia_id
+  left join core.regiones rd on rd.id = dp.region_id
+  left join core.regiones rp on rp.id = c.region_principal_id
+  left join lateral (
+    select rg.nombre
+      from core.caso_regiones cr
+      join core.regiones rg on rg.id = cr.region_id
+     where cr.caso_id = c.id
+     order by cr.es_principal desc, rg.nombre
+     limit 1
+  ) reg on true
   left join core.usuarios ua on ua.id = d.anulado_por
   left join core.usuarios ur on ur.id = d.responsable_usuario_id
 `;
+
+/** Región del documento: su distrito, o la heredada del caso vinculado. */
+const DOCUMENT_REGION = "coalesce(rd.nombre, reg.nombre, rp.nombre)";
 
 export type DocumentListQuery = {
   q?: string;
   caso?: string;
   tipo?: string;
   estado?: string;
+  /** Región del documento o heredada del caso vinculado. */
+  region?: string;
+  /** Varias regiones (regiones del sectorista elegido en la cabecera). */
+  regiones?: string[];
   sort?: string;
   /**
    * `true` lista la papelera: añade `anulado_en is not null`. Requiere abrir
@@ -119,6 +147,10 @@ export type DocumentListItem = {
   /** Nombre legible del responsable; `null` si no se puede resolver. */
   responsableNombre: string | null;
   reunionId: string | null;
+  mesaId: string | null;
+  compromisoId: string | null;
+  alertaId: string | null;
+  demandaId: string | null;
   distritoId: number | null;
   /** Fecha de anulación en ISO 8601, o `null` si el documento está vigente. */
   anuladoEn: string | null;
@@ -186,6 +218,40 @@ const SORTS: Record<string, string> = {
   code: "d.codigo",
 };
 
+/** Columnas ordenables (`sort=columna:asc|desc`) sobre todos los registros. */
+const SORTS_DOCUMENTOS: Record<string, string> = {
+  codigo: ordenTexto("coalesce(d.codigo, '')"),
+  titulo: ordenTexto("coalesce(d.titulo, '')"),
+  tipo: ordenTexto("coalesce(td.nombre, td.codigo, '')"),
+  caso: ordenTexto("coalesce(c.codigo_caso, '')"),
+  responsable: ordenTexto("coalesce(ur.nombre, '')"),
+  fecha: "d.fecha",
+  anulado: "d.anulado_en",
+  motivo: ordenTexto("coalesce(d.motivo_anulacion, '')"),
+  anulo: ordenTexto("coalesce(ua.nombre, '')"),
+  estado: ordenTexto(ESTADO_UI),
+  etapa: ordenTexto(`case
+    when d.es_validado_humano or lower(btrim(coalesce(d.estado, ''))) = 'validado' then 'Validado'
+    when lower(btrim(coalesce(d.estado, ''))) in ('en análisis', 'en analisis') then 'En análisis'
+    when lower(btrim(coalesce(d.estado, ''))) in ('extraído', 'extraido') then 'Extraído'
+    when lower(btrim(coalesce(d.estado, ''))) = 'rechazado' then 'Rechazado'
+    when btrim(coalesce(d.estado, '')) <> '' then 'Cargado'
+    else 'Sin etapa'
+  end`),
+  paso: `case
+    when lower(btrim(coalesce(d.estado, ''))) = 'remitido' then 4
+    when lower(btrim(coalesce(d.estado, ''))) = 'aprobado' then 3
+    when lower(btrim(coalesce(d.estado, ''))) = 'validado' or d.es_validado_humano then 2
+    else 1
+  end`,
+};
+
+function ordenDocumentos(sort: string | undefined): string {
+  return parsearOrdenLegado(sort, SORTS_DOCUMENTOS, SORTS, SORTS.recent, {
+    desempate: "d.id asc",
+  });
+}
+
 function mapDocument(row: Record<string, unknown>): DocumentListItem {
   return {
     id: row.id as string,
@@ -219,6 +285,10 @@ function mapDocument(row: Record<string, unknown>): DocumentListItem {
     responsableUsuarioId: row.responsable_usuario_id as string | null,
     responsableNombre: row.responsable_nombre as string | null,
     reunionId: row.reunion_id as string | null,
+    mesaId: row.mesa_id as string | null,
+    compromisoId: row.compromiso_id as string | null,
+    alertaId: row.alerta_id as string | null,
+    demandaId: row.demanda_id as string | null,
     distritoId: row.distrito_id as number | null,
     anuladoEn: isoOrNull(row.anulado_en),
     motivoAnulacion: row.motivo_anulacion as string | null,
@@ -263,6 +333,18 @@ function filtrosDocumento(
   } else if (query.estado) {
     where.push(`lower(btrim(d.estado)) = lower(${bind(query.estado)})`);
   }
+  const region = query.region?.trim();
+  if (region) {
+    where.push(
+      `core.normalizar_ref(${DOCUMENT_REGION}) = core.normalizar_ref(${bind(region)})`,
+    );
+  }
+  const porRegiones = filtroRegionesSql(
+    DOCUMENT_REGION,
+    query.regiones,
+    bind,
+  );
+  if (porRegiones) where.push(porRegiones);
 
   // Papelera: abrir la RLS es cosa de `app.ver_anulados`; aquí sólo se acota
   // el resultado a las filas anuladas. Sin `incluirAnulados` no se añade
@@ -335,7 +417,7 @@ export async function listDocuments(
 
   const page = Math.max(1, Math.trunc(query.page ?? 1));
   const pageSize = Math.min(100, Math.max(1, Math.trunc(query.pageSize ?? 25)));
-  const order = SORTS[query.sort ?? "recent"] ?? SORTS.recent;
+  const order = ordenDocumentos(query.sort);
 
   const sql = `
     select ${DOCUMENT_SELECT},
@@ -374,7 +456,7 @@ export async function listDocumentTree(
   };
 
   const where = filtrosDocumento(query, bind);
-  const order = SORTS[query.sort ?? "recent"] ?? SORTS.recent;
+  const order = ordenDocumentos(query.sort);
 
   const sql = `
     select ${DOCUMENT_SELECT}
@@ -717,6 +799,82 @@ async function resolveCasoId(
   return row.id;
 }
 
+async function resolveMesaId(
+  client: PoolClient,
+  ref: string,
+): Promise<string> {
+  const result = await client.query<{ id: string }>(
+    `select id from core.mesas_dialogo where id::text = $1 or codigo = $1 limit 1`,
+    [ref],
+  );
+  const row = result.rows[0];
+  if (!row) {
+    throw new ApiError(422, `La mesa «${ref}» no existe.`, "MESA_NO_ENCONTRADA");
+  }
+  return row.id;
+}
+
+async function resolveCompromisoId(
+  client: PoolClient,
+  ref: string,
+): Promise<string> {
+  const result = await client.query<{ id: string }>(
+    `select id from core.compromisos
+      where id::text = $1 or codigo_compromiso = $1
+      limit 1`,
+    [ref],
+  );
+  const row = result.rows[0];
+  if (!row) {
+    throw new ApiError(
+      422,
+      `El compromiso «${ref}» no existe.`,
+      "COMPROMISO_NO_ENCONTRADO",
+    );
+  }
+  return row.id;
+}
+
+async function resolveAlertaId(
+  client: PoolClient,
+  ref: string,
+): Promise<string> {
+  const result = await client.query<{ id: string }>(
+    `select id from core.alertas_tempranas
+      where id::text = $1 or codigo_alerta = $1
+      limit 1`,
+    [ref],
+  );
+  const row = result.rows[0];
+  if (!row) {
+    throw new ApiError(
+      422,
+      `La alerta «${ref}» no existe.`,
+      "ALERTA_NO_ENCONTRADA",
+    );
+  }
+  return row.id;
+}
+
+async function resolveDemandaId(
+  client: PoolClient,
+  ref: string,
+): Promise<string> {
+  const result = await client.query<{ id: string }>(
+    `select id from core.demandas where id::text = $1 limit 1`,
+    [ref],
+  );
+  const row = result.rows[0];
+  if (!row) {
+    throw new ApiError(
+      422,
+      `La demanda «${ref}» no existe.`,
+      "DEMANDA_NO_ENCONTRADA",
+    );
+  }
+  return row.id;
+}
+
 /**
  * Fila de escritura. Deliberadamente NO selecciona `contenido` (bytea):
  * estas filas alimentan la auditoría y no deben arrastrar el binario. Cuando
@@ -730,7 +888,8 @@ async function fetchDocumentRow(
     `select id, tipo_id, codigo, caso_id, titulo, fecha, resumen_ejecutivo,
             estado, contenido_json, url_pdf, url_lista, url_foto, origen_dato,
             confidence, es_validado_humano, nivel_clasificacion,
-            responsable_usuario_id, reunion_id, distrito_id, anulado_en,
+            responsable_usuario_id, reunion_id, mesa_id, compromiso_id,
+            alerta_id, demanda_id, distrito_id, anulado_en,
             motivo_anulacion, anulado_por, anulacion_id, mime, tamano_bytes,
             hash_sha256, (contenido is not null) as tiene_archivo
        from core.documentos
@@ -771,6 +930,86 @@ export async function createDocument(
   const contenido = optionalJson(input, "contenido");
   const providedCode = optionalText(input, "codigo") ?? null;
 
+  // Extensión para el PDF/imagen de la lista de asistencia (migración 120).
+  const tipoCodigo = requiredText(input, "tipo");
+  const reunionIdRaw = optionalText(input, "reunionId");
+  let reunionId: string | null = null;
+  if (reunionIdRaw) {
+    if (!UUID_RE.test(reunionIdRaw)) invalid();
+    const existe = await client.query(
+      `select 1 from core.reuniones_dialogo where id = $1::uuid`,
+      [reunionIdRaw],
+    );
+    if (existe.rowCount === 0) {
+      throw new ApiError(
+        422,
+        "La reunión indicada no existe.",
+        "REUNION_NO_ENCONTRADA",
+      );
+    }
+    reunionId = reunionIdRaw;
+  }
+
+  const mesaIdRaw = optionalText(input, "mesaId");
+  const mesaId = mesaIdRaw ? await resolveMesaId(client, mesaIdRaw) : null;
+  const compromisoIdRaw = optionalText(input, "compromisoId");
+  const compromisoId = compromisoIdRaw
+    ? await resolveCompromisoId(client, compromisoIdRaw)
+    : null;
+  const alertaIdRaw = optionalText(input, "alertaId");
+  const alertaId = alertaIdRaw ? await resolveAlertaId(client, alertaIdRaw) : null;
+  const demandaIdRaw = optionalText(input, "demandaId");
+  const demandaId = demandaIdRaw
+    ? await resolveDemandaId(client, demandaIdRaw)
+    : null;
+
+  const nivelRaw = input["nivelClasificacion"];
+  const nivelSolicitado =
+    typeof nivelRaw === "number" && Number.isInteger(nivelRaw)
+      ? nivelRaw
+      : null;
+  if (nivelSolicitado !== null && (nivelSolicitado < 1 || nivelSolicitado > 3)) {
+    invalid();
+  }
+  // El PDF de la lista de asistencia siempre es nivel 2 (Reservado).
+  const nivelClasificacion =
+    tipoCodigo === "lista_asistencia" ? 2 : (nivelSolicitado ?? 2);
+
+  const origenRaw = optionalText(input, "origenDato");
+  const origenPermitido = [
+    "MANUAL",
+    "KAG",
+    "WORKFLOW",
+    "AVISA_HISTORICO",
+    "WHATSAPP",
+  ];
+  if (origenRaw !== undefined && origenRaw !== null && !origenPermitido.includes(origenRaw)) {
+    invalid();
+  }
+  const origenDato =
+    origenRaw ?? (tipoCodigo === "lista_asistencia" ? "WORKFLOW" : "MANUAL");
+
+  const esValidadoHumano = input["esValidadoHumano"] === true;
+  const confidenceRaw = input["confidence"];
+  const confidence =
+    typeof confidenceRaw === "number" &&
+    Number.isFinite(confidenceRaw) &&
+    confidenceRaw >= 0 &&
+    confidenceRaw <= 1
+      ? confidenceRaw
+      : null;
+
+  // Binario opcional (PDF/imagen de la lista): se guarda en `contenido`.
+  const contenidoBase64 = optionalText(input, "contenidoBase64");
+  let binario: Buffer | null = null;
+  let mimeArchivo: string | null = null;
+  let hashArchivo: string | null = null;
+  if (contenidoBase64) {
+    binario = decodificarArchivo(contenidoBase64);
+    mimeArchivo = optionalText(input, "mime") ?? null;
+    hashArchivo = createHash("sha256").update(binario).digest("hex");
+  }
+
   let prefix: string | null = null;
   if (!providedCode) {
     const yearResult = await client.query<{ year: number }>(
@@ -782,10 +1021,14 @@ export async function createDocument(
 
   const sql = `
     insert into core.documentos
-      (tipo_id, codigo, caso_id, titulo, fecha, resumen_ejecutivo, estado,
-       contenido_json, url_pdf, url_lista, url_foto, origen_dato)
-    values ($1, $2, $3, $4, coalesce($5::date, current_date), $6, $7,
-            coalesce($8::jsonb, '{}'::jsonb), $9, $10, $11, 'MANUAL')
+      (tipo_id, codigo, caso_id, reunion_id, titulo, fecha, resumen_ejecutivo,
+       estado, contenido_json, url_pdf, url_lista, url_foto, origen_dato,
+       nivel_clasificacion, es_validado_humano, confidence, contenido, mime,
+       tamano_bytes, hash_sha256, mesa_id, compromiso_id, alerta_id, demanda_id)
+    values ($1, $2, $3, $4::uuid, $5, coalesce($6::date, current_date), $7,
+            $8, coalesce($9::jsonb, '{}'::jsonb), $10, $11, $12, $13,
+            $14, $15, $16, $17, $18, $19, $20,
+            $21::uuid, $22::uuid, $23::uuid, $24::uuid)
     returning *
   `;
 
@@ -803,6 +1046,7 @@ export async function createDocument(
       tipoId,
       codigo,
       casoId,
+      reunionId,
       titulo,
       fecha ?? null,
       resumen ?? null,
@@ -811,6 +1055,18 @@ export async function createDocument(
       archivo ?? null,
       urlLista ?? null,
       urlFoto ?? null,
+      origenDato,
+      nivelClasificacion,
+      esValidadoHumano,
+      confidence,
+      binario,
+      mimeArchivo,
+      binario ? binario.length : null,
+      hashArchivo,
+      mesaId,
+      compromisoId,
+      alertaId,
+      demandaId,
     ]);
     return result.rows[0] as Record<string, any>;
   });
@@ -881,6 +1137,46 @@ export async function updateDocument(
     add(
       "caso_id",
       casoCode === null ? null : await resolveCasoId(client, casoCode),
+    );
+  }
+
+  const mesaIdRaw = optionalText(input, "mesaId");
+  if (mesaIdRaw !== undefined) {
+    add(
+      "mesa_id",
+      mesaIdRaw === null ? null : await resolveMesaId(client, mesaIdRaw),
+      "::uuid",
+    );
+  }
+
+  const compromisoIdRaw = optionalText(input, "compromisoId");
+  if (compromisoIdRaw !== undefined) {
+    add(
+      "compromiso_id",
+      compromisoIdRaw === null
+        ? null
+        : await resolveCompromisoId(client, compromisoIdRaw),
+      "::uuid",
+    );
+  }
+
+  const alertaIdRaw = optionalText(input, "alertaId");
+  if (alertaIdRaw !== undefined) {
+    add(
+      "alerta_id",
+      alertaIdRaw === null ? null : await resolveAlertaId(client, alertaIdRaw),
+      "::uuid",
+    );
+  }
+
+  const demandaIdRaw = optionalText(input, "demandaId");
+  if (demandaIdRaw !== undefined) {
+    add(
+      "demanda_id",
+      demandaIdRaw === null
+        ? null
+        : await resolveDemandaId(client, demandaIdRaw),
+      "::uuid",
     );
   }
 

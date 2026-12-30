@@ -22,14 +22,13 @@ import {
 import { consulta } from '../../core/http/consulta';
 import { BarraSeleccionComponent } from '../../shared/ui/barra-seleccion.component';
 import { IconoComponent } from '../../shared/ui/icono.component';
-import { OrdenTabla } from '../../shared/ui/orden-tabla';
+import { crearOrdenServidorUrl } from '../../shared/ui/orden-tabla';
 import { PaginacionComponent } from '../../shared/ui/paginacion.component';
 import { SeleccionTabla } from '../../shared/ui/seleccion-tabla';
 import {
   CeldaTablaDirectiva,
   TablaComponent,
   type ColumnaTabla,
-  type OrdenColumna,
 } from '../../shared/ui/tabla.component';
 import { aReporte, formatearFecha, type Reporte } from './reportes.mapeo';
 
@@ -45,6 +44,7 @@ type FiltrosReportes = {
   region: string;
   desde: string;
   hasta: string;
+  sort: string;
   pagina: number;
   tamano: number;
 };
@@ -55,6 +55,7 @@ const FILTROS_INICIALES: FiltrosReportes = {
   region: '',
   desde: '',
   hasta: '',
+  sort: '',
   pagina: 1,
   tamano: TAMANO_PAGINA,
 };
@@ -174,6 +175,7 @@ export class ReportesPage {
         region: params.get('region') ?? '',
         desde: params.get('desde') ?? '',
         hasta: params.get('hasta') ?? '',
+        sort: params.get('sort') ?? '',
         pagina: Math.max(1, Number(params.get('pagina') ?? '1') || 1),
         tamano: Math.max(1, Number(params.get('tamano') ?? String(TAMANO_PAGINA)) || TAMANO_PAGINA),
       })),
@@ -193,6 +195,7 @@ export class ReportesPage {
         region: filtros.region,
         desde: filtros.desde,
         hasta: filtros.hasta,
+        sort: filtros.sort,
       });
     },
     esquema: (bruto) => {
@@ -213,8 +216,11 @@ export class ReportesPage {
   /** Ids marcados, en una referencia estable para `app-tabla`. */
   readonly idsSeleccionados = computed(() => this.seleccion.lista());
 
-  /** Orden local de la página visible. */
-  readonly orden = new OrdenTabla<Reporte>();
+  /** Orden en el servidor: `sort=clave:dir,clave:dir` sobre todos los registros. */
+  readonly orden = crearOrdenServidorUrl({
+    leer: () => this.filtros().sort,
+    escribir: (sort) => void this.actualizar({ sort, pagina: 1 }),
+  });
 
   /** Columnas del listado, en el orden del registro (Anexo N° 17). */
   readonly columnas: readonly ColumnaTabla[] = [
@@ -238,31 +244,7 @@ export class ReportesPage {
     { clave: 'titulo', titulo: 'Título', ordenable: true },
   ];
 
-  /** Orden que pinta `app-tabla`; la página ordena con `OrdenTabla`. */
-  readonly ordenTabla = computed<OrdenColumna | null>(() => {
-    const clave = this.orden.columna();
-    return clave ? { clave, direccion: this.orden.direccion() } : null;
-  });
-
-  private readonly accesoresReporte: Record<string, (reporte: Reporte) => unknown> = {
-    tipo: (reporte) => reporte.tipo,
-    codigo: (reporte) => reporte.codigoReporte,
-    caso: (reporte) => reporte.codigoCaso,
-    responsable: (reporte) => reporte.responsable,
-    fecha: (reporte) => reporte.fecha,
-    region: (reporte) => reporte.region,
-    ubicacion: (reporte) => reporte.ubicacion,
-    titulo: (reporte) => reporte.titulo,
-  };
-
-  readonly filasVisibles = computed(() =>
-    this.orden.ordenar(this.reportes(), this.accesoresReporte),
-  );
-
-  alCambiarOrden(cambio: OrdenColumna | null): void {
-    const clave = cambio?.clave ?? this.orden.columna();
-    if (clave) this.orden.alternar(clave);
-  }
+  readonly filasVisibles = computed(() => this.reportes());
 
   /** Refleja en `SeleccionTabla` lo que marca la tabla (barra de selección). */
   alCambiarSeleccion(ids: readonly string[]): void {
@@ -377,6 +359,7 @@ export class ReportesPage {
         region: siguiente.region || null,
         desde: siguiente.desde || null,
         hasta: siguiente.hasta || null,
+        sort: siguiente.sort || null,
         pagina: siguiente.pagina > 1 ? siguiente.pagina : null,
         tamano: siguiente.tamano !== TAMANO_PAGINA ? siguiente.tamano : null,
       },

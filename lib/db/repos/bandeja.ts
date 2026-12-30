@@ -69,6 +69,8 @@ export type TarjetaTablero = {
   riesgo: string | null;
   estado: string | null;
   fechaReferencia: string | null;
+  /** Región derivada de la entidad o del caso vinculado. */
+  region: string | null;
 };
 
 export type CandidatoTablero = {
@@ -82,6 +84,7 @@ export type CandidatoTablero = {
   riesgo: string | null;
   estado: string | null;
   fechaReferencia: string | null;
+  region: string | null;
 };
 
 export type ColumnaTableroResultado = {
@@ -108,6 +111,8 @@ export type TableroResultado = {
 export type TableroQuery = {
   /** Filtra por `entidad_tipo`; `undefined` devuelve todas. */
   tipo?: TipoEntidadTablero;
+  /** Regiones del sectorista elegido en la cabecera; vacío = todas. */
+  regiones?: readonly string[];
 };
 
 export type CompletitudColumna = {
@@ -155,17 +160,9 @@ const ALERTA_ESTADO = `case
     else 'Pendiente de revisión'
   end`;
 
-const VENCIMIENTO_COMPROMISO = `coalesce(
-    cmp.fecha_vencimiento,
-    (
-      select min(h.fecha_vencimiento)
-        from core.hitos_compromiso h
-        left join core.cat_estados_hito eh on eh.id = h.estado_id
-       where h.compromiso_id = cmp.id
-         and h.fecha_vencimiento is not null
-         and coalesce(eh.es_terminal, false) = false
-    )
-  )`;
+// El modelo de seguimiento no guarda plazo por hito: el vencimiento es el
+// estado `Vencido`. La tarjeta conserva la columna sin fecha.
+const VENCIMIENTO_COMPROMISO = "null::date";
 
 /**
  * Entidad dueña de una tarjeta, resuelta con un LATERAL que une las cuatro
@@ -184,11 +181,16 @@ const ENTIDAD_LATERAL = `
            ca.nombre_caso::text as caso_titulo,
            coalesce(nr.codigo, nrc.codigo)::text as riesgo,
            (${ALERTA_ESTADO})::text as estado,
-           to_char(a.fecha_reporte, 'YYYY-MM-DD') as fecha_referencia
+           to_char(a.fecha_reporte, 'YYYY-MM-DD') as fecha_referencia,
+           coalesce(rr.nombre, rd.nombre)::text as region
       from core.alertas_tempranas a
       left join core.casos ca on ca.id = a.caso_id
       left join core.cat_niveles_riesgo nr on nr.id = a.nivel_riesgo_id
       left join core.cat_niveles_riesgo nrc on nrc.id = ca.nivel_riesgo_id
+      left join core.distritos d on d.id = a.distrito_id
+      left join core.provincias pd on pd.id = d.provincia_id
+      left join core.regiones rd on rd.id = pd.region_id
+      left join core.regiones rr on rr.id = a.region_id
      where t.entidad_tipo = 'alerta' and a.id = t.entidad_id
     union all
     select 'compromiso',
@@ -200,10 +202,20 @@ const ENTIDAD_LATERAL = `
            cc.nombre_caso::text,
            null::text,
            replace(ec_cmp.codigo, '_', ' '),
-           to_char(${VENCIMIENTO_COMPROMISO}, 'YYYY-MM-DD')
+           to_char(${VENCIMIENTO_COMPROMISO}, 'YYYY-MM-DD'),
+           coalesce(reg.nombre, rp.nombre)::text
       from core.compromisos cmp
       left join core.casos cc on cc.id = cmp.caso_id
       left join core.cat_estados_compromiso ec_cmp on ec_cmp.id = cmp.estado_id
+      left join core.regiones rp on rp.id = cc.region_principal_id
+      left join lateral (
+        select rg.nombre
+          from core.caso_regiones cr
+          join core.regiones rg on rg.id = cr.region_id
+         where cr.caso_id = cc.id
+         order by cr.es_principal desc, rg.nombre
+         limit 1
+      ) reg on true
      where t.entidad_tipo = 'compromiso' and cmp.id = t.entidad_id
     union all
     select 'demanda',
@@ -215,9 +227,19 @@ const ENTIDAD_LATERAL = `
            cd.nombre_caso::text,
            null::text,
            replace(d.estado_atencion, '_', ' '),
-           to_char(d.fecha_vencimiento_respuesta, 'YYYY-MM-DD')
+           to_char(d.fecha_vencimiento_respuesta, 'YYYY-MM-DD'),
+           coalesce(reg.nombre, rp.nombre)::text
       from core.demandas d
       left join core.casos cd on cd.id = d.caso_id
+      left join core.regiones rp on rp.id = cd.region_principal_id
+      left join lateral (
+        select rg.nombre
+          from core.caso_regiones cr
+          join core.regiones rg on rg.id = cr.region_id
+         where cr.caso_id = cd.id
+         order by cr.es_principal desc, rg.nombre
+         limit 1
+      ) reg on true
      where t.entidad_tipo = 'demanda' and d.id = t.entidad_id
     union all
     select 'caso',
@@ -229,10 +251,20 @@ const ENTIDAD_LATERAL = `
            ck.nombre_caso::text,
            nrk.codigo::text,
            replace(ec_caso.codigo, '_', ' '),
-           null::text
+           null::text,
+           coalesce(reg.nombre, rp.nombre)::text
       from core.casos ck
       left join core.cat_niveles_riesgo nrk on nrk.id = ck.nivel_riesgo_id
       left join core.cat_estados_caso ec_caso on ec_caso.id = ck.estado_id
+      left join core.regiones rp on rp.id = ck.region_principal_id
+      left join lateral (
+        select rg.nombre
+          from core.caso_regiones cr
+          join core.regiones rg on rg.id = cr.region_id
+         where cr.caso_id = ck.id
+         order by cr.es_principal desc, rg.nombre
+         limit 1
+      ) reg on true
      where t.entidad_tipo = 'caso' and ck.id = t.entidad_id
        and ${excluirCasosMesa("ck")}
   ) e on true
@@ -267,7 +299,8 @@ const TARJETAS_SQL = `
          e.caso_titulo,
          e.riesgo,
          e.estado,
-         e.fecha_referencia
+         e.fecha_referencia,
+         e.region
     from core.tablero_tarjeta t
     ${ENTIDAD_LATERAL}
     left join core.usuarios ur on ur.id = t.responsable_usuario_id
@@ -300,6 +333,7 @@ const CANDIDATOS_SQL = `
          q.riesgo,
          q.estado,
          q.fecha_referencia,
+         q.region,
          count(*) over ()::int as total_global
     from (
       select 'alerta'::text as entidad_tipo,
@@ -311,11 +345,16 @@ const CANDIDATOS_SQL = `
              ca.nombre_caso::text as caso_titulo,
              coalesce(nr.codigo, nrc.codigo)::text as riesgo,
              (${ALERTA_ESTADO})::text as estado,
-             to_char(a.fecha_reporte, 'YYYY-MM-DD') as fecha_referencia
+             to_char(a.fecha_reporte, 'YYYY-MM-DD') as fecha_referencia,
+             coalesce(rr.nombre, rd.nombre)::text as region
         from core.alertas_tempranas a
         left join core.casos ca on ca.id = a.caso_id
         left join core.cat_niveles_riesgo nr on nr.id = a.nivel_riesgo_id
         left join core.cat_niveles_riesgo nrc on nrc.id = ca.nivel_riesgo_id
+        left join core.distritos d on d.id = a.distrito_id
+        left join core.provincias pd on pd.id = d.provincia_id
+        left join core.regiones rd on rd.id = pd.region_id
+        left join core.regiones rr on rr.id = a.region_id
        where a.paso_actual < 3
          and a.validada_por is null
          and a.aprobada_por is null
@@ -333,10 +372,20 @@ const CANDIDATOS_SQL = `
              cc.nombre_caso::text,
              null::text,
              replace(ec_cmp.codigo, '_', ' '),
-             to_char(${VENCIMIENTO_COMPROMISO}, 'YYYY-MM-DD')
+             to_char(${VENCIMIENTO_COMPROMISO}, 'YYYY-MM-DD'),
+             coalesce(reg.nombre, rp.nombre)::text
         from core.compromisos cmp
         left join core.casos cc on cc.id = cmp.caso_id
         left join core.cat_estados_compromiso ec_cmp on ec_cmp.id = cmp.estado_id
+        left join core.regiones rp on rp.id = cc.region_principal_id
+        left join lateral (
+          select rg.nombre
+            from core.caso_regiones cr
+            join core.regiones rg on rg.id = cr.region_id
+           where cr.caso_id = cc.id
+           order by cr.es_principal desc, rg.nombre
+           limit 1
+        ) reg on true
        where coalesce(ec_cmp.es_terminal, false) = false
          and not exists (
            select 1 from core.tablero_tarjeta t
@@ -352,15 +401,29 @@ const CANDIDATOS_SQL = `
              cd.nombre_caso::text,
              null::text,
              replace(d.estado_atencion, '_', ' '),
-             to_char(d.fecha_vencimiento_respuesta, 'YYYY-MM-DD')
+             to_char(d.fecha_vencimiento_respuesta, 'YYYY-MM-DD'),
+             coalesce(reg.nombre, rp.nombre)::text
         from core.demandas d
         left join core.casos cd on cd.id = d.caso_id
+        left join core.regiones rp on rp.id = cd.region_principal_id
+        left join lateral (
+          select rg.nombre
+            from core.caso_regiones cr
+            join core.regiones rg on rg.id = cr.region_id
+           where cr.caso_id = cd.id
+           order by cr.es_principal desc, rg.nombre
+           limit 1
+        ) reg on true
        where d.caso_id is null
          and not exists (
            select 1 from core.tablero_tarjeta t
             where t.entidad_tipo = 'demanda' and t.entidad_id = d.id
          )
     ) q
+   where ($1::text[] is null
+          or core.normalizar_ref(q.region) in (
+            select core.normalizar_ref(x) from unnest($1::text[]) as t(x)
+          ))
    order by q.entidad_tipo,
             q.fecha_referencia nulls last,
             q.codigo nulls last,
@@ -388,10 +451,16 @@ const COMPLETITUD_SQL = `
              as con_responsable,
            (t.fecha_limite is not null) as con_fecha,
            (nullif(btrim(coalesce(t.asignacion_texto, '')), '') is not null)
-             as con_asignacion
+             as con_asignacion,
+           e.region
       from core.tablero_tarjeta t
+      ${ENTIDAD_LATERAL}
      where ($1::text is null or t.entidad_tipo = $1::text)
        and ${VISIBLE_TARJETA}
+       and ($2::text[] is null
+            or core.normalizar_ref(e.region) in (
+              select core.normalizar_ref(x) from unnest($2::text[]) as t(x)
+            ))
   )
   select columna,
          count(*)::int as total,
@@ -430,6 +499,7 @@ type FilaTarjeta = {
   riesgo: string | null;
   estado: string | null;
   fecha_referencia: string | null;
+  region: string | null;
 };
 
 type FilaCandidato = {
@@ -443,6 +513,7 @@ type FilaCandidato = {
   riesgo: string | null;
   estado: string | null;
   fecha_referencia: string | null;
+  region: string | null;
   total_global: number;
 };
 
@@ -469,6 +540,7 @@ function mapTarjeta(row: FilaTarjeta): TarjetaTablero {
     riesgo: row.riesgo,
     estado: row.estado,
     fechaReferencia: row.fecha_referencia,
+    region: row.region,
   };
 }
 
@@ -484,7 +556,28 @@ function mapCandidato(row: FilaCandidato): CandidatoTablero {
     riesgo: row.riesgo,
     estado: row.estado,
     fechaReferencia: row.fecha_referencia,
+    region: row.region,
   };
+}
+
+function normalizarRegion(valor: string): string {
+  return valor
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function coincideRegion(
+  region: string | null,
+  regiones: readonly string[] | undefined,
+): boolean {
+  const limpias = (regiones ?? []).map((valor) => valor.trim()).filter(Boolean);
+  if (limpias.length === 0) return true;
+  if (!region) return false;
+  const clave = normalizarRegion(region);
+  return limpias.some((valor) => normalizarRegion(valor) === clave);
 }
 
 /** Una tarjeta tiene responsable si declara usuario o el texto libre. */
@@ -504,9 +597,15 @@ export async function getTablero(
   query: TableroQuery = {},
 ): Promise<TableroResultado> {
   const tarjetasQ = await client.query<FilaTarjeta>(TARJETAS_SQL);
-  const candidatosQ = await client.query<FilaCandidato>(CANDIDATOS_SQL);
+  const candidatosQ = await client.query<FilaCandidato>(CANDIDATOS_SQL, [
+    query.regiones ?? null,
+  ]);
 
-  const todas = tarjetasQ.rows.map(mapTarjeta);
+  const tarjetasFiltradas = tarjetasQ.rows.filter((fila) =>
+    coincideRegion(fila.region, query.regiones),
+  );
+  const todas = tarjetasFiltradas.map(mapTarjeta);
+  // Los candidatos ya vienen filtrados por región en la SQL (antes del límite).
   const todosCandidatos = candidatosQ.rows.map(mapCandidato);
   const candidatosTotal = candidatosQ.rows[0]?.total_global ?? 0;
 
@@ -580,7 +679,7 @@ export async function getCompletitud(
     sin_asignacion: number;
     completas: number;
     incompletas: number;
-  }>(COMPLETITUD_SQL, [query.tipo ?? null]);
+  }>(COMPLETITUD_SQL, [query.tipo ?? null, query.regiones ?? null]);
 
   const porColumna = new Map<ColumnaTablero, CompletitudColumna>();
   let total: CompletitudTotales = {

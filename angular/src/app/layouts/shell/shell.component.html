@@ -10,12 +10,7 @@
       >
         <app-icono [nombre]="menuAbierto() ? 'cerrar' : 'menu'" [tamano]="19" />
       </button>
-      <a
-        class="brand-home"
-        routerLink="/mapa"
-        title="Ir a Gestión territorial"
-        aria-label="Ir a Gestión territorial"
-      >
+      <a class="brand-home" routerLink="/" title="Ir al inicio" aria-label="Ir al inicio">
         <span class="brand-symbol" aria-hidden="true">
           <app-icono nombre="actividad" [tamano]="17" />
         </span>
@@ -32,13 +27,13 @@
           [attr.aria-expanded]="ambitoAbierto()"
           aria-haspopup="menu"
           aria-controls="menu-ambito"
-          [attr.aria-label]="'Ámbito vigente: ' + ambitoEtiqueta() + '. Abrir selector de ámbito'"
-          [attr.title]="'Ámbito vigente: ' + ambitoEtiqueta() + '. Abrir selector de ámbito'"
+          [attr.aria-label]="'Ámbito vigente: ' + sectorEtiqueta() + '. Abrir selector de ámbito'"
+          [attr.title]="'Ámbito vigente: ' + sectorEtiqueta() + '. Abrir selector de ámbito'"
           (click)="alternarAmbito()"
         >
           <app-icono nombre="mapa" [tamano]="13" />
           <span class="ambito-etiqueta"
-            >Ámbito: <strong>{{ ambitoEtiqueta() }}</strong></span
+            >Ámbito: <strong>{{ sectorEtiqueta() }}</strong></span
           >
           <app-icono class="ambito-flecha" nombre="chevron-abajo" [tamano]="13" />
         </button>
@@ -50,34 +45,34 @@
             id="menu-ambito"
             role="menu"
             tabindex="-1"
-            aria-label="Ámbito territorial"
+            aria-label="Ámbito"
             (keydown)="navegarAmbito($event)"
           >
-            <p class="registrar-titulo">Ámbito territorial</p>
+            <p class="registrar-titulo">Ámbito</p>
             <button
               type="button"
               role="menuitemradio"
               class="registrar-opcion ambito-opcion"
-              [attr.aria-checked]="ambitoSeleccionado() === 'auto'"
-              (click)="elegirAmbito('auto')"
+              [attr.aria-checked]="sectorSeleccionado() === null"
+              (click)="elegirSector(null)"
             >
-              <span>Sesión</span>
-              @if (ambitoSeleccionado() === 'auto') {
+              <span>Todos</span>
+              @if (sectorSeleccionado() === null) {
                 <app-icono nombre="check" [tamano]="13" />
               } @else {
-                <span class="registrar-ayuda">ámbito de la sesión</span>
+                <span class="registrar-ayuda">sin filtro de ámbito</span>
               }
             </button>
-            @for (alcance of alcances; track alcance) {
+            @for (sectorista of sectoristas(); track sectorista.id) {
               <button
                 type="button"
                 role="menuitemradio"
                 class="registrar-opcion ambito-opcion"
-                [attr.aria-checked]="ambitoSeleccionado() === alcance"
-                (click)="elegirAmbito(alcance)"
+                [attr.aria-checked]="sectorSeleccionado() === sectorista.id"
+                (click)="elegirSector(sectorista.id)"
               >
-                <span>{{ alcance }}</span>
-                @if (ambitoSeleccionado() === alcance) {
+                <span>{{ sectorista.nombre }}</span>
+                @if (sectorSeleccionado() === sectorista.id) {
                   <app-icono nombre="check" [tamano]="13" />
                 }
               </button>
@@ -156,6 +151,14 @@
                 (click)="abrirRegistro('alerta')"
               >
                 <span>Alerta temprana</span><span class="registrar-ayuda">AT-…</span>
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                class="registrar-opcion"
+                (click)="abrirRegistro('documento')"
+              >
+                <span>Documento</span><span class="registrar-ayuda">PDF, oficio…</span>
               </button>
 
               <div class="registrar-separador"></div>
@@ -313,8 +316,34 @@
   <div class="app-layout">
     <aside class="avisa-sidebar" [class.open]="menuAbierto()">
       <div class="sidebar-scroll">
-        @for (grupo of grupos(); track grupo.etiqueta) {
-          <div class="sidebar-label" [class.section-nav-label]="!$first">{{ grupo.etiqueta }}</div>
+        <a
+          class="side-nav"
+          routerLink="/"
+          routerLinkActive="selected"
+          [routerLinkActiveOptions]="{ exact: true }"
+          (click)="menuAbierto.set(false)"
+        >
+          <app-icono nombre="cuadricula" [tamano]="17" />
+          <span>Inicio</span>
+        </a>
+
+        <div class="sidebar-label section-nav-label">MODOS</div>
+        <nav aria-label="Modos de trabajo">
+          @for (modo of modos; track modo.id) {
+            <a
+              class="side-nav"
+              [routerLink]="modo.ruta"
+              routerLinkActive="selected"
+              (click)="menuAbierto.set(false)"
+            >
+              <app-icono [nombre]="modo.icono" [tamano]="17" />
+              <span>{{ modo.etiqueta }}</span>
+            </a>
+          }
+        </nav>
+
+        @for (grupo of transversal(); track grupo.etiqueta) {
+          <div class="sidebar-label section-nav-label">{{ grupo.etiqueta }}</div>
           <nav [attr.aria-label]="grupo.etiqueta">
             @for (enlace of grupo.enlaces; track enlace.ruta) {
               <a

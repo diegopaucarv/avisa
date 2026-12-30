@@ -1,0 +1,368 @@
+<main class="pagina">
+  <div class="contenedor">
+    <header class="cabecera">
+      <div class="marca">
+        <app-icono nombre="compromisos" [tamano]="22" />
+        <span>AVISA · Formulario público</span>
+      </div>
+      @if (formularioMulti(); as multi) {
+        <h1>{{ multi.formulario.titulo }}</h1>
+      } @else if (formulario(); as datos) {
+        <h1>{{ datos.formulario.titulo }}</h1>
+      } @else {
+        <h1>Formulario de avance de compromisos</h1>
+      }
+      <p class="nota">
+        Este enlace es público: no necesita iniciar sesión. Lo que envíe se registrará como
+        modificación sugerida y será revisado por el sectorista OAIPCS.
+      </p>
+    </header>
+
+    @if (cargando()) {
+      <section class="panel estado-panel" role="status" aria-live="polite">
+        <app-icono nombre="reloj" [tamano]="20" />
+        <p>Cargando el formulario…</p>
+      </section>
+    } @else if (errorCarga()) {
+      <section class="panel error-panel" role="alert">
+        <app-icono nombre="alerta" [tamano]="20" />
+        <div>
+          <h2>No se pudo abrir el formulario</h2>
+          <p>{{ errorCarga() }}</p>
+          <button type="button" class="boton-secundario" (click)="recargar()">Reintentar</button>
+        </div>
+      </section>
+    } @else if (modoMultisectorial()) {
+      @if (formularioMulti(); as multi) {
+        <div class="formulario">
+          <section class="panel remitente" aria-labelledby="titulo-remitente-multi">
+            <h2 id="titulo-remitente-multi">Datos de quien reporta</h2>
+            <p class="ayuda">
+              Su propuesta se registrará para revisión de OAIPCS; no sobrescribe el compromiso.
+            </p>
+            <div class="campos-remitente">
+              <div class="campo">
+                <label for="multi-reportado-por">Nombre de quien reporta</label>
+                <input
+                  id="multi-reportado-por"
+                  type="text"
+                  autocomplete="name"
+                  placeholder="Nombres y apellidos"
+                  [value]="reportadoPorMulti()"
+                  (input)="cambiarReportadoPorMulti($event)"
+                />
+              </div>
+              <div class="campo">
+                <label for="multi-reportado-cargo">Cargo / Área</label>
+                <input
+                  id="multi-reportado-cargo"
+                  type="text"
+                  autocomplete="organization-title"
+                  placeholder="Ej. Director de la Oficina de…"
+                  [value]="reportadoPorCargoMulti()"
+                  (input)="cambiarReportadoPorCargoMulti($event)"
+                />
+              </div>
+            </div>
+          </section>
+
+          <section class="panel" aria-label="Alcance del formulario">
+            <dl class="meta">
+              @if (multi.formulario.mesa; as mesa) {
+                <div>
+                  <dt>Espacio de diálogo</dt>
+                  <dd>{{ mesa.codigo }} · {{ mesa.titulo }}</dd>
+                </div>
+              }
+              @if (multi.formulario.area; as area) {
+                <div>
+                  <dt>Área</dt>
+                  <dd>{{ area.siglas }} · {{ area.nombre }}</dd>
+                </div>
+              }
+              <div>
+                <dt>Compromisos</dt>
+                <dd>{{ multi.total }}</dd>
+              </div>
+            </dl>
+            <p class="ayuda">
+              Revise la información previa de cada compromiso y escriba su propuesta. OAIPCS
+              revisará el diff y consolidará lo que corresponda.
+            </p>
+          </section>
+
+          @if (propuestasEnviadas(); as enviadas) {
+            <section class="panel" aria-label="Propuestas enviadas">
+              <h2>Propuestas registradas</h2>
+              <p class="ayuda">Propuesta registrada; OAIPCS la revisará.</p>
+              <div class="mensaje mensaje-ok" role="status">
+                <strong>Recepción confirmada.</strong> Su propuesta quedó registrada para revisión de
+                OAIPCS. El estado se actualizará cuando el área responsable la revise.
+              </div>
+              @for (propuesta of enviadas.propuestas; track propuesta.id) {
+                <article class="compromiso">
+                  <p class="codigo">Compromiso {{ propuesta.compromisoId }}</p>
+                  <p class="ayuda">Estado: {{ estadoPropuesta(propuesta.estado) }}</p>
+                  <app-diff-view [diff]="propuesta.diff" />
+                  @if (propuesta.conflictoId) {
+                    <p class="mensaje mensaje-aviso" role="status">
+                      Se detectó un conflicto con otra versión; OAIPCS lo mediará.
+                    </p>
+                  }
+                </article>
+              }
+              @if (enviadas.conflictos.length > 0) {
+                <div class="mensaje mensaje-aviso" role="status">
+                  Hay {{ enviadas.conflictos.length }} conflicto(s) abierto(s) para revisión.
+                </div>
+              }
+            </section>
+          }
+
+          @if (multi.compromisos.length === 0) {
+            <section class="panel estado-panel" role="status">
+              <p>Este formulario no tiene compromisos para proponer.</p>
+            </section>
+          }
+
+          @for (compromiso of multi.compromisos; track compromiso.id) {
+            <article class="panel compromiso" [attr.aria-labelledby]="'multi-compromiso-' + compromiso.id">
+              <header class="compromiso-cabecera">
+                <div>
+                  <p class="codigo">{{ compromiso.codigo }}</p>
+                  <h2 [id]="'multi-compromiso-' + compromiso.id">
+                    {{ compromiso.titulo || 'Compromiso multisectorial' }}
+                  </h2>
+                </div>
+                <span [class]="'badge ' + claseEstadoSeg(compromiso.estadoSeguimiento)">
+                  {{ etiquetaEstado(compromiso.estadoSeguimiento) }}
+                </span>
+              </header>
+
+              <details class="panel-plegable" aria-label="Información previa">
+                <summary>Información previa (referencia)</summary>
+                <dl class="meta">
+                  <div class="meta-ancho">
+                    <dt>Descripción inicial</dt>
+                    <dd>{{ compromiso.descripcionInicial || '—' }}</dd>
+                  </div>
+                  <div class="meta-ancho">
+                    <dt>Descripción actual</dt>
+                    <dd>{{ compromiso.descripcionActual || '—' }}</dd>
+                  </div>
+                  <div>
+                    <dt>Fuente</dt>
+                    <dd>{{ compromiso.fuenteActualizacion || '—' }}</dd>
+                  </div>
+                  <div>
+                    <dt>Clima social</dt>
+                    <dd>{{ etiquetaClima(compromiso.climaSocial) }}</dd>
+                  </div>
+                  <div>
+                    <dt>Madurez probatoria</dt>
+                    <dd>{{ etiquetaMadurez(compromiso.madurezProbatoria) }}</dd>
+                  </div>
+                  <div>
+                    <dt>Última actualización</dt>
+                    <dd>{{ fecha(compromiso.fechaUltimaActualizacion) }}</dd>
+                  </div>
+                </dl>
+              </details>
+
+              <app-actualizacion-form
+                modo="publico"
+                clase="multisectorial"
+                [compromisoId]="compromiso.id"
+                [compromiso]="compromiso"
+                [compacto]="extFormularioMinimo() && multi.formulario.modo === 'minimo'"
+                [camposPermitidos]="multi.formulario.camposPermitidos"
+                [mostrarIa]="false"
+                [mostrarHitos]="false"
+                [tieneHitos]="false"
+                [mostrarVinculos]="false"
+                [mostrarCadencia]="true"
+                [mostrarClima]="true"
+                [mostrarMadurez]="true"
+                [token]="tokenFormulario()"
+                [areaId]="areaSeleccionada()"
+                [corteId]="compromiso.ultimoCorte?.id ?? null"
+                [reportadoPor]="reportadoPorMulti()"
+                [reportadoPorCargo]="reportadoPorCargoMulti()"
+                (propuestaEnviada)="alPropuestaEnviada($event)"
+              />
+
+              @if (extPercepcion()) {
+                <app-percepcion-publica
+                  [compromisoId]="compromiso.id"
+                  [token]="tokenFormulario()"
+                  origen="publico"
+                  (enviada)="alPercepcionEnviada()"
+                />
+              }
+            </article>
+          }
+        </div>
+      }
+    } @else {
+      @if (formulario(); as datos) {
+        <form class="formulario" (submit)="enviar($event)" novalidate>
+          <section class="panel remitente" aria-labelledby="titulo-remitente">
+            <h2 id="titulo-remitente">Datos de quien reporta</h2>
+            <p class="ayuda">Opcional, pero ayuda a identificar el origen del avance.</p>
+            <div class="campos-remitente">
+              <div class="campo">
+                <label for="reportado-por">Nombre de quien reporta</label>
+                <input
+                  id="reportado-por"
+                  type="text"
+                  autocomplete="name"
+                  placeholder="Nombres y apellidos"
+                  [value]="reportadoPor()"
+                  (input)="cambiarReportadoPor($event)"
+                />
+              </div>
+              <div class="campo">
+                <label for="reportado-cargo">Cargo / Área</label>
+                <input
+                  id="reportado-cargo"
+                  type="text"
+                  autocomplete="organization-title"
+                  placeholder="Ej. Jefe de la Oficina de…"
+                  [value]="reportadoPorCargo()"
+                  (input)="cambiarReportadoPorCargo($event)"
+                />
+              </div>
+            </div>
+          </section>
+
+          <div class="resumen-lista">
+            <p>
+              <strong>{{ datos.total }}</strong>
+              compromiso{{ datos.total === 1 ? '' : 's' }} en este formulario
+            </p>
+          </div>
+
+          @if (compromisos().length === 0) {
+            <section class="panel estado-panel" role="status">
+              <p>Este formulario no tiene compromisos para reportar.</p>
+            </section>
+          }
+
+          @for (item of compromisos(); track item.compromiso.id; let ci = $index) {
+            <article class="panel compromiso" [attr.aria-labelledby]="'compromiso-' + ci">
+              <header class="compromiso-cabecera">
+                <div>
+                  <p class="codigo">{{ item.compromiso.codigo }}</p>
+                  <h2 [id]="'compromiso-' + ci">{{ item.compromiso.accion }}</h2>
+                </div>
+                <span [class]="claseEstado(item.compromiso.estado)">
+                  {{ item.compromiso.estado || 'Sin estado' }}
+                </span>
+              </header>
+
+              <dl class="meta">
+                <div>
+                  <dt>Tipo</dt>
+                  <dd>{{ item.compromiso.tipo || '—' }}</dd>
+                </div>
+                <div>
+                  <dt>Región</dt>
+                  <dd>{{ item.compromiso.region || '—' }}</dd>
+                </div>
+                <div>
+                  <dt>Área responsable</dt>
+                  <dd>{{ areaResponsable(item.compromiso) }}</dd>
+                </div>
+                <div>
+                  <dt>Temática</dt>
+                  <dd>{{ item.compromiso.tematica || '—' }}</dd>
+                </div>
+                <div>
+                  <dt>Caso / espacio</dt>
+                  <dd>{{ referenciaCaso(item.compromiso) }}</dd>
+                </div>
+              </dl>
+
+              <section class="descripcion-ancha" aria-label="Descripción del compromiso">
+                <div>
+                  <h3>Descripción inicial</h3>
+                  <p>{{ item.compromiso.descripcionInicial || '—' }}</p>
+                </div>
+                <div>
+                  <h3>Descripción actual</h3>
+                  <p>{{ item.compromiso.descripcionActual || '—' }}</p>
+                </div>
+              </section>
+
+              <div class="campo">
+                <label [attr.for]="'actualizacion-' + ci">Nueva actualización</label>
+                <textarea
+                  [id]="'actualizacion-' + ci"
+                  rows="3"
+                  placeholder="Describe avances generales del compromiso…"
+                  [value]="item.nuevaActualizacion"
+                  (input)="cambiarActualizacion(ci, $event)"
+                ></textarea>
+              </div>
+
+              @if (item.nuevaActualizacion.trim()) {
+                <app-diff-preview-publico
+                  [propuesta]="{ descripcionActual: item.nuevaActualizacion }"
+                  [valoresActuales]="{ descripcionActual: item.compromiso.descripcionActual }"
+                  titulo="Vista previa de la actualización"
+                />
+              }
+
+              @if (extPercepcion()) {
+                <app-percepcion-publica
+                  [compromisoId]="item.compromiso.id"
+                  [token]="tokenFormulario()"
+                  origen="publico"
+                  (enviada)="alPercepcionEnviada()"
+                />
+              }
+            </article>
+          }
+
+          <section class="panel envio" aria-labelledby="titulo-envio">
+            <h2 id="titulo-envio">Enviar avance</h2>
+            <p class="ayuda">
+              Solo se enviarán los compromisos con nueva actualización.
+            </p>
+
+            <div class="mensajes" aria-live="polite">
+              @if (validacion()) {
+                <p class="mensaje mensaje-aviso" role="alert">{{ validacion() }}</p>
+              }
+              @if (errorEnvio()) {
+                <p class="mensaje mensaje-error" role="alert">{{ errorEnvio() }}</p>
+              }
+              @if (exito(); as resultado) {
+                <p class="mensaje mensaje-ok" role="status">
+                  <app-icono nombre="check" [tamano]="18" />
+                  Avance enviado correctamente. Se registraron {{ resultado.reportes }}
+                  reporte{{ resultado.reportes === 1 ? '' : 's' }}.
+                </p>
+              }
+            </div>
+
+            <div class="acciones">
+              <button
+                type="submit"
+                class="boton-primario"
+                [disabled]="enviando() || exito() !== null"
+              >
+                {{ enviando() ? 'Enviando…' : 'Enviar avance' }}
+              </button>
+              @if (exito()) {
+                <span class="ayuda">
+                  Si modificas algún valor podrás enviar otro avance.
+                </span>
+              }
+            </div>
+          </section>
+        </form>
+      }
+    }
+  </div>
+</main>

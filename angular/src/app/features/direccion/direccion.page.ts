@@ -4,6 +4,7 @@ import {
   Component,
   PLATFORM_ID,
   computed,
+  effect,
   inject,
   signal,
 } from '@angular/core';
@@ -12,9 +13,13 @@ import { RouterLink } from '@angular/router';
 import { urlApi } from '../../core/config/entorno';
 import { normalizarColeccion, paramsDePagina, urlConParametros } from '../../core/http/coleccion';
 import { consulta, type Consulta } from '../../core/http/consulta';
+import { SectorService } from '../../core/sector/sector.service';
+import { parametroRegiones } from '../../core/sector/sector-filtro';
 import { PRIORIDADES, RIESGOS, esRegistro, numero } from '../../dominio/mapeo';
 import { ExportarMenuComponent } from '../../shared/ui/exportar-menu.component';
 import { IconoComponent } from '../../shared/ui/icono.component';
+import { OrdenTabla } from '../../shared/ui/orden-tabla';
+import { ThOrdenDirective } from '../../shared/ui/th-orden.directive';
 import { DesgloseRegionesService, SIN_REGION } from './desglose-regiones.service';
 import { DesgloseSubsectoresService } from './direccion-subsectores.service';
 import {
@@ -84,7 +89,7 @@ function totalDemandas(bruto: unknown): number {
  */
 @Component({
   selector: 'app-direccion',
-  imports: [RouterLink, IconoComponent, ExportarMenuComponent],
+  imports: [RouterLink, IconoComponent, ExportarMenuComponent, ThOrdenDirective],
   templateUrl: './direccion.page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [DesgloseRegionesService, DesgloseSubsectoresService],
@@ -217,6 +222,18 @@ export class DireccionPage {
   private readonly plataforma = inject(PLATFORM_ID);
   private readonly desgloseRegiones = inject(DesgloseRegionesService);
   private readonly desgloseSubsectores = inject(DesgloseSubsectoresService);
+  private readonly sector = inject(SectorService);
+
+  /** Regiones del sectorista elegido en la cabecera (vacío = todas). */
+  private readonly regiones = computed(() => parametroRegiones(this.sector.regiones()) ?? '');
+
+  constructor() {
+    effect(() => {
+      const regiones = this.sector.regiones();
+      this.desgloseRegiones.fijarRegiones(regiones);
+      this.desgloseSubsectores.fijarRegiones(regiones);
+    });
+  }
 
   /** Último fallo del botón de exportación; vacío si no hubo. */
   readonly exportarError = signal<string | null>(null);
@@ -230,7 +247,10 @@ export class DireccionPage {
    * Filtros de la exportación: el export descarga casos, no el agregado. Se fija
    * `alcance=todos` para que el archivo no reaplique la preferencia de ámbito.
    */
-  readonly consultaExportacion: Record<string, string> = { alcance: 'todos' };
+  get consultaExportacion(): Record<string, string> {
+    const regiones = this.regiones();
+    return regiones ? { alcance: 'todos', regiones } : { alcance: 'todos' };
+  }
 
   /* ------------------------------------------------------------------ *
    * Totales del servidor: una fila por consulta, se lee `total`
@@ -241,13 +261,20 @@ export class DireccionPage {
   private readonly casosAbiertosRec = this.contarCasos({ abiertos: 'true' });
 
   private readonly alertasRec = consulta<number>({
-    fuente: () => urlConParametros(urlApi('/v1/alerts'), paramsDePagina({ pagina: 1, tamano: 1 })),
+    fuente: () =>
+      urlConParametros(urlApi('/v1/alerts'), {
+        ...paramsDePagina({ pagina: 1, tamano: 1 }),
+        regiones: this.regiones(),
+      }),
     esquema: totalDe,
   });
 
   private readonly compromisosRec = consulta<number>({
     fuente: () =>
-      urlConParametros(urlApi('/v1/commitments'), paramsDePagina({ pagina: 1, tamano: 1 })),
+      urlConParametros(urlApi('/v1/commitments'), {
+        ...paramsDePagina({ pagina: 1, tamano: 1 }),
+        regiones: this.regiones(),
+      }),
     esquema: totalDe,
   });
 
@@ -256,6 +283,7 @@ export class DireccionPage {
       urlConParametros(urlApi('/v1/demandas'), {
         ...paramsDePagina({ pagina: 1, tamano: 1 }),
         sinCaso: 'true',
+        regiones: this.regiones(),
       }),
     esquema: totalDemandas,
   });
@@ -328,6 +356,20 @@ export class DireccionPage {
       porcentaje: base > 0 ? Math.round((fila.total / base) * 100) : 0,
     }));
   });
+
+  /** Orden local de la tabla por subsector (llega completa). */
+  readonly orden = new OrdenTabla<FilaSubsectorVista>();
+  private readonly accesoresSubsector: Record<string, (fila: FilaSubsectorVista) => unknown> = {
+    subsector: (fila) => fila.subsector,
+    alto: (fila) => fila.alto,
+    medio: (fila) => fila.medio,
+    bajo: (fila) => fila.bajo,
+    total: (fila) => fila.total,
+    porcentaje: (fila) => fila.porcentaje,
+  };
+  readonly filasSubsectorOrdenadas = computed(() =>
+    this.orden.ordenar(this.porSubsector(), this.accesoresSubsector),
+  );
 
   readonly totalesSubsector = computed(() =>
     this.porSubsector().reduce(
@@ -434,6 +476,7 @@ export class DireccionPage {
       fuente: () =>
         urlConParametros(urlApi('/v1/cases'), {
           ...paramsDePagina({ pagina: 1, tamano: 1 }),
+          regiones: this.regiones(),
           ...filtros,
         }),
       esquema: totalDe,

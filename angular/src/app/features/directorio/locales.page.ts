@@ -40,7 +40,7 @@ import {
   type DestinatarioMensaje,
 } from '../../shared/ui/mensaje-panel.component';
 import { salirModal } from '../../shared/ui/modal-salida';
-import { OrdenTabla } from '../../shared/ui/orden-tabla';
+import { crearOrdenServidorUrl } from '../../shared/ui/orden-tabla';
 import { PaginacionComponent } from '../../shared/ui/paginacion.component';
 import { SeleccionTabla } from '../../shared/ui/seleccion-tabla';
 import {
@@ -48,7 +48,6 @@ import {
   TablaComponent,
   type ClicFila,
   type ColumnaTabla,
-  type OrdenColumna,
 } from '../../shared/ui/tabla.component';
 import {
   aLocalDirectorio,
@@ -63,11 +62,13 @@ import {
 } from './local.mapeo';
 import { leerRiesgosMarkdown, parsearNotasLocal, unirRiesgos } from './local-notas';
 import { parsearFicha } from './ficha-plantilla';
+import { LocalModalComponent } from './local-modal.component';
 
 type FiltrosLocales = {
   q: string;
   /** La UI lo llama «disponible»; el backend filtra por la clave `activo`. */
   disponible: string;
+  sort: string;
   pagina: number;
   tamano: number;
 };
@@ -75,6 +76,7 @@ type FiltrosLocales = {
 const FILTROS_INICIALES: FiltrosLocales = {
   q: '',
   disponible: '',
+  sort: '',
   pagina: 1,
   tamano: TAMANO_PAGINA,
 };
@@ -104,6 +106,7 @@ const FILTROS_INICIALES: FiltrosLocales = {
     GaleriaFotosComponent,
     TablaComponent,
     CeldaTablaDirectiva,
+    LocalModalComponent,
   ],
   templateUrl: './locales.page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -641,6 +644,7 @@ export class LocalesPage {
       map((params) => ({
         q: params.get('q') ?? '',
         disponible: params.get('activo') ?? '',
+        sort: params.get('sort') ?? '',
         pagina: Math.max(1, Number(params.get('pagina') ?? '1') || 1),
         tamano: Math.min(
           100,
@@ -660,6 +664,7 @@ export class LocalesPage {
         ...paramsDePagina({ pagina: filtros.pagina, tamano: filtros.tamano }),
         q: filtros.q,
         activo: filtros.disponible,
+        sort: filtros.sort,
       });
     },
     esquema: (bruto) => {
@@ -674,11 +679,18 @@ export class LocalesPage {
   /** Selección de la tabla (página visible) para exportar. */
   readonly seleccion = new SeleccionTabla();
 
+  /** Modal canónico de alta/edición de local. */
+  readonly localModalAbierta = signal(false);
+  readonly localEdicion = signal<LocalDirectorio | null>(null);
+
   /** Ids marcados, en una referencia estable para `app-tabla`. */
   readonly idsSeleccionados = computed(() => this.seleccion.lista());
 
-  /** Orden local de la página visible. */
-  readonly orden = new OrdenTabla<LocalDirectorio>();
+  /** Orden en el servidor: `sort=columna:asc|desc` sobre todos los registros. */
+  readonly orden = crearOrdenServidorUrl({
+    leer: () => this.filtros().sort,
+    escribir: (sort) => void this.actualizar({ sort, pagina: 1 }),
+  });
 
   /**
    * Columnas del listado. El nombre va primero porque `app-tabla` reserva
@@ -730,29 +742,7 @@ export class LocalesPage {
     },
   ];
 
-  /** Orden que pinta `app-tabla`; la página ordena con `OrdenTabla`. */
-  readonly ordenTabla = computed<OrdenColumna | null>(() => {
-    const clave = this.orden.columna();
-    return clave ? { clave, direccion: this.orden.direccion() } : null;
-  });
-
-  private readonly accesores: Record<string, (fila: LocalDirectorio) => unknown> = {
-    nombre: (fila) => fila.nombre,
-    region: (fila) => fila.region,
-    distrito: (fila) => fila.distrito,
-    contacto: (fila) => contactoDeLocal(fila),
-    proyector: (fila) => fila.tieneProyector,
-    computo: (fila) => fila.tieneEquiposComputo,
-    audio: (fila) => fila.tieneAudioMicro,
-    disponible: (fila) => fila.disponible,
-  };
-
-  readonly filasVisibles = computed(() => this.orden.ordenar(this.locales(), this.accesores));
-
-  alCambiarOrden(cambio: OrdenColumna | null): void {
-    const clave = cambio?.clave ?? this.orden.columna();
-    if (clave) this.orden.alternar(clave);
-  }
+  readonly filasVisibles = computed(() => this.locales());
 
   /** Refleja en `SeleccionTabla` lo que marca la tabla (barra de selección). */
   alCambiarSeleccion(ids: readonly string[]): void {
@@ -958,6 +948,27 @@ export class LocalesPage {
       document.addEventListener('keydown', alEscape);
       this.destruccion.onDestroy(() => document.removeEventListener('keydown', alEscape));
     }
+  }
+
+  abrirAltaLocal(): void {
+    this.localEdicion.set(null);
+    this.localModalAbierta.set(true);
+  }
+
+  abrirEdicionLocal(local: LocalDirectorio): void {
+    this.localEdicion.set(local);
+    this.localModalAbierta.set(true);
+  }
+
+  cerrarModalLocal(): void {
+    this.localModalAbierta.set(false);
+    this.localEdicion.set(null);
+  }
+
+  alGuardarLocal(local: LocalDirectorio): void {
+    this.cerrarModalLocal();
+    this.listado.recargar();
+    this.seleccionado.set(local);
   }
 
   abrir(local: LocalDirectorio): void {
@@ -1280,6 +1291,7 @@ export class LocalesPage {
       queryParams: {
         q: siguiente.q || null,
         activo: siguiente.disponible || null,
+        sort: siguiente.sort || null,
         pagina: siguiente.pagina > 1 ? siguiente.pagina : null,
         tamano: siguiente.tamano !== TAMANO_PAGINA ? siguiente.tamano : null,
       },

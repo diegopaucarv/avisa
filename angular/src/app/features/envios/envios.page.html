@@ -1,0 +1,314 @@
+<section class="view-body" aria-labelledby="titulo-envios">
+  <header class="view-head">
+    <div>
+      <h1 id="titulo-envios">Envíos y comunicaciones</h1>
+      <p class="view-subtitle">
+        Registro de envíos por correo, WhatsApp u otro canal, con destinatario, documento y
+        resultado. El correo reutiliza <code>POST /v1/mensajes/correo</code> y WhatsApp reutiliza
+        <code>POST /v1/alerts/&#123;id&#125;/whatsapp</code>.
+      </p>
+    </div>
+    <div class="view-actions">
+      @if (puedeRegistrar()) {
+        <button
+          type="button"
+          class="button-primary"
+          [disabled]="formAbierto()"
+          (click)="abrirFormulario()"
+        >
+          <app-icono nombre="correo" [tamano]="14" />
+          Nuevo envío
+        </button>
+      }
+      <button type="button" class="button-secondary" [disabled]="cargando()" (click)="recargar()">
+        <app-icono nombre="reloj" [tamano]="14" />
+        {{ cargando() ? 'Actualizando…' : 'Recargar' }}
+      </button>
+    </div>
+  </header>
+
+  @if (!puedeVer()) {
+    <div class="empty-state" role="alert">
+      <strong>Acceso restringido</strong>
+      <p>
+        El registro de envíos está disponible para los roles internos. Su sesión no tiene acceso a
+        esta bandeja.
+      </p>
+    </div>
+  } @else {
+    @if (aviso(); as texto) {
+      <p class="form-hint" role="status">{{ texto }}</p>
+    }
+
+    @if (formAbierto() && puedeRegistrar()) {
+      <form class="envio-form" (submit)="$event.preventDefault(); guardar()">
+        <div class="envio-form-head">
+          <h2>Registrar envío</h2>
+          <button type="button" class="button-secondary" (click)="cerrarFormulario()">
+            Cancelar
+          </button>
+        </div>
+
+        <div class="form-grid">
+          <label class="form-field">
+            <span class="form-label">Canal</span>
+            <select
+              class="form-select"
+              [value]="fCanal()"
+              (change)="cambiarCanalFormulario($event)"
+              required
+            >
+              @for (canal of canales; track canal.valor) {
+                <option [value]="canal.valor">{{ canal.etiqueta }}</option>
+              }
+            </select>
+          </label>
+
+          <label class="form-field">
+            <span class="form-label">Destinatario</span>
+            <input
+              class="form-input"
+              type="text"
+              maxlength="500"
+              placeholder="Correo, teléfono o nombre"
+              [value]="fDestinatario()"
+              (input)="fDestinatario.set(aTexto($event))"
+              required
+            />
+          </label>
+
+          <label class="form-field">
+            <span class="form-label">Documento o enlace</span>
+            <input
+              class="form-input"
+              type="text"
+              maxlength="500"
+              placeholder="Oficio, PDF o referencia"
+              [value]="fDocumento()"
+              (input)="fDocumento.set(aTexto($event))"
+            />
+          </label>
+
+          <label class="form-field">
+            <span class="form-label">Tipo de entidad</span>
+            <select class="form-select" [value]="fEntidadTipo()" (change)="fEntidadTipo.set(aTexto($event))">
+              @for (entidad of entidades; track entidad.valor) {
+                <option [value]="entidad.valor">{{ entidad.etiqueta }}</option>
+              }
+            </select>
+          </label>
+
+          <label class="form-field">
+            <span class="form-label">Entidad (id o código)</span>
+            <input
+              class="form-input"
+              type="text"
+              maxlength="80"
+              placeholder="AT-…, CS-…, MD-…"
+              [value]="fEntidadId()"
+              (input)="fEntidadId.set(aTexto($event))"
+            />
+          </label>
+
+          <label class="form-field">
+            <span class="form-label">Resultado</span>
+            <input
+              class="form-input"
+              type="text"
+              maxlength="255"
+              placeholder="enviado, fallido, entregado…"
+              [value]="fResultado()"
+              (input)="fResultado.set(aTexto($event))"
+              required
+            />
+          </label>
+
+          <label class="form-field">
+            <span class="form-label">Estado de entrega</span>
+            <select class="form-select" [value]="fEstadoEntrega()" (change)="fEstadoEntrega.set(aTexto($event))">
+              @for (estado of estados; track estado.valor) {
+                <option [value]="estado.valor">{{ estado.etiqueta }}</option>
+              }
+            </select>
+          </label>
+        </div>
+
+        @if (fCanal() === 'Correo') {
+          <div class="envio-canal-bloque">
+            <label class="envio-check">
+              <input
+                type="checkbox"
+                [checked]="fEnviarAhora()"
+                (change)="cambiarEnviarAhora($event)"
+              />
+              Enviar por correo institucional ahora
+            </label>
+            @if (fEnviarAhora()) {
+              <div class="form-grid">
+                <label class="form-field">
+                  <span class="form-label">Asunto</span>
+                  <input
+                    class="form-input"
+                    type="text"
+                    maxlength="150"
+                    [value]="fAsunto()"
+                    (input)="fAsunto.set(aTexto($event))"
+                    required
+                  />
+                </label>
+                <label class="form-field envio-cuerpo">
+                  <span class="form-label">Cuerpo</span>
+                  <textarea
+                    class="form-input"
+                    rows="4"
+                    maxlength="8000"
+                    [value]="fCuerpo()"
+                    (input)="fCuerpo.set(aTexto($event))"
+                    required
+                  ></textarea>
+                </label>
+              </div>
+              <p class="form-hint">
+                Se envía con <code>POST /v1/mensajes/correo</code> y luego se registra el resultado
+                en la bitácora. Si el correo no está configurado, el intento queda como fallido.
+              </p>
+            }
+          </div>
+        }
+
+        @if (fCanal() === 'WhatsApp') {
+          <div class="envio-canal-bloque">
+            <label class="form-field">
+              <span class="form-label">Alerta (id o código)</span>
+              <input
+                class="form-input"
+                type="text"
+                maxlength="80"
+                placeholder="AT-… o uuid de la alerta"
+                [value]="fAlertaId()"
+                (input)="fAlertaId.set(aTexto($event))"
+              />
+            </label>
+            <p class="form-hint">
+              Si indica una alerta aprobada, se registra el uso con
+              <code>POST /v1/alerts/&#123;id&#125;/whatsapp</code> y luego se registra el envío.
+              Sin alerta, el envío se registra manualmente.
+            </p>
+          </div>
+        }
+
+        <label class="form-field">
+          <span class="form-label">Observación</span>
+          <textarea
+            class="form-input"
+            rows="2"
+            maxlength="2000"
+            [value]="fObservacion()"
+            (input)="fObservacion.set(aTexto($event))"
+          ></textarea>
+        </label>
+
+        @if (errorFormulario(); as texto) {
+          <p class="form-error" role="alert">{{ texto }}</p>
+        }
+
+        <div class="envio-form-actions">
+          <button type="submit" class="button-primary" [disabled]="guardando()">
+            {{ guardando() ? 'Registrando…' : 'Registrar envío' }}
+          </button>
+        </div>
+      </form>
+    }
+
+    <div class="filter-bar filter-bar-wrap">
+      <label class="search-field">
+        Buscar
+        <input
+          type="search"
+          placeholder="Código, destinatario, resultado…"
+          [value]="filtros().q"
+          (change)="cambiarQ($event)"
+        />
+      </label>
+
+      <label class="select-filter">
+        Canal
+        <select aria-label="Filtrar por canal" [value]="filtros().canal" (change)="cambiarCanal($event)">
+          <option value="">Todos</option>
+          @for (canal of canales; track canal.valor) {
+            <option [value]="canal.valor">{{ canal.etiqueta }}</option>
+          }
+        </select>
+      </label>
+
+      <label class="select-filter">
+        Entidad
+        <select
+          aria-label="Filtrar por tipo de entidad"
+          [value]="filtros().entidadTipo"
+          (change)="cambiarEntidadTipo($event)"
+        >
+          <option value="">Todas</option>
+          @for (entidad of entidades; track entidad.valor) {
+            @if (entidad.valor) {
+              <option [value]="entidad.valor">{{ entidad.etiqueta }}</option>
+            }
+          }
+        </select>
+      </label>
+
+      <label class="select-filter">
+        Estado
+        <select aria-label="Filtrar por estado de entrega" [value]="filtros().estado" (change)="cambiarEstado($event)">
+          <option value="">Todos</option>
+          @for (estado of estados; track estado.valor) {
+            @if (estado.valor) {
+              <option [value]="estado.valor">{{ estado.etiqueta }}</option>
+            }
+          }
+        </select>
+      </label>
+
+      <label class="select-filter">
+        Desde
+        <input type="date" [value]="filtros().desde" (change)="cambiarDesde($event)" />
+      </label>
+
+      <label class="select-filter">
+        Hasta
+        <input type="date" [value]="filtros().hasta" (change)="cambiarHasta($event)" />
+      </label>
+
+      <button type="button" class="button-secondary" (click)="limpiar()">Limpiar filtros</button>
+    </div>
+
+    @if (error(); as fallo) {
+      <div class="empty-state" role="alert">
+        <strong>No se pudieron cargar los envíos</strong>
+        <p>{{ fallo.message }}</p>
+        <button type="button" class="button-secondary" (click)="recargar()">Reintentar</button>
+      </div>
+    } @else {
+      <app-tabla
+        [columnas]="columnas"
+        [filas]="filas()"
+        [cargando]="cargando()"
+        vacio="Sin envíos registrados para los filtros aplicados."
+        [resumen]="resumenTabla()"
+      />
+
+      <app-paginacion
+        [pagina]="filtros().pagina"
+        [tamano]="filtros().tamano"
+        [total]="total()"
+        (paginaCambia)="cambiarPagina($event)"
+        (tamanoCambia)="cambiarTamano($event)"
+      />
+    }
+
+    <p class="envios-nota">
+      El registro vive en <code>core.envios_comunicacion</code>. El remitente y su rol salen de la
+      sesión firmada; el alta exige un rol con capacidad de escritura.
+    </p>
+  }
+</section>

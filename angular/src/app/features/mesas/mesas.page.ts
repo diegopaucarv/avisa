@@ -20,6 +20,7 @@ import {
 import { consulta } from '../../core/http/consulta';
 import { IconoComponent } from '../../shared/ui/icono.component';
 import { PaginacionComponent } from '../../shared/ui/paginacion.component';
+import { crearOrdenServidorUrl } from '../../shared/ui/orden-tabla';
 import {
   CeldaTablaDirectiva,
   TablaComponent,
@@ -34,8 +35,11 @@ import {
   claseVigencia,
   leerResumen,
   type Mesa,
+  type MesaFicha,
   type MesaResumen,
 } from './mesa.mapeo';
+import { ReunionModalComponent } from '../reuniones/reunion-modal.component';
+import { MesaModalComponent } from './mesa-modal.component';
 import { MesaPanelComponent } from './mesa-panel.component';
 import { MesasGraficosComponent } from './mesas-graficos.component';
 
@@ -45,6 +49,7 @@ type FiltrosMesas = {
   tamano: number;
   vigencia: string;
   naturaleza: string;
+  sort: string;
 };
 
 /** Cifra de la franja de indicadores; cada una filtra la tabla por vigencia. */
@@ -64,7 +69,9 @@ type RespuestaMesas = {
     TablaComponent,
     CeldaTablaDirectiva,
     MesasGraficosComponent,
+    MesaModalComponent,
     MesaPanelComponent,
+    ReunionModalComponent,
   ],
   templateUrl: './mesas.page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -98,6 +105,15 @@ export class MesasPage {
   /** Fila abierta en el panel de ficha; `null` cuando está cerrado. */
   readonly seleccionada = signal<string | null>(null);
 
+  /** Modal de reunión compartido (crear/ver/editar reunión y lista de asistencia). */
+  readonly reunionAbierta = signal(false);
+  /** Caso espejo de la mesa desde la que se abrió la reunión, si lo hay. */
+  readonly casoReunion = signal<string | null>(null);
+
+  /** Modal canónico de alta/edición de mesa. */
+  readonly mesaModalAbierta = signal(false);
+  readonly mesaEdicion = signal<MesaFicha | null>(null);
+
   private readonly parametros = toSignal(
     this.ruta.queryParamMap.pipe(
       map((params) => ({
@@ -106,6 +122,7 @@ export class MesasPage {
         tamano: Math.max(1, Number(params.get('tamano') ?? String(TAMANO_PAGINA)) || TAMANO_PAGINA),
         vigencia: params.get('vigencia') ?? '',
         naturaleza: params.get('naturaleza') ?? '',
+        sort: params.get('sort') ?? '',
       })),
     ),
     {
@@ -115,6 +132,7 @@ export class MesasPage {
         tamano: TAMANO_PAGINA,
         vigencia: '',
         naturaleza: '',
+        sort: '',
       } satisfies FiltrosMesas,
     },
   );
@@ -135,6 +153,7 @@ export class MesasPage {
         q: filtros.q,
         vigencia: filtros.vigencia,
         naturaleza: filtros.naturaleza,
+        sort: filtros.sort,
         pagina,
         tamano,
       });
@@ -169,12 +188,18 @@ export class MesasPage {
   });
 
   readonly columnas: readonly ColumnaTabla[] = [
-    { clave: 'mesa', titulo: 'Mesa' },
-    { clave: 'vigencia', titulo: 'Vigencia' },
-    { clave: 'ambito', titulo: 'Ámbito' },
-    { clave: 'compromisos', titulo: 'Compromisos' },
-    { clave: 'miembros', titulo: 'Integrantes' },
+    { clave: 'mesa', titulo: 'Mesa', ordenable: true },
+    { clave: 'priorizado', titulo: 'Priorizado', ancho: '100px', ordenable: true },
+    { clave: 'vigencia', titulo: 'Vigencia', ordenable: true },
+    { clave: 'ambito', titulo: 'Ámbito', ordenable: true },
+    { clave: 'compromisos', titulo: 'Compromisos', ordenable: true },
+    { clave: 'miembros', titulo: 'Integrantes', ordenable: true },
   ];
+
+  readonly orden = crearOrdenServidorUrl({
+    leer: () => this.filtros().sort,
+    escribir: (sort) => void this.actualizar({ sort, pagina: 1 }),
+  });
 
   /** Utilidades de `mesa.mapeo` expuestas como miembros para la plantilla. */
   readonly avanceCompromisos = avanceCompromisos;
@@ -259,6 +284,40 @@ export class MesasPage {
     this.seleccionada.set(null);
   }
 
+  abrirAltaMesa(): void {
+    this.mesaEdicion.set(null);
+    this.mesaModalAbierta.set(true);
+  }
+
+  abrirEdicionMesa(mesa: MesaFicha): void {
+    this.mesaEdicion.set(mesa);
+    this.mesaModalAbierta.set(true);
+  }
+
+  cerrarModalMesa(): void {
+    this.mesaModalAbierta.set(false);
+    this.mesaEdicion.set(null);
+  }
+
+  alGuardarMesa(): void {
+    this.cerrarModalMesa();
+    this.recurso.recargar();
+  }
+
+  abrirReunion(caso: string | null = null): void {
+    this.casoReunion.set(caso);
+    this.reunionAbierta.set(true);
+  }
+
+  cerrarReunion(): void {
+    this.reunionAbierta.set(false);
+    this.casoReunion.set(null);
+  }
+
+  alActualizarReunion(): void {
+    this.recurso.recargar();
+  }
+
   private valorDe(evento: Event): string {
     return (evento.target as HTMLSelectElement).value;
   }
@@ -272,6 +331,7 @@ export class MesasPage {
         q: siguiente.q || null,
         vigencia: siguiente.vigencia || null,
         naturaleza: siguiente.naturaleza || null,
+        sort: siguiente.sort || null,
         pagina: siguiente.pagina > 1 ? siguiente.pagina : null,
         tamano: siguiente.tamano !== TAMANO_PAGINA ? siguiente.tamano : null,
       },

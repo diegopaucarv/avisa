@@ -1,6 +1,7 @@
 import type { PoolClient } from "pg";
 
 import { filtroTexto } from "../busqueda";
+import { ordenTexto, parsearOrden } from "../orden";
 
 /**
  * Organizaciones sociales del directorio (`core.organizaciones`).
@@ -38,6 +39,7 @@ const ORGANIZACION_SELECT = `
   o.foto_url,
   o.facebook_url,
   rep.nombre_actual as representante,
+  a.priorizado,
   a.activo
 `;
 
@@ -56,6 +58,10 @@ export type OrganizacionListQuery = {
   activo?: string;
   /** `true`/`false` en texto; vigencia calculada con la fecha de hoy. */
   vigente?: string;
+  /** `true`/`false` en texto; marca heredada del actor colectivo. */
+  priorizado?: string;
+  /** Nombre de `core.regiones`; «Nacional» filtra las organizaciones sin región. */
+  region?: string;
   sort?: string;
   page?: number;
   pageSize?: number;
@@ -89,6 +95,8 @@ export type OrganizacionListItem = {
   facebookUrl: string | null;
   /** Nombre del actor que ejerce la representación legal, si es visible. */
   representante: string | null;
+  /** Marca heredada del actor colectivo (`core.actores.priorizado`). */
+  priorizado: boolean;
   activo: boolean;
 };
 
@@ -100,11 +108,26 @@ export type OrganizacionListResult = {
   generatedAt: string;
 };
 
-const SORTS: Record<string, string> = {
-  nombre: "a.nombre_actual asc, o.actor_uid asc",
-  reciente:
-    "o.ultima_sync desc nulls last, a.nombre_actual asc, o.actor_uid asc",
+const SORTS_ORGANIZACIONES: Record<string, string> = {
+  nombre: ordenTexto("a.nombre_actual"),
+  priorizado: "a.priorizado",
+  tipo: ordenTexto("coalesce(t.nombre, '')"),
+  ruc: ordenTexto("coalesce(o.ruc, o.razon_social, '')"),
+  integrantes: "o.numero_integrantes",
+  vigencia: "coalesce(o.vigencia_desde, o.vigencia_hasta)",
+  estadoOspa: ordenTexto("coalesce(o.estado_ospa, '')"),
+  region: ordenTexto("coalesce(r.nombre, '')"),
+  activo: "a.activo",
 };
+
+function ordenOrganizaciones(sort: string | undefined): string {
+  const valor = (sort ?? "").trim();
+  if (!valor) return "a.nombre_actual asc, o.actor_uid asc";
+  if (valor === "reciente") return "o.ultima_sync desc nulls last, a.nombre_actual asc, o.actor_uid asc";
+  return parsearOrden(valor, SORTS_ORGANIZACIONES, "a.nombre_actual asc, o.actor_uid asc", {
+    desempate: "o.actor_uid asc",
+  });
+}
 
 function marcaDeTiempo(valor: unknown): string | null {
   if (valor instanceof Date) return valor.toISOString();
@@ -139,6 +162,7 @@ function mapOrganizacion(row: Record<string, unknown>): OrganizacionListItem {
     fotoUrl: row.foto_url as string | null,
     facebookUrl: row.facebook_url as string | null,
     representante: row.representante as string | null,
+    priorizado: row.priorizado === true,
     activo: row.activo as boolean,
   };
 }
@@ -189,6 +213,20 @@ export async function listOrganizaciones(
   const activo = leerBooleano(query.activo);
   if (activo !== undefined) where.push(`a.activo = ${bind(activo)}`);
 
+  const priorizado = leerBooleano(query.priorizado);
+  if (priorizado !== undefined) where.push(`a.priorizado = ${bind(priorizado)}`);
+
+  const region = query.region?.trim();
+  if (region) {
+    if (region.toLowerCase() === "nacional") {
+      where.push("r.nombre is null");
+    } else {
+      where.push(
+        `core.normalizar_ref(r.nombre) = core.normalizar_ref(${bind(region)})`,
+      );
+    }
+  }
+
   const hoy = `(o.vigencia_desde is null or o.vigencia_desde <= current_date)
               and (o.vigencia_hasta is null or o.vigencia_hasta >= current_date)`;
   const vigente = leerBooleano(query.vigente);
@@ -197,7 +235,7 @@ export async function listOrganizaciones(
 
   const page = Math.max(1, Math.trunc(query.page ?? 1));
   const pageSize = Math.min(100, Math.max(1, Math.trunc(query.pageSize ?? 25)));
-  const order = SORTS[query.sort ?? "nombre"] ?? SORTS.nombre;
+  const order = ordenOrganizaciones(query.sort);
 
   const sql = `
     select ${ORGANIZACION_SELECT},

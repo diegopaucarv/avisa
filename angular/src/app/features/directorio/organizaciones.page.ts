@@ -49,19 +49,19 @@ import { FotoFichaComponent } from '../../shared/ui/foto-ficha.component';
 import { BotonAccionComponent } from '../../shared/ui/boton-accion.component';
 import { IconoComponent } from '../../shared/ui/icono.component';
 import { esDialogoSuperior } from '../../shared/ui/modal-salida';
-import { OrdenTabla } from '../../shared/ui/orden-tabla';
+import { crearOrdenServidorUrl } from '../../shared/ui/orden-tabla';
 import { PaginacionComponent } from '../../shared/ui/paginacion.component';
 import {
   CeldaTablaDirectiva,
   TablaComponent,
   type ClicFila,
   type ColumnaTabla,
-  type OrdenColumna,
 } from '../../shared/ui/tabla.component';
 import { ActorPanelComponent } from './actor-panel.component';
 import { ActorPanelAltaComponent, type NaturalezaAlta } from './actor-panel-alta.component';
 import {
   TIPO_ACTOR_PUBLICO,
+  REGIONES_RESERVA,
   aActorDirectorio,
   aCatalogosDirectorio,
   type ActorDirectorio,
@@ -83,6 +83,9 @@ type FiltrosOrganizaciones = {
   tipo: string;
   activo: string;
   vigente: string;
+  priorizado: string;
+  region: string;
+  sort: string;
   pagina: number;
   tamano: number;
 };
@@ -92,6 +95,9 @@ const FILTROS_INICIALES: FiltrosOrganizaciones = {
   tipo: '',
   activo: '',
   vigente: '',
+  priorizado: '',
+  region: '',
+  sort: '',
   pagina: 1,
   tamano: TAMANO_PAGINA,
 };
@@ -100,7 +106,7 @@ const FILTROS_INICIALES: FiltrosOrganizaciones = {
  * Directorio · Organizaciones.
  *
  * Listado paginado en servidor (`GET /api/v1/organizaciones`) con los filtros
- * que acepta el repositorio: `q`, `tipo`, `activo` y `vigente`. Los filtros
+ * que acepta el repositorio: `q`, `tipo`, `activo`, `vigente` y `region`. Los filtros
  * viven en la URL con `replaceUrl` para no llenar el historial.
  *
  * Al pulsar una fila se abre la ficha en un panel lateral; no se navega. La
@@ -372,6 +378,9 @@ export class OrganizacionesPage {
         tipo: params.get('tipo') ?? '',
         activo: params.get('activo') ?? '',
         vigente: params.get('vigente') ?? '',
+        priorizado: params.get('priorizado') ?? '',
+        region: params.get('region') ?? '',
+        sort: params.get('sort') ?? '',
         pagina: Math.max(1, Number(params.get('pagina') ?? '1') || 1),
         tamano: Math.min(
           100,
@@ -399,6 +408,9 @@ export class OrganizacionesPage {
         tipo: filtros.tipo,
         activo: filtros.activo,
         vigente: filtros.vigente,
+        priorizado: filtros.priorizado,
+        region: filtros.region,
+        sort: filtros.sort,
       });
     },
     esquema: (bruto) => {
@@ -435,8 +447,11 @@ export class OrganizacionesPage {
     })),
   );
 
-  /** Orden local de la página visible. */
-  readonly orden = new OrdenTabla<OrganizacionDirectorio>();
+  /** Orden en el servidor: `sort=columna:asc|desc` sobre todos los registros. */
+  readonly orden = crearOrdenServidorUrl({
+    leer: () => this.filtros().sort,
+    escribir: (sort) => void this.actualizar({ sort, pagina: 1 }),
+  });
 
   /**
    * Columnas del listado. El nombre va primero porque `app-tabla` reserva
@@ -445,6 +460,7 @@ export class OrganizacionesPage {
    */
   readonly columnas: readonly ColumnaTabla[] = [
     { clave: 'nombre', titulo: 'Nombre', ordenable: true },
+    { clave: 'priorizado', titulo: 'Priorizado', ordenable: true },
     { clave: 'foto', titulo: 'Foto', ancho: '46px' },
     { clave: 'tipo', titulo: 'Tipo', ordenable: true },
     { clave: 'ruc', titulo: 'RUC / razón social', ordenable: true },
@@ -467,29 +483,7 @@ export class OrganizacionesPage {
     { clave: 'actores', titulo: 'Actores', ancho: '116px' },
   ];
 
-  /** Orden que pinta `app-tabla`; la página ordena con `OrdenTabla`. */
-  readonly ordenTabla = computed<OrdenColumna | null>(() => {
-    const clave = this.orden.columna();
-    return clave ? { clave, direccion: this.orden.direccion() } : null;
-  });
-
-  private readonly accesores: Record<string, (fila: OrganizacionDirectorio) => unknown> = {
-    nombre: (fila) => fila.nombre,
-    tipo: (fila) => fila.tipo,
-    ruc: (fila) => fila.ruc ?? fila.razonSocial,
-    integrantes: (fila) => fila.numeroIntegrantes,
-    vigencia: (fila) => fila.vigenciaDesde ?? fila.vigenciaHasta,
-    estadoOspa: (fila) => fila.estadoOspa,
-  };
-
-  readonly filasVisibles = computed(() =>
-    this.orden.ordenar(this.organizaciones(), this.accesores),
-  );
-
-  alCambiarOrden(cambio: OrdenColumna | null): void {
-    const clave = cambio?.clave ?? this.orden.columna();
-    if (clave) this.orden.alternar(clave);
-  }
+  readonly filasVisibles = computed(() => this.organizaciones());
 
   /** Refleja en la lista de asistencia lo que marca la tabla de organizaciones. */
   alCambiarSeleccion(ids: readonly string[]): void {
@@ -527,6 +521,7 @@ export class OrganizacionesPage {
       nivelGobierno: null,
       categoria: null,
       region: org.region,
+      priorizado: org.priorizado,
       distrito: null,
       organizacionAncla: null,
       validado: false,
@@ -698,7 +693,10 @@ export class OrganizacionesPage {
     fuente: () => urlApi('/v1/catalogs'),
     esquema: aCatalogosDirectorio,
   });
-  readonly regionesCatalogo = computed(() => this.catalogos.valor()?.regiones ?? []);
+  readonly regionesCatalogo = computed(() => {
+    if (this.catalogos.estado() === 'error') return REGIONES_RESERVA;
+    return this.catalogos.valor()?.regiones ?? [];
+  });
 
   private readonly panel = viewChild<ElementRef<HTMLElement>>('panel');
 
@@ -783,6 +781,14 @@ export class OrganizacionesPage {
 
   cambiarVigente(evento: Event): void {
     void this.actualizar({ vigente: (evento.target as HTMLSelectElement).value, pagina: 1 });
+  }
+
+  cambiarPriorizado(evento: Event): void {
+    void this.actualizar({ priorizado: (evento.target as HTMLSelectElement).value, pagina: 1 });
+  }
+
+  cambiarRegion(evento: Event): void {
+    void this.actualizar({ region: (evento.target as HTMLSelectElement).value, pagina: 1 });
   }
 
   cambiarPagina(pagina: number): void {
@@ -1012,6 +1018,9 @@ export class OrganizacionesPage {
         tipo: siguiente.tipo || null,
         activo: siguiente.activo || null,
         vigente: siguiente.vigente || null,
+        priorizado: siguiente.priorizado || null,
+        region: siguiente.region || null,
+        sort: siguiente.sort || null,
         pagina: siguiente.pagina > 1 ? siguiente.pagina : null,
         tamano: siguiente.tamano !== TAMANO_PAGINA ? siguiente.tamano : null,
       },

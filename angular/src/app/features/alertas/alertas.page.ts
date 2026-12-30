@@ -26,7 +26,13 @@ import {
 import { consulta } from '../../core/http/consulta';
 import { aErrorApi } from '../../core/http/errores';
 import { CapacidadesService } from '../../core/permisos/capacidades.service';
-import { RIESGOS, aCaso, formatearFechaCorta } from '../../dominio/mapeo';
+import { SectorService } from '../../core/sector/sector.service';
+import {
+  ayudaAmbitoSectorista,
+  leerRegiones,
+  parametroRegiones,
+} from '../../core/sector/sector-filtro';
+import { aCaso, formatearFechaCorta } from '../../dominio/mapeo';
 import type { Riesgo } from '../../dominio/modelos';
 import {
   AnularPanelComponent,
@@ -36,15 +42,18 @@ import { BarraSeleccionComponent } from '../../shared/ui/barra-seleccion.compone
 
 import { BotonAccionComponent } from '../../shared/ui/boton-accion.component';
 import { IconoComponent } from '../../shared/ui/icono.component';
-import { OrdenTabla } from '../../shared/ui/orden-tabla';
+import { crearOrdenServidorUrl } from '../../shared/ui/orden-tabla';
 import { PaginacionComponent } from '../../shared/ui/paginacion.component';
 import { SeleccionTabla } from '../../shared/ui/seleccion-tabla';
+import {
+  TerritorioBuscadorComponent,
+  type OpcionTerritorio,
+} from '../../shared/ui/territorio-buscador.component';
 import {
   CeldaTablaDirectiva,
   TablaComponent,
   type ClicFila,
   type ColumnaTabla,
-  type OrdenColumna,
 } from '../../shared/ui/tabla.component';
 import { AccionesFilaComponent, type AccionMenu } from './acciones-fila.component';
 import { AlertaArchivoComponent } from './alerta-archivo.component';
@@ -69,7 +78,10 @@ import {
   PASO_ELABORACION,
   PASO_REMISION,
   PASO_REVISION,
+  REGIONES_PERU,
+  RIESGOS_ESCALAMIENTO,
   aAlerta,
+  aCuotaWhatsapp,
   aDetalleAlerta,
   aristaPermitida,
   claseEstado,
@@ -78,6 +90,7 @@ import {
   etiquetaEstado,
   geografiaAlerta,
   plantillaWhatsapp,
+  puedeDifundirAlerta,
   tituloLimpio,
   type Alerta,
   type AltaAlerta,
@@ -105,6 +118,16 @@ type FiltrosAlertas = {
   sinCaso: string;
   /** `true` muestra las archivadas; vacío, la cola de trabajo. */
   archivados: string;
+  /** `true` muestra la papelera de anuladas. */
+  anulados: string;
+  /** Nombre de región o `Nacional`. */
+  region: string;
+  /** Regiones efectivas del filtro (lista separada por comas). */
+  regiones: string;
+  /** `true` cuando el filtro territorial viene del ámbito de la cabecera. */
+  usaAmbito: boolean;
+  /** `core.distritos.id` del buscador territorial. */
+  distrito: string;
 };
 
 const FILTROS_INICIALES: FiltrosAlertas = {
@@ -117,6 +140,11 @@ const FILTROS_INICIALES: FiltrosAlertas = {
   caso: '',
   sinCaso: '',
   archivados: '',
+  anulados: '',
+  region: '',
+  regiones: '',
+  usaAmbito: false,
+  distrito: '',
 };
 
 /**
@@ -131,6 +159,7 @@ const CLAVES_METADATOS = new Set([
   'casoCode',
   'distritoId',
   'plantillaWhatsapp',
+  'prioridad',
 ]);
 
 /** `total` del sobre paginado sin construir las filas (consultas de indicadores). */
@@ -151,6 +180,7 @@ function totalDe(bruto: unknown): number {
     IconoComponent,
     BotonAccionComponent,
     PaginacionComponent,
+    TerritorioBuscadorComponent,
     AccionesFilaComponent,
     AlertaPanelComponent,
     AlertaArchivoComponent,
@@ -260,6 +290,20 @@ function totalDe(bruto: unknown): number {
       font-size: 13.5px;
       font-weight: 700;
       line-height: 1.35;
+    }
+
+    .alerta-priorizada {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: #fde8e8;
+      color: #ad4d46;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      vertical-align: middle;
     }
 
     .alerta-meta {
@@ -470,10 +514,12 @@ export class AlertasPage {
   private readonly http = inject(HttpClient);
   private readonly destruccion = inject(DestroyRef);
   private readonly capacidades = inject(CapacidadesService);
+  private readonly sector = inject(SectorService);
 
   readonly filtrosEstado = FILTROS_ESTADO_ALERTA;
   readonly ordenes = ORDENES_ALERTA;
-  readonly riesgos = RIESGOS;
+  readonly riesgos = RIESGOS_ESCALAMIENTO;
+  readonly regiones = REGIONES_PERU;
 
   private readonly parametros = toSignal(
     this.ruta.queryParamMap.pipe(
@@ -487,12 +533,53 @@ export class AlertasPage {
         caso: params.get('caso') ?? '',
         sinCaso: params.get('sinCaso') ?? '',
         archivados: params.get('archivados') ?? '',
+        anulados: params.get('anulados') ?? '',
+        region: params.get('region') ?? '',
+        regiones: params.get('regiones') ?? '',
+        usaAmbito: false,
+        distrito: params.get('distrito') ?? '',
       })),
     ),
     { initialValue: FILTROS_INICIALES },
   );
 
-  readonly filtros = computed(() => this.parametros());
+  /** Filtros efectivos: la URL manda; si no, el ámbito de la cabecera. */
+  readonly filtros = computed<FiltrosAlertas>(() => {
+    const raw = this.parametros();
+    const seleccion = leerRegiones(raw.regiones);
+    const delSectorista = this.sector.regiones();
+    const explicito = Boolean(raw.region) || seleccion.presente;
+    const regionesEfectivas = explicito
+      ? seleccion.presente
+        ? seleccion.regiones
+        : []
+      : delSectorista;
+    const regiones = seleccion.presente
+      ? seleccion.todas
+        ? ''
+        : seleccion.regiones.join(',')
+      : !explicito
+        ? (parametroRegiones(regionesEfectivas) ?? '')
+        : '';
+    return {
+      ...raw,
+      regiones,
+      usaAmbito: !explicito && regionesEfectivas.length > 0,
+    };
+  });
+
+  /** Regiones del sectorista activo, para el selector de la barra. */
+  readonly ambitoSectorista = computed(() => this.sector.regiones());
+  readonly etiquetaAmbito = computed(() =>
+    ayudaAmbitoSectorista(this.sector.nombreActivo(), this.ambitoSectorista()),
+  );
+  readonly valorRegion = computed(() => {
+    const filtros = this.filtros();
+    if (filtros.usaAmbito) return '__ambito__';
+    if (filtros.region) return filtros.region;
+    if (filtros.regiones) return '__multi__';
+    return '';
+  });
 
   /** Filtros vigentes con los nombres que acepta `GET /api/v1/alerts`. */
   readonly filtrosExportacion = computed(() => {
@@ -504,15 +591,19 @@ export class AlertasPage {
       sort: filtros.orden,
       caso: filtros.caso,
       sinCaso: filtros.sinCaso,
-      // La exportación reenvía los filtros al listado; `archivados` importa para
-      // que exportar desde el Archivo no devuelva las alertas de trabajo.
+      region: filtros.region,
+      regiones: filtros.regiones,
+      distritoId: filtros.distrito,
+      // La exportación reenvía los filtros al listado; `archivados` y `anulados`
+      // importan para que exportar desde el Archivo no devuelva las alertas de trabajo.
       archivados: filtros.archivados,
+      anulados: filtros.anulados,
     });
   });
 
   private readonly listado = consulta<Coleccion<Alerta>>({
     fuente: () => {
-      const filtros = this.parametros();
+      const filtros = this.filtros();
       return urlConParametros(urlApi('/v1/alerts'), {
         ...paramsDePagina({ pagina: filtros.pagina, tamano: filtros.tamano }),
         q: filtros.q,
@@ -522,6 +613,10 @@ export class AlertasPage {
         caso: filtros.caso,
         sinCaso: filtros.sinCaso,
         archivados: filtros.archivados,
+        anulados: filtros.anulados,
+        region: filtros.region,
+        regiones: filtros.regiones,
+        distritoId: filtros.distrito,
       });
     },
     esquema: (bruto) => {
@@ -539,7 +634,7 @@ export class AlertasPage {
   private contar(extra: Record<string, string>) {
     return consulta<number>({
       fuente: () => {
-        const filtros = this.parametros();
+        const filtros = this.filtros();
         return urlConParametros(urlApi('/v1/alerts'), {
           ...paramsDePagina({ pagina: 1, tamano: 1 }),
           q: filtros.q,
@@ -549,6 +644,10 @@ export class AlertasPage {
           caso: filtros.caso,
           sinCaso: filtros.sinCaso,
           archivados: filtros.archivados,
+          anulados: filtros.anulados,
+          region: filtros.region,
+          regiones: filtros.regiones,
+          distritoId: filtros.distrito,
           ...extra,
         });
       },
@@ -558,7 +657,7 @@ export class AlertasPage {
 
   private readonly atendidasRec = this.contar({ estado: 'Atendida' });
   // «Pendientes» usa el mismo filtro binario que el `<select>`: todo lo que no
-  // ha llegado a `paso_actual >= 5`, no sólo la etapa «Pendiente de revisión».
+  // ha llegado a `paso_actual >= 3` (Atendida), incluido «En modificación».
   private readonly pendientesRec = this.contar({ estado: 'Pendiente' });
 
   // Segmento «Con caso» / «Sin caso»: respeta el resto de filtros y el archivo
@@ -623,7 +722,12 @@ export class AlertasPage {
     esquema: (bruto) =>
       normalizarColeccion<unknown>(bruto)
         .elementos.map(aCaso)
-        .map((caso) => ({ codigo: caso.codigo, titulo: caso.titulo, subsector: caso.subsector }))
+        .map((caso) => ({
+          codigo: caso.codigo,
+          titulo: caso.titulo,
+          subsector: caso.subsector,
+          region: caso.region,
+        }))
         .filter((caso) => caso.codigo.length > 0),
   });
 
@@ -740,14 +844,47 @@ export class AlertasPage {
    */
   readonly esDirectora = this.capacidades.esDirectora;
 
+  /** Distrito elegido en el filtro territorial de esta sesión. */
+  readonly distritoElegido = signal<{ id: number; nombre: string; ruta: string } | null>(null);
+
+  /** Distrito ya elegido, para restaurar la etiqueta del buscador. */
+  readonly distritoInicial = computed(() => {
+    const id = Number(this.filtros().distrito);
+    if (!Number.isInteger(id) || id <= 0) return null;
+    const elegido = this.distritoElegido();
+    if (elegido?.id === id) return elegido;
+    const fila = this.alertas().find((alerta) => alerta.distritoId === id && alerta.distrito);
+    if (!fila || !fila.distrito) return null;
+    return { id, nombre: fila.distrito, ruta: fila.distritoRuta ?? fila.distrito };
+  });
+
+  /** Valor del selector «Archivo (Activas)»: activas, archivadas o anuladas. */
+  readonly archivoSeleccionado = computed(() => {
+    const filtros = this.filtros();
+    if (filtros.anulados === 'true') return 'anuladas';
+    if (filtros.archivados === 'true') return 'archivadas';
+    return 'activas';
+  });
+
+  /** La papelera sólo se ofrece a quien puede anular y restaurar alertas. */
+  readonly puedeVerAnulados = computed(() => this.capacidades.puedeAnularAlertas());
+
   /** Selección de la tabla (página visible) para exportar o anular en lote. */
   readonly seleccion = new SeleccionTabla();
 
   /** Ids marcados, en una referencia estable para `app-tabla`. */
   readonly idsSeleccionados = computed(() => this.seleccion.lista());
 
-  /** Orden local de la página visible. */
-  readonly orden = new OrdenTabla<Alerta>();
+  /** Orden en el servidor: `orden=columna:asc|desc` sobre todos los registros. */
+  readonly orden = crearOrdenServidorUrl({
+    leer: () => this.filtros().orden,
+    escribir: (sort) => void this.actualizar({ orden: sort, pagina: 1 }),
+    legado: {
+      recent: { clave: 'fecha', direccion: 'desc' },
+      riesgo: { clave: 'riesgo', direccion: 'desc' },
+      prioridad: { clave: 'prioridad', direccion: 'asc' },
+    },
+  });
 
   /** Columnas del listado, con el código estrecho y el título como eje. */
   readonly columnas: readonly ColumnaTabla[] = [
@@ -768,28 +905,7 @@ export class AlertasPage {
     { clave: 'acciones', titulo: 'Acciones', ancho: '72px', alineacion: 'centro' },
   ];
 
-  /** Orden que pinta `app-tabla`; la página sigue ordenando con `OrdenTabla`. */
-  readonly ordenTabla = computed<OrdenColumna | null>(() => {
-    const clave = this.orden.columna();
-    return clave ? { clave, direccion: this.orden.direccion() } : null;
-  });
-
-  private readonly accesoresAlerta: Record<string, (alerta: Alerta) => unknown> = {
-    codigo: (alerta) => alerta.codigo,
-    titulo: (alerta) => alerta.titulo,
-    caso: (alerta) => alerta.casoCodigo,
-    revisor: (alerta) => alerta.ultimoRevisor,
-    fecha: (alerta) => alerta.fechaReporte,
-    estado: (alerta) => alerta.estado,
-    riesgo: (alerta) => this.pesoRiesgo(alerta.riesgo),
-  };
-
-  readonly filasVisibles = computed(() => this.orden.ordenar(this.alertas(), this.accesoresAlerta));
-
-  alCambiarOrden(cambio: OrdenColumna | null): void {
-    const clave = cambio?.clave ?? this.orden.columna();
-    if (clave) this.orden.alternar(clave);
-  }
+  readonly filasVisibles = computed(() => this.alertas());
 
   /** Refleja en `SeleccionTabla` lo que marca la tabla (barra de selección). */
   alCambiarSeleccion(ids: readonly string[]): void {
@@ -896,7 +1012,7 @@ export class AlertasPage {
   }
 
   etiquetaRiesgo(riesgo: Riesgo): string {
-    return riesgo === 'Alto' ? 'alto' : riesgo === 'Medio' ? 'moderado' : 'bajo';
+    return riesgo === 'Alto' ? 'Alto' : riesgo === 'Medio' ? 'Moderado' : 'Bajo';
   }
 
   /** Código del caso copiado hace un instante; la marca caduca sola. */
@@ -952,6 +1068,10 @@ export class AlertasPage {
     const roles = this.capacidades.codigosRoles();
     const puedeAprobar = aristaPermitida(roles, alerta.pasoActual, PASO_APROBACION_DEFINITIVA);
     const puedeDevolver = aristaPermitida(roles, alerta.pasoActual, PASO_REVISION);
+
+    if (this.puedeRestaurar(alerta)) {
+      acciones.push({ id: 'restaurar', etiqueta: 'Restaurar', seccion: 'Otras acciones' });
+    }
 
     if (this.esDirectora()) {
       if (puedeAprobar) {
@@ -1072,6 +1192,9 @@ export class AlertasPage {
       case 'marcar-duplicada':
         this.abrirTriaje(alerta, 'duplicada');
         break;
+      case 'restaurar':
+        this.restaurarFila(alerta);
+        break;
     }
   }
 
@@ -1105,8 +1228,18 @@ export class AlertasPage {
     this.altaAbierta.set(true);
   }
 
+  /** Restaurar una alerta anulada exige el privilegio de anulación y su clasificación. */
+  puedeRestaurar(alerta: Alerta): boolean {
+    return (
+      Boolean(alerta.anuladoEn) &&
+      this.capacidades.puedeAnularAlertas() &&
+      this.capacidades.puedeModificar(alerta.clasificacion)
+    );
+  }
+
   /** Las alertas se anulan con el privilegio de anulación y sobre su clasificación. */
   puedeAnular(alerta: Alerta): boolean {
+    if (alerta.anuladoEn) return false;
     // La acción queda reservada a la Dirección (o al administrador), aunque la
     // base se la permitiera a otro perfil. `puedeAnularAlertas` incluye a
     // `direccion_oaipcs`, a quien la matriz de roles le niega `puede_eliminar`.
@@ -1373,11 +1506,48 @@ export class AlertasPage {
 
   abrirWhatsapp(alerta: Alerta): void {
     if (!alerta.id) return;
-    this.alertaWhatsapp.set(alerta);
+    if (!puedeDifundirAlerta(alerta)) {
+      this.avisoFila.set({
+        id: alerta.id,
+        texto: 'La alerta no puede difundirse sin la aprobación de la Dirección.',
+        tipo: 'error',
+      });
+      return;
+    }
+    this.http.get<unknown>(urlApi('/v1/alerts/whatsapp/cuota')).subscribe({
+      next: (bruto) => {
+        const cuota = aCuotaWhatsapp(bruto);
+        if (!cuota.habilitado) {
+          this.avisoFila.set({
+            id: alerta.id,
+            texto: cuota.motivo ?? 'Se alcanzó el tope mensual de mensajes configurado.',
+            tipo: 'error',
+          });
+          return;
+        }
+        this.alertaWhatsapp.set(alerta);
+      },
+      error: (fallo: unknown) => {
+        this.avisoFila.set({ id: alerta.id, texto: this.mensajeDeError(fallo), tipo: 'error' });
+      },
+    });
   }
 
   cerrarWhatsapp(): void {
     this.alertaWhatsapp.set(null);
+  }
+
+  /** Registra el uso de mensajería en la API y actualiza la cuota. */
+  registrarUsoWhatsapp(alerta: Alerta): void {
+    if (!alerta.id) return;
+    this.http
+      .post<unknown>(urlApi(`/v1/alerts/${encodeURIComponent(alerta.id)}/whatsapp`), {})
+      .subscribe({
+        next: () => {},
+        error: (fallo: unknown) => {
+          this.avisoFila.set({ id: alerta.id, texto: this.mensajeDeError(fallo), tipo: 'error' });
+        },
+      });
   }
 
   /**
@@ -1664,6 +1834,31 @@ export class AlertasPage {
     this.listado.recargar();
   }
 
+  /** Restaura una alerta anulada (POST al endpoint de restauración). */
+  restaurarFila(alerta: Alerta): void {
+    if (!alerta.id || !this.puedeRestaurar(alerta) || this.enviandoFila()) return;
+    this.enviandoFila.set(alerta.id);
+    this.avisoFila.set(null);
+    this.http
+      .post<unknown>(urlApi(`/v1/alerts/${encodeURIComponent(alerta.id)}/restaurar`), {})
+      .subscribe({
+        next: () => {
+          this.enviandoFila.set(null);
+          this.avisoFila.set({
+            id: alerta.id,
+            texto: `${alerta.codigo || 'La alerta'} restaurada.`,
+            tipo: 'ok',
+          });
+          this.recargarIndicadores();
+          this.listado.recargar();
+        },
+        error: (fallo: unknown) => {
+          this.enviandoFila.set(null);
+          this.avisoFila.set({ id: alerta.id, texto: this.mensajeDeError(fallo), tipo: 'error' });
+        },
+      });
+  }
+
   alAnularLote(cantidad: number): void {
     this.seleccion.limpiar();
     this.aprobacionFila.set(null);
@@ -1770,7 +1965,14 @@ export class AlertasPage {
   /** «Búsqueda avanzada · activos»: los filtros del panel que no están vacíos. */
   readonly filtrosAvanzadosActivos = computed(() => {
     const filtros = this.filtros();
-    return filtros.sinCaso !== '' || filtros.archivados !== '';
+    return (
+      filtros.sinCaso !== '' ||
+      filtros.archivados !== '' ||
+      filtros.anulados !== '' ||
+      filtros.region !== '' ||
+      (filtros.regiones !== '' && !filtros.usaAmbito) ||
+      filtros.distrito !== ''
+    );
   });
 
   alternarAvanzada(): void {
@@ -1800,9 +2002,41 @@ export class AlertasPage {
     void this.actualizar({ sinCaso: valor, pagina: 1 });
   }
 
-  cambiarArchivados(evento: Event): void {
+  cambiarArchivo(evento: Event): void {
     const valor = (evento.target as HTMLSelectElement).value;
-    void this.actualizar({ archivados: valor, pagina: 1 });
+    if (valor === 'anuladas') {
+      void this.actualizar({ anulados: 'true', archivados: '', pagina: 1 });
+    } else if (valor === 'archivadas') {
+      void this.actualizar({ anulados: '', archivados: 'true', pagina: 1 });
+    } else {
+      void this.actualizar({ anulados: '', archivados: '', pagina: 1 });
+    }
+  }
+
+  cambiarRegion(evento: Event): void {
+    const valor = (evento.target as HTMLSelectElement).value;
+    if (valor === '__multi__') return;
+    this.distritoElegido.set(null);
+    if (valor === '__ambito__') {
+      void this.actualizar({ region: '', regiones: '', distrito: '', pagina: 1 });
+      return;
+    }
+    if (valor === '') {
+      // «Todas» limpia el ámbito de forma explícita.
+      void this.actualizar({ region: '', regiones: 'todos', distrito: '', pagina: 1 });
+      return;
+    }
+    void this.actualizar({ region: valor, regiones: '', distrito: '', pagina: 1 });
+  }
+
+  elegirDistrito(opcion: OpcionTerritorio | null): void {
+    if (!opcion || opcion.tipo !== 'distrito') {
+      this.distritoElegido.set(null);
+      void this.actualizar({ distrito: '', pagina: 1 });
+      return;
+    }
+    this.distritoElegido.set({ id: opcion.id, nombre: opcion.nombre, ruta: opcion.ruta });
+    void this.actualizar({ distrito: String(opcion.id), pagina: 1 });
   }
 
   cambiarOrden(evento: Event): void {
@@ -1885,10 +2119,12 @@ export class AlertasPage {
   }
 
   private actualizar(cambios: Partial<FiltrosAlertas>): void {
-    const siguiente = { ...this.parametros(), ...cambios };
+    const siguiente = { ...this.filtros(), ...cambios };
     this.avisoFila.set(null);
     this.aprobacionFila.set(null);
     this.deshacerFila.set(null);
+    const regionUrl = this.ruta.snapshot.queryParamMap.get('region');
+    const regionesUrl = this.ruta.snapshot.queryParamMap.get('regiones');
 
     void this.router.navigate([], {
       relativeTo: this.ruta,
@@ -1900,6 +2136,12 @@ export class AlertasPage {
         caso: siguiente.caso || null,
         sinCaso: siguiente.sinCaso || null,
         archivados: siguiente.archivados || null,
+        anulados: siguiente.anulados || null,
+        region:
+          cambios.region !== undefined ? siguiente.region || null : regionUrl,
+        regiones:
+          cambios.regiones !== undefined ? siguiente.regiones || null : regionesUrl,
+        distrito: siguiente.distrito || null,
         pagina: siguiente.pagina > 1 ? siguiente.pagina : null,
         tamano: siguiente.tamano !== TAMANO_PAGINA ? siguiente.tamano : null,
       },

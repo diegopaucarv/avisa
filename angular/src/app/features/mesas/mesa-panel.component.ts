@@ -1,15 +1,10 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  DestroyRef,
-  ElementRef,
-  afterNextRender,
   computed,
-  inject,
   input,
   output,
   signal,
-  viewChild,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
@@ -17,7 +12,7 @@ import { urlApi } from '../../core/config/entorno';
 import { consulta } from '../../core/http/consulta';
 import { etiquetaHito as etiquetaHitoDe } from '../../shared/hito-texto';
 import { IconoComponent } from '../../shared/ui/icono.component';
-import { salirModal } from '../../shared/ui/modal-salida';
+import { ModalPanelComponent } from '../../shared/ui/modal-panel.component';
 import {
   aMesaDetalle,
   avanceCompromisos,
@@ -25,6 +20,7 @@ import {
   claseVigencia,
   fechaTexto,
   type MesaDetalle,
+  type MesaFicha,
   type MesaIntegrante,
 } from './mesa.mapeo';
 
@@ -62,18 +58,25 @@ function claseEstadoCompromiso(estado: string): string {
  */
 @Component({
   selector: 'app-mesa-panel',
-  imports: [RouterLink, IconoComponent],
+  imports: [RouterLink, IconoComponent, ModalPanelComponent],
   templateUrl: './mesa-panel.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: {
-    '(document:keydown.escape)': 'cerrar()',
-  },
   styles: `
     :host {
       display: contents;
     }
     .mesa-tabs {
       align-self: flex-start;
+    }
+    .mesa-panel-acciones {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .mesa-panel-acciones .button-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
     .mesa-codigo-grande {
       margin: 0;
@@ -263,13 +266,10 @@ function claseEstadoCompromiso(estado: string): string {
 export class MesaPanelComponent {
   readonly codigo = input.required<string>();
   readonly cerrado = output<void>();
-
-  private readonly panel = viewChild<ElementRef<HTMLElement>>('panel');
-  private readonly destruccion = inject(DestroyRef);
-
-  /** Elemento que tenía el foco al abrir, para devolvérselo al cerrar. */
-  private readonly focoPrevio =
-    typeof document === 'undefined' ? null : (document.activeElement as HTMLElement | null);
+  /** Pide abrir el modal de reunión compartido desde la ficha de la mesa. */
+  readonly abrirReunion = output<string | null>();
+  /** Pide editar la mesa abierta en el modal canónico. */
+  readonly editar = output<MesaFicha>();
 
   private readonly recurso = consulta<MesaDetalle | null>({
     fuente: () => urlApi(`/v1/mesas/${encodeURIComponent(this.codigo())}`),
@@ -309,13 +309,19 @@ export class MesaPanelComponent {
     return [...grupos].map(([rol, personas]) => ({ rol, personas }));
   });
 
-  constructor() {
-    afterNextRender(() => this.panel()?.nativeElement.focus({ preventScroll: true }));
-    this.destruccion.onDestroy(() => this.focoPrevio?.focus?.());
-  }
-
   verPestana(pestana: Pestana): void {
     this.pestana.set(pestana);
+  }
+
+  pedirAbrirReunion(): void {
+    // Se pasa el caso espejo de la mesa (si existe) para preseleccionarlo en el
+    // modal de reunión; la mesa no tiene local propio en el contrato actual.
+    this.abrirReunion.emit(this.mesa()?.casoCodigo ?? null);
+  }
+
+  pedirEditar(): void {
+    const mesa = this.mesa();
+    if (mesa) this.editar.emit(mesa);
   }
 
   claseEstadoCompromiso(estado: string): string {
@@ -328,47 +334,5 @@ export class MesaPanelComponent {
 
   esEnlace(valor: string | null): boolean {
     return valor ? /^https?:\/\//i.test(valor) : false;
-  }
-
-  alFondo(evento: MouseEvent): void {
-    if (evento.target === evento.currentTarget) this.cerrar();
-  }
-
-  alTecla(evento: KeyboardEvent): void {
-    if (evento.key === 'Tab') this.atraparFoco(evento);
-  }
-
-  /** El panel es modal: Tab y Shift+Tab ciclan dentro de él. */
-  private atraparFoco(evento: KeyboardEvent): void {
-    const panel = this.panel()?.nativeElement;
-    if (!panel) return;
-
-    const enfocables = Array.from(
-      panel.querySelectorAll<HTMLElement>(
-        'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])',
-      ),
-    );
-
-    const primero = enfocables[0];
-    const ultimo = enfocables[enfocables.length - 1];
-    if (!primero || !ultimo) return;
-
-    const activo = document.activeElement;
-
-    if (!evento.shiftKey && activo === ultimo) {
-      evento.preventDefault();
-      primero.focus();
-      return;
-    }
-
-    if (evento.shiftKey && (activo === primero || !panel.contains(activo))) {
-      evento.preventDefault();
-      ultimo.focus();
-    }
-  }
-
-  cerrar(): void {
-    // Se espera la animación de salida mientras los datos siguen intactos.
-    salirModal(this.panel()?.nativeElement, () => this.cerrado.emit());
   }
 }

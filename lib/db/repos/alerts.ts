@@ -3,7 +3,9 @@ import { auditChange } from "../audit";
 import { filtroTexto } from "../busqueda";
 import { nextSequentialCode } from "../codes";
 import { ApiError } from "../errors";
+import { ordenTexto, parsearOrden } from "../orden";
 import { anularRegistro, restaurarRegistro } from "./anulacion";
+import { filtroRegionesSql } from "./regiones-filtro";
 
 /**
  * El estado no existe como columna: el legado sólo guarda `paso_actual`, así que
@@ -15,19 +17,18 @@ import { anularRegistro, restaurarRegistro } from "./anulacion";
  * estado derivado sin duplicar el `case` y arriesgar que diverjan.
  */
 export const ALERT_STATE = `case
-    when a.paso_actual >= 5 then 'Atendida'
-    when a.aprobada_por is not null then 'Aprobada'
-    when a.validada_por is not null then 'Validada'
-    when a.paso_actual >= 3 then 'En revisión'
-    else 'Pendiente de revisión'
+    when a.paso_actual >= 3 then 'Atendida'
+    when a.aprobada_por is not null then 'Atendida'
+    when a.paso_actual = 2 then 'En modificación'
+    else 'Pendiente'
   end`;
 
-const ALERT_ATENDIDA = `(a.paso_actual >= 5)`;
+const ALERT_ATENDIDA = `(a.paso_actual >= 3)`;
 
 // Complemento binario de «Atendida». No basta negar `ALERT_ATENDIDA`: con
 // `paso_actual` nulo la comparación da NULL y la fila se caería; el coalesce la
 // cuenta como no atendida, igual que hace `ALERT_STATE` al clasificarla.
-const ALERT_PENDIENTE = `coalesce(a.paso_actual, 0) < 5`;
+const ALERT_PENDIENTE = `coalesce(a.paso_actual, 0) < 3`;
 
 /**
  * Eje de riesgo de la alerta: el declarado en `nivel_riesgo_id` y, si falta, el
@@ -77,6 +78,7 @@ const ALERT_SELECT = `
   a.actores_clave,
   a.demandas_inmediatas,
   a.plantilla_whatsapp,
+  (coalesce(nr.codigo, nrc.codigo) = 'Alto' or pa.codigo = 'Crítica inmediata') as priorizado,
   a.fuente_tipo,
   a.fuente_descripcion,
   a.fuente_url,
@@ -197,6 +199,16 @@ export type AlertListQuery = {
    * filtro llega del buscador territorial y ya trae el id resuelto.
    */
   distritoId?: string;
+  /**
+   * Región declarada o derivada del distrito. El valor `Nacional` filtra por
+   * alcance nacional en lugar de por una región concreta.
+   */
+  region?: string;
+  /**
+   * Varias regiones (regiones del sectorista elegido en la cabecera). La
+   * alerta entra si su región declarada o derivada es alguna de ellas.
+   */
+  regiones?: string[];
   sort?: string;
   /**
    * `true` lista la papelera: añade `anulado_en is not null`. Requiere abrir
@@ -294,6 +306,8 @@ export type AlertItem = {
   demandasInmediatas: unknown;
   /** Plantilla de WhatsApp editada a mano; `null` usa la generada. */
   plantillaWhatsapp: string | null;
+  /** Marca derivada: riesgo Alto o prioridad Crítica inmediata. */
+  priorizado: boolean;
   fuenteTipo: string | null;
   fuenteDescripcion: string | null;
   fuenteUrl: string | null;
@@ -385,13 +399,30 @@ export type AlertDetail = {
   generatedAt: string;
 };
 
-const SORTS: Record<string, string> = {
-  recent: "a.fecha_reporte desc nulls last, a.codigo_alerta asc",
-  prioridad:
-    "pa.id asc nulls last, a.fecha_reporte desc nulls last, a.codigo_alerta asc",
-  // «Riesgo (alto primero)»: `orden` 3 es Alto y 1 Bajo; lo desconocido al final.
-  riesgo: `${ALERT_RIESGO_ORDEN} desc nulls last, a.fecha_reporte desc nulls last, a.codigo_alerta asc`,
+const SORTS_ALERTAS: Record<string, string> = {
+  codigo: ordenTexto("a.codigo_alerta"),
+  titulo: ordenTexto("a.titulo"),
+  caso: ordenTexto("coalesce(c.codigo_caso, '')"),
+  fecha: "a.fecha_reporte",
+  estado: ordenTexto(ALERT_STATE),
+  revisor: ordenTexto("coalesce(ar.ultimo_revisor, '')"),
+  riesgo: ALERT_RIESGO_ORDEN,
+  prioridad: "pa.id",
+  anulado: "a.anulado_en",
+  motivo: ordenTexto("coalesce(a.motivo_anulacion, '')"),
+  anulo: ordenTexto("coalesce(ua.nombre, '')"),
 };
+
+function ordenAlertas(sort: string | undefined): string {
+  const valor = (sort ?? "").trim();
+  if (!valor) return "a.fecha_reporte desc nulls last, a.codigo_alerta asc";
+  if (valor === "recent") return "a.fecha_reporte desc nulls last, a.codigo_alerta asc";
+  if (valor === "prioridad") return "pa.id asc nulls last, a.fecha_reporte desc nulls last, a.codigo_alerta asc";
+  if (valor === "riesgo") return `${ALERT_RIESGO_ORDEN} desc nulls last, a.fecha_reporte desc nulls last, a.codigo_alerta asc`;
+  return parsearOrden(valor, SORTS_ALERTAS, "a.fecha_reporte desc nulls last, a.codigo_alerta asc", {
+    desempate: "a.codigo_alerta asc",
+  });
+}
 
 // Estos cinco estados derivados se pueden filtrar por su valor canónico;
 // cualquier otro texto se ignora. «En revisión» se emite desde `ALERT_STATE`,
@@ -486,6 +517,7 @@ function mapAlert(row: Record<string, any>): AlertItem {
     actoresClave: row.actores_clave,
     demandasInmediatas: row.demandas_inmediatas,
     plantillaWhatsapp: row.plantilla_whatsapp,
+    priorizado: row.priorizado === true,
     fuenteTipo: row.fuente_tipo,
     fuenteDescripcion: row.fuente_descripcion,
     fuenteUrl: row.fuente_url,
@@ -583,6 +615,22 @@ export async function listAlerts(
     }
     where.push(`a.distrito_id = ${bind(id)}`);
   }
+  const region = query.region?.trim();
+  if (region) {
+    if (region.toLowerCase() === "nacional") {
+      where.push(`ag.codigo = 'Nacional'`);
+    } else {
+      where.push(
+        `core.normalizar_ref(coalesce(rr.nombre, rd.nombre)) = core.normalizar_ref(${bind(region)})`,
+      );
+    }
+  }
+  const porRegiones = filtroRegionesSql(
+    "coalesce(rr.nombre, rd.nombre)",
+    query.regiones,
+    bind,
+  );
+  if (porRegiones) where.push(porRegiones);
   const estado = query.estado?.trim();
   if (estado === "Pendiente") {
     // Filtro binario: «Pendiente» es todo lo que no está atendida, no sólo
@@ -610,7 +658,7 @@ export async function listAlerts(
 
   const page = Math.max(1, Math.trunc(query.page ?? 1));
   const pageSize = Math.min(100, Math.max(1, Math.trunc(query.pageSize ?? 25)));
-  const order = SORTS[query.sort ?? "recent"] ?? SORTS.recent;
+  const order = ordenAlertas(query.sort);
 
   const sql = `
     select ${ALERT_SELECT},
@@ -951,6 +999,19 @@ async function resolveCatalog(
   return Number(id);
 }
 
+async function esRiesgoAlto(
+  client: PoolClient,
+  riesgoId: number,
+): Promise<boolean> {
+  const result = await client.query<{ alto: boolean }>(
+    `select core.normalizar_ref(codigo) = core.normalizar_ref('Alto') as alto
+       from core.cat_niveles_riesgo
+      where id = $1`,
+    [riesgoId],
+  );
+  return result.rows[0]?.alto === true;
+}
+
 async function resolveCaseId(
   client: PoolClient,
   raw: unknown,
@@ -1196,19 +1257,45 @@ export async function createAlert(
     readField(body, ["titulo", "title"]).value,
     MAX_TITLE_LENGTH,
   );
-  // La prioridad se retiró de la interfaz: si no llega, la alerta se guarda sin
-  // ella. Se sigue aceptando por compatibilidad con clientes antiguos.
   const prioridad = readField(body, ["prioridad", "priority"]);
+  if (
+    prioridad.present &&
+    (prioridad.value === null ||
+      (typeof prioridad.value === "string" && !prioridad.value.trim()))
+  ) {
+    invalid();
+  }
+  const riesgo = readField(body, ["riesgo"]);
 
   const paso = readField(body, ["pasoActual", "paso_actual"]);
   const visibilidad = readField(body, ["visibilidad"]);
 
-  const fields: SqlField[] = [{ column: "titulo", value: titulo }];
-  if (prioridad.present && prioridad.value !== null) {
-    fields.push({
-      column: "prioridad_id",
-      value: await resolveCatalog(client, "prioridad", prioridad.value),
-    });
+  let riesgoId: number | null = null;
+  if (riesgo.present && riesgo.value !== null) {
+    riesgoId = await resolveCatalog(client, "riesgo", riesgo.value);
+  }
+
+  let prioridadId: number | null = null;
+  if (prioridad.present) {
+    prioridadId = await resolveCatalog(client, "prioridad", prioridad.value);
+  }
+  // Regla de priorización automática: riesgo Alto fija la prioridad en Crítica.
+  if (riesgoId !== null && (await esRiesgoAlto(client, riesgoId))) {
+    prioridadId = await resolveCatalog(client, "prioridad", "Crítica inmediata");
+  }
+  // `prioridad_id` es NOT NULL tras la migración 122. Si el cuerpo no la trae
+  // (la interfaz no la envía en el alta), se usa «Seguimiento», la prioridad
+  // menos urgente del catálogo.
+  if (prioridadId === null) {
+    prioridadId = await resolveCatalog(client, "prioridad", "Seguimiento");
+  }
+
+  const fields: SqlField[] = [
+    { column: "titulo", value: titulo },
+    { column: "prioridad_id", value: prioridadId },
+  ];
+  if (riesgoId !== null) {
+    fields.push({ column: "nivel_riesgo_id", value: riesgoId });
   }
   fields.push(
     {
@@ -1223,26 +1310,28 @@ export async function createAlert(
     },
   );
 
+  // `caso_id` es NOT NULL tras la migración 122: toda alerta debe colgar de un
+  // caso. Un `null`/vacío o la ausencia del campo se rechazan con 422.
   const caso = readField(body, ["casoCode", "caso", "caso_codigo"]);
-  let casoId: string | null = null;
-  if (caso.present && caso.value !== null) {
-    casoId = await resolveCaseId(client, caso.value);
-    fields.push({ column: "caso_id", value: casoId });
+  if (
+    !caso.present ||
+    caso.value === null ||
+    (typeof caso.value === "string" && !caso.value.trim())
+  ) {
+    throw new ApiError(
+      422,
+      "El caso es obligatorio para registrar la alerta.",
+      "CASO_REQUERIDO",
+    );
   }
+  const casoId = await resolveCaseId(client, caso.value);
+  fields.push({ column: "caso_id", value: casoId });
 
   const nivel = readField(body, ["nivel", "nivelAlerta"]);
   if (nivel.present && nivel.value !== null) {
     fields.push({
       column: "nivel_alerta_id",
       value: await resolveCatalog(client, "nivel", nivel.value),
-    });
-  }
-
-  const riesgo = readField(body, ["riesgo"]);
-  if (riesgo.present && riesgo.value !== null) {
-    fields.push({
-      column: "nivel_riesgo_id",
-      value: await resolveCatalog(client, "riesgo", riesgo.value),
     });
   }
 
@@ -1633,13 +1722,29 @@ export async function updateAlert(
   }
 
   const prioridad = readField(body, ["prioridad", "priority"]);
+  const riesgo = readField(body, ["riesgo"]);
+  let prioridadId: number | null | undefined = undefined;
   if (prioridad.present) {
-    add(
-      "prioridad_id",
-      prioridad.value === null
+    if (
+      prioridad.value === null ||
+      (typeof prioridad.value === "string" && !prioridad.value.trim())
+    ) {
+      invalid();
+    }
+    prioridadId = await resolveCatalog(client, "prioridad", prioridad.value);
+  }
+  if (riesgo.present) {
+    const riesgoId =
+      riesgo.value === null
         ? null
-        : await resolveCatalog(client, "prioridad", prioridad.value),
-    );
+        : await resolveCatalog(client, "riesgo", riesgo.value);
+    add("nivel_riesgo_id", riesgoId);
+    if (riesgoId !== null && (await esRiesgoAlto(client, riesgoId))) {
+      prioridadId = await resolveCatalog(client, "prioridad", "Crítica inmediata");
+    }
+  }
+  if (prioridadId !== undefined) {
+    add("prioridad_id", prioridadId);
   }
 
   const nivel = readField(body, ["nivel", "nivelAlerta"]);
@@ -1649,16 +1754,6 @@ export async function updateAlert(
       nivel.value === null
         ? null
         : await resolveCatalog(client, "nivel", nivel.value),
-    );
-  }
-
-  const riesgo = readField(body, ["riesgo"]);
-  if (riesgo.present) {
-    add(
-      "nivel_riesgo_id",
-      riesgo.value === null
-        ? null
-        : await resolveCatalog(client, "riesgo", riesgo.value),
     );
   }
 
@@ -1735,11 +1830,17 @@ export async function updateAlert(
     add("plantilla_whatsapp", text(plantilla.value, MAX_TEXT_LENGTH, false));
   }
 
+  // `caso_id` es NOT NULL tras la migración 122: no se puede desvincular.
   const caso = readField(body, ["casoCode", "caso", "caso_codigo"]);
   let casoVinculado: string | null = null;
   if (caso.present) {
-    casoVinculado =
-      caso.value === null ? null : await resolveCaseId(client, caso.value);
+    if (
+      caso.value === null ||
+      (typeof caso.value === "string" && !caso.value.trim())
+    ) {
+      invalid();
+    }
+    casoVinculado = await resolveCaseId(client, caso.value);
     add("caso_id", casoVinculado);
   }
 

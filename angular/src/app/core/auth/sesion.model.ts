@@ -4,6 +4,13 @@ export type Usuario = {
   nombre: string;
   /** Etiqueta de rol para la interfaz (`Directora`, `Admin`, `Sectorista`…). */
   rol: string;
+  /**
+   * Código del rol único vigente de la sesión (`core.roles.codigo`).
+   *
+   * La base fija `app.rol_codigo` con el rol de mayor jerarquía y la sesión
+   * opera con uno solo: no hay suma de permisos entre roles.
+   */
+  rolCodigo: string;
   /** Códigos de rol de la base (`direccion_oaipcs`, `sectorista`…). */
   roles: string[];
   id: string;
@@ -18,6 +25,7 @@ export type ApiSesion = {
     dni: string;
     nombre: string;
     rol: string;
+    rolCodigo?: string;
     roles?: string[];
     id: string;
     area: string;
@@ -43,10 +51,18 @@ export type ApiLogin = {
 
 export function aUsuario(datos: ApiLogin | ApiSesion['user']): Usuario {
   const roles = 'roles' in datos && Array.isArray(datos.roles) ? datos.roles : [];
+  // `POST /auth/login` publica `rolCodigo`; `GET /v1/session` publica `roles`
+  // ya ordenados por jerarquía (el primero es el rol vigente). Se prefiere el
+  // código explícito y se cae al primer rol cuando la respuesta no lo trae.
+  const rolCodigo =
+    'rolCodigo' in datos && typeof datos.rolCodigo === 'string' && datos.rolCodigo
+      ? datos.rolCodigo
+      : (roles[0] ?? '');
   return {
     dni: datos.dni,
     nombre: datos.nombre,
     rol: datos.rol,
+    rolCodigo,
     roles,
     id: datos.id,
     area: datos.area,

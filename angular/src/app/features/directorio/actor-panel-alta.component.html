@@ -1,59 +1,112 @@
-<div class="alta-scrim" (click)="alFondo($event)" (keydown)="alTecla($event)">
-  <div
-    #modal
-    class="alta-modal"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="alta-titulo"
-    tabindex="-1"
-  >
-    <header class="alta-cabecera">
-      <div>
-        <h2 id="alta-titulo">{{ tituloAlta() }}</h2>
-        <p>
-          Alta con o sin documento, membresía OSPA opcional y contacto opcional. El aviso de
-          duplicados compara el nombre contra el directorio mientras escribe.
-        </p>
+<app-modal-panel
+  #panel
+  variante="centrado"
+  [tamano]="compacto() ? 'compacto' : 'normal'"
+  [titulo]="tituloAlta()"
+  [subtitulo]="subtituloAlta()"
+  etiquetaCerrar="Cerrar el formulario de alta"
+  (cerrar)="cerrar.emit()"
+>
+  <form (submit)="guardar($event)">
+    <section class="alta-bloque" aria-labelledby="alta-naturaleza">
+      <h3 id="alta-naturaleza"><span class="num">01</span>Naturaleza del actor</h3>
+      <div class="alta-radios" role="radiogroup" aria-labelledby="alta-naturaleza">
+        <label>
+          <input
+            type="radio"
+            name="naturaleza"
+            value="persona"
+            [checked]="!esOrganizacion()"
+            (change)="cambiarNaturaleza('persona')"
+          />
+          <span>Persona</span>
+        </label>
+        <label>
+          <input
+            type="radio"
+            name="naturaleza"
+            value="organizacion"
+            [checked]="esOrganizacion()"
+            (change)="cambiarNaturaleza('organizacion')"
+          />
+          <span>Organización</span>
+        </label>
       </div>
-      <button
-        type="button"
-        class="icon-button"
-        aria-label="Cerrar el formulario de alta"
-        (click)="cerrarConSalida()"
-      >
-        <app-icono nombre="cerrar" [tamano]="18" />
-      </button>
-    </header>
+    </section>
 
-    <form class="alta-cuerpo" (submit)="guardar($event)">
-      <section class="alta-bloque" aria-labelledby="alta-naturaleza">
-        <h3 id="alta-naturaleza"><span class="num">01</span>Naturaleza del actor</h3>
-        <div class="alta-radios" role="radiogroup" aria-labelledby="alta-naturaleza">
-          <label>
+    <section class="alta-bloque" aria-labelledby="alta-identidad">
+      <h3 id="alta-identidad"><span class="num">02</span>Identidad</h3>
+      @if (compacto()) {
+        <div class="alta-grid">
+          <label class="ancho">
+            {{ esOrganizacion() ? 'Nombre de la organización *' : 'Nombre completo *' }}
             <input
-              type="radio"
-              name="naturaleza"
-              value="persona"
-              [checked]="!esOrganizacion()"
-              (change)="cambiarNaturaleza('persona')"
+              type="text"
+              required
+              maxlength="255"
+              autocomplete="off"
+              placeholder="Ej. Asociación de Pescadores Artesanales…"
+              [value]="nombre()"
+              (input)="alEscribirNombre($event)"
             />
-            <span>Persona</span>
           </label>
           <label>
-            <input
-              type="radio"
-              name="naturaleza"
-              value="organizacion"
-              [checked]="esOrganizacion()"
-              (change)="cambiarNaturaleza('organizacion')"
-            />
-            <span>Organización</span>
+            Tipo de actor
+            <select [value]="tipo()" (change)="tipo.set($any($event.target).value)">
+              @for (opcion of tiposActor; track opcion) {
+                <option [value]="opcion">{{ opcion }}</option>
+              }
+            </select>
           </label>
+          @if (!esOrganizacion()) {
+            <label>
+              Organización
+              <select
+                [value]="organizacionUid()"
+                (change)="organizacionUid.set($any($event.target).value)"
+              >
+                <option value="">Sin organización</option>
+                @for (organizacion of opcionesOrganizacion(); track organizacion.id) {
+                  <option [value]="organizacion.id">{{ organizacion.nombre }}</option>
+                }
+              </select>
+            </label>
+          }
+          <label>
+            Cargo
+            <input
+              type="text"
+              maxlength="150"
+              [value]="cargo()"
+              (input)="cargo.set($any($event.target).value)"
+            />
+          </label>
+          <label>
+            Teléfono
+            <input
+              type="text"
+              autocomplete="off"
+              [value]="telefono()"
+              (input)="telefono.set($any($event.target).value)"
+            />
+          </label>
+          <label>
+            Correo
+            <input
+              type="text"
+              autocomplete="off"
+              [value]="correo()"
+              (input)="correo.set($any($event.target).value)"
+            />
+          </label>
+          @if (regionCaso()) {
+            <label>
+              Región (heredada)
+              <input type="text" [value]="region()" readonly />
+            </label>
+          }
         </div>
-      </section>
-
-      <section class="alta-bloque" aria-labelledby="alta-identidad">
-        <h3 id="alta-identidad"><span class="num">02</span>Identidad</h3>
+      } @else {
         <div class="alta-grid">
           <label class="ancho">
             Nombre completo o razón social *
@@ -70,46 +123,22 @@
           </label>
 
           <div class="ancho alta-campo">
-            <span>Identificación</span>
-            <div class="alta-radios" role="radiogroup" aria-label="Tipo de identificación">
-              <label>
-                <input
-                  type="radio"
-                  name="identificacion"
-                  value="dni"
-                  [checked]="identificacion() === 'dni'"
-                  (change)="identificacion.set('dni')"
-                />
-                <span>Con DNI</span>
-              </label>
-              <label>
-                <input
-                  type="radio"
-                  name="identificacion"
-                  value="otro"
-                  [checked]="identificacion() === 'otro'"
-                  (change)="identificacion.set('otro')"
-                />
-                <span>Otro documento / RUC</span>
-              </label>
-              <label>
-                <input
-                  type="radio"
-                  name="identificacion"
-                  value="sin"
-                  [checked]="identificacion() === 'sin'"
-                  (change)="identificacion.set('sin')"
-                />
-                <span>Sin documento</span>
-              </label>
-            </div>
+            <span>Nivel de identificación</span>
+            <select
+              [value]="nivelIdentificacion()"
+              (change)="nivelIdentificacion.set($any($event.target).value)"
+            >
+              @for (nivel of nivelesIdentificacion; track nivel.valor) {
+                <option [value]="nivel.valor">{{ nivel.etiqueta }}</option>
+              }
+            </select>
             <span class="alta-pista">
-              El DNI se guarda como dni_hmac y cifrado; el valor en claro no se recupera desde el
-              directorio.
+              Escala de 5 niveles: DNI, otro documento, sin documento, seudónimo o colectivo
+              anónimo.
             </span>
           </div>
 
-          @if (!esOrganizacion() && identificacion() === 'dni') {
+          @if (!esOrganizacion() && nivelIdentificacion() === 'IDENTIFICADO_DNI') {
             <label>
               DNI
               <input
@@ -172,12 +201,27 @@
           </label>
           <label>
             Región
-            <select [value]="region()" (change)="region.set($any($event.target).value)">
+            <select [value]="region()" (change)="cambiarRegion($event)">
               <option value="">Sin especificar</option>
               @for (opcion of regiones(); track opcion.valor) {
                 <option [value]="opcion.valor">{{ opcion.etiqueta }}</option>
               }
             </select>
+            @if (avisoRegion(); as aviso) {
+              <span class="alta-pista" role="status">{{ aviso }}</span>
+            }
+          </label>
+          <div class="ancho">
+            <app-territorio-buscador
+              etiqueta="Distrito"
+              marcador="Distrito: Castilla, Islay…"
+              [soloDistritos]="true"
+              (elegido)="alElegirDistrito($event)"
+            />
+          </div>
+          <label>
+            Provincia
+            <input type="text" [value]="provincia()" readonly />
           </label>
           <label>
             Tipo de actor
@@ -208,6 +252,22 @@
               }
             </select>
           </label>
+          <label class="alta-check">
+            <input
+              type="checkbox"
+              [checked]="priorizado()"
+              (change)="priorizado.set($any($event.target).checked)"
+            />
+            <span>Priorizado</span>
+          </label>
+          <label class="alta-check">
+            <input
+              type="checkbox"
+              [checked]="porCompletar()"
+              (change)="porCompletar.set($any($event.target).checked)"
+            />
+            <span>Por completar (alta rápida)</span>
+          </label>
         </div>
 
         <div class="alta-dup" aria-live="polite">
@@ -232,8 +292,10 @@
             </ul>
           }
         </div>
-      </section>
+      }
+    </section>
 
+    @if (!compacto()) {
       @if (esOrganizacion()) {
         <section class="alta-bloque" aria-labelledby="alta-ospa">
           <h3 id="alta-ospa"><span class="num">03</span>Identificación OSPA (opcional)</h3>
@@ -349,29 +411,29 @@
           </label>
         </div>
       </section>
+    }
 
-      @if (error(); as mensaje) {
-        <p class="alta-error" role="alert">{{ mensaje }}</p>
-      }
-    </form>
+    @if (error(); as mensaje) {
+      <p class="alta-error" role="alert">{{ mensaje }}</p>
+    }
+  </form>
 
-    <footer class="alta-pie">
-      <button
-        type="button"
-        class="button-secondary"
-        [disabled]="enviando()"
-        (click)="cerrarConSalida()"
-      >
-        Cancelar
-      </button>
-      <button
-        type="button"
-        class="button-primary"
-        [disabled]="enviando() || !nombre().trim()"
-        (click)="guardar($event)"
-      >
-        {{ enviando() ? 'Guardando…' : esOrganizacion() ? 'Crear organización' : 'Crear actor' }}
-      </button>
-    </footer>
-  </div>
-</div>
+  <button
+    modal-pie
+    type="button"
+    class="button-secondary"
+    [disabled]="enviando()"
+    (click)="panel.cerrarConSalida()"
+  >
+    Cancelar
+  </button>
+  <button
+    modal-pie
+    type="button"
+    class="button-primary"
+    [disabled]="enviando() || !nombre().trim()"
+    (click)="guardar($event)"
+  >
+    {{ enviando() ? 'Guardando…' : esOrganizacion() ? 'Crear organización' : 'Crear actor' }}
+  </button>
+</app-modal-panel>

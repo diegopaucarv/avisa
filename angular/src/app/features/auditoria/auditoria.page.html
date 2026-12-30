@@ -1,0 +1,159 @@
+<section class="view-body" aria-labelledby="titulo-auditoria">
+  <header class="view-head">
+    <div>
+      <h1 id="titulo-auditoria">Auditoría</h1>
+      <p class="view-subtitle">
+        Bitácora de accesos a datos personales y de descargas de datos. Es de sólo lectura: los
+        registros los escriben los triggers y el helper de descargas, no esta pantalla.
+      </p>
+    </div>
+    <div class="view-actions">
+      <span class="badge">
+        <app-icono nombre="candado" [tamano]="13" />
+        Sólo lectura
+      </span>
+      @if (puedeVer()) {
+        <button type="button" class="button-secondary" [disabled]="cargando()" (click)="recargar()">
+          <app-icono nombre="reloj" [tamano]="14" />
+          {{ cargando() ? 'Actualizando…' : 'Recargar' }}
+        </button>
+      }
+    </div>
+  </header>
+
+  @if (!puedeVer()) {
+    <div class="empty-state" role="alert">
+      <strong>Acceso restringido</strong>
+      <p>
+        La bitácora de auditoría exige un rol con permiso de auditoría (administrador, auditor o
+        alta dirección). Su sesión no lo tiene, por lo que no se consultan los registros.
+      </p>
+    </div>
+  } @else {
+    <div class="segmented" role="tablist" aria-label="Bitácoras de auditoría">
+      <button
+        type="button"
+        role="tab"
+        [attr.aria-selected]="pestana() === 'accesos'"
+        [attr.aria-pressed]="pestana() === 'accesos'"
+        (click)="cambiarPestana('accesos')"
+      >
+        <app-icono nombre="escudo" [tamano]="13" />
+        Accesos a datos personales
+      </button>
+      <button
+        type="button"
+        role="tab"
+        [attr.aria-selected]="pestana() === 'descargas'"
+        [attr.aria-pressed]="pestana() === 'descargas'"
+        (click)="cambiarPestana('descargas')"
+      >
+        <app-icono nombre="archivo" [tamano]="13" />
+        Descargas
+      </button>
+    </div>
+
+    <div class="filter-bar filter-bar-wrap">
+      <label class="search-field">
+        Buscar
+        <input
+          type="search"
+          placeholder="Usuario, motivo, entidad, IP…"
+          [value]="filtros().q"
+          (change)="cambiarQ($event)"
+        />
+      </label>
+
+      @if (pestana() === 'accesos') {
+        <label class="select-filter">
+          Operación
+          <select
+            aria-label="Filtrar por operación"
+            [value]="filtros().operacion"
+            (change)="cambiarOperacion($event)"
+          >
+            <option value="">Todas</option>
+            @for (opcion of operaciones; track opcion.valor) {
+              <option [value]="opcion.valor">{{ opcion.etiqueta }}</option>
+            }
+          </select>
+        </label>
+      } @else {
+        <label class="search-field">
+          Entidad
+          <input
+            type="text"
+            placeholder="casos, alertas…"
+            [value]="filtros().entidad"
+            (change)="cambiarEntidad($event)"
+          />
+        </label>
+        <label class="search-field">
+          Formato
+          <input
+            type="text"
+            placeholder="xlsx, pdf, csv…"
+            [value]="filtros().formato"
+            (change)="cambiarFormato($event)"
+          />
+        </label>
+      }
+
+      <label class="search-field">
+        Usuario
+        <input
+          type="text"
+          placeholder="Nombre o rol"
+          [value]="filtros().usuario"
+          (change)="cambiarUsuario($event)"
+        />
+      </label>
+
+      <label class="select-filter">
+        Desde
+        <input type="date" [value]="filtros().desde" (change)="cambiarDesde($event)" />
+      </label>
+
+      <label class="select-filter">
+        Hasta
+        <input type="date" [value]="filtros().hasta" (change)="cambiarHasta($event)" />
+      </label>
+
+      <button type="button" class="button-secondary" (click)="limpiar()">Limpiar filtros</button>
+    </div>
+
+    @if (error(); as fallo) {
+      <div class="empty-state" role="alert">
+        <strong>No se pudo cargar la bitácora</strong>
+        <p>{{ fallo.message }}</p>
+        <button type="button" class="button-secondary" (click)="recargar()">Reintentar</button>
+      </div>
+    } @else {
+      <app-tabla
+        [columnas]="columnas()"
+        [filas]="filas()"
+        [cargando]="cargando()"
+        [vacio]="
+          pestana() === 'accesos'
+            ? 'Sin accesos registrados para los filtros aplicados.'
+            : 'Sin descargas registradas para los filtros aplicados.'
+        "
+        [resumen]="resumenTabla()"
+      />
+
+      <app-paginacion
+        [pagina]="filtros().pagina"
+        [tamano]="filtros().tamano"
+        [total]="total()"
+        (paginaCambia)="cambiarPagina($event)"
+        (tamanoCambia)="cambiarTamano($event)"
+      />
+    }
+
+    <p class="auditoria-nota">
+      La bitácora es inmutable: no se corrige ni se borra. La RLS de
+      <code>audit.datos_personales_acceso</code> y <code>audit.descargas</code> exige
+      <code>core.puede_auditar()</code> (administrador, auditor y alta dirección).
+    </p>
+  }
+</section>

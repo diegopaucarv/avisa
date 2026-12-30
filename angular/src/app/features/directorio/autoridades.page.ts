@@ -33,9 +33,12 @@ import { BotonAccionComponent } from '../../shared/ui/boton-accion.component';
 import { IconoComponent } from '../../shared/ui/icono.component';
 import { esDialogoSuperior } from '../../shared/ui/modal-salida';
 import { PaginacionComponent } from '../../shared/ui/paginacion.component';
+import { crearOrdenServidorUrl } from '../../shared/ui/orden-tabla';
+import { ThOrdenDirective } from '../../shared/ui/th-orden.directive';
 import { SeleccionTabla } from '../../shared/ui/seleccion-tabla';
 import type { DestinatarioMensaje } from '../../shared/ui/mensaje-panel.component';
 import { ActorPanelComponent } from './actor-panel.component';
+import { AutoridadModalComponent } from './autoridad-modal.component';
 import { EnviarMensajeComponent } from './enviar-mensaje.component';
 import {
   aActorDirectorio,
@@ -129,6 +132,7 @@ type FiltrosAutoridades = {
   tipo: string;
   institucion: string;
   region: string;
+  sort: string;
   pagina: number;
   tamano: number;
 };
@@ -138,6 +142,7 @@ const FILTROS_INICIALES: FiltrosAutoridades = {
   tipo: '',
   institucion: '',
   region: '',
+  sort: '',
   pagina: 1,
   tamano: TAMANO_PAGINA,
 };
@@ -294,8 +299,10 @@ function aDatosPersonales(bruto: unknown): { tieneFicha: boolean; datos: DatosPe
     PaginacionComponent,
     BarraSeleccionComponent,
     ActorPanelComponent,
+    AutoridadModalComponent,
     AnularPanelComponent,
     EnviarMensajeComponent,
+    ThOrdenDirective,
   ],
   templateUrl: './autoridades.page.html',
   styleUrl: './autoridades.page.css',
@@ -325,6 +332,7 @@ export class AutoridadesPage {
           tipo: tipo === 'autoridad' || tipo === 'agente' ? tipo : '',
           institucion: params.get('institucion') ?? '',
           region: params.get('region') ?? '',
+          sort: params.get('sort') ?? '',
           pagina: Math.max(1, Number(params.get('pagina') ?? '1') || 1),
           tamano: Math.min(
             100,
@@ -347,6 +355,7 @@ export class AutoridadesPage {
         tipo: filtros.tipo,
         institucion: filtros.institucion,
         region: filtros.region,
+        sort: filtros.sort,
       });
     },
     esquema: aPagina,
@@ -354,6 +363,11 @@ export class AutoridadesPage {
 
   readonly filas = computed(() => this.listado.valor()?.filas ?? []);
   readonly total = computed(() => this.listado.valor()?.total ?? 0);
+
+  readonly orden = crearOrdenServidorUrl({
+    leer: () => this.filtros().sort,
+    escribir: (sort) => void this.actualizar({ sort, pagina: 1 }),
+  });
   readonly estado = this.listado.estado;
   readonly error = this.listado.error;
 
@@ -405,6 +419,9 @@ export class AutoridadesPage {
       correo: mapa[id]?.correo ?? null,
     }));
   });
+
+  /** Modal canónico de alta de autoridad. */
+  readonly altaAbierta = signal(false);
 
   /** Actor completo de la fila que se edita; `null` cuando no hay panel abierto. */
   readonly actorEdicion = signal<ActorDirectorio | null>(null);
@@ -483,6 +500,19 @@ export class AutoridadesPage {
       .slice(0, 2)
       .map((parte) => parte[0]?.toUpperCase() ?? '')
       .join('');
+  }
+
+  abrirAlta(): void {
+    this.altaAbierta.set(true);
+  }
+
+  cerrarAlta(): void {
+    this.altaAbierta.set(false);
+  }
+
+  alCrearAutoridad(): void {
+    this.altaAbierta.set(false);
+    this.listado.recargar();
   }
 
   abrir(fila: AutoridadFila): void {
@@ -777,6 +807,7 @@ export class AutoridadesPage {
         tipo: siguiente.tipo || null,
         institucion: siguiente.institucion || null,
         region: siguiente.region || null,
+        sort: siguiente.sort || null,
         pagina: siguiente.pagina > 1 ? siguiente.pagina : null,
         tamano: siguiente.tamano !== TAMANO_PAGINA ? siguiente.tamano : null,
       },

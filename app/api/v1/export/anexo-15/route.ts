@@ -12,16 +12,20 @@ import {
   verificarEsquemaConflictividad,
   type ConflictividadListQuery,
 } from "@/lib/db/repos/conflictividad";
+import { leerRegionesParam } from "@/lib/db/repos/regiones-filtro";
 
 import { construirAnexo15, describirFiltros } from "../lib/anexos";
 import {
   fechaArchivo,
   fechaDdMmAaaa,
   fechaHoraLima,
+  documentoAnexoXlsx,
   documentoHtml,
   documentoPdf,
+  documentoXlsx,
   respuestaHtml,
   respuestaPdf,
+  respuestaXlsx,
 } from "../lib/documento";
 import {
   contextoDesdeSesion,
@@ -36,11 +40,13 @@ export const dynamic = "force-dynamic";
 const FORMATOS = [
   "html",
   "pdf",
+  "xlsx",
   "json",
 ] as const satisfies readonly FormatoDocumento[];
 
 const ETIQUETAS_FILTRO: Readonly<Record<string, string>> = {
   region: "Región",
+  regiones: "Regiones",
   alcance: "Alcance",
   subsector: "Subsector",
   estado: "Estado",
@@ -61,6 +67,8 @@ function leerFiltros(params: URLSearchParams): ConflictividadListQuery {
 
   const region = get("region");
   if (region) filtros.region = region;
+  const regiones = leerRegionesParam(params.get("regiones"));
+  if (regiones) filtros.regiones = regiones;
   const alcance = get("alcance");
   if (alcance) filtros.alcance = alcance;
   const subsector = get("subsector");
@@ -164,6 +172,15 @@ export async function GET(request: Request) {
         faltantes: documento.faltantes ?? [],
         filas: resultado.items,
       });
+    }
+
+    if (formato === "xlsx") {
+      await auditar();
+      return respuestaXlsx(
+        documentoXlsx(documentoAnexoXlsx(documento)),
+        `${base}.xlsx`,
+        params.has("descarga") ? descarga : true,
+      );
     }
 
     if (formato === "pdf") {

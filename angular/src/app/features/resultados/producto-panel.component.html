@@ -31,6 +31,14 @@
       <button
         type="button"
         class="icon-button"
+        aria-label="Editar el producto"
+        (click)="editar.emit()"
+      >
+        <app-icono nombre="lapiz" [tamano]="18" />
+      </button>
+      <button
+        type="button"
+        class="icon-button"
         aria-label="Cerrar la ficha del producto"
         (click)="cerrarConSalida()"
       >

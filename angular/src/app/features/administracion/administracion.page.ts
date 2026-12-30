@@ -18,23 +18,30 @@ import { CatalogosPanelComponent } from './catalogos-panel.component';
 import { ConfiguracionPanelComponent } from './configuracion-panel.component';
 import { ListaBlancaPanelComponent } from './lista-blanca-panel.component';
 import { MigracionesPanelComponent } from './migraciones-panel.component';
+import { SectoresPanelComponent } from './sectores-panel.component';
 import { UsuariosPanelComponent } from './usuarios-panel.component';
 
 type PestanaAdmin =
   | 'usuarios'
+  | 'sectores'
   | 'catalogos'
   | 'lista-blanca'
   | 'configuracion'
   | 'migraciones';
 
+/**
+ * Pestañas ordenadas por prioridad (de alta a baja): accesos y seguridad
+ * primero, catálogos y configuración después, migraciones al final.
+ */
 const PESTANAS: readonly {
   valor: PestanaAdmin;
   etiqueta: string;
   icono: string;
 }[] = [
   { valor: 'usuarios', etiqueta: 'Usuarios y roles', icono: 'actores' },
-  { valor: 'catalogos', etiqueta: 'Catálogos', icono: 'cuadricula' },
+  { valor: 'sectores', etiqueta: 'Sectores y regiones', icono: 'mapa' },
   { valor: 'lista-blanca', etiqueta: 'Lista blanca', icono: 'documentos' },
+  { valor: 'catalogos', etiqueta: 'Catálogos', icono: 'cuadricula' },
   { valor: 'configuracion', etiqueta: 'Configuración', icono: 'ajustes' },
   { valor: 'migraciones', etiqueta: 'Migraciones', icono: 'actividad' },
 ];
@@ -54,6 +61,7 @@ const PESTANAS: readonly {
   imports: [
     IconoComponent,
     UsuariosPanelComponent,
+    SectoresPanelComponent,
     CatalogosPanelComponent,
     ListaBlancaPanelComponent,
     ConfiguracionPanelComponent,

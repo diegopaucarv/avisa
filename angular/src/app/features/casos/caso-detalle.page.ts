@@ -16,6 +16,7 @@ import { firstValueFrom, map } from 'rxjs';
 
 import { urlApi } from '../../core/config/entorno';
 import { consulta } from '../../core/http/consulta';
+import { PreferenciasService } from '../../core/http/preferencias.service';
 import { aErrorApi } from '../../core/http/errores';
 import { CapacidadesService } from '../../core/permisos/capacidades.service';
 import {
@@ -36,6 +37,7 @@ import { ExportarMenuComponent } from '../../shared/ui/exportar-menu.component';
 import { BotonAccionComponent } from '../../shared/ui/boton-accion.component';
 import { formatearFecha, formatearFechaCompacta, partesFecha } from '../../shared/formato-fecha';
 import { copiarAlPortapapeles } from '../alertas/portapapeles';
+import { POSICIONAMIENTOS_ACTOR } from '../directorio/directorio.mapeo';
 import { AlertaPanelComponent } from '../alertas/alerta-panel.component';
 import { aDetalleAlerta, type DetalleAlerta } from '../alertas/alerta.mapeo';
 import { GlosarioComponent } from '../../shared/ui/glosario.component';
@@ -52,6 +54,7 @@ import {
   type FormalVerbal,
   type HitoCasoConResponsable,
 } from '../compromisos/compromiso.mapeo';
+import { CompromisoPanelComponent } from '../compromisos/compromiso-panel.component';
 import {
   claseVigencia,
   fechaTexto as fechaTextoMesa,
@@ -92,11 +95,15 @@ import {
   OpcionTipoHecho,
   aTiposHecho,
 } from './evento-panel.component';
+import { ExtraccionIaComponent } from './extraccion-ia.component';
 import {
   type CasoActorFila,
   type CasoActoresCaso,
   type CuerpoVincularActor,
+  type HistorialPosicionesCaso,
+  type PosicionHistorialGrupo,
   aCasoActores,
+  aHistorialPosiciones,
 } from './nudos-matriz.mapeo';
 import { VincularActorComponent } from './vincular-actor.component';
 import { EnlaceRiel, RielRelacionesComponent } from './riel-relaciones.component';
@@ -200,6 +207,63 @@ type HitoEnCaso = HitoDetalle & {
   compromiso: string;
   compromisoId: string;
 };
+
+export type SeccionCaso =
+  | 'actores'
+  | 'eventos'
+  | 'demandas'
+  | 'compromisos'
+  | 'documentos'
+  | 'posiciones';
+
+/** Secciones plegables y reordenables de la ficha (RF-03). */
+export const SECCIONES_CASO: readonly { clave: SeccionCaso; etiqueta: string }[] = [
+  { clave: 'actores', etiqueta: 'Mapeo de actores' },
+  { clave: 'eventos', etiqueta: 'Línea de tiempo' },
+  { clave: 'demandas', etiqueta: 'Demandas' },
+  { clave: 'compromisos', etiqueta: 'Acuerdos y compromisos' },
+  { clave: 'documentos', etiqueta: 'Documentos' },
+  { clave: 'posiciones', etiqueta: 'Historial de posiciones' },
+];
+
+const CLAVE_ORDEN_SECCIONES = 'columnasSeccionesCasos';
+
+/** Ancla de cada sección de la ficha; la usan el riel y los enlaces del listado. */
+const ANCLAS_SECCION: Readonly<Record<string, SeccionCaso>> = {
+  'actores-caso': 'actores',
+  'eventos-caso': 'eventos',
+  'demandas-caso': 'demandas',
+  'compromisos-caso': 'compromisos',
+  'documentos-caso': 'documentos',
+  'historial-posiciones-caso': 'posiciones',
+};
+
+/** Sección a la que apunta un fragmento de la ruta, o `null` si no es una sección. */
+export function seccionDeAncla(ancla: string | null | undefined): SeccionCaso | null {
+  if (!ancla) return null;
+  return ANCLAS_SECCION[ancla] ?? null;
+}
+
+/**
+ * Orden de secciones guardado en preferencias: descarta claves desconocidas y
+ * duplicadas, y completa al final las secciones que falten.
+ */
+export function normalizarOrdenSecciones(valor: unknown): SeccionCaso[] {
+  const validas = SECCIONES_CASO.map((seccion) => seccion.clave);
+  if (!Array.isArray(valor)) return [...validas];
+  const guardadas: SeccionCaso[] = [];
+  for (const item of valor) {
+    if (
+      typeof item === 'string' &&
+      (validas as readonly string[]).includes(item) &&
+      !guardadas.includes(item as SeccionCaso)
+    ) {
+      guardadas.push(item as SeccionCaso);
+    }
+  }
+  const faltantes = validas.filter((clave) => !guardadas.includes(clave));
+  return [...guardadas, ...faltantes];
+}
 
 /** Estados del hito que edita la ficha: el catálogo completo, en su orden. */
 export const ESTADOS_HITO_FICHA = [
@@ -432,6 +496,12 @@ export function demandasDeFicha<T>(demandas: readonly T[]): T[] {
   return [...demandas];
 }
 
+/*
+ * No existe una vista general de demandas en la aplicación: el filtro por caso
+ * se cubre en esta sección del detalle del caso. La pantalla
+ * `demandas-sin-caso` sólo lista las demandas que aún no tienen caso.
+ */
+
 /**
  * Tipologías del actor para la tabla: agrega las columnas de categoría que el
  * modelo ya guarda —tipo (rol estructural: público, social o privado), función
@@ -642,6 +712,8 @@ export function aDetalleCasoConCompromisos(bruto: unknown): DetalleCasoConCompro
     ThOrdenDirective,
     VincularActorComponent,
     BotonAccionComponent,
+    ExtraccionIaComponent,
+    CompromisoPanelComponent,
   ],
   templateUrl: './caso-detalle.page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -948,6 +1020,93 @@ export function aDetalleCasoConCompromisos(bruto: unknown): DetalleCasoConCompro
       background: var(--muted);
     }
 
+    .posiciones-lista {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .posicion-grupo {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .posicion-cabecera {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 9px 12px;
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .posicion-nombre {
+      font-weight: 700;
+    }
+
+    .posicion-actual {
+      flex: 1;
+      color: var(--muted);
+      font-size: 12.5px;
+    }
+
+    .posicion-flecha {
+      color: var(--muted);
+    }
+
+    .posicion-cuerpo {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 0 12px 12px;
+    }
+
+    .posicion-form {
+      display: grid;
+      gap: 8px;
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--canvas);
+    }
+
+    .posicion-acciones {
+      display: flex;
+      gap: 8px;
+    }
+
+    .posicion-historial {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .posicion-historial li {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 10px;
+      padding: 6px 8px;
+      border-left: 2px solid var(--line);
+      font-size: 12.5px;
+    }
+
+    .posicion-fecha,
+    .posicion-usuario {
+      color: var(--muted);
+    }
+
     /* Ficha en dos columnas: contenido y riel de relaciones (item 67). */
     .ficha-layout {
       display: grid;
@@ -955,6 +1114,52 @@ export function aDetalleCasoConCompromisos(bruto: unknown): DetalleCasoConCompro
       grid-template-areas: 'principal lateral';
       gap: 14px;
       align-items: start;
+    }
+
+    .seccion-cabecera {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .seccion-cabecera h2 {
+      flex: 1;
+    }
+
+    .seccion-toggle,
+    .seccion-orden-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #fff;
+      color: var(--ink-2);
+      font-size: 13px;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .seccion-toggle:hover,
+    .seccion-orden-btn:hover:not(:disabled) {
+      border-color: var(--blue);
+      color: var(--blue-dark);
+    }
+
+    .seccion-orden-btn:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+
+    .seccion-orden {
+      display: inline-flex;
+      gap: 4px;
+    }
+
+    .detail-section.seccion-colapsada > :not(.seccion-cabecera) {
+      display: none;
     }
 
     .ficha-principal,
@@ -1243,6 +1448,15 @@ export function aDetalleCasoConCompromisos(bruto: unknown): DetalleCasoConCompro
         display: none;
       }
 
+      .detail-section.seccion-colapsada > :not(.seccion-cabecera) {
+        display: revert !important;
+      }
+
+      .seccion-toggle,
+      .seccion-orden {
+        display: none !important;
+      }
+
       .detail-section h2 {
         break-after: avoid;
       }
@@ -1265,6 +1479,7 @@ export class CasoDetallePage {
   private readonly http = inject(HttpClient);
   private readonly capacidades = inject(CapacidadesService);
   private readonly plataforma = inject(PLATFORM_ID);
+  private readonly preferencias = inject(PreferenciasService);
 
   readonly codigo = toSignal(this.ruta.paramMap.pipe(map((params) => params.get('codigo') ?? '')), {
     initialValue: '',
@@ -1273,6 +1488,7 @@ export class CasoDetallePage {
     this.ruta.queryParamMap.pipe(map((params) => params.get('registrar'))),
     { initialValue: null },
   );
+  private readonly fragmento = toSignal(this.ruta.fragment, { initialValue: null });
 
   private readonly recurso = consulta<DetalleCasoConCompromisos>({
     fuente: () => {
@@ -1307,6 +1523,81 @@ export class CasoDetallePage {
   readonly actoresVinculo = this.actoresRecurso.valor;
   readonly estadoActoresVinculo = this.actoresRecurso.estado;
   readonly errorActoresVinculo = this.actoresRecurso.error;
+
+  /** Historial versionado de posiciones, roles y agendas de los actores. */
+  private readonly posicionesRecurso = consulta<HistorialPosicionesCaso>({
+    fuente: () => {
+      const codigo = this.codigo();
+      if (!codigo) return null;
+      return urlApi(`/v1/cases/${encodeURIComponent(codigo)}/posiciones`);
+    },
+    esquema: aHistorialPosiciones,
+  });
+
+  readonly historialPosiciones = this.posicionesRecurso.valor;
+  readonly estadoPosiciones = this.posicionesRecurso.estado;
+  readonly errorPosiciones = this.posicionesRecurso.error;
+  readonly gruposPosiciones = computed<readonly PosicionHistorialGrupo[]>(
+    () => this.historialPosiciones()?.grupos ?? [],
+  );
+  readonly posicionesActor = POSICIONAMIENTOS_ACTOR;
+  readonly posicionesAbiertas = signal<ReadonlySet<string>>(new Set());
+
+  /* ----------------------------------------------------------------------- *
+   * Secciones plegables y reordenables (RF-03)
+   * --------------------------------------------------------------------- */
+
+  readonly seccionesAbiertas = signal<ReadonlySet<SeccionCaso>>(new Set());
+
+  /** Orden persistido en preferencias; las claves desconocidas se descartan. */
+  readonly ordenSecciones = computed<readonly SeccionCaso[]>(() =>
+    normalizarOrdenSecciones(this.preferencias.columnas('seccionesCasos')),
+  );
+
+  ordenDeSeccion(clave: SeccionCaso): number {
+    return this.ordenSecciones().indexOf(clave) + 1;
+  }
+
+  estaSeccionAbierta(clave: SeccionCaso): boolean {
+    return this.seccionesAbiertas().has(clave);
+  }
+
+  alternarSeccion(clave: SeccionCaso): void {
+    this.seccionesAbiertas.update((actual) => {
+      const siguiente = new Set(actual);
+      if (siguiente.has(clave)) siguiente.delete(clave);
+      else siguiente.add(clave);
+      return siguiente;
+    });
+  }
+
+  puedeMoverSeccion(clave: SeccionCaso, direccion: -1 | 1): boolean {
+    const orden = this.ordenSecciones();
+    const indice = orden.indexOf(clave);
+    const destino = indice + direccion;
+    return indice >= 0 && destino >= 0 && destino < orden.length;
+  }
+
+  moverSeccion(clave: SeccionCaso, direccion: -1 | 1): void {
+    if (!this.puedeMoverSeccion(clave, direccion)) return;
+    const orden = [...this.ordenSecciones()];
+    const indice = orden.indexOf(clave);
+    const destino = indice + direccion;
+    [orden[indice], orden[destino]] = [orden[destino], orden[indice]];
+    // El servicio revierte la señal optimista si el PATCH falla; aquí sólo se
+    // evita que el rechazo quede sin manejar.
+    void this.preferencias.fijar(CLAVE_ORDEN_SECCIONES, orden).catch(() => undefined);
+  }
+  readonly editandoPosicion = signal<string | null>(null);
+  readonly borradorPosicion = signal({
+    posicion: '',
+    rolEnCaso: '',
+    agenda: '',
+    region: '',
+  });
+  readonly guardandoPosicion = signal(false);
+  readonly errorPosicion = signal<string | null>(null);
+  readonly avisoPosicion = signal<string | null>(null);
 
   /** Actor del vínculo por id; alimenta posición, nivel y vigencia de la tabla. */
   readonly mapaActores = computed(() => {
@@ -1392,6 +1683,21 @@ export class CasoDetallePage {
   readonly hechosVisibles = computed<readonly EventoCaso[]>(() =>
     hechosCronologia(this.ficha()?.eventos ?? []),
   );
+
+  /** Filtro local de la línea de tiempo: sólo hechos marcados como críticos. */
+  readonly soloCriticos = signal(false);
+  readonly totalCriticos = computed(
+    () => this.hechosVisibles().filter((evento) => evento.critico).length,
+  );
+  readonly hechosMostrados = computed(() => {
+    const hechos = this.hechosVisibles();
+    return this.soloCriticos() ? hechos.filter((evento) => evento.critico) : hechos;
+  });
+
+  alternarSoloCriticos(): void {
+    this.soloCriticos.update((valor) => !valor);
+  }
+
   /** Se expone a la plantilla y al CSV; la lógica vive fuera de la clase. */
   readonly textoTipologias = textoTipologias;
 
@@ -1592,6 +1898,12 @@ export class CasoDetallePage {
         ancla: 'documentos-caso',
         contador: ficha.documentos.length,
         icono: 'documentos',
+      },
+      {
+        etiqueta: 'Historial de posiciones',
+        ancla: 'historial-posiciones-caso',
+        contador: this.gruposPosiciones().length,
+        icono: 'actividad',
       },
     ];
   });
@@ -1932,6 +2244,95 @@ export class CasoDetallePage {
     this.detalleActualizado.set(null);
     this.recurso.recargar();
     this.actoresRecurso.recargar();
+    this.posicionesRecurso.recargar();
+  }
+
+  /* ----------------------------------------------------------------------- *
+   * Historial de posiciones defendidas (acordeón)
+   * --------------------------------------------------------------------- */
+
+  estaPosicionAbierta(actorId: string): boolean {
+    return this.posicionesAbiertas().has(actorId);
+  }
+
+  alternarPosicion(actorId: string): void {
+    this.posicionesAbiertas.update((actual) => {
+      const siguiente = new Set(actual);
+      if (siguiente.has(actorId)) siguiente.delete(actorId);
+      else siguiente.add(actorId);
+      return siguiente;
+    });
+  }
+
+  abrirEdicionPosicion(grupo: PosicionHistorialGrupo): void {
+    if (!this.puedeModificar()) return;
+    this.errorPosicion.set(null);
+    this.avisoPosicion.set(null);
+    this.editandoPosicion.set(grupo.actorId);
+    this.borradorPosicion.set({
+      posicion: grupo.posicion ?? '',
+      rolEnCaso: grupo.rolEnCaso ?? '',
+      agenda: grupo.agenda ?? '',
+      region: grupo.region ?? this.caso()?.region ?? '',
+    });
+  }
+
+  cancelarEdicionPosicion(): void {
+    if (this.guardandoPosicion()) return;
+    this.editandoPosicion.set(null);
+    this.errorPosicion.set(null);
+  }
+
+  alCambiarCampoPosicion(
+    campo: 'posicion' | 'rolEnCaso' | 'agenda' | 'region',
+    evento: Event,
+  ): void {
+    const valor = (evento.target as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement)
+      .value;
+    this.borradorPosicion.update((actual) => ({ ...actual, [campo]: valor }));
+  }
+
+  /**
+   * Posición guardada que no pertenece al catálogo vigente (valores legados como
+   * «No dialogante»). Se conserva como opción para que el `select` no la pierda
+   * al abrir la edición.
+   */
+  posicionDesconocida(): string | null {
+    const valor = this.borradorPosicion().posicion;
+    if (!valor) return null;
+    return (this.posicionesActor as readonly string[]).includes(valor) ? null : valor;
+  }
+
+  guardarPosicion(grupo: PosicionHistorialGrupo): void {
+    const codigo = this.codigo();
+    if (!codigo || !this.puedeModificar() || this.guardandoPosicion()) return;
+    const borrador = this.borradorPosicion();
+    this.guardandoPosicion.set(true);
+    this.errorPosicion.set(null);
+    this.http
+      .patch<unknown>(
+        urlApi(
+          `/v1/cases/${encodeURIComponent(codigo)}/actores/${encodeURIComponent(grupo.actorId)}`,
+        ),
+        {
+          posicion: borrador.posicion || null,
+          rolEnCaso: borrador.rolEnCaso.trim() || null,
+          agenda: borrador.agenda.trim() || null,
+          region: borrador.region.trim() || null,
+        },
+      )
+      .subscribe({
+        next: () => {
+          this.guardandoPosicion.set(false);
+          this.editandoPosicion.set(null);
+          this.avisoPosicion.set('Posición registrada en el historial.');
+          this.recargar();
+        },
+        error: (fallo: unknown) => {
+          this.guardandoPosicion.set(false);
+          this.errorPosicion.set(this.mensajeDeErrorCampo(fallo));
+        },
+      });
   }
 
   /** Opciones de un desplegable según el catálogo ya cargado. */
@@ -2519,6 +2920,35 @@ export class CasoDetallePage {
   readonly guardandoVinculo = signal(false);
   readonly errorVinculo = signal<string | null>(null);
 
+  /** Extracción asistida con IA: modelo visual de referencia. */
+  readonly panelExtraccionAbierto = signal(false);
+
+  /** Alta de compromiso desde la ficha del caso. */
+  readonly panelCompromisoAbierto = signal(false);
+
+  abrirAltaCompromiso(): void {
+    if (!this.puedeModificar()) return;
+    this.panelCompromisoAbierto.set(true);
+  }
+
+  cerrarAltaCompromiso(): void {
+    this.panelCompromisoAbierto.set(false);
+  }
+
+  alCrearCompromiso(): void {
+    this.panelCompromisoAbierto.set(false);
+    this.recurso.recargar();
+  }
+
+  abrirExtraccion(): void {
+    if ((this.ficha()?.documentos.length ?? 0) === 0) return;
+    this.panelExtraccionAbierto.set(true);
+  }
+
+  cerrarExtraccion(): void {
+    this.panelExtraccionAbierto.set(false);
+  }
+
   readonly actorADesvincular = signal<string | null>(null);
   readonly enviandoBaja = signal(false);
   readonly errorBaja = signal<string | null>(null);
@@ -2631,6 +3061,7 @@ export class CasoDetallePage {
   }
 
   constructor() {
+    void this.preferencias.cargar();
     effect(() => {
       if (this.registroSolicitado() !== 'demanda' || !this.caso()) return;
       if (this.puedeModificar()) this.altaDemanda();
@@ -2639,6 +3070,19 @@ export class CasoDetallePage {
         queryParams: { registrar: null },
         queryParamsHandling: 'merge',
         replaceUrl: true,
+      });
+    });
+
+    // Un fragmento (`#demandas-caso`, `#historial-posiciones-caso`, …) debe
+    // dejar visible la sección destino: las secciones nacen plegadas.
+    effect(() => {
+      const seccion = seccionDeAncla(this.fragmento());
+      if (!seccion) return;
+      this.seccionesAbiertas.update((actual) => {
+        if (actual.has(seccion)) return actual;
+        const siguiente = new Set(actual);
+        siguiente.add(seccion);
+        return siguiente;
       });
     });
 
@@ -2658,6 +3102,10 @@ export class CasoDetallePage {
       this.hechoAQuitar.set(null);
       this.demandasSeleccionadas.set(new Set());
       this.confirmandoEliminarDemandas.set(false);
+      this.posicionesAbiertas.set(new Set());
+      this.editandoPosicion.set(null);
+      this.errorPosicion.set(null);
+      this.avisoPosicion.set(null);
     });
 
     // Si el catálogo llega después de abrir un `select`, el borrador se

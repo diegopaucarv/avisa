@@ -32,7 +32,17 @@ import { formatearFechaCompacta } from '../../shared/formato-fecha';
  * Vocabulario congelado
  * ------------------------------------------------------------------------- */
 
-/** @deprecated Eje retirado de la alerta; el riesgo del caso lo sustituye. */
+/**
+ * Riesgo de escalamiento de la alerta. El valor `Medio` de la base se muestra
+ * como «Moderado»; el resto conserva su nombre.
+ */
+export const RIESGOS_ESCALAMIENTO = [
+  { valor: 'Alto', etiqueta: 'Alto' },
+  { valor: 'Medio', etiqueta: 'Moderado' },
+  { valor: 'Bajo', etiqueta: 'Bajo' },
+] as const satisfies readonly { valor: Riesgo; etiqueta: string }[];
+
+/** Catálogo de prioridad de la alerta (4 filas). */
 export const PRIORIDADES_ALERTA = [
   'Crítica inmediata',
   'Urgente',
@@ -40,16 +50,57 @@ export const PRIORIDADES_ALERTA = [
   'Seguimiento',
 ] as const;
 
-/** @deprecated */
 export type PrioridadAlerta = (typeof PRIORIDADES_ALERTA)[number];
 
-/** @deprecated */
 export const PLAZO_POR_PRIORIDAD: Record<PrioridadAlerta, string> = {
   'Crítica inmediata': '24 h',
   Urgente: '48 h',
   Temprana: '72 h',
   Seguimiento: 'sin plazo',
 };
+
+/**
+ * Filas del catálogo de prioridad con su plazo y destinatario institucional.
+ * Los valores son los códigos que entiende `core.cat_prioridades_alerta`.
+ */
+export type PrioridadAlertaCatalogo = {
+  valor: PrioridadAlerta;
+  etiqueta: string;
+  plazo: string;
+  destinatario: string;
+  grave: boolean;
+};
+
+export const PRIORIDADES_ALERTA_CATALOGO: readonly PrioridadAlertaCatalogo[] = [
+  {
+    valor: 'Crítica inmediata',
+    etiqueta: 'Crítica',
+    plazo: '≤ 24 h',
+    destinatario: 'Ministro',
+    grave: true,
+  },
+  {
+    valor: 'Urgente',
+    etiqueta: 'Alta',
+    plazo: '24–48 h',
+    destinatario: 'Ministro (con Viceministros y Secretaría General en copia)',
+    grave: true,
+  },
+  {
+    valor: 'Temprana',
+    etiqueta: 'Media',
+    plazo: '≤ 72 h',
+    destinatario: 'Viceministros, Secretaría General y jefaturas de gabinete',
+    grave: false,
+  },
+  {
+    valor: 'Seguimiento',
+    etiqueta: 'Seguimiento',
+    plazo: 'Sin plazo',
+    destinatario: '—',
+    grave: false,
+  },
+];
 
 /** Niveles de alerta: vocabulario heredado del catálogo `cat_niveles_alerta`. */
 export const NIVELES_ALERTA = ['Inmediato', 'Táctico', 'Preventivo', 'Monitoreo'] as const;
@@ -68,13 +119,7 @@ export const OPCIONES_NIVEL: readonly { valor: string; etiqueta: NivelAlerta }[]
 ];
 
 /** Estados derivados que el servidor acepta filtrar. */
-export const ESTADOS_ALERTA = [
-  'Pendiente de revisión',
-  'En revisión',
-  'Validada',
-  'Aprobada',
-  'Atendida',
-] as const;
+export const ESTADOS_ALERTA = ['Pendiente', 'En modificación', 'Atendida'] as const;
 
 /**
  * Opciones del filtro de estado del listado. La cola se opera de forma binaria
@@ -193,12 +238,14 @@ export type Alerta = {
   alcance: AlcanceAlerta;
   region: string | null;
   provincia: string | null;
-  /** @deprecated El eje de prioridad se retiró de la alerta. */
+  /** Prioridad de la alerta (catálogo de 4 filas). */
   prioridad: PrioridadAlerta | null;
-  /** @deprecated Ver `prioridad`. */
+  /** Plazo de atención en horas de la prioridad. */
   plazoHoras: number | null;
-  /** @deprecated Ver `prioridad`. */
+  /** `true` si la prioridad es grave (Crítica o Alta). */
   grave: boolean;
+  /** Marca derivada: riesgo Alto o prioridad Crítica inmediata. */
+  priorizado: boolean;
   /** Etiqueta congelada; `null` si el nivel no se puede resolver. */
   nivel: NivelAlerta | null;
   nivelCodigo: string | null;
@@ -307,6 +354,7 @@ export type PatchAlerta = {
   demandasInmediatas?: string[] | null;
   accionesSugeridas?: string[] | null;
   plantillaWhatsapp?: string | null;
+  prioridad?: PrioridadAlerta | null;
   casoCode?: string | null;
   distritoId?: number | null;
 };
@@ -331,7 +379,42 @@ export type AltaAlerta = {
   actoresClave?: string[];
   demandasInmediatas?: string[];
   accionesSugeridas?: string[];
+  prioridad?: PrioridadAlerta;
 };
+
+export type CuotaWhatsapp = {
+  habilitado: boolean;
+  tope: number | null;
+  usado: number;
+  restante: number | null;
+  periodo: string | null;
+  motivo: string | null;
+};
+
+/** `GET /api/v1/alerts/whatsapp/cuota` → cuota de mensajería. */
+export function aCuotaWhatsapp(bruto: unknown): CuotaWhatsapp {
+  const registro = esRegistro(bruto) ? bruto : {};
+  return {
+    habilitado: booleano(registro, ['habilitado']),
+    tope: numero(registro, ['tope']),
+    usado: numero(registro, ['usado']) ?? 0,
+    restante: numero(registro, ['restante']),
+    periodo: texto(registro, ['periodo']),
+    motivo: texto(registro, ['motivo']),
+  };
+}
+
+/**
+ * Regla de visibilidad: una alerta sólo se difunde con la aprobación expresa de
+ * la Dirección (o cuando ya está atendida).
+ */
+export function puedeDifundirAlerta(alerta: Alerta): boolean {
+  return Boolean(
+    alerta.aprobadaPor ||
+      alerta.fechaAprobacion ||
+      alerta.estado === 'Atendida',
+  );
+}
 
 /** @deprecated Sólo lo consume el antiguo formulario de prioridad. */
 export type OpcionPrioridadAlerta = {
@@ -402,6 +485,12 @@ function aNivel(nombre: string | null, codigo: string | null): NivelAlerta | nul
 const RIESGO_POR_ETIQUETA = new Map<string, Riesgo>();
 for (const riesgo of RIESGOS) {
   RIESGO_POR_ETIQUETA.set(plegar(riesgo), riesgo);
+}
+
+function aPrioridad(valor: string | null): PrioridadAlerta | null {
+  if (!valor) return null;
+  const limpio = valor.trim().toLowerCase();
+  return PRIORIDADES_ALERTA.find((prioridad) => prioridad.toLowerCase() === limpio) ?? null;
 }
 
 /** «Alto», «alto», «Medio» (descartado) → `Riesgo | null`. */
@@ -543,6 +632,7 @@ export function aAlerta(bruto: unknown): Alerta {
     aRiesgo(texto(registro, ['riesgo'])) ??
     aRiesgo(texto(registro, ['casoRiesgo', 'caso_riesgo'])) ??
     'Bajo';
+  const prioridad = aPrioridad(texto(registro, ['prioridad']));
 
   return {
     id: texto(registro, ['id']) ?? '',
@@ -561,9 +651,13 @@ export function aAlerta(bruto: unknown): Alerta {
       (distritoId !== null ? 'Distrito' : region ? 'Región' : 'Nacional'),
     region,
     provincia,
-    prioridad: null,
-    plazoHoras: null,
-    grave: false,
+    prioridad,
+    plazoHoras: numero(registro, ['plazoHoras', 'plazo_horas', 'slaHoras', 'sla_horas']),
+    grave: booleano(registro, ['grave']),
+    priorizado:
+      booleano(registro, ['priorizado']) ||
+      riesgo === 'Alto' ||
+      prioridad === 'Crítica inmediata',
     nivel: aNivel(texto(registro, ['nivel']), nivelCodigo),
     nivelCodigo,
     pasoActual: numero(registro, ['pasoActual', 'paso_actual']) ?? 1,
@@ -683,8 +777,6 @@ export function clavePrioridad(prioridad: PrioridadAlerta | null): string {
 /** Clases de estado ya definidas en `global.css`. */
 export function claseEstado(estado: string): string {
   switch (estado) {
-    case 'Aprobada':
-      return 'state-approved';
     case 'Atendida':
       return 'state-dismissed';
     default:
@@ -699,16 +791,12 @@ export function claseEstado(estado: string): string {
  */
 export function etiquetaEstado(estado: string | null): string {
   switch (estado) {
-    case 'Pendiente de revisión':
+    case 'Pendiente':
       return 'Pendiente';
-    case 'En revisión':
-      return 'Revisión';
     case 'En modificación':
       return 'Modificación';
-    case 'Validada':
-      return 'Validado';
-    case 'Aprobada':
-      return 'Aprobado';
+    case 'Atendida':
+      return 'Atendida';
     default:
       return estado?.trim() || 'Sin estado';
   }

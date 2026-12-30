@@ -3,8 +3,8 @@
     <div>
       <h1 id="titulo-reuniones">Reuniones</h1>
       <p class="view-sub">
-        Espacios de diálogo registrados. Abre una reunión para añadir participantes, avisarles o
-        iniciarla.
+        Eventos y espacios de diálogo registrados. Abre una reunión para cargar la lista de
+        asistencia, editar participantes, programarla o iniciarla.
       </p>
     </div>
     <div class="view-actions">
@@ -12,6 +12,24 @@
     </div>
   </header>
 
+  <div class="segmented" role="group" aria-label="Vista de reuniones">
+    <button
+      type="button"
+      [attr.aria-pressed]="vista() === 'eventos'"
+      (click)="cambiarVista('eventos')"
+    >
+      Eventos
+    </button>
+    <button
+      type="button"
+      [attr.aria-pressed]="vista() === 'reuniones'"
+      (click)="cambiarVista('reuniones')"
+    >
+      Espacios de diálogo
+    </button>
+  </div>
+
+  @if (vista() === 'reuniones') {
   <div class="filter-bar">
     <label class="search-field">
       <app-icono nombre="buscar" [tamano]="14" />
@@ -22,6 +40,23 @@
         [value]="q()"
         (input)="buscar($event)"
       />
+    </label>
+
+    <label class="select-filter">
+      Región
+      <select
+        aria-label="Filtrar reuniones por región"
+        [value]="valorRegion()"
+        (change)="cambiarRegion($event)"
+      >
+        <option value="">Todas</option>
+        @if (ambitoSectorista().length > 0) {
+        <option value="__ambito__">{{ etiquetaAmbito() }}</option>
+        }
+        @for (region of regiones; track region) {
+        <option [value]="region">{{ region }}</option>
+        }
+      </select>
     </label>
   </div>
 
@@ -49,12 +84,16 @@
       <table class="reuniones-tabla">
         <thead>
           <tr>
-            <th scope="col">Código</th>
-            <th scope="col" class="col-titulo">Título</th>
-            <th scope="col">Fecha</th>
-            <th scope="col">Lugar</th>
-            <th scope="col" class="col-caso">Caso vinculado</th>
-            <th scope="col" class="col-num">Asistentes</th>
+            <th scope="col" [appThOrden]="'codigo'" [orden]="orden">Código</th>
+            <th scope="col" class="col-titulo" [appThOrden]="'titulo'" [orden]="orden">Título</th>
+            <th scope="col" [appThOrden]="'fecha'" [orden]="orden">Fecha</th>
+            <th scope="col" [appThOrden]="'lugar'" [orden]="orden">Lugar</th>
+            <th scope="col" class="col-caso" [appThOrden]="'caso'" [orden]="orden">
+              Caso vinculado
+            </th>
+            <th scope="col" class="col-num" [appThOrden]="'asistentes'" [orden]="orden">
+              Asistentes
+            </th>
             <th scope="col" class="col-abrir"><span class="sr-only">Abrir</span></th>
           </tr>
         </thead>
@@ -102,205 +141,140 @@
       (tamanoCambia)="cambiarTamano($event)"
     />
   }
+  } @else {
+  <div class="filter-bar">
+    <label class="search-field">
+      <app-icono nombre="buscar" [tamano]="14" />
+      <input
+        type="search"
+        placeholder="Buscar un actor para ver su historial de asistencia"
+        aria-label="Buscar actor para su historial de asistencia"
+        [value]="busquedaAsistencia()"
+        (input)="buscarAsistencia($event)"
+      />
+    </label>
+  </div>
+
+  @if (resultadosAsistencia().length > 0) {
+    <ul class="reunion-candidatos">
+      @for (candidato of resultadosAsistencia(); track candidato.actorId) {
+        <li>
+          <button type="button" class="reunion-candidato" (click)="verAsistencia(candidato)">
+            <strong>{{ candidato.nombre }}</strong>
+            @if (candidato.cargo) {
+              <small>{{ candidato.cargo }}</small>
+            }
+          </button>
+        </li>
+      }
+    </ul>
+  }
+
+  @if (errorAsistencia(); as fallo) {
+    <p class="form-error" role="alert">{{ fallo }}</p>
+  }
+
+  @if (actorAsistencia(); as actor) {
+    <section class="reunion-bloque" aria-labelledby="titulo-asistencia">
+      <div class="reunion-bloque-cabeza">
+        <h3 id="titulo-asistencia">Historial de asistencia · {{ actor.nombre }}</h3>
+      </div>
+      @if (cargandoAsistencia()) {
+        <p class="reunion-nota" role="status">Cargando historial…</p>
+      } @else if (asistenciaEventos().length === 0) {
+        <p class="reunion-nota">Sin asistencias registradas para este actor.</p>
+      } @else {
+        <div class="table-wrap">
+          <table class="reuniones-tabla">
+            <thead>
+              <tr>
+                <th scope="col">Evento</th>
+                <th scope="col">Fecha</th>
+                <th scope="col">Lugar</th>
+                <th scope="col">Tema</th>
+                <th scope="col">Asistió</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (evento of asistenciaEventos(); track evento.eventoCanonicoId) {
+                <tr>
+                  <td>{{ evento.eventoCanonicoId }}</td>
+                  <td>{{ fechaTexto(evento.fecha) }}</td>
+                  <td>{{ evento.lugar || '—' }}</td>
+                  <td>{{ evento.tema || '—' }}</td>
+                  <td>{{ evento.asistio ? 'Sí' : 'No' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+  }
+
+  <section class="reunion-bloque" aria-labelledby="titulo-eventos">
+    <div class="reunion-bloque-cabeza">
+      <h3 id="titulo-eventos">Eventos</h3>
+      <div class="reunion-bloque-acciones">
+        <span class="reunion-contador">{{ eventos().length }}</span>
+        <button type="button" class="button-secondary" (click)="abrirModalReunion()">
+          <app-icono nombre="documentos" [tamano]="14" />
+          Abrir reunión
+        </button>
+      </div>
+    </div>
+    @if (errorEventos(); as fallo) {
+      <p class="form-error" role="alert">{{ fallo.message }}</p>
+    } @else if (eventos().length === 0) {
+      <p class="reunion-nota">Sin eventos registrados.</p>
+    } @else {
+      <div class="table-wrap">
+        <table class="reuniones-tabla">
+          <thead>
+            <tr>
+              <th scope="col">Evento</th>
+              <th scope="col">Fecha</th>
+              <th scope="col">Lugar</th>
+              <th scope="col" class="col-titulo">Tema</th>
+              <th scope="col" class="col-num">Asistencias</th>
+              <th scope="col" class="col-num">Actores únicos</th>
+              <th scope="col" class="col-abrir"><span class="sr-only">Abrir</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (evento of eventos(); track evento.eventoCanonicoId) {
+              <tr
+                class="case-row-clickable"
+                tabindex="0"
+                [attr.aria-label]="'Abrir reunión desde el evento ' + evento.eventoCanonicoId"
+                (click)="abrirEvento(evento)"
+                (keydown.enter)="abrirEvento(evento)"
+              >
+                <td><span class="reunion-codigo">{{ evento.eventoCanonicoId }}</span></td>
+                <td>{{ fechaTexto(evento.fecha) }}</td>
+                <td>{{ evento.lugar || '—' }}</td>
+                <td class="col-titulo">{{ evento.tema || '—' }}</td>
+                <td class="col-num">{{ evento.totalAsistencias ?? '—' }}</td>
+                <td class="col-num">{{ evento.actoresUnicos ?? '—' }}</td>
+                <td class="col-abrir">
+                  <app-icono nombre="chevron-derecha" [tamano]="16" />
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+  }
 </section>
 
-@if (seleccionada(); as reunion) {
-  <div
-    class="drawer-scrim"
-    role="presentation"
-    (click)="alFondo($event)"
-    (document:keydown.escape)="alEscape()"
-  >
-    <aside
-      class="drawer reunion-drawer"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="titulo-reunion-panel"
-    >
-      <header class="drawer-head">
-        <div>
-          <h2 id="titulo-reunion-panel">{{ reunion.codigo || 'Reunión' }}</h2>
-          <p>{{ reunion.titulo || 'Sin título' }}</p>
-        </div>
-        <button
-          type="button"
-          class="icon-button"
-          aria-label="Cerrar el panel de la reunión"
-          (click)="cerrarPanel()"
-        >
-          <app-icono nombre="cerrar" [tamano]="18" />
-        </button>
-      </header>
-
-      <div class="drawer-body reunion-cuerpo">
-        <dl class="reunion-datos">
-          <div>
-            <dt>Fecha</dt>
-            <dd>{{ fechaTexto(reunionActual()?.fecha ?? reunion.fecha) }}</dd>
-          </div>
-          <div>
-            <dt>Lugar</dt>
-            <dd>{{ reunionActual()?.lugar ?? reunion.lugar ?? '—' }}</dd>
-          </div>
-          <div>
-            <dt>Caso</dt>
-            <dd>{{ reunionActual()?.casoCodigo ?? reunion.casoCodigo ?? '—' }}</dd>
-          </div>
-          <div>
-            <dt>Asistentes</dt>
-            <dd>{{ reunionActual()?.asistentes ?? reunion.asistentes }}</dd>
-          </div>
-        </dl>
-
-        @if (reunionActual()?.programada === true) {
-          @if (!confirmandoInicio()) {
-            <button type="button" class="button-secondary reunion-iniciar" (click)="pedirInicio()">
-              <app-icono nombre="reloj" [tamano]="15" />
-              Iniciar la reunión ahora
-            </button>
-          } @else {
-            <div class="reunion-confirma" role="alert">
-              <p>
-                ¿Iniciar la reunión ahora? Su fecha pasará a este momento y dejará de figurar como
-                programada.
-              </p>
-              <div class="reunion-confirma-acciones">
-                <button
-                  type="button"
-                  class="button-primary"
-                  [disabled]="iniciando()"
-                  (click)="iniciar()"
-                >
-                  {{ iniciando() ? 'Iniciando…' : 'Sí, iniciar ahora' }}
-                </button>
-                <button
-                  type="button"
-                  class="button-secondary"
-                  [disabled]="iniciando()"
-                  (click)="cancelarInicio()"
-                >
-                  Cancelar
-                </button>
-              </div>
-            </div>
-          }
-        } @else if (reunionActual()?.programada === false) {
-          <p class="reunion-nota">Esta reunión ya se inició.</p>
-        }
-
-        @if (accionAviso(); as aviso) {
-          <p class="reunion-estado" role="status">{{ aviso.texto }}</p>
-        }
-        @if (accionError(); as mensaje) {
-          <p class="form-error" role="alert">{{ mensaje }}</p>
-        }
-
-        <section class="reunion-bloque" aria-labelledby="titulo-participantes">
-          <div class="reunion-bloque-cabecera">
-            <h3 id="titulo-participantes">Participantes</h3>
-            <span class="reunion-contador">{{ participantes().length }}</span>
-          </div>
-
-          <button
-            type="button"
-            class="button-secondary reunion-avisar"
-            [disabled]="participantes().length === 0"
-            (click)="avisarATodos()"
-          >
-            <app-icono nombre="bandeja" [tamano]="15" />
-            Avisar a todos
-          </button>
-
-          @if (cargandoParticipantes()) {
-            <p class="reunion-nota" role="status">Cargando participantes…</p>
-          }
-          @if (errorParticipantes(); as mensaje) {
-            <p class="form-error" role="alert">{{ mensaje }}</p>
-          }
-          @if (!cargandoParticipantes() && !errorParticipantes() && participantes().length === 0) {
-            <p class="reunion-nota">Esta reunión todavía no tiene participantes.</p>
-          }
-
-          @if (participantes().length > 0) {
-            <ul class="reunion-participantes">
-              @for (p of participantes(); track p.actorId) {
-                <li>
-                  <div class="reunion-participante-datos">
-                    <strong>{{ p.nombre }}</strong>
-                    <small>
-                      {{ p.cargo || '—' }}
-                      @if (p.organizacion) {
-                        · {{ p.organizacion }}
-                      }
-                    </small>
-                  </div>
-                  <div class="reunion-participante-marcas">
-                    <span class="reunion-badge">{{ p.asistencia ? 'Asistió' : 'Invitado' }}</span>
-                    <span class="reunion-contacto" [class.sin-telefono]="!p.tieneTelefono">
-                      {{ p.tieneTelefono ? 'Con teléfono' : 'Sin teléfono' }}
-                    </span>
-                  </div>
-                </li>
-              }
-            </ul>
-          }
-        </section>
-
-        <section class="reunion-bloque" aria-labelledby="titulo-anadir">
-          <h3 id="titulo-anadir">Añadir participantes</h3>
-          <label class="search-field">
-            <app-icono nombre="buscar" [tamano]="14" />
-            <input
-              type="search"
-              placeholder="Buscar persona, organización o institución"
-              aria-label="Buscar a quién añadir a la reunión"
-              [value]="busquedaActor()"
-              (input)="alBuscarActor($event)"
-            />
-          </label>
-
-          @if (buscandoActor()) {
-            <p class="reunion-nota" role="status">Buscando…</p>
-          }
-          @if (errorBusquedaActor(); as mensaje) {
-            <p class="form-error" role="alert">{{ mensaje }}</p>
-          }
-          @if (resultadosActor().length > 0) {
-            <ul class="reunion-candidatos">
-              @for (c of resultadosActor(); track c.actorId) {
-                <li>
-                  <div class="reunion-candidato-datos">
-                    <strong>{{ c.nombre }}</strong>
-                    @if (c.cargo) {
-                      <small>{{ c.cargo }}</small>
-                    }
-                  </div>
-                  <button
-                    type="button"
-                    class="button-secondary"
-                    [disabled]="agregandoId() === c.actorId"
-                    (click)="agregarParticipante(c)"
-                  >
-                    {{ agregandoId() === c.actorId ? 'Añadiendo…' : 'Añadir' }}
-                  </button>
-                </li>
-              }
-            </ul>
-          }
-
-          @if (mensajeParticipantes(); as mensaje) {
-            <p class="reunion-estado" role="status">{{ mensaje }}</p>
-          }
-        </section>
-      </div>
-    </aside>
-  </div>
+@if (modalReunionAbierto()) {
+  <app-reunion-modal
+    [reunion]="reunionSeleccionada()"
+    [reunionId]="reunionIdAbierta()"
+    [regiones]="regionesEfectivas()"
+    (cerrado)="cerrarModalReunion()"
+    (actualizado)="alActualizarReunion()"
+  />
 }
-
-<app-mensaje-panel
-  [abierto]="mensajeAbierto()"
-  [contexto]="contextoMensaje()"
-  [destinatarios]="destinatariosMensaje()"
-  (cerrar)="cerrarMensaje()"
-  (destinatariosCambio)="alCambiarDestinatarios($event)"
-/>

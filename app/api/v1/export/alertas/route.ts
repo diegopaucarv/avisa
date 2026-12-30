@@ -6,6 +6,7 @@ import {
   type AlertItem,
   type AlertListQuery,
 } from "@/lib/db/repos/alerts";
+import { leerRegionesParam } from "@/lib/db/repos/regiones-filtro";
 import { withSession } from "@/lib/db/tenant";
 import { BOM, generarCsv } from "@/lib/export/csv";
 import { escribirXlsx } from "@/lib/export/xlsx";
@@ -63,6 +64,8 @@ const FILTROS = [
   "nivel",
   "estado",
   "distritoId",
+  "region",
+  "regiones",
   "sort",
 ] as const;
 
@@ -70,14 +73,16 @@ const FILTROS = [
 const COLUMNAS = [
   "Código",
   "Título",
-  "Fecha de reporte",
-  "Nivel de riesgo",
   "Estado",
-  "Revisor",
-  "Caso vinculado",
-  "Título del caso",
+  "Riesgo",
   "Región",
   "Provincia",
+  "Distrito",
+  "Fecha de reporte",
+  "Última modificación",
+  "Código del caso vinculado",
+  "Título del caso",
+  "Último revisor",
 ] as const;
 
 /** Tope de filas por exportación; una lista mayor se acota con filtros. */
@@ -108,14 +113,16 @@ function filaExportada(item: AlertItem): Record<string, unknown> {
   return {
     Código: item.codigo,
     Título: item.titulo ?? "",
-    "Fecha de reporte": item.fechaReporte ?? "",
-    "Nivel de riesgo": item.riesgo ?? "",
     Estado: item.estado,
-    Revisor: item.ultimoRevisor ?? "",
-    "Caso vinculado": item.casoCode ?? "",
-    "Título del caso": item.casoTitulo ?? "",
+    Riesgo: item.riesgo ?? "",
     Región: item.region ?? "",
     Provincia: item.provincia ?? "",
+    Distrito: item.distrito ?? "",
+    "Fecha de reporte": item.fechaReporte ?? "",
+    "Última modificación": item.ultimaModificacion ?? "",
+    "Código del caso vinculado": item.casoCode ?? "",
+    "Título del caso": item.casoTitulo ?? "",
+    "Último revisor": item.ultimoRevisor ?? "",
   };
 }
 
@@ -185,11 +192,17 @@ export async function GET(request: Request) {
 
     const query: AlertListQuery = {};
     for (const clave of FILTROS) {
+      if (clave === "regiones") continue;
       const valor = params.get(clave)?.trim();
       if (valor) query[clave] = valor;
     }
+    const regiones = leerRegionesParam(params.get("regiones"));
+    if (regiones) query.regiones = regiones;
     if (leerBooleano(params.get("archivados"))) {
       query.incluirArchivados = true;
+    }
+    if (leerBooleano(params.get("anulados"))) {
+      query.incluirAnulados = true;
     }
 
     const filas = await withSession(

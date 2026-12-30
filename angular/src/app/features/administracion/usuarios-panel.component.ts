@@ -8,7 +8,9 @@ import {
 } from '@angular/core';
 
 import { IconoComponent } from '../../shared/ui/icono.component';
+import { OrdenServidor, serializarOrden, type OrdenColumna } from '../../shared/ui/orden-tabla';
 import { PaginacionComponent } from '../../shared/ui/paginacion.component';
+import { ThOrdenDirective } from '../../shared/ui/th-orden.directive';
 import {
   campoMarcado,
   campoTexto,
@@ -33,7 +35,7 @@ const TAMANO_INICIAL = 25;
  */
 @Component({
   selector: 'app-admin-usuarios-panel',
-  imports: [IconoComponent, PaginacionComponent],
+  imports: [IconoComponent, PaginacionComponent, ThOrdenDirective],
   templateUrl: './usuarios-panel.component.html',
   styleUrl: './administracion.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -51,6 +53,16 @@ export class UsuariosPanelComponent {
   readonly usuarios = signal<UsuarioAdmin[]>([]);
   readonly total = signal(0);
   readonly rolesDisponibles = signal<RolDisponible[]>([]);
+
+  readonly ordenes = signal<readonly OrdenColumna[]>([]);
+  readonly orden = new OrdenServidor(
+    () => this.ordenes(),
+    (ordenes) => {
+      this.ordenes.set(ordenes);
+      this.pagina.set(1);
+      void this.cargar();
+    },
+  );
 
   readonly cargando = signal(false);
   readonly error = signal<string | null>(null);
@@ -95,7 +107,8 @@ export class UsuariosPanelComponent {
     this.cargando.set(true);
     this.error.set(null);
     try {
-      const pagina = await this.servicio.usuarios(this.q(), this.pagina(), this.tamano());
+      const sort = serializarOrden(this.ordenes()) || undefined;
+      const pagina = await this.servicio.usuarios(this.q(), this.pagina(), this.tamano(), sort);
       if (turno !== this.turno) return;
       this.usuarios.set(pagina.usuarios.elementos);
       this.total.set(pagina.usuarios.total);

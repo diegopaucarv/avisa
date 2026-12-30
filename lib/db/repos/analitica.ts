@@ -28,6 +28,7 @@ export type AnaliticaQuery = {
   hasta?: string;
   granularidad?: string;
   region?: string;
+  regiones?: string;
   subsector?: string;
 };
 
@@ -100,6 +101,7 @@ export type AnaliticaPayload = {
   filtros: {
     granularidad: GranularidadAnalitica;
     region: string | null;
+    regiones: readonly string[];
     subsector: string | null;
   };
   volumen: {
@@ -188,7 +190,6 @@ const COLUMNAS_REQUERIDAS: readonly (readonly [string, string])[] = [
   ["core.compromisos", "caso_id"],
   ["core.compromisos", "fecha_inicio"],
   ["core.compromisos", "estado_id"],
-  ["core.compromisos", "fecha_vencimiento"],
   ["core.compromisos", "created_at"],
   ["core.compromisos", "created_by"],
   ["core.compromisos", "origen_dato"],
@@ -208,7 +209,6 @@ const COLUMNAS_REQUERIDAS: readonly (readonly [string, string])[] = [
   ["core.reuniones_dialogo", "origen_dato"],
   ["core.reuniones_dialogo", "archivado_en"],
   ["core.hitos_compromiso", "compromiso_id"],
-  ["core.hitos_compromiso", "fecha_real"],
   ["core.hitos_compromiso", "estado_id"],
   ["core.hitos_compromiso", "anulado_en"],
   ["core.regiones", "id"],
@@ -309,24 +309,34 @@ function formatearPorcentaje(valor: number): string {
  * Un nombre desconocido se rechaza con 422 en vez de devolver una serie vacía
  * que parecería «no hay datos».
  */
-async function resolverRegion(
+async function resolverRegiones(
   client: PoolClient,
-  nombre: string | null,
-): Promise<number | null> {
-  if (!nombre) return null;
-  const result = await client.query<{ id: number }>(
-    `select id
-       from core.regiones
-      where nombre = $1 or lower(nombre) = lower($1)
-      order by (nombre = $1) desc
-      limit 1`,
-    [nombre],
-  );
-  const fila = result.rows[0];
-  if (!fila) {
-    throw new ApiError(422, "Región no reconocida.", "REGION_INVALIDA");
+  nombres: readonly string[],
+): Promise<number[] | null> {
+  const limpios = nombres.map((nombre) => nombre.trim()).filter(Boolean);
+  if (limpios.length === 0) return null;
+
+  const ids: number[] = [];
+  for (const nombre of limpios) {
+    const result = await client.query<{ id: number }>(
+      `select id
+         from core.regiones
+        where nombre = $1 or lower(nombre) = lower($1)
+        order by (nombre = $1) desc
+        limit 1`,
+      [nombre],
+    );
+    const fila = result.rows[0];
+    if (!fila) {
+      throw new ApiError(
+        422,
+        `Región no reconocida: ${nombre}.`,
+        "REGION_INVALIDA",
+      );
+    }
+    if (!ids.includes(fila.id)) ids.push(fila.id);
   }
-  return fila.id;
+  return ids;
 }
 
 async function resolverSubsector(
@@ -374,11 +384,11 @@ select 'casos'::text as clave,
   from core.casos c
  where c.anulado_en is null
    and ${excluirCasosMesa("c")}
-   and ($1::int is null
-        or c.region_principal_id = $1
+   and ($1::int[] is null
+        or c.region_principal_id = any($1::int[])
         or exists (select 1
                      from core.caso_regiones cr
-                    where cr.caso_id = c.id and cr.region_id = $1))
+                    where cr.caso_id = c.id and cr.region_id = any($1::int[])))
    and ($2::int is null or c.subsector_id = $2)
 
 union all
@@ -394,11 +404,11 @@ select 'demandas'::text,
   from core.demandas d
   left join core.casos c on c.id = d.caso_id and c.anulado_en is null
  where d.anulado_en is null
-   and ($1::int is null
-        or c.region_principal_id = $1
+   and ($1::int[] is null
+        or c.region_principal_id = any($1::int[])
         or exists (select 1
                      from core.caso_regiones cr
-                    where cr.caso_id = c.id and cr.region_id = $1))
+                    where cr.caso_id = c.id and cr.region_id = any($1::int[])))
    and ($2::int is null or c.subsector_id = $2)
 
 union all
@@ -413,7 +423,7 @@ select 'alertas'::text,
        null::date
   from core.alertas_tempranas a
  where a.anulado_en is null
-   and ($1::int is null or a.region_id = $1)
+   and ($1::int[] is null or a.region_id = any($1::int[]))
    and ($2::int is null or a.subsector_id = $2)
 
 union all
@@ -425,15 +435,15 @@ select 'compromisos'::text,
        cm.origen_dato::text,
        null::text,
        cm.estado_id,
-       cm.fecha_vencimiento
+       null::date
   from core.compromisos cm
   left join core.casos c on c.id = cm.caso_id and c.anulado_en is null
  where cm.anulado_en is null
-   and ($1::int is null
-        or c.region_principal_id = $1
+   and ($1::int[] is null
+        or c.region_principal_id = any($1::int[])
         or exists (select 1
                      from core.caso_regiones cr
-                    where cr.caso_id = c.id and cr.region_id = $1))
+                    where cr.caso_id = c.id and cr.region_id = any($1::int[])))
    and ($2::int is null or c.subsector_id = $2)
 
 union all
@@ -449,11 +459,11 @@ select 'documentos'::text,
   from core.documentos doc
   left join core.casos c on c.id = doc.caso_id and c.anulado_en is null
  where doc.anulado_en is null
-   and ($1::int is null
-        or c.region_principal_id = $1
+   and ($1::int[] is null
+        or c.region_principal_id = any($1::int[])
         or exists (select 1
                      from core.caso_regiones cr
-                    where cr.caso_id = c.id and cr.region_id = $1))
+                    where cr.caso_id = c.id and cr.region_id = any($1::int[])))
    and ($2::int is null or c.subsector_id = $2)
 
 union all
@@ -469,11 +479,11 @@ select 'reuniones'::text,
   from core.reuniones_dialogo r
   left join core.casos c on c.id = r.caso_id and c.anulado_en is null
  where r.archivado_en is null
-   and ($1::int is null
-        or c.region_principal_id = $1
+   and ($1::int[] is null
+        or c.region_principal_id = any($1::int[])
         or exists (select 1
                      from core.caso_regiones cr
-                    where cr.caso_id = c.id and cr.region_id = $1))
+                    where cr.caso_id = c.id and cr.region_id = any($1::int[])))
    and ($2::int is null or c.subsector_id = $2)
 `;
 
@@ -553,13 +563,20 @@ export async function cargarAnalitica(
     );
   }
 
-  const regionId = await resolverRegion(client, query.region?.trim() || null);
+  const nombresRegiones = [
+    ...(query.regiones ?? "").split(","),
+    ...(query.region ? [query.region] : []),
+  ]
+    .map((nombre) => nombre.trim())
+    .filter(Boolean);
+  const regionesUnicas = [...new Set(nombresRegiones)];
+  const regionIds = await resolverRegiones(client, regionesUnicas);
   const subsectorId = await resolverSubsector(
     client,
     query.subsector?.trim() || null,
   );
 
-  await client.query(SQL_BASE, [regionId, subsectorId]);
+  await client.query(SQL_BASE, [regionIds, subsectorId]);
 
   const conteo = await client.query<{ n: number }>(
     "select count(*)::int as n from analitica_base",
@@ -807,12 +824,12 @@ export async function cargarAnalitica(
     with cumplidos as (
       select b.registro_id,
              b.fecha as inicio,
-             max(h.fecha_real) as cumplimiento
+             max(h.actualizado_en)::date as cumplimiento
         from analitica_base b
         join core.hitos_compromiso h
           on h.compromiso_id = b.registro_id
          and h.anulado_en is null
-         and h.fecha_real is not null
+         and h.actualizado_en is not null
        where b.clave = 'compromisos'
          and b.estado = 3
          and ($1::date is null or b.fecha is null or b.fecha >= $1::date)
@@ -833,12 +850,12 @@ export async function cargarAnalitica(
     with hitos as (
       select b.registro_id,
              b.fecha as inicio,
-             max(h.fecha_real) as cumplimiento
+             max(h.actualizado_en)::date as cumplimiento
         from analitica_base b
         join core.hitos_compromiso h
           on h.compromiso_id = b.registro_id
          and h.anulado_en is null
-         and h.fecha_real is not null
+         and h.actualizado_en is not null
        where b.clave = 'compromisos'
          and ($1::date is null or b.fecha is null or b.fecha >= $1::date)
          and ($2::date is null or b.fecha is null or b.fecha <= $2::date)
@@ -889,6 +906,7 @@ export async function cargarAnalitica(
     filtros: {
       granularidad,
       region: query.region?.trim() || null,
+      regiones: regionesUnicas,
       subsector: query.subsector?.trim() || null,
     },
     volumen: {

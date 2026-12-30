@@ -3,6 +3,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  effect,
   inject,
   input,
   output,
@@ -10,9 +11,11 @@ import {
 } from '@angular/core';
 
 import { urlApi } from '../../core/config/entorno';
+import { urlConParametros } from '../../core/http/coleccion';
 import { aErrorApi } from '../../core/http/errores';
-import { IconoComponent } from '../../shared/ui/icono.component';
-import { POSICIONAMIENTOS_ACTOR } from '../directorio/directorio.mapeo';
+import { ModalPanelComponent } from '../../shared/ui/modal-panel.component';
+import { ActorPanelAltaComponent } from '../directorio/actor-panel-alta.component';
+import { POSICIONAMIENTOS_ACTOR, type ActorDirectorio } from '../directorio/directorio.mapeo';
 import { CuerpoVincularActor, type CasoActorVinculoFlags } from './nudos-matriz.mapeo';
 
 /** Actor del Directorio tal como lo devuelve `GET /api/v1/actors`. */
@@ -75,10 +78,31 @@ export function aOpciones(bruto: unknown): readonly ActorOpcion[] {
  */
 @Component({
   selector: 'app-vincular-actor',
-  imports: [IconoComponent],
+  imports: [ModalPanelComponent, ActorPanelAltaComponent],
   templateUrl: './vincular-actor.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .form-campo {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .form-campo > span {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
     .actor-resultados {
       display: flex;
       flex-direction: column;
@@ -128,6 +152,12 @@ export function aOpciones(bruto: unknown): readonly ActorOpcion[] {
       border-radius: 8px;
       background: var(--canvas);
     }
+
+    .actor-alta-rapida {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--line);
+    }
   `,
 })
 export class VincularActorComponent {
@@ -135,6 +165,8 @@ export class VincularActorComponent {
   private readonly destruir = inject(DestroyRef);
 
   readonly codigoCaso = input.required<string>();
+  /** Región heredada del caso; el usuario puede cambiarla antes de guardar. */
+  readonly regionCaso = input<string>('');
   readonly vinculo = input<CasoActorVinculoFlags | null>(null);
   readonly vinculados = input<readonly string[]>([]);
   readonly guardando = input(false);
@@ -149,28 +181,31 @@ export class VincularActorComponent {
   readonly buscandoAlgo = signal(false);
   readonly seleccionado = signal<ActorOpcion | null>(null);
   readonly posicion = signal('');
+  readonly rolEnCaso = signal('');
+  readonly institucion = signal('');
+  readonly cargo = signal('');
+  readonly region = signal('');
+  readonly agenda = signal('');
   readonly vigenteDesde = signal('');
   readonly errorLocal = signal<string | null>(null);
+
+  /** Alta canónica de actor/organización sin salir del vínculo al caso (A-S9). */
+  readonly altaActorAbierta = signal(false);
 
   private temporizador: ReturnType<typeof setTimeout> | null = null;
   private turno = 0;
 
   constructor() {
-    // Escape cierra el panel aunque el foco esté en el buscador de actores.
-    const alEscape = (evento: KeyboardEvent): void => {
-      if (evento.key !== 'Escape') return;
-      evento.preventDefault();
-      this.cerrar.emit();
-    };
-    document.addEventListener('keydown', alEscape);
+    // La región se hereda del caso (o «Nacional» si el caso es de ámbito
+    // nacional) y el usuario puede editarla antes de guardar.
+    effect(() => {
+      const heredada = this.regionCaso().trim() || 'Nacional';
+      if (!this.region()) this.region.set(heredada);
+    });
+
     this.destruir.onDestroy(() => {
-      document.removeEventListener('keydown', alEscape);
       if (this.temporizador) clearTimeout(this.temporizador);
     });
-  }
-
-  alFondo(evento: MouseEvent): void {
-    if (evento.target === evento.currentTarget) this.cerrar.emit();
   }
 
   // Guía §8.2.4: Dialogante, Legitimante o Conflictivo. Es el mismo vocabulario
@@ -198,7 +233,12 @@ export class VincularActorComponent {
 
   private buscar(consulta: string): void {
     const turnoActual = ++this.turno;
-    const url = urlApi(`/v1/actors?q=${encodeURIComponent(consulta)}&pageSize=20`);
+    const region = this.region().trim();
+    const url = urlConParametros(urlApi('/v1/actors'), {
+      q: consulta,
+      pageSize: '20',
+      region: region && region.toLowerCase() !== 'nacional' ? region : undefined,
+    });
 
     this.http.get<unknown>(url).subscribe({
       next: (bruto) => {
@@ -218,19 +258,69 @@ export class VincularActorComponent {
 
   elegir(actor: ActorOpcion): void {
     this.seleccionado.set(actor);
+    this.institucion.set(actor.institucion ?? '');
+    this.cargo.set(actor.cargo ?? '');
     this.errorLocal.set(null);
   }
 
   quitarSeleccion(): void {
     this.seleccionado.set(null);
+    this.institucion.set('');
+    this.cargo.set('');
+  }
+
+  alCambiarInstitucion(evento: Event): void {
+    this.institucion.set((evento.target as HTMLInputElement).value);
+  }
+
+  alCambiarCargo(evento: Event): void {
+    this.cargo.set((evento.target as HTMLInputElement).value);
   }
 
   alCambiarPosicion(evento: Event): void {
     this.posicion.set((evento.target as HTMLSelectElement).value);
   }
 
+  alCambiarRol(evento: Event): void {
+    this.rolEnCaso.set((evento.target as HTMLInputElement).value);
+  }
+
+  alCambiarRegion(evento: Event): void {
+    this.region.set((evento.target as HTMLInputElement).value);
+  }
+
+  alCambiarAgenda(evento: Event): void {
+    this.agenda.set((evento.target as HTMLTextAreaElement).value);
+  }
+
   alCambiarVigencia(evento: Event): void {
     this.vigenteDesde.set((evento.target as HTMLInputElement).value);
+  }
+
+  abrirAltaActor(): void {
+    this.altaActorAbierta.set(true);
+  }
+
+  cerrarAltaActor(): void {
+    this.altaActorAbierta.set(false);
+  }
+
+  /** El alta canónica ya creó el actor; queda seleccionado para vincularlo. */
+  alCrearActor(actor: ActorDirectorio): void {
+    this.altaActorAbierta.set(false);
+    const opcion: ActorOpcion = {
+      id: actor.id,
+      nombre: actor.nombre,
+      tipo: actor.tipo,
+      institucion: actor.organizacionAncla ?? actor.distrito ?? null,
+      cargo: actor.cargo,
+      telefono: actor.telefono ?? null,
+    };
+    this.seleccionado.set(opcion);
+    this.busqueda.set(opcion.nombre);
+    this.institucion.set(opcion.institucion ?? '');
+    this.cargo.set(opcion.cargo ?? '');
+    this.errorLocal.set(null);
   }
 
   readonly requierePosicion = () => this.vinculo()?.posicionObligatoria ?? true;
@@ -254,6 +344,11 @@ export class VincularActorComponent {
 
     const cuerpo: CuerpoVincularActor = { actorId: actor.id };
     if (this.posicion()) cuerpo.posicion = this.posicion();
+    if (this.rolEnCaso().trim()) cuerpo.rolEnCaso = this.rolEnCaso().trim();
+    if (this.institucion().trim()) cuerpo.institucion = this.institucion().trim();
+    if (this.cargo().trim()) cuerpo.cargo = this.cargo().trim();
+    if (this.region().trim()) cuerpo.region = this.region().trim();
+    if (this.agenda().trim()) cuerpo.agenda = this.agenda().trim();
     if (this.vigenteDesde().trim()) {
       cuerpo.vigenteDesde = this.vigenteDesde().trim();
     }

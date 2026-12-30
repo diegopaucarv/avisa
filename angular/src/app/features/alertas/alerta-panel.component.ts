@@ -23,7 +23,6 @@ import { urlConParametros } from '../../core/http/coleccion';
 import { consulta } from '../../core/http/consulta';
 import { aErrorApi, type ErrorApi } from '../../core/http/errores';
 import {
-  RIESGOS,
   booleano,
   esRegistro,
   formatearFechaCorta,
@@ -44,12 +43,14 @@ import type { ActorOpcion } from '../casos/vincular-actor.component';
 import {
   ALCANCES_ALERTA,
   REGIONES_PERU,
+  RIESGOS_ESCALAMIENTO,
   aJsonLineas,
   claveRiesgo,
   etiquetaEstado,
   etiquetaTriaje,
   geografiaAlerta,
   hechosComoLineas,
+  puedeDifundirAlerta,
   tituloLimpio,
   type Alerta,
   type AlcanceAlerta,
@@ -57,6 +58,7 @@ import {
   type EstadoTriaje,
   type HechoLinea,
   type PatchAlerta,
+  type PrioridadAlerta,
 } from './alerta.mapeo';
 import {
   aDuplicadosAlerta,
@@ -78,8 +80,13 @@ import {
 } from './alerta-plantilla';
 import { copiarAlPortapapeles } from './portapapeles';
 
-/** Opción del combobox de caso: código, título y subsector del caso. */
-export type CasoOpcion = { codigo: string; titulo: string; subsector: string | null };
+/** Opción del combobox de caso: código, título, subsector y región del caso. */
+export type CasoOpcion = {
+  codigo: string;
+  titulo: string;
+  subsector: string | null;
+  region: string | null;
+};
 
 /** Actor del caso vinculado ya listo para la ficha. */
 type ActorCasoVista = { nombre: string; detalle: string | null };
@@ -110,6 +117,7 @@ type CampoAlta = 'titulo' | 'region' | 'provincia';
 type BorradorAlta = {
   titulo: string;
   riesgo: Riesgo | '';
+  prioridad: PrioridadAlerta | '';
   alcance: AlcanceAlerta | '';
   region: string;
   provincia: string;
@@ -133,6 +141,7 @@ function borradorAltaVacio(): BorradorAlta {
   return {
     titulo: '',
     riesgo: '',
+    prioridad: '',
     alcance: '',
     region: '',
     provincia: '',
@@ -322,6 +331,18 @@ function claveProvincia(nombre: string): number {
       gap: 4px 6px;
       color: #64748b;
       font-size: 12.5px;
+    }
+
+    .alerta-priorizada {
+      display: inline-block;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: #fde8e8;
+      color: #ad4d46;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
     }
 
     .alerta-geografia {
@@ -882,7 +903,7 @@ export class AlertaPanelComponent {
   /** «Enviar por WhatsApp»: el contenedor abre la ventana de mensajería. */
   readonly whatsapp = output<Alerta>();
 
-  readonly riesgos = RIESGOS;
+  readonly riesgos = RIESGOS_ESCALAMIENTO;
   readonly alcances = ALCANCES_ALERTA;
   readonly regiones = REGIONES_PERU;
 
@@ -898,6 +919,19 @@ export class AlertaPanelComponent {
   readonly borradorAlta = signal<BorradorAlta>(borradorAltaVacio());
   readonly distritoAlta = signal<OpcionTerritorio | null>(null);
   readonly mensajeLocal = signal<string | null>(null);
+
+  /** Aviso transitorio (4 s) cuando la región difiere de la del caso. */
+  readonly avisoRegion = signal<string | null>(null);
+  private timerRegion: ReturnType<typeof setTimeout> | null = null;
+  /** `true` si el usuario editó la región a mano. */
+  private readonly regionManual = signal(false);
+
+
+  /** `true` si la alerta abierta puede difundirse (aprobación de Dirección). */
+  readonly puedeDifundirActual = computed(() => {
+    const alerta = this.alerta();
+    return alerta ? puedeDifundirAlerta(alerta) : false;
+  });
 
   /**
    * Aviso de alertas parecidas en el alta. Es advisory: informa y nunca bloquea
@@ -1111,6 +1145,7 @@ export class AlertaPanelComponent {
       this.focoPrevio?.focus?.();
       if (this.timerActor) clearTimeout(this.timerActor);
       if (this.timerDuplicados) clearTimeout(this.timerDuplicados);
+      if (this.timerRegion) clearTimeout(this.timerRegion);
     });
 
     // Tras un guardado correcto se cierra el formulario para mostrar lo ya persistido.
@@ -1173,9 +1208,15 @@ export class AlertaPanelComponent {
    * abrir en modo «editar» como para «Modificar contenido».
    */
   private sembrar(alerta: Alerta): void {
+    const caso = this.casos().find((opcion) => opcion.codigo === alerta.casoCodigo);
+    this.regionManual.set(
+      Boolean(alerta.region && caso?.region && alerta.region !== caso.region),
+    );
+    this.avisoRegion.set(null);
     this.borradorAlta.set({
       titulo: alerta.titulo ?? '',
       riesgo: alerta.riesgo,
+      prioridad: alerta.prioridad ?? '',
       alcance: alerta.alcance,
       region: alerta.region ?? '',
       provincia: alerta.provincia ?? '',
@@ -1229,19 +1270,19 @@ export class AlertaPanelComponent {
    * rótulo corto de `etiquetaEstado`.
    */
   estadoVisible(alerta: Alerta): string {
-    if (alerta.estado === 'Pendiente de revisión') return 'Pendiente de aprobación';
+    if (alerta.estado === 'Pendiente') return 'Pendiente de aprobación';
     return etiquetaEstado(alerta.estado);
   }
 
-  /** «Alto» → «alto»; se usa en el encabezado («Riesgo alto»). */
+  /** «Alto», «Moderado» o «Bajo»; se usa en el encabezado. */
   etiquetaRiesgo(riesgo: Riesgo): string {
     switch (riesgo) {
       case 'Alto':
-        return 'alto';
+        return 'Alto';
       case 'Medio':
-        return 'moderado';
+        return 'Moderado';
       default:
-        return 'bajo';
+        return 'Bajo';
     }
   }
 
@@ -1265,6 +1306,7 @@ export class AlertaPanelComponent {
     const objetivo = evento.target as HTMLInputElement | HTMLSelectElement;
     const valor = objetivo.value;
     this.borradorAlta.update((actual) => ({ ...actual, [clave]: valor }));
+    if (clave === 'region') this.regionManual.set(true);
     this.mensajeLocal.set(null);
     if (clave === 'titulo') this.programarDuplicados();
   }
@@ -1280,6 +1322,7 @@ export class AlertaPanelComponent {
     this.borradorAlta.update((actual) => ({ ...actual, alcance: valor }));
     if (valor !== 'Distrito') this.distritoAlta.set(null);
     if (valor === 'Nacional') {
+      this.regionManual.set(false);
       this.borradorAlta.update((actual) => ({ ...actual, region: '', provincia: '' }));
     }
     this.mensajeLocal.set(null);
@@ -1319,8 +1362,33 @@ export class AlertaPanelComponent {
   }
 
   cambiarCasoAlta(codigo: string): void {
-    this.borradorAlta.update((actual) => ({ ...actual, casoCode: codigo }));
+    const caso = this.casos().find((opcion) => opcion.codigo === codigo);
+    const regionCaso = (caso?.region ?? '').trim();
+    this.borradorAlta.update((actual) => ({
+      ...actual,
+      casoCode: codigo,
+      region: this.regionManual() ? actual.region : regionCaso || actual.region,
+    }));
     this.mensajeLocal.set(null);
+
+    const regionActual = this.borradorAlta().region.trim();
+    if (regionCaso && regionActual && regionActual !== regionCaso) {
+      this.mostrarAvisoRegion(
+        `La región de la alerta (${regionActual}) difiere de la del caso (${regionCaso}).`,
+      );
+    } else {
+      this.avisoRegion.set(null);
+    }
+  }
+
+  /** Muestra un aviso informativo que desaparece solo a los 4 segundos. */
+  private mostrarAvisoRegion(texto: string): void {
+    if (this.timerRegion) clearTimeout(this.timerRegion);
+    this.avisoRegion.set(texto);
+    this.timerRegion = setTimeout(() => {
+      this.timerRegion = null;
+      this.avisoRegion.set(null);
+    }, 4000);
   }
 
   /**
@@ -1794,6 +1862,7 @@ export class AlertaPanelComponent {
         alcance: borrador.alcance,
       };
 
+
       const distrito = this.distritoAlta();
       if (distrito?.tipo === 'distrito') cuerpo.distritoId = distrito.id;
 
@@ -2159,7 +2228,7 @@ export class AlertaPanelComponent {
   /** El panel no arma el mensaje: sólo pide a la página que abra la ventana. */
   enviarWhatsapp(): void {
     const alerta = this.alerta();
-    if (alerta) this.whatsapp.emit(alerta);
+    if (alerta && puedeDifundirAlerta(alerta)) this.whatsapp.emit(alerta);
   }
 
   /* ---------------------------------------------------------------------- *

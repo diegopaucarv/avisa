@@ -3,6 +3,7 @@ import type { PoolClient } from "pg";
 import { auditChange } from "../audit";
 import type { SessionPayload } from "../auth";
 import { ApiError } from "../errors";
+import { ordenTexto, parsearOrden } from "../orden";
 import type { DbSession } from "../tenant";
 
 /**
@@ -253,19 +254,32 @@ async function listarRolesDisponibles(
   }));
 }
 
+const SORTS_USUARIOS: Record<string, string> = {
+  nombre: ordenTexto("u.nombre"),
+  dni: ordenTexto("coalesce(u.dni, '')"),
+  email: ordenTexto("coalesce(u.email, '')"),
+  cargo: ordenTexto("coalesce(u.cargo, '')"),
+  activo: "u.activo",
+  ultimoAcceso: "la.ultimo_acceso",
+  rol: ordenTexto("coalesce(ur.rol_principal, '')"),
+};
+
 export async function listarUsuarios(
   client: PoolClient,
-  query: { q?: string; page?: number; pageSize?: number } = {},
+  query: { q?: string; page?: number; pageSize?: number; sort?: string } = {},
 ): Promise<UsuariosAdminResultado> {
   const q = (query.q ?? "").trim();
   const page = Math.max(1, Math.trunc(query.page ?? 1));
   const pageSize = Math.min(100, Math.max(1, Math.trunc(query.pageSize ?? 25)));
   const offset = (page - 1) * pageSize;
+  const order = parsearOrden(query.sort, SORTS_USUARIOS, "u.activo desc, u.nombre", {
+    desempate: "u.id asc",
+  });
 
   const [filas, total, rolesDisponibles] = await Promise.all([
     client.query(
       `select ${USUARIO_COLUMNAS} ${USUARIO_LATERALES} ${USUARIO_FILTRO}
-        order by u.activo desc, u.nombre
+        order by ${order}
         limit $2 offset $3`,
       [q, pageSize, offset],
     ),
@@ -546,7 +560,15 @@ export type CatalogoCodigo =
   | "estados_caso"
   | "tipos_actor"
   | "roles_actor"
-  | "roles";
+  | "roles"
+  | "tematicas"
+  | "tipos_espacio"
+  | "tipos_documento"
+  | "prioridades_alerta"
+  | "estados_compromiso"
+  | "perfiles_actor"
+  | "tipos_compromiso"
+  | "niveles_gobierno";
 
 export const CATALOGO_CODIGOS: readonly CatalogoCodigo[] = [
   "niveles_conflicto",
@@ -555,6 +577,14 @@ export const CATALOGO_CODIGOS: readonly CatalogoCodigo[] = [
   "tipos_actor",
   "roles_actor",
   "roles",
+  "tematicas",
+  "tipos_espacio",
+  "tipos_documento",
+  "prioridades_alerta",
+  "estados_compromiso",
+  "perfiles_actor",
+  "tipos_compromiso",
+  "niveles_gobierno",
 ];
 
 export function esCatalogoCodigo(valor: string): valor is CatalogoCodigo {
@@ -569,6 +599,14 @@ const TABLA_CATALOGO: Record<CatalogoCodigo, string> = {
   tipos_actor: "core.cat_tipos_actor",
   roles_actor: "core.cat_roles_actor",
   roles: "core.roles",
+  tematicas: "core.cat_tematicas",
+  tipos_espacio: "core.cat_tipos_espacio_dialogo",
+  tipos_documento: "core.cat_tipos_documento",
+  prioridades_alerta: "core.cat_prioridades_alerta",
+  estados_compromiso: "core.cat_estados_compromiso",
+  perfiles_actor: "core.cat_perfiles_actor",
+  tipos_compromiso: "core.cat_tipos_compromiso",
+  niveles_gobierno: "core.cat_niveles_gobierno",
 };
 
 type MetaCatalogo = {
@@ -632,6 +670,78 @@ const META_CATALOGO: Record<CatalogoCodigo, MetaCatalogo> = {
     motivoSoloLectura: null,
     permiteEliminar: false,
     campos: ["maxClasificacion", "puedeCrear", "puedeEditar", "puedeEliminar"],
+  },
+  tematicas: {
+    etiqueta: "Temáticas",
+    descripcion:
+      "Temáticas que clasifican casos, demandas y compromisos. Se edita la etiqueta; el código legado no cambia.",
+    editable: true,
+    motivoSoloLectura: null,
+    permiteEliminar: true,
+    campos: ["etiqueta"],
+  },
+  tipos_espacio: {
+    etiqueta: "Tipos de espacio de diálogo",
+    descripcion:
+      "Tipos de espacio de diálogo (mesa formalizada, comisión, grupo de trabajo…).",
+    editable: true,
+    motivoSoloLectura: null,
+    permiteEliminar: true,
+    campos: ["etiqueta"],
+  },
+  tipos_documento: {
+    etiqueta: "Tipos de documento",
+    descripcion:
+      "Tipos del modelo documental institucional. Se edita la etiqueta; el código interno no cambia.",
+    editable: true,
+    motivoSoloLectura: null,
+    permiteEliminar: true,
+    campos: ["etiqueta"],
+  },
+  prioridades_alerta: {
+    etiqueta: "Prioridades de alerta",
+    descripcion:
+      "Prioridades de alerta temprana y su plazo de respuesta. Se edita la etiqueta; el código interno no cambia.",
+    editable: true,
+    motivoSoloLectura: null,
+    permiteEliminar: true,
+    campos: ["etiqueta"],
+  },
+  estados_compromiso: {
+    etiqueta: "Estados del compromiso",
+    descripcion:
+      "Estados del compromiso. Se edita la etiqueta; el código interno no cambia.",
+    editable: true,
+    motivoSoloLectura: null,
+    permiteEliminar: true,
+    campos: ["etiqueta"],
+  },
+  perfiles_actor: {
+    etiqueta: "Tipologías (perfiles del actor)",
+    descripcion:
+      "Perfiles de comportamiento del actor: dialogante, legitimante o disruptivo.",
+    editable: true,
+    motivoSoloLectura: null,
+    permiteEliminar: true,
+    campos: ["etiqueta"],
+  },
+  tipos_compromiso: {
+    etiqueta: "Tipos de compromiso",
+    descripcion:
+      "Actividad o PIP. Se edita la etiqueta; el código interno no cambia.",
+    editable: true,
+    motivoSoloLectura: null,
+    permiteEliminar: true,
+    campos: ["etiqueta"],
+  },
+  niveles_gobierno: {
+    etiqueta: "Niveles de gobierno",
+    descripcion:
+      "Nacional, Regional, Local, Empresa o Sociedad Civil. Se edita la etiqueta; el código interno no cambia.",
+    editable: true,
+    motivoSoloLectura: null,
+    permiteEliminar: true,
+    campos: ["etiqueta"],
   },
 };
 
@@ -698,6 +808,54 @@ const SQL_CATALOGO: Record<CatalogoCodigo, string> = {
                and (ur.hasta is null or ur.hasta >= current_date)) as uso
       from core.roles r
      order by r.id`,
+  tematicas: `
+    select t.id,
+           coalesce(t.codigo_legado, t.nombre) as codigo,
+           t.nombre as etiqueta,
+           (select count(*)::int from core.casos c where c.tematica_id = t.id)
+         + (select count(*)::int from core.demandas d where d.tematica_id = t.id)
+         + (select count(*)::int from core.compromisos cmp where cmp.tematica_id = t.id) as uso
+      from core.cat_tematicas t
+     order by t.nombre`,
+  tipos_espacio: `
+    select t.id, t.id::text as codigo, t.nombre as etiqueta,
+           (select count(*)::int from core.mesas_dialogo m where m.tipo_espacio_id = t.id) as uso
+      from core.cat_tipos_espacio_dialogo t
+     order by t.id`,
+  tipos_documento: `
+    select t.id, t.codigo, t.nombre as etiqueta,
+           (select count(*)::int from core.documentos d where d.tipo_id = t.id) as uso
+      from core.cat_tipos_documento t
+     order by t.id`,
+  prioridades_alerta: `
+    select p.id, p.codigo,
+           coalesce(p.nombre, replace(p.codigo, '_', ' ')) as etiqueta,
+           p.sla_horas,
+           (select count(*)::int from core.alertas_tempranas a where a.prioridad_id = p.id) as uso
+      from core.cat_prioridades_alerta p
+     order by p.id`,
+  estados_compromiso: `
+    select e.id, e.codigo,
+           coalesce(e.nombre, replace(e.codigo, '_', ' ')) as etiqueta,
+           e.categoria, e.es_terminal,
+           (select count(*)::int from core.compromisos c where c.estado_id = e.id) as uso
+      from core.cat_estados_compromiso e
+     order by e.id`,
+  perfiles_actor: `
+    select p.id,
+           coalesce(p.codigo_legado, p.nombre) as codigo,
+           p.nombre as etiqueta,
+           (select count(*)::int from core.actores a where a.perfil_id = p.id) as uso
+      from core.cat_perfiles_actor p
+     order by p.id`,
+  tipos_compromiso: `
+    select t.id, t.codigo, t.nombre as etiqueta, 0 as uso
+      from core.cat_tipos_compromiso t
+     order by t.id`,
+  niveles_gobierno: `
+    select n.id, n.codigo, n.nombre as etiqueta, 0 as uso
+      from core.cat_niveles_gobierno n
+     order by n.id`,
 };
 
 async function cargarCatalogo(
@@ -787,6 +945,21 @@ export async function actualizarValorCatalogo(
     }
     case "roles_actor": {
       const nombre = leerTexto(cambios["etiqueta"], 2, 80, "El nombre");
+      await client.query(`update ${tabla} set nombre = $1 where id = $2`, [
+        nombre,
+        id,
+      ]);
+      break;
+    }
+    case "tematicas":
+    case "tipos_espacio":
+    case "tipos_documento":
+    case "prioridades_alerta":
+    case "estados_compromiso":
+    case "perfiles_actor":
+    case "tipos_compromiso":
+    case "niveles_gobierno": {
+      const nombre = leerTexto(cambios["etiqueta"], 2, 120, "El nombre");
       await client.query(`update ${tabla} set nombre = $1 where id = $2`, [
         nombre,
         id,
@@ -1241,6 +1414,145 @@ export async function listarMigraciones(
   return result.rows.map((row) => ({
     clave: row.clave,
     aplicadaEn: aIso(row.aplicada_en),
+  }));
+}
+
+/* ── Regiones por sectorista ──────────────────────────────────────────────── */
+
+export type RegionAdmin = { id: number; nombre: string };
+
+export async function listarRegiones(client: PoolClient): Promise<RegionAdmin[]> {
+  const result = await client.query<{ id: number; nombre: string }>(
+    `select id, nombre from core.regiones order by nombre`,
+  );
+  return result.rows.map((row) => ({ id: aNumero(row.id), nombre: row.nombre }));
+}
+
+export async function regionesDeUsuario(
+  client: PoolClient,
+  usuarioId: string,
+): Promise<number[]> {
+  if (!esUuidAdmin(usuarioId)) {
+    throw new ApiError(404, "El usuario no existe.", "NOT_FOUND");
+  }
+  const result = await client.query<{ region_id: number }>(
+    `select region_id from core.usuario_territorio where usuario_id = $1::uuid order by region_id`,
+    [usuarioId],
+  );
+  return result.rows.map((row) => aNumero(row.region_id));
+}
+
+/**
+ * Reemplaza las regiones asignadas a un usuario.
+ *
+ * Regla de negocio: una región no puede estar asignada a más de un sectorista.
+ * Si alguna región pedida ya pertenece a otro sectorista vigente, se responde
+ * 409 con el detalle. El índice único `usuario_territorio_region_id_uidx`
+ * (migración 100) respalda la regla en la base.
+ */
+export async function asignarRegionesUsuario(
+  client: PoolClient,
+  ctx: DbSession,
+  usuarioId: string,
+  regionIds: number[],
+): Promise<number[]> {
+  if (!esUuidAdmin(usuarioId)) {
+    throw new ApiError(404, "El usuario no existe.", "NOT_FOUND");
+  }
+  const existe = await client.query(`select 1 from core.usuarios where id = $1::uuid`, [usuarioId]);
+  if (existe.rowCount === 0) {
+    throw new ApiError(404, "El usuario no existe.", "NOT_FOUND");
+  }
+
+  const ids = [...new Set(regionIds.map((n) => Math.trunc(n)).filter((n) => n > 0))];
+  if (ids.length > 0) {
+    const validas = await client.query<{ id: number }>(
+      `select id from core.regiones where id = any($1::int[])`,
+      [ids],
+    );
+    if (validas.rowCount !== ids.length) {
+      throw new ApiError(422, "Alguna región no existe.", "REGION_INVALIDA");
+    }
+
+    const ocupadas = await client.query<{ nombre: string; usuario: string }>(
+      `select r.nombre, u.nombre as usuario
+         from core.usuario_territorio ut
+         join core.regiones r on r.id = ut.region_id
+         join core.usuarios u on u.id = ut.usuario_id
+        where ut.region_id = any($1::int[])
+          and ut.usuario_id <> $2::uuid
+          and exists (
+            select 1 from core.usuario_roles ur
+            join core.roles ro on ro.id = ur.rol_id
+            where ur.usuario_id = ut.usuario_id
+              and ro.codigo = 'sectorista'
+              and (ur.hasta is null or ur.hasta >= current_date)
+          )`,
+      [ids, usuarioId],
+    );
+    if (ocupadas.rowCount && ocupadas.rowCount > 0) {
+      const nombres = ocupadas.rows.map((r) => `${r.nombre} (${r.usuario})`).join(", ");
+      throw new ApiError(
+        409,
+        `Región ya asignada a otro sectorista: ${nombres}.`,
+        "REGION_DUPLICADA",
+      );
+    }
+  }
+
+  const antes = await regionesDeUsuario(client, usuarioId);
+  await client.query(`delete from core.usuario_territorio where usuario_id = $1::uuid`, [usuarioId]);
+  if (ids.length > 0) {
+    await client.query(
+      `insert into core.usuario_territorio (usuario_id, region_id)
+       select $1::uuid, unnest($2::int[])
+       on conflict (usuario_id, region_id) do nothing`,
+      [usuarioId, ids],
+    );
+  }
+
+  await auditChange(client, {
+    tabla: "core.usuario_territorio",
+    registroId: usuarioId,
+    accion: "UPDATE",
+    usuarioId: ctx.usuarioId,
+    rolCodigo: ctx.rolCodigo,
+    antes: { regiones: antes },
+    despues: { regiones: ids },
+  });
+
+  return ids;
+}
+
+export type SectoristaConRegiones = { id: string; nombre: string; regiones: string[] };
+
+/** Sectoristas vigentes con sus regiones asignadas (para el selector «Sector»). */
+export async function listarSectoristasConRegiones(
+  client: PoolClient,
+): Promise<SectoristaConRegiones[]> {
+  const result = await client.query<{
+    id: string;
+    nombre: string;
+    regiones: string[] | null;
+  }>(
+    `select u.id::text as id,
+            u.nombre,
+            array_remove(array_agg(r.nombre order by r.nombre), null) as regiones
+       from core.usuarios u
+       join core.usuario_roles ur on ur.usuario_id = u.id
+       join core.roles ro on ro.id = ur.rol_id
+       left join core.usuario_territorio ut on ut.usuario_id = u.id
+       left join core.regiones r on r.id = ut.region_id
+      where ro.codigo = 'sectorista'
+        and (ur.hasta is null or ur.hasta >= current_date)
+        and u.activo
+      group by u.id, u.nombre
+      order by u.nombre`,
+  );
+  return result.rows.map((row) => ({
+    id: row.id,
+    nombre: row.nombre,
+    regiones: Array.isArray(row.regiones) ? row.regiones : [],
   }));
 }
 

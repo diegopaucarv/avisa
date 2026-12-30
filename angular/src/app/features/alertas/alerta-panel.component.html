@@ -25,10 +25,13 @@
             </p>
             <h2 class="alerta-titulo">{{ tituloVisible(a) }}</h2>
             <div class="alerta-insignias">
+              @if (a.priorizado) {
+                <span class="alerta-priorizada">Priorizado</span>
+              }
               <span class="alerta-geografia">{{ geografia(a) }}</span>
               <span aria-hidden="true">·</span>
               <span [class]="claseRiesgoTexto(a.riesgo)"
-                >Riesgo {{ etiquetaRiesgo(a.riesgo) }}</span
+                >Riesgo de escalamiento {{ etiquetaRiesgo(a.riesgo) }}</span
               >
               <span aria-hidden="true">·</span>
               <span class="alerta-fecha">Fecha de reporte: {{ fecha(a.fechaReporte) }}</span>
@@ -82,6 +85,10 @@
 
       @if (mensajeLocal(); as local) {
         <p class="form-hint" role="status">{{ local }}</p>
+      }
+
+      @if (avisoRegion(); as avisoRegion) {
+        <p class="form-hint" role="status">{{ avisoRegion }}</p>
       }
 
       @if (esFormulario()) {
@@ -174,15 +181,15 @@
 
           <div class="rejilla-dos">
             <div class="form-field">
-              <label class="form-label" for="alta-riesgo">⚠️ Nivel de riesgo *</label>
+              <label class="form-label" for="alta-riesgo">⚠️ Riesgo de escalamiento *</label>
               <select
                 id="alta-riesgo"
                 [value]="borradorAlta().riesgo"
                 (change)="cambiarRiesgoAlta($event)"
               >
                 <option value="">Seleccione</option>
-                @for (riesgo of riesgos; track riesgo) {
-                  <option [value]="riesgo">{{ riesgo }}</option>
+                @for (opcion of riesgos; track opcion.valor) {
+                  <option [value]="opcion.valor">{{ opcion.etiqueta }}</option>
                 }
               </select>
             </div>
@@ -201,6 +208,7 @@
               </select>
             </div>
           </div>
+
 
           @if (borradorAlta().alcance === 'Región') {
             <div class="form-field">
@@ -784,9 +792,13 @@
           </button>
         } @else {
           @if (puedeModificar()) {
-            <button type="button" class="button-secondary" (click)="enviarWhatsapp()">
-              Enviar por WhatsApp
-            </button>
+            @if (puedeDifundirActual()) {
+              <button type="button" class="button-secondary" (click)="enviarWhatsapp()">
+                Enviar por WhatsApp
+              </button>
+            } @else {
+              <span class="form-hint">Requiere aprobación de la Dirección para difundir.</span>
+            }
           }
         }
       </footer>

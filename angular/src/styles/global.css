@@ -2177,6 +2177,25 @@ select:focus-visible {
   outline-offset: -2px;
 }
 
+.data-table th.th-orden[data-prioridad]::before {
+  content: attr(data-prioridad);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 14px;
+  height: 14px;
+  margin-right: 5px;
+  padding: 0 3px;
+  border-radius: 999px;
+  background: rgba(91, 143, 214, 0.16);
+  color: #5b8fd6;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0;
+  vertical-align: middle;
+}
+
 .data-table th.th-orden::after {
   content: '';
   display: inline-block;
@@ -4131,6 +4150,66 @@ dialog.padron-dialogo[open]::backdrop {
   padding: 13px 22px;
   border-top: 1px solid #eef2f6;
   background: #fafbfc;
+}
+/*
+ * Formularios canónicos (rediseño LEAN): una sola definición global de
+ * `form-alta`, `panel-bloque`, `panel-plegable` y `form-campo-ancho`.
+ * Los componentes ya no duplican estas reglas en sus estilos locales.
+ */
+.detail-section.form-alta .form-field {
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.detail-section.form-alta .form-field > .form-label {
+  text-align: left;
+}
+.detail-section.form-alta .form-grid {
+  gap: 18px 16px;
+}
+.drawer-body .detail-section.form-alta .form-grid .form-input,
+.drawer-body .detail-section.form-alta .form-grid .form-select,
+.drawer-body .detail-section.form-alta .form-grid .form-textarea {
+  padding-left: 0;
+  padding-right: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+}
+.form-campo-ancho {
+  grid-column: 1 / -1;
+}
+.panel-bloque {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px;
+  border: 1px solid var(--line, #dbe3ea);
+  border-radius: 8px;
+}
+.panel-bloque h4 {
+  margin: 0;
+  color: var(--ink, #17283a);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.panel-plegable {
+  padding: 8px 10px;
+  border: 1px solid var(--line, #dbe3ea);
+  border-radius: 6px;
+  background: #fbfcfd;
+}
+.panel-plegable > summary {
+  cursor: pointer;
+  color: var(--ink);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+.panel-plegable[open] > summary {
+  margin-bottom: 8px;
 }
 .form-field {
   display: flex;
@@ -7511,6 +7590,19 @@ html[data-theme='dark'] .leaflet-tooltip.map-cluster-tooltip {
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
+}
+
+/* ── Ayudas contextuales desactivables (T-S4) ───────────────────────────── */
+html[data-ayudas-mensajes='off'] .alta-pista,
+html[data-ayudas-mensajes='off'] .pref-note,
+html[data-ayudas-mensajes='off'] .importar-nota,
+html[data-ayudas-mensajes='off'] .importar-descripcion,
+html[data-ayudas-mensajes='off'] .importar-columnas,
+html[data-ayudas-mensajes='off'] .importar-limite,
+html[data-ayudas-mensajes='off'] .detail-hint,
+html[data-ayudas-mensajes='off'] .ayuda-ambito,
+html[data-ayudas-mensajes='off'] .form-hint:not(.aviso-ok):not([role='alert']):not([role='status']) {
+  display: none !important;
 }
 
 /* Oscuro: el tema generado pinta hover y color a .side-nav; se anula aquí. */

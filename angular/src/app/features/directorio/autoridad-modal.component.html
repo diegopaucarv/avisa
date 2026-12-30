@@ -1,0 +1,133 @@
+<app-modal-panel
+  #panel
+  variante="centrado"
+  [titulo]="tituloModal()"
+  [subtitulo]="subtituloModal()"
+  codigo="Autoridad"
+  etiquetaCerrar="Cerrar el formulario de la autoridad"
+  [bloqueado]="enviando()"
+  (cerrar)="cerrar.emit()"
+>
+  <form class="autoridad-form" (submit)="guardar($event)">
+    @if (regionCaso() || caso() || reunion() || organizacion()) {
+      <p class="autoridad-pista">
+        Contexto heredado:
+        @if (regionCaso()) {
+          región {{ regionCaso() }}
+        }
+        @if (caso()) {
+          · caso {{ caso() }}
+        }
+        @if (reunion()) {
+          · reunión {{ reunion() }}
+        }
+        @if (organizacion()) {
+          · organización {{ organizacion() }}
+        }
+      </p>
+    }
+
+    <div class="autoridad-grid">
+      <label class="autoridad-ancho">
+        Nombre completo *
+        <input
+          type="text"
+          required
+          maxlength="255"
+          autocomplete="off"
+          placeholder="Nombres y apellidos"
+          [value]="nombre()"
+          (input)="nombre.set($any($event.target).value)"
+        />
+      </label>
+
+      <label>
+        Cargo
+        <input
+          type="text"
+          maxlength="150"
+          autocomplete="off"
+          placeholder="Director, jefe de oficina…"
+          [value]="cargo()"
+          (input)="cargo.set($any($event.target).value)"
+        />
+      </label>
+      <label>
+        Nivel de gobierno
+        <select
+          [value]="nivelGobierno()"
+          (change)="nivelGobierno.set($any($event.target).value)"
+        >
+          @for (nivel of nivelesGobierno; track nivel) {
+            <option [value]="nivel">{{ nivel || 'Sin especificar' }}</option>
+          }
+        </select>
+      </label>
+
+      <label>
+        Correo institucional
+        <input
+          type="text"
+          maxlength="254"
+          autocomplete="off"
+          placeholder="nombre@produce.gob.pe"
+          [value]="email()"
+          (input)="email.set($any($event.target).value)"
+        />
+        <span class="autoridad-pista">
+          La institución se deriva del dominio de este correo.
+        </span>
+      </label>
+      <label>
+        Teléfono
+        <input
+          type="text"
+          maxlength="30"
+          autocomplete="off"
+          [value]="telefono()"
+          (input)="telefono.set($any($event.target).value)"
+        />
+      </label>
+
+      <label>
+        Región
+        <input
+          type="text"
+          maxlength="120"
+          [value]="region()"
+          (input)="region.set($any($event.target).value)"
+        />
+      </label>
+      <label>
+        Estado
+        <select [value]="activo() ? 'activo' : 'inactivo'" (change)="activo.set($any($event.target).value === 'activo')">
+          <option value="activo">Activo</option>
+          <option value="inactivo">Inactivo</option>
+        </select>
+      </label>
+    </div>
+
+    @if (error(); as mensaje) {
+      <p class="autoridad-error" role="alert">{{ mensaje }}</p>
+    }
+  </form>
+
+  <button
+    modal-pie
+    type="button"
+    class="button-secondary"
+    [disabled]="enviando()"
+    (click)="panel.cerrarConSalida()"
+  >
+    Cancelar
+  </button>
+  <button
+    modal-pie
+    type="button"
+    class="button-primary"
+    [disabled]="enviando() || !nombre().trim()"
+    (click)="guardar($event)"
+  >
+    {{ enviando() ? 'Guardando…' : esEdicion() ? 'Guardar cambios' : 'Crear autoridad' }}
+  </button>
+</app-modal-panel>

@@ -12,13 +12,12 @@ import {
 import { consulta } from '../../core/http/consulta';
 import { aErrorApi, ErrorApi } from '../../core/http/errores';
 import { IconoComponent } from '../../shared/ui/icono.component';
-import { OrdenTabla } from '../../shared/ui/orden-tabla';
+import { crearOrdenServidorUrl } from '../../shared/ui/orden-tabla';
 import { PaginacionComponent } from '../../shared/ui/paginacion.component';
 import {
   CeldaTablaDirectiva,
   TablaComponent,
   type ColumnaTabla,
-  type OrdenColumna,
 } from '../../shared/ui/tabla.component';
 import { COLUMNAS_MATRIZ, aMatrizFila, normalizarCodigo, type MatrizFila } from './matriz-csv';
 import { MatrizImportarComponent } from './matriz-importar.component';
@@ -35,6 +34,7 @@ type FiltrosMatriz = {
   region: string;
   caso: string;
   estado: string;
+  sort: string;
   pagina: number;
   tamano: number;
 };
@@ -225,6 +225,7 @@ export class MatrizEquipoComponent {
     region: '',
     caso: '',
     estado: '',
+    sort: '',
     pagina: 1,
     tamano: TAMANO_PAGINA,
   });
@@ -247,6 +248,7 @@ export class MatrizEquipoComponent {
         region: filtros.region,
         q: filtros.caso,
         estado: filtros.estado,
+        sort: filtros.sort,
       });
     },
     esquema: (bruto) => {
@@ -263,18 +265,14 @@ export class MatrizEquipoComponent {
   readonly estado = this.recurso.estado;
   readonly error = this.recurso.error;
 
-  /** Orden local de la página visible. */
-  readonly orden = new OrdenTabla<MatrizFila>();
+  /** Orden en el servidor: `sort=columna:asc|desc` sobre todos los registros. */
+  readonly orden = crearOrdenServidorUrl({
+    leer: () => this.filtros().sort,
+    escribir: (sort) =>
+      this.filtros.update((filtros) => ({ ...filtros, sort, pagina: 1 })),
+  });
 
-  /** Una entrada por columna A..W: `clave` siempre corresponde a un campo real. */
-  private readonly accesoresMatriz: Record<string, (fila: MatrizFila) => unknown> =
-    Object.fromEntries(
-      COLUMNAS_MATRIZ.map(
-        (columna) => [columna.clave, (fila: MatrizFila) => fila[columna.clave]] as const,
-      ),
-    );
-
-  readonly filasVisibles = computed(() => this.orden.ordenar(this.filas(), this.accesoresMatriz));
+  readonly filasVisibles = computed(() => this.filas());
 
   /** Columnas de `app-tabla`: la letra A..W se suma al título (sin segunda línea). */
   readonly columnasTabla = computed<readonly ColumnaTabla[]>(() =>
@@ -286,16 +284,6 @@ export class MatrizEquipoComponent {
     })),
   );
 
-  /** Orden que pinta `app-tabla`; la página sigue ordenando con `OrdenTabla`. */
-  readonly ordenTabla = computed<OrdenColumna | null>(() => {
-    const clave = this.orden.columna();
-    return clave ? { clave, direccion: this.orden.direccion() } : null;
-  });
-
-  alCambiarOrden(cambio: OrdenColumna | null): void {
-    const clave = cambio?.clave ?? this.orden.columna();
-    if (clave) this.orden.alternar(clave);
-  }
 
   readonly esquemaPendiente = computed(() => this.error()?.codigo === 'ESQUEMA_PENDIENTE');
 
@@ -337,6 +325,7 @@ export class MatrizEquipoComponent {
       region: '',
       caso: '',
       estado: '',
+      sort: '',
       pagina: 1,
       tamano: this.filtros().tamano,
     });

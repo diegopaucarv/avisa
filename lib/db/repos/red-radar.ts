@@ -3,7 +3,9 @@ import type { PoolClient } from "pg";
 import { auditChange } from "../audit";
 import { filtroTexto } from "../busqueda";
 import { ApiError } from "../errors";
+import { ordenTexto, parsearOrden } from "../orden";
 import type { WriteSession } from "./alerts";
+import { filtroRegionesSql } from "./regiones-filtro";
 
 /* ------------------------------------------------------------------------- *
  * Tipos del contrato
@@ -39,14 +41,28 @@ export function esEstadoTriaje(valor: unknown): valor is EstadoTriaje {
 export type ColaFiltros = {
   estado?: string;
   regionId?: string;
+  /** Varias regiones (ids o nombres) del sectorista elegido en la cabecera. */
+  regiones?: string[];
   distritoId?: string;
   /** `YYYY-MM-DD`, inclusivo. */
   desde?: string;
   /** `YYYY-MM-DD`, inclusivo. */
   hasta?: string;
   q?: string;
+  sort?: string;
   page?: number;
   pageSize?: number;
+};
+
+/** Columnas ordenables (`sort=columna:asc|desc`) sobre todos los registros. */
+const SORTS_COLA: Record<string, string> = {
+  codigo: ordenTexto("a.codigo_alerta"),
+  fecha: "a.fecha_reporte",
+  distrito: ordenTexto("coalesce(d.nombre, '')"),
+  extracto: ordenTexto("coalesce(a.titulo, '')"),
+  prioridad: ordenTexto("coalesce(pa.codigo, '')"),
+  duplicado: ordenTexto("coalesce(at.codigo_alerta, '')"),
+  estado: ordenTexto("coalesce(t.estado, 'pendiente')"),
 };
 
 /**
@@ -184,6 +200,25 @@ function filtrosSql(filtros: ColaFiltros, conEstado: boolean) {
   const regionId = idPositivo(filtros.regionId);
   if (regionId !== null) where.push(`rd.id = ${bind(regionId)}`);
 
+  const regiones = (filtros.regiones ?? [])
+    .map((region) => region.trim())
+    .filter(Boolean);
+  if (regiones.length > 0) {
+    const ids = regiones
+      .map((region) => Number(region))
+      .filter((id) => Number.isInteger(id) && id > 0);
+    const nombres = regiones.filter((region) => !/^\d+$/.test(region));
+    const condiciones: string[] = [];
+    if (ids.length > 0) {
+      condiciones.push(`rd.id = any(${bind(ids)}::int[])`);
+    }
+    const porNombre = filtroRegionesSql("rd.nombre", nombres, bind);
+    if (porNombre) condiciones.push(porNombre);
+    if (condiciones.length > 0) {
+      where.push(`(${condiciones.join(" or ")})`);
+    }
+  }
+
   const distritoId = idPositivo(filtros.distritoId);
   if (distritoId !== null) where.push(`a.distrito_id = ${bind(distritoId)}`);
 
@@ -305,13 +340,19 @@ export async function listarCola(
   );
 
   const { where, params, bind } = filtrosSql(filtros, true);
+  const order = parsearOrden(
+    filtros.sort,
+    SORTS_COLA,
+    "a.fecha_reporte desc nulls last, a.codigo_alerta asc",
+    { desempate: "a.codigo_alerta asc" },
+  );
 
   const sql = `
     select ${COLA_SELECT},
            count(*) over()::int as total
     ${COLA_FROM}
     where ${where.join(" and ")}
-    order by a.fecha_reporte desc nulls last, a.codigo_alerta asc
+    order by ${order}
     limit ${bind(pageSize)} offset ${bind((page - 1) * pageSize)}
   `;
 

@@ -26,6 +26,8 @@ import { consulta } from '../../core/http/consulta';
 import { aErrorApi } from '../../core/http/errores';
 import { SesionStore } from '../../core/auth/sesion.store';
 import { CapacidadesService } from '../../core/permisos/capacidades.service';
+import { SectorService } from '../../core/sector/sector.service';
+import { ayudaAmbitoSectorista, leerRegiones } from '../../core/sector/sector-filtro';
 import { ALCANCES, aCaso, esRegistro, formatearFechaCorta, leer, texto } from '../../dominio/mapeo';
 import type { Caso } from '../../dominio/modelos';
 import { formatearFechaHora } from '../../shared/formato-fecha';
@@ -33,7 +35,7 @@ import { BarraSeleccionComponent } from '../../shared/ui/barra-seleccion.compone
 import { BotonAccionComponent } from '../../shared/ui/boton-accion.component';
 
 import { IconoComponent } from '../../shared/ui/icono.component';
-import { OrdenTabla } from '../../shared/ui/orden-tabla';
+import { crearOrdenServidorUrl } from '../../shared/ui/orden-tabla';
 import { PaginacionComponent } from '../../shared/ui/paginacion.component';
 import { SeleccionTabla } from '../../shared/ui/seleccion-tabla';
 import { ThOrdenDirective } from '../../shared/ui/th-orden.directive';
@@ -91,6 +93,12 @@ type FiltrosCasos = {
   alcance: string;
   /** Nombre canónico de `core.regiones`; la API lo normaliza y lo valida. */
   region: string;
+  /** Regiones efectivas del filtro (lista separada por comas). */
+  regiones: string;
+  /** `true` cuando el filtro territorial viene del ámbito de la cabecera. */
+  usaAmbito: boolean;
+  /** `true` si la URL trae `alcance=todos` (limpieza explícita del ámbito). */
+  alcanceTodos: boolean;
   /**
    * Texto libre que la API compara contra el nombre resuelto del sectorista
    * asignado al caso. Viaja como `sectorista` y se filtra en el servidor: no se
@@ -106,6 +114,8 @@ type FiltrosCasos = {
   pagina: number;
   tamano: number;
   orden: string;
+  /** Orden por columna en el servidor (`columna:asc|desc`). */
+  sort: string;
   /**
    * Espacio del listado: `''` (casos, valor por defecto) o `'mesas'` (sólo los
    * casos espejo de mesas de diálogo). Viaja como `espacio=mesas` y lo resuelve
@@ -123,11 +133,15 @@ const FILTROS_INICIALES: FiltrosCasos = {
   riesgo: '',
   alcance: '',
   region: '',
+  regiones: '',
+  usaAmbito: false,
+  alcanceTodos: false,
   sectorista: '',
   sinRegion: false,
   pagina: 1,
   tamano: TAMANO_PAGINA,
   orden: 'risk',
+  sort: '',
   espacio: '',
   ver: 'activos',
 };
@@ -176,21 +190,6 @@ const JERARQUIA_SCOPE = [
   'sectorista',
 ] as const;
 
-/**
- * Región que abre el filtro. Si el usuario ya la pidió en la URL (o pidió «sin
- * región»), manda él. Si no, un sectorista con un único territorio la ve
- * preseleccionada para que el filtro y las cifras de la tabla coincidan. Con
- * varios territorios no se preselecciona ninguno.
- */
-function regionInicial(
-  ambito: readonly string[],
-  region: string | null,
-  sinRegion: string | null,
-): string {
-  if (region) return region;
-  if (sinRegion === 'true') return '';
-  return ambito.length === 1 ? (ambito[0] ?? '') : '';
-}
 
 /**
  * Ámbito predeterminado elegido en Preferencias. Es un filtro de presentación,
@@ -628,14 +627,17 @@ export class CasosPage {
    * asignados al usuario; no hace falta un servicio nuevo.
    */
   private readonly sesion = inject(SesionStore);
+  private readonly sector = inject(SectorService);
 
   /**
-   * Regiones del ámbito por defecto, con la misma decisión que `lib/db/scope.ts`:
+   * Regiones del ámbito por defecto. Manda el sectorista elegido en la cabecera
+   * («Ámbito»); si no hay ninguno, se conserva el criterio de `lib/db/scope.ts`:
    * sólo un `sectorista` con territorios asignados queda recortado; Dirección,
-   * Alta Dirección y Administración ven todo. El servidor aplica ese criterio
-   * sobre el rol de mayor jerarquía, así que se busca en `JERARQUIA_SCOPE`.
+   * Alta Dirección y Administración ven todo.
    */
   private readonly ambitoRegiones = computed(() => {
+    const delSectorista = this.sector.regiones();
+    if (delSectorista.length > 0) return delSectorista;
     const regiones = this.sesion.usuario()?.regiones ?? [];
     if (regiones.length === 0) return [];
     const rol = JERARQUIA_SCOPE.find((codigo) => this.sesion.roles().includes(codigo));
@@ -674,10 +676,10 @@ export class CasosPage {
                 : alcance === 'todos'
                   ? ''
                   : alcance,
-          region:
-            espacio === 'mesas'
-              ? ''
-              : regionInicial(this.ambitoRegiones(), params.get('region'), params.get('sinregion')),
+          region: params.get('region') ?? '',
+          regiones: params.get('regiones') ?? '',
+          usaAmbito: false,
+          alcanceTodos: alcance === 'todos',
           sectorista: params.get('sectorista') ?? '',
           sinRegion: espacio === 'mesas' ? false : params.get('sinregion') === 'true',
           pagina: Math.max(1, Number(params.get('pagina') ?? '1') || 1),
@@ -686,6 +688,7 @@ export class CasosPage {
             Number(params.get('tamano') ?? String(TAMANO_PAGINA)) || TAMANO_PAGINA,
           ),
           orden: ordenDe(params.get('orden')),
+          sort: params.get('sort') ?? '',
           espacio,
           ver,
         };
@@ -694,7 +697,56 @@ export class CasosPage {
     { initialValue: FILTROS_INICIALES },
   );
 
-  readonly filtros = computed(() => this.parametros());
+  /**
+   * Filtros efectivos: la URL manda; si no trae filtro territorial, se aplican
+   * las regiones del sectorista elegido en la cabecera. Es un `computed` para
+   * reaccionar al cambio de cabecera sin tocar la URL.
+   */
+  readonly filtros = computed<FiltrosCasos>(() => {
+    const raw = this.parametros();
+    const ambito = this.ambitoRegiones();
+    const seleccionRegiones = leerRegiones(raw.regiones);
+    const explicito =
+      raw.espacio === 'mesas' ||
+      Boolean(raw.region) ||
+      seleccionRegiones.presente ||
+      raw.sinRegion ||
+      raw.alcanceTodos;
+    const regionesEfectivas =
+      raw.espacio === 'mesas'
+        ? []
+        : explicito
+          ? seleccionRegiones.presente
+            ? seleccionRegiones.regiones
+            : []
+          : ambito;
+    const region =
+      raw.espacio === 'mesas'
+        ? ''
+        : raw.region
+          ? raw.region
+          : raw.sinRegion
+            ? ''
+            : !explicito && regionesEfectivas.length === 1
+              ? (regionesEfectivas[0] ?? '')
+              : '';
+    const regiones =
+      raw.espacio === 'mesas'
+        ? ''
+        : seleccionRegiones.presente
+          ? seleccionRegiones.todas
+            ? ''
+            : seleccionRegiones.regiones.join(',')
+          : !explicito && regionesEfectivas.length > 1
+            ? regionesEfectivas.join(',')
+            : '';
+    return {
+      ...raw,
+      region,
+      regiones,
+      usaAmbito: raw.espacio !== 'mesas' && !explicito && ambito.length > 0,
+    };
+  });
 
   /** Chip «Resueltos» de la búsqueda avanzada. */
   readonly resueltosActivo = computed(() => this.filtros().estado === ESTADO_RESUELTO);
@@ -723,12 +775,13 @@ export class CasosPage {
       abiertos: filtros.abiertos ? 'true' : '',
       nivel: filtros.nivel,
       riesgo: filtros.riesgo,
-      alcance: filtros.alcance,
+      alcance: filtros.alcanceTodos ? 'todos' : filtros.alcance,
       region: filtros.region,
+      regiones: filtros.regiones,
       sectorista: filtros.sectorista,
       sinregion: filtros.sinRegion ? 'true' : '',
       espacio: filtros.espacio,
-      sort: filtros.orden,
+      sort: filtros.sort || filtros.orden,
     });
   });
 
@@ -754,14 +807,13 @@ export class CasosPage {
    * que aplica el servidor no quede invisible.
    */
   readonly ayudaAmbito = computed(() => {
-    const regiones = this.ambitoRegiones();
-    if (regiones.length <= 1) return null;
-    return `Tu ámbito: ${regiones.length} regiones asignadas — ${regiones.join(', ')}`;
+    if (!this.filtros().usaAmbito) return null;
+    return ayudaAmbitoSectorista(this.sector.nombreActivo(), this.ambitoRegiones());
   });
 
   private readonly recurso = consulta<Coleccion<CasoConSectorista> & { conteos: ConteosCasos }>({
     fuente: () => {
-      const filtros = this.parametros();
+      const filtros = this.filtros();
       return urlConParametros(urlApi('/v1/cases'), {
         ...paramsDePagina({ pagina: filtros.pagina, tamano: filtros.tamano }),
         q: filtros.q,
@@ -771,10 +823,11 @@ export class CasosPage {
         riesgo: filtros.riesgo,
         alcance: filtros.alcance,
         region: filtros.region,
+        regiones: filtros.regiones,
         sectorista: filtros.sectorista,
         sinregion: filtros.sinRegion ? 'true' : '',
         espacio: filtros.espacio,
-        sort: filtros.orden,
+        sort: filtros.sort || filtros.orden,
         anulados: filtros.ver === 'anulados' ? 'true' : '',
         conteos: 'true',
       });
@@ -829,20 +882,19 @@ export class CasosPage {
    */
   private turnoDuplicados = 0;
 
-  /** Orden local de la página visible. */
-  readonly orden = new OrdenTabla<CasoConSectorista>();
+  /** Orden en el servidor: `sort=columna:asc|desc` sobre todos los registros. */
+  readonly orden = crearOrdenServidorUrl({
+    leer: () => this.filtros().sort || this.filtros().orden,
+    escribir: (sort) => void this.actualizar({ sort, pagina: 1 }),
+    legado: {
+      risk: { clave: 'riesgo', direccion: 'desc' },
+      recent: { clave: 'inicio', direccion: 'desc' },
+      priority: { clave: 'prioridad', direccion: 'asc' },
+      code: { clave: 'codigo', direccion: 'asc' },
+    },
+  });
 
-  private readonly accesoresCaso: Record<string, (caso: CasoConSectorista) => unknown> = {
-    codigo: (caso) => caso.codigo,
-    anulado: (caso) => caso.anuladoEn,
-    region: (caso) => caso.region,
-    sectorista: (caso) => caso.sectorista,
-    estado: (caso) => caso.estado,
-    prioridad: (caso) => caso.prioridad,
-    riesgo: (caso) => PESO_RIESGO[caso.riesgo],
-  };
-
-  readonly filasVisibles = computed(() => this.orden.ordenar(this.casos(), this.accesoresCaso));
+  readonly filasVisibles = computed(() => this.casos());
 
   private temporizador?: ReturnType<typeof setTimeout>;
   /** Turno propio del filtro por sectorista: no pisa la búsqueda por palabra. */
@@ -976,6 +1028,16 @@ export class CasosPage {
       relativeTo: this.ruta,
       // `ver` no es un filtro: se conserva la pestaña (vigentes o papelera).
       queryParams: { ver: this.verPapelera() ? 'anulados' : null },
+    });
+  }
+
+  /** Limpia el ámbito del sectorista sin tocar el resto de filtros. */
+  verTodasRegiones(): void {
+    void this.router.navigate([], {
+      relativeTo: this.ruta,
+      queryParams: { regiones: 'todos', region: null, sinregion: null },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
     });
   }
 
@@ -1235,7 +1297,7 @@ export class CasosPage {
   }
 
   private actualizar(cambios: Partial<FiltrosCasos>): void {
-    const actuales = this.parametros();
+    const actuales = this.filtros();
     const siguiente = { ...actuales, ...cambios };
 
     // `alcance=todos` fija la limpieza del ámbito predeterminado en la URL: si
@@ -1245,6 +1307,11 @@ export class CasosPage {
     const alcance = limpioAlcance
       ? 'todos'
       : siguiente.alcance || (alcanceCrudo === 'todos' ? 'todos' : null);
+    // El filtro territorial explícito de la URL se conserva; el ámbito por
+    // defecto no se escribe en la URL para que la vista siga reaccionando al
+    // selector de la cabecera.
+    const regionUrl = this.ruta.snapshot.queryParamMap.get('region');
+    const regionesUrl = this.ruta.snapshot.queryParamMap.get('regiones');
 
     void this.router.navigate([], {
       relativeTo: this.ruta,
@@ -1255,13 +1322,15 @@ export class CasosPage {
         nivel: siguiente.nivel || null,
         riesgo: siguiente.riesgo || null,
         alcance,
-        region: siguiente.region || null,
+        region: regionUrl,
+        regiones: regionesUrl,
         sectorista: siguiente.sectorista || null,
         sinregion: siguiente.sinRegion ? 'true' : null,
         espacio: siguiente.espacio || null,
         pagina: siguiente.pagina > 1 ? siguiente.pagina : null,
         tamano: siguiente.tamano !== TAMANO_PAGINA ? siguiente.tamano : null,
         orden: siguiente.orden !== ORDEN_INICIAL ? siguiente.orden : null,
+        sort: siguiente.sort || null,
         ver: siguiente.ver === 'anulados' ? 'anulados' : null,
       },
       queryParamsHandling: 'merge',

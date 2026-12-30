@@ -24,11 +24,18 @@ import {
 import { consulta } from '../../core/http/consulta';
 import { aErrorApi } from '../../core/http/errores';
 import { CapacidadesService } from '../../core/permisos/capacidades.service';
+import { SectorService } from '../../core/sector/sector.service';
+import {
+  ayudaAmbitoSectorista,
+  leerRegiones,
+  parametroRegiones,
+} from '../../core/sector/sector-filtro';
+import { REGIONES_UBIGEO } from '../../core/territorio/ubigeo';
 import { esRegistro, lista } from '../../dominio/mapeo';
 import { BarraSeleccionComponent } from '../../shared/ui/barra-seleccion.component';
 import { IconoComponent } from '../../shared/ui/icono.component';
 
-import { OrdenTabla } from '../../shared/ui/orden-tabla';
+import { crearOrdenServidorUrl } from '../../shared/ui/orden-tabla';
 import { PaginacionComponent } from '../../shared/ui/paginacion.component';
 import { SeleccionTabla } from '../../shared/ui/seleccion-tabla';
 import {
@@ -36,7 +43,6 @@ import {
   TablaComponent,
   type ClicFila,
   type ColumnaTabla,
-  type OrdenColumna,
 } from '../../shared/ui/tabla.component';
 import {
   AnularPanelComponent,
@@ -71,7 +77,14 @@ type FiltrosDocumentos = {
   estado: string;
   /** Sólo llega por URL; no hay control visible en esta pantalla. */
   caso: string;
+  /** Región del documento o heredada del caso vinculado. */
+  region: string;
+  /** Regiones efectivas del filtro (lista separada por comas). */
+  regiones: string;
+  /** `true` cuando el filtro territorial viene del ámbito de la cabecera. */
+  usaAmbito: boolean;
   orden: string;
+  sort: string;
   pagina: number;
   tamano: number;
   ver: VerRegistros;
@@ -85,7 +98,11 @@ const FILTROS_INICIALES: FiltrosDocumentos = {
   tipo: '',
   estado: '',
   caso: '',
+  region: '',
+  regiones: '',
+  usaAmbito: false,
   orden: 'recent',
+  sort: '',
   pagina: 1,
   tamano: TAMANO_PAGINA,
   ver: 'activos',
@@ -348,6 +365,10 @@ export class DocumentosPage {
   );
   private readonly http = inject(HttpClient);
   private readonly capacidades = inject(CapacidadesService);
+  private readonly sector = inject(SectorService);
+
+  /** Regiones del catálogo INEI para el filtro. */
+  readonly regiones = REGIONES_UBIGEO.map((region) => region.nombre);
 
   /** La papelera sólo se ofrece a quien puede anular y restaurar. */
   readonly puedeVerPapelera = this.capacidades.puedeEliminar;
@@ -357,12 +378,16 @@ export class DocumentosPage {
 
   private readonly parametros = toSignal(
     this.ruta.queryParamMap.pipe(
-      map((params) => ({
+      map((params): FiltrosDocumentos => ({
         q: params.get('q') ?? '',
         tipo: params.get('tipo') ?? '',
         estado: params.get('estado') ?? '',
         caso: params.get('caso') ?? '',
+        region: params.get('region') ?? '',
+        regiones: params.get('regiones') ?? '',
+        usaAmbito: false,
         orden: params.get('orden') ?? 'recent',
+        sort: params.get('sort') ?? '',
         pagina: Math.max(1, Number(params.get('pagina') ?? '1') || 1),
         tamano: Math.max(1, Number(params.get('tamano') ?? String(TAMANO_PAGINA)) || TAMANO_PAGINA),
         ver: params.get('ver') === 'anulados' ? 'anulados' : 'activos',
@@ -371,10 +396,46 @@ export class DocumentosPage {
     { initialValue: FILTROS_INICIALES },
   );
 
-  readonly filtros = computed(() => this.parametros());
+  /** Filtros efectivos: la URL manda; si no, el ámbito de la cabecera. */
+  readonly filtros = computed<FiltrosDocumentos>(() => {
+    const raw = this.parametros();
+    const seleccion = leerRegiones(raw.regiones);
+    const delSectorista = this.sector.regiones();
+    const explicito = Boolean(raw.region) || seleccion.presente;
+    const regionesEfectivas = explicito
+      ? seleccion.presente
+        ? seleccion.regiones
+        : []
+      : delSectorista;
+    const regiones = seleccion.presente
+      ? seleccion.todas
+        ? ''
+        : seleccion.regiones.join(',')
+      : !explicito
+        ? (parametroRegiones(regionesEfectivas) ?? '')
+        : '';
+    return {
+      ...raw,
+      regiones,
+      usaAmbito: !explicito && regionesEfectivas.length > 0,
+    };
+  });
+
+  /** Regiones del sectorista activo, para el selector de la barra. */
+  readonly ambitoSectorista = computed(() => this.sector.regiones());
+  readonly etiquetaAmbito = computed(() =>
+    ayudaAmbitoSectorista(this.sector.nombreActivo(), this.ambitoSectorista()),
+  );
+  readonly valorRegion = computed(() => {
+    const filtros = this.filtros();
+    if (filtros.usaAmbito) return '__ambito__';
+    if (filtros.region) return filtros.region;
+    if (filtros.regiones) return '__multi__';
+    return '';
+  });
 
   /** `?ver=anulados`: el listado muestra la papelera. */
-  readonly verPapelera = computed(() => this.parametros().ver === 'anulados');
+  readonly verPapelera = computed(() => this.filtros().ver === 'anulados');
 
   /** Vista del listado: árbol del RAG (por defecto) o tabla operativa. */
   readonly vista = signal<'arbol' | 'tabla'>('arbol');
@@ -384,14 +445,16 @@ export class DocumentosPage {
 
   private readonly listado = consulta<Coleccion<Documento>>({
     fuente: () => {
-      const filtros = this.parametros();
+      const filtros = this.filtros();
       return urlConParametros(urlApi('/v1/documents'), {
         ...paramsDePagina({ pagina: filtros.pagina, tamano: filtros.tamano }),
         anulados: filtros.ver === 'anulados' ? 'true' : '',
         q: filtros.q,
         tipo: filtros.tipo,
         estado: filtros.estado,
-        sort: filtros.orden,
+        region: filtros.region,
+        regiones: filtros.regiones,
+        sort: filtros.sort || filtros.orden,
       });
     },
     esquema: (bruto) => {
@@ -416,12 +479,14 @@ export class DocumentosPage {
   private readonly arbolListado = consulta<ArbolDocumentos>({
     fuente: () => {
       if (!this.enArbol()) return null;
-      const filtros = this.parametros();
+      const filtros = this.filtros();
       return urlConParametros(urlApi('/v1/documents/arbol'), {
         q: filtros.q,
         tipo: filtros.tipo,
         estado: filtros.estado,
-        sort: filtros.orden,
+        region: filtros.region,
+        regiones: filtros.regiones,
+        sort: filtros.sort || filtros.orden,
       });
     },
     esquema: (bruto) => {
@@ -449,7 +514,7 @@ export class DocumentosPage {
   /** El árbol se pagina en el cliente: el sobre del RAG llega completo. */
   readonly documentosArbolPagina = computed(() => {
     const documentos = this.documentosArbol();
-    const { pagina, tamano } = this.parametros();
+    const { pagina, tamano } = this.filtros();
     const inicio = (pagina - 1) * tamano;
     return documentos.slice(inicio, inicio + tamano);
   });
@@ -491,8 +556,14 @@ export class DocumentosPage {
    * ocultan en vez de mostrar listas que no corresponden al recorte.
    */
   readonly hayFiltroDocumental = computed(() => {
-    const filtros = this.parametros();
-    return Boolean(filtros.tipo || filtros.estado || filtros.caso);
+    const filtros = this.filtros();
+    return Boolean(
+      filtros.tipo ||
+        filtros.estado ||
+        filtros.caso ||
+        filtros.region ||
+        filtros.regiones,
+    );
   });
 
   /** Pie de la papelera: sólo lo que devuelve la API, sin estimar nada. */
@@ -509,14 +580,16 @@ export class DocumentosPage {
   private contar(extra: Record<string, string>) {
     return consulta<number>({
       fuente: () => {
-        const filtros = this.parametros();
+        const filtros = this.filtros();
         return urlConParametros(urlApi('/v1/documents'), {
           ...paramsDePagina({ pagina: 1, tamano: 1 }),
           anulados: filtros.ver === 'anulados' ? 'true' : '',
           q: filtros.q,
           tipo: filtros.tipo,
           estado: filtros.estado,
-          sort: filtros.orden,
+          region: filtros.region,
+          regiones: filtros.regiones,
+          sort: filtros.sort || filtros.orden,
           ...extra,
         });
       },
@@ -575,23 +648,17 @@ export class DocumentosPage {
   /** Selección de la tabla (página visible) para exportar o anular en lote. */
   readonly seleccion = new SeleccionTabla();
 
-  /** Orden local de la página visible. */
-  readonly orden = new OrdenTabla<Documento>();
+  /** Orden en el servidor: `sort=clave:dir,clave:dir` sobre todos los registros. */
+  readonly orden = crearOrdenServidorUrl({
+    leer: () => this.filtros().sort || this.filtros().orden,
+    escribir: (sort) => void this.actualizar({ sort, pagina: 1 }),
+    legado: {
+      recent: { clave: 'fecha', direccion: 'desc' },
+      code: { clave: 'codigo', direccion: 'asc' },
+    },
+  });
 
-  private readonly accesoresDocumento: Record<string, (documento: Documento) => unknown> = {
-    codigo: (documento) => documento.codigo,
-    titulo: (documento) => documento.titulo,
-    tipo: (documento) => documento.tipoNombre || documento.tipo,
-    caso: (documento) => documento.casoCode,
-    responsable: (documento) => documento.responsableNombre,
-    fecha: (documento) => documento.fecha,
-    anulado: (documento) => documento.anuladoEn,
-    etapa: (documento) => this.etapa(documento),
-  };
-
-  readonly filasVisibles = computed(() =>
-    this.orden.ordenar(this.documentos(), this.accesoresDocumento),
-  );
+  readonly filasVisibles = computed(() => this.documentos());
 
   /** Ids marcados, en una referencia estable para `app-tabla`. */
   readonly idsSeleccionados = computed(() => this.seleccion.lista());
@@ -641,17 +708,6 @@ export class DocumentosPage {
     },
     { clave: 'etapa', titulo: 'Etapa', ordenable: true },
   ];
-
-  /** Orden que pinta `app-tabla`; la página sigue ordenando con `OrdenTabla`. */
-  readonly ordenTabla = computed<OrdenColumna | null>(() => {
-    const clave = this.orden.columna();
-    return clave ? { clave, direccion: this.orden.direccion() } : null;
-  });
-
-  alCambiarOrden(cambio: OrdenColumna | null): void {
-    const clave = cambio?.clave ?? this.orden.columna();
-    if (clave) this.orden.alternar(clave);
-  }
 
   /** Refleja en `SeleccionTabla` lo que marca la tabla (barra de selección). */
   alCambiarSeleccion(ids: readonly string[]): void {
@@ -935,8 +991,22 @@ export class DocumentosPage {
     void this.actualizar({ estado: this.valorDe(evento), pagina: 1 });
   }
 
+  cambiarRegion(evento: Event): void {
+    const valor = this.valorDe(evento);
+    if (valor === '__multi__') return;
+    if (valor === '__ambito__') {
+      void this.actualizar({ region: '', regiones: '', pagina: 1 });
+      return;
+    }
+    if (valor === '') {
+      void this.actualizar({ region: '', regiones: 'todos', pagina: 1 });
+      return;
+    }
+    void this.actualizar({ region: valor, regiones: '', pagina: 1 });
+  }
+
   cambiarOrden(evento: Event): void {
-    void this.actualizar({ orden: this.valorDe(evento), pagina: 1 });
+    void this.actualizar({ orden: this.valorDe(evento), sort: '', pagina: 1 });
   }
 
   /** Cambia entre activos y papelera; reinicia a la primera página y cierra el panel. */
@@ -982,7 +1052,9 @@ export class DocumentosPage {
   }
 
   private actualizar(cambios: Partial<FiltrosDocumentos>): void {
-    const siguiente = { ...this.parametros(), ...cambios };
+    const siguiente = { ...this.filtros(), ...cambios };
+    const regionUrl = this.ruta.snapshot.queryParamMap.get('region');
+    const regionesUrl = this.ruta.snapshot.queryParamMap.get('regiones');
 
     void this.router.navigate([], {
       relativeTo: this.ruta,
@@ -990,7 +1062,12 @@ export class DocumentosPage {
         q: siguiente.q || null,
         tipo: siguiente.tipo || null,
         estado: siguiente.estado || null,
+        region:
+          cambios.region !== undefined ? siguiente.region || null : regionUrl,
+        regiones:
+          cambios.regiones !== undefined ? siguiente.regiones || null : regionesUrl,
         orden: siguiente.orden !== 'recent' ? siguiente.orden : null,
+        sort: siguiente.sort || null,
         pagina: siguiente.pagina > 1 ? siguiente.pagina : null,
         tamano: siguiente.tamano !== TAMANO_PAGINA ? siguiente.tamano : null,
         ver: siguiente.ver === 'anulados' ? 'anulados' : null,

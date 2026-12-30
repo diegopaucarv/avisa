@@ -13,10 +13,11 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 
 import { urlApi } from '../../core/config/entorno';
-import { hoyIso } from '../../core/fecha/zona-horaria';
+
 import {
   normalizarColeccion,
   paramsDePagina,
@@ -26,9 +27,26 @@ import {
 import { consulta } from '../../core/http/consulta';
 import { aErrorApi } from '../../core/http/errores';
 import { CapacidadesService } from '../../core/permisos/capacidades.service';
-import { aCaso, aDetalleCaso, type DemandaCaso } from '../../dominio/mapeo';
+import {
+  ActorPanelAltaComponent,
+} from '../directorio/actor-panel-alta.component';
+import {
+  aActorDirectorio,
+  type ActorDirectorio,
+} from '../directorio/directorio.mapeo';
+import {
+  TerritorioBuscadorComponent,
+  type OpcionTerritorio,
+} from '../../shared/ui/territorio-buscador.component';
+import {
+  aCaso,
+  aDetalleCaso,
+  esRegistro,
+  leer,
+  texto,
+  type DemandaCaso,
+} from '../../dominio/mapeo';
 import type { Caso } from '../../dominio/modelos';
-import { GlosarioComponent } from '../../shared/ui/glosario.component';
 import { BotonAccionComponent } from '../../shared/ui/boton-accion.component';
 import { IconoComponent } from '../../shared/ui/icono.component';
 import { esDialogoSuperior, salirModal } from '../../shared/ui/modal-salida';
@@ -36,49 +54,79 @@ import { AdjuntosPanelComponent } from '../../shared/ui/adjuntos-panel.component
 import { formatearFechaHora } from '../../shared/formato-fecha';
 import { codigoHitoCorto, etiquetaHito as etiquetaHitoDe } from '../../shared/hito-texto';
 import {
+  FEATURE_FLAGS_BACKEND,
+  FEATURE_FLAGS_COMPROMISOS,
+  FeatureFlagsService,
+  incluirDetalleCompromiso,
+} from '../../core/feature-flags/feature-flags.service';
+import { ActualizacionFormComponent } from '../seguimiento/actualizacion-form.component';
+import { CampoClasificacionComponent } from '../seguimiento/campos/campo-clasificacion.component';
+import { CampoDescripcionesComponent } from '../seguimiento/campos/campo-descripciones.component';
+import { ClimaReportesHistorialComponent } from './clima-reportes-historial.component';
+import { EscalamientoModalComponent } from '../seguimiento/escalamiento-modal.component';
+import { IaAltaComponent, type CamposIaAlta } from '../seguimiento/ia-alta.component';
+import { PercepcionActoresComponent } from '../seguimiento/percepcion-actores.component';
+import { RendicionCuentasComponent } from '../seguimiento/rendicion-cuentas.component';
+import { SensemakingPanelComponent } from '../seguimiento/sensemaking-panel.component';
+import { SesionMediacionComponent } from '../seguimiento/sesion-mediacion.component';
+import { VinculoActoresComponent } from '../seguimiento/vinculo-actores.component';
+import {
+  etiquetaCadencia,
+  etiquetaClima,
+  etiquetaEstadoSeguimiento,
+  etiquetaMadurez,
+  type ClimaSocial,
+  type EstadoSeguimiento,
+  type HitoSeguimiento,
+} from '../seguimiento/seguimiento.mapeo';
+import { SeguimientoService } from '../seguimiento/seguimiento.service';
+import {
+  HistorialPuntosComponent,
+  type ValorHistorial,
+  type VersionHistorial,
+} from './historial-puntos.component';
+import { PanelEstadoService } from './panel-estado.service';
+import { VinculosPanelComponent } from '../seguimiento/vinculos-panel.component';
+import {
   ALCANCES,
-  CLASIFICACIONES_ALCANCE,
-  ESTADOS_COMPROMISO,
-  ESTADOS_HITO,
-  ETIQUETA_ASUMIDO_MINISTRO,
-  FORMAS_VERBALES,
   NIVELES_GOBIERNO,
   TIPOS_COMPROMISO,
   aCatalogosCompromiso,
   aCompromiso,
   aDetalleCompromiso,
+  aEspacioDialogo,
   aHistorialCompromiso,
-  aSugerenciaUsuario,
   avanceHitosDe,
   estadoCumplimientoDe,
-  etiquetaClasificacionAlcance,
   etiquetaDemandaVinculada,
-  etiquetaFormalVerbal,
   etiquetaFuente,
   etiquetaNivelGobierno,
   etiquetaPuntoFocal as etiquetaPuntoFocalDe,
   formatearFecha,
+  formatearFechaLarga,
   fuenteDe,
+  hitosVencidosDe,
+  progresoHitosDe,
   resolverVencimiento,
   resumenValidacionHitos,
   situacionDe,
+  type ActorVinculoDetalle,
   type CatalogosCompromiso,
   type Compromiso,
   type DetalleCompromiso,
+  type EspacioDialogo,
   type EstadoCumplimiento,
-  type EstadoHito,
   type EventoCompromiso,
   type FuenteCompromiso,
-  type Hito,
   type HistorialCompromiso,
   type OpcionCatalogo,
   type ResolucionVencimiento,
   type Situacion,
-  type SugerenciaUsuario,
 } from './compromiso.mapeo';
 
 type FormularioCompromiso = {
   accion: string;
+  descripcionInicial: string;
   fechaInicio: string;
   fechaVencimiento: string;
   tipo: string;
@@ -98,34 +146,167 @@ type FormularioCompromiso = {
   puntoFocalUsuarioId: string;
   /** Nombre del punto focal: lo que se pinta y lo que viaja como texto libre. */
   puntoFocalTexto: string;
+  /** Marca «Priorizado» editable sólo por la Dirección (migración 108). */
+  priorizado: boolean;
+  /** Extracción IA de alta que originó los campos aprobados (migración 117). */
+  iaExtraccionId?: string | null;
+  /** Campos aprobados desde la extracción IA al guardar el alta. */
+  iaCamposAprobados?: string[];
 };
 
-type CampoTexto = Exclude<keyof FormularioCompromiso, 'atiendeGenero' | 'asumidoMinistro'>;
+/** Elección del Bloque 1: espacio existente o espacio nuevo. */
+type ModoEspacio = 'nuevo' | 'existente';
 
-type FormularioHito = {
-  descripcion: string;
-  fecha: string;
-  fechaReal: string;
-  estado: EstadoHito;
-  responsableTexto: string;
+type FormularioEspacio = {
+  nombre: string;
+  fechaSesion: string;
+  tipoEspacio: string;
+  nivelGobierno: string;
+  alcance: string;
+  region: string;
+  provincia: string;
+  distrito: string;
+  distritoId: number | null;
+  tipoDocumento: string;
+  documentoNombre: string;
+  documentoMime: string;
+  documentoBase64: string;
 };
 
-type ResultadoCriterios = { ok: true; valor: unknown } | { ok: false };
+function espacioVacio(): FormularioEspacio {
+  return {
+    nombre: '',
+    fechaSesion: '',
+    tipoEspacio: '',
+    nivelGobierno: '',
+    alcance: '',
+    region: '',
+    provincia: '',
+    distrito: '',
+    distritoId: null,
+    tipoDocumento: '',
+    documentoNombre: '',
+    documentoMime: '',
+    documentoBase64: '',
+  };
+}
+
+/**
+ * Valores de una versión de descripción: si inicial y actual coinciden o sólo
+ * existe una, se muestra un único valor «Descripción actual».
+ */
+function valoresDescripcion(
+  inicial: string | null | undefined,
+  actual: string | null | undefined,
+): readonly ValorHistorial[] {
+  const textoInicial = (inicial ?? '').trim();
+  const textoActual = (actual ?? '').trim();
+  if (!textoInicial && !textoActual) {
+    return [{ etiqueta: 'Descripción actual', valor: '—' }];
+  }
+  if (!textoInicial || !textoActual || textoInicial === textoActual) {
+    return [{ etiqueta: 'Descripción actual', valor: textoActual || textoInicial }];
+  }
+  return [
+    { etiqueta: 'Descripción inicial', valor: textoInicial },
+    { etiqueta: 'Descripción actual', valor: textoActual },
+  ];
+}
+
+/** Borrador de actor participante (Bloque 2). */
+type BorradorActor = {
+  actorId: string;
+  nombre: string;
+  institucion: string;
+  cargo: string;
+  rol: string;
+  contacto: string;
+  tipologias: string[];
+};
+
+function borradorActorVacio(): BorradorActor {
+  return {
+    actorId: '',
+    nombre: '',
+    institucion: '',
+    cargo: '',
+    rol: 'Integrante',
+    contacto: '',
+    tipologias: [],
+  };
+}
+
+
+type ReporteAvance = {
+  id: string;
+  hitoId: string | null;
+  hitoCodigo: string | null;
+  hitoDescripcion: string | null;
+  estadoReportado: string | null;
+  comentario: string | null;
+  reportadoPor: string | null;
+  reportadoPorCargo: string | null;
+  creadoEn: string | null;
+};
+
+function aReporteAvance(bruto: unknown): ReporteAvance | null {
+  if (!esRegistro(bruto)) return null;
+  const id = texto(bruto, ['id']) ?? '';
+  if (!id) return null;
+  return {
+    id,
+    hitoId: texto(bruto, ['hitoId', 'hito_id']),
+    hitoCodigo: texto(bruto, ['hitoCodigo', 'hito_codigo']),
+    hitoDescripcion: texto(bruto, ['hitoDescripcion', 'hito_descripcion']),
+    estadoReportado: texto(bruto, ['estadoReportado', 'estado_reportado']),
+    comentario: texto(bruto, ['comentario']),
+    reportadoPor: texto(bruto, ['reportadoPor', 'reportado_por']),
+    reportadoPorCargo: texto(bruto, ['reportadoPorCargo', 'reportado_por_cargo']),
+    creadoEn: texto(bruto, ['creadoEn', 'creado_en', 'fecha']),
+  };
+}
+
+function aReportesAvance(bruto: unknown): readonly ReporteAvance[] {
+  if (!esRegistro(bruto)) return [];
+  const crudos = leer(bruto, ['reportes']);
+  if (!Array.isArray(crudos)) return [];
+  return crudos
+    .map(aReporteAvance)
+    .filter((reporte): reporte is ReporteAvance => reporte !== null);
+}
 
 /** Un criterio SMART legible: rótulo deducido de la clave y valor en texto. */
 type CriterioLegible = { clave: string; valor: string };
 
+/** Caso elegido en el buscador de la cabecera del detalle. */
+type CasoVinculo = {
+  id: string;
+  codigo: string;
+  titulo: string;
+  region: string | null;
+};
+
+/** Fila de la tabla de historial de clima social. */
+type FilaClima = {
+  fecha: string | null;
+  version: number | null;
+  clima: ClimaSocial | null;
+  nota: string | null;
+  estado: EstadoSeguimiento | null;
+};
+
 function formularioVacio(): FormularioCompromiso {
   return {
     accion: '',
+    descripcionInicial: '',
     fechaInicio: '',
     fechaVencimiento: '',
-    tipo: 'Actividad',
+    tipo: 'Articulación y gestión',
     clasificacionAlcance: '',
     formalVerbal: '',
     asumidoMinistro: false,
     nivelGobierno: '',
-    estado: 'Por iniciar',
+    estado: 'Vigente_Pendiente',
     unidad: '',
     alcance: '',
     atiendeGenero: false,
@@ -134,40 +315,7 @@ function formularioVacio(): FormularioCompromiso {
     demandaId: '',
     puntoFocalUsuarioId: '',
     puntoFocalTexto: '',
-  };
-}
-
-function formularioDe(compromiso: Compromiso): FormularioCompromiso {
-  let criterios = '';
-  if (compromiso.criteriosSmart !== null && compromiso.criteriosSmart !== undefined) {
-    try {
-      criterios = JSON.stringify(compromiso.criteriosSmart, null, 2);
-    } catch {
-      criterios = '';
-    }
-  }
-
-  return {
-    accion: compromiso.accion,
-    fechaInicio: compromiso.fechaInicio ?? '',
-    fechaVencimiento: compromiso.fechaVencimiento ?? '',
-    tipo: compromiso.tipo,
-    clasificacionAlcance: compromiso.clasificacionAlcance ?? '',
-    formalVerbal: compromiso.formalVerbal ?? '',
-    asumidoMinistro: compromiso.asumidoMinistro,
-    nivelGobierno: compromiso.nivelGobierno ?? '',
-    estado: compromiso.estado,
-    unidad: compromiso.unidad ?? '',
-    alcance: compromiso.alcance ?? '',
-    atiendeGenero: compromiso.atiendeGenero,
-    criteriosSmart: criterios,
-    evidenciaUri: compromiso.evidenciaUri ?? '',
-    demandaId: compromiso.demandaId ?? '',
-    puntoFocalUsuarioId: compromiso.puntoFocalUsuarioId ?? '',
-    puntoFocalTexto:
-      compromiso.puntoFocalUsuarioId !== null
-        ? (compromiso.puntoFocal ?? '')
-        : (compromiso.puntoFocalTexto ?? compromiso.puntoFocal ?? ''),
+    priorizado: false,
   };
 }
 
@@ -180,18 +328,39 @@ const COMPROMISO_VACIO: Compromiso = aCompromiso({});
 
 @Component({
   selector: 'app-compromiso-panel',
-  imports: [IconoComponent, BotonAccionComponent, GlosarioComponent, AdjuntosPanelComponent],
+  imports: [
+    RouterLink,
+    IconoComponent,
+    BotonAccionComponent,
+    AdjuntosPanelComponent,
+    ActorPanelAltaComponent,
+    TerritorioBuscadorComponent,
+    ActualizacionFormComponent,
+    CampoClasificacionComponent,
+    CampoDescripcionesComponent,
+    ClimaReportesHistorialComponent,
+    EscalamientoModalComponent,
+    IaAltaComponent,
+    PercepcionActoresComponent,
+    RendicionCuentasComponent,
+    SensemakingPanelComponent,
+    SesionMediacionComponent,
+    VinculoActoresComponent,
+    VinculosPanelComponent,
+    HistorialPuntosComponent,
+  ],
   templateUrl: './compromiso-panel.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
     :host {
       display: contents;
     }
-    .panel-badges {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
+    .drawer-head {
+      position: sticky;
+      top: 0;
+      z-index: 4;
+      flex: 0 0 auto;
+      background: #fff;
     }
     .drawer-body {
       flex: 1;
@@ -238,12 +407,106 @@ const COMPROMISO_VACIO: Compromiso = aCompromiso({});
     .panel-aviso {
       margin: 6px 0 0;
       padding: 8px 10px;
-      border: 1px solid #f0d9b5;
+      border: 1px solid #e2e8f0;
       border-radius: 6px;
-      background: #fff8ec;
-      color: #8a5a1f;
+      background: #f8fafc;
+      color: #475569;
       font-size: 12.5px;
       line-height: 1.45;
+    }
+    .badge-priorizado {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 8px;
+      border: 1px solid #f0d9b5;
+      border-radius: 999px;
+      background: var(--amber-pale, #fff4e2);
+      color: var(--amber, #aa6a11);
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .badge-no-priorizado {
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .panel-area-responsable {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .panel-area-valor {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .panel-punto-focal-info {
+      width: 22px;
+      height: 22px;
+      min-height: 22px;
+      padding: 0;
+      color: var(--blue, #2455a2);
+    }
+    .punto-focal-popover {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      z-index: 6;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: min(300px, 80vw);
+      padding: 10px 12px;
+      border: 1px solid var(--line, #e6ebef);
+      border-radius: 8px;
+      background: #fff;
+      box-shadow: 0 12px 28px rgba(15, 35, 55, 0.16);
+      font-size: 12px;
+      color: var(--ink-2, #33475b);
+    }
+    .punto-focal-cabecera {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .punto-focal-lista {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .punto-focal-lista li {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--line, #e6ebef);
+    }
+    .punto-focal-lista li:last-child {
+      padding-bottom: 0;
+      border-bottom: 0;
+    }
+    .punto-focal-nombre {
+      margin: 0;
+      font-weight: 600;
+    }
+    .punto-focal-contacto {
+      color: var(--muted, #5d6d7c);
+      font-size: 11.5px;
+      overflow-wrap: anywhere;
+    }
+    .punto-focal-acciones {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .punto-focal-edicion {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
     }
     .criterios-lista {
       display: flex;
@@ -279,29 +542,6 @@ const COMPROMISO_VACIO: Compromiso = aCompromiso({});
       flex-direction: column;
       gap: 4px;
       min-width: 0;
-    }
-    .detail-section.form-alta .form-field {
-      gap: 6px;
-      padding: 0;
-      border: 0;
-      border-radius: 0;
-      background: transparent;
-    }
-    .detail-section.form-alta .form-field > .form-label {
-      text-align: left;
-    }
-    .detail-section.form-alta .form-grid {
-      gap: 18px 16px;
-    }
-    .detail-section.form-alta .form-grid .form-input,
-    .detail-section.form-alta .form-grid .form-select,
-    .detail-section.form-alta .form-grid .form-textarea {
-      padding-left: 0;
-      padding-right: 0;
-      border: 0;
-      border-radius: 0;
-      background: transparent;
-      color: var(--ink);
     }
     .panel-hito-form {
       display: flex;
@@ -464,42 +704,293 @@ const COMPROMISO_VACIO: Compromiso = aCompromiso({});
       gap: 3px;
       min-width: 0;
     }
+    .panel-caso-vinculado > div {
+      grid-column: 1 / -1;
+    }
+    .panel-caso-edicion {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 10px;
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fbfcfd;
+    }
+    .panel-caso-edicion h4 {
+      margin: 0;
+      font-size: 12.5px;
+    }
+    .badge-enlace {
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .badge-enlace:hover {
+      text-decoration: underline;
+    }
+    .hitos-lista {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin: 8px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+    .hito-fila {
+      display: grid;
+      grid-template-columns:
+        minmax(0, 2fr) minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 0.9fr)
+        minmax(0, 0.8fr) auto;
+      gap: 8px;
+      align-items: center;
+      padding: 6px 0;
+      border-bottom: 1px solid var(--line);
+      font-size: 12px;
+    }
+    .hito-campo {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .hito-campo-etiqueta {
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+    .hito-texto strong {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .hito-fila .hito-select {
+      height: 26px;
+      padding: 0 6px;
+      font-size: 12px;
+    }
+    .hito-fila .hito-responsable-input {
+      min-width: 0;
+      width: 100%;
+      height: 26px;
+      padding: 0 6px;
+      font-size: 12px;
+    }
+    .hito-adjuntos-panel {
+      grid-column: 1 / -1;
+    }
+    .reportes-lista {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 8px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+    .reporte-fila {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #fbfcfd;
+      font-size: 12.5px;
+    }
+    .reporte-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .reporte-meta time {
+      margin-left: auto;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .reporte-hito {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      color: var(--ink-2);
+    }
+    .reporte-fila p {
+      margin: 0;
+      color: var(--ink-2);
+      line-height: 1.45;
+    }
+    .panel-titulo {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 20px;
+      line-height: 1.3;
+      font-weight: 700;
+      color: var(--ink, #17283a);
+    }
+    .panel-titulo-editar {
+      flex: 0 0 auto;
+    }
+    .panel-titulo-edicion {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .panel-titulo-input {
+      flex: 1 1 220px;
+      min-width: 0;
+    }
+    .badge-vencido {
+      width: max-content;
+      margin-top: 2px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: #fdeceb;
+      color: #a3402f;
+      font-size: 10.5px;
+      font-weight: 700;
+    }
+    .clima-filtros {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .clima-filtros .form-input {
+      flex: 1 1 220px;
+      min-width: 0;
+    }
+    .clima-orden {
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .clima-orden:hover {
+      text-decoration: underline;
+    }
+    .clima-acciones {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-top: 10px;
+    }
+    @media (max-width: 640px) {
+      .punto-focal-popover {
+        position: static;
+        width: auto;
+        margin-top: 6px;
+      }
+    }
   `,
 })
 export class CompromisoPanelComponent {
   private readonly http = inject(HttpClient);
+  private readonly flags = inject(FeatureFlagsService);
+  private readonly router = inject(Router);
+  private readonly seguimiento = inject(SeguimientoService);
+  private readonly estadoPanel = inject(PanelEstadoService);
   readonly capacidades = inject(CapacidadesService);
 
   readonly compromiso = input<Compromiso | null>(null);
+  /** Caso preseleccionado al abrir el alta desde la ficha del caso. */
+  readonly casoInicial = input<Caso | null>(null);
 
   readonly cerrado = output<void>();
   readonly actualizado = output<void>();
   readonly creado = output<void>();
   readonly anular = output<void>();
+  readonly compartir = output<void>();
 
-  readonly estadosCompromiso: readonly string[] = ESTADOS_COMPROMISO;
-  readonly estadosHito: readonly string[] = ESTADOS_HITO;
-  readonly tiposCompromiso: readonly string[] = TIPOS_COMPROMISO;
   readonly nivelesGobierno: readonly string[] = NIVELES_GOBIERNO;
-  readonly clasificacionesAlcance = CLASIFICACIONES_ALCANCE;
-  readonly formasVerbales = FORMAS_VERBALES;
-  readonly etiquetaAsumidoMinistro = ETIQUETA_ASUMIDO_MINISTRO;
   /** Lecturas legibles de los vínculos nuevos; las plantillas no repiten reglas. */
   readonly etiquetaDemanda = etiquetaDemandaVinculada;
-  readonly etiquetaPuntoFocal = etiquetaPuntoFocalDe;
   /** Texto de hito compartido con las demás vistas (`shared/hito-texto`). */
   readonly codigoHitoCorto = codigoHitoCorto;
   readonly etiquetaHito = etiquetaHitoDe;
 
-  readonly editando = signal(false);
   readonly guardando = signal(false);
   readonly editError = signal<string | null>(null);
-  readonly formulario = signal<FormularioCompromiso>(formularioVacio());
+
+  /* Título editable en la cabecera (PATCH /v1/commitments/{id}). */
+  readonly editandoTitulo = signal(false);
+  readonly tituloBorrador = signal('');
+  readonly guardandoTitulo = signal(false);
+  readonly tituloError = signal<string | null>(null);
+
+  /* Tabla de clima social: filtro y orden simple por columna. */
+  readonly filtroClima = signal('');
+  readonly ordenClima = signal<{
+    campo: 'fecha' | 'version' | 'clima' | 'nota' | 'estado';
+    direccion: 'asc' | 'desc';
+  }>({ campo: 'fecha', direccion: 'desc' });
+
+  readonly puedeEscribirSeguimiento = this.capacidades.puedeEscribirSeguimiento;
+  readonly puedeGenerarIa = this.capacidades.puedeGenerarPropuestaIA;
+  readonly puedeAplicarIa = this.capacidades.puedeAplicarPropuestaIA;
+
+  /** Extensiones internas activas por feature flag (migración 115). */
+  readonly extEscalamientos = computed(() =>
+    this.flags.activo(FEATURE_FLAGS_COMPROMISOS.escalamientos),
+  );
+  readonly extDevolucion = computed(() =>
+    this.flags.activo(FEATURE_FLAGS_COMPROMISOS.devolucionActores),
+  );
+  readonly extSesionMediacion = computed(() =>
+    this.flags.activo(FEATURE_FLAGS_COMPROMISOS.sesionMediacion),
+  );
+  readonly extIa = computed(() => this.flags.activo(FEATURE_FLAGS_COMPROMISOS.ia));
+  readonly camposIaAlta = ['accion', 'descripcionInicial', 'unidad'] as const;
+
+  readonly extVinculoActores = computed(() =>
+    this.flags.activo(FEATURE_FLAGS_BACKEND.vinculoActores),
+  );
+  readonly extTendenciaClima = computed(() =>
+    this.flags.activo(FEATURE_FLAGS_BACKEND.tendenciaClima),
+  );
+  readonly extDescripcionIa = computed(() =>
+    this.flags.activo(FEATURE_FLAGS_BACKEND.descripcionInicialIa),
+  );
+  readonly extPercepcion = computed(() =>
+    this.flags.activo(FEATURE_FLAGS_BACKEND.percepcionActores),
+  );
+  readonly extSensemaking = computed(() =>
+    this.flags.activo(FEATURE_FLAGS_COMPROMISOS.sensemaking),
+  );
+  readonly extRendicion = computed(() =>
+    this.flags.activo(FEATURE_FLAGS_BACKEND.rendicionCuentas),
+  );
+
+  /** Modal de escalamiento a Alta Dirección. */
+  readonly escalamientoAbierto = signal(false);
+
+  readonly etiquetaEstadoSeguimiento = etiquetaEstadoSeguimiento;
+  readonly etiquetaClima = etiquetaClima;
+  readonly etiquetaMadurez = etiquetaMadurez;
+  readonly etiquetaCadencia = etiquetaCadencia;
+
+  readonly hitoIaId = signal<string | null>(null);
+  readonly iaAbierto = signal(false);
 
   /** Búsqueda del caso en el alta; se confirma con `casoElegido`. */
   readonly busquedaCaso = signal('');
   readonly casoElegido = signal<Caso | null>(null);
   private temporizadorCaso?: ReturnType<typeof setTimeout>;
+
+  /* Edición del caso vinculado desde la cabecera del detalle. */
+  readonly editandoCaso = signal(false);
+  readonly busquedaCasoVinculo = signal('');
+  readonly casoVinculoElegido = signal<CasoVinculo | null>(null);
+  readonly guardandoCasoVinculo = signal(false);
+  readonly errorCasoVinculo = signal<string | null>(null);
+  private temporizadorCasoVinculo?: ReturnType<typeof setTimeout>;
 
   private readonly panel = viewChild<ElementRef<HTMLElement>>('panel');
   private readonly destruccion = inject(DestroyRef);
@@ -508,36 +999,43 @@ export class CompromisoPanelComponent {
   private readonly focoPrevio =
     typeof document === 'undefined' ? null : (document.activeElement as HTMLElement | null);
 
-  readonly hitoNuevo = signal<FormularioHito>({
-    descripcion: '',
-    fecha: '',
-    fechaReal: '',
-    estado: 'Registrado',
-    responsableTexto: '',
-  });
-  readonly hitoGuardando = signal(false);
-  readonly hitoCambiando = signal<string | null>(null);
-  readonly hitosError = signal<string | null>(null);
-
   /** Último compromiso cuyo historial se pintó; sirve para reiniciar la UI. */
   private ultimoCompromisoId = '';
+  /** Compromiso cuyo estado en caché ya se intentó restaurar. */
+  private estadoRestauradoId = '';
 
-  /** Hitos con el panel de adjuntos desplegado; se monta sólo al expandir. */
-  readonly adjuntosHito = signal<ReadonlySet<string>>(new Set());
   readonly eventoTexto = signal('');
   readonly eventoGuardando = signal(false);
   readonly eventoError = signal<string | null>(null);
 
+  /* Punto focal: popover informativo junto al área responsable. */
+  readonly puntoFocalAbierto = signal(false);
+  readonly editandoPuntoFocal = signal(false);
+  readonly puntoFocalBorrador = signal('');
+  readonly guardandoPuntoFocal = signal(false);
+  readonly puntoFocalError = signal<string | null>(null);
+
+  /* Creación de un espacio de diálogo desde el detalle del compromiso. */
+  readonly espacioNuevoAbierto = signal(false);
+  readonly guardandoEspacio = signal(false);
+  readonly errorEspacio = signal<string | null>(null);
+
+
   private readonly recurso = consulta<DetalleCompromiso>({
     fuente: () => {
       const id = this.compromiso()?.id;
-      return id ? urlApi(`/v1/commitments/${encodeURIComponent(id)}`) : null;
+      return id
+        ? urlConParametros(urlApi(`/v1/commitments/${encodeURIComponent(id)}`), {
+            incluir: incluirDetalleCompromiso(this.flags),
+          })
+        : null;
     },
     esquema: aDetalleCompromiso,
   });
 
   private readonly catalogoRecurso = consulta<CatalogosCompromiso>({
-    fuente: () => (this.compromiso() !== null || this.editando() ? urlApi('/v1/catalogs') : null),
+    fuente: () =>
+      this.compromiso() !== null || this.modoAlta() ? urlApi('/v1/catalogs') : null,
     esquema: aCatalogosCompromiso,
   });
 
@@ -561,6 +1059,28 @@ export class CompromisoPanelComponent {
   readonly estadoCasos = this.casosRecurso.estado;
   readonly errorCasos = this.casosRecurso.error;
 
+  /** Casos para cambiar el vínculo desde el detalle; sólo se consulta al editar. */
+  private readonly casosVinculoRecurso = consulta<Coleccion<Caso>>({
+    fuente: () => {
+      if (!this.editandoCaso() || this.modoAlta() || this.casoVinculoElegido()) return null;
+      return urlConParametros(urlApi('/v1/cases'), {
+        ...paramsDePagina({ pagina: 1, tamano: 8 }),
+        q: this.busquedaCasoVinculo(),
+        sort: 'recent',
+      });
+    },
+    esquema: (bruto) => {
+      const coleccion = normalizarColeccion<unknown>(bruto);
+      return { ...coleccion, elementos: coleccion.elementos.map(aCaso) };
+    },
+  });
+
+  readonly casosVinculoEncontrados = computed(
+    () => this.casosVinculoRecurso.valor()?.elementos ?? [],
+  );
+  readonly estadoCasosVinculo = this.casosVinculoRecurso.estado;
+  readonly errorCasosVinculo = this.casosVinculoRecurso.error;
+
   /**
    * Demandas del caso elegido en el alta. Se leen de `GET /v1/cases/{codigo}`,
    * que ya las trae: no hay endpoint propio y el cliente no los inventa.
@@ -578,43 +1098,107 @@ export class CompromisoPanelComponent {
   readonly estadoDemandas = this.demandasRecurso.estado;
   readonly errorDemandas = this.demandasRecurso.error;
 
-  /** Texto con el que se consulta el directorio de usuarios del punto focal. */
-  readonly puntoFocalConsulta = signal('');
-  readonly puntoFocalAbierto = signal(false);
-  private temporizadorPuntoFocal?: ReturnType<typeof setTimeout>;
+  /* ------------------------------------------------------------------ */
+  /* Formulario de registro en 3 bloques (RF-05)                         */
+  /* ------------------------------------------------------------------ */
 
-  /**
-   * Sugerencias del punto focal. No existe todavía un directorio legible por
-   * todos los roles: `POST/PATCH /v1/commitments` acepta `puntoFocalUsuarioId`,
-   * pero la única búsqueda de usuarios (`/v1/admin/usuarios`) exige ADMIN. Con
-   * otro perfil el campo sigue siendo texto libre y no se lanza la petición.
-   */
-  private readonly usuariosRecurso = consulta<readonly SugerenciaUsuario[]>({
+  /** Bloque 1: elegir un espacio existente o crear uno nuevo. */
+  readonly modoEspacio = signal<ModoEspacio>('nuevo');
+  readonly formularioEspacio = signal<FormularioEspacio>(espacioVacio());
+  readonly busquedaEspacio = signal('');
+  readonly espacioElegido = signal<EspacioDialogo | null>(null);
+
+  private readonly espaciosRecurso = consulta<readonly EspacioDialogo[]>({
     fuente: () => {
-      if (!this.formularioVisible() || !this.capacidades.esAdmin()) return null;
-      const termino = this.puntoFocalConsulta().trim();
+      if (!this.modoAlta() || this.modoEspacio() !== 'existente') return null;
+      return urlConParametros(urlApi('/v1/commitments/espacios'), {
+        ...paramsDePagina({ pagina: 1, tamano: 100 }),
+        q: this.busquedaEspacio(),
+      });
+    },
+    esquema: (bruto) =>
+      normalizarColeccion<unknown>(bruto).elementos.map(aEspacioDialogo),
+  });
+
+  readonly espaciosEncontrados = computed(() => this.espaciosRecurso.valor() ?? []);
+  readonly estadoEspacios = this.espaciosRecurso.estado;
+  readonly errorEspacios = this.espaciosRecurso.error;
+
+  readonly tiposEspacio = computed(() => this.catalogoRecurso.valor()?.tiposEspacio ?? []);
+  readonly tiposDocumento = computed(
+    () => this.catalogoRecurso.valor()?.tiposDocumento ?? [],
+  );
+  readonly regionesFormulario = computed(
+    () => this.catalogoRecurso.valor()?.regiones ?? [],
+  );
+
+  /** Selección inicial del buscador territorial cuando ya hay distrito. */
+  readonly lugarInicial = computed(() => {
+    const form = this.formularioEspacio();
+    if (form.distritoId === null || !form.distrito) return null;
+    return {
+      id: form.distritoId,
+      nombre: form.distrito,
+      ruta: [form.region, form.provincia, form.distrito]
+        .filter(Boolean)
+        .join(' › '),
+    };
+  });
+
+  /** Aviso transitorio (4 s) cuando la región del espacio difiere de la del caso. */
+  readonly avisoRegion = signal<string | null>(null);
+  private temporizadorRegion?: ReturnType<typeof setTimeout>;
+
+  /** Bloque 2: actores participantes. */
+  readonly actorConsulta = signal('');
+  readonly actorBorrador = signal<BorradorActor>(borradorActorVacio());
+  readonly actoresBorrador = signal<readonly BorradorActor[]>([]);
+  readonly nuevoActorAbierto = signal(false);
+  readonly rolesEspacio = [
+    'Presidente',
+    'Secretario técnico',
+    'Titular',
+    'Alterno',
+    'Integrante',
+    'Invitado',
+  ] as const;
+
+  private readonly actoresRecurso = consulta<readonly ActorDirectorio[]>({
+    fuente: () => {
+      if (!this.modoAlta()) return null;
+      const termino = this.actorConsulta().trim();
       if (termino.length < 2) return null;
-      return urlConParametros(urlApi('/v1/admin/usuarios'), {
+      return urlConParametros(urlApi('/v1/actors'), {
         q: termino,
         ...paramsDePagina({ pagina: 1, tamano: 8 }),
       });
     },
-    esquema: (bruto) => {
-      const coleccion = normalizarColeccion<unknown>(bruto);
-      return coleccion.elementos
-        .map(aSugerenciaUsuario)
-        .filter((usuario): usuario is SugerenciaUsuario => usuario !== null);
-    },
+    esquema: (bruto) =>
+      normalizarColeccion<unknown>(bruto).elementos.map(aActorDirectorio),
   });
 
-  readonly puntoFocalSugerencias = computed(() => this.usuariosRecurso.valor() ?? []);
-  readonly puntoFocalListaVisible = computed(
-    () => this.puntoFocalAbierto() && this.puntoFocalSugerencias().length > 0,
-  );
+  readonly actoresEncontrados = computed(() => this.actoresRecurso.valor() ?? []);
+  readonly estadoActores = this.actoresRecurso.estado;
+  readonly errorActores = this.actoresRecurso.error;
+
+  /** Bloque 3: compromisos asumidos, uno a la vez. */
+  readonly compromisosBorrador = signal<readonly FormularioCompromiso[]>([
+    formularioVacio(),
+  ]);
 
   readonly detalle = this.recurso.valor;
   readonly estadoCarga = this.recurso.estado;
   readonly errorCarga = this.recurso.error;
+  /** Reportes de clima social vinculados que trae el detalle (migración 121). */
+  readonly climaReportes = computed(() => this.detalle()?.climaReportes ?? null);
+
+  readonly politicaFuente = computed(() => this.detalle()?.politicaFuente ?? null);
+  readonly conflictos = computed(() => this.detalle()?.conflictos ?? []);
+  readonly tieneConflictos = computed(() => this.conflictos().length > 0);
+  readonly ultimoCorteId = computed(() => {
+    const cortes = this.detalle()?.actualizaciones ?? [];
+    return cortes.length > 0 ? cortes[0].id : null;
+  });
 
   /**
    * Historia del compromiso: eventos de `core.compromiso_evento`, hitos con su
@@ -634,15 +1218,182 @@ export class CompromisoPanelComponent {
   readonly eventosHistorial = computed(() => this.historial()?.eventos ?? []);
   readonly lineaHistorial = computed(() => this.historial()?.linea ?? []);
 
+  /** Reportes de avance recibidos desde formularios compartidos (sólo lectura). */
+  private readonly reportesRecurso = consulta<readonly ReporteAvance[]>({
+    fuente: () => {
+      const id = this.compromiso()?.id;
+      return id ? urlApi(`/v1/commitments/${encodeURIComponent(id)}/reportes`) : null;
+    },
+    esquema: aReportesAvance,
+  });
+
+  readonly reportes = computed(() => this.reportesRecurso.valor() ?? []);
+  readonly estadoReportes = this.reportesRecurso.estado;
+  readonly errorReportes = this.reportesRecurso.error;
+
   readonly modoAlta = computed(() => this.compromiso() === null);
-  readonly formularioVisible = computed(() => this.modoAlta() || this.editando());
+  readonly formularioVisible = computed(() => this.modoAlta());
 
   readonly cabecera = computed<Compromiso>(
     () => this.detalle()?.compromiso ?? this.compromiso() ?? COMPROMISO_VACIO,
   );
+  readonly clase = computed(() => this.cabecera().clase);
+  readonly tituloActual = computed(() => this.cabecera().titulo || this.cabecera().accion);
+
+  /** Vigente = en proceso o incumplido; el resto no muestra cadencia. */
+  readonly esVigente = computed(() => {
+    const estado = this.cabecera().estadoSeguimiento;
+    return estado === 'en_proceso' || estado === 'incumplido';
+  });
+
+  readonly cadenciaVencida = computed(() => {
+    if (!this.esVigente()) return false;
+    const c = this.cabecera();
+    const cadencia = this.cadenciaDiasEfectiva();
+    if (cadencia === null) return false;
+    let dias = c.diasSinActualizacion;
+    if (dias === null && c.fechaUltimaActualizacion) {
+      const desde = new Date(c.fechaUltimaActualizacion).getTime();
+      if (Number.isFinite(desde)) {
+        dias = Math.floor((Date.now() - desde) / 86_400_000);
+      }
+    }
+    return dias !== null && dias > cadencia;
+  });
+
+  /** Punto focal: actores vinculados marcados como tales; si no, el campo heredado. */
+  readonly puntoFocalActores = computed<readonly ActorVinculoDetalle[]>(() => {
+    const focales = this.detalle()?.puntoFocalActores ?? [];
+    if (focales.length > 0) return focales;
+    return (this.detalle()?.actores ?? []).filter((actor) => actor.esPuntoFocal);
+  });
+
+  readonly puntoFocalTexto = computed(() => {
+    const focales = this.puntoFocalActores();
+    if (focales.length > 0) return focales.map((actor) => actor.nombre).join(', ');
+    return etiquetaPuntoFocalDe(this.cabecera());
+  });
+
+  /** Versiones de descripción: actual + cortes reales de actualización. */
+  readonly versionesDescripciones = computed<readonly VersionHistorial[]>(() => {
+    const c = this.cabecera();
+    const versiones: VersionHistorial[] = [
+      {
+        etiqueta: 'Descripción actual',
+        valores: valoresDescripcion(c.descripcionInicial, c.descripcionActual),
+      },
+    ];
+    const cortes = [...(this.detalle()?.actualizaciones ?? [])]
+      .filter((corte) => corte.descripcionInicial || corte.descripcionActual)
+      .sort((a, b) => b.version - a.version);
+    for (const corte of cortes) {
+      if (corte.version === c.version) continue;
+      versiones.push({
+        etiqueta: `Descripción v${corte.version}${corte.creadoEn ? ' · ' + this.fechaLarga(corte.creadoEn) : ''}`,
+        valores: valoresDescripcion(corte.descripcionInicial, corte.descripcionActual),
+      });
+    }
+    return versiones;
+  });
+
+  /** Versiones de clima social para el componente de puntitos. */
+  readonly versionesClima = computed<readonly VersionHistorial[]>(() => {
+    const c = this.cabecera();
+    const versiones: VersionHistorial[] = [
+      {
+        etiqueta: `Actual · v${c.version}`,
+        valores: [
+          { etiqueta: 'Clima', valor: etiquetaClima(c.climaSocial) },
+          { etiqueta: 'Nota', valor: c.climaSocialNota || '—' },
+          { etiqueta: 'Estado', valor: etiquetaEstadoSeguimiento(c.estadoSeguimiento) },
+        ],
+      },
+    ];
+    const cortes = [...(this.detalle()?.actualizaciones ?? [])]
+      .filter((corte) => corte.climaSocial || corte.climaSocialNota)
+      .sort((a, b) => b.version - a.version);
+    for (const corte of cortes) {
+      if (corte.version === c.version) continue;
+      versiones.push({
+        etiqueta: `v${corte.version}${corte.creadoEn ? ' · ' + this.fechaLarga(corte.creadoEn) : ''}`,
+        valores: [
+          { etiqueta: 'Clima', valor: etiquetaClima(corte.climaSocial) },
+          { etiqueta: 'Nota', valor: corte.climaSocialNota || '—' },
+          { etiqueta: 'Estado', valor: etiquetaEstadoSeguimiento(corte.estadoSeguimiento) },
+        ],
+      });
+    }
+    return versiones;
+  });
+
+  /** Historial de clima social para la tabla (cortes reales o historial del compromiso). */
+  readonly filasClima = computed<readonly FilaClima[]>(() => {
+    const cortes = (this.detalle()?.actualizaciones ?? [])
+      .filter((corte) => corte.climaSocial || corte.climaSocialNota)
+      .map((corte) => ({
+        fecha: corte.creadoEn,
+        version: corte.version,
+        clima: corte.climaSocial,
+        nota: corte.climaSocialNota,
+        estado: corte.estadoSeguimiento,
+      }));
+    if (cortes.length > 0) return cortes;
+    const historial = this.cabecera().climaHistorial ?? [];
+    if (historial.length > 0) {
+      return historial.map((item) => ({
+        fecha: item.fecha,
+        version: item.version,
+        clima: item.climaSocial,
+        nota: item.nota,
+        estado: null,
+      }));
+    }
+    const c = this.cabecera();
+    if (c.climaSocial || c.climaSocialNota) {
+      return [
+        {
+          fecha: c.fechaUltimaActualizacion,
+          version: c.version,
+          clima: c.climaSocial,
+          nota: c.climaSocialNota,
+          estado: c.estadoSeguimiento,
+        },
+      ];
+    }
+    return [];
+  });
+
+  readonly filasClimaVisibles = computed<readonly FilaClima[]>(() => {
+    const filtro = this.filtroClima().trim().toLowerCase();
+    const { campo, direccion } = this.ordenClima();
+    const filas = this.filasClima().filter((fila) => {
+      if (!filtro) return true;
+      const textoFila = [
+        fila.fecha ?? '',
+        fila.version !== null ? String(fila.version) : '',
+        etiquetaClima(fila.clima),
+        fila.nota ?? '',
+        fila.estado ? etiquetaEstadoSeguimiento(fila.estado) : '',
+      ]
+        .join(' ')
+        .toLowerCase();
+      return textoFila.includes(filtro);
+    });
+    return [...filas].sort((a, b) => {
+      const va = this.valorOrdenClima(a, campo);
+      const vb = this.valorOrdenClima(b, campo);
+      const comparacion = va.localeCompare(vb, 'es', { numeric: true });
+      return direccion === 'asc' ? comparacion : -comparacion;
+    });
+  });
 
   readonly hitos = computed(() => this.cabecera().hitos);
-  readonly proximoHito = computed(() => this.cabecera().proximoHito);
+  readonly progresoHitos = computed(() => progresoHitosDe(this.hitos()));
+  readonly hitosVencidos = computed(() => hitosVencidosDe(this.hitos()));
+  readonly enlaceActores = computed<string[]>(() => {
+    const casoId = this.cabecera().casoId;
+    return casoId ? ['/casos', casoId] : ['/directorio/actores'];
+  });
   readonly vencimiento = computed<ResolucionVencimiento>(() =>
     resolverVencimiento(this.cabecera()),
   );
@@ -657,16 +1408,6 @@ export class CompromisoPanelComponent {
   readonly fuenteTexto = computed(() => etiquetaFuente(this.fuente()));
 
   /**
-   * Institución de la oficina responsable. La API todavía no expone la entidad
-   * (`core.cat_unidades_organicas.entidad_id` → `core.entidades`), de modo que
-   * se pinta el hueco con «—» y se avisa, sin inventar el dato.
-   */
-  readonly institucion = computed<string | null>(
-    () => this.cabecera().institucionNombre ?? this.cabecera().institucionSiglas ?? null,
-  );
-  readonly institucionTexto = computed(() => this.institucion() ?? '—');
-
-  /**
    * Caso / espacio de diálogo como «código · título». Se prefiere el caso
    * resuelto por el detalle y, si no llega, el que ya trae la fila.
    */
@@ -676,6 +1417,20 @@ export class CompromisoPanelComponent {
     const titulo = caso?.titulo ?? this.cabecera().casoTitulo;
     if (codigo && titulo) return `${codigo} · ${titulo}`;
     return codigo ?? titulo ?? '—';
+  });
+
+  /** Caso vinculado para la zona superior; `null` si no hay ninguno. */
+  readonly casoVinculado = computed<{
+    id: string | null;
+    codigo: string | null;
+    titulo: string | null;
+  } | null>(() => {
+    const caso = this.detalle()?.caso;
+    const id = this.cabecera().casoId ?? caso?.id ?? null;
+    const codigo = caso?.codigo ?? this.cabecera().casoCodigo;
+    const titulo = caso?.titulo ?? this.cabecera().casoTitulo;
+    if (!id && !codigo && !titulo) return null;
+    return { id, codigo, titulo };
   });
 
   /** Estado resumido de los hitos para la fila «Estado de hitos / validación». */
@@ -701,10 +1456,26 @@ export class CompromisoPanelComponent {
   });
 
   readonly puedeModificar = computed(() =>
-    this.modoAlta()
-      ? this.capacidades.puedeEditar()
-      : this.capacidades.puedeModificar(this.cabecera().clasificacion),
+    this.capacidades.puedeEscribirSeguimiento() &&
+    (this.modoAlta()
+      ? true
+      : this.capacidades.puedeModificar(this.cabecera().clasificacion)),
   );
+
+  /** Quien puede editar el compromiso escribe sus hitos. */
+  readonly puedeEscribirHitos = computed(
+    () =>
+      this.capacidades.puedeEscribirHitos() &&
+      (this.modoAlta() || this.capacidades.puedeModificar(this.cabecera().clasificacion)),
+  );
+
+  /** El área técnica puede adjuntar archivos al compromiso sin editar hitos. */
+  readonly puedeAdjuntarCompromiso = computed(() => {
+    if (!this.capacidades.puedeAdjuntarCompromiso()) return false;
+    if (this.modoAlta()) return true;
+    const clasificacion = this.cabecera().clasificacion;
+    return this.capacidades.esAdmin() || clasificacion <= this.capacidades.maxClasificacion();
+  });
 
   /** Anular exige, además de escritura sobre la clasificación, el privilegio de anulación. */
   readonly puedeAnular = computed(
@@ -735,24 +1506,9 @@ export class CompromisoPanelComponent {
     return criterios;
   });
 
-  /**
-   * Aviso visible mientras se edita: sin fecha manual y sin próximo hito del
-   * que derivarla, el compromiso se guardará sin vencimiento. No se inventa
-   * ninguna fecha; el aviso es la única barrera.
-   */
-  readonly avisoFecha = computed<string | null>(() => {
-    if (!this.formularioVisible() || this.modoAlta()) return null;
-    if (this.formulario().fechaVencimiento.trim()) return null;
-    if (this.proximoHito()?.fecha) return null;
-    return 'Sin fecha de vencimiento manual ni próximo hito con fecha: el compromiso se guardará sin vencimiento. Añada una fecha manual si desea fijarlo.';
-  });
-
-  readonly unidadesFormulario = computed<OpcionCatalogo[]>(() => {
-    const base = this.catalogoRecurso.valor()?.unidades ?? [];
-    const actual = this.formulario().unidad.trim();
-    if (!actual || base.some((opcion) => opcion.valor === actual)) return base;
-    return [{ valor: actual, etiqueta: actual }, ...base];
-  });
+  readonly unidadesFormulario = computed<OpcionCatalogo[]>(
+    () => this.catalogoRecurso.valor()?.unidades ?? [],
+  );
 
   readonly alcancesFormulario = computed<OpcionCatalogo[]>(() => {
     const base = this.catalogoRecurso.valor()?.alcances ?? [];
@@ -763,16 +1519,57 @@ export class CompromisoPanelComponent {
   constructor() {
     afterNextRender(() => this.panel()?.nativeElement.focus({ preventScroll: true }));
 
-    // Al cambiar de compromiso se cierran los paneles de adjuntos por hito y se
-    // limpia el borrador de evento; el recurso de historial ya se refresca por
-    // la URL, así que aquí sólo se restablece la UI.
+    // Al cambiar de compromiso se limpia el borrador de evento; el recurso de
+    // historial ya se refresca por la URL, así que aquí sólo se restablece la UI.
     effect(() => {
       const id = this.compromiso()?.id ?? '';
       if (id === this.ultimoCompromisoId) return;
       this.ultimoCompromisoId = id;
-      this.adjuntosHito.set(new Set());
       this.eventoTexto.set('');
       this.eventoError.set(null);
+      this.hitoIaId.set(null);
+      this.iaAbierto.set(false);
+      this.escalamientoAbierto.set(false);
+      this.puntoFocalAbierto.set(false);
+      this.editandoPuntoFocal.set(false);
+      this.puntoFocalError.set(null);
+      this.espacioNuevoAbierto.set(false);
+      this.errorEspacio.set(null);
+      this.editandoCaso.set(false);
+      this.busquedaCasoVinculo.set('');
+      this.casoVinculoElegido.set(null);
+      this.errorCasoVinculo.set(null);
+    });
+
+    // Restaura el borrador guardado al salir a otra vista (p. ej. Clima social).
+    // Idempotencia: si el borrador ya coincide con el servidor, se descarta.
+    effect(() => {
+      const id = this.compromiso()?.id ?? '';
+      const detalle = this.detalle();
+      if (!id || !detalle || this.estadoRestauradoId === id) return;
+      this.estadoRestauradoId = id;
+      const guardado = this.estadoPanel.leer(id);
+      if (!guardado) return;
+      const actual = detalle.compromiso.titulo ?? detalle.compromiso.accion;
+      if (guardado.tituloBorrador && guardado.tituloBorrador !== actual) {
+        this.tituloBorrador.set(guardado.tituloBorrador);
+        this.editandoTitulo.set(true);
+      }
+      if (guardado.eventoTexto) {
+        this.eventoTexto.set(guardado.eventoTexto);
+      }
+      if (!guardado.tituloBorrador || guardado.tituloBorrador === actual) {
+        if (!guardado.eventoTexto) this.estadoPanel.limpiar(id);
+      }
+    });
+
+    // Alta desde la ficha del caso: el caso llega ya elegido.
+    effect(() => {
+      const inicial = this.casoInicial();
+      if (!inicial || !this.modoAlta()) return;
+      if (this.casoElegido()?.codigo === inicial.codigo) return;
+      this.casoElegido.set(inicial);
+      this.busquedaCaso.set(inicial.codigo);
     });
 
     // Escape cierra el panel aunque el foco esté dentro de un campo de texto.
@@ -788,9 +1585,12 @@ export class CompromisoPanelComponent {
     this.destruccion.onDestroy(() => {
       document.removeEventListener('keydown', alEscape);
       clearTimeout(this.temporizadorCaso);
-      clearTimeout(this.temporizadorPuntoFocal);
+      clearTimeout(this.temporizadorCasoVinculo);
+      clearTimeout(this.temporizadorRegion);
       this.focoPrevio?.focus?.();
     });
+
+    void this.flags.cargar();
   }
 
   cerrar(): void {
@@ -799,13 +1599,322 @@ export class CompromisoPanelComponent {
     salirModal(this.panel()?.nativeElement, () => this.cerrado.emit());
   }
 
-  /** En el alta cancela el panel; en edición sólo descarta el formulario. */
+  /** En el alta cancela el panel. */
   cancelar(): void {
-    if (this.modoAlta()) {
-      this.cerrar();
+    this.cerrar();
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Título editable (PATCH /v1/commitments/{id})                        */
+  /* ------------------------------------------------------------------ */
+
+  iniciarEdicionTitulo(): void {
+    if (!this.puedeModificar()) return;
+    this.tituloBorrador.set(this.tituloActual());
+    this.tituloError.set(null);
+    this.editandoTitulo.set(true);
+  }
+
+  actualizarTituloBorrador(evento: Event): void {
+    const valor = (evento.target as HTMLInputElement).value;
+    this.tituloBorrador.set(valor);
+    const id = this.cabecera().id;
+    if (id) {
+      const previo = this.estadoPanel.leer(id);
+      this.estadoPanel.guardar(id, {
+        ...previo,
+        tituloBorrador: valor,
+        actualizadoEn: new Date().toISOString(),
+      });
+    }
+  }
+
+  cancelarEdicionTitulo(): void {
+    this.editandoTitulo.set(false);
+    this.tituloError.set(null);
+    const id = this.cabecera().id;
+    if (id) this.estadoPanel.limpiar(id);
+  }
+
+  alTeclaTitulo(evento: KeyboardEvent): void {
+    if (evento.key === 'Enter') {
+      evento.preventDefault();
+      void this.guardarTitulo();
+    } else if (evento.key === 'Escape') {
+      evento.preventDefault();
+      this.cancelarEdicionTitulo();
+    }
+  }
+
+  async guardarTitulo(): Promise<void> {
+    if (!this.puedeModificar() || this.guardandoTitulo()) return;
+    const id = this.cabecera().id;
+    if (!id) {
+      this.tituloError.set('El compromiso no tiene identificador.');
       return;
     }
-    this.cancelarEdicion();
+    const titulo = this.tituloBorrador().trim();
+    if (!titulo) {
+      this.tituloError.set('El título no puede estar vacío.');
+      return;
+    }
+    if (titulo === this.tituloActual()) {
+      this.editandoTitulo.set(false);
+      this.tituloError.set(null);
+      this.estadoPanel.limpiar(id);
+      return;
+    }
+    this.guardandoTitulo.set(true);
+    this.tituloError.set(null);
+    try {
+      await this.seguimiento.actualizarCanonico(id, { titulo });
+      this.editandoTitulo.set(false);
+      this.estadoPanel.limpiar(id);
+      this.recargarTodo();
+      this.actualizado.emit();
+    } catch (fallo) {
+      this.tituloError.set(this.mensajeDeError(fallo, 'Revise el título e intente de nuevo.'));
+    } finally {
+      this.guardandoTitulo.set(false);
+    }
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Clima social: tabla con filtro/orden y salida a /clima-social       */
+  /* ------------------------------------------------------------------ */
+
+  actualizarFiltroClima(evento: Event): void {
+    this.filtroClima.set((evento.target as HTMLInputElement).value);
+  }
+
+  ordenarClima(campo: 'fecha' | 'version' | 'clima' | 'nota' | 'estado'): void {
+    const actual = this.ordenClima();
+    this.ordenClima.set({
+      campo,
+      direccion: actual.campo === campo && actual.direccion === 'asc' ? 'desc' : 'asc',
+    });
+  }
+
+  /**
+   * La vista de Clima social aún no tiene flujo de creación. Se guarda el
+   * estado editable del panel y se navega a `/clima-social` para que el usuario
+   * continúe allí; al reabrir el mismo compromiso se restaura el borrador.
+   */
+  abrirClimaSocial(evento?: Event): void {
+    evento?.preventDefault();
+    const id = this.cabecera().id;
+    if (id && this.editandoTitulo()) {
+      const previo = this.estadoPanel.leer(id);
+      this.estadoPanel.guardar(id, {
+        ...previo,
+        tituloBorrador: this.tituloBorrador(),
+        actualizadoEn: new Date().toISOString(),
+      });
+    }
+    this.cerrado.emit();
+    void this.router.navigate(['/clima-social']);
+  }
+
+  /** Cierra el panel y abre la vista de Clima social con el modal de alta. */
+  crearClimaSocial(): void {
+    const id = this.cabecera().id;
+    if (id && this.editandoTitulo()) {
+      const previo = this.estadoPanel.leer(id);
+      this.estadoPanel.guardar(id, {
+        ...previo,
+        tituloBorrador: this.tituloBorrador(),
+        actualizadoEn: new Date().toISOString(),
+      });
+    }
+    this.cerrado.emit();
+    void this.router.navigate(['/clima-social'], { queryParams: { crear: 1 } });
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Punto focal: popover informativo junto al área responsable           */
+  /* ------------------------------------------------------------------ */
+
+  contactoPuntoFocal(actor: ActorVinculoDetalle): string {
+    const partes = Array.from(
+      new Set(
+        [actor.contactoEmail, actor.contactoTelefono]
+          .map((valor) => valor?.trim())
+          .filter((valor): valor is string => Boolean(valor)),
+      ),
+    );
+    if (partes.length > 0) return partes.join(' · ');
+    return actor.contacto?.trim() || '—';
+  }
+
+  alternarPuntoFocal(): void {
+    this.puntoFocalAbierto.update((abierto) => !abierto);
+    if (!this.puntoFocalAbierto()) {
+      this.editandoPuntoFocal.set(false);
+      this.puntoFocalError.set(null);
+    }
+  }
+
+  iniciarEdicionPuntoFocal(): void {
+    this.puntoFocalBorrador.set(
+      this.cabecera().puntoFocalTexto ?? this.cabecera().puntoFocal ?? '',
+    );
+    this.editandoPuntoFocal.set(true);
+    this.puntoFocalError.set(null);
+  }
+
+  cancelarEdicionPuntoFocal(): void {
+    this.editandoPuntoFocal.set(false);
+    this.puntoFocalError.set(null);
+  }
+
+  actualizarPuntoFocalBorrador(evento: Event): void {
+    this.puntoFocalBorrador.set((evento.target as HTMLInputElement).value);
+  }
+
+  async guardarPuntoFocal(): Promise<void> {
+    if (this.guardandoPuntoFocal()) return;
+    const id = this.cabecera().id;
+    if (!id) return;
+    const texto = this.puntoFocalBorrador().trim();
+    this.guardandoPuntoFocal.set(true);
+    this.puntoFocalError.set(null);
+    try {
+      const cuerpo: Record<string, unknown> = { puntoFocalTexto: texto || null };
+      if (!texto) cuerpo['puntoFocalUsuarioId'] = null;
+      await firstValueFrom(
+        this.http.patch<unknown>(urlApi(`/v1/commitments/${encodeURIComponent(id)}`), cuerpo),
+      );
+      this.editandoPuntoFocal.set(false);
+      this.recargarTodo();
+      this.actualizado.emit();
+    } catch (fallo) {
+      this.puntoFocalError.set(
+        aErrorApi(fallo, 'No se pudo guardar el punto focal.').message,
+      );
+    } finally {
+      this.guardandoPuntoFocal.set(false);
+    }
+  }
+
+  abrirActoresVinculados(): void {
+    this.puntoFocalAbierto.set(false);
+    if (typeof document === 'undefined') return;
+    const resumen = document.getElementById('actores-compromiso');
+    const detalles = resumen?.closest('details');
+    if (detalles) detalles.open = true;
+    resumen?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Espacio de diálogo: crear y vincular desde el detalle                */
+  /* ------------------------------------------------------------------ */
+
+  abrirNuevoEspacio(): void {
+    this.formularioEspacio.set(espacioVacio());
+    this.errorEspacio.set(null);
+    this.espacioNuevoAbierto.set(true);
+  }
+
+  cerrarNuevoEspacio(): void {
+    this.espacioNuevoAbierto.set(false);
+    this.errorEspacio.set(null);
+  }
+
+  async guardarNuevoEspacio(): Promise<void> {
+    if (this.guardandoEspacio()) return;
+    const form = this.formularioEspacio();
+    if (!form.nombre.trim()) {
+      this.errorEspacio.set('El nombre del espacio es obligatorio.');
+      return;
+    }
+    if (!form.tipoEspacio) {
+      this.errorEspacio.set('Seleccione el tipo de espacio.');
+      return;
+    }
+    if (
+      (form.tipoDocumento && !form.documentoBase64) ||
+      (!form.tipoDocumento && form.documentoBase64)
+    ) {
+      this.errorEspacio.set(
+        'El documento de respaldo requiere tipo de documento y archivo adjunto.',
+      );
+      return;
+    }
+    const id = this.cabecera().id;
+    if (!id) {
+      this.errorEspacio.set('El compromiso no tiene identificador.');
+      return;
+    }
+    this.guardandoEspacio.set(true);
+    this.errorEspacio.set(null);
+    try {
+      const cuerpo: Record<string, unknown> = {
+        nombre: form.nombre.trim(),
+        tipoEspacio: form.tipoEspacio,
+      };
+      if (form.fechaSesion) cuerpo['fechaSesion'] = form.fechaSesion;
+      const casoCodigo = this.cabecera().casoCodigo ?? this.detalle()?.caso?.codigo;
+      if (casoCodigo) cuerpo['casoConflictoCode'] = casoCodigo;
+      if (form.nivelGobierno) cuerpo['nivelGobierno'] = form.nivelGobierno;
+      if (form.alcance) cuerpo['alcance'] = form.alcance;
+      if (form.region) cuerpo['region'] = form.region;
+      if (form.provincia) cuerpo['provincia'] = form.provincia;
+      if (form.distrito) cuerpo['distrito'] = form.distrito;
+      if (form.distritoId !== null) cuerpo['distritoId'] = form.distritoId;
+      if (form.tipoDocumento && form.documentoBase64) {
+        cuerpo['documentoRespaldo'] = {
+          tipo: form.tipoDocumento,
+          titulo: `Documento de respaldo — ${form.nombre.trim()}`,
+          nombre: form.documentoNombre || 'documento-de-respaldo',
+          mime: form.documentoMime || undefined,
+          contenidoBase64: form.documentoBase64,
+        };
+      }
+      const respuesta = await firstValueFrom(
+        this.http.post<unknown>(urlApi('/v1/commitments/espacios'), cuerpo),
+      );
+      const espacio = aEspacioDialogo(respuesta);
+      const mesaRef = espacio.id || espacio.codigo;
+      if (!mesaRef) throw new Error('No se pudo determinar el espacio creado.');
+      await firstValueFrom(
+        this.http.patch<unknown>(urlApi(`/v1/commitments/${encodeURIComponent(id)}`), {
+          mesaId: mesaRef,
+        }),
+      );
+      this.espacioNuevoAbierto.set(false);
+      this.formularioEspacio.set(espacioVacio());
+      this.recargarTodo();
+      this.actualizado.emit();
+    } catch (fallo) {
+      this.errorEspacio.set(
+        aErrorApi(fallo, 'No se pudo crear el espacio de diálogo.').message,
+      );
+    } finally {
+      this.guardandoEspacio.set(false);
+    }
+  }
+
+  private cadenciaDiasEfectiva(): number | null {
+    const c = this.cabecera();
+    if (c.clase === 'accion_sensible') return c.cadenciaDias ?? 21;
+    if (c.cadenciaMeses !== null) return c.cadenciaMeses * 30;
+    if (c.cadenciaDias !== null) return c.cadenciaDias;
+    return null;
+  }
+
+  private valorOrdenClima(fila: FilaClima, campo: 'fecha' | 'version' | 'clima' | 'nota' | 'estado'): string {
+    switch (campo) {
+      case 'fecha':
+        return fila.fecha ?? '';
+      case 'version':
+        return fila.version !== null ? String(fila.version).padStart(6, '0') : '';
+      case 'clima':
+        return etiquetaClima(fila.clima);
+      case 'nota':
+        return fila.nota ?? '';
+      case 'estado':
+        return fila.estado ? etiquetaEstadoSeguimiento(fila.estado) : '';
+    }
   }
 
   buscarCaso(evento: Event): void {
@@ -820,57 +1929,359 @@ export class CompromisoPanelComponent {
     this.casoElegido.set(caso);
     this.busquedaCaso.set('');
     // La demanda pertenece al caso: al cambiarlo, la anterior deja de valer.
-    this.formulario.update((actual) => ({ ...actual, demandaId: '' }));
+    this.limpiarDemandasBorrador();
+    this.comprobarAvisoRegion(this.formularioEspacio().region);
     this.editError.set(null);
   }
 
   quitarCaso(): void {
     this.casoElegido.set(null);
     this.busquedaCaso.set('');
-    this.formulario.update((actual) => ({ ...actual, demandaId: '' }));
+    this.limpiarDemandasBorrador();
+    this.avisoRegion.set(null);
   }
 
-  /** Sugiere usuarios mientras se escribe y vuelve a texto libre al teclear. */
-  alEscribirPuntoFocal(evento: Event): void {
+  /* ------------------------------------------------------------------ */
+  /* Caso vinculado: edición desde la cabecera del detalle               */
+  /* ------------------------------------------------------------------ */
+
+  iniciarEdicionCaso(): void {
+    this.casoVinculoElegido.set(null);
+    this.busquedaCasoVinculo.set('');
+    this.errorCasoVinculo.set(null);
+    this.editandoCaso.set(true);
+  }
+
+  cancelarEdicionCaso(): void {
+    clearTimeout(this.temporizadorCasoVinculo);
+    this.editandoCaso.set(false);
+    this.busquedaCasoVinculo.set('');
+    this.casoVinculoElegido.set(null);
+    this.errorCasoVinculo.set(null);
+  }
+
+  buscarCasoVinculo(evento: Event): void {
+    const valor = (evento.target as HTMLInputElement).value;
+    clearTimeout(this.temporizadorCasoVinculo);
+    this.temporizadorCasoVinculo = setTimeout(
+      () => this.busquedaCasoVinculo.set(valor),
+      300,
+    );
+  }
+
+  elegirCasoVinculo(caso: Caso): void {
+    if (!caso.id) return;
+    this.casoVinculoElegido.set({
+      id: caso.id,
+      codigo: caso.codigo,
+      titulo: caso.titulo,
+      region: caso.region,
+    });
+    this.busquedaCasoVinculo.set('');
+    this.errorCasoVinculo.set(null);
+  }
+
+  quitarCasoVinculo(): void {
+    this.casoVinculoElegido.set(null);
+  }
+
+  /** Permite guardar si hay un caso elegido o si se va a desvincular el actual. */
+  readonly puedeGuardarCasoVinculo = computed(
+    () => Boolean(this.casoVinculoElegido()?.id) || Boolean(this.casoVinculado()?.id),
+  );
+
+  async guardarCasoVinculo(): Promise<void> {
+    if (this.guardandoCasoVinculo()) return;
+    const id = this.cabecera().id;
+    if (!id) return;
+    const casoId = this.casoVinculoElegido()?.id || null;
+    this.guardandoCasoVinculo.set(true);
+    this.errorCasoVinculo.set(null);
+    try {
+      await firstValueFrom(
+        this.http.patch<unknown>(urlApi(`/v1/commitments/${encodeURIComponent(id)}`), {
+          casoId,
+        }),
+      );
+      this.editandoCaso.set(false);
+      this.busquedaCasoVinculo.set('');
+      this.casoVinculoElegido.set(null);
+      this.recargarTodo();
+      this.actualizado.emit();
+    } catch (fallo) {
+      this.errorCasoVinculo.set(
+        aErrorApi(fallo, 'No se pudo vincular el caso.').message,
+      );
+    } finally {
+      this.guardandoCasoVinculo.set(false);
+    }
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Bloque 1 · Espacio de diálogo                                        */
+  /* ------------------------------------------------------------------ */
+
+  alElegirModoEspacio(modo: ModoEspacio): void {
+    this.modoEspacio.set(modo);
+    this.editError.set(null);
+    if (modo === 'nuevo') {
+      this.espacioElegido.set(null);
+      this.busquedaEspacio.set('');
+    }
+  }
+
+  buscarEspacio(evento: Event): void {
+    this.busquedaEspacio.set(leerValor(evento));
+  }
+
+  async elegirEspacio(espacio: EspacioDialogo): Promise<void> {
+    this.espacioElegido.set(espacio);
+    this.busquedaEspacio.set('');
+    this.editError.set(null);
+    this.limpiarDemandasBorrador();
+    const codigoConflicto = espacio.casoConflictoCodigo;
+    if (!codigoConflicto) {
+      this.casoElegido.set(null);
+      return;
+    }
+    try {
+      const bruto = await firstValueFrom(
+        this.http.get<unknown>(urlApi(`/v1/cases/${encodeURIComponent(codigoConflicto)}`)),
+      );
+      this.casoElegido.set(aDetalleCaso(bruto).caso);
+      this.comprobarAvisoRegion(this.formularioEspacio().region);
+    } catch {
+      // El espacio ya quedó elegido; si el caso de conflicto no se puede leer,
+      // el selector de demandas queda vacío sin inventar demandas.
+      this.casoElegido.set(null);
+    }
+  }
+
+  quitarEspacio(): void {
+    this.espacioElegido.set(null);
+    this.busquedaEspacio.set('');
+    this.limpiarDemandasBorrador();
+  }
+
+  actualizarEspacio(campo: Exclude<keyof FormularioEspacio, 'distritoId'>, evento: Event): void {
     const valor = leerValor(evento);
-    this.formulario.update((actual) => ({
+    this.formularioEspacio.update((actual) => ({ ...actual, [campo]: valor }));
+    if (campo === 'region') this.comprobarAvisoRegion(valor);
+  }
+
+  alElegirLugar(opcion: OpcionTerritorio | null): void {
+    if (!opcion) {
+      this.formularioEspacio.update((actual) => ({
+        ...actual,
+        region: '',
+        provincia: '',
+        distrito: '',
+        distritoId: null,
+      }));
+      this.avisoRegion.set(null);
+      return;
+    }
+    const esDistrito = opcion.tipo === 'distrito';
+    const region = opcion.region ?? '';
+    const provincia = esDistrito ? (opcion.provincia ?? '') : '';
+    const distrito = esDistrito ? opcion.nombre : opcion.distrito;
+    this.formularioEspacio.update((actual) => ({
       ...actual,
-      puntoFocalUsuarioId: '',
-      puntoFocalTexto: valor,
+      region,
+      provincia,
+      distrito,
+      distritoId: esDistrito ? opcion.id : null,
     }));
-    this.puntoFocalAbierto.set(true);
-    clearTimeout(this.temporizadorPuntoFocal);
-    this.temporizadorPuntoFocal = setTimeout(() => this.puntoFocalConsulta.set(valor), 250);
+    this.comprobarAvisoRegion(region);
   }
 
-  abrirSugerenciasPuntoFocal(): void {
-    if (this.formulario().puntoFocalTexto.trim().length >= 2) this.puntoFocalAbierto.set(true);
+  alCambiarArchivo(evento: Event): void {
+    const input = evento.target as HTMLInputElement;
+    const archivo = input.files?.[0];
+    if (!archivo) return;
+    const lector = new FileReader();
+    lector.onload = () => {
+      const resultado = typeof lector.result === 'string' ? lector.result : '';
+      this.formularioEspacio.update((actual) => ({
+        ...actual,
+        documentoNombre: archivo.name,
+        documentoMime: archivo.type || '',
+        documentoBase64: resultado,
+      }));
+    };
+    lector.readAsDataURL(archivo);
   }
 
-  elegirPuntoFocal(usuario: SugerenciaUsuario): void {
-    this.formulario.update((actual) => ({
-      ...actual,
-      puntoFocalUsuarioId: usuario.id,
-      puntoFocalTexto: usuario.nombre,
-    }));
-    this.cerrarSugerenciasPuntoFocal();
+  private limpiarDemandasBorrador(): void {
+    this.compromisosBorrador.update((lista) =>
+      lista.map((borrador) => ({ ...borrador, demandaId: '' })),
+    );
   }
 
-  quitarPuntoFocal(): void {
-    this.formulario.update((actual) => ({
-      ...actual,
-      puntoFocalUsuarioId: '',
-      puntoFocalTexto: '',
-    }));
-    this.cerrarSugerenciasPuntoFocal();
+  /** Aviso transitorio de región (4 s), igual que en alertas y actores. */
+  private comprobarAvisoRegion(region: string): void {
+    const regionCaso = (this.casoElegido()?.region ?? '').trim();
+    const actual = region.trim();
+    if (regionCaso && actual && actual !== regionCaso) {
+      this.mostrarAvisoRegion(
+        `La región del espacio (${actual}) difiere de la del caso (${regionCaso}).`,
+      );
+    } else {
+      this.avisoRegion.set(null);
+    }
   }
 
-  /** Cierra la lista y cancela la consulta pendiente (también al salir del campo). */
-  cerrarSugerenciasPuntoFocal(): void {
-    clearTimeout(this.temporizadorPuntoFocal);
-    this.temporizadorPuntoFocal = undefined;
-    this.puntoFocalConsulta.set('');
-    this.puntoFocalAbierto.set(false);
+  private mostrarAvisoRegion(texto: string): void {
+    if (this.temporizadorRegion) clearTimeout(this.temporizadorRegion);
+    this.avisoRegion.set(texto);
+    this.temporizadorRegion = setTimeout(() => {
+      this.temporizadorRegion = undefined;
+      this.avisoRegion.set(null);
+    }, 4000);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Bloque 2 · Actores participantes                                     */
+  /* ------------------------------------------------------------------ */
+
+  buscarActorDirectorio(evento: Event): void {
+    this.actorConsulta.set(leerValor(evento));
+  }
+
+  elegirActorDirectorio(actor: ActorDirectorio): void {
+    this.actorBorrador.set({
+      actorId: actor.id,
+      nombre: actor.nombre,
+      institucion: actor.organizacionAncla ?? '',
+      cargo: actor.cargo ?? '',
+      rol: 'Integrante',
+      contacto: actor.email ?? actor.telefono ?? '',
+      tipologias: [actor.tipo, actor.funcion].filter(
+        (valor): valor is string => Boolean(valor),
+      ),
+    });
+    this.actorConsulta.set('');
+    this.editError.set(null);
+  }
+
+  actualizarActorBorrador(campo: 'institucion' | 'cargo' | 'rol' | 'contacto', evento: Event): void {
+    const valor = leerValor(evento);
+    this.actorBorrador.update((actual) => ({ ...actual, [campo]: valor }));
+  }
+
+  agregarActorBorrador(): void {
+    const borrador = this.actorBorrador();
+    if (!borrador.actorId) {
+      this.editError.set('Elija un actor del directorio o cree uno nuevo.');
+      return;
+    }
+    if (this.actoresBorrador().some((actor) => actor.actorId === borrador.actorId)) {
+      this.editError.set('El actor ya está agregado al espacio.');
+      return;
+    }
+    this.actoresBorrador.update((lista) => [...lista, borrador]);
+    this.actorBorrador.set(borradorActorVacio());
+    this.editError.set(null);
+  }
+
+  quitarActorBorrador(indice: number): void {
+    this.actoresBorrador.update((lista) => lista.filter((_, pos) => pos !== indice));
+  }
+
+  abrirNuevoActor(): void {
+    this.nuevoActorAbierto.set(true);
+  }
+
+  cerrarNuevoActor(): void {
+    this.nuevoActorAbierto.set(false);
+  }
+
+  alCrearActor(actor: ActorDirectorio): void {
+    this.nuevoActorAbierto.set(false);
+    this.elegirActorDirectorio(actor);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Bloque 3 · Compromisos asumidos                                      */
+  /* ------------------------------------------------------------------ */
+
+  agregarCompromisoBorrador(): void {
+    this.compromisosBorrador.update((lista) => [...lista, formularioVacio()]);
+  }
+
+  quitarCompromisoBorrador(indice: number): void {
+    this.compromisosBorrador.update((lista) =>
+      lista.length <= 1 ? lista : lista.filter((_, pos) => pos !== indice),
+    );
+  }
+
+  actualizarCompromisoBorrador(
+    indice: number,
+    campo: 'accion' | 'descripcionInicial' | 'unidad' | 'tipo' | 'demandaId',
+    evento: Event,
+  ): void {
+    const valor = leerValor(evento);
+    this.compromisosBorrador.update((lista) =>
+      lista.map((borrador, pos) =>
+        pos === indice ? { ...borrador, [campo]: valor } : borrador,
+      ),
+    );
+  }
+
+  actualizarCompromisoBorradorTexto(
+    indice: number,
+    campo: 'accion' | 'descripcionInicial' | 'unidad' | 'tipo',
+    valor: string,
+  ): void {
+    this.compromisosBorrador.update((lista) =>
+      lista.map((borrador, pos) =>
+        pos === indice ? { ...borrador, [campo]: valor } : borrador,
+      ),
+    );
+  }
+
+  aplicarDescripcionInicialBorrador(indice: number, texto: string): void {
+    this.compromisosBorrador.update((lista) =>
+      lista.map((borrador, pos) =>
+        pos === indice ? { ...borrador, descripcionInicial: texto } : borrador,
+      ),
+    );
+  }
+
+  aplicarIaAltaBorrador(indice: number, evento: CamposIaAlta): void {
+    const valores = evento.valores;
+    this.compromisosBorrador.update((lista) =>
+      lista.map((borrador, pos) => {
+        if (pos !== indice) return borrador;
+        const siguiente = { ...borrador };
+        if (valores['accion']) siguiente.accion = valores['accion'];
+        if (valores['descripcionInicial']) {
+          siguiente.descripcionInicial = valores['descripcionInicial'];
+        }
+        if (valores['unidad']) {
+          const buscado = valores['unidad'].trim().toLowerCase();
+          const unidad = this.unidadesFormulario().find(
+            (opcion) =>
+              opcion.valor.toLowerCase() === buscado ||
+              opcion.etiqueta.toLowerCase() === buscado ||
+              opcion.etiqueta.toLowerCase().includes(buscado),
+          );
+          if (unidad) siguiente.unidad = unidad.valor;
+        }
+        siguiente.iaExtraccionId = evento.extraccionId;
+        siguiente.iaCamposAprobados = evento.camposAprobados;
+        return siguiente;
+      }),
+    );
+  }
+
+  actualizarBooleanoBorrador(indice: number, campo: 'atiendeGenero', evento: Event): void {
+    const marcado = (evento.target as HTMLInputElement).checked;
+    this.compromisosBorrador.update((lista) =>
+      lista.map((borrador, pos) =>
+        pos === indice ? { ...borrador, [campo]: marcado } : borrador,
+      ),
+    );
   }
 
   /** Texto corto de una demanda del caso para el selector del alta. */
@@ -884,27 +2295,67 @@ export class CompromisoPanelComponent {
     this.recurso.recargar();
   }
 
+  recargarTodo(): void {
+    this.recurso.recargar();
+    this.historialRecurso.recargar();
+    this.reportesRecurso.recargar();
+  }
+
+  alGuardarSeguimiento(): void {
+    this.recargarTodo();
+    this.actualizado.emit();
+  }
+
+  alAplicarIa(): void {
+    this.recargarTodo();
+    this.actualizado.emit();
+  }
+
+  abrirIaHito(hito: HitoSeguimiento): void {
+    this.hitoIaId.set(hito.id);
+    this.iaAbierto.set(true);
+  }
+
+  alAlternarIa(evento: Event): void {
+    this.iaAbierto.set((evento.target as HTMLDetailsElement).open);
+  }
+
+  abrirEscalamiento(): void {
+    this.escalamientoAbierto.set(true);
+  }
+
+  cerrarEscalamiento(): void {
+    this.escalamientoAbierto.set(false);
+  }
+
+  alEscalar(): void {
+    this.recargarTodo();
+    this.actualizado.emit();
+  }
+
   recargarHistorial(): void {
     this.historialRecurso.recargar();
   }
 
-  /** Expande o contrae los adjuntos de un hito; el panel se monta bajo `@if`. */
-  alternarAdjuntosHito(id: string): void {
-    this.adjuntosHito.update((actual) => {
-      const siguiente = new Set(actual);
-      if (siguiente.has(id)) siguiente.delete(id);
-      else siguiente.add(id);
-      return siguiente;
-    });
+  recargarReportes(): void {
+    this.reportesRecurso.recargar();
   }
 
-  adjuntosHitoAbiertos(id: string): boolean {
-    return this.adjuntosHito().has(id);
-  }
 
   actualizarEventoTexto(evento: Event): void {
-    this.eventoTexto.set((evento.target as HTMLTextAreaElement).value);
+    const valor = (evento.target as HTMLTextAreaElement).value;
+    this.eventoTexto.set(valor);
+    const id = this.cabecera().id;
+    if (id) {
+      const previo = this.estadoPanel.leer(id);
+      this.estadoPanel.guardar(id, {
+        ...previo,
+        eventoTexto: valor,
+        actualizadoEn: new Date().toISOString(),
+      });
+    }
   }
+
 
   /**
    * `POST /v1/commitments/{id}/historial` con `{ tipo: 'nota', detalle }`.
@@ -939,6 +2390,14 @@ export class CompromisoPanelComponent {
         }),
       );
       this.eventoTexto.set('');
+      const previo = this.estadoPanel.leer(id);
+      if (previo) {
+        this.estadoPanel.guardar(id, {
+          ...previo,
+          eventoTexto: undefined,
+          actualizadoEn: new Date().toISOString(),
+        });
+      }
       this.historialRecurso.recargar();
     } catch (fallo) {
       this.eventoError.set(this.mensajeDeError(fallo));
@@ -974,176 +2433,141 @@ export class CompromisoPanelComponent {
     return formatearFechaHora(valor);
   }
 
-  abrirEdicion(): void {
-    if (this.modoAlta() || !this.puedeModificar()) return;
-    this.formulario.set(formularioDe(this.cabecera()));
-    this.editError.set(null);
-    this.editando.set(true);
+  valorDe(evento: Event): string {
+    return (evento.target as HTMLInputElement | HTMLSelectElement).value;
   }
 
-  cancelarEdicion(): void {
-    this.editando.set(false);
-    this.editError.set(null);
-  }
-
-  actualizarTexto(campo: CampoTexto, evento: Event): void {
-    const valor = leerValor(evento);
-    this.formulario.update((actual) => {
-      const siguiente = { ...actual };
-      siguiente[campo] = valor;
-      return siguiente;
-    });
-  }
-
-  actualizarBooleano(campo: 'atiendeGenero' | 'asumidoMinistro', evento: Event): void {
-    const marcado = (evento.target as HTMLInputElement).checked;
-    this.formulario.update((actual) =>
-      campo === 'atiendeGenero'
-        ? { ...actual, atiendeGenero: marcado }
-        : { ...actual, asumidoMinistro: marcado },
-    );
-  }
-
-  actualizarHito(
-    campo: 'descripcion' | 'fecha' | 'fechaReal' | 'responsableTexto',
-    evento: Event,
-  ): void {
-    const valor = leerValor(evento);
-    if (campo === 'descripcion') {
-      this.hitoNuevo.update((actual) => ({ ...actual, descripcion: valor }));
-      return;
-    }
-    if (campo === 'fecha') {
-      this.hitoNuevo.update((actual) => ({ ...actual, fecha: valor }));
-      return;
-    }
-    if (campo === 'fechaReal') {
-      this.hitoNuevo.update((actual) => ({ ...actual, fechaReal: valor }));
-      return;
-    }
-    this.hitoNuevo.update((actual) => ({ ...actual, responsableTexto: valor }));
-  }
 
   /**
-   * `Cumplido` exige fecha real: se precarga la de hoy al elegir el estado y el
-   * usuario puede corregirla antes de guardar.
+   * Alta en tres bloques (RF-05): crea o usa el espacio de diálogo, vincula a
+   * los actores participantes y registra los compromisos asumidos uno a uno.
    */
-  actualizarEstadoHitoNuevo(evento: Event): void {
-    const valor = leerValor(evento);
-    if (!this.esEstadoHito(valor)) return;
-    this.hitoNuevo.update((actual) => ({
-      ...actual,
-      estado: valor,
-      fechaReal: valor === 'Cumplido' && !actual.fechaReal ? hoyIso() : actual.fechaReal,
-    }));
-  }
+  private async guardarAlta(): Promise<void> {
+    if (this.guardando()) return;
 
-  async guardar(): Promise<void> {
-    if (!this.puedeModificar()) {
-      this.editError.set(
-        this.modoAlta()
-          ? 'No tiene permisos para registrar compromisos.'
-          : 'No tiene permisos para modificar este compromiso.',
-      );
+    const modo = this.modoEspacio();
+    const espacioForm = this.formularioEspacio();
+    if (modo === 'existente' && !this.espacioElegido()) {
+      this.editError.set('Seleccione el espacio de diálogo existente.');
       return;
     }
-
-    const form = this.formulario();
-    const accion = form.accion.trim();
-    if (!accion) {
-      this.editError.set('La acción comprometida es obligatoria.');
-      return;
+    if (modo === 'nuevo') {
+      if (!espacioForm.nombre.trim()) {
+        this.editError.set('El nombre del espacio es obligatorio.');
+        return;
+      }
+      if (!espacioForm.tipoEspacio) {
+        this.editError.set('Seleccione el tipo de espacio.');
+        return;
+      }
+      if (!espacioForm.tipoDocumento || !espacioForm.documentoBase64) {
+        this.editError.set(
+          'El documento de respaldo requiere tipo de documento y archivo adjunto.',
+        );
+        return;
+      }
     }
 
-    if (this.modoAlta()) {
-      const caso = this.casoElegido();
-      if (!caso?.codigo) {
-        this.editError.set('Seleccione el caso al que pertenece el compromiso.');
+    const borradores = this.compromisosBorrador().filter(
+      (borrador) => borrador.accion.trim().length > 0,
+    );
+    if (borradores.length === 0) {
+      this.editError.set('Registre al menos un compromiso con su redacción.');
+      return;
+    }
+    for (const borrador of borradores) {
+      if (!(TIPOS_COMPROMISO as readonly string[]).includes(borrador.tipo)) {
+        this.editError.set('El tipo de compromiso no es válido.');
         return;
       }
-
-      // La demanda es obligatoria cuando el caso tiene alguna. Si el recurso
-      // falla o el caso no registra demandas, no se bloquea el alta.
-      if (this.estadoDemandas() === 'cargando' || this.estadoDemandas() === 'inactivo') {
-        this.editError.set('Cargando las demandas del caso; vuelva a intentarlo en un instante.');
-        return;
-      }
-      if (this.demandasCaso().length > 0 && !form.demandaId) {
+      if (this.demandasCaso().length > 0 && !borrador.demandaId) {
         this.editError.set('Seleccione la demanda que atiende el compromiso.');
         return;
       }
-    } else {
-      if (!form.unidad.trim()) {
-        this.editError.set('La unidad responsable es obligatoria.');
-        return;
-      }
-
-      if (!(ESTADOS_COMPROMISO as readonly string[]).includes(form.estado)) {
-        this.editError.set('El estado del compromiso no es válido.');
-        return;
-      }
-
-      if (!this.cabecera().id) {
-        this.editError.set('El compromiso no tiene identificador.');
-        return;
-      }
-    }
-
-    if (!(TIPOS_COMPROMISO as readonly string[]).includes(form.tipo)) {
-      this.editError.set('El tipo de compromiso no es válido.');
-      return;
-    }
-
-    const criterios = this.parsearCriterios(form.criteriosSmart);
-    if (!criterios.ok) {
-      this.editError.set('Los criterios SMART deben ser un objeto JSON válido.');
-      return;
     }
 
     this.guardando.set(true);
     this.editError.set(null);
-
     let creado = false;
-
     try {
-      if (this.modoAlta()) {
-        await firstValueFrom(
-          this.http.post<unknown>(urlApi('/v1/commitments'), this.cuerpoAlta(criterios.valor)),
-        );
-        creado = true;
-      } else {
-        const id = this.cabecera().id;
-        const cuerpo: Record<string, unknown> = {
-          accion,
-          tipo: form.tipo,
-          clasificacionAlcance: form.clasificacionAlcance || null,
-          formalVerbal: form.formalVerbal || null,
-          asumidoMinistro: form.asumidoMinistro,
-          estado: form.estado,
-          unidad: form.unidad.trim(),
-          nivelGobierno: form.nivelGobierno || null,
-          alcance: form.alcance || null,
-          atiendeGenero: form.atiendeGenero,
-          criteriosSmart: criterios.valor,
-          evidenciaUri: form.evidenciaUri.trim() || null,
-          fechaVencimiento: form.fechaVencimiento.trim() || null,
-          ...this.camposPuntoFocal(form),
+      let espacio = modo === 'existente' ? this.espacioElegido() : null;
+      if (modo === 'nuevo') {
+        const cuerpoEspacio: Record<string, unknown> = {
+          nombre: espacioForm.nombre.trim(),
+          tipoEspacio: espacioForm.tipoEspacio,
+        };
+        if (espacioForm.fechaSesion) cuerpoEspacio['fechaSesion'] = espacioForm.fechaSesion;
+        if (this.casoElegido()?.codigo) {
+          cuerpoEspacio['casoConflictoCode'] = this.casoElegido()?.codigo;
+        }
+        if (espacioForm.nivelGobierno) cuerpoEspacio['nivelGobierno'] = espacioForm.nivelGobierno;
+        if (espacioForm.alcance) cuerpoEspacio['alcance'] = espacioForm.alcance;
+        if (espacioForm.region) cuerpoEspacio['region'] = espacioForm.region;
+        if (espacioForm.provincia) cuerpoEspacio['provincia'] = espacioForm.provincia;
+        if (espacioForm.distrito) cuerpoEspacio['distrito'] = espacioForm.distrito;
+        if (espacioForm.distritoId !== null) cuerpoEspacio['distritoId'] = espacioForm.distritoId;
+        cuerpoEspacio['documentoRespaldo'] = {
+          tipo: espacioForm.tipoDocumento,
+          titulo: `Documento de respaldo — ${espacioForm.nombre.trim()}`,
+          nombre: espacioForm.documentoNombre || 'documento-de-respaldo',
+          mime: espacioForm.documentoMime || undefined,
+          contenidoBase64: espacioForm.documentoBase64,
         };
 
-        if (form.fechaInicio.trim()) {
-          cuerpo['fechaInicio'] = form.fechaInicio.trim();
-        }
-
-        await firstValueFrom(
-          this.http.patch<unknown>(urlApi(`/v1/commitments/${encodeURIComponent(id)}`), cuerpo),
+        const respuesta = await firstValueFrom(
+          this.http.post<unknown>(urlApi('/v1/commitments/espacios'), cuerpoEspacio),
         );
-        this.editando.set(false);
-        this.recurso.recargar();
-        this.historialRecurso.recargar();
-        this.actualizado.emit();
+        espacio = aEspacioDialogo(respuesta);
       }
+      if (!espacio) throw new Error('No se pudo determinar el espacio de diálogo.');
+
+      const actores = this.actoresBorrador();
+      if (actores.length > 0) {
+        await firstValueFrom(
+          this.http.post<unknown>(
+            urlApi(`/v1/commitments/espacios/${encodeURIComponent(espacio.codigo)}/actores`),
+            {
+              actores: actores.map((actor) => ({
+                actorId: actor.actorId,
+                institucion: actor.institucion.trim() || undefined,
+                cargo: actor.cargo.trim() || undefined,
+                rol: actor.rol,
+                contacto: actor.contacto.trim() || undefined,
+              })),
+            },
+          ),
+        );
+      }
+
+      const casoCode = espacio.casoCodigo;
+      if (!casoCode) {
+        throw new Error('El espacio de diálogo no tiene caso espejo asociado.');
+      }
+      for (const borrador of borradores) {
+        const cuerpo: Record<string, unknown> = {
+          casoCode,
+          accion: borrador.accion.trim(),
+          tipo: borrador.tipo,
+          atiendeGenero: borrador.atiendeGenero,
+        };
+        if (borrador.descripcionInicial.trim()) {
+          cuerpo['descripcionInicial'] = borrador.descripcionInicial.trim();
+        }
+        if (borrador.unidad.trim()) cuerpo['unidad'] = borrador.unidad.trim();
+        if (borrador.demandaId) cuerpo['demandaId'] = borrador.demandaId;
+        if (borrador.iaExtraccionId) {
+          cuerpo['iaExtraccionId'] = borrador.iaExtraccionId;
+          if (borrador.iaCamposAprobados && borrador.iaCamposAprobados.length > 0) {
+            cuerpo['iaCamposAprobados'] = borrador.iaCamposAprobados;
+          }
+        }
+        await firstValueFrom(
+          this.http.post<unknown>(urlApi('/v1/commitments'), cuerpo),
+        );
+      }
+      creado = true;
     } catch (fallo) {
-      this.editError.set(this.modoAlta() ? aErrorApi(fallo).message : this.mensajeDeError(fallo));
+      this.editError.set(aErrorApi(fallo).message);
     } finally {
       this.guardando.set(false);
     }
@@ -1151,214 +2575,23 @@ export class CompromisoPanelComponent {
     if (creado) this.creado.emit();
   }
 
-  /**
-   * Cuerpo de `POST /api/v1/commitments`. El servidor exige `accion` y una
-   * referencia de caso, genera el código y deriva el estado inicial
-   * (`Por iniciar`), así que no se envía `estado`. Sólo viajan los campos con
-   * valor y los que `createCommitment` lee de verdad.
-   */
-  private cuerpoAlta(criterios: unknown): Record<string, unknown> {
-    const form = this.formulario();
-    const caso = this.casoElegido();
-    const cuerpo: Record<string, unknown> = {
-      casoCode: caso?.codigo ?? '',
-      accion: form.accion.trim(),
-      tipo: form.tipo,
-      atiendeGenero: form.atiendeGenero,
-      asumidoMinistro: form.asumidoMinistro,
-    };
-
-    if (form.demandaId) cuerpo['demandaId'] = form.demandaId;
-
-    const unidad = form.unidad.trim();
-    if (unidad) cuerpo['unidad'] = unidad;
-    if (form.clasificacionAlcance) cuerpo['clasificacionAlcance'] = form.clasificacionAlcance;
-    if (form.formalVerbal) cuerpo['formalVerbal'] = form.formalVerbal;
-    if (form.nivelGobierno) cuerpo['nivelGobierno'] = form.nivelGobierno;
-    if (form.alcance) cuerpo['alcance'] = form.alcance;
-
-    const evidenciaUri = form.evidenciaUri.trim();
-    if (evidenciaUri) cuerpo['evidenciaUri'] = evidenciaUri;
-
-    const fechaInicio = form.fechaInicio.trim();
-    if (fechaInicio) cuerpo['fechaInicio'] = fechaInicio;
-
-    const fechaVencimiento = form.fechaVencimiento.trim();
-    if (fechaVencimiento) cuerpo['fechaVencimiento'] = fechaVencimiento;
-
-    if (criterios !== null) cuerpo['criteriosSmart'] = criterios;
-
-    // El punto focal viaja por una sola vía: cuenta o texto libre, nunca ambas.
-    const usuarioId = form.puntoFocalUsuarioId.trim();
-    const textoPuntoFocal = form.puntoFocalTexto.trim();
-    if (usuarioId) cuerpo['puntoFocalUsuarioId'] = usuarioId;
-    else if (textoPuntoFocal) cuerpo['puntoFocalTexto'] = textoPuntoFocal;
-
-    return cuerpo;
-  }
-
-  /**
-   * Campos del punto focal para el `PATCH`: se envía la vía elegida y se limpia
-   * la contraria si el registro traía valor, para no dejar ambos poblados.
-   */
-  private camposPuntoFocal(form: FormularioCompromiso): Record<string, unknown> {
-    const usuarioId = form.puntoFocalUsuarioId.trim();
-    const textoLibre = form.puntoFocalTexto.trim();
-    const actual = this.cabecera();
-
-    if (usuarioId) {
-      const cambios: Record<string, unknown> = { puntoFocalUsuarioId: usuarioId };
-      if (actual.puntoFocalTexto) cambios['puntoFocalTexto'] = null;
-      return cambios;
-    }
-
-    const cambios: Record<string, unknown> = { puntoFocalTexto: textoLibre || null };
-    if (actual.puntoFocalUsuarioId) cambios['puntoFocalUsuarioId'] = null;
-    return cambios;
-  }
-
-  async anadirHito(): Promise<void> {
+  async guardar(): Promise<void> {
     if (!this.puedeModificar()) {
-      this.hitosError.set('No tiene permisos para modificar este compromiso.');
+      this.editError.set('No tiene permisos para registrar compromisos.');
       return;
     }
-
-    const form = this.hitoNuevo();
-    const descripcion = form.descripcion.trim();
-    if (!descripcion) {
-      this.hitosError.set('La descripción del hito es obligatoria.');
-      return;
-    }
-
-    if (form.estado === 'Cumplido' && !form.fechaReal.trim()) {
-      this.hitosError.set('La fecha real es obligatoria para un hito cumplido.');
-      return;
-    }
-
-    const id = this.cabecera().id;
-    if (!id) {
-      this.hitosError.set('El compromiso no tiene identificador.');
-      return;
-    }
-
-    const cuerpo: Record<string, unknown> = {
-      descripcion,
-      estado: form.estado,
-    };
-    if (form.fecha.trim()) cuerpo['fecha'] = form.fecha.trim();
-    if (form.fechaReal.trim()) cuerpo['fechaReal'] = form.fechaReal.trim();
-    if (form.responsableTexto.trim()) {
-      cuerpo['responsableTexto'] = form.responsableTexto.trim();
-    }
-
-    this.hitoGuardando.set(true);
-    this.hitosError.set(null);
-
-    try {
-      await firstValueFrom(
-        this.http.post<unknown>(urlApi(`/v1/commitments/${encodeURIComponent(id)}/hitos`), cuerpo),
-      );
-      this.hitoNuevo.set({
-        descripcion: '',
-        fecha: '',
-        fechaReal: '',
-        estado: 'Registrado',
-        responsableTexto: '',
-      });
-      this.recurso.recargar();
-      this.historialRecurso.recargar();
-      this.actualizado.emit();
-    } catch (fallo) {
-      this.hitosError.set(this.mensajeDeError(fallo, 'Revise la fecha real del hito.'));
-    } finally {
-      this.hitoGuardando.set(false);
-    }
+    await this.guardarAlta();
   }
 
-  async cambiarEstadoHito(hito: Hito, evento: Event): Promise<void> {
-    const select = evento.target as HTMLSelectElement;
-    const nuevo = select.value;
-
-    if (!this.esEstadoHito(nuevo) || nuevo === hito.estado) return;
-
-    if (!this.puedeModificar()) {
-      select.value = hito.estado;
-      this.hitosError.set('No tiene permisos para modificar este compromiso.');
-      return;
-    }
-
-    const id = this.cabecera().id;
-    if (!id) {
-      select.value = hito.estado;
-      this.hitosError.set('El compromiso no tiene identificador.');
-      return;
-    }
-
-    this.hitoCambiando.set(hito.id);
-    this.hitosError.set(null);
-
-    try {
-      await firstValueFrom(
-        this.http.patch<unknown>(
-          urlApi(`/v1/commitments/${encodeURIComponent(id)}/hitos/${encodeURIComponent(hito.id)}`),
-          { estado: nuevo },
-        ),
-      );
-      this.recurso.recargar();
-      this.historialRecurso.recargar();
-      this.actualizado.emit();
-    } catch (fallo) {
-      select.value = hito.estado;
-      this.hitosError.set(this.mensajeDeError(fallo));
-    } finally {
-      this.hitoCambiando.set(null);
-    }
-  }
-
-  async cambiarResponsableHito(hito: Hito, evento: Event): Promise<void> {
-    const input = evento.target as HTMLInputElement;
-    const nuevo = input.value.trim();
-    const actual = (hito.responsableTexto ?? '').trim();
-
-    if (nuevo === actual) return;
-
-    if (!this.puedeModificar()) {
-      input.value = actual;
-      this.hitosError.set('No tiene permisos para modificar este compromiso.');
-      return;
-    }
-
-    const id = this.cabecera().id;
-    if (!id) {
-      input.value = actual;
-      this.hitosError.set('El compromiso no tiene identificador.');
-      return;
-    }
-
-    this.hitoCambiando.set(hito.id);
-    this.hitosError.set(null);
-
-    try {
-      await firstValueFrom(
-        this.http.patch<unknown>(
-          urlApi(`/v1/commitments/${encodeURIComponent(id)}/hitos/${encodeURIComponent(hito.id)}`),
-          { responsableTexto: nuevo || null },
-        ),
-      );
-      this.recurso.recargar();
-      this.historialRecurso.recargar();
-      this.actualizado.emit();
-    } catch (fallo) {
-      input.value = actual;
-      this.hitosError.set(this.mensajeDeError(fallo));
-    } finally {
-      this.hitoCambiando.set(null);
-    }
-  }
 
   fechaTexto(valor: string | null | undefined): string {
     return formatearFecha(valor);
   }
+
+  fechaLarga(valor: string | null | undefined): string {
+    return formatearFechaLarga(valor);
+  }
+
 
   /**
    * Los códigos de hito son largos (`CS-..._COMP001_H001`); la línea de tiempo
@@ -1377,19 +2610,6 @@ export class CompromisoPanelComponent {
     return etiquetaNivelGobierno(valor ?? null);
   }
 
-  /** Item 16: etiqueta legible de la clasificación de alcance. */
-  clasificacionAlcanceTexto(valor: string | null | undefined): string {
-    return etiquetaClasificacionAlcance(valor);
-  }
-
-  /** Item 16: etiqueta legible del carácter formal o verbal. */
-  formalVerbalTexto(valor: string | null | undefined): string {
-    return etiquetaFormalVerbal(valor);
-  }
-
-  esAlcanceConocido(valor: string): boolean {
-    return this.alcancesFormulario().some((opcion) => opcion.valor === valor);
-  }
 
   esEnlace(uri: string | null): boolean {
     return uri ? /^https?:\/\//i.test(uri) : false;
@@ -1433,9 +2653,6 @@ export class CompromisoPanelComponent {
     }
   }
 
-  private esEstadoHito(valor: string): valor is EstadoHito {
-    return (ESTADOS_HITO as readonly string[]).includes(valor);
-  }
 
   /** `plazo_entrega` / `plazoEntrega` → «Plazo entrega», sin jerga en la ficha. */
   private etiquetaCriterio(clave: string): string {
@@ -1445,21 +2662,6 @@ export class CompromisoPanelComponent {
       .trim();
     if (!conEspacios) return clave;
     return conEspacios.charAt(0).toUpperCase() + conEspacios.slice(1);
-  }
-
-  private parsearCriterios(textoCrudo: string): ResultadoCriterios {
-    const limpio = textoCrudo.trim();
-    if (!limpio) return { ok: true, valor: null };
-
-    try {
-      const valor: unknown = JSON.parse(limpio);
-      if (typeof valor !== 'object' || valor === null || Array.isArray(valor)) {
-        return { ok: false };
-      }
-      return { ok: true, valor };
-    } catch {
-      return { ok: false };
-    }
   }
 
   private mensajeDeError(

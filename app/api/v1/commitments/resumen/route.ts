@@ -1,6 +1,8 @@
-import { jsonError } from "@/lib/db/errors";
-import { jsonOk, requireSession } from "@/lib/db/http";
+import { ApiError, jsonError } from "@/lib/db/errors";
+import { jsonOk, queryParams, requireSession } from "@/lib/db/http";
 import { getCommitmentsSummary } from "@/lib/db/repos/commitments";
+import { puedeVerTableroPolitico } from "@/lib/db/repos/commitments-reglas";
+import { leerRegionesParam } from "@/lib/db/repos/regiones-filtro";
 import { withSession } from "@/lib/db/tenant";
 
 export const runtime = "nodejs";
@@ -22,10 +24,23 @@ export const dynamic = "force-dynamic";
 export async function GET(request: Request) {
   try {
     const session = requireSession(request);
+    const params = queryParams(request);
+    const regiones = leerRegionesParam(params.get("regiones"));
+    const clase = params.get("clase")?.trim() || undefined;
+    if (
+      clase?.toLowerCase() === "all" &&
+      !puedeVerTableroPolitico(session.rol)
+    ) {
+      throw new ApiError(
+        403,
+        "Sin permiso para consultar el tablero político de todas las clases.",
+        "SIN_PERMISO",
+      );
+    }
 
     const summary = await withSession(
       { usuarioId: session.uid, rolCodigo: session.rol },
-      (client) => getCommitmentsSummary(client),
+      (client) => getCommitmentsSummary(client, regiones, { clase }),
     );
 
     return jsonOk(summary);

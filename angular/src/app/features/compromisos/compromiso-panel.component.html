@@ -9,10 +9,60 @@
   >
     <header class="drawer-head">
       <div>
-        <p class="micro-label">{{ modoAlta() ? 'Nuevo compromiso' : cabecera().codigo }}</p>
-        <h2 id="panel-compromiso-titulo">
-          {{ modoAlta() ? 'Registrar compromiso' : cabecera().accion }}
-        </h2>
+        @if (modoAlta()) {
+          <p class="micro-label">Nuevo compromiso</p>
+          <h2 id="panel-compromiso-titulo">Registrar compromiso</h2>
+        } @else {
+          <p class="micro-label">Redacción</p>
+          @if (editandoTitulo()) {
+            <div class="panel-titulo-edicion">
+              <input
+                id="panel-compromiso-titulo-input"
+                class="form-input panel-titulo-input"
+                type="text"
+                aria-label="Título del compromiso"
+                [value]="tituloBorrador()"
+                (input)="actualizarTituloBorrador($event)"
+                (keydown)="alTeclaTitulo($event)"
+              />
+              <button
+                type="button"
+                class="button-secondary"
+                [disabled]="guardandoTitulo()"
+                (click)="guardarTitulo()"
+              >
+                {{ guardandoTitulo() ? 'Guardando…' : 'Guardar' }}
+              </button>
+              <button
+                type="button"
+                class="button-secondary"
+                [disabled]="guardandoTitulo()"
+                (click)="cancelarEdicionTitulo()"
+              >
+                Cancelar
+              </button>
+            </div>
+          } @else {
+            <h2 id="panel-compromiso-titulo" class="panel-titulo">
+              {{ tituloActual() }}
+              @if (puedeModificar()) {
+                <button
+                  type="button"
+                  class="icon-button panel-titulo-editar"
+                  aria-label="Editar título"
+                  title="Editar título"
+                  (click)="iniciarEdicionTitulo()"
+                >
+                  <app-icono nombre="lapiz" [tamano]="16" />
+                </button>
+              }
+            </h2>
+          }
+          @if (tituloError(); as errorTitulo) {
+            <p class="form-error" role="alert">{{ errorTitulo }}</p>
+          }
+          <p class="micro-label">{{ cabecera().codigo }}</p>
+        }
       </div>
       <div class="panel-cabecera-acciones">
         @if (!formularioVisible()) {
@@ -26,15 +76,13 @@
               (accion)="anular.emit()"
             />
           }
-          @if (puedeModificar()) {
-            <app-boton-accion
-              icono="lapiz"
-              etiqueta="Modificar"
-              [ariaLabel]="'Modificar el compromiso ' + cabecera().codigo"
-              [titulo]="'Modificar el compromiso ' + cabecera().codigo"
-              (accion)="abrirEdicion()"
-            />
-          }
+          <app-boton-accion
+            icono="compartir"
+            etiqueta="Compartir"
+            [ariaLabel]="'Compartir el compromiso ' + cabecera().codigo"
+            [titulo]="'Compartir el compromiso ' + cabecera().codigo"
+            (accion)="compartir.emit()"
+          />
         }
         <button
           type="button"
@@ -60,243 +108,244 @@
           </div>
         }
 
-        <div class="panel-badges">
-          <span class="badge">{{ cabecera().tipo }}</span>
-          @if (cabecera().clasificacionAlcance) {
-            <span class="badge">
-              {{ clasificacionAlcanceTexto(cabecera().clasificacionAlcance) }}
-            </span>
-          }
-          @if (cabecera().formalVerbal) {
-            <span class="badge">{{ formalVerbalTexto(cabecera().formalVerbal) }}</span>
-          }
-          @if (cabecera().asumidoMinistro) {
-            <span class="badge badge-formal">{{ etiquetaAsumidoMinistro }}</span>
-          }
-          @if (cabecera().nivelGobierno) {
-            <span class="badge">{{ nivelTexto(cabecera().nivelGobierno) }}</span>
-          }
-          @if (cabecera().terminal) {
-            <span class="badge badge-archived">Estado terminal</span>
-          }
-          @if (cabecera().vencido) {
-            <span class="due-state due-vencido">Vencido</span>
-          }
-        </div>
-
-        <section class="detail-section" aria-labelledby="datos-compromiso">
-          <h3 id="datos-compromiso">Datos del compromiso</h3>
+        <section class="detail-section panel-cabecera-datos" aria-label="Cabecera del compromiso">
           <div class="detail-data-row">
             <div>
-              <span>Caso / Espacio de diálogo</span>
-              <strong>{{ casoTexto() }}</strong>
-              @if (detalle()?.caso?.estado; as estadoCaso) {
-                <small class="form-hint">Estado del caso: {{ estadoCaso }}</small>
-              }
-              @if (cabecera().mesaCodigo || cabecera().mesaTitulo) {
-                <small class="form-hint">
-                  Espacio de diálogo: {{ cabecera().mesaCodigo
-                  }}{{ cabecera().mesaCodigo && cabecera().mesaTitulo ? ' · ' : ''
-                  }}{{ cabecera().mesaTitulo }}
-                </small>
-              }
-            </div>
-            <div>
-              <span>Área responsable</span>
-              <strong>{{ cabecera().unidad || '—' }}</strong>
-              <small class="form-hint">
-                Institución: {{ institucionTexto() }}
-                @if (!institucion()) {
-                  · la API aún no expone la entidad de la oficina responsable
+              <span>Priorizado</span>
+              <strong>
+                @if (cabecera().priorizado) {
+                  <span class="badge-priorizado">
+                    {{ cabecera().priorizadoOrigen === 'AUTOMATICO' ? 'Sí (automático)' : 'Sí' }}
+                  </span>
+                } @else {
+                  <span class="badge-no-priorizado">No</span>
                 }
-              </small>
-              @if (!cabecera().unidad && (cabecera().puntoFocal || cabecera().puntoFocalTexto)) {
-                <small class="form-hint">Sin área registrada; el punto focal va aparte.</small>
-              }
+              </strong>
             </div>
             <div>
-              <span>Punto focal</span>
-              <strong>{{ etiquetaPuntoFocal(cabecera()) }}</strong>
+              <span>Última actualización</span>
+              <strong>{{ fechaLarga(cabecera().ultimaActualizacion) }}</strong>
             </div>
             <div>
-              <span>Redacción</span>
-              <strong>{{ cabecera().accion }}</strong>
-            </div>
-            <div>
-              <span>Fuente</span>
-              <strong>{{ fuenteTexto() }}</strong>
-              @if (fuente()?.fecha; as fechaFuente) {
-                <small class="form-hint">{{ fechaTexto(fechaFuente) }}</small>
-              }
-            </div>
-            <div>
-              <span>Fecha</span>
-              <strong>{{ fechaTexto(cabecera().fechaInicio) }}</strong>
-              @if (cabecera().fechaInicio) {
-                <small class="form-hint">Fecha de inicio</small>
-              }
-            </div>
-            <div>
-              <span>Plazo</span>
-              @if (vencimiento().fecha; as fechaPlazo) {
-                <strong>{{ fechaTexto(fechaPlazo) }}</strong>
-                <span [class]="'due-state ' + situacion().clase">{{ situacion().etiqueta }}</span>
-                <small class="form-hint">
-                  {{
-                    vencimiento().origen === 'manual' ? 'Fecha manual' : 'Derivada del próximo hito'
-                  }}
-                </small>
+              <span>Cadencia</span>
+              @if (esVigente()) {
+                <strong>
+                  {{ etiquetaCadencia(cabecera().clase, cabecera().cadenciaMeses, cabecera().cadenciaDias) }}
+                </strong>
+                @if (cadenciaVencida()) {
+                  <span class="badge-vencido">Vencido</span>
+                }
               } @else {
                 <strong>—</strong>
-                <small class="form-hint">Sin fecha de vencimiento registrada.</small>
               }
             </div>
+          </div>
+          <div class="detail-data-row">
             <div>
-              <span>Estado de cumplimiento</span>
-              <strong
-                class="commit-status"
-                [class.commit-cumplido]="cumplimiento() === 'Cumplido'"
-                [class.commit-en-curso]="cumplimiento() === 'En proceso'"
-                [class.commit-paralizado]="cumplimiento() === 'No cumplido'"
-              >
-                {{ cumplimiento() }}
+              <span>Región</span>
+              <strong>{{ cabecera().region || '—' }}</strong>
+            </div>
+            <div class="panel-area-responsable">
+              <span>Área / Dirección / Institución responsable</span>
+              <strong class="panel-area-valor">
+                {{ cabecera().unidad || '—' }}
+                <button
+                  type="button"
+                  class="icon-button panel-punto-focal-info"
+                  aria-label="Ver punto focal"
+                  title="Punto focal"
+                  [attr.aria-expanded]="puntoFocalAbierto()"
+                  (click)="alternarPuntoFocal()"
+                >
+                  <app-icono nombre="info" [tamano]="15" />
+                </button>
               </strong>
-              @if (motivoCumplimiento(); as motivoEstado) {
-                <small class="form-hint">{{ motivoEstado }}</small>
-              }
-            </div>
-            <div>
-              <span>Estado de hitos / validación</span>
-              <strong>{{ hitosResumen() }}</strong>
-              @if (validacionResumen(); as validacion) {
-                <small class="form-hint">{{ validacion }}</small>
-              }
-            </div>
-          </div>
-
-          <div class="panel-linea">
-            <span class="form-label">Evidencia</span>
-            @if (cabecera().evidenciaUri; as evidencia) {
-              @if (esEnlace(evidencia)) {
-                <a [href]="evidencia" target="_blank" rel="noopener">{{ evidencia }}</a>
-              } @else {
-                <span>{{ evidencia }}</span>
-              }
-            } @else {
-              <span class="form-hint">Sin evidencia registrada.</span>
-            }
-          </div>
-
-          <div class="panel-linea">
-            <span class="form-label">Clasificación y vínculos</span>
-            <dl class="criterios-lista">
-              <div>
-                <dt>Tipo de compromiso <app-glosario termino="tipo-compromiso" /></dt>
-                <dd>{{ cabecera().tipo }}</dd>
-              </div>
-              <div>
-                <dt>Nivel de gobierno <app-glosario termino="nivel-gobierno" /></dt>
-                <dd>{{ nivelTexto(cabecera().nivelGobierno) }}</dd>
-              </div>
-              <div>
-                <dt>Alcance (registrado)</dt>
-                <dd>
-                  {{ cabecera().alcance || '—' }} · se registra a mano, no se deriva de la región.
-                </dd>
-              </div>
-              <div>
-                <dt>Demanda que atiende</dt>
-                <dd>{{ etiquetaDemanda(cabecera()) }}</dd>
-              </div>
-              <div>
-                <dt>Brecha de género</dt>
-                <dd>{{ cabecera().atiendeGenero ? 'Sí' : 'No' }}</dd>
-              </div>
-            </dl>
-          </div>
-
-          @if (criteriosLegibles(); as criteriosVista) {
-            <div class="panel-linea">
-              <span class="form-label">Criterios SMART</span>
-              <dl class="criterios-lista">
-                @for (criterio of criteriosVista; track criterio.clave) {
-                  <div>
-                    <dt>{{ criterio.clave }}</dt>
-                    <dd>{{ criterio.valor }}</dd>
+              @if (puntoFocalAbierto()) {
+                <div class="punto-focal-popover" role="dialog" aria-label="Punto focal">
+                  <div class="punto-focal-cabecera">
+                    <strong>Punto focal</strong>
+                    <button
+                      type="button"
+                      class="icon-button"
+                      aria-label="Cerrar punto focal"
+                      (click)="alternarPuntoFocal()"
+                    >
+                      <app-icono nombre="cerrar" [tamano]="14" />
+                    </button>
                   </div>
-                }
-              </dl>
+                  @if (puntoFocalActores().length > 0) {
+                    <ul class="punto-focal-lista">
+                      @for (actor of puntoFocalActores(); track actor.id) {
+                        <li>
+                          <strong>{{ actor.nombre }}</strong>
+                          @if (actor.cargo || actor.organizacion) {
+                            <span class="form-hint">
+                              {{ actor.cargo || ''
+                              }}{{ actor.cargo && actor.organizacion ? ' · ' : ''
+                              }}{{ actor.organizacion || '' }}
+                            </span>
+                          }
+                          <span class="punto-focal-contacto">
+                            Contacto: {{ contactoPuntoFocal(actor) }}
+                          </span>
+                        </li>
+                      }
+                    </ul>
+                  } @else {
+                    <p class="punto-focal-nombre">{{ puntoFocalTexto() }}</p>
+                    <p class="form-hint">Contacto: —</p>
+                  }
+                  @if (puedeModificar()) {
+                    @if (editandoPuntoFocal()) {
+                      <div class="punto-focal-edicion">
+                        <label class="form-label" for="panel-punto-focal-input">
+                          Nombre del punto focal
+                        </label>
+                        <input
+                          id="panel-punto-focal-input"
+                          class="form-input"
+                          type="text"
+                          [value]="puntoFocalBorrador()"
+                          (input)="actualizarPuntoFocalBorrador($event)"
+                        />
+                        @if (puntoFocalError(); as errorPuntoFocal) {
+                          <p class="form-error" role="alert">{{ errorPuntoFocal }}</p>
+                        }
+                        <div class="punto-focal-acciones">
+                          <button
+                            type="button"
+                            class="button-secondary"
+                            [disabled]="guardandoPuntoFocal()"
+                            (click)="cancelarEdicionPuntoFocal()"
+                          >
+                            Cancelar
+                          </button>
+                          <button
+                            type="button"
+                            class="button-primary"
+                            [disabled]="guardandoPuntoFocal()"
+                            (click)="guardarPuntoFocal()"
+                          >
+                            {{ guardandoPuntoFocal() ? 'Guardando…' : 'Guardar' }}
+                          </button>
+                        </div>
+                      </div>
+                    } @else {
+                      <div class="punto-focal-acciones">
+                        @if (puntoFocalActores().length > 0) {
+                          <button
+                            type="button"
+                            class="button-secondary"
+                            (click)="abrirActoresVinculados()"
+                          >
+                            Editar en Actores vinculados
+                          </button>
+                        } @else {
+                          <button
+                            type="button"
+                            class="button-secondary"
+                            (click)="iniciarEdicionPuntoFocal()"
+                          >
+                            Editar
+                          </button>
+                        }
+                      </div>
+                    }
+                  }
+                </div>
+              }
             </div>
-          }
-        </section>
-
-        <section class="detail-section" aria-labelledby="adjuntos-compromiso">
-          <h3 id="adjuntos-compromiso">Adjuntos del compromiso</h3>
-          <p class="form-hint">Archivos que respaldan el compromiso y sus hitos.</p>
-          <app-adjuntos-panel
-            entidadTipo="compromiso"
-            [entidadId]="cabecera().id"
-            titulo="Adjuntos del compromiso"
-            [editable]="puedeModificar()"
-          />
-        </section>
-      }
-
-      @if (formularioVisible()) {
-        <section
-          class="detail-section"
-          [class.form-alta]="modoAlta()"
-          aria-labelledby="editar-compromiso"
-        >
-          <div class="detail-section-title">
             <div>
-              <h3 id="editar-compromiso">
-                {{ modoAlta() ? 'Datos del nuevo compromiso' : 'Modificar compromiso' }}
-              </h3>
+              <span>Tipo de compromiso / acción</span>
+              <strong>{{ cabecera().tipo }}</strong>
             </div>
           </div>
-
-          @if (editError(); as errorEdicion) {
-            <p class="form-error" role="alert">{{ errorEdicion }}</p>
+          @if (clase() === 'multisectorial') {
+            <div class="detail-data-row">
+              <div>
+                <span>Mesa de origen</span>
+                <strong>
+                  {{ cabecera().mesaCodigo || '—' }}
+                  {{ cabecera().mesaCodigo && cabecera().mesaTitulo ? ' · ' : '' }}
+                  {{ cabecera().mesaTitulo || '' }}
+                </strong>
+              </div>
+            </div>
           }
-
-          @if (modoAlta()) {
-            <div class="form-field panel-campo-ancho">
-              <label class="form-label" for="comp-caso">Caso</label>
-              @if (casoElegido(); as casoSel) {
+          @if (clase() === 'accion_sensible') {
+            <div class="detail-data-row">
+              <div>
+                <span>Madurez probatoria</span>
+                <strong>{{ etiquetaMadurez(cabecera().madurezProbatoria) }}</strong>
+              </div>
+            </div>
+          }
+          <div class="detail-data-row panel-caso-vinculado">
+            <div>
+              <span>Caso vinculado</span>
+              @if (casoVinculado(); as caso) {
+                <strong>
+                  @if (caso.id) {
+                    <a [routerLink]="['/casos', caso.id]">{{ casoTexto() }}</a>
+                  } @else {
+                    {{ casoTexto() }}
+                  }
+                </strong>
+                @if (detalle()?.caso?.estado; as estadoCaso) {
+                  <small class="form-hint">Estado del caso: {{ estadoCaso }}</small>
+                }
+              } @else {
+                <strong>Sin caso vinculado</strong>
+              }
+              @if (puedeModificar() && !editandoCaso()) {
+                <button
+                  type="button"
+                  class="button-secondary"
+                  (click)="iniciarEdicionCaso()"
+                >
+                  {{ casoVinculado() ? 'Cambiar caso' : 'Vincular caso' }}
+                </button>
+              }
+            </div>
+          </div>
+          @if (editandoCaso()) {
+            <div class="panel-caso-edicion">
+              <h4>Vincular caso</h4>
+              @if (casoVinculoElegido(); as casoSel) {
                 <div class="panel-caso-elegido">
                   <div class="panel-caso-elegido-copia">
                     <span class="panel-caso-codigo">{{ casoSel.codigo }}</span>
                     <span class="panel-caso-titulo">{{ casoSel.titulo }}</span>
                     <span class="panel-caso-region">{{ casoSel.region || 'Sin región' }}</span>
                   </div>
-                  <button type="button" class="button-secondary" (click)="quitarCaso()">
+                  <button type="button" class="button-secondary" (click)="quitarCasoVinculo()">
                     Quitar
                   </button>
                 </div>
               } @else {
+                <label class="form-label" for="panel-caso-vinculo-buscar">Buscar caso</label>
                 <input
-                  id="comp-caso"
+                  id="panel-caso-vinculo-buscar"
                   class="form-input"
                   type="search"
                   placeholder="Buscar caso por código o título"
-                  [value]="busquedaCaso()"
-                  (input)="buscarCaso($event)"
+                  [value]="busquedaCasoVinculo()"
+                  (input)="buscarCasoVinculo($event)"
                 />
-                @if (estadoCasos() === 'cargando' || estadoCasos() === 'inactivo') {
+                @if (estadoCasosVinculo() === 'cargando' || estadoCasosVinculo() === 'inactivo') {
                   <p class="form-hint" role="status">Buscando casos…</p>
-                } @else if (estadoCasos() === 'error') {
-                  <p class="form-error" role="alert">{{ errorCasos()?.message }}</p>
-                } @else if (casosEncontrados().length === 0) {
+                } @else if (estadoCasosVinculo() === 'error') {
+                  <p class="form-error" role="alert">{{ errorCasosVinculo()?.message }}</p>
+                } @else if (casosVinculoEncontrados().length === 0) {
                   <p class="form-hint">Sin casos para la búsqueda.</p>
                 } @else {
                   <ul class="panel-caso-lista">
-                    @for (casoSugerido of casosEncontrados(); track casoSugerido.id) {
+                    @for (casoSugerido of casosVinculoEncontrados(); track casoSugerido.id) {
                       <li>
                         <button
                           type="button"
                           class="panel-caso-opcion"
-                          (click)="elegirCaso(casoSugerido)"
+                          (click)="elegirCasoVinculo(casoSugerido)"
                         >
                           <span class="panel-caso-codigo">{{ casoSugerido.codigo }}</span>
                           <span class="panel-caso-titulo">{{ casoSugerido.titulo }}</span>
@@ -309,548 +358,153 @@
                   </ul>
                 }
               }
+              @if (errorCasoVinculo(); as errorCaso) {
+                <p class="form-error" role="alert">{{ errorCaso }}</p>
+              }
+              <div class="panel-cabecera-acciones">
+                <button
+                  type="button"
+                  class="button-secondary"
+                  [disabled]="guardandoCasoVinculo()"
+                  (click)="cancelarEdicionCaso()"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="button"
+                  class="button-primary"
+                  [disabled]="guardandoCasoVinculo() || !puedeGuardarCasoVinculo()"
+                  (click)="guardarCasoVinculo()"
+                >
+                  {{
+                    guardandoCasoVinculo()
+                      ? 'Guardando…'
+                      : casoVinculoElegido()
+                        ? 'Guardar caso'
+                        : casoVinculado()
+                          ? 'Desvincular caso'
+                          : 'Guardar caso'
+                  }}
+                </button>
+              </div>
             </div>
           }
-
-          @if (modoAlta() && casoElegido()) {
-            <div class="form-field panel-campo-ancho">
-              <label class="form-label" for="comp-demanda">Demanda que atiende</label>
-              @if (estadoDemandas() === 'cargando' || estadoDemandas() === 'inactivo') {
-                <p class="form-hint" role="status">Cargando las demandas del caso…</p>
-              } @else if (estadoDemandas() === 'error') {
-                <p class="form-error" role="alert">No se pudieron cargar las demandas del caso.</p>
-              } @else if (demandasCaso().length === 0) {
-                <p class="form-hint">El caso no tiene demandas registradas.</p>
-              } @else {
-                <select
-                  id="comp-demanda"
-                  class="form-select"
-                  (change)="actualizarTexto('demandaId', $event)"
-                >
-                  <option value="" [selected]="!formulario().demandaId">
-                    Seleccione una demanda
-                  </option>
-                  @for (demanda of demandasCaso(); track demanda.id) {
-                    <option [value]="demanda.id" [selected]="demanda.id === formulario().demandaId">
-                      {{ etiquetaDemandaCaso(demanda) }}
-                    </option>
-                  }
-                </select>
-              }
-            </div>
-          }
-
-          <div class="form-grid">
-            <div class="form-field form-campo panel-campo-ancho">
-              <label class="form-label" for="comp-accion">Acción comprometida</label>
-              <textarea
-                id="comp-accion"
-                class="form-textarea"
-                rows="3"
-                [value]="formulario().accion"
-                (input)="actualizarTexto('accion', $event)"
-              ></textarea>
-            </div>
-
-            <div class="form-field form-campo">
-              <label class="form-label" for="comp-inicio">Fecha de inicio</label>
-              <input
-                id="comp-inicio"
-                class="form-input"
-                type="date"
-                [value]="formulario().fechaInicio"
-                (input)="actualizarTexto('fechaInicio', $event)"
-              />
-            </div>
-
-            <div class="form-field form-campo">
-              <label class="form-label" for="comp-vencimiento"> Fecha de vencimiento </label>
-              <input
-                id="comp-vencimiento"
-                class="form-input"
-                type="date"
-                [value]="formulario().fechaVencimiento"
-                (input)="actualizarTexto('fechaVencimiento', $event)"
-              />
-              @if (!modoAlta()) {
-                @if (avisoFecha(); as avisoVencimiento) {
-                  <p class="panel-aviso" role="alert">{{ avisoVencimiento }}</p>
-                } @else if (proximoHito(); as siguienteHito) {
-                  <p class="form-hint">
-                    Vacío: se usará la fecha del próximo hito ({{ fechaTexto(siguienteHito.fecha) }}
-                    ).
-                  </p>
-                } @else {
-                  <p class="form-hint">Sin fecha manual no hay próximo hito del que derivarla.</p>
-                }
-              } @else {
-                <p class="form-hint">Opcional; no se deriva de ningún hito.</p>
-              }
-            </div>
-
-            <div class="form-field form-campo">
-              <label class="form-label" for="comp-tipo">Tipo de compromiso</label>
-              <select id="comp-tipo" class="form-select" (change)="actualizarTexto('tipo', $event)">
-                @for (tipo of tiposCompromiso; track tipo) {
-                  <option [value]="tipo" [selected]="tipo === formulario().tipo">
-                    {{ tipo }}
-                  </option>
-                }
-              </select>
-            </div>
-
-            <div class="form-field form-campo">
-              <label class="form-label" for="comp-clasificacion-alcance">
-                Clasificación del alcance
-              </label>
-              <select
-                id="comp-clasificacion-alcance"
-                class="form-select"
-                (change)="actualizarTexto('clasificacionAlcance', $event)"
-              >
-                <option value="" [selected]="!formulario().clasificacionAlcance">
-                  Sin declarar
-                </option>
-                @for (clasificacion of clasificacionesAlcance; track clasificacion.valor) {
-                  <option
-                    [value]="clasificacion.valor"
-                    [selected]="clasificacion.valor === formulario().clasificacionAlcance"
-                  >
-                    {{ clasificacion.etiqueta }}
-                  </option>
-                }
-              </select>
-            </div>
-
-            <div class="form-field form-campo">
-              <label class="form-label" for="comp-formal-verbal">Carácter del compromiso</label>
-              <select
-                id="comp-formal-verbal"
-                class="form-select"
-                (change)="actualizarTexto('formalVerbal', $event)"
-              >
-                <option value="" [selected]="!formulario().formalVerbal">Sin declarar</option>
-                @for (forma of formasVerbales; track forma.valor) {
-                  <option
-                    [value]="forma.valor"
-                    [selected]="forma.valor === formulario().formalVerbal"
-                  >
-                    {{ forma.etiqueta }}
-                  </option>
-                }
-              </select>
-            </div>
-
-            <div class="form-field form-campo">
-              <span class="form-label">Asumido por el Señor Ministro</span>
-              <label class="panel-check">
-                <input
-                  type="checkbox"
-                  [checked]="formulario().asumidoMinistro"
-                  (change)="actualizarBooleano('asumidoMinistro', $event)"
-                />
-                Compromiso asumido por el Señor Ministro
-              </label>
-            </div>
-
-            <div class="form-field form-campo">
-              <label class="form-label" for="comp-nivel">Nivel de gobierno</label>
-              <select
-                id="comp-nivel"
-                class="form-select"
-                (change)="actualizarTexto('nivelGobierno', $event)"
-              >
-                <option value="" [selected]="!formulario().nivelGobierno">Sin especificar</option>
-                @for (nivel of nivelesGobierno; track nivel) {
-                  <option [value]="nivel" [selected]="nivel === formulario().nivelGobierno">
-                    {{ nivelTexto(nivel) }}
-                  </option>
-                }
-                @if (
-                  formulario().nivelGobierno &&
-                  !nivelesGobierno.includes(formulario().nivelGobierno)
-                ) {
-                  <option [value]="formulario().nivelGobierno" selected>
-                    {{ nivelTexto(formulario().nivelGobierno) }}
-                  </option>
-                }
-              </select>
-            </div>
-
-            @if (!modoAlta()) {
-              <div class="form-field form-campo">
-                <label class="form-label" for="comp-estado">Estado</label>
-                <select
-                  id="comp-estado"
-                  class="form-select"
-                  (change)="actualizarTexto('estado', $event)"
-                >
-                  @for (estado of estadosCompromiso; track estado) {
-                    <option [value]="estado" [selected]="estado === formulario().estado">
-                      {{ estado }}
-                    </option>
-                  }
-                </select>
-              </div>
-            }
-
-            <div class="form-field form-campo">
-              <label class="form-label" for="comp-unidad">Unidad responsable</label>
-              @if (unidadesFormulario().length > 0) {
-                <select
-                  id="comp-unidad"
-                  class="form-select"
-                  (change)="actualizarTexto('unidad', $event)"
-                >
-                  <option value="" [selected]="!formulario().unidad">Seleccione una unidad</option>
-                  @for (unidad of unidadesFormulario(); track unidad.valor) {
-                    <option
-                      [value]="unidad.valor"
-                      [selected]="unidad.valor === formulario().unidad"
-                    >
-                      {{ unidad.etiqueta }}
-                    </option>
-                  }
-                </select>
-              } @else {
-                <input
-                  id="comp-unidad"
-                  class="form-input"
-                  [value]="formulario().unidad"
-                  (input)="actualizarTexto('unidad', $event)"
-                  placeholder="Siglas de la unidad"
-                />
-              }
-              @if (modoAlta()) {
-                <p class="form-hint">Opcional: vacío usa la unidad responsable del caso.</p>
-              }
-            </div>
-
-            <div class="form-field form-campo">
-              <label class="form-label" for="comp-punto-focal">Punto focal</label>
-              <div class="punto-focal-campo">
-                <input
-                  id="comp-punto-focal"
-                  class="form-input"
-                  type="text"
-                  autocomplete="off"
-                  maxlength="200"
-                  placeholder="Nombre del punto focal"
-                  [value]="formulario().puntoFocalTexto"
-                  (input)="alEscribirPuntoFocal($event)"
-                  (focus)="abrirSugerenciasPuntoFocal()"
-                  (blur)="cerrarSugerenciasPuntoFocal()"
-                />
-                @if (formulario().puntoFocalUsuarioId || formulario().puntoFocalTexto) {
-                  <button type="button" class="button-secondary" (click)="quitarPuntoFocal()">
-                    Quitar
-                  </button>
-                }
-              </div>
-              @if (puntoFocalListaVisible()) {
-                <ul class="panel-caso-lista">
-                  @for (usuario of puntoFocalSugerencias(); track usuario.id) {
-                    <li>
-                      <button
-                        type="button"
-                        class="panel-caso-opcion"
-                        (mousedown)="$event.preventDefault()"
-                        (click)="elegirPuntoFocal(usuario)"
-                      >
-                        <span class="panel-caso-codigo">{{ usuario.nombre }}</span>
-                      </button>
-                    </li>
-                  }
-                </ul>
-              }
-            </div>
-
-            <div class="form-field form-campo">
-              <label class="form-label" for="comp-alcance"> Alcance geográfico </label>
-              <select
-                id="comp-alcance"
-                class="form-select"
-                (change)="actualizarTexto('alcance', $event)"
-              >
-                <option value="" [selected]="!formulario().alcance">Sin especificar</option>
-                @for (alcance of alcancesFormulario(); track alcance.valor) {
-                  <option
-                    [value]="alcance.valor"
-                    [selected]="alcance.valor === formulario().alcance"
-                  >
-                    {{ alcance.etiqueta }}
-                  </option>
-                }
-                @if (formulario().alcance && !esAlcanceConocido(formulario().alcance)) {
-                  <option [value]="formulario().alcance" selected>
-                    {{ formulario().alcance }}
-                  </option>
-                }
-              </select>
-            </div>
-
-            <div class="form-field form-campo">
-              <span class="form-label">Brecha de género</span>
-              <label class="panel-check">
-                <input
-                  type="checkbox"
-                  [checked]="formulario().atiendeGenero"
-                  (change)="actualizarBooleano('atiendeGenero', $event)"
-                />
-                Atiende brecha de género
-              </label>
-            </div>
-
-            <div class="form-field form-campo">
-              <label class="form-label" for="comp-evidencia">Medios de verificación</label>
-              <input
-                id="comp-evidencia"
-                class="form-input"
-                [value]="formulario().evidenciaUri"
-                (input)="actualizarTexto('evidenciaUri', $event)"
-                placeholder="https://…"
-              />
-            </div>
+          <div class="panel-linea panel-descripciones">
+            <app-historial-puntos
+              [versiones]="versionesDescripciones()"
+              titulo="Descripciones"
+            />
           </div>
         </section>
-      }
 
-      @if (!modoAlta()) {
-        <section class="detail-section" aria-labelledby="proximo-hito">
-          <h3 id="proximo-hito">Próximo hito</h3>
-          @if (proximoHito(); as siguienteHito) {
-            @let etiquetaSiguiente = etiquetaHito(siguienteHito.codigo, siguienteHito.descripcion);
-            <p class="panel-fecha">
-              <strong class="hito-etiqueta" [attr.title]="etiquetaSiguiente">{{
-                etiquetaSiguiente
-              }}</strong>
-              <span class="commit-status">{{ siguienteHito.estado }}</span>
-            </p>
-            <p class="form-hint">Planificado para {{ fechaTexto(siguienteHito.fecha) }}.</p>
-          } @else {
-            <p class="form-hint">Sin próximo hito con fecha.</p>
-          }
-        </section>
 
-        <section class="detail-section" aria-labelledby="hitos-compromiso">
-          <div class="detail-section-title">
+        <section class="detail-section" aria-labelledby="detalle-compromiso">
+          <h3 id="detalle-compromiso">Detalle</h3>
+          <div class="detail-data-row">
             <div>
-              <h3 id="hitos-compromiso">Hitos</h3>
-              <p>Estados vigentes del Anexo 14.</p>
+              <span>Estado de seguimiento</span>
+              <strong>{{ etiquetaEstadoSeguimiento(cabecera().estadoSeguimiento) }}</strong>
+            </div>
+            <div>
+              <span>Fuente</span>
+              <strong>{{ cabecera().fuenteActualizacion || '—' }}</strong>
+            </div>
+            <div>
+              <span>Clima social</span>
+              <strong>{{ etiquetaClima(cabecera().climaSocial) }}</strong>
+              @if (cabecera().climaSocialNota) {
+                <small class="form-hint">{{ cabecera().climaSocialNota }}</small>
+              }
             </div>
           </div>
 
-          @if (hitos().length === 0) {
-            <p class="form-hint">Sin hitos registrados.</p>
-          } @else {
-            <ol class="timeline">
-              @for (hito of hitos(); track hito.id) {
-                @let etiquetaActual = etiquetaHito(hito.codigo, hito.descripcion);
-                <li class="timeline-event">
-                  <span
-                    class="timeline-dot"
-                    [class.dot-validated]="hito.estado === 'Cumplido'"
-                    [class.dot-pending]="hito.estado !== 'Cumplido'"
-                  ></span>
-                  <div>
-                    <div class="timeline-meta">
-                      <strong class="hito-etiqueta" [attr.title]="etiquetaActual">{{
-                        etiquetaActual
-                      }}</strong>
-                      <time>{{ fechaTexto(hito.fecha) }}</time>
-                    </div>
-                    <div class="timeline-actions">
-                      <span
-                        class="commit-status"
-                        [class.commit-cumplido]="hito.estado === 'Cumplido'"
-                        [class.commit-paralizado]="
-                          hito.estado === 'Paralizado' || hito.estado === 'No cumplido'
-                        "
-                      >
-                        {{ hito.estado }}
-                      </span>
-                      @if (hito.terminal) {
-                        <span class="badge">Terminal</span>
-                      }
-                      @if (hito.validacion) {
-                        <span class="badge">Validación: {{ hito.validacion }}</span>
-                      }
-                      @if (hito.fechaReal) {
-                        <span class="badge badge-formal">
-                          Real: {{ fechaTexto(hito.fechaReal) }}
-                        </span>
-                      } @else if (hito.fechaRealTexto) {
-                        <span class="badge badge-formal">Real: {{ hito.fechaRealTexto }}</span>
-                      } @else {
-                        <span class="badge badge-unclassified">Sin fecha real</span>
-                      }
-                      @if (hito.fechaTexto && !hito.fecha) {
-                        <span class="badge badge-unclassified">{{ hito.fechaTexto }}</span>
-                      }
-                      @if (hito.responsableTexto && !puedeModificar()) {
-                        <span class="badge">Responsable: {{ hito.responsableTexto }}</span>
-                      }
-                      <button
-                        type="button"
-                        class="panel-hito-toggle"
-                        [attr.aria-expanded]="adjuntosHitoAbiertos(hito.id)"
-                        (click)="alternarAdjuntosHito(hito.id)"
-                      >
-                        {{ adjuntosHitoAbiertos(hito.id) ? 'Ocultar adjuntos' : 'Adjuntos' }}
-                      </button>
-                      @if (puedeModificar()) {
-                        <label class="hito-estado">
-                          <span class="sr-only">
-                            Cambiar estado del hito {{ codigoHito(hito.codigo) }}
-                          </span>
-                          <select
-                            class="form-select hito-select"
-                            [disabled]="hitoCambiando() === hito.id"
-                            (change)="cambiarEstadoHito(hito, $event)"
-                          >
-                            @for (estado of estadosHito; track estado) {
-                              <option [value]="estado" [selected]="estado === hito.estado">
-                                {{ estado }}
-                              </option>
-                            }
-                          </select>
-                        </label>
-                        <label class="hito-responsable">
-                          <span class="sr-only">
-                            Responsable del hito {{ codigoHito(hito.codigo) }}
-                          </span>
-                          <input
-                            class="form-input hito-responsable-input"
-                            type="text"
-                            maxlength="200"
-                            autocomplete="off"
-                            placeholder="Responsable"
-                            [value]="hito.responsableTexto ?? ''"
-                            [disabled]="hitoCambiando() === hito.id"
-                            (change)="cambiarResponsableHito(hito, $event)"
-                          />
-                        </label>
-                      }
-                    </div>
-                    @if (hito.descripcionEvidencia || hito.linkEvidencia) {
-                      <div class="panel-linea">
-                        <span class="form-label">Evidencia</span>
-                        @if (hito.descripcionEvidencia) {
-                          <span>{{ hito.descripcionEvidencia }}</span>
-                        }
-                        @if (hito.linkEvidencia; as enlaceEvidencia) {
-                          @if (esEnlace(enlaceEvidencia)) {
-                            <a [href]="enlaceEvidencia" target="_blank" rel="noopener">
-                              {{ enlaceEvidencia }}
-                            </a>
-                          } @else {
-                            <span>{{ enlaceEvidencia }}</span>
-                          }
-                        }
-                      </div>
-                    }
-                    @if (adjuntosHitoAbiertos(hito.id)) {
-                      <div class="panel-hito-adjuntos">
-                        <app-adjuntos-panel
-                          entidadTipo="hito"
-                          [entidadId]="hito.id"
-                          titulo="Adjuntos del hito"
-                          [editable]="puedeModificar()"
-                        />
-                      </div>
-                    }
-                  </div>
-                </li>
-              }
-            </ol>
-          }
-
-          @if (puedeModificar()) {
-            <div class="panel-hito-form">
-              <h4>Nuevo hito</h4>
-              <div class="form-field">
-                <label class="form-label" for="hito-descripcion">Descripción</label>
-                <textarea
-                  id="hito-descripcion"
-                  class="form-textarea"
-                  rows="2"
-                  [value]="hitoNuevo().descripcion"
-                  (input)="actualizarHito('descripcion', $event)"
-                ></textarea>
-              </div>
-              <div class="form-grid">
-                <div class="form-field">
-                  <label class="form-label" for="hito-fecha"> Fecha planificada </label>
-                  <input
-                    id="hito-fecha"
-                    class="form-input"
-                    type="date"
-                    [value]="hitoNuevo().fecha"
-                    (input)="actualizarHito('fecha', $event)"
-                  />
-                </div>
-                <div class="form-field">
-                  <label class="form-label" for="hito-fecha-real">Fecha real</label>
-                  <input
-                    id="hito-fecha-real"
-                    class="form-input"
-                    type="date"
-                    [value]="hitoNuevo().fechaReal"
-                    (input)="actualizarHito('fechaReal', $event)"
-                  />
-                  @if (hitoNuevo().estado === 'Cumplido') {
-                    <p class="form-hint">Obligatoria para un hito cumplido.</p>
-                  }
-                </div>
-                <div class="form-field">
-                  <label class="form-label" for="hito-responsable">Responsable del hito</label>
-                  <input
-                    id="hito-responsable"
-                    class="form-input"
-                    maxlength="200"
-                    [value]="hitoNuevo().responsableTexto"
-                    (input)="actualizarHito('responsableTexto', $event)"
-                    placeholder="Persona o área responsable"
-                  />
-                </div>
-                <div class="form-field">
-                  <label class="form-label" for="hito-estado">Estado</label>
-                  <select
-                    id="hito-estado"
-                    class="form-select"
-                    (change)="actualizarEstadoHitoNuevo($event)"
-                  >
-                    @for (estado of estadosHito; track estado) {
-                      <option [value]="estado" [selected]="estado === hitoNuevo().estado">
-                        {{ estado }}
-                      </option>
-                    }
-                  </select>
-                </div>
-              </div>
-
-              @if (hitosError(); as errorHito) {
-                <p class="form-error" role="alert">{{ errorHito }}</p>
-              }
-
+          @if (extEscalamientos()) {
+            <div class="panel-linea">
               <button
                 type="button"
                 class="button-secondary"
-                [disabled]="hitoGuardando()"
-                (click)="anadirHito()"
+                (click)="abrirEscalamiento()"
               >
-                {{ hitoGuardando() ? 'Añadiendo…' : 'Añadir hito' }}
+                Escalar a Alta Dirección
               </button>
             </div>
-          } @else if (hitosError(); as errorHito) {
-            <p class="form-error" role="alert">{{ errorHito }}</p>
           }
         </section>
 
+        <app-clima-reportes-historial
+          [compromisoId]="cabecera().id"
+          [reportes]="climaReportes() ?? []"
+          [puedeEscribir]="puedeEscribirSeguimiento()"
+          (cambio)="recargarTodo()"
+          (crear)="crearClimaSocial()"
+        />
+
+        <app-actualizacion-form
+          [clase]="cabecera().clase"
+          [compromisoId]="cabecera().id"
+          [compromiso]="cabecera()"
+          [politicaFuente]="politicaFuente()"
+          [soloLectura]="!puedeEscribirSeguimiento()"
+          [puedeModificar]="puedeModificar()"
+          [puedePriorizar]="capacidades.esDireccion()"
+          [mostrarHitos]="false"
+          [tieneHitos]="hitos().length > 0"
+          [mostrarVinculos]="false"
+          [mostrarIa]="false"
+          [mostrarMadurez]="cabecera().clase === 'accion_sensible'"
+          [puedeGenerarIa]="puedeGenerarIa()"
+          [puedeAplicarIa]="puedeAplicarIa()"
+          (onGuardado)="alGuardarSeguimiento()"
+          (recargar)="recargarTodo()"
+        />
+
+
+        @if (extVinculoActores()) {
+          <section class="detail-section" aria-labelledby="actores-compromiso">
+            <details class="panel-plegable">
+              <summary id="actores-compromiso">Actores vinculados</summary>
+              <app-vinculo-actores
+                [compromisoId]="cabecera().id"
+                [soloLectura]="!puedeEscribirSeguimiento()"
+                [regionCaso]="detalle()?.compromiso?.region || casoElegido()?.region || formularioEspacio().region || ''"
+                (cambio)="recargarTodo()"
+              />
+            </details>
+          </section>
+        }
+
+
+        @if (extSesionMediacion() && tieneConflictos()) {
+          <section class="detail-section" aria-labelledby="sesion-compromiso">
+            <details class="panel-plegable">
+              <summary id="sesion-compromiso">Sesión de mediación</summary>
+              <app-sesion-mediacion
+                [compromisoId]="cabecera().id"
+                [soloLectura]="!puedeEscribirSeguimiento()"
+                (cambio)="recargarTodo()"
+              />
+            </details>
+          </section>
+        }
+
+        <section class="detail-section" aria-labelledby="vinculos-compromiso">
+          <details class="panel-plegable">
+            <summary id="vinculos-compromiso">Vínculos</summary>
+            <app-vinculos-panel
+              [compromisoId]="cabecera().id"
+              [editable]="puedeEscribirSeguimiento()"
+              (cambio)="recargarTodo()"
+            />
+          </details>
+        </section>
+
         <section class="detail-section" aria-labelledby="historial-compromiso">
+          <details class="panel-plegable">
+            <summary id="historial-compromiso">Historial</summary>
+        <section class="panel-bloque" aria-label="Historial">
           <div class="detail-section-title">
             <div>
-              <h3 id="historial-compromiso">Historial</h3>
+              <h3 id="historial-compromiso-contenido">Historial</h3>
               <p>Eventos declarados, hitos y adjuntos en orden cronológico.</p>
             </div>
           </div>
@@ -910,7 +564,7 @@
                             etiquetaHistorial
                           }}</strong>
                           <time>{{
-                            fechaTexto(hitoHistorial.fechaReal ?? hitoHistorial.fecha)
+                            fechaLarga(hitoHistorial.fechaReal ?? hitoHistorial.fecha)
                           }}</time>
                         </div>
                         <div class="timeline-actions">
@@ -994,36 +648,878 @@
             }
           }
         </section>
+
+          </details>
+        </section>
+
+        @if (clase() === 'compromiso') {
+          <section class="detail-section" aria-labelledby="reportes-avance">
+          <h3 id="reportes-avance">Modificaciones sugeridas por el área</h3>
+          <p class="form-hint">
+            Enviadas desde el formulario público. Requieren revisión del sectorista OAIPCS.
+          </p>
+          @if (estadoReportes() === 'inactivo' || estadoReportes() === 'cargando') {
+            <p class="form-hint" role="status">Cargando modificaciones sugeridas…</p>
+          } @else if (estadoReportes() === 'error') {
+            <div class="panel-aviso" role="alert">
+              <p>No se pudieron cargar las modificaciones sugeridas.</p>
+              <button type="button" class="button-secondary" (click)="recargarReportes()">
+                Reintentar
+              </button>
+            </div>
+          } @else if (reportes().length === 0) {
+            <p class="form-hint">Sin modificaciones sugeridas por el área.</p>
+          } @else {
+            <ul class="reportes-lista">
+              @for (reporte of reportes(); track reporte.id) {
+                <li class="reporte-fila">
+                  <div class="reporte-meta">
+                    <strong>{{ reporte.reportadoPor || '—' }}</strong>
+                    @if (reporte.reportadoPorCargo) {
+                      <span>{{ reporte.reportadoPorCargo }}</span>
+                    }
+                    <time>{{ fechaHoraTexto(reporte.creadoEn) }}</time>
+                  </div>
+                  <div class="reporte-hito">
+                    @if (reporte.hitoCodigo || reporte.hitoDescripcion) {
+                      <span>
+                        {{ reporte.hitoCodigo ? codigoHito(reporte.hitoCodigo) : ''
+                        }}{{ reporte.hitoCodigo && reporte.hitoDescripcion ? ' · ' : ''
+                        }}{{ reporte.hitoDescripcion || '' }}
+                      </span>
+                    } @else {
+                      <span>Sin hito asociado</span>
+                    }
+                    @if (reporte.estadoReportado) {
+                      <span class="badge">{{ reporte.estadoReportado }}</span>
+                    }
+                  </div>
+                  @if (reporte.comentario) {
+                    <p>{{ reporte.comentario }}</p>
+                  }
+                </li>
+              }
+            </ul>
+          }
+          </section>
+        }
+
+        <section class="panel-bloque" aria-labelledby="contexto-compromiso">
+          <h3 id="contexto-compromiso">Contexto</h3>
+          <div class="panel-linea">
+            <span class="form-label">Demanda que atiende</span>
+            @if (cabecera().casoId) {
+              <a [routerLink]="['/casos', cabecera().casoId]">{{ etiquetaDemanda(cabecera()) }}</a>
+            } @else {
+              <span>{{ etiquetaDemanda(cabecera()) }}</span>
+            }
+          </div>
+        </section>
+
+        @if (clase() === 'compromiso' || clase() === 'multisectorial') {
+        <section class="panel-bloque" aria-labelledby="espacio-dialogo-vinculo">
+          <h3 id="espacio-dialogo-vinculo">Espacio de diálogo</h3>
+          <div class="panel-linea">
+            <span class="form-label">Espacio vinculado</span>
+            @if (cabecera().mesaCodigo || cabecera().mesaTitulo) {
+              <span>
+                {{ cabecera().mesaCodigo
+                }}{{ cabecera().mesaCodigo && cabecera().mesaTitulo ? ' · ' : ''
+                }}{{ cabecera().mesaTitulo }}
+              </span>
+            } @else {
+              <span class="form-hint">Sin espacio de diálogo vinculado.</span>
+            }
+          </div>
+          @if (puedeModificar()) {
+            @if (!espacioNuevoAbierto()) {
+              <button type="button" class="button-secondary" (click)="abrirNuevoEspacio()">
+                Crear espacio de diálogo
+              </button>
+            } @else {
+              <div class="panel-hito-form">
+                <h4>Nuevo espacio de diálogo</h4>
+                <div class="form-grid">
+                  <div class="form-field form-campo">
+                    <label class="form-label" for="det-esp-nombre">Nombre del espacio</label>
+                    <input
+                      id="det-esp-nombre"
+                      class="form-input"
+                      [value]="formularioEspacio().nombre"
+                      (input)="actualizarEspacio('nombre', $event)"
+                    />
+                  </div>
+                  <div class="form-field form-campo">
+                    <label class="form-label" for="det-esp-tipo">Tipo de espacio</label>
+                    <select
+                      id="det-esp-tipo"
+                      class="form-select"
+                      (change)="actualizarEspacio('tipoEspacio', $event)"
+                    >
+                      <option value="" [selected]="!formularioEspacio().tipoEspacio">
+                        Seleccione
+                      </option>
+                      @for (tipo of tiposEspacio(); track tipo.valor) {
+                        <option
+                          [value]="tipo.valor"
+                          [selected]="tipo.valor === formularioEspacio().tipoEspacio"
+                        >
+                          {{ tipo.etiqueta }}
+                        </option>
+                      }
+                    </select>
+                  </div>
+                  <div class="form-field form-campo">
+                    <label class="form-label" for="det-esp-fecha">Fecha de la sesión</label>
+                    <input
+                      id="det-esp-fecha"
+                      class="form-input"
+                      type="date"
+                      [value]="formularioEspacio().fechaSesion"
+                      (input)="actualizarEspacio('fechaSesion', $event)"
+                    />
+                  </div>
+                  <div class="form-field form-campo">
+                    <label class="form-label" for="det-esp-nivel">Nivel de gobierno</label>
+                    <select
+                      id="det-esp-nivel"
+                      class="form-select"
+                      (change)="actualizarEspacio('nivelGobierno', $event)"
+                    >
+                      <option value="" [selected]="!formularioEspacio().nivelGobierno">
+                        Sin especificar
+                      </option>
+                      @for (nivel of nivelesGobierno; track nivel) {
+                        <option
+                          [value]="nivel"
+                          [selected]="nivel === formularioEspacio().nivelGobierno"
+                        >
+                          {{ nivelTexto(nivel) }}
+                        </option>
+                      }
+                    </select>
+                  </div>
+                  <div class="form-field form-campo">
+                    <label class="form-label" for="det-esp-alcance">Alcance</label>
+                    <select
+                      id="det-esp-alcance"
+                      class="form-select"
+                      (change)="actualizarEspacio('alcance', $event)"
+                    >
+                      <option value="" [selected]="!formularioEspacio().alcance">
+                        Sin especificar
+                      </option>
+                      @for (alcance of alcancesFormulario(); track alcance.valor) {
+                        <option
+                          [value]="alcance.valor"
+                          [selected]="alcance.valor === formularioEspacio().alcance"
+                        >
+                          {{ alcance.etiqueta }}
+                        </option>
+                      }
+                    </select>
+                  </div>
+                  <div class="form-field form-campo panel-campo-ancho">
+                    <label class="form-label" for="det-esp-lugar">
+                      Lugar (Región › Provincia › Distrito)
+                    </label>
+                    <app-territorio-buscador
+                      [soloDistritos]="true"
+                      [inicial]="lugarInicial()"
+                      (elegido)="alElegirLugar($event)"
+                    />
+                    @if (formularioEspacio().region) {
+                      <p class="form-hint">
+                        {{ formularioEspacio().region }}
+                        @if (formularioEspacio().provincia) {
+                          › {{ formularioEspacio().provincia }}
+                        }
+                        @if (formularioEspacio().distrito) {
+                          › {{ formularioEspacio().distrito }}
+                        }
+                      </p>
+                    }
+                  </div>
+                  <div class="form-field form-campo">
+                    <label class="form-label" for="det-esp-tipo-doc">
+                      Tipo de documento de respaldo
+                    </label>
+                    <select
+                      id="det-esp-tipo-doc"
+                      class="form-select"
+                      (change)="actualizarEspacio('tipoDocumento', $event)"
+                    >
+                      <option value="" [selected]="!formularioEspacio().tipoDocumento">
+                        Seleccione
+                      </option>
+                      @for (tipo of tiposDocumento(); track tipo.valor) {
+                        <option
+                          [value]="tipo.valor"
+                          [selected]="tipo.valor === formularioEspacio().tipoDocumento"
+                        >
+                          {{ tipo.etiqueta }}
+                        </option>
+                      }
+                    </select>
+                  </div>
+                  <div class="form-field form-campo">
+                    <label class="form-label" for="det-esp-archivo">Archivo de respaldo</label>
+                    <input
+                      id="det-esp-archivo"
+                      class="form-input"
+                      type="file"
+                      (change)="alCambiarArchivo($event)"
+                    />
+                    @if (formularioEspacio().documentoNombre) {
+                      <p class="form-hint">{{ formularioEspacio().documentoNombre }}</p>
+                    }
+                  </div>
+                </div>
+                @if (errorEspacio(); as errorNuevoEspacio) {
+                  <p class="form-error" role="alert">{{ errorNuevoEspacio }}</p>
+                }
+                <div class="panel-cabecera-acciones">
+                  <button
+                    type="button"
+                    class="button-secondary"
+                    [disabled]="guardandoEspacio()"
+                    (click)="cerrarNuevoEspacio()"
+                  >
+                    Cancelar
+                  </button>
+                  <button
+                    type="button"
+                    class="button-primary"
+                    [disabled]="guardandoEspacio()"
+                    (click)="guardarNuevoEspacio()"
+                  >
+                    {{ guardandoEspacio() ? 'Creando…' : 'Crear y vincular' }}
+                  </button>
+                </div>
+              </div>
+            }
+          }
+        </section>
+
+        <section class="panel-bloque" aria-labelledby="espacio-dialogo">
+          <details class="panel-plegable">
+            <summary id="espacio-dialogo">Datos del Espacio de Diálogo</summary>
+            <dl class="criterios-lista">
+              <div>
+                <dt>Actores involucrados</dt>
+                <dd>
+                  <p class="form-hint">
+                    El detalle del compromiso no incluye los actores vinculados al caso.
+                  </p>
+                  <a class="button-secondary" [routerLink]="enlaceActores()">Ver en Actores</a>
+                </dd>
+              </div>
+            </dl>
+          </details>
+        </section>
+
+        }
+
+        <section class="panel-bloque" aria-labelledby="adjuntos-compromiso">
+          <h3 id="adjuntos-compromiso">Adjuntos del compromiso</h3>
+          <p class="form-hint">Archivos que respaldan el compromiso y sus hitos.</p>
+          <app-adjuntos-panel
+            entidadTipo="compromiso"
+            [entidadId]="cabecera().id"
+            titulo="Adjuntos del compromiso"
+            [editable]="puedeAdjuntarCompromiso()"
+          />
+        </section>
+
+        @if (clase() !== 'compromiso' && extPercepcion()) {
+          <section class="detail-section" aria-labelledby="percepcion-compromiso">
+            <details class="panel-plegable">
+              <summary id="percepcion-compromiso">Percepción de actores</summary>
+              <app-percepcion-actores
+                [compromisoId]="cabecera().id"
+                [soloLectura]="!puedeEscribirSeguimiento()"
+                (cambio)="recargarTodo()"
+              />
+            </details>
+          </section>
+        }
+
+        @if (clase() !== 'compromiso' && extSensemaking()) {
+          <section class="detail-section" aria-labelledby="sensemaking-compromiso">
+            <details class="panel-plegable">
+              <summary id="sensemaking-compromiso">Entendimiento compartido</summary>
+              <app-sensemaking-panel
+                [compromisoId]="cabecera().id"
+                [soloLectura]="!puedeEscribirSeguimiento()"
+                (cambio)="recargarTodo()"
+              />
+            </details>
+          </section>
+        }
+
+        @if (clase() !== 'compromiso' && extRendicion()) {
+          <section class="detail-section" aria-labelledby="rendicion-compromiso">
+            <details class="panel-plegable">
+              <summary id="rendicion-compromiso">Rendición de cuentas</summary>
+              <app-rendicion-cuentas
+                [compromiso]="cabecera()"
+                [compromisoId]="cabecera().id"
+                [soloLectura]="!puedeEscribirSeguimiento()"
+                (percepcionEnviada)="recargarTodo()"
+              />
+            </details>
+          </section>
+        }
+
       }
+
+      @if (formularioVisible() && modoAlta()) {
+        <section class="detail-section form-alta" aria-labelledby="registrar-compromiso">
+          <div class="detail-section-title">
+            <div>
+              <h3 id="registrar-compromiso">Registrar compromiso / espacio de diálogo</h3>
+              <p>Complete los tres bloques: espacio de diálogo, actores participantes y compromisos asumidos.</p>
+            </div>
+          </div>
+
+          @if (editError(); as errorEdicion) {
+            <p class="form-error" role="alert">{{ errorEdicion }}</p>
+          }
+
+          <div class="panel-bloque">
+            <h4>Bloque 1 · Espacio de diálogo</h4>
+            <div class="form-field">
+              <span class="form-label">Espacio</span>
+              <div class="segmented" role="group" aria-label="Elegir espacio existente o crear uno nuevo">
+                <button
+                  type="button"
+                  [attr.aria-pressed]="modoEspacio() === 'nuevo'"
+                  (click)="alElegirModoEspacio('nuevo')"
+                >
+                  Crear uno nuevo
+                </button>
+                <button
+                  type="button"
+                  [attr.aria-pressed]="modoEspacio() === 'existente'"
+                  (click)="alElegirModoEspacio('existente')"
+                >
+                  Elegir existente
+                </button>
+              </div>
+            </div>
+
+            @if (modoEspacio() === 'existente') {
+              <div class="form-field panel-campo-ancho">
+                <label class="form-label" for="comp-espacio-buscar">Espacio de diálogo</label>
+                @if (espacioElegido(); as espacioSel) {
+                  <div class="panel-caso-elegido">
+                    <div class="panel-caso-elegido-copia">
+                      <span class="panel-caso-codigo">{{ espacioSel.codigo }}</span>
+                      <span class="panel-caso-titulo">{{ espacioSel.titulo }}</span>
+                      <span class="panel-caso-region">{{ espacioSel.casoCodigo || 'Sin caso espejo' }}</span>
+                    </div>
+                    <button type="button" class="button-secondary" (click)="quitarEspacio()">
+                      Quitar
+                    </button>
+                  </div>
+                } @else {
+                  <input
+                    id="comp-espacio-buscar"
+                    class="form-input"
+                    type="search"
+                    placeholder="Buscar espacio por código o nombre"
+                    [value]="busquedaEspacio()"
+                    (input)="buscarEspacio($event)"
+                  />
+                  @if (estadoEspacios() === 'cargando' || estadoEspacios() === 'inactivo') {
+                    <p class="form-hint" role="status">Buscando espacios…</p>
+                  } @else if (estadoEspacios() === 'error') {
+                    <p class="form-error" role="alert">{{ errorEspacios()?.message }}</p>
+                  } @else if (espaciosEncontrados().length === 0) {
+                    <p class="form-hint">Sin espacios de diálogo.</p>
+                  } @else {
+                    <ul class="panel-caso-lista">
+                      @for (espacio of espaciosEncontrados(); track espacio.id) {
+                        <li>
+                          <button
+                            type="button"
+                            class="panel-caso-opcion"
+                            (click)="elegirEspacio(espacio)"
+                          >
+                            <span class="panel-caso-codigo">{{ espacio.codigo }}</span>
+                            <span class="panel-caso-titulo">{{ espacio.titulo }}</span>
+                            <span class="panel-caso-region">
+                              {{ espacio.casoCodigo || 'Sin caso espejo' }}
+                            </span>
+                          </button>
+                        </li>
+                      }
+                    </ul>
+                  }
+                }
+              </div>
+            } @else {
+              <div class="form-grid">
+                <div class="form-field form-campo">
+                  <label class="form-label" for="esp-nombre">Nombre del espacio</label>
+                  <input
+                    id="esp-nombre"
+                    class="form-input"
+                    [value]="formularioEspacio().nombre"
+                    (input)="actualizarEspacio('nombre', $event)"
+                  />
+                </div>
+                <div class="form-field form-campo">
+                  <label class="form-label" for="esp-fecha">Fecha de la sesión</label>
+                  <input
+                    id="esp-fecha"
+                    class="form-input"
+                    type="date"
+                    [value]="formularioEspacio().fechaSesion"
+                    (input)="actualizarEspacio('fechaSesion', $event)"
+                  />
+                </div>
+                <div class="form-field form-campo">
+                  <label class="form-label" for="esp-tipo">Tipo de espacio</label>
+                  <select
+                    id="esp-tipo"
+                    class="form-select"
+                    (change)="actualizarEspacio('tipoEspacio', $event)"
+                  >
+                    <option value="" [selected]="!formularioEspacio().tipoEspacio">Seleccione</option>
+                    @for (tipo of tiposEspacio(); track tipo.valor) {
+                      <option
+                        [value]="tipo.valor"
+                        [selected]="tipo.valor === formularioEspacio().tipoEspacio"
+                      >
+                        {{ tipo.etiqueta }}
+                      </option>
+                    }
+                  </select>
+                </div>
+                <div class="form-field form-campo">
+                  <label class="form-label" for="esp-nivel">Nivel de gobierno</label>
+                  <select
+                    id="esp-nivel"
+                    class="form-select"
+                    (change)="actualizarEspacio('nivelGobierno', $event)"
+                  >
+                    <option value="" [selected]="!formularioEspacio().nivelGobierno">Sin especificar</option>
+                    @for (nivel of nivelesGobierno; track nivel) {
+                      <option
+                        [value]="nivel"
+                        [selected]="nivel === formularioEspacio().nivelGobierno"
+                      >
+                        {{ nivelTexto(nivel) }}
+                      </option>
+                    }
+                  </select>
+                </div>
+                <div class="form-field form-campo">
+                  <label class="form-label" for="esp-alcance">Alcance</label>
+                  <select
+                    id="esp-alcance"
+                    class="form-select"
+                    (change)="actualizarEspacio('alcance', $event)"
+                  >
+                    <option value="" [selected]="!formularioEspacio().alcance">Sin especificar</option>
+                    @for (alcance of alcancesFormulario(); track alcance.valor) {
+                      <option
+                        [value]="alcance.valor"
+                        [selected]="alcance.valor === formularioEspacio().alcance"
+                      >
+                        {{ alcance.etiqueta }}
+                      </option>
+                    }
+                  </select>
+                </div>
+                <div class="form-field form-campo panel-campo-ancho">
+                  <label class="form-label" for="esp-lugar">Lugar (Región › Provincia › Distrito)</label>
+                  <app-territorio-buscador
+                    [soloDistritos]="true"
+                    [inicial]="lugarInicial()"
+                    (elegido)="alElegirLugar($event)"
+                  />
+                  @if (formularioEspacio().region) {
+                    <p class="form-hint">
+                      {{ formularioEspacio().region }}
+                      @if (formularioEspacio().provincia) { › {{ formularioEspacio().provincia }} }
+                      @if (formularioEspacio().distrito) { › {{ formularioEspacio().distrito }} }
+                    </p>
+                  }
+                  @if (avisoRegion(); as aviso) {
+                    <p class="form-hint" role="status">{{ aviso }}</p>
+                  }
+                </div>
+                <div class="form-field form-campo">
+                  <label class="form-label" for="esp-tipo-doc">Tipo de documento de respaldo</label>
+                  <select
+                    id="esp-tipo-doc"
+                    class="form-select"
+                    (change)="actualizarEspacio('tipoDocumento', $event)"
+                  >
+                    <option value="" [selected]="!formularioEspacio().tipoDocumento">Seleccione</option>
+                    @for (tipo of tiposDocumento(); track tipo.valor) {
+                      <option
+                        [value]="tipo.valor"
+                        [selected]="tipo.valor === formularioEspacio().tipoDocumento"
+                      >
+                        {{ tipo.etiqueta }}
+                      </option>
+                    }
+                  </select>
+                </div>
+                <div class="form-field form-campo">
+                  <label class="form-label" for="esp-archivo">Archivo de respaldo</label>
+                  <input
+                    id="esp-archivo"
+                    class="form-input"
+                    type="file"
+                    (change)="alCambiarArchivo($event)"
+                  />
+                  @if (formularioEspacio().documentoNombre) {
+                    <p class="form-hint">{{ formularioEspacio().documentoNombre }}</p>
+                  }
+                </div>
+              </div>
+            }
+
+            <div class="form-field panel-campo-ancho">
+              <label class="form-label" for="comp-caso">Caso de conflicto relacionado</label>
+              @if (casoElegido(); as casoSel) {
+                <div class="panel-caso-elegido">
+                  <div class="panel-caso-elegido-copia">
+                    <span class="panel-caso-codigo">{{ casoSel.codigo }}</span>
+                    <span class="panel-caso-titulo">{{ casoSel.titulo }}</span>
+                    <span class="panel-caso-region">{{ casoSel.region || 'Sin región' }}</span>
+                  </div>
+                  <button type="button" class="button-secondary" (click)="quitarCaso()">
+                    Quitar
+                  </button>
+                </div>
+              } @else {
+                <input
+                  id="comp-caso"
+                  class="form-input"
+                  type="search"
+                  placeholder="Buscar caso por código o título"
+                  [value]="busquedaCaso()"
+                  (input)="buscarCaso($event)"
+                />
+                @if (estadoCasos() === 'cargando' || estadoCasos() === 'inactivo') {
+                  <p class="form-hint" role="status">Buscando casos…</p>
+                } @else if (estadoCasos() === 'error') {
+                  <p class="form-error" role="alert">{{ errorCasos()?.message }}</p>
+                } @else if (casosEncontrados().length === 0) {
+                  <p class="form-hint">Sin casos para la búsqueda.</p>
+                } @else {
+                  <ul class="panel-caso-lista">
+                    @for (casoSugerido of casosEncontrados(); track casoSugerido.id) {
+                      <li>
+                        <button
+                          type="button"
+                          class="panel-caso-opcion"
+                          (click)="elegirCaso(casoSugerido)"
+                        >
+                          <span class="panel-caso-codigo">{{ casoSugerido.codigo }}</span>
+                          <span class="panel-caso-titulo">{{ casoSugerido.titulo }}</span>
+                          <span class="panel-caso-region">
+                            {{ casoSugerido.region || 'Sin región' }}
+                          </span>
+                        </button>
+                      </li>
+                    }
+                  </ul>
+                }
+              }
+            </div>
+          </div>
+
+          <div class="panel-bloque">
+            <h4>Bloque 2 · Actores participantes</h4>
+            <div class="form-grid">
+              <div class="form-field form-campo panel-campo-ancho">
+                <label class="form-label" for="actor-directorio">Vincular actor del directorio</label>
+                <div class="punto-focal-campo">
+                  <input
+                    id="actor-directorio"
+                    class="form-input"
+                    type="search"
+                    placeholder="Buscar actor por nombre"
+                    [value]="actorConsulta()"
+                    (input)="buscarActorDirectorio($event)"
+                  />
+                  <button type="button" class="button-secondary" (click)="abrirNuevoActor()">
+                    Nuevo actor
+                  </button>
+                </div>
+                @if (estadoActores() === 'cargando' || estadoActores() === 'inactivo') {
+                  <p class="form-hint" role="status">Buscando actores…</p>
+                } @else if (estadoActores() === 'error') {
+                  <p class="form-error" role="alert">{{ errorActores()?.message }}</p>
+                } @else if (actoresEncontrados().length > 0) {
+                  <ul class="panel-caso-lista">
+                    @for (actor of actoresEncontrados(); track actor.id) {
+                      <li>
+                        <button
+                          type="button"
+                          class="panel-caso-opcion"
+                          (click)="elegirActorDirectorio(actor)"
+                        >
+                          <span class="panel-caso-codigo">{{ actor.nombre }}</span>
+                          <span class="panel-caso-region">
+                            {{ actor.organizacionAncla || actor.tipo || '—' }}
+                          </span>
+                        </button>
+                      </li>
+                    }
+                  </ul>
+                }
+              </div>
+
+              @if (actorBorrador().actorId) {
+                <div class="form-field form-campo">
+                  <span class="form-label">Actor seleccionado</span>
+                  <strong>{{ actorBorrador().nombre }}</strong>
+                  @if (actorBorrador().tipologias.length > 0) {
+                    <p class="form-hint">
+                      Tipologías: {{ actorBorrador().tipologias.join(' · ') }}
+                    </p>
+                  }
+                </div>
+                <div class="form-field form-campo">
+                  <label class="form-label" for="actor-institucion">Institución</label>
+                  <input
+                    id="actor-institucion"
+                    class="form-input"
+                    [value]="actorBorrador().institucion"
+                    (input)="actualizarActorBorrador('institucion', $event)"
+                  />
+                </div>
+                <div class="form-field form-campo">
+                  <label class="form-label" for="actor-cargo">Cargo</label>
+                  <input
+                    id="actor-cargo"
+                    class="form-input"
+                    [value]="actorBorrador().cargo"
+                    (input)="actualizarActorBorrador('cargo', $event)"
+                  />
+                </div>
+                <div class="form-field form-campo">
+                  <label class="form-label" for="actor-rol">Rol en el espacio</label>
+                  <select
+                    id="actor-rol"
+                    class="form-select"
+                    (change)="actualizarActorBorrador('rol', $event)"
+                  >
+                    @for (rol of rolesEspacio; track rol) {
+                      <option [value]="rol" [selected]="rol === actorBorrador().rol">
+                        {{ rol }}
+                      </option>
+                    }
+                  </select>
+                </div>
+                <div class="form-field form-campo">
+                  <label class="form-label" for="actor-contacto">Contacto</label>
+                  <input
+                    id="actor-contacto"
+                    class="form-input"
+                    [value]="actorBorrador().contacto"
+                    (input)="actualizarActorBorrador('contacto', $event)"
+                  />
+                </div>
+                <div class="form-field form-campo">
+                  <button type="button" class="button-secondary" (click)="agregarActorBorrador()">
+                    Agregar participante
+                  </button>
+                </div>
+              }
+            </div>
+
+            @if (actoresBorrador().length > 0) {
+              <ul class="hitos-lista">
+                @for (actor of actoresBorrador(); track actor.actorId) {
+                  <li class="hito-fila">
+                    <div class="hito-campo hito-texto">
+                      <span class="hito-campo-etiqueta">Actor</span>
+                      <strong>{{ actor.nombre }}</strong>
+                    </div>
+                    <div class="hito-campo">
+                      <span class="hito-campo-etiqueta">Rol</span>
+                      <span>{{ actor.rol }}</span>
+                    </div>
+                    <div class="hito-campo">
+                      <span class="hito-campo-etiqueta">Institución / cargo</span>
+                      <span>{{ actor.institucion || '—' }} · {{ actor.cargo || '—' }}</span>
+                    </div>
+                    <div class="hito-campo hito-adjuntos">
+                      <button
+                        type="button"
+                        class="panel-hito-toggle"
+                        (click)="quitarActorBorrador($index)"
+                      >
+                        Quitar
+                      </button>
+                    </div>
+                  </li>
+                }
+              </ul>
+            } @else {
+              <p class="form-hint">Sin actores participantes agregados.</p>
+            }
+          </div>
+
+          <div class="panel-bloque">
+            <h4>Bloque 3 · Compromisos asumidos</h4>
+            @for (borrador of compromisosBorrador(); track $index) {
+              <div class="panel-hito-form">
+                @if (extIa()) {
+                  <details class="panel-plegable">
+                    <summary>Extraer con IA</summary>
+                    <app-ia-alta
+                      clase="compromiso"
+                      [soloLectura]="!puedeModificar()"
+                      [puedeGenerar]="puedeGenerarIa()"
+                      [puedeAplicar]="puedeModificar()"
+                      [camposPermitidos]="camposIaAlta"
+                      (aplicado)="aplicarIaAltaBorrador($index, $event)"
+                    />
+                  </details>
+                }
+                <div class="form-grid">
+                  <app-campo-descripciones
+                    [accion]="borrador.accion"
+                    [titulo]="borrador.accion"
+                    [descripcionInicial]="borrador.descripcionInicial"
+                    [mostrarAccion]="true"
+                    [mostrarTitulo]="false"
+                    [mostrarDescripcionInicial]="true"
+                    [mostrarDescripcionActual]="false"
+                    [soloLectura]="!puedeModificar()"
+                    [idPrefijo]="'comp-borrador-' + $index"
+                    [mostrarAutoDescripcion]="extDescripcionIa()"
+                    [puedeGenerarIa]="puedeGenerarIa()"
+                    (accionCambio)="actualizarCompromisoBorradorTexto($index, 'accion', $event)"
+                    (descripcionInicialCambio)="actualizarCompromisoBorradorTexto($index, 'descripcionInicial', $event)"
+                    (descripcionGenerada)="aplicarDescripcionInicialBorrador($index, $event)"
+                  />
+                  <app-campo-clasificacion
+                    [tipo]="borrador.tipo"
+                    [unidad]="borrador.unidad"
+                    [unidades]="unidadesFormulario()"
+                    [soloLectura]="!puedeModificar()"
+                    [idPrefijo]="'comp-borrador-' + $index"
+                    [mostrarTipo]="false"
+                    [mostrarUnidad]="true"
+                    (unidadCambio)="actualizarCompromisoBorradorTexto($index, 'unidad', $event)"
+                  />
+                  <app-campo-clasificacion
+                    [tipo]="borrador.tipo"
+                    [unidad]="borrador.unidad"
+                    [soloLectura]="!puedeModificar()"
+                    [idPrefijo]="'comp-borrador-' + $index"
+                    [mostrarTipo]="true"
+                    [mostrarUnidad]="false"
+                    (tipoCambio)="actualizarCompromisoBorradorTexto($index, 'tipo', $event)"
+                  />
+                  <div class="form-field form-campo">
+                    <label class="form-label">Demanda que atiende</label>
+                    @if (estadoDemandas() === 'cargando' || estadoDemandas() === 'inactivo') {
+                      <p class="form-hint" role="status">Cargando demandas…</p>
+                    } @else if (demandasCaso().length === 0) {
+                      <p class="form-hint">El caso no tiene demandas registradas.</p>
+                    } @else {
+                      <select
+                        class="form-select"
+                        (change)="actualizarCompromisoBorrador($index, 'demandaId', $event)"
+                      >
+                        <option value="" [selected]="!borrador.demandaId">Seleccione una demanda</option>
+                        @for (demanda of demandasCaso(); track demanda.id) {
+                          <option
+                            [value]="demanda.id"
+                            [selected]="demanda.id === borrador.demandaId"
+                          >
+                            {{ etiquetaDemandaCaso(demanda) }}
+                          </option>
+                        }
+                      </select>
+                    }
+                  </div>
+                  <div class="form-field form-campo">
+                    <span class="form-label">Brecha de género</span>
+                    <label class="panel-check">
+                      <input
+                        type="checkbox"
+                        [checked]="borrador.atiendeGenero"
+                        (change)="actualizarBooleanoBorrador($index, 'atiendeGenero', $event)"
+                      />
+                      Atiende brecha de género
+                    </label>
+                  </div>
+                  <div class="form-field form-campo">
+                    @if (compromisosBorrador().length > 1) {
+                      <button
+                        type="button"
+                        class="button-secondary"
+                        (click)="quitarCompromisoBorrador($index)"
+                      >
+                        Quitar compromiso
+                      </button>
+                    }
+                  </div>
+                </div>
+              </div>
+            }
+            <button type="button" class="button-secondary" (click)="agregarCompromisoBorrador()">
+              + Agregar compromiso
+            </button>
+          </div>
+        </section>
+      }
+
+
+
+
     </div>
 
-    @if (formularioVisible() || !puedeModificar()) {
+    @if (modoAlta()) {
       <footer class="drawer-foot">
         @if (!puedeModificar()) {
-          <p class="form-hint panel-permiso">
-            @if (modoAlta()) {
-              Su rol no permite registrar compromisos.
-            } @else {
-              Sólo lectura: su rol no puede modificar este compromiso.
-            }
-          </p>
+          <p class="form-hint panel-permiso">Su rol no permite registrar compromisos.</p>
         }
-        @if (formularioVisible()) {
-          <button
-            type="button"
-            class="button-secondary"
-            [disabled]="guardando()"
-            (click)="cancelar()"
-          >
-            Cancelar
-          </button>
-          <button type="button" class="button-primary" [disabled]="guardando()" (click)="guardar()">
-            {{
-              guardando() ? 'Guardando…' : modoAlta() ? 'Registrar compromiso' : 'Guardar cambios'
-            }}
-          </button>
-        }
+        <button
+          type="button"
+          class="button-secondary"
+          [disabled]="guardando()"
+          (click)="cancelar()"
+        >
+          Cancelar
+        </button>
+        <button type="button" class="button-primary" [disabled]="guardando()" (click)="guardar()">
+          {{ guardando() ? 'Guardando…' : 'Registrar compromiso' }}
+        </button>
       </footer>
     }
+
+
   </aside>
 </div>
+
+@if (nuevoActorAbierto()) {
+  <app-actor-panel-alta
+    [compacto]="true"
+    [regionCaso]="formularioEspacio().region || casoElegido()?.region || ''"
+    (cerrar)="cerrarNuevoActor()"
+    (creado)="alCrearActor($event)"
+  />
+}
+
+@if (escalamientoAbierto()) {
+  <app-escalamiento-modal
+    [compromisoId]="cabecera().id"
+    [abierto]="escalamientoAbierto()"
+    [soloLectura]="!puedeEscribirSeguimiento()"
+    (cerrado)="cerrarEscalamiento()"
+    (escalado)="alEscalar()"
+  />
+}

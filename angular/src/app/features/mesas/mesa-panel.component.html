@@ -1,28 +1,32 @@
-<div class="drawer-scrim" (click)="alFondo($event)" (keydown)="alTecla($event)">
-  <aside
-    #panel
-    class="drawer"
-    tabindex="-1"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="panel-mesa-titulo"
+<app-modal-panel
+  [codigo]="codigo()"
+  [titulo]="mesa()?.titulo ?? 'Espacio de Diálogo'"
+  etiquetaCerrar="Cerrar el panel de la mesa"
+  (cerrar)="cerrado.emit()"
+>
+  @if (mesa()?.priorizado) {
+    <span modal-insignia class="badge badge-formal">Priorizado</span>
+  }
+  <button
+    modal-acciones
+    type="button"
+    class="button-secondary"
+    (click)="pedirAbrirReunion()"
   >
-    <header class="drawer-head">
-      <div>
-        <p class="micro-label">{{ codigo() }}</p>
-        <h2 id="panel-mesa-titulo">{{ mesa()?.titulo ?? 'Mesa de diálogo' }}</h2>
-      </div>
-      <button
-        type="button"
-        class="icon-button"
-        aria-label="Cerrar el panel de la mesa"
-        (click)="cerrar()"
-      >
-        <app-icono nombre="cerrar" [tamano]="18" />
-      </button>
-    </header>
-
-    <div class="drawer-body">
+    <app-icono nombre="documentos" [tamano]="14" />
+    Abrir reunión
+  </button>
+  @if (mesa()) {
+    <button
+      modal-acciones
+      type="button"
+      class="button-secondary"
+      (click)="pedirEditar()"
+    >
+      <app-icono nombre="lapiz" [tamano]="14" />
+      Editar
+    </button>
+  }
       @if (cargando()) {
         <div class="mesa-skeleton" role="status" aria-label="Cargando la ficha de la mesa">
           <span></span>
@@ -33,7 +37,7 @@
         <div class="empty-state" role="alert">
           @if (noEncontrada()) {
             <strong>La mesa no existe</strong>
-            <p>No hay una mesa de diálogo con el código «{{ codigo() }}».</p>
+            <p>No hay un espacio de diálogo con el código «{{ codigo() }}».</p>
           } @else {
             <p>{{ error()?.message }}</p>
           }
@@ -254,6 +258,4 @@
           </div>
         </div>
       }
-    </div>
-  </aside>
-</div>
+</app-modal-panel>

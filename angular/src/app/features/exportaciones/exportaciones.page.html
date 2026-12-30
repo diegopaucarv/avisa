@@ -23,7 +23,7 @@
       <span class="campo-etq">Formato</span>
       <select [value]="formato()" (change)="cambiarFormato($event)">
         @for (opcion of formatos; track opcion) {
-        <option [value]="opcion">{{ etiquetaFormato(opcion) }}</option>
+          <option [value]="opcion">{{ etiquetaFormato(opcion) }}</option>
         }
       </select>
     </label>
@@ -60,6 +60,19 @@
         <option value="No cumplido">No cumplido</option>
       </select>
     </label>
+
+    <label class="campo">
+      <span class="campo-etq">Región</span>
+      <select [value]="valorRegion()" (change)="cambiarRegion($event)">
+        <option value="">Todas</option>
+        @if (ambitoSectorista().length > 0) {
+        <option value="__ambito__">{{ etiquetaAmbito() }}</option>
+        }
+        @for (region of regiones; track region) {
+        <option [value]="region">{{ region }}</option>
+        }
+      </select>
+    </label>
   </div>
 
   <p class="nota-filtros">
@@ -68,95 +81,105 @@
   </p>
 
   @if (errorCarga(); as mensaje) {
-  <p class="form-error" role="alert">{{ mensaje }}</p>
-  } @if (errorAccion(); as mensaje) {
-  <p class="form-error" role="alert">{{ mensaje }}</p>
-  } @if (cargando()) {
-  <p class="estado-carga">Cargando el catálogo de anexos…</p>
+    <p class="form-error" role="alert">{{ mensaje }}</p>
+  }
+  @if (errorAccion(); as mensaje) {
+    <p class="form-error" role="alert">{{ mensaje }}</p>
+  }
+  @if (cargando()) {
+    <p class="estado-carga">Cargando el catálogo de anexos…</p>
   } @else if (anexos().length === 0) {
-  <p class="estado-carga">
-    No hay anexos disponibles para su perfil. Si espera ver alguno, verifique su rol o cree el
-    registro de origen (alerta, documento, reunión o reporte).
-  </p>
+    <p class="estado-carga">
+      No hay anexos disponibles para su perfil. Si espera ver alguno, verifique su rol o cree el
+      registro de origen (alerta, documento, reunión o reporte).
+    </p>
   } @else {
-  <div class="anexos-grid">
-    @for (anexo of anexos(); track anexo.numero) {
-    <article
-      class="anexo-card"
-      [class.no-disponible]="!anexo.disponible"
-      [class.activo]="seleccionado()?.numero === anexo.numero"
-    >
-      <header class="anexo-head">
-        <span class="anexo-icono"><app-icono nombre="documentos" [tamano]="18" /></span>
-        <div class="anexo-titulo">
-          <p class="anexo-ref">{{ anexo.referencia }}</p>
-          <h2>{{ anexo.titulo }}</h2>
-        </div>
-        <span class="pill" [class.pill-ok]="anexo.disponible" [class.pill-off]="!anexo.disponible">
-          {{ anexo.disponible ? 'Generable' : 'No generable' }}
-        </span>
-      </header>
+    <div class="anexos-grid">
+      @for (anexo of anexos(); track anexo.numero) {
+        <article
+          class="anexo-card"
+          [class.no-disponible]="!anexo.disponible"
+          [class.activo]="seleccionado()?.numero === anexo.numero"
+        >
+          <header class="anexo-head">
+            <span class="anexo-icono"><app-icono nombre="documentos" [tamano]="18" /></span>
+            <div class="anexo-titulo">
+              <p class="anexo-ref">{{ anexo.referencia }}</p>
+              <h2>{{ anexo.titulo }}</h2>
+            </div>
+            <span
+              class="pill"
+              [class.pill-ok]="anexo.disponible"
+              [class.pill-off]="!anexo.disponible"
+            >
+              {{ anexo.disponible ? 'Generable' : 'No generable' }}
+            </span>
+          </header>
 
-      <p class="anexo-meta">
-        <strong>{{ anexo.registros }}</strong> de {{ anexo.total }} registros con cuerpo · formatos:
-        {{ anexo.formatos.join(', ') }}
-      </p>
+          <p class="anexo-meta">
+            <strong>{{ anexo.registros }}</strong> de {{ anexo.total }} registros con cuerpo ·
+            formatos:
+            {{ anexo.formatos.join(', ') }}
+          </p>
 
-      @if (anexo.faltantes.length > 0) {
-      <ul class="faltantes">
-        @for (falta of anexo.faltantes; track falta) {
-        <li>{{ falta }}</li>
-        }
-      </ul>
-      } @else {
-      <p class="sin-faltantes">Sin campos faltantes declarados.</p>
+          @if (anexo.faltantes.length > 0) {
+            <ul class="faltantes">
+              @for (falta of anexo.faltantes; track falta) {
+                <li>{{ falta }}</li>
+              }
+            </ul>
+          } @else {
+            <p class="sin-faltantes">Sin campos faltantes declarados.</p>
+          }
+
+          <div class="anexo-acciones">
+            <button type="button" class="button-secondary" (click)="seleccionar(anexo)">
+              Seleccionar
+            </button>
+            <button
+              type="button"
+              class="button-secondary"
+              [disabled]="!puedePrevisualizar(anexo) || ocupado() === anexo.numero"
+              (click)="previsualizar(anexo)"
+            >
+              <app-icono nombre="ojo" [tamano]="15" />
+              Previsualizar
+            </button>
+            <button
+              type="button"
+              class="button-secondary"
+              [disabled]="!anexo.disponible || !soportaFormato(anexo) || ocupado() === anexo.numero"
+              (click)="descargar(anexo)"
+            >
+              <app-icono nombre="archivo" [tamano]="15" />
+              {{ ocupado() === anexo.numero ? 'Generando…' : 'Descargar' }}
+            </button>
+          </div>
+        </article>
       }
+    </div>
+  }
 
-      <div class="anexo-acciones">
-        <button type="button" class="button-secondary" (click)="seleccionar(anexo)">
-          Seleccionar
-        </button>
-        <button
-          type="button"
-          class="button-secondary"
-          [disabled]="!puedePrevisualizar(anexo) || ocupado() === anexo.numero"
-          (click)="previsualizar(anexo)"
-        >
-          <app-icono nombre="ojo" [tamano]="15" />
-          Previsualizar
-        </button>
-        <button
-          type="button"
-          class="button-secondary"
-          [disabled]="!anexo.disponible || !soportaFormato(anexo) || ocupado() === anexo.numero"
-          (click)="descargar(anexo)"
-        >
-          <app-icono nombre="archivo" [tamano]="15" />
-          {{ ocupado() === anexo.numero ? 'Generando…' : 'Descargar' }}
-        </button>
-      </div>
-    </article>
-    }
-  </div>
-  } @if (previsualizacion(); as vista) {
-  <section class="vista-previa" aria-label="Vista previa del anexo">
-    <header class="vista-cabecera">
-      <h2>Vista previa · {{ vista.nombre }}</h2>
-      <div class="vista-acciones">
-        <button type="button" class="button-secondary" (click)="abrirEnPestana()">
-          Abrir en pestaña nueva
-        </button>
-        <button type="button" class="button-secondary" (click)="cerrarPrevisualizacion()">
-          Cerrar
-        </button>
-      </div>
-    </header>
-    <iframe
-      class="vista-frame"
-      title="Vista previa del anexo"
-      [src]="vista.seguro"
-      referrerpolicy="no-referrer"
-    ></iframe>
-  </section>
+
+  @if (previsualizacion(); as vista) {
+    <section class="vista-previa" aria-label="Vista previa del anexo">
+      <header class="vista-cabecera">
+        <h2>Vista previa · {{ vista.nombre }}</h2>
+        <div class="vista-acciones">
+          <button type="button" class="button-secondary" (click)="abrirEnPestana()">
+            Abrir en pestaña nueva
+          </button>
+          <button type="button" class="button-secondary" (click)="cerrarPrevisualizacion()">
+            Cerrar
+          </button>
+        </div>
+      </header>
+      <iframe
+        class="vista-frame"
+        title="Vista previa del anexo"
+        [src]="vista.seguro"
+        referrerpolicy="no-referrer"
+      ></iframe>
+    </section>
   }
 </section>

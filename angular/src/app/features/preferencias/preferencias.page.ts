@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 
 import { AlcanceService, type AlcancePreferido } from '../../core/alcance/alcance.service';
+import { AyudasService } from '../../core/ayudas/ayudas.service';
 import { SesionStore } from '../../core/auth/sesion.store';
 import { type DensidadPreferida, type TemaPreferido } from '../../core/http/preferencias.service';
 import { CapacidadesService } from '../../core/permisos/capacidades.service';
@@ -190,6 +191,7 @@ export class PreferenciasPage {
   private readonly alcanceServicio = inject(AlcanceService);
   private readonly temaServicio = inject(TemaService);
   private readonly accionesServicio = inject(AccionesPreferenciaService);
+  private readonly ayudasServicio = inject(AyudasService);
 
   readonly usuario = this.sesion.usuario;
   readonly tamanos = TAMANOS;
@@ -200,6 +202,9 @@ export class PreferenciasPage {
   readonly densidad = computed<DensidadPreferida>(() => this.temaServicio.densidad());
   /** El botón de acción pinta texto en vez de icono cuando está activo. */
   readonly accionesConTexto = this.accionesServicio.conTexto;
+  /** Ayudas contextuales: popovers de columnas y mensajes incrustados. */
+  readonly ayudasVentanas = this.ayudasServicio.ventanasEmergentes;
+  readonly ayudasMensajes = this.ayudasServicio.mensajesIncrustados;
 
   /**
    * Copia editable del ámbito: el panel sólo lo consolida al guardar, igual
@@ -218,9 +223,13 @@ export class PreferenciasPage {
     };
   });
 
+  /** Alcances por prioridad (de mayor a menor cobertura); «Sesión» al final. */
   readonly opcionesAlcance: readonly { valor: AlcancePreferido; etiqueta: string }[] = [
+    ...(['Nacional', 'Norte', 'Centro', 'Sur', 'Oriente'] as const).map((alcance) => ({
+      valor: alcance,
+      etiqueta: alcance,
+    })),
     { valor: 'auto', etiqueta: 'Sesión' },
-    ...ALCANCES.map((alcance) => ({ valor: alcance, etiqueta: alcance })),
   ];
 
   readonly mensaje = signal<string | null>(null);
@@ -279,6 +288,14 @@ export class PreferenciasPage {
 
   alternarAccionesTexto(): void {
     this.accionesServicio.alternar();
+  }
+
+  alternarAyudasVentanas(): void {
+    this.ayudasServicio.alternarVentanas();
+  }
+
+  alternarAyudasMensajes(): void {
+    this.ayudasServicio.alternarMensajes();
   }
 
   /**

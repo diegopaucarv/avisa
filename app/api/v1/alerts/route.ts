@@ -12,6 +12,7 @@ import {
   listAlerts,
   type AlertListQuery,
 } from "@/lib/db/repos/alerts";
+import { leerRegionesParam } from "@/lib/db/repos/regiones-filtro";
 import { puedeAnularRegistros, withSession } from "@/lib/db/tenant";
 
 export const runtime = "nodejs";
@@ -26,6 +27,7 @@ const FILTERS = [
   "nivel",
   "estado",
   "distritoId",
+  "region",
   "sort",
 ] as const;
 
@@ -33,7 +35,7 @@ const FILTERS = [
  * Alertas tempranas.
  *
  * `GET` devuelve el sobre paginado y acepta los filtros `q`, `caso`,
- * `sinCaso`, `prioridad`, `riesgo`, `nivel`, `estado`, `distritoId` y `sort`.
+ * `sinCaso`, `prioridad`, `riesgo`, `nivel`, `estado`, `distritoId`, `region` y `sort`.
  * `q` busca por código, título, descripción del riesgo, nombre del sectorista
  * asignado y último revisor (un solo parámetro, sin variantes nuevas).
  * `riesgo` filtra por el código de `core.cat_niveles_riesgo` (`Bajo` · `Medio` ·
@@ -59,6 +61,8 @@ export async function GET(request: Request) {
       const value = params.get(key);
       if (value) query[key] = value;
     }
+    const regiones = leerRegionesParam(params.get("regiones"));
+    if (regiones) query.regiones = regiones;
 
     const anulados = leerBooleano(params.get("anulados"));
     if (anulados) {

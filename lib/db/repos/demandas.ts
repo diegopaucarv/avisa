@@ -2,7 +2,9 @@ import type { PoolClient } from "pg";
 import { auditChange } from "../audit";
 import { filtroTexto } from "../busqueda";
 import { ApiError } from "../errors";
+import { ordenTexto, parsearOrdenLegado } from "../orden";
 import { anularRegistro, restaurarRegistro } from "./anulacion";
+import { filtroRegionesSql } from "./regiones-filtro";
 
 const DEMANDA_SELECT = `
   d.id,
@@ -40,13 +42,28 @@ const DEMANDA_FROM = `
   left join core.alertas_tempranas ah on ah.id = d.alerta_id
   left join core.cat_tematicas te on te.id = d.tematica_id
   left join core.usuarios ua on ua.id = d.anulado_por
+  left join core.regiones rp on rp.id = c.region_principal_id
+  left join lateral (
+    select rg.nombre
+      from core.caso_regiones cr
+      join core.regiones rg on rg.id = cr.region_id
+     where cr.caso_id = c.id
+     order by cr.es_principal desc, rg.nombre
+     limit 1
+  ) reg on true
 `;
+
+const DEMANDA_REGION = "coalesce(reg.nombre, rp.nombre)";
 
 export type DemandaListQuery = {
   q?: string;
   caso?: string;
   sinCaso?: string;
   estado?: string;
+  /** Región heredada del caso vinculado. */
+  region?: string;
+  /** Varias regiones (regiones del sectorista elegido en la cabecera). */
+  regiones?: string[];
   sort?: string;
   /**
    * `true` lista la papelera: añade `anulado_en is not null`. Requiere abrir
@@ -119,6 +136,25 @@ const SORTS: Record<string, string> = {
   oldest:
     "ah.fecha_reporte asc nulls last, d.fecha_registro asc nulls last, d.id asc",
 };
+
+/** Columnas ordenables (`sort=columna:asc|desc`) sobre todos los registros. */
+const SORTS_DEMANDAS: Record<string, string> = {
+  descripcion: ordenTexto("coalesce(d.descripcion_demanda, d.problema_3p, '')"),
+  problema: ordenTexto("coalesce(d.problema_3p, '')"),
+  estado: ordenTexto("coalesce(d.estado_atencion, '')"),
+  caso: ordenTexto("coalesce(c.codigo_caso, '')"),
+  fecha: "coalesce(ah.fecha_reporte, d.fecha_registro)",
+  mujeres: "d.afecta_diferenciadamente_mujeres",
+  motivo: ordenTexto("coalesce(d.motivo_anulacion, '')"),
+  anulado: "d.anulado_en",
+  anulo: ordenTexto("coalesce(ua.nombre, '')"),
+};
+
+function ordenDemandas(sort: string | undefined): string {
+  return parsearOrdenLegado(sort, SORTS_DEMANDAS, SORTS, SORTS.recent, {
+    desempate: "d.id asc",
+  });
+}
 
 function mapDemanda(row: Record<string, unknown>): DemandaListItem {
   return {
@@ -202,6 +238,14 @@ export async function listDemandas(
   if (query.estado) {
     where.push(`d.estado_atencion = ${bind(normalizeEstado(query.estado))}`);
   }
+  const region = query.region?.trim();
+  if (region) {
+    where.push(
+      `core.normalizar_ref(${DEMANDA_REGION}) = core.normalizar_ref(${bind(region)})`,
+    );
+  }
+  const porRegiones = filtroRegionesSql(DEMANDA_REGION, query.regiones, bind);
+  if (porRegiones) where.push(porRegiones);
 
   // Papelera: abrir la RLS es cosa de `app.ver_anulados`; aquí sólo se acota
   // el resultado a las filas anuladas. Sin `incluirAnulados` no se añade
@@ -212,7 +256,7 @@ export async function listDemandas(
 
   const page = Math.max(1, Math.trunc(query.page ?? 1));
   const pageSize = Math.min(100, Math.max(1, Math.trunc(query.pageSize ?? 25)));
-  const order = SORTS[query.sort ?? "recent"] ?? SORTS.recent;
+  const order = ordenDemandas(query.sort);
 
   const sql = `
     select ${DEMANDA_SELECT},

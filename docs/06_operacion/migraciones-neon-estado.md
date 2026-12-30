@@ -1,6 +1,6 @@
 # Estado de las migraciones en Neon
 
-> Última verificación: **29/11/2026**, contra `core.migracion_log` de la base
+> Última verificación: **30/12/2026**, contra `core.migracion_log` de la base
 > de producción en Neon (consulta de sólo lectura).
 >
 > Este documento es la fuente única para saber **qué está aplicado**, **qué
@@ -12,6 +12,7 @@
 | Fecha      | Script                                                     | Efecto                                                                                                                                                                                               | Reversible                                                   |
 | ---------- | ---------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
 | 2026-11-28 | `scripts/_marcar_alertas_atendidas_2026-11-28.mjs --apply` | `paso_actual = 5` en las 53 alertas activas con `fecha_reporte < 2026-11-01`, para que el filtro binario Atendidas/Pendientes deje como pendiente sólo el mes en curso (89 atendidas / 1 pendiente). | Sí: `--rollback backups/alertas_paso_actual_2026-11-28.json` |
+| 2026-12-28 | `scripts/division_compromisos/apply.ts --apply` | Reclasificación de **36** filas de `core.compromisos` de `clase='compromiso'` a `clase='accion_sensible'` (`cadencia_dias=21`, `madurez_probatoria='verbal'`). Distribución final: **20 `compromiso` / 36 `accion_sensible` / 0 `multisectorial`**. 3 filas anuladas excluidas e intactas. | Sí: `node --experimental-strip-types scripts/division_compromisos/apply.ts --rollback scripts/division_compromisos/respaldos/division_compromisos_2026-12-28T23-25-58-475Z.json` |
 
 ## 1. Reglas
 
@@ -51,6 +52,17 @@
 | `90_trigger_mesa_nacional_2026_11_29`                             | Trigger que deriva `es_nacional` y propaga el alcance al caso                         |
 | `91_ambito_mesas_nacionales_2026_11_29`                           | Ámbito de las mesas 004/005/012 y registro de la clave 54                             |
 | `92_capas_mapa_2026_11_29`                                        | Capas `territorio.region`, `territorio.provincia` y `territorio.anp_reserva_nacional` |
+| `94_formulario_compromisos_2026_12_18` … `110_validacion_compromisos_2026_12_23` | Serie de diciembre: formularios e hitos de compromisos, catálogos, actores priorizados, agenda por región, eventos, instituciones, herencia en cascada, espacio de diálogo y validación de compromisos (incluye `96_catalogos_compromisos` y `96_formulario_crear_cualquier_rol_2026_12_18`) |
+| `111_pesca_mayorista` y `112_pesca_mayorista_mercado` | Pesca mayorista: `pesca.mayorista_mensual`, `pesca.mayorista_sincronizacion` y `pesca.mayorista_mercado_mensual` (capa del mapa y bloque del dashboard) |
+| `113_extraccion_mensajes` | Extracción de mensajes WAHA/Gmail (aplicada el 28/12/2026) |
+| `114_compromisos_tres_clases` | Compromisos, acciones sensibles y compromisos multisectoriales: tres clases, catálogo de 5 estados de seguimiento, cortes inmutables, propuestas, conflictos, vínculos, propuestas IA, extensiones de hitos/historial/formularios/reportes, RLS y privilegios, filtro de clase en el Anexo 14 y vista de alertas de actualización |
+| `115_compromisos_extensiones` | Extensiones de gobernanza, diálogo y rendición de cuentas de compromisos: respaldo directivo/escalamientos, sesiones de mediación, devoluciones, sensemaking, percepciones, vínculo con actores, modo del formulario público y feature flags (núcleo vs. extensiones). Alinea `core.feature_flags` a la PK canónica `codigo` |
+| `116_sensemaking_que_acuerdo` | Renombra `core.compromiso_sensemaking.que_acordo` → `que_acuerdo` (typo de la 115). Corrige el 42703 que hacía fallar `GET /api/v1/commitments/{id}` con 500 para todos los roles |
+| `117_compromisos_ia_alta` | Extracción asistida por IA en el alta de las tres clases: tabla `core.compromiso_ia_extracciones`, columnas `core.compromisos.ia_extraccion_id` y `ia_campos_aprobados`, RLS y privilegios para `avisa_app`/`avisa_api` |
+| `118_compromiso_actor_vinculo_posicion_punto_focal` | Actores vinculados del compromiso: `core.compromiso_actor_vinculo.posicion` (`a_favor`/`neutral`/`en_contra`), `es_punto_focal`, índices parciales, privilegios `avisa_app`/`avisa_api` y función `core.buscar_actores(text, integer)` para el modal |
+| `119_buscar_actores_tipo_cargo_rol` | `core.buscar_actores`: `tipo` pasa a ser el valor del catálogo (`Actor público`/`Actor social`/`Actor privado`) y añade `cargo`, `rol_funcional` y `rol_actor` del actor |
+| `120_reuniones_asistencia` | Reuniones: tipo de documento `lista_asistencia` (id 18), `core.reuniones_dialogo.duracion_minutos`, `core.siguiente_codigo_reunion()` (contador `REUNION-<año>` sembrado en 36) |
+| `121_compromisos_tipologia_clima` | Compromisos: nueva tipología (`Articulación y gestión`, `Regulación y normativa`, `Proyectos e intervenciones`), migración de `tipo_compromiso`, catálogo actualizado y tabla `core.compromiso_clima_reportes` con RLS y privilegios |
 
 Claves históricas fuera de la serie numérica, también aplicadas:
 `casos_tematica_anulable`, `distritos_inei_2025` y
@@ -64,6 +76,107 @@ Claves históricas fuera de la serie numérica, también aplicadas:
 ### 2.2 Pendientes de aplicar
 
 No hay migraciones pendientes de aplicar.
+
+> **Compromisos de tres clases (28/12/2026).** La
+> `114_compromisos_tres_clases` se aplicó en Neon. Verificado: catálogo de 5
+> estados (`sin_informacion`, `en_proceso`, `incumplido`, `cumplido`,
+> `desestimado`), los 56 compromisos existentes quedaron con `clase='compromiso'`
+> y `es_legado=true` (18 `cumplido`, 19 `incumplido`, 18 `sin_informacion`, 1
+> `desestimado`), las cinco tablas nuevas
+> (`compromiso_actualizaciones`, `compromiso_propuestas`,
+> `compromiso_conflictos`, `compromiso_vinculos`, `compromiso_ia_propuestas`),
+> las vistas `analytics.vw_anexo_14_seguimiento_compromisos` y
+> `analytics.vw_compromisos_alertas_actualizacion`, y los privilegios de
+> `avisa_api`.
+>
+> **Numeración.** La `113_extraccion_mensajes` (extracción de mensajes
+> WAHA/Gmail) se aplicó en Neon el 28/12/2026 (`2026-12-28T20:07:54.184Z`), con
+> posterioridad a la `114` (`2026-12-28T19:27:15.870Z`). El trabajo de
+> compromisos de tres clases usó el número **114** y no tocó el archivo 113.
+> Con la `115` ya aplicada, el siguiente número libre es **116**.
+>
+> **Fix de sensemaking (28/12/2026).** La `116_sensemaking_que_acuerdo` se
+> aplicó en Neon (`2026-12-28T22:52:59.446Z`). La 115 creó la columna como
+> `que_acordo` (sin la «u») mientras el repositorio, la API y la SPA usan
+> `que_acuerdo`; el detalle del compromiso fallaba con 42703 y devolvía 500.
+> La 116 renombra la columna de forma condicional e idempotente (la tabla estaba
+> vacía) y la 115 quedó corregida para bases nuevas. Verificado: el detalle
+> responde OK para sectorista, dirección, alta dirección y administrador.
+> **Siguiente número libre: 119.**
+>
+> **Extracción IA en el alta (28/12/2026).** La `117_compromisos_ia_alta` se
+> aplicó en Neon (`2026-12-28T23:39:55.944Z`) y se re-ejecutó para verificar
+> idempotencia. Verificado: tabla `core.compromiso_ia_extracciones` con RLS
+> forzada, columnas `core.compromisos.ia_extraccion_id` (uuid) y
+> `ia_campos_aprobados` (jsonb), y clave `117_compromisos_ia_alta` en
+> `core.migracion_log`.
+>
+> **Actores vinculados del compromiso (29/12/2026).** La
+> `118_compromiso_actor_vinculo_posicion_punto_focal` se aplicó en Neon
+> (`2026-12-29T22:46:50.189Z`) y se re-ejecutó para verificar idempotencia.
+> Verificado: columnas `posicion` (`varchar(20) not null default 'neutral'`,
+> CHECK `a_favor`/`neutral`/`en_contra`) y `es_punto_focal` (`boolean not null
+> default false`), índices parciales `ix_compromiso_actor_vinculo_posicion` e
+> `ix_compromiso_actor_vinculo_punto_focal`, RLS forzada heredada de la 115,
+> privilegios `SELECT/INSERT/UPDATE` para `avisa_app` y `avisa_api`, y función
+> `core.buscar_actores(text, integer)` con `EXECUTE` para ambos roles. Prueba
+> real de la función: «pescadores», «OSPA», «GORE Arequipa» y una organización
+> devuelven filas con `tipo` derivado (Actor / OSPA / Institución / Sociedad
+> civil / Empresa) y `tipo_actor` crudo del catálogo. Alta/edición de un
+> vínculo probada en transacción revertida (incluido CHECK inválido → 23514).
+> **Siguiente número libre: 119.**
+>
+> **Tipo de actor y cargo/rol (29/12/2026).** La
+> `119_buscar_actores_tipo_cargo_rol` se aplicó en Neon
+> (`2026-12-29T23:27:51.824Z`). `core.cat_tipos_actor` sólo admite tres valores
+> (`Actor público`, `Actor social`, `Actor privado`), así que `buscar_actores`
+> devuelve `tipo` = `tipo_actor` (sin etiquetas derivadas) y añade `cargo`
+> (`core.actores.cargo_actual`), `rol_funcional` y `rol_actor`. La función se
+> recreó (cambia la firma de salida) y se re-otorgó `EXECUTE` a `avisa_app` y
+> `avisa_api`. **Siguiente número libre: 121.**
+>
+> **Reuniones y lista de asistencia (29/12/2026).** La
+> `120_reuniones_asistencia` se aplicó en Neon
+> (`2026-12-29T23:37:30.883Z`). Crea `core.cat_tipos_documento`
+> `lista_asistencia` (id 18), añade `core.reuniones_dialogo.duracion_minutos`
+> (check `> 0`) y `core.siguiente_codigo_reunion()` con contador
+> `REUNION-2026` sembrado en 36 (siguiente `RD-2026-037`). **Siguiente número
+> libre: 122.**
+>
+> **Tipología de compromisos y reportes de clima social (30/12/2026).** La
+> `121_compromisos_tipologia_clima` se aplicó en Neon
+> (`2026-12-30T05:49:56.415Z`) y se re-ejecutó para verificar idempotencia.
+> Reemplaza la tipología histórica (`Actividad`/`PIP`) por `Articulación y
+> gestión`, `Regulación y normativa` y `Proyectos e intervenciones`: amplía
+> `core.compromisos.tipo_compromiso` y `core.cat_tipos_compromiso.codigo` a
+> `varchar(80)`, migra los 56 compromisos existentes a `Articulación y gestión`
+> (los `PIP`, si los hubiera, a `Proyectos e intervenciones`), conserva los ids
+> 1 y 2 del catálogo y añade `Regulación y normativa` (id 3). Crea
+> `core.compromiso_clima_reportes` con índice único parcial
+> `(compromiso_id, documento_id)` activo, RLS forzada y privilegios
+> `SELECT/INSERT/UPDATE` para `avisa_app` y `avisa_api`. **Siguiente número
+> libre: 122.**
+>
+> **Extensiones de compromisos (28/12/2026).** La
+> `115_compromisos_extensiones` se aplicó en Neon
+> (`2026-12-28T22:12:49.957Z`). Verificado: 14 columnas de extensión en
+> `core.compromisos`, las 9 tablas nuevas (escalamientos, sesiones de mediación
+> y sus hijas, devoluciones, sensemaking, percepciones, vínculo con actores),
+> `core.compromiso_formularios.modo` y `core.feature_flags` con 26 filas (9
+> preexistentes intactas con `activo=false` + 17 nuevas con `activo=true`).
+> **Alineación de `feature_flags`:** la tabla canónica de Neon usa la PK
+> `codigo` (no `clave`); la 115 se corrigió para crear/alterar sobre `codigo`,
+> con ALTERs aditivos idempotentes y un bloque DO que renombra `clave`→`codigo`
+> en bases creadas con el borrador anterior. El contrato TS
+> (`lib/db/repos/feature-flags.ts`) sigue exponiendo `clave` mediante el alias
+> `codigo as clave`; Angular no cambia.
+>
+> **Pesca mayorista (27/12/2026).** Las `111_pesca_mayorista` y
+> `112_pesca_mayorista_mercado` se aplicaron en Neon y se hizo la carga inicial
+> con `npm run pesca:sync`: 804 436 filas leídas, 55 052 grupos mensuales,
+> 55 090 grupos por mercado, 96 meses (2019-01 … 2026-12), datos al
+> 2026-12-24. Las consultas de `/api/v1/pesca/mayorista` y
+> `/api/v1/pesca/dashboard` respondieron correctamente contra Neon.
 
 La `92_capas_mapa_2026_11_29` se aplicó el 29/11/2026 y **no introduce datos**: crea
 `territorio.region` (25 filas, unión de los distritos por prefijo de ubigeo con
@@ -124,10 +237,9 @@ casos `MD-2026-0001..0021`, 0 mesas sin ficha, 0 desalineadas y la clave
 
 ### 2.3 Diseñadas, no aplicadas
 
-No hay migraciones diseñadas y sin aplicar en este momento. Las propuestas del
-Bloque C (riesgo concreto, tipologías de actor, artes de pesca, datos de
-organización, locales, motivo de descarte en el alta de alertas) siguen **sin
-decisión funcional**, así que no se numeran todavía.
+Las propuestas del Bloque C (riesgo concreto, tipologías de actor, artes de
+pesca, datos de organización, locales, motivo de descarte en el alta de alertas)
+siguen **sin decisión funcional**, así que no se numeran todavía.
 
 ## 3. Claves huérfanas del plan
 
@@ -238,3 +350,26 @@ check_ (los `SELECT` principales de los listados) para detectar `42703`.
   `casos_actores_posicion_guia_check`.
 - **Estado final verificado:** 1572 actores, 597 con región, 238 vínculos
   `casos_actores`, 31 casos, 150 actores vinculados.
+
+## 8. Operaciones de datos aplicadas el 2026-12-28
+
+| Fecha      | Script                                              | Filas afectadas | Cómo revertir |
+| ---------- | --------------------------------------------------- | --------------- | ------------- |
+| 2026-12-28 | `scripts/division_compromisos/apply.ts --apply`     | **36** filas de `core.compromisos`: `clase` `compromiso → accion_sensible`, `cadencia_dias=21`, `madurez_probatoria='verbal'`. Quedan 20 `compromiso` / 36 `accion_sensible` / 0 `multisectorial`. 3 anuladas excluidas. | `node --experimental-strip-types scripts/division_compromisos/apply.ts --rollback scripts/division_compromisos/respaldos/division_compromisos_2026-12-28T23-25-58-475Z.json` |
+
+- **Respaldo:** `scripts/division_compromisos/respaldos/division_compromisos_2026-12-28T23-25-58-475Z.json`
+  (36 filas completas de `core.compromisos` + datos asociados + manifiesto).
+- **Auditoría:** 36 filas nuevas en `audit.cambios` (`tabla='core.compromisos'`,
+  `accion='UPDATE'`, `rol_codigo='administrador'`).
+- **Metadatos preservados:** `es_legado=true`, `version=1`,
+  `fecha_ultima_actualizacion` y `updated_at` sin cambios en las 36 filas.
+- **Datos asociados:** sin cambios (118 hitos, 118 historial, 18 demandas,
+  9 formularios; el resto 0).
+- **Filas anuladas:** `CS-2025-0011_COMP001/002/003` excluidas del lote e
+  intactas (siguen `compromiso`, `cadencia_dias` NULL, `es_legado=true`,
+  `version=1`).
+- **Verificación:** 0 violaciones de CHECK; `listCommitments` con GUC de
+  administrador devuelve `compromiso=20`, `accion_sensible=36`,
+  `multisectorial=0`, `all=56`; rollback simulado revirtió 36/36 y volvió a
+  56 `compromiso` dentro de la transacción.
+- **Diseño y detalle:** `docs/06_operacion/HERRAMIENTA_DIVISION_COMPROMISOS.md`.

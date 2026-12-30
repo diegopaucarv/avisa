@@ -30,7 +30,7 @@ import { BarraSeleccionComponent } from '../../shared/ui/barra-seleccion.compone
 
 import { IconoComponent } from '../../shared/ui/icono.component';
 import { salirModal } from '../../shared/ui/modal-salida';
-import { OrdenTabla } from '../../shared/ui/orden-tabla';
+import { crearOrdenServidorUrl } from '../../shared/ui/orden-tabla';
 import { PaginacionComponent } from '../../shared/ui/paginacion.component';
 import { ThOrdenDirective } from '../../shared/ui/th-orden.directive';
 import { SeleccionTabla } from '../../shared/ui/seleccion-tabla';
@@ -47,6 +47,7 @@ import {
 type FiltrosDemandas = {
   q: string;
   estado: string;
+  sort: string;
   pagina: number;
   tamano: number;
 };
@@ -54,6 +55,7 @@ type FiltrosDemandas = {
 const FILTROS_INICIALES: FiltrosDemandas = {
   q: '',
   estado: '',
+  sort: '',
   pagina: 1,
   tamano: TAMANO_PAGINA,
 };
@@ -66,6 +68,12 @@ const FILTROS_INICIALES: FiltrosDemandas = {
  * `PATCH /api/v1/demandas/:id` con `casoCode`, la clave que acepta
  * `updateDemanda` (`lib/db/repos/demandas.ts`) para resolver el caso y fijar
  * `caso_id`. Sólo se ofrece a quien puede editar.
+ *
+ * No existe una vista general de demandas: las demandas de un caso se
+ * consultan en el detalle del caso (sección «Demandas»), que ya aplica el
+ * filtro por caso. Esta pantalla cubre únicamente las demandas sin caso. El
+ * endpoint `GET /api/v1/demandas` ya acepta `?caso=<codigo>` si en el futuro se
+ * añade una vista general.
  */
 @Component({
   selector: 'app-demandas-sin-caso',
@@ -234,6 +242,7 @@ export class DemandasSinCasoPage {
       map((params) => ({
         q: params.get('q') ?? '',
         estado: params.get('estado') ?? '',
+        sort: params.get('sort') ?? '',
         pagina: Math.max(1, Number(params.get('pagina') ?? '1') || 1),
         tamano: Math.max(1, Number(params.get('tamano') ?? String(TAMANO_PAGINA)) || TAMANO_PAGINA),
       })),
@@ -251,7 +260,7 @@ export class DemandasSinCasoPage {
         q: filtros.q,
         estado: filtros.estado,
         sinCaso: 'true',
-        sort: 'recent',
+        sort: filtros.sort || 'recent',
       });
     },
     esquema: aColeccionDemandas,
@@ -267,7 +276,10 @@ export class DemandasSinCasoPage {
    */
   readonly filtrosExportacion = computed<Record<string, string>>(() => {
     const filtros = this.filtros();
-    const consulta: Record<string, string> = { sinCaso: 'true', sort: 'recent' };
+    const consulta: Record<string, string> = {
+      sinCaso: 'true',
+      sort: filtros.sort || 'recent',
+    };
     if (filtros.q) consulta['q'] = filtros.q;
     if (filtros.estado) consulta['estado'] = filtros.estado;
     return consulta;
@@ -290,17 +302,14 @@ export class DemandasSinCasoPage {
   /** Selección de la tabla (página visible) para exportar o anular en lote. */
   readonly seleccion = new SeleccionTabla();
 
-  /** Orden local de la página visible. */
-  readonly orden = new OrdenTabla<Demanda>();
+  /** Orden en el servidor: `sort=columna:asc|desc` sobre todos los registros. */
+  readonly orden = crearOrdenServidorUrl({
+    leer: () => this.filtros().sort,
+    escribir: (sort) => void this.actualizar({ sort, pagina: 1 }),
+    legado: { recent: { clave: 'fecha', direccion: 'desc' } },
+  });
 
-  private readonly accesores: Record<string, (demanda: Demanda) => unknown> = {
-    descripcion: (demanda) => demanda.descripcion,
-    estado: (demanda) => demanda.estado,
-    fecha: (demanda) => demanda.fechaHecho ?? demanda.fechaRegistro,
-    mujeres: (demanda) => demanda.afectaMujeres,
-  };
-
-  readonly filasVisibles = computed(() => this.orden.ordenar(this.demandas(), this.accesores));
+  readonly filasVisibles = computed(() => this.demandas());
 
   idsVisibles(): string[] {
     return this.demandas()
@@ -517,6 +526,7 @@ export class DemandasSinCasoPage {
       queryParams: {
         q: siguiente.q || null,
         estado: siguiente.estado || null,
+        sort: siguiente.sort || null,
         pagina: siguiente.pagina > 1 ? siguiente.pagina : null,
         tamano: siguiente.tamano !== TAMANO_PAGINA ? siguiente.tamano : null,
       },

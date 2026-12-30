@@ -2,6 +2,8 @@ import type { PoolClient } from "pg";
 import { ApiError } from "../errors";
 import { filtroTexto } from "../busqueda";
 import { auditChange } from "../audit";
+import { ordenTexto, parsearOrden } from "../orden";
+import { filtroRegionesSql } from "./regiones-filtro";
 import {
   NIVEL_PII,
   SQL_CIFRAR,
@@ -56,6 +58,10 @@ const ACTOR_SELECT = `
   a.perfil_descripcion,
   a.nivel_identificacion_id,
   ni.codigo as nivel_identificacion,
+  a.priorizado,
+  a.priorizado_origen,
+  a.por_completar,
+  a.distrito_id,
   o.expediente_ospa,
   o.estado_ospa,
   o.vigencia_desde,
@@ -103,6 +109,11 @@ export type ActorListQuery = {
   naturaleza?: string;
   tipo?: string;
   region?: string;
+  /** Varias regiones (regiones del sectorista elegido en la cabecera). */
+  regiones?: string[];
+  /** `true`/`false` en texto; cualquier otro valor se ignora. */
+  priorizado?: string;
+  porCompletar?: string;
   /** `actor_uid` (o `codigo_legado`) de la organización cuyos miembros se listan. */
   organizacion?: string;
   page?: number;
@@ -137,6 +148,14 @@ export type ActorListItem = {
   perfilDescripcion: string | null;
   /** `core.cat_nivel_identificacion.codigo`; permite distinguir DNI de «sin doc». */
   nivelIdentificacion: string | null;
+  /** Marca de prioridad del actor (A-S1/A-S6). */
+  priorizado: boolean;
+  /** `MANUAL` o `AUTOMATICO`: distingue la marca manual de la derivada del vínculo. */
+  priorizadoOrigen: string | null;
+  /** Alta rápida pendiente de completar (A-S9). */
+  porCompletar: boolean;
+  /** `core.distritos.id` del distrito declarado; `null` si no tiene. */
+  distritoId: number | null;
   /** Sólo organizaciones: identificación OSPA capturada, no validada contra padrón. */
   expedienteOspa: string | null;
   estadoOspa: string | null;
@@ -155,10 +174,25 @@ export type ActorListResult = {
   generatedAt: string;
 };
 
-const SORTS: Record<string, string> = {
-  name: "a.nombre_actual asc, a.actor_uid asc",
-  recent: "a.updated_at desc, a.nombre_actual asc, a.actor_uid asc",
+const SORTS_ACTORES: Record<string, string> = {
+  nombre: ordenTexto("a.nombre_actual"),
+  tipo: ordenTexto("coalesce(ta.nombre, '')"),
+  region: ordenTexto("coalesce(rg.nombre, '')"),
+  cargo: ordenTexto("coalesce(a.cargo_actual, '')"),
+  organizacion: ordenTexto("coalesce(oa.nombre_actual, om.nombre_actual, '')"),
+  activo: "a.activo",
+  priorizado: "a.priorizado",
 };
+
+function ordenActores(sort: string | undefined): string {
+  const valor = (sort ?? "").trim();
+  if (!valor) return "a.nombre_actual asc, a.actor_uid asc";
+  if (valor === "name") return "a.nombre_actual asc, a.actor_uid asc";
+  if (valor === "recent") return "a.updated_at desc, a.nombre_actual asc, a.actor_uid asc";
+  return parsearOrden(valor, SORTS_ACTORES, "a.nombre_actual asc, a.actor_uid asc", {
+    desempate: "a.actor_uid asc",
+  });
+}
 
 /** `Date`, ISO con hora o `YYYY-MM-DD` → `YYYY-MM-DD`; cualquier otro valor → `null`. */
 function fechaISO(valor: unknown): string | null {
@@ -200,6 +234,13 @@ function mapActor(row: Record<string, unknown>): ActorListItem {
     codigo: row.codigo as string | null,
     perfilDescripcion: row.perfil_descripcion as string | null,
     nivelIdentificacion: (row.nivel_identificacion as string | null) ?? null,
+    priorizado: row.priorizado === true,
+    priorizadoOrigen: (row.priorizado_origen as string | null) ?? null,
+    porCompletar: row.por_completar === true,
+    distritoId:
+      row.distrito_id === null || row.distrito_id === undefined
+        ? null
+        : Number(row.distrito_id),
     expedienteOspa: (row.expediente_ospa as string | null) ?? null,
     estadoOspa: (row.estado_ospa as string | null) ?? null,
     vigenciaDesde: fechaISO(row.vigencia_desde),
@@ -439,7 +480,7 @@ async function idDePerfil(
 }
 
 async function idDeRegion(client: PoolClient, nombre: string): Promise<number> {
-  const result = await client.query<{ id: number }>(
+  const result = await client.query(
     `select id from core.regiones
       where core.normalizar_ref(nombre) = core.normalizar_ref($1)
       limit 1`,
@@ -454,6 +495,99 @@ async function idDeRegion(client: PoolClient, nombre: string): Promise<number> {
     );
   }
   return id;
+}
+
+/** `core.cat_nivel_identificacion.codigo` → id. */
+async function idDeNivelIdentificacion(
+  client: PoolClient,
+  codigo: string,
+): Promise<number> {
+  const result = await client.query<{ id: number }>(
+    `select id from core.cat_nivel_identificacion
+      where core.normalizar_ref(codigo) = core.normalizar_ref($1)
+      limit 1`,
+    [codigo],
+  );
+  const id = result.rows[0]?.id;
+  if (id === undefined) {
+    throw new ApiError(
+      422,
+      "El nivel de identificación no está en el catálogo.",
+      "CATALOG_VALUE_INVALID",
+    );
+  }
+  return Number(id);
+}
+
+type DistritoResuelto = {
+  id: number;
+  regionId: number | null;
+  regionNombre: string | null;
+};
+
+/** `core.distritos.id` → distrito con su región derivada. */
+async function resolverDistrito(
+  client: PoolClient,
+  raw: unknown,
+): Promise<DistritoResuelto | null> {
+  if (raw === null || raw === undefined || raw === "") return null;
+  const id = typeof raw === "number" ? raw : Number(raw);
+  if (!Number.isInteger(id) || id <= 0) {
+    throw new ApiError(
+      422,
+      "El distrito indicado no es válido.",
+      "DISTRITO_INVALIDO",
+    );
+  }
+  const result = await client.query<{
+    id: number;
+    region_id: number | null;
+    region_nombre: string | null;
+  }>(
+    `select d.id, p.region_id, r.nombre as region_nombre
+       from core.distritos d
+       left join core.provincias p on p.id = d.provincia_id
+       left join core.regiones r on r.id = p.region_id
+      where d.id = $1`,
+    [id],
+  );
+  const fila = result.rows[0];
+  if (!fila) {
+    throw new ApiError(
+      422,
+      "El distrito indicado no existe en el catálogo del INEI.",
+      "DISTRITO_INVALIDO",
+    );
+  }
+  return {
+    id: Number(fila.id),
+    regionId: fila.region_id === null ? null : Number(fila.region_id),
+    regionNombre: fila.region_nombre ?? null,
+  };
+}
+
+function leerBooleanoOpcional(
+  input: Json,
+  key: string,
+): boolean | undefined {
+  if (!tiene(input, key)) return undefined;
+  const valor = input[key];
+  if (typeof valor !== "boolean") {
+    throw new ApiError(
+      422,
+      `El campo ${key} debe ser booleano.`,
+      "FIELD_INVALID",
+    );
+  }
+  return valor;
+}
+
+function leerBooleanoFiltro(valor: string | undefined): boolean | undefined {
+  if (!valor) return undefined;
+  const limpio = valor.trim().toLowerCase();
+  if (["true", "1", "si", "sí"].includes(limpio)) return true;
+  if (["false", "0", "no"].includes(limpio)) return false;
+  return undefined;
 }
 
 /* ------------------------------------------------------------------ */
@@ -697,6 +831,16 @@ export async function createActor(
     leerTexto(input, "nivelGobierno", 15, "El nivel de gobierno"),
   );
   const regionNombre = leerTexto(input, "region", 120, "La región");
+  const priorizado = leerBooleanoOpcional(input, "priorizado") ?? false;
+  const priorizadoOrigen = tiene(input, "priorizado") ? "MANUAL" : "AUTOMATICO";
+  const porCompletar = leerBooleanoOpcional(input, "porCompletar") ?? false;
+  const nivelIdentificacionSolicitado = leerTexto(
+    input,
+    "nivelIdentificacion",
+    40,
+    "El nivel de identificación",
+  );
+  const distrito = await resolverDistrito(client, input.distritoId);
 
   const dni = validarDni(tiene(input, "dni") ? input.dni : null);
   let ruc = validarRuc(tiene(input, "ruc") ? input.ruc : null);
@@ -719,12 +863,19 @@ export async function createActor(
   const vigenciaDesde = leerFecha(input, "vigenciaDesde", "La vigencia desde");
   const vigenciaHasta = leerFecha(input, "vigenciaHasta", "La vigencia hasta");
 
-  const organizacionRef = leerTexto(
+  const organizacionUid = leerTexto(
     input,
     "organizacionUid",
     64,
     "La organización",
   );
+  const organizacionNombre = leerTexto(
+    input,
+    "organizacion",
+    255,
+    "La organización",
+  );
+  const organizacionRef = organizacionUid ?? organizacionNombre;
   const membresiaCargo = leerTexto(
     input,
     "membresiaCargo",
@@ -795,23 +946,49 @@ export async function createActor(
   const perfilId = posicionamiento
     ? await idDePerfil(client, posicionamiento)
     : null;
-  const regionId = regionNombre ? await idDeRegion(client, regionNombre) : null;
-
-  // Membresía: se resuelve antes del alta para poder fijar el ancla institucional.
+  // Membresía: se resuelve antes del alta para poder fijar el ancla institucional
+  // y heredar la región/distrito de la organización cuando el actor no los trae.
   let organizacionId: string | null = null;
   if (naturaleza === "persona" && organizacionRef) {
     organizacionId = await resolverOrganizacionId(client, organizacionRef);
   }
 
-  const nivelIdentificacion = dni ? 1 : ruc ? 2 : 3;
+  let regionId = regionNombre
+    ? await idDeRegion(client, regionNombre)
+    : (distrito?.regionId ?? null);
+  let distritoId = distrito?.id ?? null;
+  if (regionId === null && organizacionId) {
+    const org = await client.query<{
+      region_id: number | null;
+      distrito_id: number | null;
+    }>(
+      `select region_id, distrito_id
+         from core.actores
+        where actor_uid = $1::uuid`,
+      [organizacionId],
+    );
+    const filaOrg = org.rows[0];
+    if (filaOrg) {
+      regionId = filaOrg.region_id ?? null;
+      if (distritoId === null) distritoId = filaOrg.distrito_id ?? null;
+    }
+  }
+
+  const nivelIdentificacion = nivelIdentificacionSolicitado
+    ? await idDeNivelIdentificacion(client, nivelIdentificacionSolicitado)
+    : dni
+      ? 1
+      : ruc
+        ? 2
+        : 3;
 
   const insert = await client.query<{ id: string }>(
     `insert into core.actores
        (nombre_actual, abreviatura, naturaleza, tipo_actor_id, rol_actor_id,
         perfil_id, cargo_actual, nivel_gobierno, categoria, perfil_descripcion,
-        region_id, nivel_identificacion_id, organizacion_ancla_uid,
-        email_contacto, origen_dato)
-     values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, 'MANUAL')
+        region_id, distrito_id, nivel_identificacion_id, organizacion_ancla_uid,
+        email_contacto, origen_dato, priorizado, priorizado_origen, por_completar)
+     values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, 'MANUAL', $16, $17, $18)
      returning actor_uid::text as id`,
     [
       nombre,
@@ -825,9 +1002,13 @@ export async function createActor(
       categoria,
       perfilDescripcion,
       regionId,
+      distritoId,
       nivelIdentificacion,
       organizacionId,
       naturaleza === "organizacion" ? email : null,
+      priorizado,
+      priorizadoOrigen,
+      porCompletar,
     ],
   );
   const actorId = insert.rows[0]?.id;
@@ -919,6 +1100,10 @@ const ACTOR_UPDATE_FIELDS = new Set([
   "categoria",
   "perfilDescripcion",
   "region",
+  "distritoId",
+  "nivelIdentificacion",
+  "priorizado",
+  "porCompletar",
   "activo",
   "dni",
   "telefono",
@@ -1070,6 +1255,40 @@ export async function updateActor(
     const regionId = region ? await idDeRegion(client, region) : null;
     set("region_id", "region_id", regionId);
   }
+  if (tiene(input, "distritoId")) {
+    const distrito = await resolverDistrito(client, input.distritoId);
+    set("distrito_id", "distrito_id", distrito?.id ?? null);
+    if (!tiene(input, "region") && distrito?.regionId !== undefined) {
+      set("region_id", "region_id", distrito.regionId);
+    }
+  }
+  if (tiene(input, "priorizado")) {
+    const priorizado = leerBooleanoOpcional(input, "priorizado");
+    if (priorizado !== undefined) {
+      set("priorizado", "priorizado", priorizado);
+      // Toda marca enviada desde la ficha es una decisión manual: deja de ser
+      // automática y no se sobrescribe en vínculos posteriores.
+      set("priorizado_origen", "priorizado_origen", "MANUAL");
+    }
+  }
+  if (tiene(input, "porCompletar")) {
+    const porCompletar = leerBooleanoOpcional(input, "porCompletar");
+    if (porCompletar !== undefined) {
+      set("por_completar", "por_completar", porCompletar);
+    }
+  }
+  if (tiene(input, "nivelIdentificacion")) {
+    const codigo = leerTexto(
+      input,
+      "nivelIdentificacion",
+      40,
+      "El nivel de identificación",
+    );
+    const nivelId = codigo
+      ? await idDeNivelIdentificacion(client, codigo)
+      : null;
+    set("nivel_identificacion_id", "nivel_identificacion_id", nivelId);
+  }
 
   // Igual que `naturaleza`: se validan sólo si el PATCH los envía. Exigirlos en
   // cada edición devolvía 422 al guardar cualquier otro campo de una ficha
@@ -1134,8 +1353,15 @@ export async function updateActor(
   const cambiaIdentificacion =
     dniSolicitado !== undefined || rucSolicitado !== undefined;
 
-  let nivelFinal: number | null = null;
-  if (cambiaIdentificacion) {
+  if (rucSolicitado !== undefined && antes.naturaleza !== "organizacion") {
+    throw new ApiError(
+      422,
+      "El RUC sólo aplica a organizaciones.",
+      "RUC_SOLO_ORGANIZACION",
+    );
+  }
+
+  if (cambiaIdentificacion && !tiene(input, "nivelIdentificacion")) {
     const rucFinal =
       rucSolicitado !== undefined
         ? rucSolicitado
@@ -1144,16 +1370,9 @@ export async function updateActor(
       dniSolicitado !== undefined
         ? dniSolicitado !== null
         : Boolean(antes.tiene_dni);
-    nivelFinal = tieneDniFinal ? 1 : rucFinal ? 2 : 3;
+    const nivelFinal = tieneDniFinal ? 1 : rucFinal ? 2 : 3;
     if (nivelFinal !== antes.nivel_identificacion_id) {
       set("nivel_identificacion_id", "nivel_identificacion_id", nivelFinal);
-    }
-    if (rucSolicitado !== undefined && antes.naturaleza !== "organizacion") {
-      throw new ApiError(
-        422,
-        "El RUC sólo aplica a organizaciones.",
-        "RUC_SOLO_ORGANIZACION",
-      );
     }
   }
 
@@ -1852,19 +2071,53 @@ export async function listActors(
     return `$${params.length}`;
   };
 
+  // Búsqueda libre por varias columnas: cada palabra del término debe aparecer
+  // en al menos una de ellas. Se incluyen los datos visibles en la tabla y los
+  // filtros de la ficha (territorio, tipo, organización y contacto público);
+  // la PII cifrada no se busca aquí.
   const porTexto = filtroTexto(
     [
       "a.nombre_actual",
       "coalesce(a.abreviatura, '')",
       "coalesce(a.cargo_actual, '')",
+      "coalesce(a.codigo_legado, '')",
+      "coalesce(rg.nombre, '')",
+      "coalesce(d.nombre, '')",
+      "coalesce(p.nombre, '')",
+      "coalesce(ta.nombre, '')",
+      "coalesce(ra.nombre, '')",
+      "coalesce(pf.nombre, '')",
+      "coalesce(a.categoria, '')",
+      "coalesce(a.nivel_gobierno, '')",
+      "coalesce(oa.nombre_actual, om.nombre_actual, '')",
+      "coalesce(a.email_contacto, '')",
+      "coalesce(a.telefono_contacto, '')",
+      "coalesce(o.expediente_ospa, '')",
+      "coalesce(o.estado_ospa, '')",
+      "coalesce(o.ruc, '')",
     ],
     query.q,
     bind,
   );
   if (porTexto) where.push(porTexto);
   if (query.naturaleza) where.push(`a.naturaleza = ${bind(query.naturaleza)}`);
-  if (query.tipo) where.push(`ta.nombre = ${bind(query.tipo)}`);
-  if (query.region) where.push(`rg.nombre = ${bind(query.region)}`);
+  if (query.region) {
+    if (query.region.trim().toLowerCase() === "nacional") {
+      where.push("a.region_id is null");
+    } else {
+      where.push(`rg.nombre = ${bind(query.region)}`);
+    }
+  }
+  const porRegiones = filtroRegionesSql("rg.nombre", query.regiones, bind);
+  if (porRegiones) where.push(porRegiones);
+  const priorizado = leerBooleanoFiltro(query.priorizado);
+  if (priorizado !== undefined) {
+    where.push(`a.priorizado = ${bind(priorizado)}`);
+  }
+  const porCompletar = leerBooleanoFiltro(query.porCompletar);
+  if (porCompletar !== undefined) {
+    where.push(`a.por_completar = ${bind(porCompletar)}`);
+  }
 
   const organizacion = query.organizacion?.trim();
   if (organizacion) {
@@ -1884,7 +2137,7 @@ export async function listActors(
 
   const page = Math.max(1, Math.trunc(query.page ?? 1));
   const pageSize = Math.min(100, Math.max(1, Math.trunc(query.pageSize ?? 25)));
-  const order = SORTS[query.sort ?? "name"] ?? SORTS.name;
+  const order = ordenActores(query.sort);
 
   const sql = `
     select ${ACTOR_SELECT},
@@ -1903,6 +2156,101 @@ export async function listActors(
     total,
     page,
     pageSize,
+    generatedAt: new Date().toISOString(),
+  };
+}
+
+export type ActorBusquedaItem = {
+  actorUid: string;
+  nombre: string;
+  abreviatura: string | null;
+  /** Valor del catálogo `core.cat_tipos_actor`: Actor público, Actor social o Actor privado. */
+  tipo: string;
+  /** Valor crudo de `core.cat_tipos_actor.nombre` (mismo valor que `tipo`). */
+  tipoActor: string | null;
+  /** Cargo actual del actor (`core.actores.cargo_actual`). */
+  cargo: string | null;
+  /** Rol funcional del actor (`core.cat_roles_funcionales.nombre`). */
+  rolFuncional: string | null;
+  /** Rol del actor (`core.cat_roles_actor.nombre`). */
+  rolActor: string | null;
+  naturaleza: string;
+  nivelGobierno: string | null;
+  categoria: string | null;
+  tipoOrganizacion: string | null;
+  organizacion: string | null;
+  organizacionUid: string | null;
+  esOspa: boolean;
+  activo: boolean;
+};
+
+export type ActorBusquedaResult = {
+  items: ActorBusquedaItem[];
+  total: number;
+  q: string;
+  limite: number;
+  generatedAt: string;
+};
+
+/**
+ * Búsqueda rápida de actores para el modal de vínculo de compromiso.
+ *
+ * Delega en `core.buscar_actores(p_texto, p_limite)` (migración 118), que busca
+ * por nombre, abreviatura, organización, institución, tipo y categoría. No
+ * expone PII: sólo datos de directorio. Respeta la RLS de la sesión.
+ */
+export async function buscarActores(
+  client: PoolClient,
+  texto: string | null | undefined,
+  limite = 20,
+): Promise<ActorBusquedaResult> {
+  const q = (texto ?? "").trim();
+  const limitePedido = Number.isFinite(limite)
+    ? Math.min(100, Math.max(1, Math.trunc(limite)))
+    : 20;
+  const result = await client.query(
+    `select actor_uid::text as actor_uid,
+            nombre,
+            abreviatura,
+            tipo,
+            tipo_actor,
+            cargo,
+            rol_funcional,
+            rol_actor,
+            naturaleza,
+            nivel_gobierno,
+            categoria,
+            tipo_organizacion,
+            organizacion,
+            organizacion_uid::text as organizacion_uid,
+            es_ospa,
+            activo
+       from core.buscar_actores($1::text, $2::integer)`,
+    [q, limitePedido],
+  );
+  const items: ActorBusquedaItem[] = result.rows.map((row) => ({
+    actorUid: row.actor_uid as string,
+    nombre: row.nombre as string,
+    abreviatura: (row.abreviatura as string | null) ?? null,
+    tipo: (row.tipo as string | null) ?? "Actor",
+    tipoActor: (row.tipo_actor as string | null) ?? null,
+    cargo: (row.cargo as string | null) ?? null,
+    rolFuncional: (row.rol_funcional as string | null) ?? null,
+    rolActor: (row.rol_actor as string | null) ?? null,
+    naturaleza: row.naturaleza as string,
+    nivelGobierno: (row.nivel_gobierno as string | null) ?? null,
+    categoria: (row.categoria as string | null) ?? null,
+    tipoOrganizacion: (row.tipo_organizacion as string | null) ?? null,
+    organizacion: (row.organizacion as string | null) ?? null,
+    organizacionUid: (row.organizacion_uid as string | null) ?? null,
+    esOspa: row.es_ospa === true,
+    activo: row.activo === true,
+  }));
+  return {
+    items,
+    total: items.length,
+    q,
+    limite: limitePedido,
     generatedAt: new Date().toISOString(),
   };
 }

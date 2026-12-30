@@ -11,6 +11,11 @@ import {
   listCommitments,
   type CommitmentListQuery,
 } from "@/lib/db/repos/commitments";
+import {
+  puedeEscribirSeguimiento,
+  puedeVerTableroPolitico,
+} from "@/lib/db/repos/commitments-reglas";
+import { leerRegionesParam } from "@/lib/db/repos/regiones-filtro";
 import { puedeAnularRegistros, withSession } from "@/lib/db/tenant";
 
 export const runtime = "nodejs";
@@ -19,12 +24,38 @@ export const dynamic = "force-dynamic";
 const FILTERS = [
   "q",
   "caso",
+  "compromiso",
   "mesa",
+  "mesaId",
+  "reunionId",
+  "reunion",
   "estado",
+  "estadoSeguimiento",
+  "climaSocial",
+  "madurezProbatoria",
+  "alertaActualizacion",
+  "respaldoDirectivo",
+  "bloqueoCronico",
+  "cumplidoEnPapel",
+  "riesgoPolitico",
+  "legitimidad",
+  "riesgoRecurrencia",
+  "expectativaConfianza",
+  "percepcionActores",
+  "clase",
+  "area",
+  "vinculo",
+  "vinculoId",
   "unidad",
   "tipo",
   "nivelGobierno",
   "atiendeGenero",
+  "region",
+  "tematica",
+  "tab",
+  "origen",
+  "priorizado",
+  "sort",
 ] as const;
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -116,6 +147,19 @@ export async function GET(request: Request) {
       const value = params.get(key);
       if (value) query[key] = value;
     }
+    const regiones = leerRegionesParam(params.get("regiones"));
+    if (regiones) query.regiones = regiones;
+
+    if (
+      query.clase?.trim().toLowerCase() === "all" &&
+      !puedeVerTableroPolitico(session.rol)
+    ) {
+      throw new ApiError(
+        403,
+        "Sin permiso para consultar el tablero político de todas las clases.",
+        "SIN_PERMISO",
+      );
+    }
 
     const vencimientoDesde = leerFecha(params, "vencimiento_desde");
     const vencimientoHasta = leerFecha(params, "vencimiento_hasta");
@@ -151,6 +195,11 @@ export async function GET(request: Request) {
     if (leerBooleano(params.get("soloMesas"))) {
       query.soloMesas = true;
     }
+    // «Solo casos»: complemento de «solo mesas», excluye los compromisos de
+    // espacios de diálogo.
+    if (leerBooleano(params.get("soloCasos"))) {
+      query.soloCasos = true;
+    }
 
     const result = await withSession(
       { usuarioId: session.uid, rolCodigo: session.rol },
@@ -167,6 +216,13 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   try {
     const session = requireSession(request);
+    if (!puedeEscribirSeguimiento(session.rol)) {
+      throw new ApiError(
+        403,
+        "Sólo sectorista, Dirección OAIPCS o Administrador pueden crear compromisos.",
+        "SIN_PERMISO",
+      );
+    }
 
     let body: unknown;
     try {

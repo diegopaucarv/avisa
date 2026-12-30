@@ -16,14 +16,13 @@ import { CapacidadesService } from '../../core/permisos/capacidades.service';
 import { aCaso } from '../../dominio/mapeo';
 import { formatearFechaHora } from '../../shared/formato-fecha';
 import { IconoComponent } from '../../shared/ui/icono.component';
-import { OrdenTabla } from '../../shared/ui/orden-tabla';
+import { crearOrdenServidorUrl, parsearOrdenUrl, serializarOrden } from '../../shared/ui/orden-tabla';
 import { PaginacionComponent } from '../../shared/ui/paginacion.component';
 import {
   CeldaTablaDirectiva,
   TablaComponent,
   type ClicFila,
   type ColumnaTabla,
-  type OrdenColumna,
 } from '../../shared/ui/tabla.component';
 import { aAlerta } from '../alertas/alerta.mapeo';
 import { aDemanda } from '../casos/demanda-sin-caso.mapeo';
@@ -45,12 +44,13 @@ type ConfigPestana = {
   advertencia: string | null;
 };
 
+/** Pestañas ordenadas por prioridad: expediente, alertas, demandas, compromisos y documentos. */
 const PESTANAS: readonly { valor: PestanaArchivo; etiqueta: string; icono: string }[] = [
   { valor: 'casos', etiqueta: 'Casos', icono: 'casos' },
   { valor: 'alertas', etiqueta: 'Alertas', icono: 'alertas' },
   { valor: 'demandas', etiqueta: 'Demandas', icono: 'compromisos' },
-  { valor: 'documentos', etiqueta: 'Documentos', icono: 'documentos' },
   { valor: 'compromisos', etiqueta: 'Compromisos', icono: 'compromisos' },
+  { valor: 'documentos', etiqueta: 'Documentos', icono: 'documentos' },
 ];
 
 /**
@@ -60,6 +60,36 @@ const PESTANAS: readonly { valor: PestanaArchivo; etiqueta: string; icono: strin
  */
 const ADVERTENCIA_CASO =
   'Restaurar el caso lo reabre con todo su lote: vuelven también sus documentos, alertas y demandas anulados con el mismo lote. Para recuperar una sola pieza, use la pestaña correspondiente.';
+
+/**
+ * Traducción de las columnas compartidas del archivo a la clave que acepta
+ * cada repositorio (`sort=columna:asc|desc`).
+ */
+const CLAVES_ORDEN: Record<PestanaArchivo, Record<string, string>> = {
+  casos: { registro: 'codigo', caso: 'codigo', motivo: 'motivo', fecha: 'anulado', anulo: 'anulo' },
+  alertas: { registro: 'codigo', caso: 'caso', motivo: 'motivo', fecha: 'anulado', anulo: 'anulo' },
+  demandas: {
+    registro: 'descripcion',
+    caso: 'caso',
+    motivo: 'motivo',
+    fecha: 'anulado',
+    anulo: 'anulo',
+  },
+  documentos: {
+    registro: 'codigo',
+    caso: 'caso',
+    motivo: 'motivo',
+    fecha: 'anulado',
+    anulo: 'anulo',
+  },
+  compromisos: {
+    registro: 'codigo',
+    caso: 'caso',
+    motivo: 'motivo',
+    fecha: 'anulado',
+    anulo: 'anulo',
+  },
+};
 
 function filaCaso(bruto: unknown): FilaArchivo {
   const caso = aCaso(bruto);
@@ -327,15 +357,23 @@ export class ArchivoPage {
   readonly pestana = signal<PestanaArchivo>(this.capacidades.puedeEliminar() ? 'casos' : 'alertas');
   readonly pagina = signal(1);
   readonly tamano = signal(TAMANO_PAGINA);
+  /** Orden en el servidor: `columna:asc|desc` sobre todos los registros. */
+  readonly orden = signal('');
 
   readonly configActual = computed(() => CONFIGS[this.pestana()]);
 
   private readonly listado = consulta<Coleccion<FilaArchivo>>({
     fuente: () => {
       if (!this.puedeVer()) return null;
-      return urlConParametros(urlApi(CONFIGS[this.pestana()].ruta), {
+      const pestana = this.pestana();
+      const criterios = parsearOrdenUrl(this.orden()).flatMap((item) => {
+        const clave = CLAVES_ORDEN[pestana][item.clave];
+        return clave ? [{ clave, direccion: item.direccion }] : [];
+      });
+      return urlConParametros(urlApi(CONFIGS[pestana].ruta), {
         ...paramsDePagina({ pagina: this.pagina(), tamano: this.tamano() }),
         anulados: 'true',
+        sort: serializarOrden(criterios),
       });
     },
     esquema: (bruto) => {
@@ -353,18 +391,15 @@ export class ArchivoPage {
   readonly estadoListado = this.listado.estado;
   readonly errorListado = this.listado.error;
 
-  /** Orden local de la página visible. */
-  readonly orden = new OrdenTabla<FilaArchivo>();
+  readonly ordenServidor = crearOrdenServidorUrl({
+    leer: () => this.orden(),
+    escribir: (sort) => {
+      this.orden.set(sort);
+      this.pagina.set(1);
+    },
+  });
 
-  private readonly accesores: Record<string, (fila: FilaArchivo) => unknown> = {
-    registro: (fila) => fila.codigo ?? fila.titulo,
-    caso: (fila) => fila.casoCodigo,
-    motivo: (fila) => fila.motivo,
-    fecha: (fila) => fila.anuladoEn,
-    anulo: (fila) => fila.anuladoPorNombre ?? fila.anuladoPor,
-  };
-
-  readonly filasVisibles = computed(() => this.orden.ordenar(this.filas(), this.accesores));
+  readonly filasVisibles = computed(() => this.filas());
 
   /** Columnas del archivo: las cinco entidades comparten los mismos campos. */
   readonly columnas: readonly ColumnaTabla[] = [
@@ -390,16 +425,6 @@ export class ArchivoPage {
     { clave: 'accion', titulo: 'Acción' },
   ];
 
-  /** Orden que pinta `app-tabla`; la página sigue ordenando con `OrdenTabla`. */
-  readonly ordenTabla = computed<OrdenColumna | null>(() => {
-    const clave = this.orden.columna();
-    return clave ? { clave, direccion: this.orden.direccion() } : null;
-  });
-
-  alCambiarOrden(cambio: OrdenColumna | null): void {
-    const clave = cambio?.clave ?? this.orden.columna();
-    if (clave) this.orden.alternar(clave);
-  }
 
   alClicFila(evento: ClicFila): void {
     this.abrir(evento.fila as FilaArchivo);

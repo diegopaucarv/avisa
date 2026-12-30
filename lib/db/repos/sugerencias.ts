@@ -4,6 +4,7 @@ import { auditChange } from "../audit";
 import { filtroTexto } from "../busqueda";
 import { nextSequentialCode } from "../codes";
 import { ApiError } from "../errors";
+import { ordenTexto, parsearOrden } from "../orden";
 
 /**
  * Sugerencias y recomendaciones de intervención (matriz de sugerencias).
@@ -87,6 +88,8 @@ export type SugerenciaListQuery = {
   caso?: string;
   entidad?: string;
   region?: string;
+  /** Varias regiones (regiones del sectorista elegido en la cabecera). */
+  regiones?: string[];
   territorio?: string;
   estado?: string;
   prioridad?: string;
@@ -217,13 +220,18 @@ const ORIGENES: readonly SugerenciaOrigen[] = [
 const ENTIDADES: readonly SugerenciaEntidadTipo[] = ["caso", "territorio"];
 
 const ORDENES: Record<string, string> = {
-  codigo: "s.codigo",
+  codigo: ordenTexto("s.codigo"),
   fecha: "s.created_at",
-  tipo: "ts.etiqueta",
-  entidad: "c.codigo_caso",
+  tipo: ordenTexto("coalesce(ts.etiqueta, '')"),
+  entidad: ordenTexto(
+    "coalesce(c.codigo_caso, r.nombre, p.nombre, d.nombre, s.territorio_texto, '')",
+  ),
+  titulo: ordenTexto("coalesce(s.titulo, '')"),
+  destinatario: ordenTexto("coalesce(s.destinatario, '')"),
   prioridad: "pa.orden",
   estado: "es.orden",
-  atiende: "coalesce(ur.nombre, s.responsable_texto)",
+  atiende: ordenTexto("coalesce(ur.nombre, s.responsable_texto, '')"),
+  sustento: ordenTexto("coalesce(s.sustento, '')"),
   vence: "s.vence_en",
 };
 
@@ -359,6 +367,18 @@ function construirFiltros(
         or core.normalizar_ref(coalesce(r.nombre, '')) = core.normalizar_ref(${ref}))`,
     );
   }
+  const regiones = (query.regiones ?? [])
+    .map((valor) => valor.trim())
+    .filter(Boolean);
+  if (regiones.length > 0) {
+    const ref = bind(regiones);
+    where.push(
+      `(r.id::text = any(${ref}::text[])
+        or core.normalizar_ref(coalesce(r.nombre, '')) in (
+          select core.normalizar_ref(x) from unnest(${ref}::text[]) as t(x)
+        ))`,
+    );
+  }
 
   const territorio = query.territorio?.trim();
   if (territorio) {
@@ -401,10 +421,19 @@ function construirFiltros(
   return where;
 }
 
-/** Orden: `campo` ascendente, `-campo` descendente, siempre con desempate. */
+/**
+ * Orden: `columna:asc|desc` (cabeceras de la tabla) o el formato heredado
+ * `campo` ascendente / `-campo` descendente, siempre con desempate.
+ */
 function ordenDe(sort: string | undefined): string {
   const limpio = sort?.trim();
   if (!limpio) return "s.created_at desc, s.codigo";
+
+  if (limpio.includes(":")) {
+    return parsearOrden(limpio, ORDENES, "s.created_at desc, s.codigo", {
+      desempate: "s.codigo",
+    });
+  }
 
   const descendente = limpio.startsWith("-");
   const campo = descendente ? limpio.slice(1) : limpio;

@@ -12,6 +12,7 @@ import {
   verificarEsquemaConflictividad,
   type ConflictividadListQuery,
 } from "@/lib/db/repos/conflictividad";
+import { leerRegionesParam } from "@/lib/db/repos/regiones-filtro";
 import { withSession } from "@/lib/db/tenant";
 
 export const runtime = "nodejs";
@@ -29,6 +30,7 @@ const FILTROS = [
   "hasta",
   "q",
   "orden",
+  "sort",
 ] as const;
 
 /**
@@ -55,6 +57,8 @@ export async function GET(request: Request) {
       const valor = params.get(key);
       if (valor) query[key] = valor;
     }
+    const regiones = leerRegionesParam(params.get("regiones"));
+    if (regiones) query.regiones = regiones;
 
     const result = await withSession(
       { usuarioId: session.uid, rolCodigo: session.rol },

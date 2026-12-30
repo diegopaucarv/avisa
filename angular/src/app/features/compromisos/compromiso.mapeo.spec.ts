@@ -3,8 +3,10 @@ import { describe, expect, it } from 'vitest';
 import type { CompromisoCaso } from '../../dominio/mapeo';
 import {
   ESTADOS_HITO,
+  TIPOS_COMPROMISO,
   aCompromiso,
   aCompromisosCaso,
+  aDetalleCompromiso,
   aSugerenciaUsuario,
   avanceHitosDe,
   estadoCumplimientoDe,
@@ -22,6 +24,11 @@ import {
   type Compromiso,
   type Hito,
 } from './compromiso.mapeo';
+import {
+  etiquetaTendenciaRiesgoClima,
+  tendenciaRiesgoClimaDe,
+  type ClimaReporte,
+} from '../seguimiento/seguimiento.mapeo';
 
 /** 23/11/2026, fecha fija para no depender del reloj de la máquina. */
 const HOY = new Date(2026, 10, 23);
@@ -34,13 +41,16 @@ function compromiso(parcial: Partial<Compromiso> = {}): Compromiso {
     casoId: null,
     casoCodigo: null,
     casoTitulo: null,
+    region: null,
     mesaId: null,
     mesaCodigo: null,
     mesaTitulo: null,
+    mesaTipoEspacioId: null,
+    mesaTipoEspacio: null,
     demandaId: null,
     demandaCodigo: null,
     demandaTexto: null,
-    tipo: 'Actividad',
+    tipo: 'Articulación y gestión',
     clasificacionAlcance: null,
     formalVerbal: null,
     asumidoMinistro: false,
@@ -72,10 +82,62 @@ function compromiso(parcial: Partial<Compromiso> = {}): Compromiso {
     anuladoPor: null,
     anuladoPorNombre: null,
     anulacionId: null,
+    ultimaActualizacion: null,
     clasificacion: 1,
+    priorizado: false,
+    priorizadoOrigen: null,
+    clase: 'compromiso',
+    titulo: null,
+    descripcionInicial: null,
+    descripcionActual: null,
+    estadoSeguimiento: 'sin_informacion',
+    estadoSeguimientoTerminal: false,
+    fechaUltimaActualizacion: null,
+    fechaUltimaActualizacionEfectiva: null,
+    diasSinActualizacion: null,
+    alertaActualizacion: false,
+    fuenteTipo: null,
+    fuenteActualizacion: null,
+    documentoFuenteId: null,
+    cadenciaMeses: null,
+    cadenciaDias: null,
+    madurezProbatoria: null,
+    climaSocial: null,
+    climaSocialNota: null,
+    version: 1,
+    esLegado: false,
+    mesaOrigenId: null,
+    reunionId: null,
+    reunionCodigo: null,
+    reunionTitulo: null,
+    reunionFecha: null,
+    reunionCasoId: null,
+    reunionCasoCodigo: null,
+    reunionCasoTitulo: null,
     hitos: [],
     proximoHito: null,
     vencido: false,
+    respaldoDirectivo: 'ninguno',
+    requerimientoOficio: null,
+    requerimientoFecha: null,
+    requerimientoDestinatario: null,
+    causaRaiz: null,
+    medidaPreventiva: null,
+    riesgoRecurrencia: null,
+    proximaRevisionRecurrencia: null,
+    resultadosIntangibles: null,
+    evidenciaRecepcionSocial: null,
+    expectativaConfianza: null,
+    percepcionActores: null,
+    percepcionActoresNota: null,
+    legitimidadTerritorial: null,
+    bloqueoCronico: false,
+    cumplidoEnPapel: false,
+    riesgoPolitico: null,
+    legitimidad: null,
+    calidadRespuesta: null,
+    esTardia: false,
+    climaHistorial: [],
     ...parcial,
   };
 }
@@ -94,8 +156,16 @@ function hito(parcial: Partial<Hito> = {}): Hito {
     linkEvidencia: null,
     responsableTexto: null,
     responsableUsuarioId: null,
+    unidad: null,
+    madurezProbatoria: null,
+    fuenteTipo: null,
+    fuenteActualizacion: null,
+    documentoFuenteId: null,
     fechaTexto: null,
     fechaRealTexto: null,
+    actualizadoEn: null,
+    actualizadoPor: null,
+    actualizadoPorNombre: null,
     ...parcial,
   };
 }
@@ -357,6 +427,22 @@ describe('columnas nuevas del compromiso', () => {
 
     expect(leido.clasificacionAlcance).toBeNull();
     expect(leido.formalVerbal).toBeNull();
+  });
+
+  it('normaliza la nueva tipología de compromiso y migra los valores legados', () => {
+    expect(TIPOS_COMPROMISO).toEqual([
+      'Articulación y gestión',
+      'Regulación y normativa',
+      'Proyectos e intervenciones',
+    ]);
+    expect(aCompromiso({ tipo: 'Regulación y normativa' }).tipo).toBe(
+      'Regulación y normativa',
+    );
+    expect(aCompromiso({ tipo: 'Proyectos e intervenciones' }).tipo).toBe(
+      'Proyectos e intervenciones',
+    );
+    expect(aCompromiso({ tipo: 'Actividad' }).tipo).toBe('Articulación y gestión');
+    expect(aCompromiso({ tipo: 'PIP' }).tipo).toBe('Proyectos e intervenciones');
   });
 
   it('lee las columnas nuevas de los hitos en ambas grafías', () => {
@@ -679,5 +765,262 @@ describe('institución de la oficina responsable', () => {
 
     expect(leido.institucionSiglas).toBeNull();
     expect(leido.institucionNombre).toBeNull();
+  });
+});
+
+describe('extensiones internas del compromiso (migración 115)', () => {
+  it('lee las columnas de extensión y los campos computados en camelCase', () => {
+    const leido = aCompromiso({
+      id: 'comp-ext',
+      respaldoDirectivo: 'alta_direccion',
+      requerimientoOficio: 'OFICIO-1',
+      requerimientoFecha: '2026-12-20',
+      requerimientoDestinatario: 'Dirección',
+      causaRaiz: 'Falta de presupuesto',
+      medidaPreventiva: 'Asignar partida',
+      riesgoRecurrencia: 'alto',
+      proximaRevisionRecurrencia: '2027-01-20',
+      resultadosIntangibles: 'Confianza recuperada',
+      evidenciaRecepcionSocial: 'Acta de reunión',
+      expectativaConfianza: 'media',
+      percepcionActores: 'favorable',
+      percepcionActoresNota: 'Buena recepción',
+      legitimidadTerritorial: 'alta',
+      bloqueoCronico: true,
+      cumplidoEnPapel: false,
+      riesgoPolitico: 'alto',
+      legitimidad: 'media',
+      calidadRespuesta: 'cosmetica',
+      esTardia: true,
+      climaHistorial: [{ fecha: '2026-12-01', climaSocial: 'cuestionado' }],
+    });
+
+    expect(leido.respaldoDirectivo).toBe('alta_direccion');
+    expect(leido.requerimientoOficio).toBe('OFICIO-1');
+    expect(leido.requerimientoFecha).toBe('2026-12-20');
+    expect(leido.requerimientoDestinatario).toBe('Dirección');
+    expect(leido.causaRaiz).toBe('Falta de presupuesto');
+    expect(leido.medidaPreventiva).toBe('Asignar partida');
+    expect(leido.riesgoRecurrencia).toBe('alto');
+    expect(leido.proximaRevisionRecurrencia).toBe('2027-01-20');
+    expect(leido.resultadosIntangibles).toBe('Confianza recuperada');
+    expect(leido.evidenciaRecepcionSocial).toBe('Acta de reunión');
+    expect(leido.expectativaConfianza).toBe('media');
+    expect(leido.percepcionActores).toBe('favorable');
+    expect(leido.percepcionActoresNota).toBe('Buena recepción');
+    expect(leido.legitimidadTerritorial).toBe('alta');
+    expect(leido.bloqueoCronico).toBe(true);
+    expect(leido.cumplidoEnPapel).toBe(false);
+    expect(leido.riesgoPolitico).toBe('alto');
+    expect(leido.legitimidad).toBe('media');
+    expect(leido.calidadRespuesta).toBe('cosmetica');
+    expect(leido.esTardia).toBe(true);
+    expect(leido.climaHistorial).toHaveLength(1);
+  });
+
+  it('lee las grafías snake_case de la misma fila', () => {
+    const leido = aCompromiso({
+      id: 'comp-ext-2',
+      respaldo_directivo: 'direccion',
+      requerimiento_oficio: 'OFICIO-2',
+      causa_raiz: 'Causa',
+      riesgo_recurrencia: 'medio',
+      expectativa_confianza: 'baja',
+      percepcion_actores: 'desfavorable',
+      bloqueo_cronico: true,
+      cumplido_en_papel: true,
+      riesgo_politico: 'bajo',
+      legitimidad: 'baja',
+      calidad_respuesta: 'sin_cambio',
+      es_tardia: true,
+    });
+
+    expect(leido.respaldoDirectivo).toBe('direccion');
+    expect(leido.requerimientoOficio).toBe('OFICIO-2');
+    expect(leido.causaRaiz).toBe('Causa');
+    expect(leido.riesgoRecurrencia).toBe('medio');
+    expect(leido.expectativaConfianza).toBe('baja');
+    expect(leido.percepcionActores).toBe('desfavorable');
+    expect(leido.bloqueoCronico).toBe(true);
+    expect(leido.cumplidoEnPapel).toBe(true);
+    expect(leido.riesgoPolitico).toBe('bajo');
+    expect(leido.legitimidad).toBe('baja');
+    expect(leido.calidadRespuesta).toBe('sin_cambio');
+    expect(leido.esTardia).toBe(true);
+  });
+
+  it('calcula cumplido en papel y legitimidad si la API no los envía', () => {
+    const leido = aCompromiso({
+      id: 'comp-ext-3',
+      estadoSeguimiento: 'cumplido',
+      climaSocial: 'cuestionado',
+      evidenciaRecepcionSocial: '',
+    });
+
+    expect(leido.cumplidoEnPapel).toBe(true);
+    expect(leido.legitimidad).toBe('baja');
+
+    const porRiesgo = aCompromiso({
+      id: 'comp-ext-5',
+      estadoSeguimiento: 'cumplido',
+      climaSocial: 'alineado',
+      evidenciaRecepcionSocial: 'Acta de reunión',
+      riesgoRecurrencia: 'alto',
+    });
+    expect(porRiesgo.cumplidoEnPapel).toBe(true);
+  });
+
+  it('lee el climaHistorial del sobre del detalle', () => {
+    const detalle = aDetalleCompromiso({
+      commitment: { id: 'comp-1', codigo: 'CM-1' },
+      climaHistorial: [
+        { fecha: '2026-11-01', climaSocial: 'cuestionado' },
+        { fecha: '2026-12-01', climaSocial: 'alineado' },
+      ],
+    });
+
+    expect(detalle.compromiso.climaHistorial).toHaveLength(2);
+  });
+
+  it('mapea los reportes de clima social vinculados y el id del caso', () => {
+    const detalle = aDetalleCompromiso({
+      commitment: { id: 'comp-1', codigo: 'CM-1' },
+      caso: { id: 'caso-1', code: 'CS-2026-0001', title: 'Caso de prueba', estado: 'Abierto' },
+      climaReportes: [
+        {
+          id: 'v-1',
+          documentoId: 'doc-1',
+          codigo: 'RED-2026-001',
+          titulo: 'Reporte de noviembre',
+          fecha: '2026-11-15',
+          tipo: 'clima_social_general',
+          tipoNombre: 'Clima social general',
+          nivelRiesgo: 'alto',
+          enlace: 'https://ejemplo.pe/reporte.pdf',
+        },
+      ],
+    });
+
+    expect(detalle.caso?.id).toBe('caso-1');
+    expect(detalle.caso?.codigo).toBe('CS-2026-0001');
+    expect(detalle.climaReportes).toHaveLength(1);
+    expect(detalle.climaReportes[0].documentoId).toBe('doc-1');
+    expect(detalle.climaReportes[0].nivelRiesgo).toBe('alto');
+  });
+
+  it('calcula la tendencia de riesgo de los reportes por fecha', () => {
+    const base: ClimaReporte = {
+      id: 'v-1',
+      documentoId: 'doc-1',
+      codigo: null,
+      titulo: null,
+      fecha: '2026-10-01',
+      tipo: null,
+      tipoNombre: null,
+      nivelRiesgo: 'bajo',
+      urlPdf: null,
+      enlace: null,
+      resumen: null,
+      creadoPor: null,
+      creadoEn: null,
+    };
+    const reportes: ClimaReporte[] = [
+      { ...base, id: 'v-3', fecha: '2026-12-01', nivelRiesgo: 'alto' },
+      { ...base, id: 'v-1', fecha: '2026-10-01', nivelRiesgo: 'bajo' },
+      { ...base, id: 'v-2', fecha: '2026-11-01', nivelRiesgo: 'medio' },
+    ];
+    expect(tendenciaRiesgoClimaDe(reportes)).toBe('aumento');
+    expect(etiquetaTendenciaRiesgoClima('aumento')).toBe('↑ en aumento');
+    expect(tendenciaRiesgoClimaDe([reportes[0]])).toBe('sin_datos');
+    expect(
+      tendenciaRiesgoClimaDe([
+        { ...base, id: 'a', fecha: '2026-10-01', nivelRiesgo: 'alto' },
+        { ...base, id: 'b', fecha: '2026-11-01', nivelRiesgo: 'bajo' },
+      ]),
+    ).toBe('descenso');
+    expect(
+      tendenciaRiesgoClimaDe([
+        { ...base, id: 'a', fecha: '2026-10-01', nivelRiesgo: 'medio' },
+        { ...base, id: 'b', fecha: '2026-11-01', nivelRiesgo: 'medio' },
+      ]),
+    ).toBe('estable');
+  });
+
+  it('deja valores por defecto cuando no hay extensiones', () => {
+    const leido = aCompromiso({ id: 'comp-ext-4' });
+
+    expect(leido.respaldoDirectivo).toBe('ninguno');
+    expect(leido.bloqueoCronico).toBe(false);
+    expect(leido.cumplidoEnPapel).toBe(false);
+    expect(leido.esTardia).toBe(false);
+    expect(leido.climaHistorial).toEqual([]);
+    expect(leido.calidadRespuesta).toBeNull();
+  });
+});
+
+describe('reunión de origen del compromiso (relación N:1)', () => {
+  it('lee reunionId y la cadena reunión → caso en camelCase', () => {
+    const leido = aCompromiso({
+      id: 'comp-reunion-1',
+      reunionId: 'reunion-1',
+      reunionCodigo: 'RD-2026-001',
+      reunionTitulo: 'Reunión de coordinación',
+      reunionFecha: '2026-12-20',
+      reunionCasoId: 'caso-1',
+      reunionCasoCodigo: 'CS-2026-001',
+      reunionCasoTitulo: 'Caso de prueba',
+    });
+
+    expect(leido.reunionId).toBe('reunion-1');
+    expect(leido.reunionCodigo).toBe('RD-2026-001');
+    expect(leido.reunionTitulo).toBe('Reunión de coordinación');
+    expect(leido.reunionFecha).toBe('2026-12-20');
+    expect(leido.reunionCasoId).toBe('caso-1');
+    expect(leido.reunionCasoCodigo).toBe('CS-2026-001');
+    expect(leido.reunionCasoTitulo).toBe('Caso de prueba');
+  });
+
+  it('acepta snake_case del contrato del repositorio', () => {
+    const leido = aCompromiso({
+      id: 'comp-reunion-2',
+      reunion_id: 'reunion-2',
+      reunion_codigo: 'RD-2026-002',
+      reunion_titulo: 'Reunión sin caso',
+      reunion_fecha: '2026-12-21',
+      reunion_caso_id: null,
+    });
+
+    expect(leido.reunionId).toBe('reunion-2');
+    expect(leido.reunionCodigo).toBe('RD-2026-002');
+    expect(leido.reunionTitulo).toBe('Reunión sin caso');
+    expect(leido.reunionFecha).toBe('2026-12-21');
+    expect(leido.reunionCasoId).toBeNull();
+  });
+
+  it('mapea el objeto reunion del detalle con su caso', () => {
+    const detalle = aDetalleCompromiso({
+      commitment: { id: 'comp-reunion-3', codigo: 'CM-3' },
+      reunion: {
+        id: 'reunion-3',
+        codigo: 'RD-2026-003',
+        titulo: 'Reunión de seguimiento',
+        fecha: '2026-12-22',
+        casoId: 'caso-3',
+        casoCodigo: 'CS-2026-003',
+        casoTitulo: 'Caso de seguimiento',
+        casoEstado: 'Abierto',
+      },
+    });
+
+    expect(detalle.reunion).toEqual({
+      id: 'reunion-3',
+      codigo: 'RD-2026-003',
+      titulo: 'Reunión de seguimiento',
+      fecha: '2026-12-22',
+      casoId: 'caso-3',
+      casoCodigo: 'CS-2026-003',
+      casoTitulo: 'Caso de seguimiento',
+      casoEstado: 'Abierto',
+    });
   });
 });

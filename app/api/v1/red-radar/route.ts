@@ -1,6 +1,7 @@
 import { jsonError } from "@/lib/db/errors";
 import { jsonOk, leerPagina, queryParams, requireSession } from "@/lib/db/http";
 import { listarCola } from "@/lib/db/repos/red-radar";
+import { leerRegionesParam } from "@/lib/db/repos/regiones-filtro";
 import { withSession } from "@/lib/db/tenant";
 
 export const runtime = "nodejs";
@@ -34,10 +35,12 @@ export async function GET(request: Request) {
         listarCola(client, {
           estado: params.get("estado") ?? undefined,
           regionId: params.get("region") ?? undefined,
+          regiones: leerRegionesParam(params.get("regiones")),
           distritoId: params.get("distrito") ?? undefined,
           desde: params.get("desde") ?? undefined,
           hasta: params.get("hasta") ?? undefined,
           q: params.get("q") ?? undefined,
+          sort: params.get("sort") ?? undefined,
           page,
           pageSize,
         }),

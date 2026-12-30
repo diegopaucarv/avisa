@@ -1,0 +1,412 @@
+{
+  "generated_at": "2026-12-29T15:26:30",
+  "totals": {
+    "districts_processed": 3026,
+    "resolved": 3018,
+    "unresolved": 8,
+    "empty_dep_before": 39,
+    "empty_prov_before": 2,
+    "empty_dep_after": 0,
+    "empty_prov_after": 0
+  },
+  "counts_by_motivo": {
+    "exacto": 2999,
+    "parecido": 11,
+    "sin coincidencia": 8,
+    "nombre contenido": 5,
+    "distrito unico (provincia corregida)": 2,
+    "truncado": 1
+  },
+  "counts_by_confianza": {
+    "alta": 3018,
+    "baja": 8
+  },
+  "per_ds": {
+    "155-2026-PCM": {
+      "total": 22,
+      "resolved": 22,
+      "exacto": 22,
+      "alias": 0,
+      "distrito unico (provincia corregida)": 0,
+      "distrito unico sin espacios (provincia corregida)": 0,
+      "truncado": 0,
+      "parecido": 0,
+      "nombre contenido": 0,
+      "unresolved": 0,
+      "ambiguo": 0,
+      "confianza_alta": 22,
+      "confianza_media": 0,
+      "confianza_baja": 0,
+      "empty_dep_before": 0,
+      "empty_prov_before": 0,
+      "empty_dep_after": 0,
+      "empty_prov_after": 0,
+      "metodo": "pdf_table"
+    },
+    "158-2026-PCM": {
+      "total": 900,
+      "resolved": 892,
+      "exacto": 879,
+      "alias": 0,
+      "distrito unico (provincia corregida)": 2,
+      "distrito unico sin espacios (provincia corregida)": 0,
+      "truncado": 1,
+      "parecido": 7,
+      "nombre contenido": 3,
+      "unresolved": 8,
+      "ambiguo": 0,
+      "confianza_alta": 892,
+      "confianza_media": 0,
+      "confianza_baja": 8,
+      "empty_dep_before": 39,
+      "empty_prov_before": 2,
+      "empty_dep_after": 0,
+      "empty_prov_after": 0,
+      "metodo": "pdf_ocr"
+    },
+    "149-2026-PCM": {
+      "total": 1380,
+      "resolved": 1380,
+      "exacto": 1377,
+      "alias": 0,
+      "distrito unico (provincia corregida)": 0,
+      "distrito unico sin espacios (provincia corregida)": 0,
+      "truncado": 0,
+      "parecido": 2,
+      "nombre contenido": 1,
+      "unresolved": 0,
+      "ambiguo": 0,
+      "confianza_alta": 1380,
+      "confianza_media": 0,
+      "confianza_baja": 0,
+      "empty_dep_before": 0,
+      "empty_prov_before": 0,
+      "empty_dep_after": 0,
+      "empty_prov_after": 0,
+      "metodo": "pdf_table"
+    },
+    "140-2026-PCM": {
+      "total": 707,
+      "resolved": 707,
+      "exacto": 704,
+      "alias": 0,
+      "distrito unico (provincia corregida)": 0,
+      "distrito unico sin espacios (provincia corregida)": 0,
+      "truncado": 0,
+      "parecido": 2,
+      "nombre contenido": 1,
+      "unresolved": 0,
+      "ambiguo": 0,
+      "confianza_alta": 707,
+      "confianza_media": 0,
+      "confianza_baja": 0,
+      "empty_dep_before": 0,
+      "empty_prov_before": 0,
+      "empty_dep_after": 0,
+      "empty_prov_after": 0,
+      "metodo": "pdf_table"
+    },
+    "139-2026-PCM": {
+      "total": 17,
+      "resolved": 17,
+      "exacto": 17,
+      "alias": 0,
+      "distrito unico (provincia corregida)": 0,
+      "distrito unico sin espacios (provincia corregida)": 0,
+      "truncado": 0,
+      "parecido": 0,
+      "nombre contenido": 0,
+      "unresolved": 0,
+      "ambiguo": 0,
+      "confianza_alta": 17,
+      "confianza_media": 0,
+      "confianza_baja": 0,
+      "empty_dep_before": 0,
+      "empty_prov_before": 0,
+      "empty_dep_after": 0,
+      "empty_prov_after": 0,
+      "metodo": "pdf_table"
+    }
+  },
+  "unresolved": {
+    "count": 8,
+    "sample": [
+      {
+        "numero_ds": "158-2026-PCM",
+        "departamento_orig": "APURÍMAC",
+        "provincia_orig": "CHINCHEROS",
+        "distrito_orig": "AURCCRIA",
+        "departamento": "Apurímac",
+        "provincia": "Chincheros",
+        "distrito": "AURCCRIA",
+        "motivo": "sin coincidencia",
+        "provincia_motivo": "exacto",
+        "distrito_motivo": "sin coincidencia"
+      },
+      {
+        "numero_ds": "158-2026-PCM",
+        "departamento_orig": "HUANCAVELICA",
+        "provincia_orig": "CASTROVIRREYNA",
+        "distrito_orig": "EAUNMEREA",
+        "departamento": "Huancavelica",
+        "provincia": "Castrovirreyna",
+        "distrito": "EAUNMEREA",
+        "motivo": "sin coincidencia",
+        "provincia_motivo": "exacto",
+        "distrito_motivo": "sin coincidencia"
+      },
+      {
+        "numero_ds": "158-2026-PCM",
+        "departamento_orig": "HUÁNUCO",
+        "provincia_orig": "CHANCHAMAYO",
+        "distrito_orig": "SANGANI",
+        "departamento": "Junín",
+        "provincia": "Chanchamayo",
+        "distrito": "SANGANI",
+        "motivo": "sin coincidencia",
+        "provincia_motivo": "exacto",
+        "distrito_motivo": "sin coincidencia"
+      },
+      {
+        "numero_ds": "158-2026-PCM",
+        "departamento_orig": "LA LIBERTAD",
+        "provincia_orig": "PATAZ",
+        "distrito_orig": "CCO",
+        "departamento": "La Libertad",
+        "provincia": "Pataz",
+        "distrito": "CCO",
+        "motivo": "sin coincidencia",
+        "provincia_motivo": "exacto",
+        "distrito_motivo": "sin coincidencia"
+      },
+      {
+        "numero_ds": "158-2026-PCM",
+        "departamento_orig": "LIMA",
+        "provincia_orig": "YAUYOS",
+        "distrito_orig": "SUN",
+        "departamento": "Lima",
+        "provincia": "Yauyos",
+        "distrito": "SUN",
+        "motivo": "sin coincidencia",
+        "provincia_motivo": "exacto",
+        "distrito_motivo": "sin coincidencia"
+      },
+      {
+        "numero_ds": "158-2026-PCM",
+        "departamento_orig": "MOQUEGUA",
+        "provincia_orig": "MARISCAL NIETO",
+        "distrito_orig": "MEQUEAU",
+        "departamento": "Moquegua",
+        "provincia": "Mariscal Nieto",
+        "distrito": "MEQUEAU",
+        "motivo": "sin coincidencia",
+        "provincia_motivo": "exacto",
+        "distrito_motivo": "sin coincidencia"
+      },
+      {
+        "numero_ds": "158-2026-PCM",
+        "departamento_orig": "PASCO",
+        "provincia_orig": "DANIEL ALCIDES CARRIÓN",
+        "distrito_orig": "SANTERSONE PAO",
+        "departamento": "Pasco",
+        "provincia": "Daniel Alcides Carrión",
+        "distrito": "SANTERSONE PAO",
+        "motivo": "sin coincidencia",
+        "provincia_motivo": "exacto",
+        "distrito_motivo": "sin coincidencia"
+      },
+      {
+        "numero_ds": "158-2026-PCM",
+        "departamento_orig": "TACNA",
+        "provincia_orig": "CORONEL PORTILLO",
+        "distrito_orig": "CEA",
+        "departamento": "Ucayali",
+        "provincia": "Coronel Portillo",
+        "distrito": "CEA",
+        "motivo": "sin coincidencia",
+        "provincia_motivo": "exacto",
+        "distrito_motivo": "sin coincidencia"
+      }
+    ]
+  },
+  "fallback_recovered": {
+    "count": 2,
+    "by_tipo": {
+      "global": 2
+    },
+    "by_ds": {
+      "158-2026-PCM": 2
+    },
+    "sample": [
+      {
+        "numero_ds": "158-2026-PCM",
+        "departamento_orig": "",
+        "provincia_orig": "A NLARCA",
+        "distrito_orig": "CONCHUCOS",
+        "departamento": "Áncash",
+        "provincia": "Pallasca",
+        "distrito": "Conchucos",
+        "ubigeo": "021503",
+        "motivo": "distrito unico (provincia corregida)",
+        "fallback_tipo": "global",
+        "provincia_motivo": "nueva",
+        "distrito_motivo": "distrito unico"
+      },
+      {
+        "numero_ds": "158-2026-PCM",
+        "departamento_orig": "AYACUCHO",
+        "provincia_orig": "CAJAMARCA",
+        "distrito_orig": "SITACOCHA",
+        "departamento": "Cajamarca",
+        "provincia": "Cajabamba",
+        "distrito": "Sitacocha",
+        "ubigeo": "060204",
+        "motivo": "distrito unico (provincia corregida)",
+        "fallback_tipo": "global",
+        "provincia_motivo": "exacto",
+        "distrito_motivo": "sin coincidencia"
+      }
+    ]
+  },
+  "corrections_applied": {
+    "departamento_rellenado": 18,
+    "departamento_corregido": 36,
+    "toponimo_provincia": {},
+    "toponimo_distrito": {},
+    "toponimos_reglas_provincia_coincidentes": {
+      "CARLOS FERMIN FITZCARRALD -> Carlos Fermín Fitzcarrald": 4,
+      "CALLAO -> Prov. Const. Del Callao": 4,
+      "ASUNCION -> Asunción": 2,
+      "ASUNCIÓN -> Asunción": 1
+    },
+    "toponimos_reglas_distrito_coincidentes": {
+      "ANTONIO RAYMONDI | LLAMELLIN -> Llamellín": 1,
+      "LUYA | SAN FRANCISCO DEL YESO -> San Francisco De Yeso": 1,
+      "AIJA | HUACLLAN -> Huacllán": 1,
+      "BOLOGNESI | CHIQUIAN -> Chiquián": 1,
+      "BOLOGNESI | HUAYLLACAYAN -> Huayllacayán": 1,
+      "BOLOGNESI | PACLLON -> Pacllón": 1,
+      "CARHUAZ | MARCARA -> Marcará": 1,
+      "CARLOS FERMIN FITZCARRALD | SAN NICOLAS -> San Nicolás": 1,
+      "CASMA | YAUTAN -> Yaután": 1,
+      "HUARI | CHAVIN DE HUANTAR -> Chavín de Huántar": 1,
+      "HUARI | RAPAYAN -> Rapayán": 1,
+      "HUARMEY | HUAYAN -> Huayán": 1,
+      "OCROS | SAN CRISTOBAL DE RAJAN -> San Cristóbal de Raján": 1,
+      "POMABAMBA | HUAYLLAN -> Huayllán": 1,
+      "RECUAY | LLACLLIN -> Llacllín": 1,
+      "RECUAY | PARARIN -> Pararín": 1,
+      "SANTA | CACERES DEL PERU -> Cáceres del Perú": 1
+    }
+  },
+  "notas_calidad": {
+    "anexo_158": {
+      "departamentos": 19,
+      "provincias": 122,
+      "distritos": 904,
+      "extraidos": 868,
+      "faltantes": 36,
+      "porcentaje_faltante": 4.0,
+      "evidencia": "última línea OCR: '19 122 904'"
+    },
+    "unresolved_rows": [
+      {
+        "numero_ds": "158-2026-PCM",
+        "departamento_orig": "APURÍMAC",
+        "provincia_orig": "CHINCHEROS",
+        "distrito_orig": "AURCCRIA",
+        "departamento": "Apurímac",
+        "provincia": "Chincheros",
+        "distrito": "AURCCRIA",
+        "motivo": "sin coincidencia",
+        "provincia_motivo": "exacto",
+        "distrito_motivo": "sin coincidencia"
+      },
+      {
+        "numero_ds": "158-2026-PCM",
+        "departamento_orig": "HUANCAVELICA",
+        "provincia_orig": "CASTROVIRREYNA",
+        "distrito_orig": "EAUNMEREA",
+        "departamento": "Huancavelica",
+        "provincia": "Castrovirreyna",
+        "distrito": "EAUNMEREA",
+        "motivo": "sin coincidencia",
+        "provincia_motivo": "exacto",
+        "distrito_motivo": "sin coincidencia"
+      },
+      {
+        "numero_ds": "158-2026-PCM",
+        "departamento_orig": "HUÁNUCO",
+        "provincia_orig": "CHANCHAMAYO",
+        "distrito_orig": "SANGANI",
+        "departamento": "Junín",
+        "provincia": "Chanchamayo",
+        "distrito": "SANGANI",
+        "motivo": "sin coincidencia",
+        "provincia_motivo": "exacto",
+        "distrito_motivo": "sin coincidencia"
+      },
+      {
+        "numero_ds": "158-2026-PCM",
+        "departamento_orig": "LA LIBERTAD",
+        "provincia_orig": "PATAZ",
+        "distrito_orig": "CCO",
+        "departamento": "La Libertad",
+        "provincia": "Pataz",
+        "distrito": "CCO",
+        "motivo": "sin coincidencia",
+        "provincia_motivo": "exacto",
+        "distrito_motivo": "sin coincidencia"
+      },
+      {
+        "numero_ds": "158-2026-PCM",
+        "departamento_orig": "LIMA",
+        "provincia_orig": "YAUYOS",
+        "distrito_orig": "SUN",
+        "departamento": "Lima",
+        "provincia": "Yauyos",
+        "distrito": "SUN",
+        "motivo": "sin coincidencia",
+        "provincia_motivo": "exacto",
+        "distrito_motivo": "sin coincidencia"
+      },
+      {
+        "numero_ds": "158-2026-PCM",
+        "departamento_orig": "MOQUEGUA",
+        "provincia_orig": "MARISCAL NIETO",
+        "distrito_orig": "MEQUEAU",
+        "departamento": "Moquegua",
+        "provincia": "Mariscal Nieto",
+        "distrito": "MEQUEAU",
+        "motivo": "sin coincidencia",
+        "provincia_motivo": "exacto",
+        "distrito_motivo": "sin coincidencia"
+      },
+      {
+        "numero_ds": "158-2026-PCM",
+        "departamento_orig": "PASCO",
+        "provincia_orig": "DANIEL ALCIDES CARRIÓN",
+        "distrito_orig": "SANTERSONE PAO",
+        "departamento": "Pasco",
+        "provincia": "Daniel Alcides Carrión",
+        "distrito": "SANTERSONE PAO",
+        "motivo": "sin coincidencia",
+        "provincia_motivo": "exacto",
+        "distrito_motivo": "sin coincidencia"
+      },
+      {
+        "numero_ds": "158-2026-PCM",
+        "departamento_orig": "TACNA",
+        "provincia_orig": "CORONEL PORTILLO",
+        "distrito_orig": "CEA",
+        "departamento": "Ucayali",
+        "provincia": "Coronel Portillo",
+        "distrito": "CEA",
+        "motivo": "sin coincidencia",
+        "provincia_motivo": "exacto",
+        "distrito_motivo": "sin coincidencia"
+      }
+    ],
+    "resueltos_por_espacios": []
+  }
+}
