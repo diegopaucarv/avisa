@@ -175,14 +175,6 @@ export async function guardarConfigAutomatica(
   return guardada;
 }
 
-export type OpcionesExtraccionWhatsapp = {
-  origen: "cron" | "manual";
-  /** `null` para el cron; por defecto el usuario de la sesión. */
-  operadorId?: string | null;
-  ahora?: Date;
-  fetchImpl?: FetchLike;
-  limitePorGrupo?: number;
-};
 
 export type DetalleGrupoWhatsapp = {
   id: string;
@@ -213,12 +205,35 @@ export type ResumenExtraccionWhatsapp = {
   detalleGrupos: DetalleGrupoWhatsapp[];
 };
 
-export async function ejecutarExtraccionWhatsapp(
+export type PreparacionExtraccionWhatsapp = {
+  config: ConfigAutomatica;
+  rango: { desde: string; hasta: string };
+  wahaConfig: { baseUrl: string; session: string; apiKey: string };
+};
+
+export type GrupoExtraido = {
+  grupo: GrupoAutomatico;
+  mensajes: ReturnType<typeof mapearMensajesWaha>;
+  truncado: boolean;
+};
+
+export type ExtraccionWhatsappPreparada = {
+  grupos: GrupoExtraido[];
+  errores: ErrorGrupoWhatsapp[];
+};
+
+/**
+ * Lee la configuración y resuelve el rango y el acceso a WAHA.
+ *
+ * Debe llamarse en una transacción **corta**: la descarga de mensajes se hace
+ * fuera de la transacción (`obtenerMensajesWhatsapp`) para que el pooler de
+ * Neon no corte la conexión mientras la transacción está inactiva.
+ */
+export async function prepararExtraccionWhatsapp(
   client: PoolClient,
-  session: { usuarioId: string; rolCodigo: string },
-  opciones: OpcionesExtraccionWhatsapp,
-): Promise<ResumenExtraccionWhatsapp> {
-  const config = await leerConfigAutomatica(client);
+  config: ConfigAutomatica,
+  opciones: { ahora?: Date } = {},
+): Promise<PreparacionExtraccionWhatsapp> {
   if (config.grupos.length === 0) {
     throw new ApiError(
       422,
@@ -243,12 +258,81 @@ export async function ejecutarExtraccionWhatsapp(
       "EXTRACCION_NO_CONFIGURADA",
     );
   }
-  const wahaConfig = {
-    baseUrl: waha.baseUrl,
-    session: waha.session,
-    apiKey: waha.apiKey,
-  };
 
+  return {
+    config,
+    rango,
+    wahaConfig: {
+      baseUrl: waha.baseUrl,
+      session: waha.session,
+      apiKey: waha.apiKey,
+    },
+  };
+}
+
+/**
+ * Descarga los mensajes de WAHA **fuera** de cualquier transacción de base de
+ * datos. Un grupo que falle se registra en `errores` y no corta a los demás.
+ */
+export async function obtenerMensajesWhatsapp(
+  preparacion: PreparacionExtraccionWhatsapp,
+  opciones: { fetchImpl?: FetchLike; limitePorGrupo?: number } = {},
+): Promise<ExtraccionWhatsappPreparada> {
+  const grupos: GrupoExtraido[] = [];
+  const errores: ErrorGrupoWhatsapp[] = [];
+
+  for (const grupo of preparacion.config.grupos) {
+    try {
+      const resultado = await listarMensajes(
+        preparacion.wahaConfig,
+        {
+          grupoId: grupo.id,
+          desde: preparacion.rango.desde,
+          hasta: preparacion.rango.hasta,
+          limite: opciones.limitePorGrupo ?? 500,
+          orden: "asc",
+          grupoNombre: grupo.nombre,
+        },
+        opciones.fetchImpl,
+      );
+      grupos.push({
+        grupo,
+        mensajes: mapearMensajesWaha(resultado.mensajes, grupo),
+        truncado: resultado.truncado,
+      });
+    } catch (error) {
+      const mensaje =
+        error instanceof WahaError
+          ? error.message
+          : error instanceof ApiError
+            ? error.message
+            : error instanceof Error
+              ? error.message
+              : "Error desconocido al extraer el grupo.";
+      errores.push({
+        grupoId: grupo.id,
+        grupoNombre: grupo.nombre,
+        mensaje,
+      });
+    }
+  }
+
+  return { grupos, errores };
+}
+
+/**
+ * Persiste una extracción ya descargada: crea la corrida, importa los mensajes
+ * (dedup por `(ambito, origen_id)`), cierra la corrida y sella la última
+ * ejecución. No hace llamadas HTTP.
+ */
+export async function importarExtraccionWhatsapp(
+  client: PoolClient,
+  session: { usuarioId: string; rolCodigo: string },
+  preparacion: PreparacionExtraccionWhatsapp,
+  extraido: ExtraccionWhatsappPreparada,
+  opciones: { origen: "cron" | "manual"; operadorId?: string | null },
+): Promise<ResumenExtraccionWhatsapp> {
+  const { config, rango } = preparacion;
   const corrida = await crearCorrida(
     client,
     session,
@@ -274,36 +358,23 @@ export async function ejecutarExtraccionWhatsapp(
   let totalMensajes = 0;
   let totalImportados = 0;
   let totalDuplicados = 0;
-  const errores: ErrorGrupoWhatsapp[] = [];
+  const errores: ErrorGrupoWhatsapp[] = [...extraido.errores];
   const detalleGrupos: DetalleGrupoWhatsapp[] = [];
 
-  for (const grupo of config.grupos) {
+  for (const item of extraido.grupos) {
     await client.query("savepoint sp_grupo_whatsapp");
     try {
-      const resultado = await listarMensajes(
-        wahaConfig,
-        {
-          grupoId: grupo.id,
-          desde: rango.desde,
-          hasta: rango.hasta,
-          limite: opciones.limitePorGrupo ?? 500,
-          orden: "asc",
-          grupoNombre: grupo.nombre,
-        },
-        opciones.fetchImpl,
-      );
-      const mensajes = mapearMensajesWaha(resultado.mensajes, grupo);
       let importados = 0;
       let duplicados = 0;
-      for (const lote of dividirLotes(mensajes, 200)) {
+      for (const lote of dividirLotes(item.mensajes, 200)) {
         const res = await importarMensajes(
           client,
           { usuarioId: session.usuarioId },
           {
             ambito: "whatsapp",
             loteId,
-            grupoId: grupo.id,
-            grupoNombre: grupo.nombre,
+            grupoId: item.grupo.id,
+            grupoNombre: item.grupo.nombre,
             mensajes: lote,
           },
         );
@@ -312,41 +383,50 @@ export async function ejecutarExtraccionWhatsapp(
       }
       await client.query("release savepoint sp_grupo_whatsapp");
 
-      totalMensajes += mensajes.length;
+      totalMensajes += item.mensajes.length;
       totalImportados += importados;
       totalDuplicados += duplicados;
       detalleGrupos.push({
-        id: grupo.id,
-        nombre: grupo.nombre,
-        mensajes: mensajes.length,
+        id: item.grupo.id,
+        nombre: item.grupo.nombre,
+        mensajes: item.mensajes.length,
         importados,
         duplicados,
-        truncado: resultado.truncado,
+        truncado: item.truncado,
       });
     } catch (error) {
       await client.query("rollback to savepoint sp_grupo_whatsapp");
       const mensaje =
-        error instanceof WahaError
+        error instanceof ApiError
           ? error.message
-          : error instanceof ApiError
+          : error instanceof Error
             ? error.message
-            : error instanceof Error
-              ? error.message
-              : "Error desconocido al extraer el grupo.";
+            : "Error desconocido al importar el grupo.";
       errores.push({
-        grupoId: grupo.id,
-        grupoNombre: grupo.nombre,
+        grupoId: item.grupo.id,
+        grupoNombre: item.grupo.nombre,
         mensaje,
       });
       detalleGrupos.push({
-        id: grupo.id,
-        nombre: grupo.nombre,
+        id: item.grupo.id,
+        nombre: item.grupo.nombre,
         mensajes: 0,
         importados: 0,
         duplicados: 0,
         truncado: false,
       });
     }
+  }
+
+  for (const error of extraido.errores) {
+    detalleGrupos.push({
+      id: error.grupoId,
+      nombre: error.grupoNombre,
+      mensajes: 0,
+      importados: 0,
+      duplicados: 0,
+      truncado: false,
+    });
   }
 
   const estado = errores.length > 0 ? "fallida" : "completada";

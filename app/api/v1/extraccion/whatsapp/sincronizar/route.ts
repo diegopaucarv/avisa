@@ -3,8 +3,12 @@ import { timingSafeEqual } from "node:crypto";
 import { ApiError, jsonError } from "@/lib/db/errors";
 import { jsonOk, queryParams } from "@/lib/db/http";
 import { readSession } from "@/lib/db/auth";
-import { leerConfigAutomatica } from "@/lib/db/repos/extraccion-automatica";
-import { ejecutarExtraccionWhatsapp } from "@/lib/db/repos/extraccion-automatica";
+import {
+  importarExtraccionWhatsapp,
+  leerConfigAutomatica,
+  obtenerMensajesWhatsapp,
+  prepararExtraccionWhatsapp,
+} from "@/lib/db/repos/extraccion-automatica";
 import { withSession } from "@/lib/db/tenant";
 import { debeEjecutarAhora } from "@/lib/extraccion/automatica";
 
@@ -60,7 +64,8 @@ async function manejar(request: Request) {
     // de `avisa.extraccion_automatica` y `avisa.extraccion_mensaje` lo acepte.
     const rolCodigo = "administrador";
 
-    const resultado = await withSession(
+    // 1) Transacción corta: leer configuración y resolver el acceso a WAHA.
+    const preparacion = await withSession(
       { usuarioId, rolCodigo },
       async (client) => {
         const config = await leerConfigAutomatica(client);
@@ -71,7 +76,7 @@ async function manejar(request: Request) {
           });
           if (!decision.ejecutar) {
             return {
-              omitido: true,
+              omitido: true as const,
               motivo: decision.motivo,
               proximaEjecucion: decision.proximaEjecucion,
             };
@@ -80,7 +85,7 @@ async function manejar(request: Request) {
         if (config.grupos.length === 0) {
           if (esCron) {
             return {
-              omitido: true,
+              omitido: true as const,
               motivo: "No hay grupos de WhatsApp configurados.",
             };
           }
@@ -90,16 +95,33 @@ async function manejar(request: Request) {
             "SIN_GRUPOS",
           );
         }
-        return ejecutarExtraccionWhatsapp(
+        return prepararExtraccionWhatsapp(client, config, { ahora });
+      },
+    );
+
+    if ("omitido" in preparacion) {
+      return jsonOk(preparacion);
+    }
+
+    // 2) Descarga de WAHA FUERA de la transacción: el pooler de Neon corta
+    // conexiones inactivas y la transacción no debe quedar abierta durante la
+    // llamada HTTP (puede tardar > 10 s).
+    const extraido = await obtenerMensajesWhatsapp(preparacion);
+
+    // 3) Transacción corta: crear la corrida, importar y cerrar.
+    const resultado = await withSession(
+      { usuarioId, rolCodigo },
+      (client) =>
+        importarExtraccionWhatsapp(
           client,
           { usuarioId, rolCodigo },
+          preparacion,
+          extraido,
           {
             origen: esCron ? "cron" : "manual",
             operadorId: session ? session.uid : null,
-            ahora,
           },
-        );
-      },
+        ),
     );
     return jsonOk(resultado);
   } catch (error) {
