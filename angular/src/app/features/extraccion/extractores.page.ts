@@ -62,7 +62,7 @@ const TIPOS_OPCIONES: readonly { valor: TipoExtraccion; etiqueta: string }[] = [
   { valor: 'normativas', etiqueta: 'Normativas' },
 ];
 
-const CADA_HORAS_BASE: readonly number[] = [1, 3, 6, 12, 24];
+
 
 const PUNTOS_ETL = new Set([
   'cronologia',
@@ -592,7 +592,7 @@ export class ExtractoresPage implements OnInit {
   readonly errorGrupos = signal<ErrorApi | null>(null);
 
   readonly activo = signal(false);
-  readonly cadaHoras = signal(6);
+  readonly cadaHoras = signal(24);
   readonly gruposSeleccionados = signal<readonly string[]>([]);
   readonly tiposSeleccionados = signal<readonly TipoExtraccion[]>([]);
   readonly desde = signal<string | null>(this.desdeDefecto);
@@ -685,12 +685,6 @@ export class ExtractoresPage implements OnInit {
     return [...mapa.values()];
   });
 
-  readonly cadaHorasOpciones = computed(() => {
-    const opciones = [...CADA_HORAS_BASE];
-    const actual = this.cadaHoras();
-    if (!opciones.includes(actual)) opciones.push(actual);
-    return opciones.sort((a, b) => a - b);
-  });
 
   readonly ultimaEjecucion = computed(() => this.config()?.ultimaEjecucion ?? null);
   readonly proximaEjecucion = computed(() => this.config()?.proximaEjecucion ?? null);
@@ -976,14 +970,6 @@ export class ExtractoresPage implements OnInit {
 
   /* ── Formulario ────────────────────────────────────────────────────────── */
 
-  cambiarActivo(evento: Event): void {
-    this.activo.set((evento.target as HTMLInputElement).checked);
-  }
-
-  cambiarCadaHoras(evento: Event): void {
-    const valor = Number((evento.target as HTMLSelectElement).value);
-    if (Number.isFinite(valor) && valor > 0) this.cadaHoras.set(valor);
-  }
 
   estaGrupoSeleccionado(id: string): boolean {
     return this.gruposSeleccionados().includes(id);
@@ -1038,7 +1024,8 @@ export class ExtractoresPage implements OnInit {
         nombre: nombres.get(id) ?? id,
       }));
       const config = await this.servicio.guardarConfigAutomatica({
-        activo: this.activo(),
+        // El cron está desactivado por ahora: la ejecución es manual.
+        activo: false,
         cadaHoras: this.cadaHoras(),
         grupos,
         tipos: [...this.tiposSeleccionados()],

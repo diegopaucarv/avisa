@@ -217,7 +217,7 @@ Migración **127** (`migration/127_extractores_automaticos_2026_12_30.sql`, pend
 | `core.documento_fragmento` | `id`, `documento_id`, `pagina`, `offset_inicio`, `offset_fin`, `hash`, `texto`, `created_at` | Troceado con página/offset (`kag.documento_fragmento` sigue vacía). |
 | `core.etl_corrida` | `id`, `punto`, `origen`, `estado`, `propuestas`, `aceptadas`, `descartadas`, `operador_id`, `inicio`, `fin`, `error`, `payload_json` | Historial de corridas por punto. |
 | `core.etl_propuesta` | `id`, `corrida_id`, `punto`, `tabla_destino`, `datos_json`, `confianza`, `estado`, `resultado`, `resuelto_por`, `resuelto_en`, `created_at` | Propuestas generadas por una corrida. |
-| `avisa.extraccion_automatica` | `id = 1`, `activo`, `cada_horas`, `grupos`, `tipos`, `desde`, `hasta`, `ultima_ejecucion`, `actualizado_por`, `actualizado_en` | Configuración única del cron de WhatsApp. |
+| `avisa.extraccion_automatica` | `id = 1`, `activo`, `cada_horas` (por defecto 24), `grupos`, `tipos`, `desde`, `hasta`, `ultima_ejecucion`, `actualizado_por`, `actualizado_en` | Configuración única del cron diario de WhatsApp (grupo clave: «Conflictólogos + Directora»). |
 
 Endpoints Fase 2 implementados:
 
@@ -276,7 +276,7 @@ Endpoints Fase 2 implementados:
 - Navegación: fila «Procesar documentos» en Entrada; «Configuración ETL» en Administración; breadcrumb `procesar` / `etl`; `?tab=` en Administración.
 - Pruebas: specs de `etl.page`, `procesar-documentos.page`, `procesar-documento.page`, `etl-procesar-modal` y las vistas de entidad.
 
-**Fase 2 backend (2026-12-30):** tablas y endpoints nuevos creados en la migración 127 (pendiente de aplicar en Neon), repositorios `etl-fuentes`, `etl-corridas`, `etl-fragmentos` y `extraccion-automatica`, y cron de WhatsApp en `vercel.json`. Siguen pendientes el motor de extracción (determinista/LLM/OCR), la aplicación de `fragmento`/`plantilla`, la carga de `legacy.dim_redaccion` y AUD-01.
+**Fase 2 backend (2026-12-30):** tablas y endpoints nuevos creados en la migración 127 (aplicada en Neon), repositorios `etl-fuentes`, `etl-corridas`, `etl-fragmentos` y `extraccion-automatica`. La migración 128 deja `cada_horas = 24` y el grupo clave «Conflictólogos + Directora» (`120363428121514616@g.us`). **Los cron jobs quedan desactivados por ahora** (`vercel.json` con `crons: []`; migración 129 con `activo = false`): la extracción se ejecuta manualmente con «Extraer ahora». Siguen pendientes el motor de extracción (determinista/LLM/OCR), la aplicación de `fragmento`/`plantilla`, la carga de `legacy.dim_redaccion` y AUD-01.
 
 ---
 

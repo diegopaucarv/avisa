@@ -368,7 +368,7 @@ describe('ExtractoresPage', () => {
     expect(req.request.method).toBe('PATCH');
     const hoy = hoyIso();
     expect(req.request.body).toEqual({
-      activo: true,
+      activo: false,
       cadaHoras: 6,
       grupos: [{ id: '1203630@g.us', nombre: 'Mesa de diálogo' }],
       tipos: ['alertas_tempranas', 'compromisos'],

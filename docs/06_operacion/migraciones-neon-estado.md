@@ -189,7 +189,21 @@ Pendientes de aplicar: `126_cadencia_vacia_cero_null` y
 > `core.documento_fragmento`, `core.etl_corrida`, `core.etl_propuesta` y
 > `avisa.extraccion_automatica`, con RLS forzada, comentarios y privilegios
 > para `avisa_app`/`avisa_api`. Aplicada en Neon
-> (`2026-12-30T21:20:10.332Z`). **Siguiente número libre: 128.**
+> (`2026-12-30T21:20:10.332Z`).
+>
+> **Extracción automática diaria (30/12/2026).** La
+> `128_extraccion_automatica_24h_2026_12_30` deja `cada_horas = 24` por defecto
+> y configura la fila única con el grupo clave «Conflictólogos + Directora»
+> (`120363428121514616@g.us`), los seis tipos y el rango del mes actual. El cron
+> de `vercel.json` pasa a diario (`0 11 * * *`, 06:00 America/Lima). Aplicada en
+> Neon (`2026-12-30T22:10:32.988Z`).
+>
+> **Cron desactivado por ahora (30/12/2026).** La
+> `129_extraccion_automatica_manual_2026_12_30` deja
+> `avisa.extraccion_automatica.activo = false`; `vercel.json` queda con
+> `crons: []` y la extracción se ejecuta manualmente con «Extraer ahora». Se
+> conservan el grupo clave, los tipos y el rango. Aplicada en Neon
+> (`2026-12-30T22:14:42.122Z`). **Siguiente número libre: 130.**
 >
 > **Extensiones de compromisos (28/12/2026).** La
 > `115_compromisos_extensiones` se aplicó en Neon

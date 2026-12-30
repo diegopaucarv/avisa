@@ -116,12 +116,16 @@ La configuración del cron vive en `avisa.extraccion_automatica` (fila única
 sólo `administrador`). Campos: `activo`, `cadaHoras` (1–168), `grupos` (array de
 `{ id, nombre }` o strings), `tipos`, `desde` y `hasta`.
 
-El cron de Vercel llama cada hora a
-`GET|POST /api/v1/extraccion/whatsapp/sincronizar` con
-`Authorization: Bearer $CRON_SECRET`. El endpoint respeta `cada_horas` y
-`ultima_ejecucion`; `?forzar=1` salta la guarda. Para cada grupo llama a
-`listarMensajes` y reutiliza `importarMensajes` (dedup por `(ambito, origen_id)`),
-registrando la corrida en `core.etl_corrida` con `punto = 'whatsapp'`.
+**Los cron jobs están desactivados por ahora** (`vercel.json` con `crons: []` y
+`avisa.extraccion_automatica.activo = false`). La extracción se ejecuta
+manualmente con «Extraer ahora» (`POST /api/v1/extraccion/whatsapp/sincronizar`
+con sesión de administrador). El endpoint también acepta
+`Authorization: Bearer $CRON_SECRET` para cuando se reactive el cron; respeta
+`cada_horas` (por defecto 24) y `ultima_ejecucion`, y `?forzar=1` salta la
+guarda. Para cada grupo llama a `listarMensajes` y reutiliza `importarMensajes`
+(dedup por `(ambito, origen_id)`), registrando la corrida en `core.etl_corrida`
+con `punto = 'whatsapp'`. El grupo clave configurado es «Conflictólogos +
+Directora» (`120363428121514616@g.us`).
 
 Los únicos lectores de `WAHA_URL`/`WAHA_SESSION`/`WAHA_API_KEY` son
 `lib/extraccion/config.ts` (respaldo de entorno; la BD tiene prioridad) y el CLI

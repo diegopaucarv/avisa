@@ -122,32 +122,10 @@
           <p class="extractor-vacio" role="status">Cargando configuración…</p>
         } @else if (!sinPermisoConfig()) {
           <form class="extractor-form" (submit)="alEnviarConfig($event)">
-            <div class="extractor-form-grid">
-              <label class="extractor-check">
-                <input
-                  type="checkbox"
-                  [checked]="activo()"
-                  (change)="cambiarActivo($event)"
-                />
-                <span>Extracción automática activa</span>
-              </label>
-
-              <div class="form-field">
-                <label class="form-label" for="extractor-cada-horas">Frecuencia</label>
-                <select
-                  id="extractor-cada-horas"
-                  class="form-select"
-                  [value]="cadaHoras()"
-                  (change)="cambiarCadaHoras($event)"
-                >
-                  @for (horas of cadaHorasOpciones(); track horas) {
-                    <option [value]="horas">
-                      Cada {{ horas }} {{ horas === 1 ? 'hora' : 'horas' }}
-                    </option>
-                  }
-                </select>
-              </div>
-            </div>
+            <p class="extractor-nota" role="status">
+              La ejecución automática (cron) está desactivada por ahora. Use «Extraer ahora» para
+              ejecutar manualmente.
+            </p>
 
             <fieldset class="extractor-fieldset">
               <legend class="form-label">Grupos de WhatsApp</legend>

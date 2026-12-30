@@ -99,7 +99,7 @@ function leerFechaOpcional(valor: unknown, etiqueta: string): string | null {
 export function configAutomaticaPorDefecto(): ConfigAutomatica {
   return {
     activo: false,
-    cadaHoras: 6,
+    cadaHoras: 24,
     grupos: [],
     tipos: [],
     desde: null,
