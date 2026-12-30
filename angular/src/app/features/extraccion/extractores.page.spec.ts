@@ -158,6 +158,7 @@ const RESUMEN_SYNC = {
   grupos: 1,
   mensajes: 5,
   propuestas: 3,
+  filtrados: 0,
   duplicados: 2,
   tipos: ['alertas_tempranas'],
   desde: '2026-12-01',
@@ -418,7 +419,7 @@ describe('ExtractoresPage', () => {
     expect(host.textContent).toContain('0 error(es)');
   });
 
-  it('muestra «Detener extracción» mientras extrae y cancela la petición', async () => {
+  it('muestra «Detener extracción» mientras extrae y cancela la corrida en el servidor', async () => {
     const { fixture, http } = await montar();
     const host = fixture.nativeElement as HTMLElement;
 
@@ -426,6 +427,8 @@ describe('ExtractoresPage', () => {
     const req = http.expectOne(
       (peticion) => peticion.url === '/api/v1/extraccion/whatsapp/sincronizar',
     );
+    const corridaId = req.request.params.get('corridaId');
+    expect(corridaId).toBeTruthy();
     await asentar(fixture);
 
     const detener = textoBoton(host, 'Detener extracción');
@@ -433,8 +436,70 @@ describe('ExtractoresPage', () => {
     detener?.click();
     expect(req.cancelled).toBe(true);
 
+    const reqCancelar = http.expectOne(
+      (peticion) =>
+        peticion.url === `/api/v1/etl/corridas/${corridaId}/cancelar`,
+    );
+    expect(reqCancelar.request.method).toBe('POST');
+    reqCancelar.flush({
+      corrida: { ...CORRIDAS.items[0], id: corridaId, estado: 'cancelada' },
+    });
+
     await asentar(fixture);
     expect(textoBoton(host, 'Extraer ahora')).toBeTruthy();
+  });
+
+  it('consulta el progreso de la corrida y pinta la barra mientras extrae', async () => {
+    const { fixture, http } = await montar();
+    const host = fixture.nativeElement as HTMLElement;
+
+    textoBoton(host, 'Extraer ahora')?.click();
+    const req = http.expectOne(
+      (peticion) => peticion.url === '/api/v1/extraccion/whatsapp/sincronizar',
+    );
+    const corridaId = req.request.params.get('corridaId');
+    expect(corridaId).toBeTruthy();
+    await asentar(fixture);
+
+    const reqProgreso = http.expectOne(
+      (peticion) => peticion.url === `/api/v1/etl/corridas/${corridaId}`,
+    );
+    expect(reqProgreso.request.method).toBe('GET');
+    reqProgreso.flush({
+      corrida: {
+        ...CORRIDAS.items[0],
+        id: corridaId,
+        estado: 'en_curso',
+        payloadJson: {
+          progreso: {
+            fase: 'descargando',
+            actual: 1,
+            total: 2,
+            mensaje: 'Descargando mensajes de Mesa de diálogo…',
+          },
+        },
+      },
+    });
+    await asentar(fixture);
+
+    expect(host.textContent).toContain('Descargando mensajes de Mesa de diálogo…');
+    expect(host.textContent).toContain('1 / 2 · 50%');
+    expect(host.querySelector('[role="progressbar"]')).not.toBeNull();
+
+    req.flush(RESUMEN_SYNC);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    http
+      .expectOne((peticion) => peticion.url === '/api/v1/extraccion/automatica')
+      .flush(CONFIG);
+    http
+      .expectOne((peticion) => peticion.url === '/api/v1/extraccion/corridas')
+      .flush(CORRIDAS);
+    http
+      .expectOne((peticion) => peticion.url === '/api/v1/etl/propuestas')
+      .flush(PROPUESTAS);
+    await asentar(fixture);
+
+    expect(host.querySelector('[role="progressbar"]')).toBeNull();
   });
 
   it('acepta una propuesta, la aplica y llama a los endpoints', async () => {

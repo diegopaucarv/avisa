@@ -32,7 +32,14 @@ import {
 } from "../../extraccion/waha.ts";
 import { auditChange } from "../audit";
 import { ApiError } from "../errors";
-import { actualizarCorrida, crearCorrida, crearPropuestas } from "./etl-corridas";
+import {
+  actualizarCorrida,
+  actualizarProgresoCorrida,
+  crearCorrida,
+  crearPropuestas,
+  type EtlCorrida,
+} from "./etl-corridas";
+import { withSession } from "../tenant";
 import {
   importarMensajes,
   leerConfiguracionWhatsapp,
@@ -183,6 +190,7 @@ export type DetalleGrupoWhatsapp = {
   nombre: string;
   mensajes: number;
   propuestas: number;
+  filtrados: number;
   duplicados: number;
   truncado: boolean;
 };
@@ -199,13 +207,52 @@ export type ResumenExtraccionWhatsapp = {
   grupos: number;
   mensajes: number;
   propuestas: number;
+  filtrados: number;
   duplicados: number;
   tipos: TipoExtraccion[];
   desde: string;
   hasta: string;
   errores: ErrorGrupoWhatsapp[];
   detalleGrupos: DetalleGrupoWhatsapp[];
+  cancelada: boolean;
 };
+
+/** Progreso visible de una corrida (`payload_json.progreso`). */
+export type ProgresoExtraccion = {
+  fase: "descargando" | "importando" | "propuestas" | "cerrando";
+  actual: number;
+  total: number;
+  mensaje: string;
+};
+
+/**
+ * Escribe el progreso en una transacción propia para que el polling de la SPA
+ * lo vea mientras la transacción principal de importación sigue abierta.
+ */
+export async function registrarProgresoCorrida(
+  session: { usuarioId: string; rolCodigo: string },
+  corridaId: string,
+  progreso: ProgresoExtraccion,
+): Promise<void> {
+  try {
+    await withSession(session, (client) =>
+      actualizarProgresoCorrida(client, corridaId, progreso),
+    );
+  } catch {
+    // El progreso es best-effort: no debe tumbar la extracción.
+  }
+}
+
+export async function corridaCancelada(
+  client: PoolClient,
+  corridaId: string,
+): Promise<boolean> {
+  const result = await client.query<{ estado: string }>(
+    `select estado from core.etl_corrida where id = $1::uuid`,
+    [corridaId],
+  );
+  return result.rows[0]?.estado === "cancelada";
+}
 
 export type PreparacionExtraccionWhatsapp = {
   config: ConfigAutomatica;
@@ -278,12 +325,27 @@ export async function prepararExtraccionWhatsapp(
  */
 export async function obtenerMensajesWhatsapp(
   preparacion: PreparacionExtraccionWhatsapp,
-  opciones: { fetchImpl?: FetchLike; limitePorGrupo?: number } = {},
+  opciones: {
+    fetchImpl?: FetchLike;
+    limitePorGrupo?: number;
+    onProgreso?: (progreso: ProgresoExtraccion) => Promise<void> | void;
+    /** Consulta si la corrida fue cancelada; se evalúa antes de cada grupo. */
+    esCancelada?: () => Promise<boolean> | boolean;
+  } = {},
 ): Promise<ExtraccionWhatsappPreparada> {
   const grupos: GrupoExtraido[] = [];
   const errores: ErrorGrupoWhatsapp[] = [];
+  const total = preparacion.config.grupos.length;
 
-  for (const grupo of preparacion.config.grupos) {
+  for (let i = 0; i < total; i += 1) {
+    if (await opciones.esCancelada?.()) break;
+    const grupo = preparacion.config.grupos[i];
+    await opciones.onProgreso?.({
+      fase: "descargando",
+      actual: i,
+      total,
+      mensaje: `Descargando mensajes de ${grupo.nombre}…`,
+    });
     try {
       const resultado = await listarMensajes(
         preparacion.wahaConfig,
@@ -317,6 +379,12 @@ export async function obtenerMensajesWhatsapp(
         mensaje,
       });
     }
+    await opciones.onProgreso?.({
+      fase: "descargando",
+      actual: i + 1,
+      total,
+      mensaje: `Descargados ${i + 1} de ${total} grupo(s).`,
+    });
   }
 
   return { grupos, errores };
@@ -332,33 +400,40 @@ export async function importarExtraccionWhatsapp(
   session: { usuarioId: string; rolCodigo: string },
   preparacion: PreparacionExtraccionWhatsapp,
   extraido: ExtraccionWhatsappPreparada,
-  opciones: { origen: "cron" | "manual"; operadorId?: string | null },
+  opciones: {
+    origen: "cron" | "manual";
+    operadorId?: string | null;
+    corrida?: EtlCorrida;
+  },
 ): Promise<ResumenExtraccionWhatsapp> {
   const { config, rango } = preparacion;
-  const corrida = await crearCorrida(
-    client,
-    session,
-    {
-      punto: "whatsapp",
-      origen: opciones.origen,
-      payloadJson: {
-        grupos: config.grupos.map((grupo) => grupo.id),
-        desde: rango.desde,
-        hasta: rango.hasta,
-        tipos: config.tipos,
+  const corrida =
+    opciones.corrida ??
+    (await crearCorrida(
+      client,
+      session,
+      {
+        punto: "whatsapp",
+        origen: opciones.origen,
+        payloadJson: {
+          grupos: config.grupos.map((grupo) => grupo.id),
+          desde: rango.desde,
+          hasta: rango.hasta,
+          tipos: config.tipos,
+        },
       },
-    },
-    {
-      operadorId:
-        opciones.operadorId === undefined
-          ? session.usuarioId
-          : opciones.operadorId,
-    },
-  );
+      {
+        operadorId:
+          opciones.operadorId === undefined
+            ? session.usuarioId
+            : opciones.operadorId,
+      },
+    ));
 
   const loteId = randomUUID();
   let totalMensajes = 0;
   let totalPropuestas = 0;
+  let totalFiltrados = 0;
   let totalDuplicados = 0;
   let totalMensajesImportados = 0;
   let totalMensajesDuplicados = 0;
@@ -376,7 +451,20 @@ export async function importarExtraccionWhatsapp(
     existentes.rows.map((fila) => `${fila.punto}:${fila.mensaje_id}`),
   );
 
-  for (const item of extraido.grupos) {
+  let cancelada = await corridaCancelada(client, corrida.id);
+  const totalGrupos = extraido.grupos.length;
+  for (let indice = 0; indice < totalGrupos && !cancelada; indice += 1) {
+    const item = extraido.grupos[indice];
+    if (await corridaCancelada(client, corrida.id)) {
+      cancelada = true;
+      break;
+    }
+    await registrarProgresoCorrida(session, corrida.id, {
+      fase: "importando",
+      actual: indice,
+      total: totalGrupos,
+      mensaje: `Importando ${item.grupo.nombre}…`,
+    });
     await client.query("savepoint sp_grupo_whatsapp");
     try {
       let importados = 0;
@@ -397,11 +485,16 @@ export async function importarExtraccionWhatsapp(
         duplicadosMensajes += res.duplicados;
       }
 
-      // Propuestas del grupo: una por mensaje y tipo elegido, sin repetir las
-      // que ya existen para el mismo punto y mensaje.
-      const propuestasGrupo: PropuestaWhatsapp[] = item.mensajes.flatMap(
-        (mensaje) => propuestasDeMensaje(mensaje, item.grupo, config.tipos),
-      );
+      // Propuestas del grupo: una por mensaje candidato y tipo elegido, sin
+      // repetir las que ya existen para el mismo punto y mensaje. Los mensajes
+      // que no pasan el filtro de ruido/señales se cuentan como `filtrados`.
+      const propuestasGrupo: PropuestaWhatsapp[] = [];
+      let filtrados = 0;
+      for (const mensaje of item.mensajes) {
+        const delMensaje = propuestasDeMensaje(mensaje, item.grupo, config.tipos);
+        if (delMensaje.length === 0) filtrados += 1;
+        propuestasGrupo.push(...delMensaje);
+      }
       const nuevas: PropuestaWhatsapp[] = [];
       let duplicadas = 0;
       for (const propuesta of propuestasGrupo) {
@@ -414,15 +507,21 @@ export async function importarExtraccionWhatsapp(
         nuevas.push(propuesta);
       }
       for (const lote of dividirLotes(nuevas, 500)) {
+        if (await corridaCancelada(client, corrida.id)) {
+          cancelada = true;
+          break;
+        }
         await crearPropuestas(client, session, {
           corridaId: corrida.id,
           propuestas: lote,
         });
       }
       await client.query("release savepoint sp_grupo_whatsapp");
+      if (cancelada) break;
 
       totalMensajes += item.mensajes.length;
       totalPropuestas += nuevas.length;
+      totalFiltrados += filtrados;
       totalDuplicados += duplicadas;
       totalMensajesImportados += importados;
       totalMensajesDuplicados += duplicadosMensajes;
@@ -431,8 +530,15 @@ export async function importarExtraccionWhatsapp(
         nombre: item.grupo.nombre,
         mensajes: item.mensajes.length,
         propuestas: nuevas.length,
+        filtrados,
         duplicados: duplicadas,
         truncado: item.truncado,
+      });
+      await registrarProgresoCorrida(session, corrida.id, {
+        fase: "importando",
+        actual: indice + 1,
+        total: totalGrupos,
+        mensaje: `Importado ${item.grupo.nombre}.`,
       });
     } catch (error) {
       await client.query("rollback to savepoint sp_grupo_whatsapp");
@@ -452,6 +558,7 @@ export async function importarExtraccionWhatsapp(
         nombre: item.grupo.nombre,
         mensajes: 0,
         propuestas: 0,
+        filtrados: 0,
         duplicados: 0,
         truncado: false,
       });
@@ -464,18 +571,30 @@ export async function importarExtraccionWhatsapp(
       nombre: error.grupoNombre,
       mensajes: 0,
       propuestas: 0,
+      filtrados: 0,
       duplicados: 0,
       truncado: false,
     });
   }
 
-  const estado = errores.length > 0 ? "fallida" : "completada";
-  const errorCorrida =
-    errores.length > 0
+  const estado = cancelada
+    ? "cancelada"
+    : errores.length > 0
+      ? "fallida"
+      : "completada";
+  const errorCorrida = cancelada
+    ? "Cancelada por el usuario."
+    : errores.length > 0
       ? `${errores.length} grupo(s) con error: ${errores
           .map((item) => item.grupoNombre)
           .join(", ")}`
       : null;
+  await registrarProgresoCorrida(session, corrida.id, {
+    fase: "cerrando",
+    actual: totalGrupos,
+    total: totalGrupos,
+    mensaje: cancelada ? "Cancelando la corrida…" : "Cerrando la corrida…",
+  });
   await actualizarCorrida(client, session, corrida.id, {
     estado,
     fin: new Date().toISOString(),
@@ -485,10 +604,12 @@ export async function importarExtraccionWhatsapp(
       resultado: {
         mensajes: totalMensajes,
         propuestas: totalPropuestas,
+        filtrados: totalFiltrados,
         duplicados: totalDuplicados,
         mensajesImportados: totalMensajesImportados,
         mensajesDuplicados: totalMensajesDuplicados,
         errores: errores.length,
+        cancelada,
       },
     },
   });
@@ -512,11 +633,13 @@ export async function importarExtraccionWhatsapp(
     grupos: config.grupos.length,
     mensajes: totalMensajes,
     propuestas: totalPropuestas,
+    filtrados: totalFiltrados,
     duplicados: totalDuplicados,
     tipos: config.tipos,
     desde: rango.desde,
     hasta: rango.hasta,
     errores,
     detalleGrupos,
+    cancelada,
   };
 }
