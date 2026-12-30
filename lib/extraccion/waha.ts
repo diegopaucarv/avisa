@@ -73,8 +73,23 @@ export class WahaError extends Error {
   }
 }
 
-const TIMEOUT_GRUPOS_MS = 15_000;
-const TIMEOUT_MENSAJES_MS = 20_000;
+const TIMEOUT_GRUPOS_MS = 30_000;
+// El timeout de mensajes crece con el límite pedido: 500 mensajes de un grupo
+// pesado (~3,8 MB) pueden tardar > 20 s en WAHA. La base cubre la latencia y
+// cada mensaje suma un margen; el tope deja espacio al import dentro de
+// `maxDuration = 120` de la función.
+const TIMEOUT_MENSAJES_BASE_MS = 30_000;
+const TIMEOUT_MENSAJES_POR_MENSAJE_MS = 120;
+const TIMEOUT_MENSAJES_MAX_MS = 90_000;
+
+/** Timeout dinámico de `listarMensajes` según el límite solicitado. */
+export function timeoutMensajes(limite: number): number {
+  const n = Number.isFinite(limite) && limite > 0 ? Math.trunc(limite) : 1;
+  return Math.min(
+    TIMEOUT_MENSAJES_MAX_MS,
+    TIMEOUT_MENSAJES_BASE_MS + n * TIMEOUT_MENSAJES_POR_MENSAJE_MS,
+  );
+}
 const LIMITE_DEFECTO = 200;
 const LIMITE_MAX = 500;
 
@@ -351,7 +366,14 @@ async function pedirWaha(
 async function leerJsonWaha(response: Response): Promise<unknown> {
   try {
     return await response.json();
-  } catch {
+  } catch (error) {
+    if (esTimeout(error)) {
+      throw new WahaError(
+        504,
+        "WAHA no respondió a tiempo.",
+        "WAHA_TIMEOUT",
+      );
+    }
     throw new WahaError(
       502,
       "WAHA devolvió una respuesta inválida.",
@@ -422,7 +444,7 @@ export async function listarMensajes(
         Accept: "application/json",
       },
       redirect: "manual",
-      signal: AbortSignal.timeout(TIMEOUT_MENSAJES_MS),
+      signal: AbortSignal.timeout(timeoutMensajes(limite)),
     },
     fetchImpl,
   );

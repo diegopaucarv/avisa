@@ -418,6 +418,25 @@ describe('ExtractoresPage', () => {
     expect(host.textContent).toContain('0 error(es)');
   });
 
+  it('muestra «Detener extracción» mientras extrae y cancela la petición', async () => {
+    const { fixture, http } = await montar();
+    const host = fixture.nativeElement as HTMLElement;
+
+    textoBoton(host, 'Extraer ahora')?.click();
+    const req = http.expectOne(
+      (peticion) => peticion.url === '/api/v1/extraccion/whatsapp/sincronizar',
+    );
+    await asentar(fixture);
+
+    const detener = textoBoton(host, 'Detener extracción');
+    expect(detener).toBeTruthy();
+    detener?.click();
+    expect(req.cancelled).toBe(true);
+
+    await asentar(fixture);
+    expect(textoBoton(host, 'Extraer ahora')).toBeTruthy();
+  });
+
   it('acepta una propuesta, la aplica y llama a los endpoints', async () => {
     const { fixture, http } = await montar();
     const host = fixture.nativeElement as HTMLElement;

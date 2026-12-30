@@ -195,16 +195,28 @@
                 <app-icono nombre="check" [tamano]="14" />
                 {{ guardando() ? 'Guardando…' : 'Guardar configuración' }}
               </button>
-              <button
-                type="button"
-                class="button-secondary"
-                [disabled]="!puedeExtraerAhora()"
-                [attr.title]="tituloExtraer()"
-                (click)="extraerAhora()"
-              >
-                <app-icono nombre="reloj-mas" [tamano]="14" />
-                {{ extrayendo() ? 'Extrayendo…' : 'Extraer ahora' }}
-              </button>
+              @if (extrayendo()) {
+                <button
+                  type="button"
+                  class="button-secondary"
+                  title="Detener la espera de la extracción en curso"
+                  (click)="detenerExtraccion()"
+                >
+                  <app-icono nombre="cerrar" [tamano]="14" />
+                  Detener extracción
+                </button>
+              } @else {
+                <button
+                  type="button"
+                  class="button-secondary"
+                  [disabled]="!puedeExtraerAhora()"
+                  [attr.title]="tituloExtraer()"
+                  (click)="extraerAhora()"
+                >
+                  <app-icono nombre="reloj-mas" [tamano]="14" />
+                  Extraer ahora
+                </button>
+              }
             </div>
           </form>
         }

@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  OnDestroy,
   OnInit,
   computed,
   effect,
@@ -10,7 +11,7 @@ import {
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { map } from 'rxjs';
+import { map, type Subscription } from 'rxjs';
 
 import {
   formatearFecha,
@@ -554,7 +555,7 @@ function formatearConfianza(valor: unknown): string {
     }
   `,
 })
-export class ExtractoresPage implements OnInit {
+export class ExtractoresPage implements OnInit, OnDestroy {
   private readonly ruta = inject(ActivatedRoute);
   private readonly servicio = inject(ExtractoresService);
   private readonly avisos = inject(AvisosService);
@@ -600,6 +601,8 @@ export class ExtractoresPage implements OnInit {
 
   readonly guardando = signal(false);
   readonly extrayendo = signal(false);
+  /** Suscripción de la extracción en curso; «Detener extracción» la cancela. */
+  private extraccionSub: Subscription | null = null;
   readonly errorExtraccion = signal<string | null>(null);
   readonly resultadoExtraccion = signal<RespuestaSincronizar | null>(null);
 
@@ -1050,39 +1053,61 @@ export class ExtractoresPage implements OnInit {
     }
   }
 
-  async extraerAhora(): Promise<void> {
+  extraerAhora(): void {
     if (!this.puedeExtraerAhora()) return;
     this.extrayendo.set(true);
     this.errorExtraccion.set(null);
     this.resultadoExtraccion.set(null);
-    try {
-      const resultado = await this.servicio.sincronizarWhatsapp();
-      this.resultadoExtraccion.set(resultado);
-      if ('omitido' in resultado && resultado.omitido) {
-        this.avisos.info('Extracción omitida', resultado.motivo);
-      } else {
-        const resumen = resultado as ResumenSincronizacion;
-        this.avisos.exito(
-          'Extracción completada',
-          `${resumen.importados} importados · ${resumen.duplicados} duplicados · ${resumen.errores.length} error(es).`,
+    this.extraccionSub = this.servicio.sincronizarWhatsapp$().subscribe({
+      next: (resultado) => {
+        this.resultadoExtraccion.set(resultado);
+        if ('omitido' in resultado && resultado.omitido) {
+          this.avisos.info('Extracción omitida', resultado.motivo);
+        } else {
+          const resumen = resultado as ResumenSincronizacion;
+          this.avisos.exito(
+            'Extracción completada',
+            `${resumen.importados} importados · ${resumen.duplicados} duplicados · ${resumen.errores.length} error(es).`,
+          );
+        }
+        void Promise.all([
+          this.cargarConfig(),
+          this.cargarCorridas(),
+          this.cargarPropuestas(),
+        ]).finally(() => {
+          this.extrayendo.set(false);
+          this.extraccionSub = null;
+        });
+      },
+      error: (error: unknown) => {
+        const api = aErrorApi(error);
+        this.errorExtraccion.set(api.message);
+        this.avisos.error(
+          'No se pudo ejecutar la extracción',
+          api.message,
+          api.codigo,
         );
-      }
-      await Promise.all([
-        this.cargarConfig(),
-        this.cargarCorridas(),
-        this.cargarPropuestas(),
-      ]);
-    } catch (error) {
-      const api = aErrorApi(error);
-      this.errorExtraccion.set(api.message);
-      this.avisos.error(
-        'No se pudo ejecutar la extracción',
-        api.message,
-        api.codigo,
-      );
-    } finally {
-      this.extrayendo.set(false);
-    }
+        this.extrayendo.set(false);
+        this.extraccionSub = null;
+      },
+    });
+  }
+
+  /** Cancela la espera de la extracción en curso (no detiene la corrida en el servidor). */
+  detenerExtraccion(): void {
+    if (!this.extrayendo()) return;
+    this.extraccionSub?.unsubscribe();
+    this.extraccionSub = null;
+    this.extrayendo.set(false);
+    this.avisos.info(
+      'Extracción detenida',
+      'Se detuvo la espera de la extracción. La corrida puede seguir en el servidor.',
+    );
+  }
+
+  ngOnDestroy(): void {
+    this.extraccionSub?.unsubscribe();
+    this.extraccionSub = null;
   }
 
   /* ── Paginación ────────────────────────────────────────────────────────── */
