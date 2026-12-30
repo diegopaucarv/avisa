@@ -1,4 +1,4 @@
-import { jsonError } from "@/lib/db/errors";
+import { ApiError, jsonError } from "@/lib/db/errors";
 import {
   conAliasDePagina,
   jsonOk,
@@ -6,7 +6,11 @@ import {
   queryParams,
   requireSession,
 } from "@/lib/db/http";
-import { listMesas, type MesaListQuery } from "@/lib/db/repos/mesas";
+import {
+  createMesa,
+  listMesas,
+  type MesaListQuery,
+} from "@/lib/db/repos/mesas";
 import { withSession } from "@/lib/db/tenant";
 
 export const runtime = "nodejs";
@@ -47,6 +51,36 @@ export async function GET(request: Request) {
       ...conAliasDePagina(result),
       generatedAt: new Date().toISOString(),
     });
+  } catch (error) {
+    return jsonError(error);
+  }
+}
+
+/**
+ * Alta de una mesa de diálogo.
+ *
+ * Acepta el payload del modal canónico (`codigo`, `titulo`, `naturaleza`,
+ * `estadoVigencia`, `ambito`, fechas, `casoCodigo`, etc.). El alta queda con
+ * `origen_dato = 'MANUAL'` y `nivel_clasificacion` heredado del caso espejo (o
+ * 2 por defecto).
+ */
+export async function POST(request: Request) {
+  try {
+    const session = requireSession(request);
+
+    let body: unknown;
+    try {
+      body = await request.json();
+    } catch {
+      throw new ApiError(400, "Solicitud inválida.", "INVALID_BODY");
+    }
+
+    const ctx = { usuarioId: session.uid, rolCodigo: session.rol };
+    const mesa = await withSession(ctx, (client) =>
+      createMesa(client, ctx, body),
+    );
+
+    return jsonOk(mesa, 201);
   } catch (error) {
     return jsonError(error);
   }

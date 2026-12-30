@@ -1,4 +1,4 @@
-import { jsonError } from "@/lib/db/errors";
+import { ApiError, jsonError } from "@/lib/db/errors";
 import {
   conAliasDePagina,
   jsonOk,
@@ -7,6 +7,7 @@ import {
   requireSession,
 } from "@/lib/db/http";
 import {
+  createInstitucion,
   listarInstituciones,
   type InstitucionListQuery,
 } from "@/lib/db/repos/instituciones";
@@ -41,6 +42,34 @@ export async function GET(request: Request) {
     );
 
     return jsonOk(conAliasDePagina(result));
+  } catch (error) {
+    return jsonError(error);
+  }
+}
+
+/**
+ * Alta de una institución pública o unidad orgánica.
+ *
+ * Si no llega `clave`, se genera `manual:<uuid>`. `padreId`, si viene, debe
+ * existir en `core.institucion`.
+ */
+export async function POST(request: Request) {
+  try {
+    const session = requireSession(request);
+
+    let body: unknown;
+    try {
+      body = await request.json();
+    } catch {
+      throw new ApiError(400, "Solicitud inválida.", "INVALID_BODY");
+    }
+
+    const ctx = { usuarioId: session.uid, rolCodigo: session.rol };
+    const institucion = await withSession(ctx, (client) =>
+      createInstitucion(client, ctx, body),
+    );
+
+    return jsonOk(institucion, 201);
   } catch (error) {
     return jsonError(error);
   }

@@ -1,6 +1,6 @@
 import { ApiError, jsonError } from "@/lib/db/errors";
 import { jsonOk, requireSession } from "@/lib/db/http";
-import { getMesaDetalle } from "@/lib/db/repos/mesas";
+import { getMesaDetalle, updateMesa } from "@/lib/db/repos/mesas";
 import { withSession } from "@/lib/db/tenant";
 
 export const runtime = "nodejs";
@@ -34,6 +34,38 @@ export async function GET(
     }
 
     return jsonOk(detalle);
+  } catch (error) {
+    return jsonError(error);
+  }
+}
+
+/**
+ * Edición de una mesa de diálogo por su código.
+ *
+ * Acepta cambios parciales de los campos del modal canónico. Si cambia el
+ * código, la respuesta devuelve la ficha con el código nuevo.
+ */
+export async function PATCH(
+  request: Request,
+  context: { params: Promise<{ codigo: string }> },
+) {
+  try {
+    const session = requireSession(request);
+    const { codigo } = await context.params;
+
+    let body: unknown;
+    try {
+      body = await request.json();
+    } catch {
+      throw new ApiError(400, "Solicitud inválida.", "INVALID_BODY");
+    }
+
+    const ctx = { usuarioId: session.uid, rolCodigo: session.rol };
+    const mesa = await withSession(ctx, (client) =>
+      updateMesa(client, ctx, codigo, body),
+    );
+
+    return jsonOk(mesa);
   } catch (error) {
     return jsonError(error);
   }
