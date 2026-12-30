@@ -11,29 +11,29 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
     <div class="form-field form-campo">
       @if (campo() === 'cadenciaDias') {
         <label class="form-label" [attr.for]="idPrefijo() + '-cadencia-dias'">
-          Cadencia (días, 1–21)
+          Cadencia (días, 0–21)
         </label>
         <input
           [id]="idPrefijo() + '-cadencia-dias'"
           class="form-input"
           type="number"
-          min="1"
+          min="0"
           max="21"
-          [value]="valor()"
+          [value]="valor() ?? ''"
           [disabled]="soloLectura()"
           (input)="alCambiar($event)"
         />
       } @else {
         <label class="form-label" [attr.for]="idPrefijo() + '-cadencia-meses'">
-          Cadencia (meses, 1–10)
+          Cadencia (meses, 0–10)
         </label>
         <input
           [id]="idPrefijo() + '-cadencia-meses'"
           class="form-input"
           type="number"
-          min="1"
+          min="0"
           max="10"
-          [value]="valor()"
+          [value]="valor() ?? ''"
           [disabled]="soloLectura()"
           (input)="alCambiar($event)"
         />
@@ -54,14 +54,19 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
 })
 export class CampoCadenciaComponent {
   readonly campo = input.required<'cadenciaDias' | 'cadenciaMeses'>();
-  readonly valor = input(1);
+  readonly valor = input<number | null>(null);
   readonly soloLectura = input(false);
   readonly idPrefijo = input('campo');
 
-  readonly valorCambio = output<number>();
+  readonly valorCambio = output<number | null>();
 
   alCambiar(evento: Event): void {
-    const valor = Number((evento.target as HTMLInputElement).value);
-    this.valorCambio.emit(Number.isFinite(valor) ? Math.trunc(valor) : 0);
+    const texto = (evento.target as HTMLInputElement).value.trim();
+    if (!texto) {
+      this.valorCambio.emit(null);
+      return;
+    }
+    const valor = Number(texto);
+    this.valorCambio.emit(Number.isFinite(valor) ? Math.trunc(valor) : null);
   }
 }

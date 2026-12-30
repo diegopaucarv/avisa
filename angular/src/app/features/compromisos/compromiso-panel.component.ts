@@ -47,6 +47,8 @@ import {
   type DemandaCaso,
 } from '../../dominio/mapeo';
 import { aReuniones } from '../resultados/resultados.mapeo';
+import { EtlProcesarModalComponent } from '../etl/etl-procesar-modal.component';
+import type { PuntoProcesar } from '../etl/etl.procesar';
 import type { Caso } from '../../dominio/modelos';
 import { BotonAccionComponent } from '../../shared/ui/boton-accion.component';
 import {
@@ -395,6 +397,7 @@ const COMPROMISO_VACIO: Compromiso = aCompromiso({});
     VinculoActoresComponent,
     VinculosPanelComponent,
     HistorialPuntosComponent,
+    EtlProcesarModalComponent,
   ],
   templateUrl: './compromiso-panel.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -2018,14 +2021,26 @@ export class CompromisoPanelComponent {
     this.cerrar();
   }
 
+  /** Procesamiento ETL del compromiso en prosa. */
+  readonly procesarPunto = signal<PuntoProcesar | null>(null);
+
+  abrirProcesar(punto: PuntoProcesar): void {
+    if (!this.puedeModificar() || this.modoAlta()) return;
+    this.procesarPunto.set(punto);
+  }
+
+  cerrarProcesar(): void {
+    this.procesarPunto.set(null);
+  }
+
   /* ------------------------------------------------------------------ */
   /* Título editable (PATCH /v1/commitments/{id})                        */
   /* ------------------------------------------------------------------ */
 
   private cadenciaValor(c: Compromiso): number {
     return c.clase === 'accion_sensible'
-      ? (c.cadenciaDias ?? 21)
-      : (c.cadenciaMeses ?? 1);
+      ? (c.cadenciaDias ?? 0)
+      : (c.cadenciaMeses ?? 0);
   }
 
   iniciarCampo(campo: string): void {
@@ -2153,11 +2168,11 @@ export class CompromisoPanelComponent {
           const numero = Number(this.borradorCampo());
           const esAccion = c.clase === 'accion_sensible';
           const max = esAccion ? 21 : 10;
-          if (!Number.isInteger(numero) || numero < 1 || numero > max) {
+          if (!Number.isInteger(numero) || numero < 0 || numero > max) {
             this.errorCampo.set(
               esAccion
-                ? 'La cadencia debe ser un número entero entre 1 y 21 días.'
-                : 'La cadencia debe ser un número entero entre 1 y 10 meses.',
+                ? 'La cadencia debe ser un número entero entre 0 y 21 días (0 = sin cadencia).'
+                : 'La cadencia debe ser un número entero entre 0 y 10 meses (0 = sin cadencia).',
             );
             return;
           }
@@ -2165,11 +2180,12 @@ export class CompromisoPanelComponent {
             this.cancelarCampo();
             return;
           }
+          const cadencia = numero > 0 ? numero : null;
           await this.seguimiento.actualizar(
             id,
             this.cuerpoActualizacion({
-              cadenciaMeses: esAccion ? null : numero,
-              cadenciaDias: esAccion ? numero : null,
+              cadenciaMeses: esAccion ? null : cadencia,
+              cadenciaDias: esAccion ? cadencia : null,
             }),
           );
           break;
@@ -2644,9 +2660,11 @@ export class CompromisoPanelComponent {
 
   private cadenciaDiasEfectiva(): number | null {
     const c = this.cabecera();
-    if (c.clase === 'accion_sensible') return c.cadenciaDias ?? 21;
-    if (c.cadenciaMeses !== null) return c.cadenciaMeses * 30;
-    if (c.cadenciaDias !== null) return c.cadenciaDias;
+    if (c.clase === 'accion_sensible') {
+      return c.cadenciaDias !== null && c.cadenciaDias > 0 ? c.cadenciaDias : null;
+    }
+    if (c.cadenciaMeses !== null && c.cadenciaMeses > 0) return c.cadenciaMeses * 30;
+    if (c.cadenciaDias !== null && c.cadenciaDias > 0) return c.cadenciaDias;
     return null;
   }
 

@@ -277,29 +277,19 @@ test("validación de fuente por clase, madurez y legado", () => {
 test("validación de cadencia, clima, madurez y fuente", () => {
   assert.doesNotThrow(() => validarCadencia("compromiso", 1, null));
   assert.doesNotThrow(() => validarCadencia("compromiso", 10, null));
-  esperaRegla(
-    () => validarCadencia("compromiso", 0, null),
-    422,
-    "CADENCIA_INVALIDA",
-  );
+  // 0 y NULL significan «sin cadencia» y se aceptan.
+  assert.doesNotThrow(() => validarCadencia("compromiso", 0, null));
+  assert.doesNotThrow(() => validarCadencia("compromiso", null, null));
   esperaRegla(
     () => validarCadencia("compromiso", 11, null),
     422,
     "CADENCIA_INVALIDA",
   );
-  esperaRegla(
-    () => validarCadencia("compromiso", null, null),
-    422,
-    "CADENCIA_INVALIDA",
-  );
   assert.doesNotThrow(() => validarCadencia("accion_sensible", null, 21));
+  assert.doesNotThrow(() => validarCadencia("accion_sensible", null, 0));
+  assert.doesNotThrow(() => validarCadencia("accion_sensible", null, null));
   esperaRegla(
     () => validarCadencia("accion_sensible", null, 22),
-    422,
-    "CADENCIA_INVALIDA",
-  );
-  esperaRegla(
-    () => validarCadencia("accion_sensible", null, null),
     422,
     "CADENCIA_INVALIDA",
   );
@@ -348,7 +338,7 @@ test("alerta por cadencia y 21 días", () => {
     }),
     false,
   );
-  // Sin cadencia explícita usa 21 días.
+  // Sin cadencia (NULL o 0) no hay alerta.
   assert.equal(
     calcularAlertaActualizacion({
       clase: "accion_sensible",
@@ -357,7 +347,17 @@ test("alerta por cadencia y 21 días", () => {
       cadenciaDias: null,
       ahora,
     }),
-    true,
+    false,
+  );
+  assert.equal(
+    calcularAlertaActualizacion({
+      clase: "accion_sensible",
+      fechaEfectiva: new Date("2026-12-07T12:00:00.000Z"),
+      cadenciaMeses: null,
+      cadenciaDias: 0,
+      ahora,
+    }),
+    false,
   );
 
   // Compromiso: cadencia en meses.
@@ -387,6 +387,27 @@ test("alerta por cadencia y 21 días", () => {
       clase: "compromiso",
       fechaEfectiva: null,
       cadenciaMeses: 1,
+      cadenciaDias: null,
+      ahora,
+    }),
+    false,
+  );
+  // Compromiso sin cadencia (NULL o 0) no dispara alerta.
+  assert.equal(
+    calcularAlertaActualizacion({
+      clase: "compromiso",
+      fechaEfectiva: new Date("2026-11-28T12:00:00.000Z"),
+      cadenciaMeses: null,
+      cadenciaDias: null,
+      ahora,
+    }),
+    false,
+  );
+  assert.equal(
+    calcularAlertaActualizacion({
+      clase: "compromiso",
+      fechaEfectiva: new Date("2026-11-28T12:00:00.000Z"),
+      cadenciaMeses: 0,
       cadenciaDias: null,
       ahora,
     }),

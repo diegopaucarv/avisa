@@ -1,10 +1,11 @@
 <section class="view-body" aria-labelledby="titulo-etl">
   <header class="view-head">
     <div>
-      <h1 id="titulo-etl">Consola ETL</h1>
+      <h1 id="titulo-etl">Configuración ETL</h1>
       <p class="view-subtitle">
-        Extracción, transformación y carga. Esta pantalla muestra el estado real de la base y de las
-        migraciones aplicadas; el motor de extracción todavía no existe.
+        Estado real de la base, las migraciones y los catálogos de la ingesta. El motor de
+        extracción no existe: esta vista declara lo que la base tiene y enlaza a Administración
+        para no duplicar sus tablas.
       </p>
     </div>
     <div class="view-actions">
@@ -12,6 +13,12 @@
         <app-icono nombre="reloj-mas" [tamano]="14" />
         Recargar
       </button>
+      @if (capacidades.puedeEditar()) {
+      <a class="button-primary etl-enlace-boton" routerLink="/entrada/procesar">
+        <app-icono nombre="documentos" [tamano]="14" />
+        Procesar documentos
+      </a>
+      }
     </div>
   </header>
 
@@ -19,297 +26,27 @@
   <p class="form-error" role="alert">{{ errorResumen()?.message }}</p>
   }
 
-  <nav class="etl-tabs" role="tablist" aria-label="Vistas de la consola ETL">
+  <div class="segmented" role="tablist" aria-label="Secciones de configuración ETL">
+    @for (p of pestanas; track p.valor) {
     <button
       type="button"
       role="tab"
-      id="tab-extraccion"
-      aria-controls="panel-extraccion"
-      data-tab="extraccion"
-      [attr.aria-selected]="pestana() === 'extraccion'"
-      [attr.tabindex]="pestana() === 'extraccion' ? 0 : -1"
-      (click)="seleccionarPestana('extraccion')"
+      [id]="'tab-' + p.valor"
+      [attr.aria-controls]="'panel-' + p.valor"
+      [attr.aria-selected]="pestana() === p.valor"
+      [attr.aria-pressed]="pestana() === p.valor"
+      [attr.tabindex]="pestana() === p.valor ? 0 : -1"
+      [attr.data-tab]="p.valor"
+      (click)="seleccionarPestana(p.valor)"
       (keydown)="alTeclaPestana($event)"
     >
-      Extracción
+      <app-icono [nombre]="p.icono" [tamano]="13" />
+      {{ p.etiqueta }}
     </button>
-    <button
-      type="button"
-      role="tab"
-      id="tab-fuentes"
-      aria-controls="panel-fuentes"
-      data-tab="fuentes"
-      [attr.aria-selected]="pestana() === 'fuentes'"
-      [attr.tabindex]="pestana() === 'fuentes' ? 0 : -1"
-      (click)="seleccionarPestana('fuentes')"
-      (keydown)="alTeclaPestana($event)"
-    >
-      Fuentes <span class="etl-tab-num">{{ fuentesTotal() }}</span>
-    </button>
-    <button
-      type="button"
-      role="tab"
-      id="tab-historial"
-      aria-controls="panel-historial"
-      data-tab="historial"
-      [attr.aria-selected]="pestana() === 'historial'"
-      [attr.tabindex]="pestana() === 'historial' ? 0 : -1"
-      (click)="seleccionarPestana('historial')"
-      (keydown)="alTeclaPestana($event)"
-    >
-      Historial <span class="etl-tab-num">{{ migracionesTotal() }}</span>
-    </button>
-  </nav>
+    }
+  </div>
 
-  <!-- ═════════════════════════ 1 · EXTRACCIÓN ═════════════════════════ -->
-  @if (pestana() === 'extraccion') {
-  <section
-    class="etl-panel"
-    id="panel-extraccion"
-    role="tabpanel"
-    aria-labelledby="tab-extraccion"
-    tabindex="0"
-  >
-    <div class="etl-banner">
-      <span class="mk" aria-hidden="true">▲</span>
-      <div>
-        <b>No hay motor conectado.</b> El texto de la izquierda y las propuestas de la derecha
-        describen la forma de la revisión, pero no se ejecutan: no existe un endpoint que analice
-        material. El botón <b>Analizar</b> está deshabilitado por eso.
-      </div>
-    </div>
-
-    <div class="etl-split">
-      <!-- Entrada -->
-      <article class="surface etl-card" aria-labelledby="etl-entrada">
-        <div class="etl-card-head">
-          <div>
-            <h2 class="etl-card-title" id="etl-entrada">1 · Entrada</h2>
-            <p class="etl-card-sub">
-              El usuario entrega el material en el formato en que lo tiene. El sistema no obliga a
-              trocearlo a mano.
-            </p>
-          </div>
-          <span class="etl-tag off">Forma</span>
-        </div>
-
-        <div class="etl-fields">
-          <div class="etl-field">
-            <span class="etl-lab" id="etl-lab-origen">Origen del material</span>
-            <div class="segmented" role="group" aria-labelledby="etl-lab-origen">
-              @for (opcion of origenes; track opcion.clave) {
-              <button
-                type="button"
-                [attr.aria-pressed]="origen() === opcion.clave"
-                (click)="cambiarOrigen(opcion.clave)"
-              >
-                {{ opcion.etiqueta }}
-              </button>
-              }
-            </div>
-            @if (origen() !== 'texto') {
-            <span class="etl-hint">
-              La carga de archivos y planillas no está disponible: falta el endpoint de carga del
-              motor de ETL. El selector sólo cambia la forma de la pantalla.
-            </span>
-            }
-          </div>
-
-          <div class="etl-field">
-            <label class="etl-lab" for="etl-texto">Descripción larga</label>
-            <textarea
-              id="etl-texto"
-              spellcheck="false"
-              [value]="texto()"
-              placeholder="Pega aquí el texto del oficio, acta, reporte o matriz."
-              (input)="alEscribir($event)"
-            ></textarea>
-            <span class="etl-hint">
-              Lo escrito no se envía a ningún servidor. En la base, un texto así se repartiría entre
-              <code>core.caso_cronologia</code>, <code>core.demandas</code> y
-              <code>core.compromisos</code>.
-            </span>
-          </div>
-
-          <div class="etl-field">
-            <span class="etl-lab" id="etl-lab-destino">Destino principal</span>
-            <div class="segmented" role="group" aria-labelledby="etl-lab-destino">
-              @for (opcion of destinosPrincipales; track opcion.clave) {
-              <button
-                type="button"
-                [attr.aria-pressed]="destino() === opcion.clave"
-                (click)="cambiarDestino(opcion.clave)"
-              >
-                {{ opcion.etiqueta }}
-              </button>
-              }
-            </div>
-          </div>
-        </div>
-
-        <div class="etl-row">
-          <button
-            type="button"
-            class="button-primary"
-            disabled
-            title="Falta el endpoint de análisis: no existe motor de extracción."
-          >
-            Analizar
-          </button>
-          <button
-            type="button"
-            class="button-secondary"
-            [disabled]="texto().length === 0"
-            (click)="limpiar()"
-          >
-            Limpiar
-          </button>
-          <span class="etl-tag off">Sin endpoint</span>
-        </div>
-      </article>
-
-      <!-- Propuesta -->
-      <article class="surface etl-card" aria-labelledby="etl-propuesta">
-        <div class="etl-card-head">
-          <div>
-            <h2 class="etl-card-title" id="etl-propuesta">2 · Propuesta del agente</h2>
-            <p class="etl-card-sub">
-              Agrupada por tabla destino. Cada registro se acepta, edita o descarta por separado:
-              nunca se aplica todo de golpe.
-            </p>
-          </div>
-          <div class="etl-tags">
-            <span class="etl-tag off">0 propuestas</span>
-            <span class="etl-tag off">Sin motor</span>
-          </div>
-        </div>
-
-        <p class="etl-empty">
-          No hay propuestas. El agente no está conectado: no existe un endpoint que analice texto y
-          devuelva registros candidatos. Este bloque queda vacío a propósito.
-        </p>
-
-        <div class="etl-destino-bloque">
-          <h3 class="etl-subtitle">Destino declarado: {{ etiquetaDestinoActual() }}</h3>
-          <dl class="etl-pairs">
-            @for (tabla of tablasDestino(); track tabla.clave) {
-            <dt><code class="etl-codigo">{{ tabla.clave }}</code></dt>
-            <dd>
-              @if (estadoResumen() !== 'listo') { — } @else if (tabla.filas === null) { sin dato: la
-              tabla no aparece en los conteos } @else if (tabla.filas === 0) { existe vacía · 0
-              filas } @else { {{ formatearNumero(tabla.filas) }} filas }
-            </dd>
-            }
-          </dl>
-          <span class="etl-hint">
-            Conteo real de las tablas donde caería este destino. El formulario no escribe nada.
-          </span>
-        </div>
-
-        <div class="etl-row">
-          <button
-            type="button"
-            class="button-secondary"
-            disabled
-            title="Falta el endpoint de propuestas: no existe forma de crearlas a mano."
-          >
-            Agregar propuesta a mano
-          </button>
-          <button
-            type="button"
-            class="button-secondary"
-            disabled
-            title="Falta el endpoint de aplicación por lote y la transacción que lo respalde."
-          >
-            Aplicar aceptadas (0)
-          </button>
-        </div>
-        <p class="etl-callout">
-          Aplicar exige endpoint y transacción por lote. Hoy no existe: la pantalla no lo simula.
-        </p>
-      </article>
-    </div>
-
-    <!-- Dónde aplica -->
-    <article class="surface etl-card" aria-labelledby="etl-destinos">
-      <div class="etl-card-head">
-        <div>
-          <h2 class="etl-card-title" id="etl-destinos">3 · Dónde aplica en AVISA</h2>
-          <p class="etl-card-sub">
-            Los puntos del aplicativo donde hoy entra un texto largo y debería salir una o varias
-            filas. La última columna se calcula con los conteos reales de la base.
-          </p>
-        </div>
-        <span class="etl-tag">Inventario</span>
-      </div>
-
-      <div class="table-wrap">
-        <table class="data-table etl-tabla-destinos">
-          <thead>
-            <tr>
-              <th scope="col">Entrada que el usuario tiene</th>
-              <th scope="col">Qué produce</th>
-              <th scope="col">Tabla y campos destino</th>
-              <th scope="col">Estado del dato</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (item of filasDestino(); track item.fila.clave) {
-            <tr>
-              <td>{{ item.fila.entrada }}</td>
-              <td>{{ item.fila.produce }}</td>
-              <td class="etl-destino-celda">
-                @for (token of item.fila.destino; track $index) { @if (esCodigo(token)) {
-                <code>{{ token.valor }}</code>
-                } @else { {{ token.valor }} } }
-              </td>
-              <td>
-                @if (estadoResumen() === 'listo') {
-                <span [class]="tonoDe(item.estado)">{{ item.estado.etiqueta }}</span>
-                @if (item.estado.detalle) {
-                <span class="etl-nodato"> · {{ item.estado.detalle }}</span>
-                } } @else {
-                <span class="etl-st nodata">sin dato</span>
-                }
-              </td>
-            </tr>
-            }
-          </tbody>
-        </table>
-      </div>
-
-      <p class="etl-hint">
-        Donde la última columna dice «no existe», la interfaz no dibuja el bloque: lo declara. La
-        validación por fragmento y el OCR con página y offset dependen de
-        <code>core.documento_fragmento</code>, que hoy no existe.
-      </p>
-    </article>
-
-    <div class="surface etl-card">
-      <h2 class="etl-card-title">Lo que esta pestaña no puede hacer todavía</h2>
-      <ul class="etl-notas">
-        <li>
-          <b>Qué motor.</b> Modelo, prompt y proveedor quedan fuera: esta superficie consumiría
-          propuestas, no las genera.
-        </li>
-        <li>
-          <b>El orden de los pasos.</b> Si se revisa campo por campo o registro por registro se
-          decide cuando exista el contrato de datos.
-        </li>
-        <li>
-          <b>Qué es obligatorio.</b> Aquí todas las propuestas se podrían descartar; si alguna debe
-          exigir revisión, es una regla de negocio pendiente.
-        </li>
-        <li>
-          <b>La confianza.</b> No hay umbral definido ni fuente para ese número, así que no se
-          muestra ninguna barra.
-        </li>
-      </ul>
-    </div>
-  </section>
-  }
-
-  <!-- ══════════════════════════ 2 · FUENTES ═══════════════════════════ -->
+  <!-- ═════════════════════════════ FUENTES ═════════════════════════════ -->
   @if (pestana() === 'fuentes') {
   <section
     class="etl-panel"
@@ -322,9 +59,8 @@
       <span class="mk" aria-hidden="true">▲</span>
       <div>
         <b>No existe tabla de fuentes autorizadas para la extracción.</b> Lo que sigue son los
-        enlaces de integración declarados en <code>core.integraciones</code> y los catálogos reales
-        de formatos, tipos de documento y puntos de ingesta. Ningún enlace registra una
-        sincronización ejecutada.
+        enlaces de integración declarados en <code>core.integraciones</code>. Ningún enlace
+        registra una sincronización ejecutada.
       </div>
     </div>
 
@@ -342,85 +78,79 @@
 
       @if (estadoResumen() === 'error') {
       <p class="etl-error" role="alert">{{ errorResumen()?.message }}</p>
-      } @else { @if (resumen(); as r) { @if (r.fuentesIntegracion.length === 0) {
-      <p class="etl-empty">No hay enlaces de integración registrados.</p>
       } @else {
-      <div class="table-wrap">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th scope="col">Origen</th>
-              <th scope="col">Sentido</th>
-              <th scope="col">Protocolo</th>
-              <th scope="col">Última sincronización</th>
-              <th scope="col">Estado</th>
-              <th scope="col" class="etl-num">Enlaces</th>
-              <th scope="col">Acciones</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (fuente of r.fuentesIntegracion; track fuente.sistema) {
-            <tr>
-              <td><code class="etl-codigo">{{ fuente.sistema }}</code></td>
-              <td>
-                @if (fuente.tipos.length === 0) {
-                <span class="etl-nodato">sin dato</span>
-                } @else { {{ unirSentidos(fuente) }} }
-              </td>
-              <td>
-                @if (fuente.protocolos.length === 0) {
-                <span class="etl-nodato">sin dato</span>
-                } @else { {{ unirProtocolos(fuente) }} }
-              </td>
-              <td>
-                @if (fuente.ultimaSincronizacion) { {{
-                formatearFechaHoraDdMmAaaa(fuente.ultimaSincronizacion) }} } @else {
-                <span
-                  class="etl-nodato"
-                  title="core.integraciones.ultima_sincronizacion está en NULL"
-                >
-                  — sin ejecución
-                </span>
-                }
-              </td>
-              <td>
-                @for (estado of fuente.estados; track estado) {
-                <span [class]="'etl-st ' + tonoEstadoIntegracion(estado)">
-                  {{ etiquetaEstadoIntegracion(estado) }}
-                </span>
-                } @empty {
-                <span class="etl-st nodata">sin dato</span>
-                }
-              </td>
-              <td class="etl-num">{{ formatearNumero(fuente.enlaces) }}</td>
-              <td>
-                <div class="etl-acciones">
-                  <button
-                    type="button"
-                    class="etl-mini"
-                    disabled
-                    title="Falta el endpoint de administración de fuentes."
-                  >
-                    Editar
-                  </button>
-                  <button
-                    type="button"
-                    class="etl-mini"
-                    disabled
-                    title="Falta el endpoint para suspender un enlace de integración."
-                  >
-                    Suspender
-                  </button>
-                </div>
-              </td>
-            </tr>
-            }
-          </tbody>
-        </table>
-      </div>
-      } } @else {
-      <p class="etl-empty" role="status">Cargando enlaces de integración…</p>
-      } }
+      <app-tabla
+        [columnas]="columnasFuentes"
+        [filas]="filasFuentes()"
+        [cargando]="estadoResumen() !== 'listo'"
+        claveFila="sistema"
+        vacio="No hay enlaces de integración registrados."
+      >
+        <ng-template appCeldaTabla="sistema" let-fila>
+          <code class="etl-codigo">{{ fila.sistema }}</code>
+        </ng-template>
+
+        <ng-template appCeldaTabla="sentido" let-fila>
+          @if (fila.sentido) {
+          <span class="etl-celda-texto">{{ fila.sentido }}</span>
+          } @else {
+          <span class="etl-nodato">sin dato</span>
+          }
+        </ng-template>
+
+        <ng-template appCeldaTabla="protocolo" let-fila>
+          @if (fila.protocolo) {
+          <span class="etl-celda-texto">{{ fila.protocolo }}</span>
+          } @else {
+          <span class="etl-nodato">sin dato</span>
+          }
+        </ng-template>
+
+        <ng-template appCeldaTabla="ultimaSincronizacion" let-fila>
+          @if (fila.ultimaSincronizacion) {
+          {{ formatearFechaHoraDdMmAaaa(fila.ultimaSincronizacion) }}
+          } @else {
+          <span
+            class="etl-nodato"
+            title="core.integraciones.ultima_sincronizacion está en NULL"
+          >
+            — sin ejecución
+          </span>
+          }
+        </ng-template>
+
+        <ng-template appCeldaTabla="estado" let-fila>
+          @for (estado of estadosDeFila(fila); track $index) {
+          <span [class]="'etl-st ' + tonoEstadoIntegracion(estado)">
+            {{ etiquetaEstadoIntegracion(estado) }}
+          </span>
+          } @empty {
+          <span class="etl-st nodata">sin dato</span>
+          }
+        </ng-template>
+
+        <ng-template appCeldaTabla="acciones" let-fila>
+          <div class="etl-acciones">
+            <button
+              type="button"
+              class="etl-mini"
+              disabled
+              title="Falta el endpoint de administración de fuentes."
+            >
+              Editar
+            </button>
+            <button
+              type="button"
+              class="etl-mini"
+              disabled
+              title="Falta el endpoint para suspender un enlace de integración."
+            >
+              Suspender
+            </button>
+          </div>
+        </ng-template>
+      </app-tabla>
+      }
 
       <div class="etl-row">
         <button
@@ -441,30 +171,55 @@
       </p>
     </article>
 
-    <div class="etl-catalogo">
+    <article class="surface etl-card" aria-labelledby="etl-accesos">
+      <div class="etl-card-head">
+        <div>
+          <h2 class="etl-card-title" id="etl-accesos">Accesos a WhatsApp y Gmail</h2>
+          <p class="etl-card-sub">
+            La configuración de WAHA y Gmail para la extracción de mensajes vive en Extracción de
+            mensajes.
+          </p>
+        </div>
+        <a class="button-secondary etl-enlace-boton" routerLink="/entrada/extraccion">
+          <app-icono nombre="correo" [tamano]="14" />
+          Configurar accesos
+        </a>
+      </div>
+    </article>
+  </section>
+  }
+
+  <!-- ════════════════════════════ CATÁLOGOS ════════════════════════════ -->
+  @if (pestana() === 'catalogos') {
+  <section
+    class="etl-panel"
+    id="panel-catalogos"
+    role="tabpanel"
+    aria-labelledby="tab-catalogos"
+    tabindex="0"
+  >
+    <div class="etl-enlaces">
       <article class="surface etl-card" aria-labelledby="etl-formatos">
         <div class="etl-card-head">
           <div>
             <h2 class="etl-card-title" id="etl-formatos">Formatos admitidos</h2>
             <p class="etl-card-sub">
-              Lista blanca de archivos (<code>core.documento_lista_blanca</code>). La extensión es
-              el identificador que valida la carga.
+              La lista blanca de archivos (<code>core.documento_lista_blanca</code>) se administra
+              en Administración.
             </p>
           </div>
-          <span class="etl-tag">Real</span>
-        </div>
-
-        @if (resumen(); as r) { @if (r.catalogos.formatos.length === 0) {
-        <p class="etl-empty">No hay formatos activos en la lista blanca.</p>
-        } @else {
-        <ul class="etl-chips">
-          @for (formato of r.catalogos.formatos; track formato.extension) {
-          <li [attr.title]="formato.nota || formato.mime">{{ formato.extension }}</li>
+          @if (resumen()) {
+          <span class="etl-tag">{{ formatearNumero(formatosTotal()) }} formatos</span>
           }
-        </ul>
-        } } @else {
-        <p class="etl-empty" role="status">Cargando formatos…</p>
-        }
+        </div>
+        <a
+          class="button-secondary etl-enlace-boton"
+          routerLink="/administracion"
+          [queryParams]="{ tab: 'lista-blanca' }"
+        >
+          <app-icono nombre="documentos" [tamano]="14" />
+          Abrir lista blanca
+        </a>
       </article>
 
       <article class="surface etl-card" aria-labelledby="etl-tipos">
@@ -472,24 +227,22 @@
           <div>
             <h2 class="etl-card-title" id="etl-tipos">Tipos de documento del catálogo</h2>
             <p class="etl-card-sub">
-              Clasificación real de la base (<code>core.cat_tipos_documento</code>). Es el
-              vocabulario al que la extracción tiene que mapear.
+              La clasificación de <code>core.cat_tipos_documento</code> se administra en
+              Administración.
             </p>
           </div>
-          <span class="etl-tag">Real</span>
-        </div>
-
-        @if (resumen(); as r) { @if (r.catalogos.tiposDocumento.length === 0) {
-        <p class="etl-empty">No hay tipos de documento en el catálogo.</p>
-        } @else {
-        <ul class="etl-chips">
-          @for (tipo of r.catalogos.tiposDocumento; track tipo.codigo) {
-          <li [attr.title]="tipo.nombre">{{ tipo.codigo }}</li>
+          @if (resumen()) {
+          <span class="etl-tag">{{ formatearNumero(tiposDocumentoTotal()) }} tipos</span>
           }
-        </ul>
-        } } @else {
-        <p class="etl-empty" role="status">Cargando tipos de documento…</p>
-        }
+        </div>
+        <a
+          class="button-secondary etl-enlace-boton"
+          routerLink="/administracion"
+          [queryParams]="{ tab: 'catalogos' }"
+        >
+          <app-icono nombre="cuadricula" [tamano]="14" />
+          Abrir catálogos
+        </a>
       </article>
     </div>
 
@@ -504,43 +257,36 @@
         <span class="etl-tag">Real</span>
       </div>
 
-      @if (resumen(); as r) { @if (r.catalogos.puntosIngesta.length === 0) {
-      <p class="etl-empty">No hay puntos de ingesta declarados.</p>
+      @if (estadoResumen() === 'error') {
+      <p class="etl-error" role="alert">{{ errorResumen()?.message }}</p>
       } @else {
-      <div class="table-wrap">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th scope="col">Código</th>
-              <th scope="col">Descripción</th>
-              <th scope="col">Destino</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (punto of r.catalogos.puntosIngesta; track punto.codigo) {
-            <tr>
-              <td><code class="etl-codigo">{{ punto.codigo }}</code></td>
-              <td>{{ punto.descripcion || 'sin dato' }}</td>
-              <td>{{ etiquetaDestinoIngesta(punto.destino) }}</td>
-            </tr>
-            }
-          </tbody>
-        </table>
-      </div>
-      } } @else {
-      <p class="etl-empty" role="status">Cargando puntos de ingesta…</p>
+      <app-tabla
+        [columnas]="columnasPuntosIngesta"
+        [filas]="filasPuntosIngesta()"
+        [cargando]="estadoResumen() !== 'listo'"
+        claveFila="codigo"
+        vacio="No hay puntos de ingesta declarados."
+      >
+        <ng-template appCeldaTabla="codigo" let-fila>
+          <code class="etl-codigo">{{ fila.codigo }}</code>
+        </ng-template>
+
+        <ng-template appCeldaTabla="descripcion" let-fila>
+          <div class="etl-celda-texto">{{ fila.descripcion }}</div>
+        </ng-template>
+      </app-tabla>
       }
     </article>
   </section>
   }
 
-  <!-- ═════════════════════════ 3 · HISTORIAL ══════════════════════════ -->
-  @if (pestana() === 'historial') {
+  <!-- ═══════════════════════════ DIAGNÓSTICO ═══════════════════════════ -->
+  @if (pestana() === 'diagnostico') {
   <section
     class="etl-panel"
-    id="panel-historial"
+    id="panel-diagnostico"
     role="tabpanel"
-    aria-labelledby="tab-historial"
+    aria-labelledby="tab-diagnostico"
     tabindex="0"
   >
     <div class="etl-banner">
@@ -548,8 +294,7 @@
       <div>
         <b>No hay historial de corridas de extracción.</b> No existe tabla de corridas ni de
         reintentos; <code>staging.lote</code> y <code>staging.registro</code> existen pero están
-        vacías. El historial que sí se puede mostrar es el de migraciones aplicadas
-        (<code>core.migracion_log</code>).
+        vacías. La bitácora de migraciones se consulta en Administración.
       </div>
     </div>
 
@@ -558,101 +303,90 @@
         <div>
           <h2 class="etl-card-title" id="etl-migraciones">Migraciones aplicadas</h2>
           <p class="etl-card-sub">
-            Cada fila es una migración registrada en <code>core.migracion_log</code>. No hay autor,
-            duración ni resultado: la tabla sólo guarda clave y fecha.
+            La bitácora de <code>core.migracion_log</code> y el detalle de cada migración viven en
+            Administración.
           </p>
         </div>
-        <span class="etl-tag">Real</span>
+        @if (resumen()) {
+        <span class="etl-tag">{{ formatearNumero(migracionesTotal()) }} aplicadas</span>
+        }
       </div>
-
-      @if (estadoEjecuciones() === 'error') {
-      <p class="etl-error" role="alert">{{ errorEjecuciones()?.message }}</p>
-      } @else { @if (ejecuciones(); as e) { @if (e.elementos.length === 0) {
-      <p class="etl-empty">No hay migraciones registradas.</p>
-      } @else {
-      <div class="table-wrap">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th scope="col" [appThOrden]="'clave'" [orden]="orden">Clave</th>
-              <th scope="col" class="etl-num">Nº</th>
-              <th scope="col" [appThOrden]="'aplicada'" [orden]="orden">Fecha</th>
-              <th scope="col">Estado</th>
-              <th scope="col">Acciones</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (migracion of e.elementos; track migracion.clave) {
-            <tr>
-              <td><code class="etl-codigo">{{ migracion.clave }}</code></td>
-              <td class="etl-num">{{ migracion.numero ?? '—' }}</td>
-              <td>{{ formatearFechaHoraDdMmAaaa(migracion.aplicadaEn) }}</td>
-              <td><span class="etl-st ok">aplicada</span></td>
-              <td>
-                <div class="etl-acciones">
-                  <button type="button" class="etl-mini" (click)="verMigracion(migracion.clave)">
-                    Ver
-                  </button>
-                  <button
-                    type="button"
-                    class="etl-mini"
-                    disabled
-                    title="No existe motor de ETL ni endpoint de reejecución."
-                  >
-                    Reejecutar
-                  </button>
-                </div>
-              </td>
-            </tr>
-            }
-          </tbody>
-        </table>
+      @if (ultimaMigracion()) {
+      <p class="etl-hint">
+        Última migración aplicada: {{ formatearFechaDdMmAaaa(ultimaMigracion()) }}.
+      </p>
+      }
+      <div class="etl-row">
+        <a
+          class="button-secondary etl-enlace-boton"
+          routerLink="/administracion"
+          [queryParams]="{ tab: 'migraciones' }"
+        >
+          <app-icono nombre="actividad" [tamano]="14" />
+          Abrir migraciones
+        </a>
       </div>
-
-      @if (e.total > e.tamanoPagina) {
-      <app-paginacion
-        [pagina]="e.pagina"
-        [tamano]="e.tamanoPagina"
-        [total]="e.total"
-        (paginaCambia)="cambiarPagina($event)"
-        (tamanoCambia)="cambiarTamano($event)"
-      />
-      } } } @else {
-      <p class="etl-empty" role="status">Cargando migraciones…</p>
-      } }
     </article>
 
-    <article class="surface etl-card" aria-labelledby="etl-detalle">
+    <article class="surface etl-card" aria-labelledby="etl-conteos">
       <div class="etl-card-head">
         <div>
-          <h2 class="etl-card-title" id="etl-detalle">Detalle de la migración</h2>
+          <h2 class="etl-card-title" id="etl-conteos">Conteos por esquema</h2>
           <p class="etl-card-sub">
-            Lo único que la base conserva de cada migración. El cuerpo del SQL vive en
-            <code>migration/</code>, dentro del repositorio.
+            Cardinalidades exactas de <code>core</code>, <code>legacy</code> y <code>staging</code>,
+            medidas al generar esta vista.
           </p>
         </div>
-        @if (migracionDetalle()) {
-        <span class="etl-st ok">aplicada</span>
+        @if (resumen(); as r) {
+        <span class="etl-tag">{{ formatearNumero(r.esquemas.length) }} esquemas</span>
         }
       </div>
 
-      @if (migracionDetalle(); as m) {
-      <dl class="etl-pairs">
-        <dt>Clave</dt>
-        <dd><code class="etl-codigo">{{ m.clave }}</code></dd>
-        <dt>Nº</dt>
-        <dd>{{ m.numero ?? '—' }}</dd>
-        <dt>Fecha de aplicación</dt>
-        <dd>{{ formatearFechaHoraDdMmAaaa(m.aplicadaEn) }}</dd>
-        <dt>Archivo</dt>
-        <dd><code class="etl-codigo">migration/{{ m.clave }}.sql</code></dd>
-      </dl>
-      <p class="etl-hint">
-        «Reejecutar» no está disponible: sin motor de ETL ni versionado por lote no hay nada que
-        volver a correr desde la interfaz. La migración se aplica con el script del repositorio.
-      </p>
+      @if (estadoResumen() === 'error') {
+      <p class="etl-error" role="alert">{{ errorResumen()?.message }}</p>
       } @else {
-      <p class="etl-empty">Selecciona una migración de la tabla para ver su registro.</p>
+      <app-tabla
+        [columnas]="columnasEsquemas"
+        [filas]="filasEsquemas()"
+        [cargando]="estadoResumen() !== 'listo'"
+        claveFila="esquema"
+        vacio="Sin esquemas medidos."
+      >
+        <ng-template appCeldaTabla="esquema" let-fila>
+          <code class="etl-codigo">{{ fila.esquema }}</code>
+        </ng-template>
+      </app-tabla>
+
+      @if (resumen(); as r) {
+      <div class="etl-esquemas">
+        @for (esquema of r.esquemas; track esquema.esquema) {
+        <details class="etl-esquema">
+          <summary>
+            <span><code class="etl-codigo">{{ esquema.esquema }}</code></span>
+            <span>{{ resumenEsquema(esquema) }}</span>
+          </summary>
+          <div class="etl-esquema-listas">
+            <table>
+              <tbody>
+                @for (tabla of esquema.tablas; track tabla.tabla) {
+                <tr [class.etl-vacia]="tabla.filas === 0">
+                  <td>{{ tabla.tabla }}</td>
+                  <td>{{ formatearNumero(tabla.filas) }}</td>
+                </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </details>
+        }
+      </div>
+
+      @if (tablasOmitidas() > 0) {
+      <p class="etl-hint">
+        Se omiten {{ formatearNumero(tablasOmitidas()) }} tablas de respaldo
+        <code>*_backup_*</code>: son copias de migración, no datos vivos.
+      </p>
+      } }
       }
     </article>
 
@@ -691,81 +425,10 @@
 
       <p class="etl-callout">
         <b>Bloqueo de dato.</b> Sin <code>core.documento_fragmento</code> no hay página, offset ni
-        hash por fragmento. Por eso la pantalla no puede mostrar el fragmento exacto que originó
-        cada propuesta, y «deshacer una corrida» no es posible: la reejecución versionada queda sin
+        hash por fragmento. Por eso no se puede mostrar el fragmento exacto que originó cada
+        propuesta, y «deshacer una corrida» no es posible: la reejecución versionada queda sin
         sustrato.
       </p>
-    </article>
-
-    <article class="surface etl-card" aria-labelledby="etl-conteos">
-      <div class="etl-card-head">
-        <div>
-          <h2 class="etl-card-title" id="etl-conteos">Conteos por esquema</h2>
-          <p class="etl-card-sub">
-            Cardinalidades exactas de <code>core</code>, <code>legacy</code> y <code>staging</code>,
-            medidas al generar esta vista.
-          </p>
-        </div>
-        @if (resumen(); as r) {
-        <span class="etl-tag">{{ formatearNumero(r.esquemas.length) }} esquemas</span>
-        }
-      </div>
-
-      @if (estadoResumen() === 'error') {
-      <p class="etl-error" role="alert">{{ errorResumen()?.message }}</p>
-      } @else { @if (resumen(); as r) {
-      <div class="table-wrap">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th scope="col">Esquema</th>
-              <th scope="col" class="etl-num">Tablas</th>
-              <th scope="col" class="etl-num">Filas</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (esquema of r.esquemas; track esquema.esquema) {
-            <tr>
-              <td><code class="etl-codigo">{{ esquema.esquema }}</code></td>
-              <td class="etl-num">{{ formatearNumero(esquema.totalTablas) }}</td>
-              <td class="etl-num">{{ formatearNumero(esquema.totalFilas) }}</td>
-            </tr>
-            }
-          </tbody>
-        </table>
-      </div>
-
-      <div class="etl-esquemas">
-        @for (esquema of r.esquemas; track esquema.esquema) {
-        <details class="etl-esquema">
-          <summary>
-            <span><code class="etl-codigo">{{ esquema.esquema }}</code></span>
-            <span>{{ resumenEsquema(esquema) }}</span>
-          </summary>
-          <div class="etl-esquema-listas">
-            <table>
-              <tbody>
-                @for (tabla of esquema.tablas; track tabla.tabla) {
-                <tr [class.etl-vacia]="tabla.filas === 0">
-                  <td>{{ tabla.tabla }}</td>
-                  <td>{{ formatearNumero(tabla.filas) }}</td>
-                </tr>
-                }
-              </tbody>
-            </table>
-          </div>
-        </details>
-        }
-      </div>
-
-      @if (tablasOmitidas() > 0) {
-      <p class="etl-hint">
-        Se omiten {{ formatearNumero(tablasOmitidas()) }} tablas de respaldo
-        <code>*_backup_*</code>: son copias de migración, no datos vivos.
-      </p>
-      } } @else {
-      <p class="etl-empty" role="status">Cargando conteos…</p>
-      } }
     </article>
 
     <div class="etl-metricas">
@@ -797,6 +460,46 @@
         motivo. No se completa con cifras de relleno.
       </span>
     </div>
+  </section>
+  }
+
+  <!-- ═══════════════════════════ APLICACIONES ══════════════════════════ -->
+  @if (pestana() === 'aplicaciones') {
+  <section
+    class="etl-panel"
+    id="panel-aplicaciones"
+    role="tabpanel"
+    aria-labelledby="tab-aplicaciones"
+    tabindex="0"
+  >
+    <article class="surface etl-card" aria-labelledby="etl-destinos">
+      <div class="etl-card-head">
+        <div>
+          <h2 class="etl-card-title" id="etl-destinos">3 · Dónde aplica en AVISA</h2>
+          <p class="etl-card-sub">
+            Los puntos del aplicativo donde hoy entra un texto largo y debería salir una o varias
+            filas. La columna de estado se calcula con los conteos reales de la base y cada fila
+            enlaza a su vista de procesamiento.
+          </p>
+        </div>
+        <span class="etl-tag">Inventario</span>
+      </div>
+
+      @if (estadoResumen() === 'error') {
+      <p class="etl-error" role="alert">{{ errorResumen()?.message }}</p>
+      } @else {
+      <app-etl-inventario
+        [conteos]="conteos()"
+        [cargando]="estadoResumen() !== 'listo'"
+      />
+      }
+
+      <p class="etl-hint">
+        Donde la columna de estado dice «no existe», la interfaz no dibuja el bloque: lo declara.
+        La validación por fragmento y el OCR con página y offset dependen de
+        <code>core.documento_fragmento</code>, que hoy no existe.
+      </p>
+    </article>
   </section>
   }
 </section>

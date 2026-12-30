@@ -1,8 +1,21 @@
-import { describe, expect, it } from 'vitest';
+import { provideHttpClient } from '@angular/common/http';
+import {
+  HttpTestingController,
+  provideHttpClientTesting,
+} from '@angular/common/http/testing';
+import { signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
+import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
+import { of } from 'rxjs';
+import { afterEach, describe, expect, it } from 'vitest';
 
+import { SesionStore } from '../../core/auth/sesion.store';
+import { EtlProcesarModalComponent } from '../etl/etl-procesar-modal.component';
 import {
   ACCIONES_HITO,
   ESTADOS_HITO_FICHA,
+  CasoDetallePage,
   aDetalleCasoConCompromisos,
   claseEstadoHito,
   codigoHitoVisible,
@@ -395,5 +408,122 @@ describe('secciones plegables y reordenables', () => {
     expect(seccionDeAncla('historial-posiciones-caso')).toBe('posiciones');
     expect(seccionDeAncla('otra-cosa')).toBeNull();
     expect(seccionDeAncla(null)).toBeNull();
+  });
+});
+
+const CASO_DETALLE_BRUTO = {
+  caso: {
+    id: 'caso-1',
+    codigo: 'CASO-001',
+    titulo: 'Caso de prueba',
+    estado: 'Abierto',
+    clasificacion: 1,
+  },
+};
+
+function montarCaso() {
+  TestBed.configureTestingModule({
+    providers: [
+      provideHttpClient(),
+      provideHttpClientTesting(),
+      provideRouter([]),
+      {
+        provide: ActivatedRoute,
+        useValue: {
+          paramMap: of(convertToParamMap({ codigo: 'CASO-001' })),
+          queryParamMap: of(convertToParamMap({})),
+          fragment: of(null),
+          snapshot: {
+            paramMap: convertToParamMap({ codigo: 'CASO-001' }),
+            queryParamMap: convertToParamMap({}),
+          },
+        },
+      },
+      {
+        provide: SesionStore,
+        useValue: {
+          roles: signal(['administrador']),
+          rolCodigo: signal('administrador'),
+        },
+      },
+    ],
+  });
+
+  const fixture = TestBed.createComponent(CasoDetallePage);
+  fixture.detectChanges();
+  return fixture;
+}
+
+async function flushCaso(http: HttpTestingController): Promise<void> {
+  for (let vuelta = 0; vuelta < 8; vuelta += 1) {
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    const peticiones = http.match(() => true);
+    if (peticiones.length === 0) continue;
+    for (const req of peticiones) {
+      const url = req.request.url;
+      if (
+        url.includes('/v1/cases/CASO-001') &&
+        !url.includes('/actores') &&
+        !url.includes('/posiciones') &&
+        !url.includes('/nudos') &&
+        !url.includes('/plan-acciones')
+      ) {
+        req.flush(CASO_DETALLE_BRUTO);
+      } else {
+        req.flush({});
+      }
+    }
+  }
+}
+
+describe('CasoDetallePage: procesar cronología y riesgo', () => {
+  afterEach(() => TestBed.resetTestingModule());
+
+  it('abre el modal ETL con el punto cronologia y el código del caso', async () => {
+    const fixture = montarCaso();
+    const http = TestBed.inject(HttpTestingController);
+    await flushCaso(http);
+    fixture.detectChanges();
+
+    const host = fixture.nativeElement as HTMLElement;
+    const boton = Array.from(host.querySelectorAll('button')).find((item) =>
+      item.textContent?.includes('Procesar cronología'),
+    ) as HTMLButtonElement | undefined;
+    expect(boton).toBeTruthy();
+
+    boton?.click();
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.procesarPunto()).toBe('cronologia');
+    const modal = fixture.debugElement.query(By.directive(EtlProcesarModalComponent));
+    expect(modal).not.toBeNull();
+    expect(modal.componentInstance.contexto()).toEqual({ caso: 'CASO-001' });
+
+    const resumen = http.expectOne((req) => req.url.includes('/v1/etl/resumen'));
+    resumen.flush({});
+    fixture.detectChanges();
+
+    expect(host.textContent).toContain('No hay motor conectado');
+  });
+
+  it('ofrece Procesar riesgo con el punto riesgo', async () => {
+    const fixture = montarCaso();
+    const http = TestBed.inject(HttpTestingController);
+    await flushCaso(http);
+    fixture.detectChanges();
+
+    const host = fixture.nativeElement as HTMLElement;
+    const boton = Array.from(host.querySelectorAll('button')).find((item) =>
+      item.textContent?.includes('Procesar riesgo'),
+    ) as HTMLButtonElement | undefined;
+    expect(boton).toBeTruthy();
+
+    boton?.click();
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.procesarPunto()).toBe('riesgo');
+    const resumen = http.expectOne((req) => req.url.includes('/v1/etl/resumen'));
+    resumen.flush({});
+    fixture.detectChanges();
   });
 });

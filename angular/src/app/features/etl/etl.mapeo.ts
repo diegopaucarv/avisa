@@ -3,10 +3,10 @@
  *
  * La pantalla no simula un motor de extracción. Lo que muestra sale de
  * `/api/v1/etl/resumen` (conteos por esquema, migraciones, catálogos y enlaces
- * de integración) y de `/api/v1/etl/ejecuciones` (historial de
- * `core.migracion_log`). Aquí viven los tipos espejo del contrato, la
- * normalización defensiva de la respuesta, los formatos de número y fecha de
- * esta vista y el inventario «Dónde aplica en AVISA» con su regla de estado.
+ * de integración). Aquí viven los tipos espejo del contrato, la normalización
+ * defensiva de la respuesta, los formatos de número y fecha de esta vista y el
+ * inventario «Dónde aplica en AVISA» con su regla de estado y su ruta de
+ * procesamiento.
  *
  * Nada de este archivo inventa datos: una tabla ausente se declara «no existe»
  * y una fecha nula se muestra como «—».
@@ -489,6 +489,11 @@ export const DESTINOS: readonly FilaDestino[] = [
     claves: ['legacy.dim_redaccion'],
   },
 ];
+
+/** Ruta de la vista de procesamiento de un punto del inventario. */
+export function rutaProcesar(clave: string): string {
+  return `/entrada/procesar/${encodeURIComponent(clave)}`;
+}
 
 export type ConteoIndexado = {
   esquema: string;

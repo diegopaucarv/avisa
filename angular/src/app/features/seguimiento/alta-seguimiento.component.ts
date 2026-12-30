@@ -376,8 +376,8 @@ export class AltaSeguimientoComponent {
   readonly unidad = signal('');
   readonly estadoSeguimiento = signal<EstadoSeguimiento>('sin_informacion');
   readonly tipo = signal<string>('Actividad');
-  readonly cadenciaMeses = signal(1);
-  readonly cadenciaDias = signal(21);
+  readonly cadenciaMeses = signal<number | null>(null);
+  readonly cadenciaDias = signal<number | null>(null);
   readonly madurezProbatoria = signal<MadurezProbatoria | null>('verbal');
   readonly climaSocial = signal<ClimaSocial | null>(null);
   readonly climaSocialNota = signal('');
@@ -547,10 +547,12 @@ export class AltaSeguimientoComponent {
     if (this.unidad().trim()) cuerpo.unidad = this.unidad().trim();
     if (this.clase() === 'multisectorial') {
       cuerpo.mesaId = this.mesaId().trim();
-      cuerpo.cadenciaMeses = this.cadenciaMeses();
-    } else {
+    }
+    if (this.clase() === 'accion_sensible') {
       cuerpo.cadenciaDias = this.cadenciaDias();
       cuerpo.madurezProbatoria = this.madurezProbatoria() ?? 'verbal';
+    } else {
+      cuerpo.cadenciaMeses = this.cadenciaMeses();
     }
     if (this.climaSocial()) cuerpo.climaSocial = this.climaSocial()!;
     if (this.climaSocialNota().trim()) {

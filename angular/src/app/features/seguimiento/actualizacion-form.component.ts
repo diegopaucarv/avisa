@@ -107,8 +107,8 @@ type FormularioActualizacion = {
   fuenteTipo: FuenteTipo | '';
   fuenteActualizacion: string;
   documentoFuenteId: string;
-  cadenciaMeses: number;
-  cadenciaDias: number;
+  cadenciaMeses: number | null;
+  cadenciaDias: number | null;
   madurezProbatoria: MadurezProbatoria | null;
   climaSocial: ClimaSocial | null;
   climaSocialNota: string;
@@ -171,8 +171,8 @@ function formularioVacio(clase: ClaseCompromiso): FormularioActualizacion {
     fuenteTipo: '',
     fuenteActualizacion: '',
     documentoFuenteId: '',
-    cadenciaMeses: 1,
-    cadenciaDias: 21,
+    cadenciaMeses: null,
+    cadenciaDias: null,
     madurezProbatoria: clase === 'accion_sensible' ? 'verbal' : null,
     climaSocial: null,
     climaSocialNota: '',
@@ -219,8 +219,8 @@ function formularioDe(compromiso: CompromisoActualizable, clase: ClaseCompromiso
     fuenteTipo: fuenteTipoDe(compromiso.fuenteTipo) ?? '',
     fuenteActualizacion: compromiso.fuenteActualizacion ?? '',
     documentoFuenteId: compromiso.documentoFuenteId ?? '',
-    cadenciaMeses: compromiso.cadenciaMeses ?? 1,
-    cadenciaDias: compromiso.cadenciaDias ?? 21,
+    cadenciaMeses: compromiso.cadenciaMeses ?? null,
+    cadenciaDias: compromiso.cadenciaDias ?? null,
     madurezProbatoria:
       madurezProbatoriaDe(compromiso.madurezProbatoria) ??
       (clase === 'accion_sensible' ? 'verbal' : null),
@@ -982,8 +982,8 @@ export class ActualizacionFormComponent {
     agregar('fuenteTipo', inicial.fuenteTipo, actual.fuenteTipo);
     agregar('fuenteActualizacion', inicial.fuenteActualizacion, actual.fuenteActualizacion);
     agregar('documentoFuenteId', inicial.documentoFuenteId, actual.documentoFuenteId);
-    agregar('cadenciaMeses', String(inicial.cadenciaMeses), String(actual.cadenciaMeses));
-    agregar('cadenciaDias', String(inicial.cadenciaDias), String(actual.cadenciaDias));
+    agregar('cadenciaMeses', String(inicial.cadenciaMeses ?? ''), String(actual.cadenciaMeses ?? ''));
+    agregar('cadenciaDias', String(inicial.cadenciaDias ?? ''), String(actual.cadenciaDias ?? ''));
     agregar(
       'madurezProbatoria',
       inicial.madurezProbatoria ?? '',
@@ -1152,7 +1152,7 @@ export class ActualizacionFormComponent {
     }));
   }
 
-  actualizarNumero(campo: 'cadenciaMeses' | 'cadenciaDias', valor: number): void {
+  actualizarNumero(campo: 'cadenciaMeses' | 'cadenciaDias', valor: number | null): void {
     this.form.update((actual) => ({ ...actual, [campo]: valor }));
   }
 

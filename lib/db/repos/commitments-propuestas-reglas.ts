@@ -229,10 +229,10 @@ export function normalizarCamposPropuesta(
         break;
       }
       case "cadenciaMeses":
-        resultado[campo] = enteroOpcional(valor, campo, 1, 10);
+        resultado[campo] = enteroOpcional(valor, campo, 0, 10);
         break;
       case "cadenciaDias":
-        resultado[campo] = enteroOpcional(valor, campo, 1, 21);
+        resultado[campo] = enteroOpcional(valor, campo, 0, 21);
         break;
       case "documentoFuenteId": {
         if (valor === null || valor === undefined) {

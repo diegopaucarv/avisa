@@ -75,8 +75,9 @@
 ### 2.11 Navegación y entrada
 - `features/inicio/navegacion.ts`: `MODOS` (Entrada, Repositorios, Análisis, Productos), `TRANSVERSAL`, `enlaceVisible`, `agruparEnlaces`.
 - `app-tarjeta-acceso` (tarjeta grande de acceso) y `app-inicio` / `app-modo`.
-- Query params: `?registrar=`, `?abrir=`, `?q=`, `?tipo=`, `?modo=`, `?crear=1`, `?alta=`.
+- Query params: `?registrar=`, `?abrir=`, `?q=`, `?tipo=`, `?modo=`, `?crear=1`, `?alta=`, `?tab=` (pestaña de Administración).
 - `data.titulo` consumido por el shell; `adminGuard` para administración.
+- **Procesar documentos**: `/entrada/procesar` (aterrizaje de 10 tarjetas) y `/entrada/procesar/:punto` (vista por punto). La configuración vive en `/administracion/etl` (Configuración ETL). Ver `docs/08_requisitos_avanzado/13_etl_division.md`.
 
 ### 2.12 Secciones acumulables
 - Las secciones de un modal se muestran solo si hay datos o si son editables (ahorro de espacio).

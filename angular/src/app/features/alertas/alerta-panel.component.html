@@ -48,6 +48,15 @@
             titulo="Modificar el contenido de la alerta"
             (accion)="iniciarEdicion()"
           />
+          <button
+            type="button"
+            class="button-secondary"
+            title="Procesar el reporte rápido como alerta temprana"
+            (click)="abrirProcesar('alerta')"
+          >
+            <app-icono nombre="alertas" [tamano]="14" />
+            Procesar reporte
+          </button>
         }
         <button
           type="button"
@@ -1271,3 +1280,12 @@
     }
   </aside>
 </div>
+
+@if (procesarPunto(); as punto) {
+  <app-etl-procesar-modal
+    [abierto]="true"
+    [punto]="punto"
+    [contexto]="{ caso: alerta()?.casoCodigo ?? undefined }"
+    (cerrar)="cerrarProcesar()"
+  />
+}

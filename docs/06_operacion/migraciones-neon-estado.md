@@ -174,7 +174,14 @@ No hay migraciones pendientes de aplicar.
 > `125_locales_updated_at_2026_12_30` añade `updated_at timestamptz not null
 > default now()` a `core.locales` para que su orden por defecto sea por última
 > modificación (como el resto de listados). Aplicada en Neon
-> (`2026-12-30T19:36:27.165Z`). **Siguiente número libre: 126.**
+> (`2026-12-30T19:36:27.165Z`).
+>
+> **Cadencia vacía = 0 o NULL (30/12/2026).** La
+> `126_cadencia_vacia_cero_null` retira `chk_compromisos_cadencia_por_clase`,
+> amplía los CHECK de `cadencia_meses` (0–10) y `cadencia_dias` (0–21) para
+> admitir 0 como «sin cadencia» y recrea
+> `analytics.vw_compromisos_alertas_actualizacion` para que NULL o 0 no
+> dispare alerta. **Pendiente de aplicar en Neon. Siguiente número libre: 127.**
 >
 > **Extensiones de compromisos (28/12/2026).** La
 > `115_compromisos_extensiones` se aplicó en Neon

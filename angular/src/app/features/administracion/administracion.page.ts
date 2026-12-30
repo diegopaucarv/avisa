@@ -1,10 +1,13 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   computed,
   inject,
   signal,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute } from '@angular/router';
 
 import { CapacidadesService } from '../../core/permisos/capacidades.service';
 import { IconoComponent } from '../../shared/ui/icono.component';
@@ -74,6 +77,8 @@ const PESTANAS: readonly {
 export class AdministracionPage {
   private readonly servicio = inject(AdministracionService);
   private readonly capacidades = inject(CapacidadesService);
+  private readonly ruta = inject(ActivatedRoute);
+  private readonly destruccion = inject(DestroyRef);
 
   readonly esAdmin = this.capacidades.esAdmin;
 
@@ -90,6 +95,17 @@ export class AdministracionPage {
   );
 
   constructor() {
+    // `?tab=lista-blanca` permite enlazar directamente a una pestaña desde
+    // otras vistas (p. ej. Configuración ETL).
+    this.ruta.queryParamMap
+      .pipe(takeUntilDestroyed(this.destruccion))
+      .subscribe((params) => {
+        const tab = params.get('tab');
+        if (tab && PESTANAS.some((pestana) => pestana.valor === tab)) {
+          this.pestana.set(tab as PestanaAdmin);
+        }
+      });
+
     if (this.esAdmin()) void this.cargarResumen();
   }
 

@@ -1244,7 +1244,7 @@ export class CompromisosPage {
     if (!cadencia) return this.compromisos();
     const meses = Number(cadencia);
     if (!Number.isFinite(meses)) return this.compromisos();
-    return this.compromisos().filter((item) => (item.cadenciaMeses ?? 1) === meses);
+    return this.compromisos().filter((item) => (item.cadenciaMeses ?? 0) === meses);
   });
 
   /** Ids marcados, en una referencia estable para `app-tabla`. */

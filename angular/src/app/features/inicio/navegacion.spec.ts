@@ -99,10 +99,14 @@ describe('navegación por intención', () => {
     const entrada = seccionDeModo('entrada');
     expect(entrada?.filas.map((fila) => fila.etiqueta)).toEqual([
       'Alertas tempranas',
+      'Procesar documentos',
       'Seguimiento de acuerdos',
       'Casos',
       'Reuniones',
     ]);
+    const procesar = entrada?.filas.find((fila) => fila.etiqueta === 'Procesar documentos');
+    expect(procesar?.acciones.map((accion) => accion.ruta)).toContain('/entrada/procesar');
+    expect(procesar?.acciones.length).toBe(11);
     const seguimiento = entrada?.filas.find((fila) => fila.etiqueta === 'Seguimiento de acuerdos');
     expect(seguimiento?.bulk?.map((accion) => accion.etiqueta)).toEqual([
       'Extracción masiva · Acciones sensibles',

@@ -19,7 +19,7 @@
 export type ModoId = 'entrada' | 'repositorios' | 'analisis' | 'productos';
 
 /** Intención visual del botón en el launcher. */
-export type TipoAccionNav = 'nuevo' | 'ver' | 'analizar' | 'bulk' | 'ir';
+export type TipoAccionNav = 'nuevo' | 'ver' | 'analizar' | 'bulk' | 'ir' | 'procesar';
 
 export type AccesoNav = {
   etiqueta: string;
@@ -151,6 +151,98 @@ export const SECCIONES_LAUNCHER: readonly SeccionNav[] = [
             icono: 'alertas',
             descripcion: 'Consultar y editar la base de alertas tempranas.',
             tipo: 'ver',
+          },
+        ],
+      },
+      {
+        etiqueta: 'Procesar documentos',
+        acciones: [
+          {
+            etiqueta: 'Procesar documentos',
+            ruta: '/entrada/procesar',
+            icono: 'documentos',
+            descripcion: 'Elegir el tipo de documento o texto a procesar.',
+            tipo: 'ver',
+          },
+          {
+            etiqueta: 'Narración cronológica',
+            ruta: '/entrada/procesar/cronologia',
+            icono: 'reloj',
+            descripcion: 'Convertir una narración en hechos fechados.',
+            tipo: 'procesar',
+            soloSiPuedeEditar: true,
+          },
+          {
+            etiqueta: 'Riesgo y resumen',
+            ruta: '/entrada/procesar/riesgo',
+            icono: 'alertas',
+            descripcion: 'Extraer riesgo, factores y resumen del caso.',
+            tipo: 'procesar',
+            soloSiPuedeEditar: true,
+          },
+          {
+            etiqueta: 'Informe u oficio PDF',
+            ruta: '/entrada/procesar/documento',
+            icono: 'documentos',
+            descripcion: 'Procesar un PDF y sus registros derivados.',
+            tipo: 'procesar',
+            soloSiPuedeEditar: true,
+          },
+          {
+            etiqueta: 'Reporte rápido / alerta',
+            ruta: '/entrada/procesar/alerta',
+            icono: 'alertas',
+            descripcion: 'Convertir un reporte en una alerta temprana.',
+            tipo: 'procesar',
+            soloSiPuedeEditar: true,
+          },
+          {
+            etiqueta: 'Acta / ayuda memoria',
+            ruta: '/entrada/procesar/acta',
+            icono: 'compromisos',
+            descripcion: 'Procesar un acta, ayuda memoria o relatoría.',
+            tipo: 'procesar',
+            soloSiPuedeEditar: true,
+          },
+          {
+            etiqueta: 'Compromiso en prosa',
+            ruta: '/entrada/procesar/compromiso',
+            icono: 'compromisos',
+            descripcion: 'Convertir un compromiso redactado en hitos.',
+            tipo: 'procesar',
+            soloSiPuedeEditar: true,
+          },
+          {
+            etiqueta: 'Lista de asistencia',
+            ruta: '/entrada/procesar/actor',
+            icono: 'actores',
+            descripcion: 'Convertir una lista o padrón en actores.',
+            tipo: 'procesar',
+            soloSiPuedeEditar: true,
+          },
+          {
+            etiqueta: 'Matriz del equipo',
+            ruta: '/entrada/procesar/matriz',
+            icono: 'cuadricula',
+            descripcion: 'Procesar la matriz de acciones e hitos en Excel.',
+            tipo: 'procesar',
+            soloSiPuedeEditar: true,
+          },
+          {
+            etiqueta: 'Documento largo',
+            ruta: '/entrada/procesar/fragmento',
+            icono: 'documentos',
+            descripcion: 'Trocear un documento largo en fragmentos.',
+            tipo: 'procesar',
+            soloSiPuedeEditar: true,
+          },
+          {
+            etiqueta: 'Plantillas de redacción',
+            ruta: '/entrada/procesar/plantilla',
+            icono: 'template',
+            descripcion: 'Gestionar plantillas de redacción institucional.',
+            tipo: 'procesar',
+            soloSiPuedeEditar: true,
           },
         ],
       },
@@ -665,10 +757,10 @@ const ENLACES_TRANSVERSALES: readonly EnlaceNav[] = [
   {
     modo: 'transversal',
     grupo: 'ADMINISTRACIÓN',
-    etiqueta: 'Consola ETL',
+    etiqueta: 'Configuración ETL',
     ruta: '/administracion/etl',
     icono: 'actividad',
-    descripcion: 'Consola de extracción, transformación y carga.',
+    descripcion: 'Configuración, catálogos y diagnóstico de la ingesta.',
     soloSiEsAdmin: true,
   },
   {

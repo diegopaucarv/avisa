@@ -54,6 +54,8 @@ import {
 } from '../../shared/ui/territorio-buscador.component';
 import { aOpciones } from '../casos/vincular-actor.component';
 import type { ActorOpcion } from '../casos/vincular-actor.component';
+import { EtlProcesarModalComponent } from '../etl/etl-procesar-modal.component';
+import type { PuntoProcesar } from '../etl/etl.procesar';
 import {
   ALCANCES_ALERTA,
   REGIONES_PERU,
@@ -515,6 +517,7 @@ function claveProvincia(nombre: string): number {
     AdjuntosPanelComponent,
     SeccionVinculosComponent,
     BuscadorEntidadComponent,
+    EtlProcesarModalComponent,
   ],
   templateUrl: './alerta-panel.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -1155,6 +1158,18 @@ export class AlertaPanelComponent {
   /** Cierra con la animación de salida y luego avisa al contenedor. */
   cerrarConSalida(): void {
     salirModal(this.panel()?.nativeElement, () => this.cerrar.emit());
+  }
+
+  /** Procesamiento ETL del reporte rápido como alerta temprana. */
+  readonly procesarPunto = signal<PuntoProcesar | null>(null);
+
+  abrirProcesar(punto: PuntoProcesar): void {
+    if (!this.puedeModificar() || this.soloLectura() || this.esAlta()) return;
+    this.procesarPunto.set(punto);
+  }
+
+  cerrarProcesar(): void {
+    this.procesarPunto.set(null);
   }
   readonly reintentar = output<void>();
   readonly guardar = output<PatchAlerta>();
