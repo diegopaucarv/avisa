@@ -9,6 +9,7 @@ import {
   type Coleccion,
 } from '../../core/http/coleccion';
 import { consulta } from '../../core/http/consulta';
+import { CapacidadesService } from '../../core/permisos/capacidades.service';
 import { SectorService } from '../../core/sector/sector.service';
 import {
   ayudaAmbitoSectorista,
@@ -103,14 +104,16 @@ const PESTANAS: readonly { codigo: Pestana; etiqueta: string; descripcion: strin
               }
             </select>
           </label>
-          <button
-            type="button"
-            class="button-primary"
-            (click)="abrirAltaProducto()"
-          >
-            <app-icono nombre="documentos" [tamano]="14" />
-            Nuevo producto
-          </button>
+          @if (puedeEditar()) {
+            <button
+              type="button"
+              class="button-primary"
+              (click)="abrirAltaProducto()"
+            >
+              <app-icono nombre="documentos" [tamano]="14" />
+              Nuevo producto
+            </button>
+          }
           <button
             type="button"
             class="button-secondary"
@@ -517,6 +520,9 @@ const PESTANAS: readonly { codigo: Pestana; etiqueta: string; descripcion: strin
 })
 export class ResultadosPage {
   private readonly resultados = inject(ResultadosService);
+  private readonly capacidades = inject(CapacidadesService);
+
+  readonly puedeEditar = this.capacidades.puedeEditar;
   private readonly sector = inject(SectorService);
 
   readonly pestanas = PESTANAS;
@@ -691,6 +697,7 @@ export class ResultadosPage {
   readonly tipoInicialProducto = signal<string>('acta');
 
   abrirAltaProducto(): void {
+    if (!this.puedeEditar()) return;
     this.productoEdicion.set(null);
     this.tipoInicialProducto.set(this.activa());
     this.productoModalAbierto.set(true);

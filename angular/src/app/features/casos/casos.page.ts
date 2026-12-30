@@ -625,7 +625,7 @@ export class CasosPage {
   readonly seleccion = new SeleccionTabla();
 
   idsVisibles(): string[] {
-    return this.casos()
+    return this.filasVisibles()
       .map((caso) => caso.codigo)
       .filter((codigo): codigo is string => !!codigo);
   }
@@ -858,7 +858,10 @@ export class CasosPage {
   });
 
   readonly casos = computed(() => this.recurso.valor()?.elementos ?? []);
-  readonly total = computed(() => this.recurso.valor()?.total ?? 0);
+  readonly total = computed(() => {
+    if (this.filtros().priorizado) return this.filasVisibles().length;
+    return this.recurso.valor()?.total ?? 0;
+  });
   readonly conteos = computed(() => this.recurso.valor()?.conteos ?? CONTEO_VACIO);
   readonly estado = this.recurso.estado;
   readonly error = this.recurso.error;

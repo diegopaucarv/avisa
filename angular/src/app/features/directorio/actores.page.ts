@@ -690,6 +690,7 @@ export class ActoresPage {
 
   /** Abre el alta con la naturaleza elegida (acción del encabezado del shell). */
   abrirAlta(naturaleza: NaturalezaAlta): void {
+    if (!this.capacidades.puedeEditar()) return;
     this.altaNaturaleza.set(naturaleza);
   }
 

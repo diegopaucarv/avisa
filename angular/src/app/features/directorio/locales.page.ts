@@ -638,6 +638,7 @@ export class LocalesPage {
 
   /** El contacto del local sólo se pinta si el rol puede ver datos personales. */
   readonly puedeVerPii = this.capacidades.puedeVerPii;
+  readonly puedeEditar = this.capacidades.puedeEditar;
 
   private readonly parametros = toSignal(
     this.ruta.queryParamMap.pipe(
@@ -951,6 +952,7 @@ export class LocalesPage {
   }
 
   abrirAltaLocal(): void {
+    if (!this.puedeEditar()) return;
     this.localEdicion.set(null);
     this.localModalAbierta.set(true);
   }

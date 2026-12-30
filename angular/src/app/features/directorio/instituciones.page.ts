@@ -13,6 +13,7 @@ import {
 } from '../../core/http/coleccion';
 import { consulta } from '../../core/http/consulta';
 import { aErrorApi } from '../../core/http/errores';
+import { CapacidadesService } from '../../core/permisos/capacidades.service';
 import { IconoComponent } from '../../shared/ui/icono.component';
 import { crearOrdenServidorUrl } from '../../shared/ui/orden-tabla';
 import { PaginacionComponent } from '../../shared/ui/paginacion.component';
@@ -211,6 +212,9 @@ function aContacto(bruto: unknown): Contacto | null {
 export class InstitucionesPage {
   private readonly ruta = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly capacidades = inject(CapacidadesService);
+
+  readonly puedeEditar = this.capacidades.puedeEditar;
 
   private readonly parametros = toSignal(
     this.ruta.queryParamMap.pipe(
@@ -300,6 +304,7 @@ export class InstitucionesPage {
   }
 
   abrirAlta(): void {
+    if (!this.puedeEditar()) return;
     this.institucionEdicion.set(null);
     this.modalAbierto.set(true);
   }

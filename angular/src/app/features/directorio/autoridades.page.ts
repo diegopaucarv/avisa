@@ -503,6 +503,7 @@ export class AutoridadesPage {
   }
 
   abrirAlta(): void {
+    if (!this.capacidades.puedeEditar()) return;
     this.altaAbierta.set(true);
   }
 
