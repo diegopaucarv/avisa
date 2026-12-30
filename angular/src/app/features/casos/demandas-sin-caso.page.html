@@ -3,19 +3,18 @@
     <div>
       <h1 id="titulo-demandas">Demandas sin caso</h1>
     </div>
+    <div class="view-actions">
+      <app-barra-seleccion
+        entidad="demandas"
+        anulable="demandas"
+        [consulta]="filtrosExportacion()"
+        [cantidad]="seleccion.cantidad()"
+        [idsSeleccionados]="seleccion.lista()"
+        (anulado)="alAnularLote($event)"
+        (fallo)="alFallarExportacion($event)"
+      />
+    </div>
   </header>
-
-  <div class="view-toolbar">
-    <app-barra-seleccion
-      entidad="demandas"
-      anulable="demandas"
-      [consulta]="filtrosExportacion()"
-      [cantidad]="seleccion.cantidad()"
-      [idsSeleccionados]="seleccion.lista()"
-      (anulado)="alAnularLote($event)"
-      (fallo)="alFallarExportacion($event)"
-    />
-  </div>
 
   @if (exportarError(); as mensaje) {
   <p class="form-error" role="alert">{{ mensaje }}</p>
@@ -48,8 +47,8 @@
       (click)="alternarAvanzado()"
     >
       Búsqueda avanzada
-      @if (filtrosAvanzadosActivos()) {
-      <strong>· activos</strong>
+      @if (filtrosAvanzadosActivos() > 0) {
+      <strong>· {{ filtrosAvanzadosActivos() }}</strong>
       }
     </button>
   </div>
@@ -113,7 +112,7 @@
       </thead>
       <tbody>
         @for (demanda of filasVisibles(); track demanda.id) {
-        <tr>
+        <tr></tr>
           <td class="col-seleccion" (click)="$event.stopPropagation()">
             <input
               type="checkbox"

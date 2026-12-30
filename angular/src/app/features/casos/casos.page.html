@@ -10,40 +10,19 @@
             Nuevo caso
           </button>
         }
-        <div class="segmented" role="group" aria-label="Formato de la lista de casos">
-          <button
-            type="button"
-            [attr.aria-pressed]="modo() === 'tarjetas'"
-            (click)="cambiarModo('tarjetas')"
-          >
-            Tarjetas
-          </button>
-          <button
-            type="button"
-            [attr.aria-pressed]="modo() === 'tabla'"
-            (click)="cambiarModo('tabla')"
-          >
-            Tabla
-          </button>
-        </div>
+        <app-barra-seleccion
+          entidad="casos"
+          anulable="casos"
+          [consulta]="filtrosExportacion()"
+          [cantidad]="seleccion.cantidad()"
+          [idsSeleccionados]="seleccion.lista()"
+          [cascada]="true"
+          (anulado)="alAnularLote($event)"
+          (fallo)="alFallarExportacion($event)"
+        />
       </div>
     }
   </header>
-
-  @if (!verPapelera()) {
-    <div class="view-toolbar">
-      <app-barra-seleccion
-        entidad="casos"
-        anulable="casos"
-        [consulta]="filtrosExportacion()"
-        [cantidad]="seleccion.cantidad()"
-        [idsSeleccionados]="seleccion.lista()"
-        [cascada]="true"
-        (anulado)="alAnularLote($event)"
-        (fallo)="alFallarExportacion($event)"
-      />
-    </div>
-  }
   @if (exportarError(); as mensaje) {
     <p class="form-error" role="alert">{{ mensaje }}</p>
   }
@@ -67,6 +46,25 @@
       [valor]="ordenListado()"
       (cambio)="cambiarOrdenListado($event)"
     />
+
+    @if (!verPapelera()) {
+      <div class="segmented" role="group" aria-label="Formato de la lista de casos">
+        <button
+          type="button"
+          [attr.aria-pressed]="modo() === 'tarjetas'"
+          (click)="cambiarModo('tarjetas')"
+        >
+          Tarjetas
+        </button>
+        <button
+          type="button"
+          [attr.aria-pressed]="modo() === 'tabla'"
+          (click)="cambiarModo('tabla')"
+        >
+          Tabla
+        </button>
+      </div>
+    }
 
     <button
       type="button"

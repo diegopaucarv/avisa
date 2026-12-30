@@ -28,6 +28,7 @@ import {
   sortDeOrdenListado,
 } from '../../shared/ui/orden-listado.component';
 import { crearOrdenServidorUrl } from '../../shared/ui/orden-tabla';
+import { resolverLista, usarPreferenciasLista } from '../../shared/ui/preferencias-lista';
 import { crearSenalRecienCreado } from '../../shared/ui/recien-creado';
 import { PaginacionComponent } from '../../shared/ui/paginacion.component';
 import { ThOrdenDirective } from '../../shared/ui/th-orden.directive';
@@ -253,6 +254,8 @@ function aContacto(bruto: unknown): Contacto | null {
   `,
 })
 export class InstitucionesPage {
+  /** Orden guardado en la cuenta del usuario. */
+  private readonly prefsLista = usarPreferenciasLista('instituciones');
   private readonly ruta = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly capacidades = inject(CapacidadesService);
@@ -277,7 +280,10 @@ export class InstitucionesPage {
     { initialValue: FILTROS_INICIALES },
   );
 
-  readonly filtros = computed(() => this.parametros());
+  readonly filtros = computed(() => ({
+    ...this.parametros(),
+    sort: resolverLista(this.parametros().sort, this.prefsLista.orden(), ''),
+  }));
 
   private readonly listado = consulta<Coleccion<Institucion>>({
     fuente: () => {
@@ -343,7 +349,9 @@ export class InstitucionesPage {
   }
 
   cambiarOrdenListado(valor: string): void {
-    void this.actualizar({ sort: sortDeOrdenListado(valor, 'nombre'), pagina: 1 });
+    const sort = sortDeOrdenListado(valor, 'nombre');
+    this.prefsLista.guardarOrden(sort);
+    void this.actualizar({ sort, pagina: 1 });
   }
 
   buscar(evento: Event): void {

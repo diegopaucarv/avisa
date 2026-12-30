@@ -31,6 +31,7 @@ import {
   sortDeOrdenListado,
 } from '../../shared/ui/orden-listado.component';
 import { PaginacionComponent } from '../../shared/ui/paginacion.component';
+import { resolverLista, usarPreferenciasLista } from '../../shared/ui/preferencias-lista';
 import {
   CeldaTablaDirectiva,
   TablaComponent,
@@ -140,6 +141,8 @@ function aEventoFila(bruto: unknown): EventoFila | null {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class EventosPage {
+  /** Orden guardado en la cuenta del usuario. */
+  private readonly prefsLista = usarPreferenciasLista('eventos');
   private readonly ruta = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly destruccion = inject(DestroyRef);
@@ -164,7 +167,10 @@ export class EventosPage {
     { initialValue: FILTROS_INICIALES },
   );
 
-  readonly filtros = computed(() => this.parametros());
+  readonly filtros = computed(() => ({
+    ...this.parametros(),
+    sort: resolverLista(this.parametros().sort, this.prefsLista.orden(), ''),
+  }));
 
   /** Opción del selector de orden estándar (reciente / alfabético). */
   readonly ordenListado = computed(() => ordenListadoDeSort(this.filtros().sort, 'tema_evento'));
@@ -272,7 +278,9 @@ export class EventosPage {
   }
 
   cambiarOrdenListado(valor: string): void {
-    void this.actualizar({ sort: sortDeOrdenListado(valor, 'tema_evento'), pagina: 1 });
+    const sort = sortDeOrdenListado(valor, 'tema_evento');
+    this.prefsLista.guardarOrden(sort);
+    void this.actualizar({ sort, pagina: 1 });
   }
 
   alternarAvanzada(): void {

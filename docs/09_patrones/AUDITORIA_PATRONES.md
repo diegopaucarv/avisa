@@ -79,6 +79,17 @@
 - El breadcrumb global (`app-breadcrumb`) se renderiza en el shell para todas las vistas.
 - Las vistas principales usan `view-body`/`view-head`; revisar las que no lo usan en una próxima pasada.
 
+### 2.8 Ordenación, búsqueda avanzada y elemento recién creado
+- **Ordenación por defecto**: los repos de los listados principales ordenan por última modificación descendente (`cases.fecha_ultima_actualizacion`, `alerts/actors/organizaciones/mesas/reuniones/demandas.updated_at`, `commitments.fecha_ultima_actualizacion`, `documents.updated_at`, `instituciones.creado_en`, `autoridades.actualizado_en`, `eventos.creado_en`). `core.locales` no tiene marca de tiempo y conserva el orden alfabético.
+- **Selector de orden**: `app-orden-listado` (`shared/ui/orden-listado.component.ts`) está en la barra de herramientas de casos, demandas sin caso, alertas, compromisos, actores, organizaciones, instituciones, autoridades, locales, reuniones, mesas, eventos, resultados, documentos, clima social y reportes. Opciones: «Última modificación» y «Alfabético».
+- **Filtros**: en esas vistas la barra muestra solo búsqueda, orden y «Búsqueda avanzada»; todos los filtros viven en el panel avanzado y el botón muestra el conteo de filtros activos.
+- **Interruptores redundantes eliminados**: «Casos / Espacios de Diálogo» en Casos y «Eventos / Reuniones» en Reuniones. Los interruptores de presentación (tarjetas/tabla, calendario/estadísticas/tablero, árbol/tabla) se conservan.
+- **Elemento recién creado**: tras un alta, el listado se recarga y el primer elemento recibe `.item-nuevo` (`styles/global.css`) con animación suave; helper `crearSenalRecienCreado()`.
+- **Inicio**: se retiró el grupo `BÚSQUEDA` de `ENLACES_TRANSVERSALES`; la búsqueda transversal vive solo en la barra de Inicio. Se amplió el espacio entre secciones.
+- **Encabezado común**: `view-head` = título + `view-actions` (acción primaria → secundarias → `app-barra-seleccion`); la barra de selección/exportación ya no va en una fila aparte. Las opciones de presentación (Tarjetas/Tabla, Árbol/Tabla, Lista/Calendario/Indicadores/Tablero) se movieron a la barra de herramientas (`filter-bar`), junto a búsqueda, orden y «Búsqueda avanzada».
+- **Persistencia por usuario**: `orden<Entidad>` y `vista<Entidad>` en `core.usuario_preferencia`; `usarPreferenciasLista` + `resolverLista`/`resolverVista` en la SPA. El orden y la presentación elegidos se restauran al volver a la vista.
+- **Locales**: migración `125_locales_updated_at_2026_12_30` añade `updated_at` a `core.locales`; su orden por defecto pasa a ser por última modificación.
+
 ---
 
 ## 3. Pendientes recomendados
@@ -88,3 +99,5 @@
 3. Migrar tablas crudas de listados principales a `app-tabla`.
 4. Aplicar `app-rango-fechas` y `app-ayuda-columna` donde corresponda.
 5. Revisar `aria-label` en botones solo-icono y estados vacío/carga/error en todas las vistas.
+6. Añadir `updated_at` a `core.locales` (migración aditiva) para que su orden por defecto también sea por última modificación.
+7. Revisar si las vistas transversales (`bandeja`, `archivo`, `notificaciones`, `envios`, `auditoria`, `administracion`, `etl`, `gobierno-sugerencias`, `matriz-conflictividad`, `red-radar`) deben adoptar el selector de orden estándar; hoy tienen ordenación propia por columna.

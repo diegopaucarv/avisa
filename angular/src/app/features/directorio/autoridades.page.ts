@@ -39,6 +39,7 @@ import {
 } from '../../shared/ui/orden-listado.component';
 import { PaginacionComponent } from '../../shared/ui/paginacion.component';
 import { crearOrdenServidorUrl } from '../../shared/ui/orden-tabla';
+import { resolverLista, usarPreferenciasLista } from '../../shared/ui/preferencias-lista';
 import { crearSenalRecienCreado } from '../../shared/ui/recien-creado';
 import { ThOrdenDirective } from '../../shared/ui/th-orden.directive';
 import { SeleccionTabla } from '../../shared/ui/seleccion-tabla';
@@ -316,6 +317,8 @@ function aDatosPersonales(bruto: unknown): { tieneFicha: boolean; datos: DatosPe
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AutoridadesPage {
+  /** Orden guardado en la cuenta del usuario. */
+  private readonly prefsLista = usarPreferenciasLista('autoridades');
   private readonly ruta = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly http = inject(HttpClient);
@@ -351,7 +354,10 @@ export class AutoridadesPage {
     { initialValue: FILTROS_INICIALES },
   );
 
-  readonly filtros = computed<FiltrosAutoridades>(() => this.parametros());
+  readonly filtros = computed<FiltrosAutoridades>(() => ({
+    ...this.parametros(),
+    sort: resolverLista(this.parametros().sort, this.prefsLista.orden(), ''),
+  }));
 
   private readonly listado = consulta<PaginaAutoridades>({
     fuente: () => {
@@ -772,7 +778,9 @@ export class AutoridadesPage {
   }
 
   cambiarOrdenListado(valor: string): void {
-    void this.actualizar({ sort: sortDeOrdenListado(valor, 'nombre'), pagina: 1 });
+    const sort = sortDeOrdenListado(valor, 'nombre');
+    this.prefsLista.guardarOrden(sort);
+    void this.actualizar({ sort, pagina: 1 });
   }
 
   buscar(evento: Event): void {

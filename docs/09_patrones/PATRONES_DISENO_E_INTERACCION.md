@@ -115,6 +115,7 @@
 - **Control**: `app-orden-listado` (`shared/ui/orden-listado.component.ts`) con dos opciones estándar: «Última modificación» (`ORDEN_RECIENTE`) y «Alfabético» (`ORDEN_ALFABETICO`).
 - **Traducción**: `sortDeOrdenListado(valor, columnaAlfabetica)` devuelve `''` para reciente y `columna:asc` para alfabético; `ordenListadoDeSort(sort, columnaAlfabetica)` hace la inversa.
 - El selector vive en la barra de herramientas, **fuera** de «Búsqueda avanzada»: el orden no es un filtro.
+- **Persistencia por usuario**: el orden elegido se guarda en `core.usuario_preferencia` con la clave `orden<Entidad>` (`ordenCasos`, `ordenAlertas`, …) mediante `PreferenciasService.fijarOrdenLista`. Al cargar, `resolverLista(url, preferencia, defecto)` aplica: URL explícita > preferencia guardada > defecto.
 - Columnas alfabéticas por entidad: casos `titulo`, alertas `titulo`, compromisos `compromiso`, documentos `titulo`, actores `nombre`, organizaciones `nombre`, instituciones `nombre`, autoridades `nombre`, locales `nombre`, mesas `mesa`, reuniones `titulo`, eventos `tema_evento`, demandas `descripcion`.
 
 ### 2.19 Filtros solo tras «Búsqueda avanzada»
@@ -131,6 +132,19 @@
 - Un interruptor que duplica una entrada de Inicio o de otra vista se elimina: la vista se determina por la ruta o el query param.
 - Ejemplos: el interruptor «Casos / Espacios de Diálogo» de Casos (los espacios tienen su vista `/repositorios/mesas`) y el interruptor «Eventos / Reuniones» de Reuniones (se entra por `?vista=eventos`).
 - Los interruptores de **modo de presentación** (tarjetas/tabla, tabla/calendario/estadísticas/tablero, árbol/tabla) se conservan: no duplican una entrada.
+
+### 2.22 Encabezado común de las vistas principales
+- **Cabecera (`view-head`)**: título (`<h1>` dentro de un `<div>`, con subtítulo opcional) a la izquierda; a la derecha `view-actions` con, en este orden: acción primaria («Nuevo …»), acciones secundarias (recargar, ver resultados, compartir…) y `app-barra-seleccion` (exportar/eliminar selección).
+- La barra de selección/exportación **no** va en una fila aparte debajo del título: vive en `view-actions`, en la misma fila que la acción primaria.
+- **Barra de herramientas (`filter-bar`)**: búsqueda, `app-orden-listado`, opciones de presentación (si existen) y «Búsqueda avanzada». Los filtros van dentro del panel avanzado.
+- Las opciones de presentación (Tarjetas/Tabla, Árbol/Tabla, Lista/Calendario/Indicadores/Tablero) son un `segmented` compacto en la barra de herramientas, **no** en la cabecera.
+- No se usa `view-toolbar` para interruptores de presentación ni para la barra de selección.
+
+### 2.23 Persistencia de orden y presentación por usuario
+- Claves en `core.usuario_preferencia`: `orden<Entidad>` (`sort` elegido) y `vista<Entidad>` (modo de presentación: `tarjetas`, `tabla`, `arbol`, `calendario`, `estadisticas`, `tablero`).
+- Validación en `lib/db/repos/preferencias-claves.ts` y `lib/db/repos/preferencias.ts`; el `PATCH /api/v1/preferences` hace `upsert` idempotente por `(usuario_id, clave)`.
+- En la SPA: `usarPreferenciasLista(entidad)` (`shared/ui/preferencias-lista.ts`) expone `orden`/`vista` como señales y `guardarOrden`/`guardarVista`; `resolverLista` y `resolverVista` resuelven URL > preferencia > defecto.
+- Al cambiar el orden o la presentación se actualiza la URL y se persiste en la cuenta (optimista).
 
 ---
 
@@ -170,5 +184,9 @@
 - **Auditoría completa**: `docs/09_patrones/AUDITORIA_PATRONES.md`.
 - **Emojis**: centralizados en `shared/ui/entidad-emojis.ts`; los emojis de entidades/secciones referencian el maestro.
 - **Breadcrumb**: presente en el shell para todas las vistas.
-- **Búsqueda**: barra en Inicio; sin enlace de búsqueda transversal en el shell.
-- **Inicio**: secciones como dropdown; sin botón «Analizar actores» en Directorios.
+- **Búsqueda**: barra en Inicio; sin enlace de búsqueda transversal en el shell ni grupo `BÚSQUEDA` en Transversal.
+- **Inicio**: secciones como dropdown; sin botón «Analizar actores» en Directorios; mayor espacio entre secciones.
+- **Ordenación**: `app-orden-listado` en los listados principales; por defecto última modificación descendente; opción alfabética.
+- **Filtros**: solo dentro de «Búsqueda avanzada» en los listados principales.
+- **Elemento recién creado**: `.item-nuevo` en el primer elemento tras un alta.
+- **Interruptores redundantes**: retirados en Casos y Reuniones; se conservan los de modo de presentación.

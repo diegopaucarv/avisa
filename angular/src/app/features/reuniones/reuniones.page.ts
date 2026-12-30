@@ -38,6 +38,7 @@ import {
 } from '../../shared/ui/orden-listado.component';
 import { PaginacionComponent } from '../../shared/ui/paginacion.component';
 import { crearOrdenServidorUrl } from '../../shared/ui/orden-tabla';
+import { resolverLista, usarPreferenciasLista } from '../../shared/ui/preferencias-lista';
 import { crearSenalRecienCreado } from '../../shared/ui/recien-creado';
 import { ThOrdenDirective } from '../../shared/ui/th-orden.directive';
 import { ReunionModalComponent } from './reunion-modal.component';
@@ -241,11 +242,19 @@ export class ReunionesPage {
     this.ruta.snapshot?.queryParamMap?.get('sort') ?? '',
   );
 
+  /** Orden guardado en la cuenta del usuario. */
+  private readonly prefsLista = usarPreferenciasLista('reuniones');
+
+  /** Orden efectivo: URL explícita > preferencia guardada > defecto. */
+  private readonly ordenEfectivo = computed(() =>
+    resolverLista(this.ordenUrl(), this.prefsLista.orden(), ''),
+  );
+
   /** Opción del selector de orden estándar (reciente / alfabético). */
-  readonly ordenListado = computed(() => ordenListadoDeSort(this.ordenUrl(), 'titulo'));
+  readonly ordenListado = computed(() => ordenListadoDeSort(this.ordenEfectivo(), 'titulo'));
 
   readonly orden = crearOrdenServidorUrl({
-    leer: () => this.ordenUrl(),
+    leer: () => this.ordenEfectivo(),
     escribir: (sort) => this.escribirOrden(sort),
   });
 
@@ -413,7 +422,7 @@ export class ReunionesPage {
     return urlConParametros(urlApi('/v1/resultados/reuniones'), {
       q: this.q().trim(),
       regiones: parametroRegiones(this.regionesEfectivas()) ?? '',
-      sort: this.ordenUrl(),
+      sort: this.ordenEfectivo(),
       ...paramsDePagina({ pagina: this.pagina(), tamano: this.tamano() }),
     });
   }
@@ -437,6 +446,7 @@ export class ReunionesPage {
   }
 
   private escribirOrden(sort: string): void {
+    this.prefsLista.guardarOrden(sort);
     this.ordenUrl.set(sort);
     this.pagina.set(1);
     void this.router.navigate([], {

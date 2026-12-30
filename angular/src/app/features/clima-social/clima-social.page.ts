@@ -28,6 +28,7 @@ import {
   sortDeOrdenListado,
 } from '../../shared/ui/orden-listado.component';
 import { OrdenTabla } from '../../shared/ui/orden-tabla';
+import { resolverLista, usarPreferenciasLista } from '../../shared/ui/preferencias-lista';
 import { crearSenalRecienCreado } from '../../shared/ui/recien-creado';
 import { ThOrdenDirective } from '../../shared/ui/th-orden.directive';
 import { PanoramaService } from '../mapa/panorama.service';
@@ -677,8 +678,16 @@ export class ClimaSocialPage {
     { initialValue: this.ruta.snapshot.queryParamMap.get('sort') ?? '' },
   );
 
+  /** Orden guardado en la cuenta del usuario. */
+  private readonly prefsLista = usarPreferenciasLista('clima-social');
+
+  /** Orden efectivo: URL explícita > preferencia guardada > defecto. */
+  private readonly ordenEfectivo = computed(() =>
+    resolverLista(this.sortUrl(), this.prefsLista.orden(), ''),
+  );
+
   /** Opción del selector de orden estándar (reciente / alfabético). */
-  readonly ordenListado = computed(() => ordenListadoDeSort(this.sortUrl(), 'titulo'));
+  readonly ordenListado = computed(() => ordenListadoDeSort(this.ordenEfectivo(), 'titulo'));
 
   /** Búsqueda del histórico por código o título. */
   readonly q = signal('');
@@ -768,10 +777,12 @@ export class ClimaSocialPage {
   }
 
   cambiarOrdenListado(valor: string): void {
+    const sort = sortDeOrdenListado(valor, 'titulo');
+    this.prefsLista.guardarOrden(sort);
     this.ordenHistorico.limpiar();
     void this.router.navigate([], {
       relativeTo: this.ruta,
-      queryParams: { sort: sortDeOrdenListado(valor, 'titulo') || null },
+      queryParams: { sort: sort || null },
       queryParamsHandling: 'merge',
       replaceUrl: true,
     });

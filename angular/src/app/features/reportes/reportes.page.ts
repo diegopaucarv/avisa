@@ -28,6 +28,7 @@ import {
   sortDeOrdenListado,
 } from '../../shared/ui/orden-listado.component';
 import { crearOrdenServidorUrl } from '../../shared/ui/orden-tabla';
+import { resolverLista, usarPreferenciasLista } from '../../shared/ui/preferencias-lista';
 import { PaginacionComponent } from '../../shared/ui/paginacion.component';
 import { SeleccionTabla } from '../../shared/ui/seleccion-tabla';
 import {
@@ -155,6 +156,8 @@ const FILTROS_INICIALES: FiltrosReportes = {
   `,
 })
 export class ReportesPage {
+  /** Orden guardado en la cuenta del usuario. */
+  private readonly prefsLista = usarPreferenciasLista('reportes');
   private readonly ruta = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly destruccion = inject(DestroyRef);
@@ -189,7 +192,10 @@ export class ReportesPage {
     { initialValue: FILTROS_INICIALES },
   );
 
-  readonly filtros = computed(() => this.parametros());
+  readonly filtros = computed(() => ({
+    ...this.parametros(),
+    sort: resolverLista(this.parametros().sort, this.prefsLista.orden(), ''),
+  }));
 
   /** Opción del selector de orden estándar (reciente / alfabético). */
   readonly ordenListado = computed(() => ordenListadoDeSort(this.filtros().sort, 'titulo'));
@@ -350,7 +356,9 @@ export class ReportesPage {
   }
 
   cambiarOrdenListado(valor: string): void {
-    void this.actualizar({ sort: sortDeOrdenListado(valor, 'titulo'), pagina: 1 });
+    const sort = sortDeOrdenListado(valor, 'titulo');
+    this.prefsLista.guardarOrden(sort);
+    void this.actualizar({ sort, pagina: 1 });
   }
 
   alternarAvanzada(): void {

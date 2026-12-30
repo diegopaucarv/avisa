@@ -170,6 +170,12 @@ No hay migraciones pendientes de aplicar.
 > relajado a `caso_id IS NOT NULL OR reunion_id IS NOT NULL`. **Siguiente número
 > libre: 124.**
 >
+> **Locales con marca de modificación (30/12/2026).** La
+> `125_locales_updated_at_2026_12_30` añade `updated_at timestamptz not null
+> default now()` a `core.locales` para que su orden por defecto sea por última
+> modificación (como el resto de listados). Aplicada en Neon
+> (`2026-12-30T19:36:27.165Z`). **Siguiente número libre: 126.**
+>
 > **Extensiones de compromisos (28/12/2026).** La
 > `115_compromisos_extensiones` se aplicó en Neon
 > (`2026-12-28T22:12:49.957Z`). Verificado: 14 columnas de extensión en

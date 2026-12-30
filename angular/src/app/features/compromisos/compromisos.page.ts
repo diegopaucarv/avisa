@@ -49,6 +49,7 @@ import {
   sortDeOrdenListado,
 } from '../../shared/ui/orden-listado.component';
 import { crearOrdenServidorUrl } from '../../shared/ui/orden-tabla';
+import { resolverLista, usarPreferenciasLista } from '../../shared/ui/preferencias-lista';
 import { PaginacionComponent } from '../../shared/ui/paginacion.component';
 import { crearSenalRecienCreado } from '../../shared/ui/recien-creado';
 import { SeleccionTabla } from '../../shared/ui/seleccion-tabla';
@@ -1314,6 +1315,10 @@ export class CompromisosPage {
   readonly exportarError = signal<string | null>(null);
 
   /** Vista activa: tabla paginada, calendario mensual o desglose por responsable y nivel. */
+  /** Orden y vista guardados en la cuenta del usuario. */
+  private readonly prefsLista = usarPreferenciasLista('compromisos');
+  private modoTocado = false;
+
   readonly modo = signal<ModoVista>('tabla');
 
   private readonly hoy = new Date();
@@ -1418,6 +1423,7 @@ export class CompromisosPage {
         : '';
     return {
       ...raw,
+      sort: resolverLista(raw.sort, this.prefsLista.orden(), ''),
       regiones,
       usaAmbito: !explicito && regionesEfectivas.length > 0,
     };
@@ -2085,7 +2091,9 @@ export class CompromisosPage {
 
   /** Selector de orden de la barra: `sort` vacío deja el orden del servidor. */
   cambiarOrdenListado(valor: string): void {
-    void this.actualizar({ sort: sortDeOrdenListado(valor, 'compromiso'), pagina: 1 });
+    const sort = sortDeOrdenListado(valor, 'compromiso');
+    this.prefsLista.guardarOrden(sort);
+    void this.actualizar({ sort, pagina: 1 });
   }
 
   abrirCompartir(compromiso?: Compromiso): void {
@@ -2135,7 +2143,9 @@ export class CompromisosPage {
   }
 
   cambiarModo(modo: ModoVista): void {
+    this.modoTocado = true;
     this.modo.set(modo);
+    this.prefsLista.guardarVista(modo);
     // La selección sólo existe en la tabla; al salir de ella no debe quedar
     // una barra de acciones ni el botón de compartir apuntando a filas ocultas.
     if (modo !== 'tabla') this.seleccion.limpiar();
@@ -2255,6 +2265,17 @@ export class CompromisosPage {
       }
       if (!activo || filas.length === 0) return;
       host.querySelector('tbody tr')?.classList.add('item-nuevo');
+    });
+
+    // Vista guardada en la cuenta: se aplica si el usuario no la cambió aún.
+    effect(() => {
+      const guardada = this.prefsLista.vista();
+      if (this.modoTocado) return;
+      if (guardada === 'tabla' || guardada === 'calendario' || guardada === 'estadisticas') {
+        this.modo.set(guardada);
+      } else if (guardada === 'tablero' && this.puedeVerTablero()) {
+        this.modo.set('tablero');
+      }
     });
 
     effect(() => {

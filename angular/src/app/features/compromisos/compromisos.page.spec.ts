@@ -132,9 +132,9 @@ describe('CompromisosPage: sin switch Casos | Espacios de Diálogo', () => {
       host.querySelector('[aria-label="Alternar entre casos y espacios de diálogo"]'),
     ).toBeNull();
 
-    const toolbar = host.querySelector('.view-toolbar');
-    expect(toolbar?.textContent).not.toContain('Casos');
-    expect(toolbar?.textContent).not.toContain('Espacios de Diálogo');
+    const barra = host.querySelector('.filter-bar');
+    expect(barra?.textContent).not.toContain('Casos');
+    expect(barra?.textContent).not.toContain('Espacios de Diálogo');
   });
 
   it('no envía espacio, soloMesas ni soloCasos a la API', () => {

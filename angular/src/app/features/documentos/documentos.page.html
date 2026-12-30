@@ -76,6 +76,23 @@
 
     <app-orden-listado [valor]="ordenListado()" (cambio)="cambiarOrdenListado($event)" />
 
+    <div class="segmented" role="group" aria-label="Vista del listado">
+      <button
+        type="button"
+        [attr.aria-pressed]="vista() === 'arbol'"
+        (click)="cambiarVista('arbol')"
+      >
+        Árbol
+      </button>
+      <button
+        type="button"
+        [attr.aria-pressed]="vista() === 'tabla'"
+        (click)="cambiarVista('tabla')"
+      >
+        Tabla
+      </button>
+    </div>
+
     <button
       type="button"
       class="button-secondary"
@@ -155,24 +172,6 @@
     </div>
   }
 
-  <div class="view-toolbar">
-    <div class="segmented" role="group" aria-label="Vista del listado">
-      <button
-        type="button"
-        [attr.aria-pressed]="vista() === 'arbol'"
-        (click)="cambiarVista('arbol')"
-      >
-        Árbol
-      </button>
-      <button
-        type="button"
-        [attr.aria-pressed]="vista() === 'tabla'"
-        (click)="cambiarVista('tabla')"
-      >
-        Tabla
-      </button>
-    </div>
-  </div>
   @if (estadoListado() === 'error') {
   <div class="empty-state" role="alert">
     <strong>No se pudieron cargar los documentos</strong>

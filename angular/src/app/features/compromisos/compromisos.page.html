@@ -100,6 +100,37 @@
       (cambio)="cambiarOrdenListado($event)"
     />
 
+    @if (!verPapelera()) {
+    <div class="segmented" role="group" aria-label="Vista de compromisos">
+      <button type="button" [attr.aria-pressed]="modo() === 'tabla'" (click)="cambiarModo('tabla')">
+        Lista
+      </button>
+      <button
+        type="button"
+        [attr.aria-pressed]="modo() === 'calendario'"
+        (click)="cambiarModo('calendario')"
+      >
+        Calendario
+      </button>
+      <button
+        type="button"
+        [attr.aria-pressed]="modo() === 'estadisticas'"
+        (click)="cambiarModo('estadisticas')"
+      >
+        Indicadores
+      </button>
+      @if (puedeVerTablero()) {
+      <button
+        type="button"
+        [attr.aria-pressed]="modo() === 'tablero'"
+        (click)="cambiarModo('tablero')"
+      >
+        Tablero político
+      </button>
+      }
+    </div>
+    }
+
     <button
       #botonBusquedaAvanzada
       type="button"
@@ -466,41 +497,6 @@
     }
   </div>
   }
-  <div class="view-toolbar">
-    @if (!verPapelera()) {
-    <div class="segmented" role="group" aria-label="Vista de compromisos">
-      <button type="button" [attr.aria-pressed]="modo() === 'tabla'" (click)="cambiarModo('tabla')">
-        Lista
-      </button>
-      <button
-        type="button"
-        [attr.aria-pressed]="modo() === 'calendario'"
-        (click)="cambiarModo('calendario')"
-      >
-        Calendario
-      </button>
-
-
-      <button
-        type="button"
-        [attr.aria-pressed]="modo() === 'estadisticas'"
-        (click)="cambiarModo('estadisticas')"
-      >
-        Indicadores
-      </button>
-      @if (puedeVerTablero()) {
-      <button
-        type="button"
-        [attr.aria-pressed]="modo() === 'tablero'"
-        (click)="cambiarModo('tablero')"
-      >
-        Tablero político
-      </button>
-      }
-    </div>
-    }
-  </div>
-
   @if (vistaTablero()) {
   <app-tablero-politico />
   } @else if (vistaEstadisticas()) {

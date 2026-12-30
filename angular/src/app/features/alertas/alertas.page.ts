@@ -50,6 +50,7 @@ import {
   sortDeOrdenListado,
 } from '../../shared/ui/orden-listado.component';
 import { crearOrdenServidorUrl } from '../../shared/ui/orden-tabla';
+import { resolverLista, usarPreferenciasLista } from '../../shared/ui/preferencias-lista';
 import { PaginacionComponent } from '../../shared/ui/paginacion.component';
 import { crearSenalRecienCreado } from '../../shared/ui/recien-creado';
 import { SeleccionTabla } from '../../shared/ui/seleccion-tabla';
@@ -523,6 +524,8 @@ function sortEfectivo(filtros: FiltrosAlertas): string {
 })
 export class AlertasPage {
   private readonly ruta = inject(ActivatedRoute);
+  /** Orden guardado en la cuenta del usuario. */
+  private readonly prefsLista = usarPreferenciasLista('alertas');
   private readonly router = inject(Router);
   private readonly registroSolicitado = toSignal(
     this.ruta.queryParamMap.pipe(map((params) => params.get('registrar'))),
@@ -587,6 +590,10 @@ export class AlertasPage {
         : '';
     return {
       ...raw,
+      sort:
+        raw.orden === 'recent'
+          ? resolverLista(raw.sort, this.prefsLista.orden(), '')
+          : raw.sort,
       regiones,
       usaAmbito: !explicito && regionesEfectivas.length > 0,
     };
@@ -2093,8 +2100,10 @@ export class AlertasPage {
 
   /** Selector de orden de la barra: `sort` manda sobre el orden heredado. */
   cambiarOrdenListado(valor: string): void {
+    const sort = sortDeOrdenListado(valor, 'titulo');
+    this.prefsLista.guardarOrden(sort);
     void this.actualizar({
-      sort: sortDeOrdenListado(valor, 'titulo'),
+      sort,
       orden: 'recent',
       pagina: 1,
     });
