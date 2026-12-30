@@ -63,7 +63,7 @@ function ordenInstituciones(sort: string | undefined): string {
   return parsearOrden(
     sort,
     SORTS_INSTITUCIONES,
-    "case i.tipo when 'entidad' then 0 else 1 end, i.siglas asc",
+    "i.creado_en desc nulls last, i.siglas asc",
     { desempate: "i.id asc" },
   );
 }

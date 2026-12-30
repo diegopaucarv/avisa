@@ -22,6 +22,11 @@ import {
 import { consulta } from '../../core/http/consulta';
 import { BarraSeleccionComponent } from '../../shared/ui/barra-seleccion.component';
 import { IconoComponent } from '../../shared/ui/icono.component';
+import {
+  OrdenListadoComponent,
+  ordenListadoDeSort,
+  sortDeOrdenListado,
+} from '../../shared/ui/orden-listado.component';
 import { crearOrdenServidorUrl } from '../../shared/ui/orden-tabla';
 import { PaginacionComponent } from '../../shared/ui/paginacion.component';
 import { SeleccionTabla } from '../../shared/ui/seleccion-tabla';
@@ -77,6 +82,7 @@ const FILTROS_INICIALES: FiltrosReportes = {
   imports: [
     RouterLink,
     IconoComponent,
+    OrdenListadoComponent,
     PaginacionComponent,
     BarraSeleccionComponent,
     TablaComponent,
@@ -184,6 +190,23 @@ export class ReportesPage {
   );
 
   readonly filtros = computed(() => this.parametros());
+
+  /** Opción del selector de orden estándar (reciente / alfabético). */
+  readonly ordenListado = computed(() => ordenListadoDeSort(this.filtros().sort, 'titulo'));
+
+  /** Desplegable de «Búsqueda avanzada»: los filtros viven dentro del panel. */
+  readonly avanzadaAbierta = signal(false);
+
+  /** Filtros del panel avanzado activos (región, fechas y pestaña no por defecto). */
+  readonly filtrosAvanzadosActivos = computed(() => {
+    const filtros = this.parametros();
+    let activos = 0;
+    if (filtros.region) activos += 1;
+    if (filtros.desde) activos += 1;
+    if (filtros.hasta) activos += 1;
+    if (this.pestanaActiva() === 'informe') activos += 1;
+    return activos;
+  });
 
   private readonly listado = consulta<Coleccion<Reporte>>({
     fuente: () => {
@@ -326,6 +349,14 @@ export class ReportesPage {
     void this.actualizar({ hasta: this.valorDe(evento), pagina: 1 });
   }
 
+  cambiarOrdenListado(valor: string): void {
+    void this.actualizar({ sort: sortDeOrdenListado(valor, 'titulo'), pagina: 1 });
+  }
+
+  alternarAvanzada(): void {
+    this.avanzadaAbierta.update((abierto) => !abierto);
+  }
+
   cambiarPagina(pagina: number): void {
     void this.actualizar({ pagina });
   }
@@ -339,7 +370,8 @@ export class ReportesPage {
     clearTimeout(this.temporizadorRegion);
     void this.router.navigate([], {
       relativeTo: this.ruta,
-      queryParams: {},
+      // El orden no es un filtro: se conserva `sort`.
+      queryParams: { sort: this.filtros().sort || null },
       replaceUrl: true,
     });
   }

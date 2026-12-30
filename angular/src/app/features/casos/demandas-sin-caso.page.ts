@@ -30,6 +30,11 @@ import { BarraSeleccionComponent } from '../../shared/ui/barra-seleccion.compone
 
 import { IconoComponent } from '../../shared/ui/icono.component';
 import { salirModal } from '../../shared/ui/modal-salida';
+import {
+  OrdenListadoComponent,
+  ordenListadoDeSort,
+  sortDeOrdenListado,
+} from '../../shared/ui/orden-listado.component';
 import { crearOrdenServidorUrl } from '../../shared/ui/orden-tabla';
 import { PaginacionComponent } from '../../shared/ui/paginacion.component';
 import { ThOrdenDirective } from '../../shared/ui/th-orden.directive';
@@ -77,7 +82,13 @@ const FILTROS_INICIALES: FiltrosDemandas = {
  */
 @Component({
   selector: 'app-demandas-sin-caso',
-  imports: [IconoComponent, PaginacionComponent, BarraSeleccionComponent, ThOrdenDirective],
+  imports: [
+    IconoComponent,
+    PaginacionComponent,
+    BarraSeleccionComponent,
+    ThOrdenDirective,
+    OrdenListadoComponent,
+  ],
   templateUrl: './demandas-sin-caso.page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
@@ -219,6 +230,10 @@ const FILTROS_INICIALES: FiltrosDemandas = {
       text-transform: uppercase;
     }
 
+    .avanzado-enlace {
+      white-space: nowrap;
+    }
+
     @media (max-width: 760px) {
       .view-body {
         padding: 18px 16px 40px;
@@ -237,6 +252,9 @@ export class DemandasSinCasoPage {
 
   readonly puedeVincular = computed(() => this.capacidades.puedeEditar());
 
+  /** Filtros secundarios: se despliegan con «Búsqueda avanzada». */
+  readonly avanzado = signal(false);
+
   private readonly parametros = toSignal(
     this.ruta.queryParamMap.pipe(
       map((params) => ({
@@ -252,6 +270,12 @@ export class DemandasSinCasoPage {
 
   readonly filtros = computed(() => this.parametros());
 
+  /** Orden del selector de la barra: se deduce del `sort` vigente. */
+  readonly ordenListado = computed(() => ordenListadoDeSort(this.filtros().sort, 'descripcion'));
+
+  /** ¿Hay algún filtro de la búsqueda avanzada puesto? */
+  readonly filtrosAvanzadosActivos = computed(() => Boolean(this.filtros().estado));
+
   private readonly listado = consulta<ColeccionDemandas>({
     fuente: () => {
       const filtros = this.parametros();
@@ -260,7 +284,7 @@ export class DemandasSinCasoPage {
         q: filtros.q,
         estado: filtros.estado,
         sinCaso: 'true',
-        sort: filtros.sort || 'recent',
+        sort: filtros.sort,
       });
     },
     esquema: aColeccionDemandas,
@@ -276,12 +300,10 @@ export class DemandasSinCasoPage {
    */
   readonly filtrosExportacion = computed<Record<string, string>>(() => {
     const filtros = this.filtros();
-    const consulta: Record<string, string> = {
-      sinCaso: 'true',
-      sort: filtros.sort || 'recent',
-    };
+    const consulta: Record<string, string> = { sinCaso: 'true' };
     if (filtros.q) consulta['q'] = filtros.q;
     if (filtros.estado) consulta['estado'] = filtros.estado;
+    if (filtros.sort) consulta['sort'] = filtros.sort;
     return consulta;
   });
   readonly estado = this.listado.estado;
@@ -385,6 +407,15 @@ export class DemandasSinCasoPage {
     void this.actualizar({ estado: valor, pagina: 1 });
   }
 
+  alternarAvanzado(): void {
+    this.avanzado.update((abierto) => !abierto);
+  }
+
+  /** Selector de orden de la barra: `sort` vacío deja el orden del servidor. */
+  cambiarOrdenListado(valor: string): void {
+    void this.actualizar({ sort: sortDeOrdenListado(valor, 'descripcion'), pagina: 1 });
+  }
+
   cambiarPagina(pagina: number): void {
     void this.actualizar({ pagina });
   }
@@ -397,7 +428,8 @@ export class DemandasSinCasoPage {
     clearTimeout(this.temporizador);
     void this.router.navigate([], {
       relativeTo: this.ruta,
-      queryParams: {},
+      // El orden no es un filtro: se conserva `sort`.
+      queryParams: { sort: this.filtros().sort || null },
       replaceUrl: true,
     });
   }

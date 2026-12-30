@@ -32,8 +32,14 @@ import { BarraSeleccionComponent } from '../../shared/ui/barra-seleccion.compone
 import { BotonAccionComponent } from '../../shared/ui/boton-accion.component';
 import { IconoComponent } from '../../shared/ui/icono.component';
 import { esDialogoSuperior } from '../../shared/ui/modal-salida';
+import {
+  OrdenListadoComponent,
+  ordenListadoDeSort,
+  sortDeOrdenListado,
+} from '../../shared/ui/orden-listado.component';
 import { PaginacionComponent } from '../../shared/ui/paginacion.component';
 import { crearOrdenServidorUrl } from '../../shared/ui/orden-tabla';
+import { crearSenalRecienCreado } from '../../shared/ui/recien-creado';
 import { ThOrdenDirective } from '../../shared/ui/th-orden.directive';
 import { SeleccionTabla } from '../../shared/ui/seleccion-tabla';
 import type { DestinatarioMensaje } from '../../shared/ui/mensaje-panel.component';
@@ -303,6 +309,7 @@ function aDatosPersonales(bruto: unknown): { tieneFicha: boolean; datos: DatosPe
     AnularPanelComponent,
     EnviarMensajeComponent,
     ThOrdenDirective,
+    OrdenListadoComponent,
   ],
   templateUrl: './autoridades.page.html',
   styleUrl: './autoridades.page.css',
@@ -368,6 +375,23 @@ export class AutoridadesPage {
     leer: () => this.filtros().sort,
     escribir: (sort) => void this.actualizar({ sort, pagina: 1 }),
   });
+
+  /** Orden estándar del listado: última modificación (por defecto) o alfabético. */
+  readonly ordenListado = computed(() => ordenListadoDeSort(this.filtros().sort, 'nombre'));
+
+  /** Panel de filtros avanzados: cerrado por defecto. */
+  readonly filtrosAvanzadosAbiertos = signal(false);
+
+  /** Cuántos filtros avanzados están activos. */
+  readonly filtrosAvanzadosActivos = computed(() => {
+    const filtros = this.filtros();
+    return [filtros.tipo, filtros.institucion, filtros.region].filter(Boolean).length;
+  });
+
+  private readonly senalRecienCreado = crearSenalRecienCreado();
+  /** Marca el primer elemento tras un alta para animarlo. */
+  readonly recienCreado = this.senalRecienCreado.recienCreado;
+
   readonly estado = this.listado.estado;
   readonly error = this.listado.error;
 
@@ -482,6 +506,7 @@ export class AutoridadesPage {
     this.destruccion.onDestroy(() => {
       clearTimeout(this.temporizadorBusqueda);
       clearTimeout(this.temporizadorCopiado);
+      this.senalRecienCreado.limpiar();
     });
   }
 
@@ -514,6 +539,7 @@ export class AutoridadesPage {
   alCrearAutoridad(): void {
     this.altaAbierta.set(false);
     this.listado.recargar();
+    this.senalRecienCreado.marcar();
   }
 
   abrir(fila: AutoridadFila): void {
@@ -741,6 +767,14 @@ export class AutoridadesPage {
     this.temporizadorCopiado = setTimeout(() => this.copiado.set(null), 1600);
   }
 
+  alternarFiltrosAvanzados(): void {
+    this.filtrosAvanzadosAbiertos.update((abierto) => !abierto);
+  }
+
+  cambiarOrdenListado(valor: string): void {
+    void this.actualizar({ sort: sortDeOrdenListado(valor, 'nombre'), pagina: 1 });
+  }
+
   buscar(evento: Event): void {
     const valor = (evento.target as HTMLInputElement).value;
     clearTimeout(this.temporizadorBusqueda);
@@ -782,7 +816,9 @@ export class AutoridadesPage {
     this.cerrarBaja();
     void this.router.navigate([], {
       relativeTo: this.ruta,
-      queryParams: {},
+      // El orden no es un filtro: se conserva `sort`.
+      queryParams: { sort: this.filtros().sort || null },
+      replaceUrl: true,
     });
   }
 

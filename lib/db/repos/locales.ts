@@ -212,6 +212,8 @@ export async function listLocales(
 
   const page = Math.max(1, Math.trunc(query.page ?? 1));
   const pageSize = Math.min(100, Math.max(1, Math.trunc(query.pageSize ?? 25)));
+  // `core.locales` no tiene columna de fecha de modificación: el orden por
+  // defecto es alfabético.
   const order = parsearOrden(query.sort, SORTS_LOCALES, "l.nombre asc, l.id asc", {
     desempate: "l.id asc",
   });

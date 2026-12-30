@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { map } from 'rxjs';
@@ -15,7 +22,13 @@ import { consulta } from '../../core/http/consulta';
 import { aErrorApi } from '../../core/http/errores';
 import { CapacidadesService } from '../../core/permisos/capacidades.service';
 import { IconoComponent } from '../../shared/ui/icono.component';
+import {
+  OrdenListadoComponent,
+  ordenListadoDeSort,
+  sortDeOrdenListado,
+} from '../../shared/ui/orden-listado.component';
 import { crearOrdenServidorUrl } from '../../shared/ui/orden-tabla';
+import { crearSenalRecienCreado } from '../../shared/ui/recien-creado';
 import { PaginacionComponent } from '../../shared/ui/paginacion.component';
 import { ThOrdenDirective } from '../../shared/ui/th-orden.directive';
 import { InstitucionModalComponent } from './institucion-modal.component';
@@ -107,7 +120,13 @@ function aContacto(bruto: unknown): Contacto | null {
  */
 @Component({
   selector: 'app-instituciones-page',
-  imports: [IconoComponent, PaginacionComponent, ThOrdenDirective, InstitucionModalComponent],
+  imports: [
+    IconoComponent,
+    PaginacionComponent,
+    ThOrdenDirective,
+    InstitucionModalComponent,
+    OrdenListadoComponent,
+  ],
   templateUrl: './instituciones.page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
@@ -202,6 +221,30 @@ function aContacto(bruto: unknown): Contacto | null {
       font-size: 12px;
       line-height: 1.4;
     }
+    .filtro-avanzado {
+      position: relative;
+      margin-left: auto;
+    }
+    .filtro-avanzado .avanzado-enlace {
+      white-space: nowrap;
+    }
+    .panel-avanzado {
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      z-index: 40;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 8px 10px;
+      width: max-content;
+      max-width: min(560px, calc(100vw - 32px));
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--paper);
+      box-shadow: 0 12px 32px rgb(26 43 62 / 14%);
+    }
     @media (max-width: 900px) {
       .instituciones-layout {
         grid-template-columns: 1fr;
@@ -213,6 +256,7 @@ export class InstitucionesPage {
   private readonly ruta = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly capacidades = inject(CapacidadesService);
+  private readonly destruccion = inject(DestroyRef);
 
   readonly puedeEditar = this.capacidades.puedeEditar;
 
@@ -274,6 +318,34 @@ export class InstitucionesPage {
     escribir: (sort) => void this.actualizar({ sort, pagina: 1 }),
   });
 
+  /** Orden estándar del listado: última modificación (por defecto) o alfabético. */
+  readonly ordenListado = computed(() => ordenListadoDeSort(this.filtros().sort, 'nombre'));
+
+  /** Panel de filtros avanzados: cerrado por defecto. */
+  readonly filtrosAvanzadosAbiertos = signal(false);
+
+  /** Cuántos filtros avanzados están activos. */
+  readonly filtrosAvanzadosActivos = computed(() => {
+    const filtros = this.filtros();
+    return [filtros.tipo, filtros.estado].filter(Boolean).length;
+  });
+
+  private readonly senalRecienCreado = crearSenalRecienCreado();
+  /** Marca el primer elemento tras un alta para animarlo. */
+  readonly recienCreado = this.senalRecienCreado.recienCreado;
+
+  constructor() {
+    this.destruccion.onDestroy(() => this.senalRecienCreado.limpiar());
+  }
+
+  alternarFiltrosAvanzados(): void {
+    this.filtrosAvanzadosAbiertos.update((abierto) => !abierto);
+  }
+
+  cambiarOrdenListado(valor: string): void {
+    void this.actualizar({ sort: sortDeOrdenListado(valor, 'nombre'), pagina: 1 });
+  }
+
   buscar(evento: Event): void {
     const valor = (evento.target as HTMLInputElement).value;
     void this.actualizar({ q: valor, pagina: 1 });
@@ -298,7 +370,8 @@ export class InstitucionesPage {
   limpiar(): void {
     void this.router.navigate([], {
       relativeTo: this.ruta,
-      queryParams: {},
+      // El orden no es un filtro: se conserva `sort`.
+      queryParams: { sort: this.filtros().sort || null },
       replaceUrl: true,
     });
   }
@@ -320,8 +393,10 @@ export class InstitucionesPage {
   }
 
   alGuardarInstitucion(): void {
+    const esAlta = this.institucionEdicion() === null;
     this.cerrarModal();
     this.listado.recargar();
+    if (esAlta) this.senalRecienCreado.marcar();
   }
 
   async seleccionar(institucion: Institucion): Promise<void> {

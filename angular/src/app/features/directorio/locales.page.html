@@ -43,16 +43,42 @@
       />
     </label>
 
-    <label class="select-filter">
-      Disponible
-      <select aria-label="Filtrar locales por disponibilidad" (change)="cambiarDisponible($event)">
-        <option value="" [selected]="filtros().disponible === ''">Todos</option>
-        <option value="true" [selected]="filtros().disponible === 'true'">Sí</option>
-        <option value="false" [selected]="filtros().disponible === 'false'">No</option>
-      </select>
-    </label>
+    <app-orden-listado [valor]="ordenListado()" (cambio)="cambiarOrdenListado($event)" />
 
-    <button type="button" class="button-secondary" (click)="limpiar()">Limpiar filtros</button>
+    <div class="filtro-avanzado">
+      <button
+        type="button"
+        class="button-secondary avanzado-enlace"
+        [attr.aria-expanded]="filtrosAvanzadosAbiertos()"
+        aria-controls="filtros-avanzados-locales"
+        (click)="alternarFiltrosAvanzados()"
+      >
+        Búsqueda avanzada
+        @if (filtrosAvanzadosActivos() > 0) {
+        <strong>· {{ filtrosAvanzadosActivos() }}</strong>
+        }
+      </button>
+
+      @if (filtrosAvanzadosAbiertos()) {
+      <div
+        class="panel-avanzado"
+        id="filtros-avanzados-locales"
+        role="group"
+        aria-label="Búsqueda avanzada de locales"
+      >
+        <label class="select-filter">
+          Disponible
+          <select aria-label="Filtrar locales por disponibilidad" (change)="cambiarDisponible($event)">
+            <option value="" [selected]="filtros().disponible === ''">Todos</option>
+            <option value="true" [selected]="filtros().disponible === 'true'">Sí</option>
+            <option value="false" [selected]="filtros().disponible === 'false'">No</option>
+          </select>
+        </label>
+
+        <button type="button" class="button-secondary" (click)="limpiar()">Limpiar filtros</button>
+      </div>
+      }
+    </div>
   </div>
 
   @if (estado() === 'error') {
@@ -73,6 +99,7 @@
   }
 
   <app-tabla
+    #tablaListado
     [columnas]="columnas"
     [filas]="filasVisibles()"
     [control]="orden"

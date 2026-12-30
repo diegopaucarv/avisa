@@ -165,6 +165,7 @@ const BASE_CTE = `
       a.nivel_clasificacion as clasificacion,
       a.activo,
       a.es_validado_humano as validado,
+      a.updated_at as actualizado_en,
       rg.nombre as region,
       d.nombre as distrito,
       case
@@ -460,7 +461,7 @@ export async function listAutoridades(
   const order = parsearOrden(
     query.sort,
     SORTS_AUTORIDADES,
-    "case c.tipo when 'autoridad' then 0 else 1 end, c.nombre asc, c.id asc",
+    "c.actualizado_en desc nulls last, case c.tipo when 'autoridad' then 0 else 1 end, c.nombre asc, c.id asc",
     { desempate: "c.id asc" },
   );
 

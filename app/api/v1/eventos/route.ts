@@ -38,6 +38,8 @@ export async function GET(request: Request) {
     if (mesaId) query.mesaId = mesaId;
     const compromisoId = params.get("compromisoId")?.trim();
     if (compromisoId) query.compromisoId = compromisoId;
+    const sort = params.get("sort")?.trim();
+    if (sort) query.sort = sort;
 
     const result = await withSession(
       { usuarioId: session.uid, rolCodigo: session.rol },

@@ -35,8 +35,14 @@ import { BarraSeleccionComponent } from '../../shared/ui/barra-seleccion.compone
 import { BotonAccionComponent } from '../../shared/ui/boton-accion.component';
 
 import { IconoComponent } from '../../shared/ui/icono.component';
+import {
+  OrdenListadoComponent,
+  ordenListadoDeSort,
+  sortDeOrdenListado,
+} from '../../shared/ui/orden-listado.component';
 import { crearOrdenServidorUrl } from '../../shared/ui/orden-tabla';
 import { PaginacionComponent } from '../../shared/ui/paginacion.component';
+import { crearSenalRecienCreado } from '../../shared/ui/recien-creado';
 import { SeleccionTabla } from '../../shared/ui/seleccion-tabla';
 import { ThOrdenDirective } from '../../shared/ui/th-orden.directive';
 import { ImportacionService } from '../importacion/importacion.service';
@@ -152,7 +158,7 @@ const FILTROS_INICIALES: FiltrosCasos = {
 
 const ORDENES = [
   { valor: 'risk', etiqueta: 'Riesgo (Alto → Bajo)' },
-  { valor: 'recent', etiqueta: 'Fecha (más reciente)' },
+  { valor: 'recent', etiqueta: 'Última modificación' },
   { valor: 'priority', etiqueta: 'Prioridad (Urgente → Bajo)' },
 ] as const;
 
@@ -161,7 +167,7 @@ const ORDENES = [
  * archivados al final (los ordena el servidor). Es sólo el valor por defecto:
  * `?orden=…` sigue mandando para que la URL compartida reproduzca la vista.
  */
-const ORDEN_INICIAL = 'risk';
+const ORDEN_INICIAL = 'recent';
 
 /**
  * Sólo los órdenes que ofrece el desplegable. Un `?orden=` vacío —o un valor
@@ -170,6 +176,17 @@ const ORDEN_INICIAL = 'risk';
  */
 function ordenDe(valor: string | null): string {
   return ORDENES.some((opcion) => opcion.valor === valor) ? (valor as string) : ORDEN_INICIAL;
+}
+
+/**
+ * `sort` efectivo que viaja a la API. El orden alfabético manda; el orden
+ * heredado (`risk`/`priority`) sólo aplica cuando no hay `sort`. El valor
+ * `recent` viaja vacío para que el servidor aplique su orden por defecto
+ * (última modificación).
+ */
+function sortEfectivo(filtros: FiltrosCasos): string {
+  if (filtros.sort) return filtros.sort;
+  return filtros.orden === ORDEN_INICIAL ? '' : filtros.orden;
 }
 
 /**
@@ -307,6 +324,7 @@ function aConteos(bruto: unknown): ConteosCasos {
     CasoVistaPreviaComponent,
     ThOrdenDirective,
     BotonAccionComponent,
+    OrdenListadoComponent,
   ],
   templateUrl: './casos.page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -377,19 +395,13 @@ function aConteos(bruto: unknown): ConteosCasos {
       flex: none;
     }
 
-    /* Anchos máximos en %: ningún grupo de chips debe empujar la búsqueda.
-       Los chips de riesgo necesitan más sitio (hay uno por nivel) que el
-       interruptor Casos/Mesas. */
+    /* Anchos máximos en %: ningún grupo de chips debe empujar la búsqueda. */
     .barra-filtros-casos > .tab-bar {
       max-width: 34%;
     }
 
     .barra-filtros-casos > .chips-riesgo {
       max-width: 40%;
-    }
-
-    .barra-filtros-casos > .chips-espacio {
-      max-width: 22%;
     }
 
     .barra-filtros-casos > .avanzado-enlace {
@@ -407,7 +419,6 @@ function aConteos(bruto: unknown): ConteosCasos {
     @media (max-width: 760px) {
       .barra-filtros-casos > .tab-bar,
       .barra-filtros-casos > .chips-riesgo,
-      .barra-filtros-casos > .chips-espacio,
       .barra-filtros-casos > .avanzado-enlace {
         max-width: none;
       }
@@ -604,6 +615,9 @@ export class CasosPage {
   readonly ordenes = ORDENES;
   readonly modo = signal<ModoVista>('tarjetas');
 
+  private readonly senalRecienCreado = crearSenalRecienCreado();
+  readonly recienCreado = this.senalRecienCreado.recienCreado;
+
   /**
    * Filtros secundarios: nivel de conflictividad, resueltos, alcance y orden. Se
    * despliegan con «Búsqueda avanzada» para que la barra de entrada quede corta:
@@ -766,15 +780,24 @@ export class CasosPage {
   /** Chip «Resueltos» de la búsqueda avanzada. */
   readonly resueltosActivo = computed(() => this.filtros().estado === ESTADO_RESUELTO);
 
+  /** Orden del selector de la barra: se deduce del `sort` vigente. */
+  readonly ordenListado = computed(() => ordenListadoDeSort(this.filtros().sort, 'titulo'));
+
   /**
-   * ¿Hay algún filtro secundario puesto? El ámbito no cuenta: llega de
-   * Preferencias y estaría siempre activo.
+   * Cuántos filtros de la búsqueda avanzada están activos. El ámbito no cuenta:
+   * llega de Preferencias y estaría siempre activo.
    */
   readonly filtrosAvanzadosActivos = computed(() => {
     const filtros = this.filtros();
-    return Boolean(
-      filtros.nivel || filtros.estado === ESTADO_RESUELTO || filtros.orden !== ORDEN_INICIAL,
-    );
+    let activos = 0;
+    if (filtros.riesgo) activos += 1;
+    if (filtros.nivel) activos += 1;
+    if (filtros.estado) activos += 1;
+    if (filtros.priorizado) activos += 1;
+    if (filtros.sectorista) activos += 1;
+    if (filtros.region || (filtros.regiones && !filtros.usaAmbito)) activos += 1;
+    if (filtros.sinRegion) activos += 1;
+    return activos;
   });
 
   /**
@@ -796,7 +819,7 @@ export class CasosPage {
       sectorista: filtros.sectorista,
       sinregion: filtros.sinRegion ? 'true' : '',
       espacio: filtros.espacio,
-      sort: filtros.sort || filtros.orden,
+      sort: sortEfectivo(filtros),
     });
   });
 
@@ -842,7 +865,7 @@ export class CasosPage {
         sectorista: filtros.sectorista,
         sinregion: filtros.sinRegion ? 'true' : '',
         espacio: filtros.espacio,
-        sort: filtros.sort || filtros.orden,
+        sort: sortEfectivo(filtros),
         anulados: filtros.ver === 'anulados' ? 'true' : '',
         conteos: 'true',
       });
@@ -902,8 +925,8 @@ export class CasosPage {
 
   /** Orden en el servidor: `sort=columna:asc|desc` sobre todos los registros. */
   readonly orden = crearOrdenServidorUrl({
-    leer: () => this.filtros().sort || this.filtros().orden,
-    escribir: (sort) => void this.actualizar({ sort, pagina: 1 }),
+    leer: () => sortEfectivo(this.filtros()),
+    escribir: (sort) => void this.actualizar({ sort, orden: ORDEN_INICIAL, pagina: 1 }),
     legado: {
       risk: { clave: 'riesgo', direccion: 'desc' },
       recent: { clave: 'inicio', direccion: 'desc' },
@@ -999,39 +1022,23 @@ export class CasosPage {
     this.actualizar({ riesgo: valor, pagina: 1 });
   }
 
-  /**
-   * Switch «Casos / Mesas de diálogo». Al entrar en mesas se limpian los filtros
-   * que no las describen —riesgo, nivel, territorio y sectorista— para que el
-   * listado no aparezca vacío por un filtro heredado de la vista de casos. La
-   * búsqueda por palabra sí se conserva: sirve para localizar una mesa por su
-   * nombre o por su código `MD-`.
-   */
-  seleccionarEspacio(valor: 'casos' | 'mesas'): void {
-    if (valor === 'mesas') {
-      this.actualizar({
-        espacio: 'mesas',
-        riesgo: '',
-        nivel: '',
-        region: '',
-        sinRegion: false,
-        sectorista: '',
-        estado: '',
-        abiertos: true,
-        pagina: 1,
-      });
-      return;
-    }
-    this.actualizar({ espacio: '', pagina: 1 });
-  }
-
   cambiarAlcance(evento: Event): void {
     const valor = (evento.target as HTMLSelectElement).value;
     void this.actualizar({ alcance: valor, pagina: 1 });
   }
 
+  /** Selector de orden de la barra: `sort` manda sobre el orden heredado. */
+  cambiarOrdenListado(valor: string): void {
+    void this.actualizar({
+      sort: sortDeOrdenListado(valor, 'titulo'),
+      orden: ORDEN_INICIAL,
+      pagina: 1,
+    });
+  }
+
   cambiarOrden(evento: Event): void {
     const valor = (evento.target as HTMLSelectElement).value;
-    void this.actualizar({ orden: valor, pagina: 1 });
+    void this.actualizar({ orden: valor, sort: '', pagina: 1 });
   }
 
   cambiarPagina(pagina: number): void {
@@ -1047,8 +1054,14 @@ export class CasosPage {
     clearTimeout(this.temporizadorSectorista);
     void this.router.navigate([], {
       relativeTo: this.ruta,
-      // `ver` no es un filtro: se conserva la pestaña (vigentes o papelera).
-      queryParams: { ver: this.verPapelera() ? 'anulados' : null },
+      // `ver` y `espacio` no son filtros: se conservan la pestaña y la vista.
+      // El orden tampoco es un filtro: se conserva `sort`.
+      queryParams: {
+        ver: this.verPapelera() ? 'anulados' : null,
+        espacio: this.filtros().espacio || null,
+        sort: this.filtros().sort || null,
+      },
+      replaceUrl: true,
     });
   }
 
@@ -1149,6 +1162,7 @@ export class CasosPage {
     this.destruccion.onDestroy(() => {
       clearTimeout(this.temporizador);
       clearTimeout(this.temporizadorSectorista);
+      this.senalRecienCreado.limpiar();
     });
 
     effect(() => {
@@ -1282,6 +1296,7 @@ export class CasosPage {
         this.limpiarDuplicados();
         if (!codigo) {
           this.aviso.set('Caso registrado. Se actualizó el listado.');
+          this.senalRecienCreado.marcar();
           this.recargar();
           return;
         }
@@ -1319,6 +1334,7 @@ export class CasosPage {
         this.aviso.set(
           `Caso ${codigo} registrado, pero no se guardó el descarte de duplicado: ${fallo}`,
         );
+        this.senalRecienCreado.marcar();
         this.recargar();
         return;
       }

@@ -108,7 +108,7 @@ import { TarjetaAccesoComponent } from './tarjeta-acceso.component';
     .view-body {
       display: flex;
       flex-direction: column;
-      gap: 22px;
+      gap: 34px;
       width: 100%;
       max-width: 1420px;
       margin: 0 auto;
@@ -225,7 +225,7 @@ import { TarjetaAccesoComponent } from './tarjeta-acceso.component';
     .inicio-transversal {
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 20px;
     }
 
     .inicio-transversal h2 {

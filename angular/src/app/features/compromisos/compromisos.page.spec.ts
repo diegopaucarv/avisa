@@ -182,7 +182,7 @@ describe('CompromisosPage: sin switch Casos | Espacios de Diálogo', () => {
 describe('CompromisosPage: barra de filtros y búsqueda avanzada', () => {
   afterEach(() => TestBed.resetTestingModule());
 
-  it('deja una sola fila con búsqueda, Región, Estado, Área responsable y Búsqueda avanzada', () => {
+  it('deja una sola fila con búsqueda, orden y Búsqueda avanzada', () => {
     const fixture = montar();
     const http = TestBed.inject(HttpTestingController);
     responderPendientes(http);
@@ -196,19 +196,42 @@ describe('CompromisosPage: barra de filtros y búsqueda avanzada', () => {
     expect(input.getAttribute('placeholder')).toBe('Buscar compromiso');
     expect(input.getAttribute('aria-label')).toBe('Buscar compromiso');
 
+    expect(barra.querySelector('app-orden-listado')).not.toBeNull();
     const selects = Array.from(barra.children).filter((hijo) =>
       hijo.classList.contains('select-filter'),
     );
-    expect(selects.length).toBe(3);
-    expect(barra.textContent).toContain('Región');
-    expect(barra.textContent).toContain('Estado');
-    expect(barra.textContent).toContain('Área responsable');
+    expect(selects.length).toBe(0);
     expect(barra.textContent).toContain('Búsqueda avanzada');
+    expect(barra.textContent).not.toContain('Región');
+    expect(barra.textContent).not.toContain('Estado');
+    expect(barra.textContent).not.toContain('Área responsable');
 
     expect(barra.querySelector('.busqueda-avanzada-panel')).toBeNull();
     expect(barra.textContent).not.toContain('Tipo de compromiso');
     expect(host.textContent).not.toContain('Nueva acción sensible');
     expect(host.textContent).not.toContain('Nuevo compromiso multisectorial');
+  });
+
+  it('ordena por última modificación por defecto y envía sort=compromiso:asc al elegir alfabético', () => {
+    const fixture = montar();
+    const http = TestBed.inject(HttpTestingController);
+    const urls = responderPendientes(http);
+
+    const peticiones = urls.filter((url) => url.includes('/v1/commitments'));
+    expect(peticiones.length).toBeGreaterThan(0);
+    for (const url of peticiones) expect(url).not.toContain('sort=');
+    expect(fixture.componentInstance.ordenListado()).toBe('recent');
+
+    fixture.componentInstance.cambiarOrdenListado('alfabetico');
+
+    const navigate = TestBed.inject(Router).navigate as ReturnType<typeof vi.fn>;
+    expect(navigate).toHaveBeenCalled();
+    const [, opciones] = navigate.mock.calls.at(-1) as [
+      unknown,
+      { queryParams: Record<string, unknown> },
+    ];
+    expect(opciones.queryParams['sort']).toBe('compromiso:asc');
+    expect(opciones.queryParams['pagina']).toBeNull();
   });
 
   it('abre la búsqueda avanzada con los filtros adicionales y cierra al elegir', () => {
@@ -230,6 +253,10 @@ describe('CompromisosPage: barra de filtros y búsqueda avanzada', () => {
     const panel = host.querySelector('.busqueda-avanzada-panel') as HTMLElement;
     expect(panel).not.toBeNull();
     for (const texto of [
+      'Región',
+      'Estado',
+      'Área responsable',
+      'Vigentes',
       'Tipo de compromiso',
       'Origen',
       'Priorizado',

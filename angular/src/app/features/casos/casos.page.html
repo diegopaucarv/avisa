@@ -63,57 +63,10 @@
       />
     </label>
 
-    <div
-      class="tab-bar chips-en-linea chips-riesgo"
-      role="group"
-      aria-label="Filtrar casos por nivel de riesgo"
-    >
-      @for (opcion of riesgos(); track opcion.valor) {
-        <button
-          type="button"
-          class="tab-button"
-          [class.active]="filtros().riesgo === opcion.valor"
-          [attr.aria-pressed]="filtros().riesgo === opcion.valor"
-          (click)="seleccionarRiesgo(opcion.valor)"
-        >
-          {{ opcion.etiqueta }}
-        </button>
-      }
-      <button
-        type="button"
-        class="tab-button"
-        [class.active]="filtros().riesgo === ''"
-        [attr.aria-pressed]="filtros().riesgo === ''"
-        (click)="seleccionarRiesgo('')"
-      >
-        Todos
-      </button>
-    </div>
-
-    <div
-      class="tab-bar chips-en-linea chips-espacio"
-      role="group"
-      aria-label="Alternar entre casos y espacios de diálogo"
-    >
-      <button
-        type="button"
-        class="tab-button"
-        [class.active]="filtros().espacio !== 'mesas'"
-        [attr.aria-pressed]="filtros().espacio !== 'mesas'"
-        (click)="seleccionarEspacio('casos')"
-      >
-        Casos
-      </button>
-      <button
-        type="button"
-        class="tab-button"
-        [class.active]="filtros().espacio === 'mesas'"
-        [attr.aria-pressed]="filtros().espacio === 'mesas'"
-        (click)="seleccionarEspacio('mesas')"
-      >
-        Espacios de Diálogo
-      </button>
-    </div>
+    <app-orden-listado
+      [valor]="ordenListado()"
+      (cambio)="cambiarOrdenListado($event)"
+    />
 
     <button
       type="button"
@@ -123,14 +76,41 @@
       (click)="alternarAvanzado()"
     >
       Búsqueda avanzada
-      @if (filtrosAvanzadosActivos()) {
-        <strong>· activos</strong>
+      @if (filtrosAvanzadosActivos() > 0) {
+        <strong>· {{ filtrosAvanzadosActivos() }}</strong>
       }
     </button>
   </div>
 
-  @if (avanzado() || filtrosAvanzadosActivos()) {
+  @if (avanzado()) {
     <div class="filter-bar filter-bar-wrap" id="filtros-avanzados">
+      <div
+        class="tab-bar chips-en-linea chips-riesgo"
+        role="group"
+        aria-label="Filtrar casos por nivel de riesgo"
+      >
+        @for (opcion of riesgos(); track opcion.valor) {
+          <button
+            type="button"
+            class="tab-button"
+            [class.active]="filtros().riesgo === opcion.valor"
+            [attr.aria-pressed]="filtros().riesgo === opcion.valor"
+            (click)="seleccionarRiesgo(opcion.valor)"
+          >
+            {{ opcion.etiqueta }}
+          </button>
+        }
+        <button
+          type="button"
+          class="tab-button"
+          [class.active]="filtros().riesgo === ''"
+          [attr.aria-pressed]="filtros().riesgo === ''"
+          (click)="seleccionarRiesgo('')"
+        >
+          Todos
+        </button>
+      </div>
+
       <label class="select-filter">
         Nivel de conflictividad
         <select
@@ -283,7 +263,7 @@
         </thead>
         <tbody>
           @for (caso of filasVisibles(); track caso.codigo) {
-            <tr>
+            <tr [class.item-nuevo]="recienCreado() && $first">
               <td class="celda-caso">
                 <a
                   class="caso-codigo"
@@ -317,6 +297,7 @@
         <button
           type="button"
           class="case-card"
+          [class.item-nuevo]="recienCreado() && $first"
           [attr.aria-label]="'Abrir la vista previa del caso ' + caso.codigo + ': ' + caso.titulo"
           (click)="abrirVistaPrevia(caso, $event)"
         >
@@ -390,7 +371,11 @@
           La fila abre la vista previa y no navega: los enlaces internos (código
           y relaciones) cortan la propagación para no abrir el panel de paso.
         -->
-            <tr class="case-row-clickable" (click)="abrirVistaPrevia(caso, $event)">
+            <tr
+              class="case-row-clickable"
+              [class.item-nuevo]="recienCreado() && $first"
+              (click)="abrirVistaPrevia(caso, $event)"
+            >
               <td class="col-seleccion" (click)="$event.stopPropagation()">
                 <input
                   type="checkbox"

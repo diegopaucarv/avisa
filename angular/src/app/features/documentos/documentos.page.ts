@@ -3,10 +3,13 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  ElementRef,
+  afterRenderEffect,
   computed,
   effect,
   inject,
   signal,
+  viewChild,
 } from '@angular/core';
 import { toSignal, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -35,8 +38,14 @@ import { esRegistro, lista } from '../../dominio/mapeo';
 import { BarraSeleccionComponent } from '../../shared/ui/barra-seleccion.component';
 import { IconoComponent } from '../../shared/ui/icono.component';
 
+import {
+  OrdenListadoComponent,
+  ordenListadoDeSort,
+  sortDeOrdenListado,
+} from '../../shared/ui/orden-listado.component';
 import { crearOrdenServidorUrl } from '../../shared/ui/orden-tabla';
 import { PaginacionComponent } from '../../shared/ui/paginacion.component';
+import { crearSenalRecienCreado } from '../../shared/ui/recien-creado';
 import { SeleccionTabla } from '../../shared/ui/seleccion-tabla';
 import {
   CeldaTablaDirectiva,
@@ -51,7 +60,6 @@ import {
 } from '../../shared/ui/anular-panel.component';
 import {
   FILTROS_ESTADO,
-  ORDENES_DOCUMENTO,
   aDocumento,
   aDetalleDocumento,
   aNormativa,
@@ -140,6 +148,7 @@ function esBolsaOtros(opcion: OpcionCatalogo): boolean {
   selector: 'app-documentos',
   imports: [
     IconoComponent,
+    OrdenListadoComponent,
     PaginacionComponent,
     DocumentoPanelComponent,
     AnularPanelComponent,
@@ -374,7 +383,6 @@ export class DocumentosPage {
   readonly puedeVerPapelera = this.capacidades.puedeEliminar;
 
   readonly estados = FILTROS_ESTADO;
-  readonly ordenes = ORDENES_DOCUMENTO;
 
   private readonly parametros = toSignal(
     this.ruta.queryParamMap.pipe(
@@ -436,6 +444,32 @@ export class DocumentosPage {
 
   /** `?ver=anulados`: el listado muestra la papelera. */
   readonly verPapelera = computed(() => this.filtros().ver === 'anulados');
+
+  /** Opción del selector de orden estándar (reciente / alfabético). */
+  readonly ordenListado = computed(() => ordenListadoDeSort(this.filtros().sort, 'titulo'));
+
+  /** Desplegable de «Búsqueda avanzada»: todos los filtros viven dentro del panel. */
+  readonly avanzadaAbierta = signal(false);
+
+  /** Filtros del panel avanzado activos (tipo, estado, región, caso y papelera). */
+  readonly filtrosAvanzadosActivos = computed(() => {
+    const filtros = this.filtros();
+    let activos = 0;
+    if (filtros.tipo) activos += 1;
+    if (filtros.estado) activos += 1;
+    if (filtros.caso) activos += 1;
+    if (filtros.region || (filtros.regiones && !filtros.usaAmbito)) activos += 1;
+    if (filtros.ver === 'anulados') activos += 1;
+    return activos;
+  });
+
+  private readonly senalRecienCreado = crearSenalRecienCreado();
+  readonly recienCreado = this.senalRecienCreado.recienCreado;
+
+  /** Host de la tabla activa: permite marcar la primera fila tras un alta. */
+  private readonly tablaListado = viewChild<ElementRef<HTMLElement>, ElementRef<HTMLElement>>('tablaListado', {
+    read: ElementRef,
+  });
 
   /** Vista del listado: árbol del RAG (por defecto) o tabla operativa. */
   readonly vista = signal<'arbol' | 'tabla'>('arbol');
@@ -755,7 +789,23 @@ export class DocumentosPage {
   private temporizador?: ReturnType<typeof setTimeout>;
 
   constructor() {
-    this.destruccion.onDestroy(() => clearTimeout(this.temporizador));
+    this.destruccion.onDestroy(() => {
+      clearTimeout(this.temporizador);
+      this.senalRecienCreado.limpiar();
+    });
+    // `app-tabla` pinta sus filas internamente: se marca la primera fila visible
+    // con `.item-nuevo` cuando el listado se recarga tras un alta.
+    afterRenderEffect(() => {
+      const activo = this.recienCreado();
+      const filas = this.filasVisibles();
+      const host = this.tablaListado()?.nativeElement;
+      if (!host) return;
+      for (const fila of host.querySelectorAll('tbody tr.item-nuevo')) {
+        fila.classList.remove('item-nuevo');
+      }
+      if (!activo || filas.length === 0) return;
+      host.querySelector('tbody tr')?.classList.add('item-nuevo');
+    });
     effect(() => {
       if (this.registroSolicitado() !== 'documento') return;
       this.abrirAlta();
@@ -822,11 +872,12 @@ export class DocumentosPage {
     this.altaAbierta.set(false);
     const etiqueta = documento.codigo || documento.titulo || 'nuevo';
     this.avisoCreacion.set(`Documento ${etiqueta} registrado.`);
+    this.senalRecienCreado.marcar();
     if (this.verPapelera()) {
       void this.actualizar({ ver: 'activos', pagina: 1 });
       return;
     }
-    this.alActualizar();
+    this.recargarListado();
   }
 
   cerrarPanel(): void {
@@ -1005,8 +1056,16 @@ export class DocumentosPage {
     void this.actualizar({ region: valor, regiones: '', pagina: 1 });
   }
 
-  cambiarOrden(evento: Event): void {
-    void this.actualizar({ orden: this.valorDe(evento), sort: '', pagina: 1 });
+  cambiarOrdenListado(valor: string): void {
+    void this.actualizar({
+      sort: sortDeOrdenListado(valor, 'titulo'),
+      orden: 'recent',
+      pagina: 1,
+    });
+  }
+
+  alternarAvanzada(): void {
+    this.avanzadaAbierta.update((abierto) => !abierto);
   }
 
   /** Cambia entre activos y papelera; reinicia a la primera página y cierra el panel. */
@@ -1029,8 +1088,21 @@ export class DocumentosPage {
     clearTimeout(this.temporizador);
     void this.router.navigate([], {
       relativeTo: this.ruta,
-      // `ver` no es un filtro: se conserva la pestaña (activos o papelera).
-      queryParams: { ver: this.verPapelera() ? 'anulados' : null },
+      // La papelera es un filtro más del panel avanzado: se limpia con el resto.
+      // El orden no es un filtro: no se toca.
+      queryParams: {
+        q: null,
+        tipo: null,
+        estado: null,
+        caso: null,
+        region: null,
+        regiones: null,
+        orden: null,
+        ver: null,
+        pagina: null,
+        tamano: null,
+      },
+      queryParamsHandling: 'merge',
       replaceUrl: true,
     });
   }

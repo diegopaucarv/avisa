@@ -18,41 +18,6 @@
     </div>
   </header>
 
-  <div class="reality-strip" role="group" aria-label="Indicadores de los espacios de diálogo">
-    <button
-      type="button"
-      [attr.aria-pressed]="indicadorActivo() === 'todos'"
-      (click)="filtrarIndicador('todos')"
-    >
-      <b>{{ resumen()?.mesas ?? 0 }}</b>
-      <span>mesas</span>
-    </button>
-    <button
-      type="button"
-      [attr.aria-pressed]="indicadorActivo() === 'vigente'"
-      (click)="filtrarIndicador('vigente')"
-    >
-      <b>{{ resumen()?.vigentes ?? 0 }}</b>
-      <span>vigentes</span>
-    </button>
-    <button
-      type="button"
-      [attr.aria-pressed]="indicadorActivo() === 'porVencer'"
-      (click)="filtrarIndicador('porVencer')"
-    >
-      <b>{{ resumen()?.porVencer ?? 0 }}</b>
-      <span>por vencer</span>
-    </button>
-    <button
-      type="button"
-      [attr.aria-pressed]="indicadorActivo() === 'vencido'"
-      (click)="filtrarIndicador('vencido')"
-    >
-      <b>{{ resumen()?.vencidas ?? 0 }}</b>
-      <span>vencidas</span>
-    </button>
-  </div>
-
   <div class="filter-bar filter-bar-wrap">
     <label class="search-field">
       <app-icono nombre="buscar" [tamano]="14" />
@@ -65,32 +30,93 @@
       />
     </label>
 
-    <label class="select-filter">
-      Vigencia
-      <select aria-label="Filtrar por vigencia" (change)="filtrarVigencia($event)">
-        <option value="" [selected]="!filtros().vigencia">Todas</option>
-        @for (estado of estados; track estado) {
-        <option [value]="estado" [selected]="estado === filtros().vigencia">{{ estado }}</option>
-        }
-      </select>
-    </label>
+    <app-orden-listado [valor]="ordenListado()" (cambio)="cambiarOrdenListado($event)" />
 
-    <label class="select-filter">
-      Naturaleza
-      <select aria-label="Filtrar por naturaleza" (change)="filtrarNaturaleza($event)">
-        <option value="" [selected]="!filtros().naturaleza">Todas</option>
-        @for (naturaleza of naturalezas; track naturaleza) {
-        <option [value]="naturaleza" [selected]="naturaleza === filtros().naturaleza">
-          {{ naturaleza }}
-        </option>
-        }
-      </select>
-    </label>
-
-    <button type="button" class="button-secondary" [disabled]="!hayFiltros()" (click)="limpiar()">
-      Limpiar filtros
+    <button
+      type="button"
+      class="button-secondary"
+      [attr.aria-expanded]="avanzadaAbierta()"
+      aria-controls="filtros-avanzados-mesas"
+      (click)="alternarAvanzada()"
+    >
+      Búsqueda avanzada
+      @if (filtrosAvanzadosActivos() > 0) {
+        <strong>· {{ filtrosAvanzadosActivos() }}</strong>
+      }
     </button>
   </div>
+
+  @if (avanzadaAbierta()) {
+    <div
+      class="panel-avanzado"
+      id="filtros-avanzados-mesas"
+      role="group"
+      aria-label="Búsqueda avanzada de espacios de diálogo"
+    >
+      <div class="reality-strip" role="group" aria-label="Indicadores de los espacios de diálogo">
+        <button
+          type="button"
+          [attr.aria-pressed]="indicadorActivo() === 'todos'"
+          (click)="filtrarIndicador('todos')"
+        >
+          <b>{{ resumen()?.mesas ?? 0 }}</b>
+          <span>mesas</span>
+        </button>
+        <button
+          type="button"
+          [attr.aria-pressed]="indicadorActivo() === 'vigente'"
+          (click)="filtrarIndicador('vigente')"
+        >
+          <b>{{ resumen()?.vigentes ?? 0 }}</b>
+          <span>vigentes</span>
+        </button>
+        <button
+          type="button"
+          [attr.aria-pressed]="indicadorActivo() === 'porVencer'"
+          (click)="filtrarIndicador('porVencer')"
+        >
+          <b>{{ resumen()?.porVencer ?? 0 }}</b>
+          <span>por vencer</span>
+        </button>
+        <button
+          type="button"
+          [attr.aria-pressed]="indicadorActivo() === 'vencido'"
+          (click)="filtrarIndicador('vencido')"
+        >
+          <b>{{ resumen()?.vencidas ?? 0 }}</b>
+          <span>vencidas</span>
+        </button>
+      </div>
+
+      <div class="filter-bar filter-bar-wrap">
+        <label class="select-filter">
+          Vigencia
+          <select aria-label="Filtrar por vigencia" (change)="filtrarVigencia($event)">
+            <option value="" [selected]="!filtros().vigencia">Todas</option>
+            @for (estado of estados; track estado) {
+            <option [value]="estado" [selected]="estado === filtros().vigencia">{{ estado }}</option>
+            }
+          </select>
+        </label>
+
+        <label class="select-filter">
+          Naturaleza
+          <select aria-label="Filtrar por naturaleza" (change)="filtrarNaturaleza($event)">
+            <option value="" [selected]="!filtros().naturaleza">Todas</option>
+            @for (naturaleza of naturalezas; track naturaleza) {
+            <option [value]="naturaleza" [selected]="naturaleza === filtros().naturaleza">
+              {{ naturaleza }}
+            </option>
+            }
+          </select>
+        </label>
+
+        <button type="button" class="button-secondary" [disabled]="!hayFiltros()" (click)="limpiar()">
+          Limpiar filtros
+        </button>
+      </div>
+    </div>
+  }
 
   <app-mesas-graficos />
 
@@ -101,6 +127,7 @@
   </div>
   } @else {
   <app-tabla
+    #tablaListado
     [columnas]="columnas"
     [filas]="mesas()"
     [cargando]="cargando()"

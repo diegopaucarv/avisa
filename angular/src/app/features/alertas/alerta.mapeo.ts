@@ -135,7 +135,7 @@ export const FILTROS_ESTADO_ALERTA = [
 ] as const;
 
 export const ORDENES_ALERTA: readonly { valor: string; etiqueta: string }[] = [
-  { valor: 'recent', etiqueta: 'Fecha de reporte (más reciente)' },
+  { valor: 'recent', etiqueta: 'Última modificación' },
   { valor: 'riesgo', etiqueta: 'Riesgo (alto primero)' },
 ];
 

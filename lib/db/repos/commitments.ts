@@ -1054,7 +1054,7 @@ function ordenCompromisos(sort: string | undefined): string {
   return parsearOrden(
     sort,
     SORTS_COMPROMISOS,
-    "cmp.fecha_inicio desc nulls last, cmp.codigo_compromiso",
+    "cmp.fecha_ultima_actualizacion desc nulls last, cmp.codigo_compromiso asc",
     { desempate: "cmp.codigo_compromiso asc" },
   );
 }

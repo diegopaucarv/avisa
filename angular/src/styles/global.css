@@ -7632,3 +7632,30 @@ html[data-theme='dark'] .avisa-sidebar .side-nav-pending:hover {
   color: var(--amber);
   font-weight: 700;
 }
+
+/* ── Elemento recién creado en un listado ──────────────────────────────────
+ * La vista aplica `.item-nuevo` al primer elemento tras un alta. Como los
+ * listados se ordenan por última modificación, ese primer elemento es el nuevo.
+ * La animación es suave y sólo usa `opacity`, `transform` y `box-shadow`.
+ */
+.item-nuevo {
+  animation: item-nuevo-entra 900ms var(--modal-curva) backwards;
+}
+
+@keyframes item-nuevo-entra {
+  0% {
+    opacity: 0;
+    transform: translateY(-8px);
+    box-shadow: 0 0 0 3px var(--blue-pale);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(0);
+    box-shadow: 0 0 0 3px var(--blue-pale);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+    box-shadow: 0 0 0 0 transparent;
+  }
+}

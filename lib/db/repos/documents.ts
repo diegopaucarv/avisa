@@ -30,6 +30,7 @@ const DOCUMENT_SELECT = `
   d.codigo,
   d.titulo,
   to_char(d.fecha, 'YYYY-MM-DD') as fecha,
+  d.updated_at as updated_at,
   td.codigo as tipo,
   td.nombre as tipo_nombre,
   td.anexo_numero,
@@ -117,6 +118,8 @@ export type DocumentListItem = {
   codigo: string | null;
   titulo: string | null;
   fecha: string | null;
+  /** Última modificación en ISO 8601; orden por defecto de los listados. */
+  updatedAt: string | null;
   tipo: string | null;
   tipoNombre: string | null;
   anexoNumero: number | null;
@@ -214,7 +217,7 @@ export type DocumentTreeResult = {
 };
 
 const SORTS: Record<string, string> = {
-  recent: "d.fecha desc nulls last, d.codigo",
+  recent: "d.updated_at desc nulls last, d.codigo asc",
   code: "d.codigo",
 };
 
@@ -258,6 +261,7 @@ function mapDocument(row: Record<string, unknown>): DocumentListItem {
     codigo: row.codigo as string | null,
     titulo: row.titulo as string | null,
     fecha: row.fecha as string | null,
+    updatedAt: isoOrNull(row.updated_at),
     tipo: row.tipo as string | null,
     tipoNombre: row.tipo_nombre as string | null,
     anexoNumero: row.anexo_numero as number | null,

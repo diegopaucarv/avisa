@@ -187,7 +187,7 @@ export async function listarReuniones(
   const total = totalRes.rows[0]?.total ?? 0;
 
   const offset = (page - 1) * pageSize;
-  const order = parsearOrden(query.sort, SORTS_REUNIONES, "r.fecha desc, r.id", {
+  const order = parsearOrden(query.sort, SORTS_REUNIONES, "r.updated_at desc nulls last, r.fecha desc, r.id", {
     desempate: "r.id asc",
   });
   const { rows } = await client.query<FilaReunion>(

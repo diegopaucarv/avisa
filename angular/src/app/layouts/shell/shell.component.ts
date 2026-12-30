@@ -557,11 +557,7 @@ export class ShellComponent {
       else grupos.push({ etiqueta: 'ADMINISTRACIÓN', enlaces: [...nuevos] });
     }
 
-    // La búsqueda transversal se muestra como acceso directo bajo «Inicio»,
-    // no como un grupo propio de la barra lateral.
-    return grupos.filter(
-      (grupo) => grupo.enlaces.length > 0 && grupo.etiqueta !== 'BÚSQUEDA',
-    );
+    return grupos.filter((grupo) => grupo.enlaces.length > 0);
   });
 
   /** Título de pestaña a partir de `data.titulo` de la ruta activa. */

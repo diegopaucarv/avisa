@@ -186,10 +186,10 @@ const SORTS_ACTORES: Record<string, string> = {
 
 function ordenActores(sort: string | undefined): string {
   const valor = (sort ?? "").trim();
-  if (!valor) return "a.nombre_actual asc, a.actor_uid asc";
+  if (!valor) return "a.updated_at desc nulls last, a.nombre_actual asc, a.actor_uid asc";
   if (valor === "name") return "a.nombre_actual asc, a.actor_uid asc";
-  if (valor === "recent") return "a.updated_at desc, a.nombre_actual asc, a.actor_uid asc";
-  return parsearOrden(valor, SORTS_ACTORES, "a.nombre_actual asc, a.actor_uid asc", {
+  if (valor === "recent") return "a.updated_at desc nulls last, a.nombre_actual asc, a.actor_uid asc";
+  return parsearOrden(valor, SORTS_ACTORES, "a.updated_at desc nulls last, a.nombre_actual asc, a.actor_uid asc", {
     desempate: "a.actor_uid asc",
   });
 }

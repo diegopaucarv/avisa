@@ -35,7 +35,13 @@ import { BarraSeleccionComponent } from '../../shared/ui/barra-seleccion.compone
 import { BotonAccionComponent } from '../../shared/ui/boton-accion.component';
 
 import { IconoComponent } from '../../shared/ui/icono.component';
+import {
+  OrdenListadoComponent,
+  ordenListadoDeSort,
+  sortDeOrdenListado,
+} from '../../shared/ui/orden-listado.component';
 import { crearOrdenServidorUrl } from '../../shared/ui/orden-tabla';
+import { crearSenalRecienCreado } from '../../shared/ui/recien-creado';
 import { PaginacionComponent } from '../../shared/ui/paginacion.component';
 import { ThOrdenDirective } from '../../shared/ui/th-orden.directive';
 import {
@@ -123,6 +129,7 @@ const SIN_MEMBRESIAS: MembresiaActor[] = [];
     ListaAsistenciaComponent,
     EnviarMensajeComponent,
     ThOrdenDirective,
+    OrdenListadoComponent,
   ],
   templateUrl: './actores.page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -317,6 +324,33 @@ const SIN_MEMBRESIAS: MembresiaActor[] = [];
       font-size: 12px;
     }
 
+    .filtro-avanzado {
+      position: relative;
+      margin-left: auto;
+    }
+
+    .filtro-avanzado .avanzado-enlace {
+      white-space: nowrap;
+    }
+
+    .panel-avanzado {
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      z-index: 40;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 8px 10px;
+      width: max-content;
+      max-width: min(560px, calc(100vw - 32px));
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--paper);
+      box-shadow: 0 12px 32px rgb(26 43 62 / 14%);
+    }
+
     @media (max-width: 720px) {
       .view-body {
         padding: 18px 16px 88px;
@@ -418,6 +452,22 @@ export class ActoresPage {
     leer: () => this.filtros().sort,
     escribir: (sort) => void this.actualizar({ sort, pagina: 1 }),
   });
+
+  /** Orden estándar del listado: última modificación (por defecto) o alfabético. */
+  readonly ordenListado = computed(() => ordenListadoDeSort(this.filtros().sort, 'nombre'));
+
+  /** Panel de filtros avanzados: cerrado por defecto. */
+  readonly filtrosAvanzadosAbiertos = signal(false);
+
+  /** Cuántos filtros avanzados están activos. */
+  readonly filtrosAvanzadosActivos = computed(() => {
+    const filtros = this.filtros();
+    return [filtros.tipo, filtros.region, filtros.porCompletar].filter(Boolean).length;
+  });
+
+  private readonly senalRecienCreado = crearSenalRecienCreado();
+  /** Marca el primer elemento tras un alta para animarlo. */
+  readonly recienCreado = this.senalRecienCreado.recienCreado;
 
   readonly filasVisibles = computed(() => this.actores());
 
@@ -596,6 +646,7 @@ export class ActoresPage {
     this.destruccion.onDestroy(() => {
       clearTimeout(this.temporizadorBusqueda);
       clearTimeout(this.temporizadorCopiado);
+      this.senalRecienCreado.limpiar();
     });
     // La búsqueda global llega con `?abrir=<uid>`: se pide el actor y se abre el
     // panel aunque su fila no esté en la página visible.
@@ -701,6 +752,7 @@ export class ActoresPage {
   alCrearActor(actor: ActorDirectorio): void {
     this.altaNaturaleza.set(null);
     this.listado.recargar();
+    this.senalRecienCreado.marcar();
     this.abrir(actor);
   }
 
@@ -777,6 +829,14 @@ export class ActoresPage {
     }, 300);
   }
 
+  alternarFiltrosAvanzados(): void {
+    this.filtrosAvanzadosAbiertos.update((abierto) => !abierto);
+  }
+
+  cambiarOrdenListado(valor: string): void {
+    void this.actualizar({ sort: sortDeOrdenListado(valor, 'nombre'), pagina: 1 });
+  }
+
   cambiarTipo(evento: Event): void {
     const valor = (evento.target as HTMLSelectElement).value;
     void this.actualizar({ tipo: valor, pagina: 1 });
@@ -805,7 +865,9 @@ export class ActoresPage {
     this.cerrarPanel();
     void this.router.navigate([], {
       relativeTo: this.ruta,
-      queryParams: {},
+      // El orden no es un filtro: se conserva `sort`.
+      queryParams: { sort: this.filtros().sort || null },
+      replaceUrl: true,
     });
   }
 

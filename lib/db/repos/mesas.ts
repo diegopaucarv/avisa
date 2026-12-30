@@ -439,7 +439,7 @@ export async function listMesas(
     ...SORTS_MESAS,
     compromisos: compromisosSql,
   };
-  const order = parsearOrden(filtros.sort, sorts, "m.codigo asc", {
+  const order = parsearOrden(filtros.sort, sorts, "m.updated_at desc nulls last, m.codigo asc", {
     desempate: "m.id asc",
   });
 

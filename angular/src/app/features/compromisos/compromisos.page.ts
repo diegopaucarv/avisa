@@ -4,6 +4,7 @@ import {
   Component,
   DestroyRef,
   ElementRef,
+  afterRenderEffect,
   computed,
   effect,
   inject,
@@ -42,8 +43,14 @@ import { BarraSeleccionComponent } from '../../shared/ui/barra-seleccion.compone
 
 import { GlosarioComponent } from '../../shared/ui/glosario.component';
 import { IconoComponent } from '../../shared/ui/icono.component';
+import {
+  OrdenListadoComponent,
+  ordenListadoDeSort,
+  sortDeOrdenListado,
+} from '../../shared/ui/orden-listado.component';
 import { crearOrdenServidorUrl } from '../../shared/ui/orden-tabla';
 import { PaginacionComponent } from '../../shared/ui/paginacion.component';
+import { crearSenalRecienCreado } from '../../shared/ui/recien-creado';
 import { SeleccionTabla } from '../../shared/ui/seleccion-tabla';
 import {
   CeldaTablaDirectiva,
@@ -294,6 +301,7 @@ function isoAyer(): string {
 
     TablaComponent,
     CeldaTablaDirectiva,
+    OrdenListadoComponent,
   ],
   templateUrl: './compromisos.page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -1213,6 +1221,17 @@ export class CompromisosPage {
   /** Selección de la tabla (página visible) para exportar o anular en lote. */
   readonly seleccion = new SeleccionTabla();
 
+  private readonly senalRecienCreado = crearSenalRecienCreado();
+  readonly recienCreado = this.senalRecienCreado.recienCreado;
+
+  /** Host de la tabla activa: permite marcar la primera fila tras un alta. */
+  private readonly tablaListado = viewChild<ElementRef<HTMLElement>, ElementRef<HTMLElement>>('tablaListado', {
+    read: ElementRef,
+  });
+
+  /** Orden del selector de la barra: se deduce del `sort` vigente. */
+  readonly ordenListado = computed(() => ordenListadoDeSort(this.filtros().sort, 'compromiso'));
+
   /** Orden en el servidor: `sort=columna:asc|desc` sobre todos los registros. */
   readonly orden = crearOrdenServidorUrl({
     leer: () => this.filtros().sort,
@@ -1421,6 +1440,11 @@ export class CompromisosPage {
   readonly filtrosAvanzadosActivos = computed(() => {
     const filtros = this.filtros();
     return [
+      filtros.region,
+      filtros.regiones && !filtros.usaAmbito ? filtros.regiones : '',
+      filtros.estado,
+      filtros.unidad,
+      filtros.tab,
       filtros.tipo,
       filtros.origen,
       filtros.priorizado,
@@ -2059,6 +2083,11 @@ export class CompromisosPage {
     void this.actualizar({ tab, pagina: 1 });
   }
 
+  /** Selector de orden de la barra: `sort` vacío deja el orden del servidor. */
+  cambiarOrdenListado(valor: string): void {
+    void this.actualizar({ sort: sortDeOrdenListado(valor, 'compromiso'), pagina: 1 });
+  }
+
   abrirCompartir(compromiso?: Compromiso): void {
     this.compartirCompromisos.set(compromiso ? [compromiso.id] : []);
     this.compartirAbierto.set(true);
@@ -2161,7 +2190,11 @@ export class CompromisosPage {
     void this.router.navigate([], {
       relativeTo: this.ruta,
       // `ver` no es un filtro: se conserva la pestaña (activos o papelera).
-      queryParams: { ver: this.verPapelera() ? 'anulados' : null },
+      // El orden tampoco es un filtro: se conserva `sort`.
+      queryParams: {
+        ver: this.verPapelera() ? 'anulados' : null,
+        sort: this.filtros().sort || null,
+      },
       replaceUrl: true,
     });
   }
@@ -2207,6 +2240,21 @@ export class CompromisosPage {
     inject(DestroyRef).onDestroy(() => {
       clearTimeout(this.temporizador);
       this.escucharBusquedaAvanzada(false);
+      this.senalRecienCreado.limpiar();
+    });
+
+    // `app-tabla` pinta sus filas internamente: se marca la primera fila visible
+    // con `.item-nuevo` cuando el listado se recarga tras un alta.
+    afterRenderEffect(() => {
+      const activo = this.recienCreado();
+      const filas = this.filasVisibles();
+      const host = this.tablaListado()?.nativeElement;
+      if (!host) return;
+      for (const fila of host.querySelectorAll('tbody tr.item-nuevo')) {
+        fila.classList.remove('item-nuevo');
+      }
+      if (!activo || filas.length === 0) return;
+      host.querySelector('tbody tr')?.classList.add('item-nuevo');
     });
 
     effect(() => {
@@ -2286,6 +2334,7 @@ export class CompromisosPage {
   alCrear(): void {
     this.altaAbierta.set(false);
     this.avisoCreacion.set('Compromiso registrado.');
+    this.senalRecienCreado.marcar();
     if (this.verPapelera()) {
       void this.actualizar({ ver: 'activos', pagina: 1 });
       return;

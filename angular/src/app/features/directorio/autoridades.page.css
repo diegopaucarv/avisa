@@ -348,6 +348,33 @@
   font-size: 13px;
 }
 
+.filtro-avanzado {
+  position: relative;
+  margin-left: auto;
+}
+
+.filtro-avanzado .avanzado-enlace {
+  white-space: nowrap;
+}
+
+.panel-avanzado {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 40;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px 10px;
+  width: max-content;
+  max-width: min(560px, calc(100vw - 32px));
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper);
+  box-shadow: 0 12px 32px rgb(26 43 62 / 14%);
+}
+
 @media (max-width: 720px) {
   .view-body {
     padding: 20px 16px 40px;

@@ -52,7 +52,6 @@ describe('navegación por intención', () => {
   it('agrupa los accesos transversales por intención', () => {
     expect(TRANSVERSAL.map((grupo) => grupo.etiqueta)).toEqual([
       'MI ESPACIO',
-      'BÚSQUEDA',
       'AYUDA',
       'PREFERENCIAS',
       'ADMINISTRACIÓN',

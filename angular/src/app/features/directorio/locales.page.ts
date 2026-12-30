@@ -6,6 +6,7 @@ import {
   ElementRef,
   Injector,
   afterNextRender,
+  afterRenderEffect,
   computed,
   inject,
   signal,
@@ -45,7 +46,13 @@ import {
   type DestinatarioMensaje,
 } from '../../shared/ui/mensaje-panel.component';
 import { salirModal } from '../../shared/ui/modal-salida';
+import {
+  OrdenListadoComponent,
+  ordenListadoDeSort,
+  sortDeOrdenListado,
+} from '../../shared/ui/orden-listado.component';
 import { crearOrdenServidorUrl } from '../../shared/ui/orden-tabla';
+import { crearSenalRecienCreado } from '../../shared/ui/recien-creado';
 import { PaginacionComponent } from '../../shared/ui/paginacion.component';
 import { SeleccionTabla } from '../../shared/ui/seleccion-tabla';
 import {
@@ -152,6 +159,7 @@ function aResponsablesDeLocal(bruto: unknown): ResponsableLocal[] {
     LocalModalComponent,
     BotonAccionComponent,
     ModalPanelComponent,
+    OrdenListadoComponent,
   ],
   templateUrl: './locales.page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -753,6 +761,34 @@ function aResponsablesDeLocal(bruto: unknown): ResponsableLocal[] {
       font-size: 12.5px;
     }
 
+    .filtro-avanzado {
+      position: relative;
+      margin-left: auto;
+    }
+
+    .filtro-avanzado .avanzado-enlace {
+      white-space: nowrap;
+    }
+
+    .panel-avanzado {
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      z-index: 40;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 8px 10px;
+      width: max-content;
+      max-width: min(560px, calc(100vw - 32px));
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--paper);
+      box-shadow: 0 12px 32px rgb(26 43 62 / 14%);
+    }
+
+
     @media (max-width: 860px) {
       .modal-cuerpo {
         grid-template-columns: minmax(0, 1fr);
@@ -830,6 +866,27 @@ export class LocalesPage {
   readonly orden = crearOrdenServidorUrl({
     leer: () => this.filtros().sort,
     escribir: (sort) => void this.actualizar({ sort, pagina: 1 }),
+  });
+
+  /** Orden estándar del listado: última modificación (por defecto) o alfabético. */
+  readonly ordenListado = computed(() => ordenListadoDeSort(this.filtros().sort, 'nombre'));
+
+  /** Panel de filtros avanzados: cerrado por defecto. */
+  readonly filtrosAvanzadosAbiertos = signal(false);
+
+  /** Cuántos filtros avanzados están activos. */
+  readonly filtrosAvanzadosActivos = computed(() => {
+    const filtros = this.filtros();
+    return [filtros.disponible].filter(Boolean).length;
+  });
+
+  private readonly senalRecienCreado = crearSenalRecienCreado();
+  /** Marca el primer elemento tras un alta para animarlo. */
+  readonly recienCreado = this.senalRecienCreado.recienCreado;
+
+  /** Host de la tabla: permite marcar la primera fila tras un alta. */
+  private readonly tablaListado = viewChild<ElementRef<HTMLElement>, ElementRef<HTMLElement>>('tablaListado', {
+    read: ElementRef,
   });
 
   /**
@@ -1063,7 +1120,24 @@ export class LocalesPage {
   private temporizadorBusqueda?: ReturnType<typeof setTimeout>;
 
   constructor() {
-    this.destruccion.onDestroy(() => clearTimeout(this.temporizadorBusqueda));
+    this.destruccion.onDestroy(() => {
+      clearTimeout(this.temporizadorBusqueda);
+      this.senalRecienCreado.limpiar();
+    });
+
+    // `app-tabla` pinta sus filas internamente: se marca la primera fila visible
+    // con `.item-nuevo` cuando el listado se recarga tras un alta.
+    afterRenderEffect(() => {
+      const activo = this.recienCreado();
+      const filas = this.filasVisibles();
+      const host = this.tablaListado()?.nativeElement;
+      if (!host) return;
+      for (const fila of host.querySelectorAll('tbody tr.item-nuevo')) {
+        fila.classList.remove('item-nuevo');
+      }
+      if (!activo || filas.length === 0) return;
+      host.querySelector('tbody tr')?.classList.add('item-nuevo');
+    });
 
     if (typeof document !== 'undefined') {
       const alEscape = (evento: KeyboardEvent): void => {
@@ -1111,8 +1185,10 @@ export class LocalesPage {
   }
 
   alGuardarLocal(local: LocalDirectorio): void {
+    const esAlta = this.localEdicion() === null;
     this.cerrarModalLocal();
     this.listado.recargar();
+    if (esAlta) this.senalRecienCreado.marcar();
     this.seleccionado.set(local);
   }
 
@@ -1328,6 +1404,14 @@ export class LocalesPage {
     afterNextRender(() => previo?.focus(), { injector: this.injector });
   }
 
+  alternarFiltrosAvanzados(): void {
+    this.filtrosAvanzadosAbiertos.update((abierto) => !abierto);
+  }
+
+  cambiarOrdenListado(valor: string): void {
+    void this.actualizar({ sort: sortDeOrdenListado(valor, 'nombre'), pagina: 1 });
+  }
+
   buscar(evento: Event): void {
     const valor = (evento.target as HTMLInputElement).value;
     clearTimeout(this.temporizadorBusqueda);
@@ -1353,7 +1437,8 @@ export class LocalesPage {
     this.cerrarPanel();
     void this.router.navigate([], {
       relativeTo: this.ruta,
-      queryParams: {},
+      // El orden no es un filtro: se conserva `sort`.
+      queryParams: { sort: this.filtros().sort || null },
       replaceUrl: true,
     });
   }

@@ -31,28 +31,52 @@
       />
     </label>
 
-    <label class="select-filter">
-      Desde
-      <input
-        type="date"
-        aria-label="Filtrar eventos desde"
-        [value]="filtros().desde"
-        (change)="cambiarDesde($event)"
-      />
-    </label>
+    <app-orden-listado [valor]="ordenListado()" (cambio)="cambiarOrdenListado($event)" />
 
-    <label class="select-filter">
-      Hasta
-      <input
-        type="date"
-        aria-label="Filtrar eventos hasta"
-        [value]="filtros().hasta"
-        (change)="cambiarHasta($event)"
-      />
-    </label>
-
-    <button type="button" class="button-secondary" (click)="limpiar()">Limpiar filtros</button>
+    <button
+      type="button"
+      class="button-secondary"
+      [attr.aria-expanded]="avanzadaAbierta()"
+      aria-controls="filtros-avanzados-eventos"
+      (click)="alternarAvanzada()"
+    >
+      Búsqueda avanzada
+      @if (filtrosAvanzadosActivos() > 0) {
+        <strong>· {{ filtrosAvanzadosActivos() }}</strong>
+      }
+    </button>
   </div>
+
+  @if (avanzadaAbierta()) {
+    <div
+      class="filter-bar filter-bar-wrap panel-avanzado"
+      id="filtros-avanzados-eventos"
+      role="group"
+      aria-label="Búsqueda avanzada de eventos"
+    >
+      <label class="select-filter">
+        Desde
+        <input
+          type="date"
+          aria-label="Filtrar eventos desde"
+          [value]="filtros().desde"
+          (change)="cambiarDesde($event)"
+        />
+      </label>
+
+      <label class="select-filter">
+        Hasta
+        <input
+          type="date"
+          aria-label="Filtrar eventos hasta"
+          [value]="filtros().hasta"
+          (change)="cambiarHasta($event)"
+        />
+      </label>
+
+      <button type="button" class="button-secondary" (click)="limpiar()">Limpiar filtros</button>
+    </div>
+  }
 
   @if (estado() === 'error') {
     <div class="empty-state" role="alert">

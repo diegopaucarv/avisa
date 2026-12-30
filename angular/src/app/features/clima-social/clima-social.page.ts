@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   computed,
   effect,
   inject,
@@ -20,7 +21,14 @@ import { REGIONES_UBIGEO } from '../../core/territorio/ubigeo';
 import { ExportarMenuComponent } from '../../shared/ui/exportar-menu.component';
 import { IconoComponent } from '../../shared/ui/icono.component';
 import { EMOJI_SECCION } from '../../shared/ui/entidad-emojis';
+import {
+  ORDEN_ALFABETICO,
+  OrdenListadoComponent,
+  ordenListadoDeSort,
+  sortDeOrdenListado,
+} from '../../shared/ui/orden-listado.component';
 import { OrdenTabla } from '../../shared/ui/orden-tabla';
+import { crearSenalRecienCreado } from '../../shared/ui/recien-creado';
 import { ThOrdenDirective } from '../../shared/ui/th-orden.directive';
 import { PanoramaService } from '../mapa/panorama.service';
 import { conteosPorSituacion } from '../mapa/panorama.agregados';
@@ -67,6 +75,7 @@ type Indicador = {
     RouterLink,
     IconoComponent,
     ExportarMenuComponent,
+    OrdenListadoComponent,
     ThOrdenDirective,
     ClimaSocialCrearComponent,
   ],
@@ -81,6 +90,45 @@ type Indicador = {
           <button type="button" class="button-primary" (click)="abrirCrear()">
             Nuevo clima social
           </button>
+          <button type="button" class="button-secondary" (click)="recargar()">Recargar</button>
+        </div>
+      </header>
+
+      <div class="filter-bar filter-bar-wrap">
+        <label class="search-field">
+          <app-icono nombre="buscar" [tamano]="14" />
+          <input
+            type="search"
+            placeholder="Buscar reporte por código o título"
+            aria-label="Buscar reportes de clima social"
+            [value]="q()"
+            (input)="buscar($event)"
+          />
+        </label>
+
+        <app-orden-listado [valor]="ordenListado()" (cambio)="cambiarOrdenListado($event)" />
+
+        <button
+          type="button"
+          class="button-secondary"
+          [attr.aria-expanded]="avanzadaAbierta()"
+          aria-controls="filtros-avanzados-clima"
+          (click)="alternarAvanzada()"
+        >
+          Búsqueda avanzada
+          @if (filtrosAvanzadosActivos() > 0) {
+            <strong>· {{ filtrosAvanzadosActivos() }}</strong>
+          }
+        </button>
+      </div>
+
+      @if (avanzadaAbierta()) {
+        <div
+          class="filter-bar filter-bar-wrap panel-avanzado"
+          id="filtros-avanzados-clima"
+          role="group"
+          aria-label="Búsqueda avanzada de clima social"
+        >
           <label class="select-filter">
             Región
             <select
@@ -97,9 +145,10 @@ type Indicador = {
               }
             </select>
           </label>
-          <button type="button" class="button-secondary" (click)="recargar()">Recargar</button>
+
+          <button type="button" class="button-secondary" (click)="limpiar()">Limpiar filtros</button>
         </div>
-      </header>
+      }
 
       @if (avisoCreacion(); as aviso) {
         <p class="form-hint" role="status">{{ aviso }}</p>
@@ -369,7 +418,7 @@ type Indicador = {
                 </thead>
                 <tbody>
                   @for (documento of historicoVisible(); track documento.id) {
-                    <tr>
+                    <tr [class.item-nuevo]="recienCreado() && $first">
                       <td>
                         <strong>{{ documento.codigo || 'Sin código' }}</strong>
                         <small>{{ documento.titulo || 'Sin título' }}</small>
@@ -425,6 +474,10 @@ type Indicador = {
   styles: `
     :host {
       display: block;
+    }
+
+    .panel-avanzado {
+      margin-bottom: 14px;
     }
 
     .mes-barra {
@@ -618,6 +671,28 @@ export class ClimaSocialPage {
   readonly avisoCreacion = signal<string | null>(null);
   readonly modalCrearAbierto = signal(false);
 
+  /** `sort` de la URL: vacío = última modificación; `titulo:asc` = alfabético. */
+  private readonly sortUrl = toSignal(
+    this.ruta.queryParamMap.pipe(map((params) => params.get('sort') ?? '')),
+    { initialValue: this.ruta.snapshot.queryParamMap.get('sort') ?? '' },
+  );
+
+  /** Opción del selector de orden estándar (reciente / alfabético). */
+  readonly ordenListado = computed(() => ordenListadoDeSort(this.sortUrl(), 'titulo'));
+
+  /** Búsqueda del histórico por código o título. */
+  readonly q = signal('');
+
+  /** Desplegable de «Búsqueda avanzada»: la región es un filtro, no un control fijo. */
+  readonly avanzadaAbierta = signal(false);
+
+  /** Filtros del panel avanzado activos (región elegida explícitamente). */
+  readonly filtrosAvanzadosActivos = computed(() => (this.region() !== null ? 1 : 0));
+
+  private readonly destruccion = inject(DestroyRef);
+  private readonly senalRecienCreado = crearSenalRecienCreado();
+  readonly recienCreado = this.senalRecienCreado.recienCreado;
+
   /** `?crear=1` (botón «Crear nuevo Clima Social» del compromiso) abre el modal. */
   private readonly crearSolicitado = toSignal(
     this.ruta.queryParamMap.pipe(map((params) => params.get('crear'))),
@@ -644,6 +719,7 @@ export class ClimaSocialPage {
   });
 
   constructor() {
+    this.destruccion.onDestroy(() => this.senalRecienCreado.limpiar());
     effect(() => {
       const regiones = this.regionesEfectivas();
       this.servicio.fijarRegiones(regiones);
@@ -671,7 +747,9 @@ export class ClimaSocialPage {
     if (this.ruta.snapshot.queryParamMap.has('crear')) {
       void this.router.navigate([], {
         relativeTo: this.ruta,
-        queryParams: {},
+        // El orden no es un filtro: se conserva `sort`.
+        queryParams: { crear: null },
+        queryParamsHandling: 'merge',
         replaceUrl: true,
       });
     }
@@ -685,7 +763,32 @@ export class ClimaSocialPage {
     );
     const mes = documento.fecha ? mesDeFecha(documento.fecha) : null;
     if (mes) this.servicio.irAMes(mes);
+    this.senalRecienCreado.marcar();
     this.servicio.recargar();
+  }
+
+  cambiarOrdenListado(valor: string): void {
+    this.ordenHistorico.limpiar();
+    void this.router.navigate([], {
+      relativeTo: this.ruta,
+      queryParams: { sort: sortDeOrdenListado(valor, 'titulo') || null },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
+  }
+
+  buscar(evento: Event): void {
+    this.q.set((evento.target as HTMLInputElement).value);
+  }
+
+  alternarAvanzada(): void {
+    this.avanzadaAbierta.update((abierto) => !abierto);
+  }
+
+  limpiar(): void {
+    this.q.set('');
+    this.region.set(null);
+    this.ordenHistorico.limpiar();
   }
 
   cambiarRegion(evento: Event): void {
@@ -808,9 +911,24 @@ export class ClimaSocialPage {
     validado: (fila) => fila.validado,
   };
 
-  readonly historicoVisible = computed(() =>
-    this.ordenHistorico.ordenar(this.servicio.historico(), this.accesoresHistorico),
-  );
+  readonly historicoVisible = computed(() => {
+    const termino = this.q().trim().toLowerCase();
+    const filas = this.ordenHistorico
+      .ordenar(this.servicio.historico(), this.accesoresHistorico)
+      .filter(
+        (documento) =>
+          !termino ||
+          (documento.codigo ?? '').toLowerCase().includes(termino) ||
+          (documento.titulo ?? '').toLowerCase().includes(termino),
+      );
+    if (this.ordenListado() !== ORDEN_ALFABETICO) return filas;
+    return [...filas].sort((a, b) =>
+      (a.titulo ?? '').localeCompare(b.titulo ?? '', 'es', {
+        numeric: true,
+        sensitivity: 'base',
+      }),
+    );
+  });
 
   recargar(): void {
     this.servicio.recargar();

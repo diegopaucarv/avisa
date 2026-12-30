@@ -110,6 +110,28 @@
 - Emite `buscar` (texto) y `enviar` (Enter sin resultado activo).
 - Usado en Inicio y en `/busqueda`.
 
+### 2.18 Ordenación de listados
+- **Por defecto**: los listados principales se ordenan por **fecha de última modificación descendente** (el elemento más reciente primero). En el servidor es el `order by` por defecto de cada repo; en la SPA es el valor inicial del parámetro `sort` (vacío = reciente).
+- **Control**: `app-orden-listado` (`shared/ui/orden-listado.component.ts`) con dos opciones estándar: «Última modificación» (`ORDEN_RECIENTE`) y «Alfabético» (`ORDEN_ALFABETICO`).
+- **Traducción**: `sortDeOrdenListado(valor, columnaAlfabetica)` devuelve `''` para reciente y `columna:asc` para alfabético; `ordenListadoDeSort(sort, columnaAlfabetica)` hace la inversa.
+- El selector vive en la barra de herramientas, **fuera** de «Búsqueda avanzada»: el orden no es un filtro.
+- Columnas alfabéticas por entidad: casos `titulo`, alertas `titulo`, compromisos `compromiso`, documentos `titulo`, actores `nombre`, organizaciones `nombre`, instituciones `nombre`, autoridades `nombre`, locales `nombre`, mesas `mesa`, reuniones `titulo`, eventos `tema_evento`, demandas `descripcion`.
+
+### 2.19 Filtros solo tras «Búsqueda avanzada»
+- La barra de herramientas de un listado principal muestra solo: búsqueda (`search-field`), orden (`app-orden-listado`) y el botón «Búsqueda avanzada».
+- Todos los filtros (estado, riesgo, región, distrito, nivel, alcance, resueltos, pestañas, papelera, etc.) viven dentro del panel de búsqueda avanzada y solo se renderizan cuando está abierto.
+- El botón indica cuántos filtros avanzados están activos.
+
+### 2.20 Elemento recién creado
+- Tras un alta correcta, la vista recarga el listado y marca el primer elemento con `.item-nuevo` (`styles/global.css`).
+- Como el listado se ordena por última modificación, el elemento recién creado queda primero y entra con una animación suave (`item-nuevo-entra`).
+- Helper: `crearSenalRecienCreado()` (`shared/ui/recien-creado.ts`) devuelve `{ recienCreado, marcar, limpiar }`; la plantilla aplica `[class.item-nuevo]="recienCreado() && $first"`.
+
+### 2.21 Sin interruptores redundantes
+- Un interruptor que duplica una entrada de Inicio o de otra vista se elimina: la vista se determina por la ruta o el query param.
+- Ejemplos: el interruptor «Casos / Espacios de Diálogo» de Casos (los espacios tienen su vista `/repositorios/mesas`) y el interruptor «Eventos / Reuniones» de Reuniones (se entra por `?vista=eventos`).
+- Los interruptores de **modo de presentación** (tarjetas/tabla, tabla/calendario/estadísticas/tablero, árbol/tabla) se conservan: no duplican una entrada.
+
 ---
 
 ## 3. Patrones de datos y API

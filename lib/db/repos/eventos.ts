@@ -3,6 +3,7 @@ import type { PoolClient } from "pg";
 import { auditChange } from "../audit";
 import { filtroTexto } from "../busqueda";
 import { ApiError } from "../errors";
+import { ordenTexto, parsearOrden } from "../orden";
 
 /**
  * Eventos (sesiones) y asistencia por actor.
@@ -20,6 +21,7 @@ export type EventoListQuery = {
   reunionId?: string;
   mesaId?: string;
   compromisoId?: string;
+  sort?: string;
   page?: number;
   pageSize?: number;
 };
@@ -80,6 +82,12 @@ const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const UUID_RE =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+/** Columnas ordenables (`sort=columna:asc|desc`) sobre todos los registros. */
+const SORTS_EVENTOS: Record<string, string> = {
+  tema_evento: ordenTexto("coalesce(e.tema_evento, '')"),
+  fecha: "e.fecha_evento",
+};
+
 export async function listarEventos(
   client: PoolClient,
   query: EventoListQuery,
@@ -118,6 +126,12 @@ export async function listarEventos(
 
   const page = Math.max(1, Math.trunc(query.page ?? 1));
   const pageSize = Math.min(100, Math.max(1, Math.trunc(query.pageSize ?? 25)));
+  const order = parsearOrden(
+    query.sort,
+    SORTS_EVENTOS,
+    "e.creado_en desc nulls last, e.fecha_evento desc nulls last, e.evento_canonico_id",
+    { desempate: "e.evento_canonico_id asc" },
+  );
 
   const sql = `
     select e.evento_canonico_id,
@@ -135,7 +149,7 @@ export async function listarEventos(
            count(*) over()::int as total
       from core.evento e
       ${where.length ? `where ${where.join(" and ")}` : ""}
-     order by e.fecha_evento desc nulls last, e.evento_canonico_id
+     order by ${order}
      limit ${bind(pageSize)} offset ${bind((page - 1) * pageSize)}
   `;
 
