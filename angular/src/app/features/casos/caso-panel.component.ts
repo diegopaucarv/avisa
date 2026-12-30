@@ -344,6 +344,20 @@ const CATALOGOS_VACIOS: CatalogosAlta = {
 export class CasoPanelComponent {
   readonly guardando = input(false);
   readonly errorGuardado = input<string | null>(null);
+  /** Variante del alta pedida por el launcher (`?modo=minimo|prioridad`). */
+  readonly modo = input<'minimo' | 'prioridad' | null>(null);
+
+  readonly esMinimo = computed(() => this.modo() === 'minimo');
+  readonly tituloPanel = computed(() => {
+    switch (this.modo()) {
+      case 'minimo':
+        return 'Alta de caso mínimo';
+      case 'prioridad':
+        return 'Alta de caso prioridad';
+      default:
+        return 'Alta de caso';
+    }
+  });
 
   /**
    * Posibles duplicados del título/distrito en curso. El contenedor los pide

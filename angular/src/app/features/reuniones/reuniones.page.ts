@@ -7,7 +7,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { firstValueFrom } from 'rxjs';
 
@@ -22,6 +22,7 @@ import {
 } from '../../core/http/coleccion';
 import { consulta } from '../../core/http/consulta';
 import { aErrorApi } from '../../core/http/errores';
+import { CapacidadesService } from '../../core/permisos/capacidades.service';
 import { SectorService } from '../../core/sector/sector.service';
 import {
   ayudaAmbitoSectorista,
@@ -197,8 +198,12 @@ function aCandidato(bruto: unknown): Candidato | null {
 export class ReunionesPage {
   private readonly http = inject(HttpClient);
   private readonly ruta = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   private readonly destruccion = inject(DestroyRef);
   private readonly sector = inject(SectorService);
+  private readonly capacidades = inject(CapacidadesService);
+
+  readonly puedeEditar = this.capacidades.puedeEditar;
 
   readonly q = signal('');
   readonly pagina = signal(1);
@@ -286,6 +291,22 @@ export class ReunionesPage {
 
   constructor() {
     this.ruta.queryParamMap.pipe(takeUntilDestroyed(this.destruccion)).subscribe((params) => {
+      const vista = params.get('vista');
+      if (vista === 'eventos' || vista === 'reuniones') this.vista.set(vista);
+
+      const registrar = params.get('registrar');
+      if (registrar === 'reunion' || registrar === 'evento') {
+        if (registrar === 'evento') this.vista.set('eventos');
+        if (this.puedeEditar()) this.abrirModalReunion();
+        void this.router.navigate([], {
+          relativeTo: this.ruta,
+          queryParams: { registrar: null },
+          queryParamsHandling: 'merge',
+          replaceUrl: true,
+        });
+        return;
+      }
+
       const abrir = params.get('abrir')?.trim();
       if (!abrir) return;
       this.reunionIdAbierta.set(abrir);

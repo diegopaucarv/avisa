@@ -6,6 +6,9 @@ import {
   inject,
   signal,
 } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute } from '@angular/router';
+import { map } from 'rxjs';
 
 import { aErrorApi } from '../../core/http/errores';
 import { CapacidadesService } from '../../core/permisos/capacidades.service';
@@ -247,10 +250,29 @@ function etiquetaOrigen(origen: OrigenConfig | undefined): string {
   `,
 })
 export class ExtraccionPage implements OnInit {
+  private readonly ruta = inject(ActivatedRoute);
   private readonly servicio = inject(ExtraccionService);
   private readonly avisos = inject(AvisosService);
   readonly capacidades = inject(CapacidadesService);
   readonly puedeExtraer = this.capacidades.puedeExtraer;
+
+  /** `?tipo=` que llega del launcher para la extracción masiva por entidad. */
+  readonly tipoSolicitado = toSignal(
+    this.ruta.queryParamMap.pipe(map((params) => params.get('tipo') ?? '')),
+    { initialValue: '' },
+  );
+  readonly etiquetaTipoSolicitado = computed(() => {
+    switch (this.tipoSolicitado()) {
+      case 'acciones-sensibles':
+        return 'Acciones sensibles';
+      case 'compromisos':
+        return 'Compromisos PRODUCE';
+      case 'compromisos-multisectoriales':
+        return 'Compromisos multisectoriales';
+      default:
+        return '';
+    }
+  });
 
   readonly config = signal<RespuestaConfig | null>(null);
   readonly cargandoConfig = signal(true);

@@ -8,8 +8,9 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
-import { firstValueFrom } from 'rxjs';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { firstValueFrom, map } from 'rxjs';
 
 import { urlApi } from '../../core/config/entorno';
 import {
@@ -1647,7 +1648,12 @@ export class MultisectorialesPage {
   private readonly servicio = inject(SeguimientoService);
   private readonly capacidades = inject(CapacidadesService);
   private readonly flags = inject(FeatureFlagsService);
+  private readonly ruta = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly registroSolicitado = toSignal(
+    this.ruta.queryParamMap.pipe(map((params) => params.get('registrar'))),
+    { initialValue: null },
+  );
 
   readonly clase: ClaseCompromiso = 'multisectorial';
   readonly etiquetaDemanda = etiquetaDemandaVinculada;
@@ -1948,6 +1954,16 @@ export class MultisectorialesPage {
 
   constructor() {
     void this.flags.cargar();
+    effect(() => {
+      if (this.registroSolicitado() !== 'compromiso-multisectorial') return;
+      if (this.puedeEscribir()) this.altaAbierta.set(true);
+      void this.router.navigate([], {
+        relativeTo: this.ruta,
+        queryParams: { registrar: null },
+        queryParamsHandling: 'merge',
+        replaceUrl: true,
+      });
+    });
     effect(() => {
       const datos = this.detalle();
       const id = this.seleccionado()?.id ?? '';

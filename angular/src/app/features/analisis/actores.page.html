@@ -1,0 +1,143 @@
+<section class="view-body" aria-labelledby="titulo-analisis-actores">
+  <header class="view-head">
+    <div>
+      <h1 id="titulo-analisis-actores">Análisis de actores</h1>
+      <p class="view-subtitle">
+        Lectura analítica del directorio: composición por naturaleza, priorización y distribución
+        territorial de los actores registrados.
+      </p>
+    </div>
+    <div class="view-actions acciones-cabecera">
+      <a class="button-secondary" routerLink="/repositorios/directorio">
+        <app-icono nombre="actores" [tamano]="14" />
+        Abrir directorio
+      </a>
+    </div>
+  </header>
+
+  <div class="executive-kpis" aria-label="Indicadores de actores">
+    <div class="stat-card">
+      <span class="stat-icon"><app-icono nombre="actores" [tamano]="16" /></span>
+      <span class="stat-copy">
+        <span>Actores registrados</span>
+        <strong>{{ totalActores() ?? '—' }}</strong>
+        <small>Total del servidor</small>
+      </span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-icon green"><app-icono nombre="actores" [tamano]="16" /></span>
+      <span class="stat-copy">
+        <span>Personas</span>
+        <strong>{{ totalPersonas() ?? '—' }}</strong>
+        <small>Naturaleza persona</small>
+      </span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-icon amber"><app-icono nombre="organizaciones" [tamano]="16" /></span>
+      <span class="stat-copy">
+        <span>Organizaciones</span>
+        <strong>{{ totalOrganizaciones() ?? '—' }}</strong>
+        <small>Naturaleza organización</small>
+      </span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-icon red"><app-icono nombre="analisis" [tamano]="16" /></span>
+      <span class="stat-copy">
+        <span>Priorizados</span>
+        <strong>{{ totalPriorizados() ?? '—' }}</strong>
+        <small>Marca de prioridad</small>
+      </span>
+    </div>
+  </div>
+
+  <div class="filter-bar filtros-analisis">
+    <label class="search-field">
+      <app-icono nombre="buscar" [tamano]="14" />
+      <input
+        type="search"
+        placeholder="Buscar por nombre, cargo, tipo o región"
+        [value]="q()"
+        aria-label="Buscar actores"
+        (input)="alBuscar($event)"
+      />
+    </label>
+
+    <label class="select-filter">
+      Naturaleza
+      <select aria-label="Filtrar por naturaleza" (change)="cambiarNaturaleza($event)">
+        <option value="" [selected]="!naturaleza()">Todas</option>
+        <option value="persona" [selected]="naturaleza() === 'persona'">Personas</option>
+        <option value="organizacion" [selected]="naturaleza() === 'organizacion'">
+          Organizaciones
+        </option>
+      </select>
+    </label>
+
+    <button
+      type="button"
+      class="button-secondary"
+      [disabled]="!q() && !naturaleza()"
+      (click)="limpiar()"
+    >
+      Limpiar filtros
+    </button>
+    <span class="result-count">{{ total() }} actores</span>
+  </div>
+
+  @if (error(); as fallo) {
+  <div class="empty-state" role="alert">
+    <strong>No se pudo cargar el análisis de actores</strong>
+    <p>{{ fallo.message }}</p>
+    <button type="button" class="button-secondary" (click)="recargar()">Reintentar</button>
+  </div>
+  } @else {
+  <app-tabla
+    [columnas]="columnas"
+    [filas]="actores()"
+    [cargando]="estado() === 'cargando'"
+    vacio="No hay actores que coincidan con los filtros."
+    [claveFila]="'id'"
+    [clicable]="true"
+    [control]="orden"
+    resumen="Actores del directorio y su clasificación"
+    (filaClic)="alClicFila($event)"
+  >
+    <ng-template appCeldaTabla="nombre" let-fila>
+      <div class="celda-analisis">
+        @if (fila.abreviatura) {
+        <span class="codigo">{{ fila.abreviatura }}</span>
+        }
+        <span class="titulo">{{ fila.nombre }}</span>
+        @if (fila.cargo) {
+        <span class="detalle">{{ fila.cargo }}</span>
+        }
+      </div>
+    </ng-template>
+
+    <ng-template appCeldaTabla="priorizado" let-fila>
+      @if (fila.priorizado) {
+      <span class="badge badge-formal">Priorizado</span>
+      } @else {
+      <span>—</span>
+      }
+    </ng-template>
+
+    <ng-template appCeldaTabla="validado" let-fila>
+      @if (fila.validado) {
+      <span class="badge badge-agreement">Validado</span>
+      } @else {
+      <span>—</span>
+      }
+    </ng-template>
+  </app-tabla>
+
+  @if (total() > 0) {
+  <app-paginacion
+    [pagina]="pagina()"
+    [tamano]="tamano()"
+    [total]="total()"
+    (paginaCambia)="cambiarPagina($event)"
+    (tamanoCambia)="cambiarTamano($event)"
+  />
+  } }
+</section>

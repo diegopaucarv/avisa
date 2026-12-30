@@ -384,6 +384,24 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/red-radar/red-radar.page').then((m) => m.RedRadarPage),
       },
+      {
+        path: 'analisis/reuniones',
+        data: { titulo: 'Análisis de reuniones' },
+        loadComponent: () =>
+          import('./features/analisis/reuniones.page').then((m) => m.ReunionesAnalisisPage),
+      },
+      {
+        path: 'analisis/actores',
+        data: { titulo: 'Análisis de actores' },
+        loadComponent: () =>
+          import('./features/analisis/actores.page').then((m) => m.ActoresAnalisisPage),
+      },
+      {
+        path: 'analisis/documentos',
+        data: { titulo: 'Análisis de documentos' },
+        loadComponent: () =>
+          import('./features/analisis/documentos.page').then((m) => m.DocumentosAnalisisPage),
+      },
 
       /* ------------------------------------------------------------------ */
       /* Productos                                                           */

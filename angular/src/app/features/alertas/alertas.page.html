@@ -36,6 +36,11 @@
     </div>
 
     <div class="view-actions">
+      @if (capacidades.puedeEditar()) {
+        <button type="button" class="button-primary" (click)="abrirAlta()">
+          Nueva alerta
+        </button>
+      }
       <app-barra-seleccion
         entidad="alertas"
         anulable="alertas"

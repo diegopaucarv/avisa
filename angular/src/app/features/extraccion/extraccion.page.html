@@ -2,6 +2,9 @@
   <header class="view-head">
     <div>
       <h1 id="titulo-extraccion">Extracción de mensajes</h1>
+      @if (etiquetaTipoSolicitado(); as etiquetaTipo) {
+        <p class="view-subtitle">Extracción masiva para {{ etiquetaTipo }}.</p>
+      }
       @if (puedeExtraer()) {
         <p class="view-subtitle">
           Importe mensajes de grupos de WhatsApp o de correos de Gmail para revisarlos y conservarlos

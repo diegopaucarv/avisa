@@ -10,7 +10,7 @@
     <header class="drawer-head">
       <div class="caso-panel-cabecera">
         <p class="caso-panel-codigo">Nuevo caso</p>
-        <h2 id="caso-panel-titulo">Alta de caso</h2>
+        <h2 id="caso-panel-titulo">{{ tituloPanel() }}</h2>
       </div>
 
       <button
@@ -141,6 +141,7 @@
           (elegido)="alElegirTerritorio($event)"
         />
 
+        @if (!esMinimo()) {
         <label class="form-campo">
           <span>Subsector</span>
           <select
@@ -222,6 +223,7 @@
             (input)="campo('fechaInicio', $event)"
           />
         </label>
+        }
 
         <div class="caso-formulario-acciones">
           <button type="submit" class="button-primary" [disabled]="guardando() || verificando()">

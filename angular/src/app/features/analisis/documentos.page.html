@@ -1,0 +1,146 @@
+<section class="view-body" aria-labelledby="titulo-analisis-documentos">
+  <header class="view-head">
+    <div>
+      <h1 id="titulo-analisis-documentos">Análisis de documentos</h1>
+      <p class="view-subtitle">
+        Lectura analítica del repositorio documental: avance del flujo, tipos y vínculo con casos.
+      </p>
+    </div>
+    <div class="view-actions acciones-cabecera">
+      <a class="button-secondary" routerLink="/repositorios/documentos">
+        <app-icono nombre="documentos" [tamano]="14" />
+        Abrir repositorio
+      </a>
+    </div>
+  </header>
+
+  <div class="executive-kpis" aria-label="Indicadores de documentos">
+    <div class="stat-card">
+      <span class="stat-icon"><app-icono nombre="documentos" [tamano]="16" /></span>
+      <span class="stat-copy">
+        <span>Documentos registrados</span>
+        <strong>{{ totalDocumentos() ?? '—' }}</strong>
+        <small>Total del servidor</small>
+      </span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-icon green"><app-icono nombre="check" [tamano]="16" /></span>
+      <span class="stat-copy">
+        <span>Validados</span>
+        <strong>{{ totalValidados() ?? '—' }}</strong>
+        <small>Estado Validado</small>
+      </span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-icon amber"><app-icono nombre="reloj" [tamano]="16" /></span>
+      <span class="stat-copy">
+        <span>En análisis</span>
+        <strong>{{ totalEnAnalisis() ?? '—' }}</strong>
+        <small>Estado En análisis</small>
+      </span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-icon"><app-icono nombre="analisis" [tamano]="16" /></span>
+      <span class="stat-copy">
+        <span>Extraídos</span>
+        <strong>{{ totalExtraidos() ?? '—' }}</strong>
+        <small>Estado Extraído</small>
+      </span>
+    </div>
+  </div>
+
+  <div class="filter-bar filtros-analisis">
+    <label class="search-field">
+      <app-icono nombre="buscar" [tamano]="14" />
+      <input
+        type="search"
+        placeholder="Buscar por código, título o resumen"
+        [value]="q()"
+        aria-label="Buscar documentos"
+        (input)="alBuscar($event)"
+      />
+    </label>
+
+    <label class="select-filter">
+      Estado
+      <select aria-label="Filtrar por estado" (change)="cambiarEstado($event)">
+        @for (opcion of estados; track opcion.valor) {
+        <option [value]="opcion.valor" [selected]="opcion.valor === estadoFiltro()">
+          {{ opcion.etiqueta }}
+        </option>
+        }
+      </select>
+    </label>
+
+    <label class="select-filter">
+      Orden
+      <select aria-label="Ordenar documentos" (change)="cambiarOrden($event)">
+        @for (opcion of ordenes; track opcion.valor) {
+        <option [value]="opcion.valor" [selected]="opcion.valor === ordenFiltro()">
+          {{ opcion.etiqueta }}
+        </option>
+        }
+      </select>
+    </label>
+
+    <button
+      type="button"
+      class="button-secondary"
+      [disabled]="!q() && !estadoFiltro() && ordenFiltro() === 'recent'"
+      (click)="limpiar()"
+    >
+      Limpiar filtros
+    </button>
+    <span class="result-count">{{ total() }} documentos</span>
+  </div>
+
+  @if (error(); as fallo) {
+  <div class="empty-state" role="alert">
+    <strong>No se pudo cargar el análisis de documentos</strong>
+    <p>{{ fallo.message }}</p>
+    <button type="button" class="button-secondary" (click)="recargar()">Reintentar</button>
+  </div>
+  } @else {
+  <app-tabla
+    [columnas]="columnas"
+    [filas]="documentos()"
+    [cargando]="estado() === 'cargando'"
+    vacio="No hay documentos que coincidan con los filtros."
+    [claveFila]="'id'"
+    [clicable]="true"
+    [control]="orden"
+    resumen="Documentos registrados, su tipo, estado y vínculo con casos"
+    (filaClic)="alClicFila($event)"
+  >
+    <ng-template appCeldaTabla="titulo" let-fila>
+      <div class="celda-analisis">
+        @if (fila.codigo) {
+        <span class="codigo">{{ fila.codigo }}</span>
+        }
+        <span class="titulo">{{ fila.titulo || 'Sin título' }}</span>
+      </div>
+    </ng-template>
+
+    <ng-template appCeldaTabla="estadoUi" let-fila>
+      <span class="badge">{{ fila.estadoUi }}</span>
+    </ng-template>
+
+    <ng-template appCeldaTabla="tieneArchivo" let-fila>
+      @if (fila.tieneArchivo) {
+      <span class="badge badge-agreement">Sí</span>
+      } @else {
+      <span>—</span>
+      }
+    </ng-template>
+  </app-tabla>
+
+  @if (total() > 0) {
+  <app-paginacion
+    [pagina]="pagina()"
+    [tamano]="tamano()"
+    [total]="total()"
+    (paginaCambia)="cambiarPagina($event)"
+    (tamanoCambia)="cambiarTamano($event)"
+  />
+  } }
+</section>

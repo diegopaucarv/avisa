@@ -39,6 +39,7 @@ import { crearOrdenServidorUrl } from '../../shared/ui/orden-tabla';
 import { PaginacionComponent } from '../../shared/ui/paginacion.component';
 import { SeleccionTabla } from '../../shared/ui/seleccion-tabla';
 import { ThOrdenDirective } from '../../shared/ui/th-orden.directive';
+import { ImportacionService } from '../importacion/importacion.service';
 import { CasoPanelComponent, type CuerpoCasoAlta } from './caso-panel.component';
 import { CasoVistaPreviaComponent } from './caso-vista-previa.component';
 import { ESTADO_ARCHIVADO, ESTADO_RESUELTO } from './caso-edicion.mapeo';
@@ -99,6 +100,8 @@ type FiltrosCasos = {
   usaAmbito: boolean;
   /** `true` si la URL trae `alcance=todos` (limpieza explícita del ámbito). */
   alcanceTodos: boolean;
+  /** `true` si la URL pide sólo los casos marcados como priorizados. */
+  priorizado: boolean;
   /**
    * Texto libre que la API compara contra el nombre resuelto del sectorista
    * asignado al caso. Viaja como `sectorista` y se filtra en el servidor: no se
@@ -136,6 +139,7 @@ const FILTROS_INICIALES: FiltrosCasos = {
   regiones: '',
   usaAmbito: false,
   alcanceTodos: false,
+  priorizado: false,
   sectorista: '',
   sinRegion: false,
   pagina: 1,
@@ -585,7 +589,16 @@ export class CasosPage {
     this.ruta.queryParamMap.pipe(map((params) => params.get('registrar'))),
     { initialValue: null },
   );
+  private readonly modoSolicitado = toSignal(
+    this.ruta.queryParamMap.pipe(map((params) => params.get('modo'))),
+    { initialValue: null },
+  );
+  private readonly importarSolicitado = toSignal(
+    this.ruta.queryParamMap.pipe(map((params) => params.get('importar'))),
+    { initialValue: null },
+  );
   private readonly http = inject(HttpClient);
+  private readonly importacion = inject(ImportacionService);
   readonly capacidades = inject(CapacidadesService);
 
   readonly ordenes = ORDENES;
@@ -619,6 +632,7 @@ export class CasosPage {
 
   /** Alta de caso: el panel emite el cuerpo y esta página hace el `POST`. */
   readonly panelAbierto = signal(false);
+  readonly modoAlta = signal<'minimo' | 'prioridad' | null>(null);
   readonly guardando = signal(false);
   readonly errorAlta = signal<string | null>(null);
 
@@ -680,6 +694,7 @@ export class CasosPage {
           regiones: params.get('regiones') ?? '',
           usaAmbito: false,
           alcanceTodos: alcance === 'todos',
+          priorizado: params.get('priorizado') === 'true',
           sectorista: params.get('sectorista') ?? '',
           sinRegion: espacio === 'mesas' ? false : params.get('sinregion') === 'true',
           pagina: Math.max(1, Number(params.get('pagina') ?? '1') || 1),
@@ -894,7 +909,10 @@ export class CasosPage {
     },
   });
 
-  readonly filasVisibles = computed(() => this.casos());
+  readonly filasVisibles = computed(() => {
+    const casos = this.casos();
+    return this.filtros().priorizado ? casos.filter((caso) => caso.priorizado) : casos;
+  });
 
   private temporizador?: ReturnType<typeof setTimeout>;
   /** Turno propio del filtro por sectorista: no pisa la búsqueda por palabra. */
@@ -1131,19 +1149,40 @@ export class CasosPage {
     });
 
     effect(() => {
+      if (this.modoSolicitado() === 'tabla') this.modo.set('tabla');
+    });
+
+    effect(() => {
       if (this.registroSolicitado() !== 'caso') return;
-      this.abrirAlta();
+      const modo = this.modoSolicitado();
+      const modoAlta = modo === 'minimo' || modo === 'prioridad' ? modo : null;
+      this.abrirAlta(modoAlta);
       void this.router.navigate([], {
         relativeTo: this.ruta,
-        queryParams: { registrar: null },
+        queryParams: {
+          registrar: null,
+          modo: modoAlta ? null : modo,
+        },
+        queryParamsHandling: 'merge',
+        replaceUrl: true,
+      });
+    });
+
+    effect(() => {
+      if (this.importarSolicitado() !== 'matriz-prioridad') return;
+      if (this.capacidades.puedeEditar()) this.importacion.abrir('matriz');
+      void this.router.navigate([], {
+        relativeTo: this.ruta,
+        queryParams: { importar: null },
         queryParamsHandling: 'merge',
         replaceUrl: true,
       });
     });
   }
 
-  abrirAlta(): void {
+  abrirAlta(modo: 'minimo' | 'prioridad' | null = null): void {
     if (!this.capacidades.puedeEditar()) return;
+    this.modoAlta.set(modo);
     this.errorAlta.set(null);
     this.aviso.set(null);
     this.limpiarDuplicados();
@@ -1153,6 +1192,7 @@ export class CasosPage {
   cerrarAlta(): void {
     if (this.guardando()) return;
     this.panelAbierto.set(false);
+    this.modoAlta.set(null);
     this.errorAlta.set(null);
     this.limpiarDuplicados();
   }

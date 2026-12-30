@@ -2,10 +2,13 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
   inject,
   signal,
 } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { map } from 'rxjs';
 
 import { urlApi } from '../../core/config/entorno';
 import {
@@ -1569,8 +1572,13 @@ function valoresDescripcion(
 export class AccionesSensiblesPage {
   private readonly capacidades = inject(CapacidadesService);
   private readonly flags = inject(FeatureFlagsService);
+  private readonly ruta = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly servicio = inject(SeguimientoService);
+  private readonly registroSolicitado = toSignal(
+    this.ruta.queryParamMap.pipe(map((params) => params.get('registrar'))),
+    { initialValue: null },
+  );
 
   readonly clase: ClaseCompromiso = 'accion_sensible';
   readonly etiquetaDemanda = etiquetaDemandaVinculada;
@@ -1890,6 +1898,16 @@ export class AccionesSensiblesPage {
 
   constructor() {
     void this.flags.cargar();
+    effect(() => {
+      if (this.registroSolicitado() !== 'accion-sensible') return;
+      if (this.puedeEscribir()) this.altaAbierta.set(true);
+      void this.router.navigate([], {
+        relativeTo: this.ruta,
+        queryParams: { registrar: null },
+        queryParamsHandling: 'merge',
+        replaceUrl: true,
+      });
+    });
   }
 
   esVigente(compromiso: Compromiso): boolean {

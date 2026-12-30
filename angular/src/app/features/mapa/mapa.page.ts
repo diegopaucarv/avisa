@@ -92,6 +92,21 @@ const LIMITES_PERU: [number, number][] = [
   [-0.05, -68.6],
 ];
 
+/**
+ * Relleno (px) entre los límites encuadrados y el borde del contenedor: sin
+ * relleno, el norte y el sur del encuadre tocan el borde del div.
+ */
+const RELLENO_ENCUADRE = 0;
+
+/**
+ * Holgura proporcional de los límites máximos de paneo alrededor del Perú
+ * (10 % de su extensión por lado): evita salir del país sin bloquear el borde.
+ */
+const MARGEN_MAX_BOUNDS = 0.1;
+
+/** Tope de acercamiento del mapa principal; las teselas OSM llegan a 19. */
+const ZOOM_MAXIMO = 15;
+
 /** Relleno de la coropleta distrital: un tono por tramo de `ESCALA_COROPLETA`. */
 const COLORES_COROPLETA = ['#e3e9f0', '#cfe0f5', '#9dc0e8', '#5f92cd', '#2455a2'];
 
@@ -953,6 +968,13 @@ export class MapaPage {
   readonly coropletaVisible = signal(false);
 
   private mapa: L.Map | null = null;
+  /** Últimos límites encuadrados: se reaplican si cambia el tamaño del div. */
+  private limitesEncuadre: L.LatLngBounds | null = null;
+  /** `true` mientras el encuadre lo manda la app; un gesto manual lo desactiva. */
+  private encuadreAutomatico = true;
+  /** Evita que un `fitBounds` programático cuente como gesto manual. */
+  private encuadrando = false;
+  private observadorTamano: ResizeObserver | null = null;
 
   readonly estadoDistritos = this.territorio.estadoDistritos;
   readonly errorDistritos = this.territorio.errorDistritos;
@@ -1147,8 +1169,10 @@ export class MapaPage {
       if (!mapa) return;
 
       if (seleccion !== null) {
-        // Al limpiar la selección, el encuadre vuelve a aplicarse.
+        // Al limpiar la selección, el encuadre vuelve a aplicarse. Mientras
+        // tanto no se mueve el mapa bajo los pies ni al redimensionar.
         this.ultimoEncuadre = null;
+        this.encuadreAutomatico = false;
         return;
       }
 
@@ -1157,7 +1181,7 @@ export class MapaPage {
       this.ultimoEncuadre = clave;
 
       if (alcance === null) {
-        mapa.fitBounds(LIMITES_PERU, { padding: [0, 0] });
+        this.encuadrar(mapa, LIMITES_PERU);
         return;
       }
 
@@ -1166,7 +1190,7 @@ export class MapaPage {
         (region) => normalizarRegion(region.alcance ?? '') === claveAlcance,
       );
       const limites = this.limitesDe(delAlcance);
-      mapa.fitBounds(limites ?? L.latLngBounds(LIMITES_PERU), { padding: [0, 0] });
+      this.encuadrar(mapa, limites ?? L.latLngBounds(LIMITES_PERU));
     });
 
     // Capa distrital: opcional y apagada por omisión. Al encenderse se pide una
@@ -1614,14 +1638,14 @@ export class MapaPage {
       );
       const limites = this.limitesDe(deSeleccion);
       if (limites) {
-        mapa.fitBounds(limites, { padding: [0, 0] });
+        this.encuadrar(mapa, limites);
         return;
       }
     }
 
     const alcance = this.alcanceActivo();
     if (alcance === null) {
-      mapa.fitBounds(LIMITES_PERU, { padding: [0, 0] });
+      this.encuadrar(mapa, LIMITES_PERU);
       this.ultimoEncuadre = null;
       return;
     }
@@ -1631,7 +1655,7 @@ export class MapaPage {
       (region) => normalizarRegion(region.alcance ?? '') === claveAlcance,
     );
     const limites = this.limitesDe(delAlcance);
-    mapa.fitBounds(limites ?? L.latLngBounds(LIMITES_PERU), { padding: [0, 0] });
+    this.encuadrar(mapa, limites ?? L.latLngBounds(LIMITES_PERU));
     this.ultimoEncuadre = null;
   }
 
@@ -2004,10 +2028,20 @@ export class MapaPage {
       scrollWheelZoom: true,
       zoomControl: true,
       minZoom: 3,
-      maxZoom: 11,
-      // Sin ajuste a zoom entero: `fitBounds` puede usar un zoom fraccionario y
-      // el norte y el sur del encuadre tocan el borde del contenedor.
+      maxZoom: ZOOM_MAXIMO,
+      // Con `zoomSnap: 0` el zoom es fraccionario: `fitBounds` no redondea
+      // hacia abajo y los límites llenan el rectángulo del contenedor.
       zoomSnap: 0,
+      maxBounds: L.latLngBounds(LIMITES_PERU).pad(MARGEN_MAX_BOUNDS),
+    });
+
+    // Un arrastre o zoom del usuario manda: el redimensionado deja de
+    // reencuadrar hasta «Restaurar zoom» o un cambio de ámbito.
+    mapa.on('dragstart', () => {
+      if (!this.encuadrando) this.encuadreAutomatico = false;
+    });
+    mapa.on('zoomstart', () => {
+      if (!this.encuadrando) this.encuadreAutomatico = false;
     });
 
     L.tileLayer(TESELAS_OSM, {
@@ -2022,12 +2056,63 @@ export class MapaPage {
     const panelDistritos = mapa.getPane('distritos');
     if (panelDistritos) panelDistritos.style.zIndex = '390';
 
-    mapa.fitBounds(LIMITES_PERU, { padding: [0, 0] });
     this.mapa = mapa;
+    this.encuadrar(mapa, LIMITES_PERU);
+
+    // El contenedor puede montarse sin medidas (layout en curso) o cambiar con
+    // el panel lateral: al medirlo se reaplica el encuadre automático.
+    if (typeof ResizeObserver !== 'undefined') {
+      this.observadorTamano = new ResizeObserver(() => {
+        if (this.mapa !== mapa) return;
+        if (this.encuadreAutomatico && this.limitesEncuadre) {
+          this.aplicarEncuadre(mapa, this.limitesEncuadre);
+        } else {
+          mapa.invalidateSize({ animate: false, pan: false });
+        }
+      });
+      this.observadorTamano.observe(contenedor);
+    }
+
     this.versionMapa.update((version) => version + 1);
   }
 
+  /**
+   * Encuadra `limites` con el mayor zoom que los deje dentro del contenedor
+   * casi tocando sus bordes (sólo `RELLENO_ENCUADRE`). El zoom máximo que cabe
+   * se calcula a partir del tamaño real del div, no de un valor fijo.
+   */
+  private encuadrar(mapa: L.Map, limites: L.LatLngBoundsExpression): void {
+    const bounds = limites instanceof L.LatLngBounds ? limites : L.latLngBounds(limites);
+    if (!bounds.isValid()) return;
+
+    this.limitesEncuadre = bounds;
+    this.encuadreAutomatico = true;
+    this.aplicarEncuadre(mapa, bounds);
+  }
+
+  private aplicarEncuadre(mapa: L.Map, bounds: L.LatLngBounds): void {
+    const caja = mapa.getContainer();
+    // Sin medidas reales no hay zoom válido: el ResizeObserver reintenta.
+    if (caja.clientWidth === 0 || caja.clientHeight === 0) return;
+
+    mapa.invalidateSize({ animate: false, pan: false });
+    this.encuadrando = true;
+    try {
+      mapa.fitBounds(bounds, {
+        padding: L.point(RELLENO_ENCUADRE, RELLENO_ENCUADRE),
+        animate: false,
+      });
+    } finally {
+      this.encuadrando = false;
+    }
+  }
+
   private desmontarMapa(): void {
+    this.observadorTamano?.disconnect();
+    this.observadorTamano = null;
+    this.limitesEncuadre = null;
+    this.encuadreAutomatico = true;
+    this.encuadrando = false;
     this.capaRegiones = null;
     this.regionesFuente = null;
     this.capaProvincias = null;
@@ -2285,7 +2370,7 @@ export class MapaPage {
 
     const limites = capa.getBounds();
     if (region !== null && limites.isValid()) {
-      mapa.fitBounds(limites, { padding: [0, 0] });
+      this.encuadrar(mapa, limites);
     }
   }
 
