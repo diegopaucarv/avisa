@@ -1,5 +1,7 @@
 import type { PoolClient } from "pg";
+import { auditChange } from "../audit";
 import { filtroTexto } from "../busqueda";
+import { ApiError } from "../errors";
 import { ordenTexto, parsearOrden } from "../orden";
 
 /**
@@ -638,4 +640,561 @@ export async function getMesaDetalle(
     integrantes: integrantesResult.rows,
     compromisos,
   };
+}
+
+export type MesaWriteContext = {
+  usuarioId: string;
+  rolCodigo: string;
+};
+
+const NATURALEZAS_MESA = ["Permanente", "Temporal", "No definida"] as const;
+const ESTADOS_VIGENCIA_MESA = [
+  "Vigente",
+  "Por vencer",
+  "Vencido",
+  "Permanente",
+  "Sin fecha",
+] as const;
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+function normalizarRef(value: string | null | undefined): string {
+  const mapa: Record<string, string> = {
+    á: "a",
+    é: "e",
+    í: "i",
+    ó: "o",
+    ú: "u",
+    ü: "u",
+    ñ: "n",
+  };
+  return (value ?? "")
+    .toLowerCase()
+    .replace(/[áéíóúüñ]/g, (c) => mapa[c] ?? c)
+    .replace(/[\s_-]+/g, "");
+}
+
+function asObject(body: unknown): Record<string, unknown> {
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    throw new ApiError(422, "Datos inválidos.", "INVALID_INPUT");
+  }
+  return body as Record<string, unknown>;
+}
+
+function has(body: Record<string, unknown>, key: string): boolean {
+  return Object.prototype.hasOwnProperty.call(body, key);
+}
+
+function textoRequerido(
+  body: Record<string, unknown>,
+  key: string,
+  mensaje: string,
+): string {
+  const value = body[key];
+  if (typeof value !== "string" || !value.trim()) {
+    throw new ApiError(422, mensaje, "CAMPO_REQUERIDO");
+  }
+  return value.trim();
+}
+
+function textoOpcional(
+  body: Record<string, unknown>,
+  key: string,
+  etiqueta: string,
+): string | null | undefined {
+  if (!has(body, key)) return undefined;
+  const value = body[key];
+  if (value === null) return null;
+  if (typeof value !== "string") {
+    throw new ApiError(
+      422,
+      `El campo «${etiqueta}» debe ser texto.`,
+      "CAMPO_INVALIDO",
+    );
+  }
+  const trimmed = value.trim();
+  return trimmed ? trimmed : null;
+}
+
+function isIsoDate(value: string): boolean {
+  if (!ISO_DATE.test(value)) return false;
+  const date = new Date(`${value}T00:00:00Z`);
+  return (
+    !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value
+  );
+}
+
+function fechaOpcional(
+  body: Record<string, unknown>,
+  key: string,
+  etiqueta: string,
+): string | null | undefined {
+  if (!has(body, key)) return undefined;
+  const value = body[key];
+  if (value === null) return null;
+  if (typeof value !== "string") {
+    throw new ApiError(
+      422,
+      `El campo «${etiqueta}» debe ser una fecha válida (AAAA-MM-DD).`,
+      "FECHA_INVALIDA",
+    );
+  }
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  if (!isIsoDate(trimmed)) {
+    throw new ApiError(
+      422,
+      `El campo «${etiqueta}» debe ser una fecha válida (AAAA-MM-DD).`,
+      "FECHA_INVALIDA",
+    );
+  }
+  return trimmed;
+}
+
+function booleanoOpcional(
+  body: Record<string, unknown>,
+  key: string,
+  etiqueta: string,
+): boolean | undefined {
+  if (!has(body, key)) return undefined;
+  const value = body[key];
+  if (typeof value !== "boolean") {
+    throw new ApiError(
+      422,
+      `El campo «${etiqueta}» debe ser verdadero o falso.`,
+      "CAMPO_INVALIDO",
+    );
+  }
+  return value;
+}
+
+function normalizarNaturaleza(value: string): string {
+  const clave = normalizarRef(value);
+  const encontrada = NATURALEZAS_MESA.find(
+    (opcion) => normalizarRef(opcion) === clave,
+  );
+  if (!encontrada) {
+    throw new ApiError(
+      422,
+      "La naturaleza debe ser «Permanente», «Temporal» o «No definida».",
+      "NATURALEZA_INVALIDA",
+    );
+  }
+  return encontrada;
+}
+
+function normalizarEstadoVigencia(value: string): string {
+  const clave = normalizarRef(value);
+  const encontrado = ESTADOS_VIGENCIA_MESA.find(
+    (opcion) => normalizarRef(opcion) === clave,
+  );
+  if (!encontrado) {
+    throw new ApiError(
+      422,
+      "El estado de vigencia debe ser «Vigente», «Por vencer», «Vencido», «Permanente» o «Sin fecha».",
+      "VIGENCIA_INVALIDA",
+    );
+  }
+  return encontrado;
+}
+
+async function resolveCasoMesa(
+  client: PoolClient,
+  ref: string,
+): Promise<{ id: string; nivelClasificacion: number }> {
+  const result = await client.query<{
+    id: string;
+    nivel_clasificacion: number | null;
+  }>(
+    `select id, nivel_clasificacion
+       from core.casos
+      where codigo_caso = $1 or id::text = $1
+      limit 1`,
+    [ref],
+  );
+  const row = result.rows[0];
+  if (!row) {
+    throw new ApiError(
+      422,
+      "El caso indicado no existe.",
+      "CASO_NO_ENCONTRADO",
+    );
+  }
+  const nivel = Number(row.nivel_clasificacion ?? 2);
+  return {
+    id: row.id,
+    nivelClasificacion:
+      Number.isInteger(nivel) && nivel >= 1 && nivel <= 3 ? nivel : 2,
+  };
+}
+
+async function casoYaVinculado(
+  client: PoolClient,
+  casoId: string,
+  mesaId: string | null,
+): Promise<string | null> {
+  const result = await client.query<{ codigo: string }>(
+    `select codigo
+       from core.mesas_dialogo
+      where caso_id = $1
+        and ($2::uuid is null or id <> $2::uuid)
+      limit 1`,
+    [casoId, mesaId],
+  );
+  return result.rows[0]?.codigo ?? null;
+}
+
+export async function createMesa(
+  client: PoolClient,
+  ctx: MesaWriteContext,
+  body: unknown,
+): Promise<MesaFicha> {
+  const input = asObject(body);
+  const codigo = textoRequerido(
+    input,
+    "codigo",
+    "El código de la mesa es obligatorio.",
+  );
+  const titulo = textoRequerido(
+    input,
+    "titulo",
+    "El título de la mesa es obligatorio.",
+  );
+  const tipoInstrumento =
+    textoOpcional(input, "tipoInstrumento", "tipo de instrumento") ?? null;
+  const naturalezaRaw = textoOpcional(input, "naturaleza", "naturaleza");
+  const naturaleza =
+    naturalezaRaw === null || naturalezaRaw === undefined
+      ? "No definida"
+      : normalizarNaturaleza(naturalezaRaw);
+  const estadoRaw = textoOpcional(
+    input,
+    "estadoVigencia",
+    "estado de vigencia",
+  );
+  const estadoVigencia =
+    estadoRaw === null || estadoRaw === undefined
+      ? "Sin fecha"
+      : normalizarEstadoVigencia(estadoRaw);
+  const ambito = textoOpcional(input, "ambito", "ámbito") ?? null;
+  const esNacional =
+    booleanoOpcional(input, "esNacional", "es nacional") ?? false;
+  const fechaInstalacion =
+    fechaOpcional(input, "fechaInstalacion", "fecha de instalación") ?? null;
+  const fechaFinVigencia =
+    fechaOpcional(input, "fechaFinVigencia", "fecha de fin de vigencia") ??
+    null;
+  if (
+    fechaInstalacion &&
+    fechaFinVigencia &&
+    fechaFinVigencia < fechaInstalacion
+  ) {
+    throw new ApiError(
+      422,
+      "La fecha de fin de vigencia no puede ser anterior a la fecha de instalación.",
+      "FECHAS_INVALIDAS",
+    );
+  }
+  const objetivo = textoOpcional(input, "objetivo", "objetivo") ?? null;
+  const baseLegal = textoOpcional(input, "baseLegal", "base legal") ?? null;
+  const fechaNorma =
+    fechaOpcional(input, "fechaNorma", "fecha de la norma") ?? null;
+  const rolProduce =
+    textoOpcional(input, "rolProduce", "rol que produce") ?? null;
+  const linkEvidencia =
+    textoOpcional(input, "linkEvidencia", "enlace de evidencia") ?? null;
+  const docDesignacion =
+    textoOpcional(input, "docDesignacion", "documento de designación") ??
+    null;
+  const priorizadoPresente = has(input, "priorizado");
+  const priorizado =
+    booleanoOpcional(input, "priorizado", "priorizado") ?? false;
+  const priorizadoOrigen = priorizadoPresente ? "MANUAL" : "AUTOMATICO";
+  const casoCodigo = textoOpcional(input, "casoCodigo", "código de caso");
+  const caso = casoCodigo ? await resolveCasoMesa(client, casoCodigo) : null;
+  if (caso) {
+    const vinculada = await casoYaVinculado(client, caso.id, null);
+    if (vinculada) {
+      throw new ApiError(
+        409,
+        `El caso ya está vinculado a la mesa ${vinculada}.`,
+        "CASO_YA_VINCULADO",
+      );
+    }
+  }
+  const nivelClasificacion = caso?.nivelClasificacion ?? 2;
+
+  const duplicada = await client.query(
+    `select 1 from core.mesas_dialogo where codigo = $1`,
+    [codigo],
+  );
+  if (duplicada.rowCount) {
+    throw new ApiError(
+      409,
+      "Ya existe una mesa con ese código.",
+      "CODIGO_DUPLICADO",
+    );
+  }
+
+  const inserted = await client.query(
+    `insert into core.mesas_dialogo
+       (codigo, titulo, tipo_instrumento, naturaleza, estado_vigencia,
+        ambito_departamento, es_nacional, fecha_instalacion, fecha_fin_vigencia,
+        objetivo, base_legal, fecha_norma, rol_produce, link_evidencia,
+        doc_designacion, priorizado, priorizado_origen, caso_id,
+        origen_dato, nivel_clasificacion)
+     values ($1, $2, $3, $4, $5, $6, $7, $8::date, $9::date, $10, $11, $12::date,
+             $13, $14, $15, $16, $17, $18, 'MANUAL', $19)
+     returning *`,
+    [
+      codigo,
+      titulo,
+      tipoInstrumento,
+      naturaleza,
+      estadoVigencia,
+      ambito,
+      esNacional,
+      fechaInstalacion,
+      fechaFinVigencia,
+      objetivo,
+      baseLegal,
+      fechaNorma,
+      rolProduce,
+      linkEvidencia,
+      docDesignacion,
+      priorizado,
+      priorizadoOrigen,
+      caso?.id ?? null,
+      nivelClasificacion,
+    ],
+  );
+  const row = inserted.rows[0] as Record<string, unknown>;
+  const id = row.id as string;
+  await auditChange(client, {
+    tabla: "core.mesas_dialogo",
+    registroId: id,
+    accion: "INSERT",
+    usuarioId: ctx.usuarioId,
+    rolCodigo: ctx.rolCodigo,
+    despues: row,
+  });
+
+  const detalle = await getMesaDetalle(client, codigo);
+  if (!detalle) throw new Error("No se pudo leer la mesa recién creada.");
+  return detalle.mesa;
+}
+
+export async function updateMesa(
+  client: PoolClient,
+  ctx: MesaWriteContext,
+  codigoRef: string,
+  body: unknown,
+): Promise<MesaFicha> {
+  const input = asObject(body);
+  const currentResult = await client.query<Record<string, unknown>>(
+    `select id, codigo, titulo, tipo_instrumento, naturaleza, estado_vigencia,
+            ambito_departamento, es_nacional,
+            to_char(fecha_instalacion, 'YYYY-MM-DD') as fecha_instalacion,
+            to_char(fecha_fin_vigencia, 'YYYY-MM-DD') as fecha_fin_vigencia,
+            objetivo, base_legal,
+            to_char(fecha_norma, 'YYYY-MM-DD') as fecha_norma,
+            rol_produce, link_evidencia, doc_designacion,
+            priorizado, priorizado_origen, caso_id, origen_dato,
+            nivel_clasificacion
+       from core.mesas_dialogo
+      where core.normalizar_ref(codigo) = core.normalizar_ref($1)
+      limit 1`,
+    [codigoRef],
+  );
+  const current = currentResult.rows[0];
+  if (!current) {
+    throw new ApiError(404, "La mesa no existe.", "NOT_FOUND");
+  }
+  const id = current.id as string;
+
+  const sets: string[] = [];
+  const params: unknown[] = [];
+  const add = (column: string, value: unknown, cast = "") => {
+    params.push(value);
+    sets.push(`${column} = $${params.length}${cast}`);
+  };
+
+  let nuevoCodigo = current.codigo as string;
+  const codigo = textoOpcional(input, "codigo", "código");
+  if (codigo !== undefined) {
+    if (codigo === null) {
+      throw new ApiError(
+        422,
+        "El código de la mesa es obligatorio.",
+        "CAMPO_REQUERIDO",
+      );
+    }
+    if (codigo !== nuevoCodigo) {
+      const duplicada = await client.query(
+        `select 1 from core.mesas_dialogo where codigo = $1 and id <> $2`,
+        [codigo, id],
+      );
+      if (duplicada.rowCount) {
+        throw new ApiError(
+          409,
+          "Ya existe una mesa con ese código.",
+          "CODIGO_DUPLICADO",
+        );
+      }
+      add("codigo", codigo);
+      nuevoCodigo = codigo;
+    }
+  }
+
+  const titulo = textoOpcional(input, "titulo", "título");
+  if (titulo !== undefined) {
+    if (titulo === null) {
+      throw new ApiError(
+        422,
+        "El título de la mesa es obligatorio.",
+        "CAMPO_REQUERIDO",
+      );
+    }
+    add("titulo", titulo);
+  }
+
+  const tipoInstrumento = textoOpcional(
+    input,
+    "tipoInstrumento",
+    "tipo de instrumento",
+  );
+  if (tipoInstrumento !== undefined) add("tipo_instrumento", tipoInstrumento);
+
+  const naturalezaRaw = textoOpcional(input, "naturaleza", "naturaleza");
+  if (naturalezaRaw !== undefined) {
+    add(
+      "naturaleza",
+      naturalezaRaw === null ? "No definida" : normalizarNaturaleza(naturalezaRaw),
+    );
+  }
+
+  const estadoRaw = textoOpcional(
+    input,
+    "estadoVigencia",
+    "estado de vigencia",
+  );
+  if (estadoRaw !== undefined) {
+    add(
+      "estado_vigencia",
+      estadoRaw === null ? "Sin fecha" : normalizarEstadoVigencia(estadoRaw),
+    );
+  }
+
+  const ambito = textoOpcional(input, "ambito", "ámbito");
+  if (ambito !== undefined) add("ambito_departamento", ambito);
+
+  const esNacional = booleanoOpcional(input, "esNacional", "es nacional");
+  if (esNacional !== undefined) add("es_nacional", esNacional);
+
+  const fechaInstalacion = fechaOpcional(
+    input,
+    "fechaInstalacion",
+    "fecha de instalación",
+  );
+  const fechaFinVigencia = fechaOpcional(
+    input,
+    "fechaFinVigencia",
+    "fecha de fin de vigencia",
+  );
+  const instalacionEfectiva =
+    fechaInstalacion !== undefined
+      ? fechaInstalacion
+      : (current.fecha_instalacion as string | null);
+  const finEfectivo =
+    fechaFinVigencia !== undefined
+      ? fechaFinVigencia
+      : (current.fecha_fin_vigencia as string | null);
+  if (
+    instalacionEfectiva &&
+    finEfectivo &&
+    finEfectivo < instalacionEfectiva
+  ) {
+    throw new ApiError(
+      422,
+      "La fecha de fin de vigencia no puede ser anterior a la fecha de instalación.",
+      "FECHAS_INVALIDAS",
+    );
+  }
+  if (fechaInstalacion !== undefined) {
+    add("fecha_instalacion", fechaInstalacion, "::date");
+  }
+  if (fechaFinVigencia !== undefined) {
+    add("fecha_fin_vigencia", fechaFinVigencia, "::date");
+  }
+
+  const objetivo = textoOpcional(input, "objetivo", "objetivo");
+  if (objetivo !== undefined) add("objetivo", objetivo);
+  const baseLegal = textoOpcional(input, "baseLegal", "base legal");
+  if (baseLegal !== undefined) add("base_legal", baseLegal);
+  const fechaNorma = fechaOpcional(input, "fechaNorma", "fecha de la norma");
+  if (fechaNorma !== undefined) add("fecha_norma", fechaNorma, "::date");
+  const rolProduce = textoOpcional(input, "rolProduce", "rol que produce");
+  if (rolProduce !== undefined) add("rol_produce", rolProduce);
+  const linkEvidencia = textoOpcional(
+    input,
+    "linkEvidencia",
+    "enlace de evidencia",
+  );
+  if (linkEvidencia !== undefined) add("link_evidencia", linkEvidencia);
+  const docDesignacion = textoOpcional(
+    input,
+    "docDesignacion",
+    "documento de designación",
+  );
+  if (docDesignacion !== undefined) add("doc_designacion", docDesignacion);
+
+  const priorizado = booleanoOpcional(input, "priorizado", "priorizado");
+  if (priorizado !== undefined) {
+    add("priorizado", priorizado);
+    add("priorizado_origen", "MANUAL");
+  }
+
+  const casoCodigo = textoOpcional(input, "casoCodigo", "código de caso");
+  if (casoCodigo !== undefined) {
+    if (casoCodigo === null) {
+      add("caso_id", null);
+    } else {
+      const caso = await resolveCasoMesa(client, casoCodigo);
+      const vinculada = await casoYaVinculado(client, caso.id, id);
+      if (vinculada) {
+        throw new ApiError(
+          409,
+          `El caso ya está vinculado a la mesa ${vinculada}.`,
+          "CASO_YA_VINCULADO",
+        );
+      }
+      add("caso_id", caso.id);
+    }
+  }
+
+  if (sets.length === 0) {
+    throw new ApiError(422, "No hay cambios para guardar.", "SIN_CAMBIOS");
+  }
+  sets.push("updated_at = now()");
+  params.push(id);
+  const updated = await client.query(
+    `update core.mesas_dialogo
+        set ${sets.join(", ")}
+      where id = $${params.length}
+      returning *`,
+    params,
+  );
+  const row = updated.rows[0] as Record<string, unknown>;
+  await auditChange(client, {
+    tabla: "core.mesas_dialogo",
+    registroId: id,
+    accion: "UPDATE",
+    usuarioId: ctx.usuarioId,
+    rolCodigo: ctx.rolCodigo,
+    antes: current,
+    despues: row,
+  });
+
+  const detalle = await getMesaDetalle(client, nuevoCodigo);
+  if (!detalle) throw new Error("No se pudo leer la mesa actualizada.");
+  return detalle.mesa;
 }

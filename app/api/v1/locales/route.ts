@@ -1,4 +1,4 @@
-import { jsonError } from "@/lib/db/errors";
+import { ApiError, jsonError } from "@/lib/db/errors";
 import {
   conAliasDePagina,
   jsonOk,
@@ -6,15 +6,17 @@ import {
   queryParams,
   requireSession,
 } from "@/lib/db/http";
-import { listLocales, type LocalListQuery } from "@/lib/db/repos/locales";
+import {
+  createLocal,
+  listLocales,
+  type LocalListQuery,
+} from "@/lib/db/repos/locales";
 import { withSession } from "@/lib/db/tenant";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 const FILTERS = ["q", "activo", "distritoId", "sort"] as const;
-
-// Sólo lectura: este directorio no expone POST/PATCH/DELETE.
 
 export async function GET(request: Request) {
   try {
@@ -34,6 +36,35 @@ export async function GET(request: Request) {
     );
 
     return jsonOk(conAliasDePagina(result));
+  } catch (error) {
+    return jsonError(error);
+  }
+}
+
+/**
+ * Alta de un local del directorio.
+ *
+ * Si no llega `codigo`, se genera el siguiente `LOC-NNN`. `distrito` se resuelve
+ * contra `core.distritos` (por id o nombre) y `disponible` se guarda en
+ * `activo`; provincia y región se derivan del distrito al leer.
+ */
+export async function POST(request: Request) {
+  try {
+    const session = requireSession(request);
+
+    let body: unknown;
+    try {
+      body = await request.json();
+    } catch {
+      throw new ApiError(400, "Solicitud inválida.", "INVALID_BODY");
+    }
+
+    const ctx = { usuarioId: session.uid, rolCodigo: session.rol };
+    const local = await withSession(ctx, (client) =>
+      createLocal(client, ctx, body),
+    );
+
+    return jsonOk(local, 201);
   } catch (error) {
     return jsonError(error);
   }

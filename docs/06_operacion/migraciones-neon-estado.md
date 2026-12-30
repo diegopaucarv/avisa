@@ -63,6 +63,8 @@
 | `119_buscar_actores_tipo_cargo_rol` | `core.buscar_actores`: `tipo` pasa a ser el valor del catálogo (`Actor público`/`Actor social`/`Actor privado`) y añade `cargo`, `rol_funcional` y `rol_actor` del actor |
 | `120_reuniones_asistencia` | Reuniones: tipo de documento `lista_asistencia` (id 18), `core.reuniones_dialogo.duracion_minutos`, `core.siguiente_codigo_reunion()` (contador `REUNION-<año>` sembrado en 36) |
 | `121_compromisos_tipologia_clima` | Compromisos: nueva tipología (`Articulación y gestión`, `Regulación y normativa`, `Proyectos e intervenciones`), migración de `tipo_compromiso`, catálogo actualizado y tabla `core.compromiso_clima_reportes` con RLS y privilegios |
+| `122_data_hardening_2026_12_30` | Endurecimiento de datos: backfill + `NOT NULL` condicionado en `core.casos` (`distrito_principal_id`, `tematica_id`, `nivel_conflicto_id`) y `core.alertas_tempranas` (`prioridad_id`; `caso_id` queda nullable si hay huérfanas); RLS en `core.evento_asistencia`, `core.local_responsables`, `core.locales`, `territorio.infraestructura_punto`, `consultation.procesos`, `core.caso_nudo_critico`, `domain.regla_negocio` y particiones `agent.llm_call_*` |
+| `123_f1_links_2026_12_30` | Vínculos F1: relaja `chk_compromisos_caso_por_clase` (`caso_id` o `reunion_id`), añade `core.reuniones_dialogo.mesa_id`, FKs multi-padre en `core.documentos` (`mesa_id`, `compromiso_id`, `alerta_id`, `demanda_id`), FKs en `core.evento` (`caso_id`, `reunion_id`, `mesa_id`, `compromiso_id`), `core.compromiso_evento.evento_id`, CHECK de `core.anulaciones` y CHECK ampliado de `core.adjunto` |
 
 Claves históricas fuera de la serie numérica, también aplicadas:
 `casos_tematica_anulable`, `distritos_inei_2025` y
@@ -145,7 +147,7 @@ No hay migraciones pendientes de aplicar.
 >
 > **Tipología de compromisos y reportes de clima social (30/12/2026).** La
 > `121_compromisos_tipologia_clima` se aplicó en Neon
-> (`2026-12-30T05:49:56.415Z`) y se re-ejecutó para verificar idempotencia.
+> `(2026-12-30T05:49:56.415Z)` y se re-ejecutó para verificar idempotencia.
 > Reemplaza la tipología histórica (`Actividad`/`PIP`) por `Articulación y
 > gestión`, `Regulación y normativa` y `Proyectos e intervenciones`: amplía
 > `core.compromisos.tipo_compromiso` y `core.cat_tipos_compromiso.codigo` a
@@ -154,8 +156,19 @@ No hay migraciones pendientes de aplicar.
 > 1 y 2 del catálogo y añade `Regulación y normativa` (id 3). Crea
 > `core.compromiso_clima_reportes` con índice único parcial
 > `(compromiso_id, documento_id)` activo, RLS forzada y privilegios
-> `SELECT/INSERT/UPDATE` para `avisa_app` y `avisa_api`. **Siguiente número
-> libre: 122.**
+> `SELECT/INSERT/UPDATE` para `avisa_app` y `avisa_api`.
+>
+> **Endurecimiento y vínculos F1 (30/12/2026).** Las migraciones
+> `122_data_hardening_2026_12_30` y `123_f1_links_2026_12_30` se aplicaron en
+> Neon (`2026-12-30T08:22:59.996Z` y `2026-12-30T08:23:01.078Z`). Verificado:
+> `core.casos` con `distrito_principal_id`, `tematica_id` y `nivel_conflicto_id`
+> `NOT NULL`; `core.alertas_tempranas.prioridad_id` `NOT NULL` y `caso_id` aún
+> nullable (quedan alertas huérfanas); `core.reuniones_dialogo.mesa_id`,
+> `core.documentos` (`mesa_id`, `compromiso_id`, `alerta_id`, `demanda_id`),
+> `core.evento` (`caso_id`, `reunion_id`, `mesa_id`, `compromiso_id`) y
+> `core.compromiso_evento.evento_id` creados; `chk_compromisos_caso_por_clase`
+> relajado a `caso_id IS NOT NULL OR reunion_id IS NOT NULL`. **Siguiente número
+> libre: 124.**
 >
 > **Extensiones de compromisos (28/12/2026).** La
 > `115_compromisos_extensiones` se aplicó en Neon
