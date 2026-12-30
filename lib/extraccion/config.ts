@@ -613,5 +613,9 @@ export function validarCuerpoConfig(body: unknown): PatchConfig {
 
 /** SQL de descifrado para las columnas `*_cifrada`/`*_cifrado`. */
 export function sqlDescifrar(columna: string): string {
-  return `convert_from(public.pgp_sym_decrypt(${columna}, current_setting('app.crypto_key')), 'UTF8')`;
+  // `pgp_sym_decrypt(bytea, text)` ya devuelve `text`; envolverlo en
+  // `convert_from(..., 'UTF8')` falla con 42883 («function convert_from(text,
+  // unknown) does not exist»). `convert_from` sólo aplica a
+  // `pgp_sym_decrypt_bytea`, que devuelve `bytea`.
+  return `public.pgp_sym_decrypt(${columna}, current_setting('app.crypto_key'))`;
 }
