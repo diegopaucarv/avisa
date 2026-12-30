@@ -112,7 +112,7 @@
       </thead>
       <tbody>
         @for (demanda of filasVisibles(); track demanda.id) {
-        <tr></tr>
+        <tr>
           <td class="col-seleccion" (click)="$event.stopPropagation()">
             <input
               type="checkbox"
