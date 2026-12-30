@@ -51,7 +51,7 @@ import { ChangeDetectionStrategy, Component, computed, input, signal } from '@an
       object-fit: cover;
       border: 1px solid #e6ecf1;
       border-radius: 8px;
-      background: #f6f8fa;
+      background: var(--canvas);
     }
 
     .foto-fallo {

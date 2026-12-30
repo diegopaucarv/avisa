@@ -141,7 +141,7 @@
   gap: 8px;
   padding: 13px 22px;
   border-top: 1px solid #eef2f6;
-  background: #fafbfc;
+  background: var(--paper);
 }
 
 @media (max-width: 720px) {

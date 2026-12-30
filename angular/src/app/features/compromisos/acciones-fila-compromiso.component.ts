@@ -112,7 +112,7 @@ type UbicacionMenu = { top: number; left: number; ancho: number };
 
     .menu-acciones button:hover,
     .menu-acciones button:focus-visible {
-      background: #f5f7f8;
+      background: var(--canvas);
       outline: none;
     }
 

@@ -138,7 +138,7 @@ export type RendicionCuentasCompromiso = {
       white-space: nowrap;
     }
     .seg-cumplido {
-      background: #e7f4ec;
+      background: var(--green-pale);
       color: #1f6b3a;
     }
     .seg-desestimado {
@@ -146,11 +146,11 @@ export type RendicionCuentasCompromiso = {
       color: var(--muted, #5d6d7c);
     }
     .seg-incumplido {
-      background: #fdeceb;
+      background: var(--red-pale);
       color: #a3402f;
     }
     .seg-en-proceso {
-      background: #fdf3dc;
+      background: var(--amber-pale);
       color: #8a5a12;
     }
     .seg-sin-informacion {
@@ -158,15 +158,15 @@ export type RendicionCuentasCompromiso = {
       color: var(--muted, #5d6d7c);
     }
     .clima-alineado {
-      background: #e7f4ec;
+      background: var(--green-pale);
       color: #1f6b3a;
     }
     .clima-tension {
-      background: #fdf3dc;
+      background: var(--amber-pale);
       color: #8a5a12;
     }
     .clima-cuestionado {
-      background: #fdeceb;
+      background: var(--red-pale);
       color: #a3402f;
     }
     .clima-sin-dato {
@@ -174,15 +174,15 @@ export type RendicionCuentasCompromiso = {
       color: var(--muted, #5d6d7c);
     }
     .percepcion-favorable {
-      background: #e7f4ec;
+      background: var(--green-pale);
       color: #1f6b3a;
     }
     .percepcion-neutra {
-      background: #fdf3dc;
+      background: var(--amber-pale);
       color: #8a5a12;
     }
     .percepcion-desfavorable {
-      background: #fdeceb;
+      background: var(--red-pale);
       color: #a3402f;
     }
     .percepcion-sin-dato {

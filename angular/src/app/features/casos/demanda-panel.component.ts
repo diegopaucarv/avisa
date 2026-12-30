@@ -1,3 +1,4 @@
+import { HttpClient } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -14,6 +15,11 @@ import {
   viewChild,
 } from '@angular/core';
 
+import { urlApi } from '../../core/config/entorno';
+import { normalizarColeccion } from '../../core/http/coleccion';
+import { consulta } from '../../core/http/consulta';
+import { aErrorApi } from '../../core/http/errores';
+import { CapacidadesService } from '../../core/permisos/capacidades.service';
 import type { DemandaCaso } from '../../dominio/mapeo';
 import { IconoComponent } from '../../shared/ui/icono.component';
 import { salirModal } from '../../shared/ui/modal-salida';
@@ -59,9 +65,69 @@ function normalizarTematica(valor: string): string {
     .toLowerCase();
 }
 
+function hoyIso(): string {
+  const ahora = new Date();
+  const anio = ahora.getFullYear();
+  const mes = String(ahora.getMonth() + 1).padStart(2, '0');
+  const dia = String(ahora.getDate()).padStart(2, '0');
+  return `${anio}-${mes}-${dia}`;
+}
+
+function aEvidenciaDemanda(bruto: unknown): EvidenciaDemanda | null {
+  if (!bruto || typeof bruto !== 'object' || Array.isArray(bruto)) return null;
+  const fila = bruto as Record<string, unknown>;
+  const id = fila['id'];
+  const demandaId = fila['demandaId'] ?? fila['demanda_id'];
+  const fuenteTipo = fila['fuenteTipo'] ?? fila['fuente_tipo'];
+  if (typeof id !== 'string' || typeof demandaId !== 'string') return null;
+  if (typeof fuenteTipo !== 'string') return null;
+  const fuente = FUENTES_EVIDENCIA.find(
+    (opcion) => opcion.toLowerCase() === fuenteTipo.trim().toLowerCase(),
+  );
+  if (!fuente) return null;
+  const url = fila['urlReferencia'] ?? fila['url_referencia'];
+  const archivo = fila['archivoAdjuntoUrl'] ?? fila['archivo_adjunto_url'];
+  const fecha = fila['fechaIncorporacion'] ?? fila['fecha_incorporacion'];
+  return {
+    id,
+    demandaId,
+    fuenteTipo: fuente,
+    urlReferencia: typeof url === 'string' ? url : null,
+    archivoAdjuntoUrl: typeof archivo === 'string' ? archivo : null,
+    fechaIncorporacion: typeof fecha === 'string' ? fecha : null,
+  };
+}
+
+function aEvidenciasDemanda(bruto: unknown): readonly EvidenciaDemanda[] {
+  const evidencias: EvidenciaDemanda[] = [];
+  for (const elemento of normalizarColeccion<unknown>(bruto).elementos) {
+    const evidencia = aEvidenciaDemanda(elemento);
+    if (evidencia) evidencias.push(evidencia);
+  }
+  return evidencias;
+}
+
 type BorradorDemanda = {
   demanda: string;
   estado: string;
+};
+
+/** Fuentes admitidas por el CHECK de `core.demandas_evidencias`. */
+export const FUENTES_EVIDENCIA = [
+  'Medios',
+  'Institucional',
+  'Relacionamiento',
+] as const;
+
+export type FuenteEvidencia = (typeof FUENTES_EVIDENCIA)[number];
+
+export type EvidenciaDemanda = {
+  id: string;
+  demandaId: string;
+  fuenteTipo: FuenteEvidencia;
+  urlReferencia: string | null;
+  archivoAdjuntoUrl: string | null;
+  fechaIncorporacion: string | null;
 };
 
 type CampoBorrador = keyof BorradorDemanda;
@@ -152,6 +218,13 @@ type CampoBorrador = keyof BorradorDemanda;
       gap: 8px;
       margin-top: 2px;
     }
+
+    .demanda-evidencias {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 18px;
+    }
   `,
 })
 export class DemandaPanelComponent {
@@ -214,8 +287,55 @@ export class DemandaPanelComponent {
     return [...ESTADOS_DEMANDA, actual];
   });
 
+  private readonly http = inject(HttpClient);
+  private readonly capacidades = inject(CapacidadesService);
   private readonly panel = viewChild<ElementRef<HTMLElement>>('panel');
+
+  /** `core.demandas_evidencias` exige `puede_eliminar` en la RLS. */
+  readonly puedeEliminar = computed(() => this.capacidades.puedeEliminar());
   private readonly destruccion = inject(DestroyRef);
+
+  /* -------- Evidencias de la demanda (`core.demandas_evidencias`) -------- */
+
+  private readonly evidenciasRecurso = consulta<readonly EvidenciaDemanda[]>({
+    fuente: () => {
+      const id = this.demanda()?.id;
+      return id ? urlApi(`/v1/demandas/${encodeURIComponent(id)}/evidencias`) : null;
+    },
+    esquema: aEvidenciasDemanda,
+  });
+
+  readonly evidencias = computed<readonly EvidenciaDemanda[]>(() => {
+    const id = this.demanda()?.id;
+    if (!id) return [];
+    return (this.evidenciasRecurso.valor() ?? []).filter(
+      (evidencia) => evidencia.demandaId === id,
+    );
+  });
+  readonly cargandoEvidencias = computed(
+    () => this.evidenciasRecurso.estado() === 'cargando',
+  );
+  readonly errorCargaEvidencias = this.evidenciasRecurso.error;
+
+  /** Sección acumulable: sólo se muestra si hay evidencias o se puede editar. */
+  readonly mostrarEvidencias = computed(() => {
+    const id = this.demanda()?.id;
+    if (!id) return false;
+    return this.evidencias().length > 0 || this.puedeModificar();
+  });
+
+  readonly fuentesEvidencia = FUENTES_EVIDENCIA;
+  readonly evidenciaFormularioAbierto = signal(false);
+  readonly evidenciaEditandoId = signal<string | null>(null);
+  readonly evidenciaFuente = signal<FuenteEvidencia>('Medios');
+  readonly evidenciaUrl = signal('');
+  readonly evidenciaArchivo = signal('');
+  readonly evidenciaFecha = signal(hoyIso());
+  readonly guardandoEvidencia = signal(false);
+  readonly errorEvidencia = signal<string | null>(null);
+  readonly avisoEvidencia = signal<string | null>(null);
+  readonly evidenciaPorQuitar = signal<string | null>(null);
+  private demandaIdAnterior: string | null = null;
 
   /** Elemento que tenía el foco al abrir, para devolvérselo al cerrar. */
   private readonly focoPrevio =
@@ -254,6 +374,23 @@ export class DemandaPanelComponent {
       const inicial = this.tematicaInicial();
       if (untracked(() => this.tematicaId()) !== null) return;
       if (inicial !== null) this.tematicaId.set(inicial);
+    });
+
+    // Al cambiar de demanda se descarta cualquier borrador o aviso de evidencias.
+    effect(() => {
+      const id = this.demanda()?.id ?? null;
+      if (id === this.demandaIdAnterior) return;
+      this.demandaIdAnterior = id;
+      this.evidenciaFormularioAbierto.set(false);
+      this.evidenciaEditandoId.set(null);
+      this.evidenciaFuente.set('Medios');
+      this.evidenciaUrl.set('');
+      this.evidenciaArchivo.set('');
+      this.evidenciaFecha.set(hoyIso());
+      this.guardandoEvidencia.set(false);
+      this.errorEvidencia.set(null);
+      this.avisoEvidencia.set(null);
+      this.evidenciaPorQuitar.set(null);
     });
   }
 
@@ -348,6 +485,163 @@ export class DemandaPanelComponent {
 
     this.mensajeLocal.set(null);
     this.guardar.emit(cambios);
+  }
+
+  /* -------- Evidencias de la demanda -------- */
+
+  esEnlace(valor: string | null): boolean {
+    return Boolean(valor && /^https?:\/\//i.test(valor));
+  }
+
+  abrirEvidenciaNueva(): void {
+    this.evidenciaEditandoId.set(null);
+    this.evidenciaFormularioAbierto.set(true);
+    this.evidenciaFuente.set('Medios');
+    this.evidenciaUrl.set('');
+    this.evidenciaArchivo.set('');
+    this.evidenciaFecha.set(hoyIso());
+    this.errorEvidencia.set(null);
+    this.avisoEvidencia.set(null);
+  }
+
+  editarEvidencia(evidencia: EvidenciaDemanda): void {
+    this.evidenciaEditandoId.set(evidencia.id);
+    this.evidenciaFormularioAbierto.set(true);
+    this.evidenciaFuente.set(evidencia.fuenteTipo);
+    this.evidenciaUrl.set(evidencia.urlReferencia ?? '');
+    this.evidenciaArchivo.set(evidencia.archivoAdjuntoUrl ?? '');
+    this.evidenciaFecha.set(evidencia.fechaIncorporacion ?? hoyIso());
+    this.errorEvidencia.set(null);
+    this.avisoEvidencia.set(null);
+  }
+
+  cancelarEvidenciaFormulario(): void {
+    this.evidenciaFormularioAbierto.set(false);
+    this.evidenciaEditandoId.set(null);
+    this.evidenciaUrl.set('');
+    this.evidenciaArchivo.set('');
+    this.evidenciaFecha.set(hoyIso());
+    this.evidenciaFuente.set('Medios');
+  }
+
+  campoEvidenciaFuente(evento: Event): void {
+    const valor = (evento.target as HTMLSelectElement).value;
+    const fuente = FUENTES_EVIDENCIA.find((opcion) => opcion === valor);
+    if (fuente) this.evidenciaFuente.set(fuente);
+  }
+
+  campoEvidenciaUrl(evento: Event): void {
+    this.evidenciaUrl.set((evento.target as HTMLInputElement).value);
+  }
+
+  campoEvidenciaArchivo(evento: Event): void {
+    this.evidenciaArchivo.set((evento.target as HTMLInputElement).value);
+  }
+
+  campoEvidenciaFecha(evento: Event): void {
+    this.evidenciaFecha.set((evento.target as HTMLInputElement).value);
+  }
+
+  alEnviarEvidencia(evento: Event): void {
+    evento.preventDefault();
+    this.guardarEvidencia();
+  }
+
+  guardarEvidencia(): void {
+    if (!this.puedeModificar() || this.guardandoEvidencia()) return;
+    const demandaId = this.demanda()?.id;
+    if (!demandaId) return;
+
+    const fuenteTipo = this.evidenciaFuente();
+    const fecha = this.evidenciaFecha().trim();
+    if (!fecha) {
+      this.errorEvidencia.set('La fecha de incorporación es obligatoria.');
+      return;
+    }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha)) {
+      this.errorEvidencia.set('La fecha debe tener formato AAAA-MM-DD.');
+      return;
+    }
+
+    const cuerpo = {
+      fuenteTipo,
+      urlReferencia: this.evidenciaUrl().trim() || null,
+      archivoAdjuntoUrl: this.evidenciaArchivo().trim() || null,
+      fechaIncorporacion: fecha,
+    };
+    const editando = this.evidenciaEditandoId();
+    this.guardandoEvidencia.set(true);
+    this.errorEvidencia.set(null);
+    this.avisoEvidencia.set(null);
+
+    const peticion = editando
+      ? this.http.patch<unknown>(
+          urlApi(
+            `/v1/demandas/${encodeURIComponent(demandaId)}/evidencias/${encodeURIComponent(editando)}`,
+          ),
+          cuerpo,
+        )
+      : this.http.post<unknown>(
+          urlApi(`/v1/demandas/${encodeURIComponent(demandaId)}/evidencias`),
+          cuerpo,
+        );
+
+    peticion.subscribe({
+      next: () => {
+        this.guardandoEvidencia.set(false);
+        this.evidenciaFormularioAbierto.set(false);
+        this.evidenciaEditandoId.set(null);
+        this.avisoEvidencia.set(
+          editando ? 'Evidencia actualizada.' : 'Evidencia registrada.',
+        );
+        this.evidenciasRecurso.recargar();
+      },
+      error: (fallo: unknown) => {
+        this.guardandoEvidencia.set(false);
+        this.errorEvidencia.set(
+          aErrorApi(fallo, 'No se pudo guardar la evidencia.').message,
+        );
+      },
+    });
+  }
+
+  pedirQuitarEvidencia(evidencia: EvidenciaDemanda): void {
+    this.evidenciaPorQuitar.set(evidencia.id);
+  }
+
+  cancelarQuitarEvidencia(): void {
+    this.evidenciaPorQuitar.set(null);
+  }
+
+  quitarEvidencia(evidencia: EvidenciaDemanda): void {
+    if (!this.puedeModificar() || this.guardandoEvidencia()) return;
+    const demandaId = this.demanda()?.id;
+    if (!demandaId) return;
+
+    this.evidenciaPorQuitar.set(null);
+    this.guardandoEvidencia.set(true);
+    this.errorEvidencia.set(null);
+    this.avisoEvidencia.set(null);
+
+    this.http
+      .delete<unknown>(
+        urlApi(
+          `/v1/demandas/${encodeURIComponent(demandaId)}/evidencias/${encodeURIComponent(evidencia.id)}`,
+        ),
+      )
+      .subscribe({
+        next: () => {
+          this.guardandoEvidencia.set(false);
+          this.avisoEvidencia.set('Evidencia eliminada.');
+          this.evidenciasRecurso.recargar();
+        },
+        error: (fallo: unknown) => {
+          this.guardandoEvidencia.set(false);
+          this.errorEvidencia.set(
+            aErrorApi(fallo, 'No se pudo eliminar la evidencia.').message,
+          );
+        },
+      });
   }
 
   alTecla(evento: KeyboardEvent): void {

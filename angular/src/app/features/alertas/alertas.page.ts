@@ -298,7 +298,7 @@ function totalDe(bruto: unknown): number {
       margin-left: 6px;
       padding: 1px 6px;
       border-radius: 999px;
-      background: #fde8e8;
+      background: var(--red-pale);
       color: #ad4d46;
       font-size: 10.5px;
       font-weight: 700;

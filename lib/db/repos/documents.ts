@@ -2160,3 +2160,278 @@ export async function runDocumentExtraccion(
     modelo: "frecuencia-local",
   });
 }
+
+/* ------------------------------------------------------------------ */
+/* Actores del documento (`core.documento_actores`)                   */
+/* ------------------------------------------------------------------ */
+
+export type DocumentoActor = {
+  documentoId: string;
+  actorUid: string;
+  actorNombre: string | null;
+  rol: string | null;
+  esPrincipal: boolean;
+};
+
+const DOCUMENT_ACTOR_SELECT = `
+  da.documento_id,
+  da.actor_uid,
+  a.nombre_actual as actor_nombre,
+  da.rol,
+  da.es_principal
+`;
+
+function mapDocumentoActor(row: Record<string, any>): DocumentoActor {
+  return {
+    documentoId: row.documento_id as string,
+    actorUid: row.actor_uid as string,
+    actorNombre: (row.actor_nombre as string | null) ?? null,
+    rol: (row.rol as string | null) ?? null,
+    esPrincipal: Boolean(row.es_principal),
+  };
+}
+
+function requiredActorUid(body: Record<string, unknown>): string {
+  const value = body["actorUid"] ?? body["actor_uid"];
+  if (typeof value !== "string" || !UUID_RE.test(value.trim())) {
+    throw new ApiError(
+      422,
+      "El actor es obligatorio y debe ser un UUID válido.",
+      "INVALID_INPUT",
+    );
+  }
+  return value.trim();
+}
+
+function optionalActorRol(
+  body: Record<string, unknown>,
+): string | null | undefined {
+  if (!has(body, "rol")) return undefined;
+  const value = body["rol"];
+  if (value === null) return null;
+  if (typeof value !== "string") invalid();
+  const trimmed = value.trim();
+  return trimmed ? trimmed : null;
+}
+
+function optionalActorPrincipal(
+  body: Record<string, unknown>,
+): boolean | undefined {
+  const key = has(body, "esPrincipal")
+    ? "esPrincipal"
+    : has(body, "es_principal")
+      ? "es_principal"
+      : null;
+  if (!key) return undefined;
+  const value = body[key];
+  if (value === null || value === undefined) return undefined;
+  if (typeof value !== "boolean") invalid();
+  return value;
+}
+
+async function fetchDocumentActorRow(
+  client: PoolClient,
+  documentoId: string,
+  actorUid: string,
+): Promise<Record<string, any> | undefined> {
+  const result = await client.query(
+    `select ${DOCUMENT_ACTOR_SELECT}
+       from core.documento_actores da
+       left join core.actores a on a.actor_uid = da.actor_uid
+      where da.documento_id = $1 and da.actor_uid = $2
+      limit 1`,
+    [documentoId, actorUid],
+  );
+  return result.rows[0] as Record<string, any> | undefined;
+}
+
+export async function listDocumentActors(
+  client: PoolClient,
+  ref: string,
+): Promise<DocumentoActor[]> {
+  const current = await fetchDocumentRow(client, ref);
+  if (!current) {
+    throw new ApiError(404, "El documento no existe.", "NOT_FOUND");
+  }
+
+  const result = await client.query(
+    `select ${DOCUMENT_ACTOR_SELECT}
+       from core.documento_actores da
+       left join core.actores a on a.actor_uid = da.actor_uid
+      where da.documento_id = $1
+      order by da.es_principal desc, a.nombre_actual nulls last, da.actor_uid`,
+    [current.id],
+  );
+  return result.rows.map((row) =>
+    mapDocumentoActor(row as Record<string, any>),
+  );
+}
+
+export async function createDocumentActor(
+  client: PoolClient,
+  ctx: DocumentWriteContext,
+  ref: string,
+  body: unknown,
+): Promise<DocumentoActor> {
+  const current = await fetchDocumentRow(client, ref);
+  if (!current) {
+    throw new ApiError(404, "El documento no existe.", "NOT_FOUND");
+  }
+
+  const input = asObject(body);
+  const actorUid = requiredActorUid(input);
+  const rol = optionalActorRol(input) ?? null;
+  const esPrincipal = optionalActorPrincipal(input) ?? false;
+
+  const inserted = await client.query(
+    `insert into core.documento_actores (documento_id, actor_uid, rol, es_principal)
+     values ($1, $2, $3, $4)
+     returning documento_id, actor_uid, rol, es_principal`,
+    [current.id, actorUid, rol, esPrincipal],
+  );
+  const row = inserted.rows[0] as Record<string, any>;
+  const actor = await fetchDocumentActorRow(
+    client,
+    String(row.documento_id),
+    String(row.actor_uid),
+  );
+  const mapped = mapDocumentoActor(actor ?? row);
+
+  await auditChange(client, {
+    tabla: "core.documento_actores",
+    registroId: `${mapped.documentoId}:${mapped.actorUid}`,
+    accion: "INSERT",
+    usuarioId: ctx.usuarioId,
+    rolCodigo: ctx.rolCodigo,
+    despues: mapped,
+  });
+
+  return mapped;
+}
+
+export async function updateDocumentActor(
+  client: PoolClient,
+  ctx: DocumentWriteContext,
+  ref: string,
+  actorUid: string,
+  body: unknown,
+): Promise<DocumentoActor> {
+  const current = await fetchDocumentRow(client, ref);
+  if (!current) {
+    throw new ApiError(404, "El documento no existe.", "NOT_FOUND");
+  }
+  if (!UUID_RE.test(actorUid.trim())) {
+    throw new ApiError(
+      422,
+      "El identificador del actor no es válido.",
+      "INVALID_INPUT",
+    );
+  }
+  const uid = actorUid.trim();
+  const existing = await fetchDocumentActorRow(
+    client,
+    String(current.id),
+    uid,
+  );
+  if (!existing) {
+    throw new ApiError(
+      404,
+      "El actor no está vinculado al documento.",
+      "NOT_FOUND",
+    );
+  }
+
+  const input = asObject(body);
+  const rol = optionalActorRol(input);
+  const esPrincipal = optionalActorPrincipal(input);
+
+  const sets: string[] = [];
+  const params: unknown[] = [];
+  const add = (column: string, value: unknown) => {
+    params.push(value);
+    sets.push(`${column} = $${params.length}`);
+  };
+  if (rol !== undefined) add("rol", rol);
+  if (esPrincipal !== undefined) add("es_principal", esPrincipal);
+
+  if (sets.length === 0) return mapDocumentoActor(existing);
+
+  params.push(current.id, uid);
+  const updated = await client.query(
+    `update core.documento_actores
+        set ${sets.join(", ")}
+      where documento_id = $${params.length - 1} and actor_uid = $${params.length}
+      returning documento_id, actor_uid`,
+    params,
+  );
+  if (updated.rowCount === 0) {
+    throw new ApiError(
+      404,
+      "El actor no está vinculado al documento.",
+      "NOT_FOUND",
+    );
+  }
+
+  const detail = await fetchDocumentActorRow(client, String(current.id), uid);
+  const mapped = mapDocumentoActor(detail ?? existing);
+
+  await auditChange(client, {
+    tabla: "core.documento_actores",
+    registroId: `${mapped.documentoId}:${mapped.actorUid}`,
+    accion: "UPDATE",
+    usuarioId: ctx.usuarioId,
+    rolCodigo: ctx.rolCodigo,
+    antes: mapDocumentoActor(existing),
+    despues: mapped,
+  });
+
+  return mapped;
+}
+
+export async function deleteDocumentActor(
+  client: PoolClient,
+  ctx: DocumentWriteContext,
+  ref: string,
+  actorUid: string,
+): Promise<void> {
+  const current = await fetchDocumentRow(client, ref);
+  if (!current) {
+    throw new ApiError(404, "El documento no existe.", "NOT_FOUND");
+  }
+  if (!UUID_RE.test(actorUid.trim())) {
+    throw new ApiError(
+      422,
+      "El identificador del actor no es válido.",
+      "INVALID_INPUT",
+    );
+  }
+  const uid = actorUid.trim();
+  const existing = await fetchDocumentActorRow(
+    client,
+    String(current.id),
+    uid,
+  );
+  if (!existing) {
+    throw new ApiError(
+      404,
+      "El actor no está vinculado al documento.",
+      "NOT_FOUND",
+    );
+  }
+
+  await client.query(
+    `delete from core.documento_actores
+      where documento_id = $1 and actor_uid = $2`,
+    [current.id, uid],
+  );
+
+  const antes = mapDocumentoActor(existing);
+  await auditChange(client, {
+    tabla: "core.documento_actores",
+    registroId: `${antes.documentoId}:${antes.actorUid}`,
+    accion: "DELETE",
+    usuarioId: ctx.usuarioId,
+    rolCodigo: ctx.rolCodigo,
+    antes,
+  });
+}

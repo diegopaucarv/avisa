@@ -329,14 +329,14 @@ type MensajeChat = {
     .ia-politica {
       padding: 2px 8px;
       border-radius: 999px;
-      background: #fdf3dc;
+      background: var(--amber-pale);
       color: #8a5a12;
       font-size: 11px;
       font-weight: 700;
       white-space: nowrap;
     }
     .ia-politica-suave {
-      background: #e7f4ec;
+      background: var(--green-pale);
       color: #1f6b3a;
     }
     .ia-politica-mensaje {
@@ -454,7 +454,7 @@ type MensajeChat = {
     }
     .ia-campo-bloqueado {
       border-color: #e0b4ae;
-      background: #fff8f7;
+      background: var(--red-pale);
     }
     .ia-campo-cabecera {
       display: flex;
@@ -485,15 +485,15 @@ type MensajeChat = {
       font-weight: 700;
     }
     .ia-badge-fuente {
-      background: #fdf3dc;
+      background: var(--amber-pale);
       color: #8a5a12;
     }
     .ia-badge-sin-evidencia {
-      background: #fdeceb;
+      background: var(--red-pale);
       color: #a3402f;
     }
     .ia-badge-bloqueado {
-      background: #fdeceb;
+      background: var(--red-pale);
       color: #a3402f;
     }
     .ia-aplicar {

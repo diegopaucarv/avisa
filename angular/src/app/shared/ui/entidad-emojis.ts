@@ -77,7 +77,7 @@ export const RUTA_CREAR_ENTIDAD: Record<TipoEntidadVinculo, string> = {
   reunion: '/repositorios/reuniones/nueva',
   mesa: '/repositorios/mesas/nueva',
   actor: '/repositorios/directorio/actores/nuevo',
-  organizacion: '/repositorios/directorio/organizaciones?alta=organizacion',
+  organizacion: '/repositorios/directorio/organizaciones/nueva',
   institucion: '/repositorios/directorio/instituciones/nueva',
   local: '/repositorios/directorio/locales/nuevo',
   demanda: '/repositorios/casos/demandas/nueva',

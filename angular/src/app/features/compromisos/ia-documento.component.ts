@@ -468,14 +468,14 @@ type ModoZona = 'inicial' | 'buscar' | 'pegar' | 'documento' | 'texto';
     .ia-doc-politica {
       padding: 2px 8px;
       border-radius: 999px;
-      background: #fdf3dc;
+      background: var(--amber-pale);
       color: #8a5a12;
       font-size: 10.5px;
       font-weight: 700;
       white-space: nowrap;
     }
     .ia-doc-politica-suave {
-      background: #e7f4ec;
+      background: var(--green-pale);
       color: #1f6b3a;
     }
     .ia-doc-opcion,
@@ -658,7 +658,7 @@ type ModoZona = 'inicial' | 'buscar' | 'pegar' | 'documento' | 'texto';
     }
     .ia-doc-estado-pendiente {
       border-left-color: #64748b;
-      background: #f8fafc;
+      background: var(--canvas);
     }
     .ia-doc-estado-aceptado {
       border-left-color: #2f7d4f;
@@ -666,11 +666,11 @@ type ModoZona = 'inicial' | 'buscar' | 'pegar' | 'documento' | 'texto';
     }
     .ia-doc-estado-editado {
       border-left-color: #b26a00;
-      background: #fff7e6;
+      background: var(--amber-pale);
     }
     .ia-doc-estado-rechazado {
       border-left-color: #b3402f;
-      background: #fdeceb;
+      background: var(--red-pale);
     }
     .ia-doc-campo-cabecera {
       display: flex;
@@ -723,14 +723,14 @@ type ModoZona = 'inicial' | 'buscar' | 'pegar' | 'documento' | 'texto';
     .ia-doc-badge {
       padding: 1px 7px;
       border-radius: 999px;
-      background: #fdf3dc;
+      background: var(--amber-pale);
       color: #8a5a12;
       font-size: 10.5px;
       font-weight: 700;
     }
     .ia-doc-badge-alerta,
     .ia-doc-badge-bloqueado {
-      background: #fdeceb;
+      background: var(--red-pale);
       color: #a3402f;
     }
     .ia-doc-valor {
@@ -748,11 +748,11 @@ type ModoZona = 'inicial' | 'buscar' | 'pegar' | 'documento' | 'texto';
     }
     .ia-doc-input-editado {
       border-color: #b26a00;
-      background: #fffaf0;
+      background: var(--amber-pale);
     }
     .ia-doc-input-rechazado {
       border-color: #b3402f;
-      background: #fff5f4;
+      background: var(--red-pale);
       color: #8a2f22;
       text-decoration: line-through;
     }

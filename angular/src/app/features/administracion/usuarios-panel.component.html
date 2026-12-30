@@ -31,7 +31,7 @@
       <h3 class="admin-form-title">Nueva cuenta</h3>
       <div class="form-grid">
         <label class="form-field">
-          <span class="form-label">Nombre completo</span>
+          <span class="form-label campo-obligatorio">Nombre completo</span>
           <input
             class="form-input"
             type="text"
@@ -44,7 +44,7 @@
         </label>
 
         <label class="form-field">
-          <span class="form-label">DNI</span>
+          <span class="form-label campo-obligatorio">DNI</span>
           <input
             class="form-input"
             type="text"
@@ -82,7 +82,7 @@
         </label>
 
         <label class="form-field">
-          <span class="form-label">Rol inicial</span>
+          <span class="form-label campo-obligatorio">Rol inicial</span>
           <select class="form-select" [value]="fRol()" (change)="fRol.set(aTexto($event))" required>
             <option value="">Seleccione un rol</option>
             @for (rol of rolesDisponibles(); track rol.codigo) {
@@ -92,7 +92,7 @@
         </label>
 
         <label class="form-field">
-          <span class="form-label">Clave</span>
+          <span class="form-label campo-obligatorio">Clave</span>
           <input
             class="form-input"
             type="password"
@@ -105,7 +105,7 @@
         </label>
 
         <label class="form-field">
-          <span class="form-label">Repetir clave</span>
+          <span class="form-label campo-obligatorio">Repetir clave</span>
           <input
             class="form-input"
             type="password"

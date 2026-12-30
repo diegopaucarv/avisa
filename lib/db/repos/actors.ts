@@ -2482,3 +2482,467 @@ export async function listCasosDeActor(
     region: (row.region as string | null) ?? null,
   }));
 }
+
+/* ------------------------------------------------------------------ */
+/* Alias del actor (`core.actor_alias`)                               */
+/* ------------------------------------------------------------------ */
+
+export const TIPOS_ALIAS_ACTOR = [
+  "ALIAS",
+  "ABREVIATURA",
+  "CARGO",
+  "NOMBRE_HISTORICO",
+  "SOBRENOMBRE",
+] as const;
+
+export type TipoAliasActor = (typeof TIPOS_ALIAS_ACTOR)[number];
+
+export type ActorAlias = {
+  id: string;
+  actorUid: string;
+  alias: string;
+  tipo: TipoAliasActor;
+  fuente: string | null;
+  confianza: number | null;
+  esValidadoHumano: boolean;
+  createdAt: string;
+};
+
+const TIPOS_ALIAS_SET = new Set<string>(TIPOS_ALIAS_ACTOR);
+const ALIAS_UUID_RE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+const ALIAS_SELECT = `
+  id::text as id,
+  actor_uid::text as actor_uid,
+  alias,
+  tipo,
+  fuente,
+  confianza,
+  es_validado_humano,
+  created_at
+`;
+
+function mapAlias(row: Record<string, unknown>): ActorAlias {
+  const confianzaCruda = row.confianza;
+  const confianza =
+    confianzaCruda === null || confianzaCruda === undefined
+      ? null
+      : Number(confianzaCruda);
+  const createdAt = row.created_at;
+  return {
+    id: row.id as string,
+    actorUid: row.actor_uid as string,
+    alias: row.alias as string,
+    tipo: row.tipo as TipoAliasActor,
+    fuente: (row.fuente as string | null) ?? null,
+    confianza:
+      confianza !== null && Number.isFinite(confianza) ? confianza : null,
+    esValidadoHumano: row.es_validado_humano === true,
+    createdAt:
+      createdAt instanceof Date
+        ? createdAt.toISOString()
+        : String(createdAt ?? ""),
+  };
+}
+
+function esViolacionUnica(error: unknown): boolean {
+  return (error as { code?: string } | null)?.code === "23505";
+}
+
+function leerTipoAlias(input: Json): TipoAliasActor {
+  if (!tiene(input, "tipo")) {
+    throw new ApiError(
+      422,
+      "El tipo de alias es obligatorio.",
+      "FIELD_REQUIRED",
+    );
+  }
+  const valor = input.tipo;
+  if (valor === null || valor === undefined) {
+    throw new ApiError(
+      422,
+      "El tipo de alias es obligatorio.",
+      "FIELD_REQUIRED",
+    );
+  }
+  if (typeof valor !== "string") {
+    throw new ApiError(
+      422,
+      "El tipo de alias debe ser texto.",
+      "FIELD_INVALID",
+    );
+  }
+  const limpio = valor.trim().toUpperCase().replace(/\s+/g, "_");
+  if (!limpio) {
+    throw new ApiError(
+      422,
+      "El tipo de alias es obligatorio.",
+      "FIELD_REQUIRED",
+    );
+  }
+  if (!TIPOS_ALIAS_SET.has(limpio)) {
+    throw new ApiError(
+      422,
+      "El tipo de alias no es válido.",
+      "CATALOG_VALUE_INVALID",
+    );
+  }
+  return limpio as TipoAliasActor;
+}
+
+function leerConfianzaAlias(input: Json): number | null | undefined {
+  if (!tiene(input, "confianza")) return undefined;
+  const valor = input.confianza;
+  if (valor === null || valor === undefined || valor === "") return null;
+  const numero =
+    typeof valor === "number"
+      ? valor
+      : typeof valor === "string"
+        ? Number(valor.trim())
+        : Number.NaN;
+  if (!Number.isFinite(numero) || numero < 0 || numero > 1) {
+    throw new ApiError(
+      422,
+      "La confianza debe ser un número entre 0 y 1.",
+      "CONFIANZA_INVALIDA",
+    );
+  }
+  return numero;
+}
+
+async function autorizarAlias(
+  client: PoolClient,
+  scope: ActorScope,
+  requisitos: readonly RequisitoAutoridad[],
+): Promise<AutoridadRol> {
+  try {
+    return await autorizar(client, scope, requisitos);
+  } catch (error) {
+    if (error instanceof ApiError) {
+      if (error.code === "SIN_PERMISO_CREAR") {
+        throw new ApiError(403, "Su rol no permite crear alias.", error.code);
+      }
+      if (error.code === "SIN_PERMISO_EDITAR") {
+        throw new ApiError(403, "Su rol no permite editar alias.", error.code);
+      }
+      if (error.code === "SIN_PERMISO_ELIMINAR") {
+        throw new ApiError(
+          403,
+          "Su rol no permite eliminar alias.",
+          error.code,
+        );
+      }
+    }
+    throw error;
+  }
+}
+
+async function resolverActorAlias(
+  client: PoolClient,
+  uid: string,
+): Promise<{ id: string; nivelClasificacion: number } | null> {
+  const result = await client.query<{
+    id: string;
+    nivel_clasificacion: number | null;
+  }>(
+    `select actor_uid::text as id, nivel_clasificacion
+       from core.actores
+      where actor_uid::text = $1 or codigo_legado = $1
+      limit 1`,
+    [uid],
+  );
+  const row = result.rows[0];
+  if (!row) return null;
+  return {
+    id: row.id,
+    nivelClasificacion: Number(row.nivel_clasificacion ?? 1),
+  };
+}
+
+function comprobarAccesoAlias(
+  autoridad: AutoridadRol,
+  actor: { nivelClasificacion: number },
+  minimo: number,
+  accion: string,
+): void {
+  if (autoridad.maxClasificacion < minimo) {
+    throw new ApiError(
+      403,
+      `Su rol no tiene nivel de acceso suficiente para ${accion} alias.`,
+      "SIN_PERMISO",
+    );
+  }
+  if (actor.nivelClasificacion > autoridad.maxClasificacion) {
+    throw new ApiError(
+      403,
+      "El actor supera el nivel de acceso de su rol.",
+      "SIN_PERMISO",
+    );
+  }
+}
+
+/**
+ * Alias de un actor (`core.actor_alias`). Devuelve `null` cuando el actor no
+ * existe, para que la ruta responda 404.
+ */
+export async function listarAliasActor(
+  client: PoolClient,
+  uid: string,
+): Promise<ActorAlias[] | null> {
+  const actor = await resolverActorAlias(client, uid);
+  if (!actor) return null;
+
+  const result = await client.query(
+    `select ${ALIAS_SELECT}
+       from core.actor_alias
+      where actor_uid = $1::uuid
+      order by alias asc`,
+    [actor.id],
+  );
+  return result.rows.map((row) => mapAlias(row as Record<string, unknown>));
+}
+
+/** Crea un alias para el actor. La pareja `(actor_uid, alias)` es única. */
+export async function crearAliasActor(
+  client: PoolClient,
+  scope: ActorScope,
+  uid: string,
+  input: Json,
+): Promise<ActorAlias> {
+  const autoridad = await autorizarAlias(client, scope, ["crear"]);
+  const actor = await resolverActorAlias(client, uid);
+  if (!actor) throw new ApiError(404, "El actor no existe.", "NOT_FOUND");
+  comprobarAccesoAlias(autoridad, actor, 2, "crear");
+
+  const alias = leerTexto(input, "alias", 200, "El alias", true) as string;
+  const tipo = leerTipoAlias(input);
+  const fuente = leerTexto(input, "fuente", 200, "La fuente") ?? null;
+  const confianza = leerConfianzaAlias(input) ?? null;
+  const esValidadoHumano =
+    leerBooleanoOpcional(input, "esValidadoHumano") ?? false;
+
+  let row: Record<string, unknown> | undefined;
+  try {
+    const result = await client.query(
+      `insert into core.actor_alias
+         (actor_uid, alias, tipo, fuente, confianza, es_validado_humano)
+       values ($1::uuid, $2, $3, $4, $5, $6)
+       returning ${ALIAS_SELECT}`,
+      [actor.id, alias, tipo, fuente, confianza, esValidadoHumano],
+    );
+    row = result.rows[0] as Record<string, unknown> | undefined;
+  } catch (error) {
+    if (esViolacionUnica(error)) {
+      throw new ApiError(
+        409,
+        "Ya existe un alias con ese nombre para este actor.",
+        "ALIAS_DUPLICADO",
+      );
+    }
+    throw error;
+  }
+  if (!row) {
+    throw new ApiError(503, "No se pudo crear el alias.", "ALIAS_NO_CREADO");
+  }
+
+  const creado = mapAlias(row);
+  await auditChange(client, {
+    tabla: "core.actor_alias",
+    registroId: creado.id,
+    accion: "INSERT",
+    usuarioId: scope.usuarioId,
+    rolCodigo: autoridad.codigo,
+    despues: {
+      actor_uid: creado.actorUid,
+      alias: creado.alias,
+      tipo: creado.tipo,
+      fuente: creado.fuente,
+      confianza: creado.confianza,
+      es_validado_humano: creado.esValidadoHumano,
+    },
+  });
+  return creado;
+}
+
+const ALIAS_UPDATE_FIELDS = new Set([
+  "alias",
+  "tipo",
+  "fuente",
+  "confianza",
+  "esValidadoHumano",
+]);
+
+async function leerAliasDeActor(
+  client: PoolClient,
+  actorId: string,
+  aliasId: string,
+): Promise<ActorAlias> {
+  if (!ALIAS_UUID_RE.test(aliasId)) {
+    throw new ApiError(404, "El alias no existe.", "NOT_FOUND");
+  }
+  const result = await client.query(
+    `select ${ALIAS_SELECT}
+       from core.actor_alias
+      where id = $1::uuid and actor_uid = $2::uuid`,
+    [aliasId, actorId],
+  );
+  const row = result.rows[0] as Record<string, unknown> | undefined;
+  if (!row) throw new ApiError(404, "El alias no existe.", "NOT_FOUND");
+  return mapAlias(row);
+}
+
+/** Actualiza un alias del actor. Sólo toca los campos enviados. */
+export async function actualizarAliasActor(
+  client: PoolClient,
+  scope: ActorScope,
+  uid: string,
+  aliasId: string,
+  input: Json,
+): Promise<ActorAlias> {
+  const claves = Object.keys(input);
+  const desconocidos = claves.filter((key) => !ALIAS_UPDATE_FIELDS.has(key));
+  if (desconocidos.length) {
+    throw new ApiError(
+      422,
+      `Campo no editable: ${desconocidos[0]}.`,
+      "FIELD_NOT_EDITABLE",
+    );
+  }
+  if (!claves.length) {
+    throw new ApiError(
+      422,
+      "Indique al menos un campo para actualizar.",
+      "EMPTY_UPDATE",
+    );
+  }
+
+  const autoridad = await autorizarAlias(client, scope, ["editar"]);
+  const actor = await resolverActorAlias(client, uid);
+  if (!actor) throw new ApiError(404, "El actor no existe.", "NOT_FOUND");
+  comprobarAccesoAlias(autoridad, actor, 2, "editar");
+
+  const actual = await leerAliasDeActor(client, actor.id, aliasId);
+
+  const values: unknown[] = [];
+  const sets: string[] = [];
+  const bind = (value: unknown): string => {
+    values.push(value);
+    return `$${values.length}`;
+  };
+
+  if (tiene(input, "alias")) {
+    const alias = leerTexto(input, "alias", 200, "El alias", true) as string;
+    sets.push(`alias = ${bind(alias)}`);
+  }
+  if (tiene(input, "tipo")) {
+    sets.push(`tipo = ${bind(leerTipoAlias(input))}`);
+  }
+  if (tiene(input, "fuente")) {
+    const fuente = leerTexto(input, "fuente", 200, "La fuente") ?? null;
+    sets.push(`fuente = ${bind(fuente)}`);
+  }
+  if (tiene(input, "confianza")) {
+    const confianza = leerConfianzaAlias(input) ?? null;
+    sets.push(`confianza = ${bind(confianza)}`);
+  }
+  if (tiene(input, "esValidadoHumano")) {
+    const validado = leerBooleanoOpcional(input, "esValidadoHumano") ?? false;
+    sets.push(`es_validado_humano = ${bind(validado)}`);
+  }
+
+  if (!sets.length) {
+    throw new ApiError(
+      422,
+      "Indique al menos un campo para actualizar.",
+      "EMPTY_UPDATE",
+    );
+  }
+
+  let row: Record<string, unknown> | undefined;
+  try {
+    const result = await client.query(
+      `update core.actor_alias
+          set ${sets.join(", ")}
+        where id = ${bind(actual.id)}::uuid
+          and actor_uid = ${bind(actor.id)}::uuid
+        returning ${ALIAS_SELECT}`,
+      values,
+    );
+    row = result.rows[0] as Record<string, unknown> | undefined;
+  } catch (error) {
+    if (esViolacionUnica(error)) {
+      throw new ApiError(
+        409,
+        "Ya existe un alias con ese nombre para este actor.",
+        "ALIAS_DUPLICADO",
+      );
+    }
+    throw error;
+  }
+  if (!row) throw new ApiError(404, "El alias no existe.", "NOT_FOUND");
+
+  const actualizado = mapAlias(row);
+  await auditChange(client, {
+    tabla: "core.actor_alias",
+    registroId: actualizado.id,
+    accion: "UPDATE",
+    usuarioId: scope.usuarioId,
+    rolCodigo: autoridad.codigo,
+    antes: {
+      alias: actual.alias,
+      tipo: actual.tipo,
+      fuente: actual.fuente,
+      confianza: actual.confianza,
+      es_validado_humano: actual.esValidadoHumano,
+    },
+    despues: {
+      alias: actualizado.alias,
+      tipo: actualizado.tipo,
+      fuente: actualizado.fuente,
+      confianza: actualizado.confianza,
+      es_validado_humano: actualizado.esValidadoHumano,
+    },
+  });
+  return actualizado;
+}
+
+/** Elimina un alias del actor. La tabla no tiene baja lógica. */
+export async function eliminarAliasActor(
+  client: PoolClient,
+  scope: ActorScope,
+  uid: string,
+  aliasId: string,
+): Promise<void> {
+  const autoridad = await autorizarAlias(client, scope, ["eliminar"]);
+  const actor = await resolverActorAlias(client, uid);
+  if (!actor) throw new ApiError(404, "El actor no existe.", "NOT_FOUND");
+  comprobarAccesoAlias(autoridad, actor, 3, "eliminar");
+
+  const actual = await leerAliasDeActor(client, actor.id, aliasId);
+
+  const result = await client.query(
+    `delete from core.actor_alias
+      where id = $1::uuid and actor_uid = $2::uuid`,
+    [actual.id, actor.id],
+  );
+  if (result.rowCount === 0) {
+    throw new ApiError(404, "El alias no existe.", "NOT_FOUND");
+  }
+
+  await auditChange(client, {
+    tabla: "core.actor_alias",
+    registroId: actual.id,
+    accion: "DELETE",
+    usuarioId: scope.usuarioId,
+    rolCodigo: autoridad.codigo,
+    antes: {
+      actor_uid: actual.actorUid,
+      alias: actual.alias,
+      tipo: actual.tipo,
+      fuente: actual.fuente,
+      confianza: actual.confianza,
+      es_validado_humano: actual.esValidadoHumano,
+    },
+  });
+}

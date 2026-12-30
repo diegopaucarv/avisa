@@ -106,7 +106,7 @@ export type ResultadoTriaje = {
       margin-top: 6px;
       padding: 2px 8px;
       border-radius: 999px;
-      background: #eef3fa;
+      background: var(--blue-pale);
       color: #4a6b93;
       font-size: 11.5px;
       font-weight: 700;
@@ -170,7 +170,7 @@ export type ResultadoTriaje = {
       padding: 8px 10px;
       border: 1px solid #e6e0cd;
       border-radius: 7px;
-      background: #fdf8ec;
+      background: var(--amber-pale);
       text-align: left;
       cursor: pointer;
     }

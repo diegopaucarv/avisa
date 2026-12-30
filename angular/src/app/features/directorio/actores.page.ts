@@ -231,7 +231,7 @@ const SIN_MEMBRESIAS: MembresiaActor[] = [];
       height: 32px;
       object-fit: cover;
       border-radius: 6px;
-      background: #f6f8fa;
+      background: var(--canvas);
     }
 
     /* global.css fija white-space: nowrap en td; el contacto necesita dos líneas. */
@@ -268,7 +268,7 @@ const SIN_MEMBRESIAS: MembresiaActor[] = [];
     }
 
     .fila-inactiva {
-      background: #fafbfc;
+      background: var(--paper);
     }
 
     .actor-inactivo {
@@ -307,7 +307,7 @@ const SIN_MEMBRESIAS: MembresiaActor[] = [];
 
     .actor-por-completar {
       border: 1px solid #cfe0f5;
-      background: #eef5fd;
+      background: var(--blue-pale);
       color: #2455a2;
     }
 

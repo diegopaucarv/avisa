@@ -694,3 +694,330 @@ export async function restoreDemanda(
 
   await restaurarRegistro(client, "demandas", String(current.id));
 }
+
+/* ------------------------------------------------------------------ */
+/* Evidencias de demanda (`core.demandas_evidencias`)                 */
+/* ------------------------------------------------------------------ */
+
+export const FUENTES_EVIDENCIA = [
+  "Medios",
+  "Institucional",
+  "Relacionamiento",
+] as const;
+
+export type FuenteEvidencia = (typeof FUENTES_EVIDENCIA)[number];
+
+export type DemandaEvidencia = {
+  id: string;
+  demandaId: string;
+  fuenteTipo: FuenteEvidencia;
+  urlReferencia: string | null;
+  archivoAdjuntoUrl: string | null;
+  fechaIncorporacion: string | null;
+};
+
+const EVIDENCIA_SELECT = `
+  e.id,
+  e.demanda_id,
+  e.fuente_tipo,
+  e.url_referencia,
+  e.archivo_adjunto_url,
+  to_char(e.fecha_incorporacion, 'YYYY-MM-DD') as fecha_incorporacion
+`;
+
+function mapDemandaEvidencia(row: Record<string, any>): DemandaEvidencia {
+  return {
+    id: row.id as string,
+    demandaId: row.demanda_id as string,
+    fuenteTipo: row.fuente_tipo as FuenteEvidencia,
+    urlReferencia: (row.url_referencia as string | null) ?? null,
+    archivoAdjuntoUrl: (row.archivo_adjunto_url as string | null) ?? null,
+    fechaIncorporacion: (row.fecha_incorporacion as string | null) ?? null,
+  };
+}
+
+function normalizeFuenteEvidencia(value: unknown): FuenteEvidencia {
+  if (typeof value !== "string" || !value.trim()) {
+    throw new ApiError(
+      422,
+      "La fuente de la evidencia es obligatoria.",
+      "INVALID_INPUT",
+    );
+  }
+  const key = value.trim().toLowerCase();
+  const match = FUENTES_EVIDENCIA.find(
+    (fuente) => fuente.toLowerCase() === key,
+  );
+  if (!match) {
+    throw new ApiError(
+      422,
+      "La fuente debe ser Medios, Institucional o Relacionamiento.",
+      "INVALID_INPUT",
+    );
+  }
+  return match;
+}
+
+function optionalEvidenciaText(
+  body: Record<string, unknown>,
+  keys: readonly string[],
+): string | null | undefined {
+  const key = keys.find((candidate) => has(body, candidate));
+  if (!key) return undefined;
+  const value = body[key];
+  if (value === null) return null;
+  if (typeof value !== "string") invalid();
+  const trimmed = value.trim();
+  return trimmed ? trimmed : null;
+}
+
+function optionalEvidenciaFuente(
+  body: Record<string, unknown>,
+): FuenteEvidencia | undefined {
+  const key = has(body, "fuenteTipo")
+    ? "fuenteTipo"
+    : has(body, "fuente_tipo")
+      ? "fuente_tipo"
+      : null;
+  if (!key) return undefined;
+  return normalizeFuenteEvidencia(body[key]);
+}
+
+function optionalEvidenciaFecha(
+  body: Record<string, unknown>,
+): string | null | undefined {
+  const key = has(body, "fechaIncorporacion")
+    ? "fechaIncorporacion"
+    : has(body, "fecha_incorporacion")
+      ? "fecha_incorporacion"
+      : null;
+  if (!key) return undefined;
+  const value = body[key];
+  if (value === null) return null;
+  if (typeof value !== "string" || !isIsoDate(value)) {
+    throw new ApiError(
+      422,
+      "La fecha de incorporación debe tener formato AAAA-MM-DD.",
+      "INVALID_INPUT",
+    );
+  }
+  return value;
+}
+
+async function resolveDemandaIdOr404(
+  client: PoolClient,
+  ref: string,
+): Promise<string> {
+  const current = await fetchDemandaRow(client, ref);
+  if (!current) {
+    throw new ApiError(404, "La demanda no existe.", "NOT_FOUND");
+  }
+  return String(current.id);
+}
+
+async function fetchDemandaEvidenciaRow(
+  client: PoolClient,
+  demandaId: string,
+  evidenciaId: string,
+): Promise<Record<string, any> | undefined> {
+  const result = await client.query(
+    `select ${EVIDENCIA_SELECT}
+       from core.demandas_evidencias e
+      where e.id = $1 and e.demanda_id = $2
+      limit 1`,
+    [evidenciaId, demandaId],
+  );
+  return result.rows[0] as Record<string, any> | undefined;
+}
+
+export async function listDemandaEvidencias(
+  client: PoolClient,
+  ref: string,
+): Promise<DemandaEvidencia[]> {
+  const demandaId = await resolveDemandaIdOr404(client, ref);
+  const result = await client.query(
+    `select ${EVIDENCIA_SELECT}
+       from core.demandas_evidencias e
+      where e.demanda_id = $1
+      order by e.fecha_incorporacion desc, e.id`,
+    [demandaId],
+  );
+  return result.rows.map((row) =>
+    mapDemandaEvidencia(row as Record<string, any>),
+  );
+}
+
+export async function createDemandaEvidencia(
+  client: PoolClient,
+  ctx: DemandaWriteContext,
+  ref: string,
+  body: unknown,
+): Promise<DemandaEvidencia> {
+  const demandaId = await resolveDemandaIdOr404(client, ref);
+  const input = asObject(body);
+
+  const fuenteKey = has(input, "fuenteTipo")
+    ? "fuenteTipo"
+    : has(input, "fuente_tipo")
+      ? "fuente_tipo"
+      : null;
+  if (!fuenteKey) {
+    throw new ApiError(
+      422,
+      "La fuente de la evidencia es obligatoria.",
+      "INVALID_INPUT",
+    );
+  }
+  const fuenteTipo = normalizeFuenteEvidencia(input[fuenteKey]);
+  const urlReferencia =
+    optionalEvidenciaText(input, ["urlReferencia", "url_referencia"]) ?? null;
+  const archivoAdjuntoUrl =
+    optionalEvidenciaText(input, ["archivoAdjuntoUrl", "archivo_adjunto_url"]) ??
+    null;
+  const fechaIncorporacion =
+    optionalEvidenciaFecha(input) ?? null;
+
+  const inserted = await client.query(
+    `insert into core.demandas_evidencias
+       (demanda_id, fuente_tipo, url_referencia, archivo_adjunto_url, fecha_incorporacion)
+     values ($1, $2, $3, $4, coalesce($5::date, current_date))
+     returning id, demanda_id, fuente_tipo, url_referencia, archivo_adjunto_url,
+               to_char(fecha_incorporacion, 'YYYY-MM-DD') as fecha_incorporacion`,
+    [demandaId, fuenteTipo, urlReferencia, archivoAdjuntoUrl, fechaIncorporacion],
+  );
+  const mapped = mapDemandaEvidencia(inserted.rows[0] as Record<string, any>);
+
+  await auditChange(client, {
+    tabla: "core.demandas_evidencias",
+    registroId: mapped.id,
+    accion: "INSERT",
+    usuarioId: ctx.usuarioId,
+    rolCodigo: ctx.rolCodigo,
+    despues: mapped,
+  });
+
+  return mapped;
+}
+
+export async function updateDemandaEvidencia(
+  client: PoolClient,
+  ctx: DemandaWriteContext,
+  ref: string,
+  evidenciaId: string,
+  body: unknown,
+): Promise<DemandaEvidencia> {
+  const demandaId = await resolveDemandaIdOr404(client, ref);
+  if (!UUID.test(evidenciaId.trim())) {
+    throw new ApiError(
+      422,
+      "El identificador de la evidencia no es válido.",
+      "INVALID_INPUT",
+    );
+  }
+  const id = evidenciaId.trim();
+  const existing = await fetchDemandaEvidenciaRow(client, demandaId, id);
+  if (!existing) {
+    throw new ApiError(404, "La evidencia no existe.", "NOT_FOUND");
+  }
+
+  const input = asObject(body);
+  const fuenteTipo = optionalEvidenciaFuente(input);
+  const urlReferencia = optionalEvidenciaText(input, [
+    "urlReferencia",
+    "url_referencia",
+  ]);
+  const archivoAdjuntoUrl = optionalEvidenciaText(input, [
+    "archivoAdjuntoUrl",
+    "archivo_adjunto_url",
+  ]);
+  const fechaIncorporacion = optionalEvidenciaFecha(input);
+
+  const sets: string[] = [];
+  const params: unknown[] = [];
+  const add = (column: string, value: unknown, cast = "") => {
+    params.push(value);
+    sets.push(`${column} = $${params.length}${cast}`);
+  };
+  if (fuenteTipo !== undefined) add("fuente_tipo", fuenteTipo);
+  if (urlReferencia !== undefined) add("url_referencia", urlReferencia);
+  if (archivoAdjuntoUrl !== undefined) {
+    add("archivo_adjunto_url", archivoAdjuntoUrl);
+  }
+  if (fechaIncorporacion === null) {
+    throw new ApiError(
+      422,
+      "La fecha de incorporación es obligatoria.",
+      "INVALID_INPUT",
+    );
+  }
+  if (fechaIncorporacion !== undefined) {
+    add("fecha_incorporacion", fechaIncorporacion, "::date");
+  }
+
+  if (sets.length === 0) {
+    return mapDemandaEvidencia(existing);
+  }
+
+  params.push(id, demandaId);
+  const updated = await client.query(
+    `update core.demandas_evidencias
+        set ${sets.join(", ")}
+      where id = $${params.length - 1} and demanda_id = $${params.length}
+      returning id`,
+    params,
+  );
+  if (updated.rowCount === 0) {
+    throw new ApiError(404, "La evidencia no existe.", "NOT_FOUND");
+  }
+
+  const detail = await fetchDemandaEvidenciaRow(client, demandaId, id);
+  const mapped = mapDemandaEvidencia(detail ?? existing);
+
+  await auditChange(client, {
+    tabla: "core.demandas_evidencias",
+    registroId: mapped.id,
+    accion: "UPDATE",
+    usuarioId: ctx.usuarioId,
+    rolCodigo: ctx.rolCodigo,
+    antes: mapDemandaEvidencia(existing),
+    despues: mapped,
+  });
+
+  return mapped;
+}
+
+export async function deleteDemandaEvidencia(
+  client: PoolClient,
+  ctx: DemandaWriteContext,
+  ref: string,
+  evidenciaId: string,
+): Promise<void> {
+  const demandaId = await resolveDemandaIdOr404(client, ref);
+  if (!UUID.test(evidenciaId.trim())) {
+    throw new ApiError(
+      422,
+      "El identificador de la evidencia no es válido.",
+      "INVALID_INPUT",
+    );
+  }
+  const id = evidenciaId.trim();
+  const existing = await fetchDemandaEvidenciaRow(client, demandaId, id);
+  if (!existing) {
+    throw new ApiError(404, "La evidencia no existe.", "NOT_FOUND");
+  }
+
+  await client.query(
+    `delete from core.demandas_evidencias where id = $1 and demanda_id = $2`,
+    [id, demandaId],
+  );
+
+  const antes = mapDemandaEvidencia(existing);
+  await auditChange(client, {
+    tabla: "core.demandas_evidencias",
+    registroId: antes.id,
+    accion: "DELETE",
+    usuarioId: ctx.usuarioId,
+    rolCodigo: ctx.rolCodigo,
+    antes,
+  });
+}

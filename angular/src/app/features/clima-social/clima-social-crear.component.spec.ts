@@ -248,4 +248,68 @@ describe('ClimaSocialCrearComponent', () => {
     expect(componente.asunto()).toContain('Reporte de diciembre');
     expect(componente.cuerpoCorreo()).toContain('Dirección → Secretaría General → Ministro');
   });
+
+  it('en modo edición actualiza con PATCH y conserva el contenido previo', async () => {
+    const fixture = montar();
+    const componente = fixture.componentInstance;
+    const http = TestBed.inject(HttpTestingController);
+
+    fixture.componentRef.setInput('documento', {
+      id: 'doc-1',
+      codigo: 'RED-2026-001',
+      titulo: 'Reporte anterior',
+      fecha: '2026-12-20',
+      tipo: 'clima_social_general',
+      tipoNombre: 'Clima social general',
+      anexoNumero: 4,
+      estado: 'Cargado',
+      estadoUi: 'Cargado',
+      resumen: 'Resumen anterior',
+      archivo: null,
+      tieneArchivo: false,
+      validado: null,
+      responsableNombre: null,
+      casoCode: null,
+      casoTitulo: null,
+    });
+    fixture.componentRef.setInput('contenidoInicial', {
+      region: 'Piura',
+      c20: 'https://ejemplo.test/reporte.pdf',
+    });
+    fixture.detectChanges();
+
+    componente.titulo.set('Reporte actualizado');
+    componente.resumen.set('Resumen nuevo');
+    componente.region.set('Lima');
+    componente.ambito.set('Cuenca');
+    componente.nivelRiesgo.set('alto');
+    componente.contenido.set('Observaciones nuevas');
+
+    let cerrado = false;
+    componente.cerrado.subscribe(() => (cerrado = true));
+
+    const promesa = componente.crear();
+    const req = http.expectOne('/api/v1/documents/doc-1');
+    expect(req.request.method).toBe('PATCH');
+    expect(req.request.body).toMatchObject({
+      titulo: 'Reporte actualizado',
+      tipo: 'clima_social_general',
+      fecha: '2026-12-20',
+      resumen: 'Resumen nuevo',
+      contenido: {
+        region: 'Lima',
+        ambito: 'Cuenca',
+        nivelRiesgo: 'alto',
+        c13: 'Resumen nuevo',
+        c14: 'Observaciones nuevas',
+        c20: 'https://ejemplo.test/reporte.pdf',
+      },
+    });
+    req.flush({ document: DOCUMENTO });
+    await promesa;
+
+    expect(cerrado).toBe(true);
+    expect(componente.documentoCreado()?.id).toBe('doc-1');
+    http.expectNone(() => true);
+  });
 });

@@ -1,6 +1,7 @@
 import type { PoolClient } from "pg";
 import { auditChange } from "../audit";
 import { filtroTexto } from "../busqueda";
+import { nextSequentialCode } from "../codes";
 import { ApiError } from "../errors";
 import { ordenTexto, parsearOrden } from "../orden";
 import { normalizarMotivo } from "./anulacion";
@@ -2627,9 +2628,15 @@ async function presenciaSoportes(
 async function casoPorCodigo(
   client: PoolClient,
   code: string,
-): Promise<{ id: string; codigo: string; titulo: string }> {
+): Promise<{
+  id: string;
+  codigo: string;
+  titulo: string;
+  nivelClasificacion: number;
+}> {
   const result = await client.query(
-    `select id, codigo_caso as codigo, nombre_caso as titulo
+    `select id, codigo_caso as codigo, nombre_caso as titulo,
+            coalesce(nivel_clasificacion, 1)::int as nivel_clasificacion
        from core.casos
       where codigo_caso = $1`,
     [code],
@@ -2640,6 +2647,7 @@ async function casoPorCodigo(
     id: String(row.id),
     codigo: String(row.codigo),
     titulo: String(row.titulo ?? ""),
+    nivelClasificacion: Number(row.nivel_clasificacion ?? 1),
   };
 }
 
@@ -2733,6 +2741,8 @@ export type CaseNudosResult = {
     primera: string | null;
     ultima: string | null;
   };
+  /** Catálogo de estados del nudo (`core.cat_estados_hito`). */
+  estados: { id: number; etiqueta: string }[];
   disponible: boolean;
   generadoEn: string;
 };
@@ -2797,14 +2807,21 @@ export async function listCaseNudos(
     throw errorSoportePendiente(["core.caso_nudo_critico (migración 41)"]);
   }
 
-  const result = await client.query(
-    `select ${NUDO_SELECT}
-     ${NUDO_FROM}
-      where n.caso_id = $1
-        and n.anulado_en is null
-      order by n.semana_desde desc, n.created_at`,
-    [caso.id],
-  );
+  const [result, estadosResult] = await Promise.all([
+    client.query(
+      `select ${NUDO_SELECT}
+       ${NUDO_FROM}
+        where n.caso_id = $1
+          and n.anulado_en is null
+        order by n.semana_desde desc, n.created_at`,
+      [caso.id],
+    ),
+    client.query<{ id: number; etiqueta: string }>(
+      `select id, replace(codigo, '_', ' ') as etiqueta
+         from core.cat_estados_hito
+        order by id`,
+    ),
+  ]);
 
   const porSemana = new Map<string, SemanaNudos>();
   for (const row of result.rows) {
@@ -2850,6 +2867,10 @@ export async function listCaseNudos(
       primera: semanas.length > 0 ? semanas[semanas.length - 1].desde : null,
       ultima: semanas.length > 0 ? semanas[0].desde : null,
     },
+    estados: estadosResult.rows.map((row) => ({
+      id: Number(row.id),
+      etiqueta: String(row.etiqueta),
+    })),
     disponible: true,
     generadoEn: new Date().toISOString(),
   };
@@ -4696,4 +4717,1002 @@ export async function desvincularActorCaso(
   });
 
   return listarActoresCaso(client, code);
+}
+
+/* ------------------------------------------------------------------------- *
+ * Nudos críticos del caso (`core.caso_nudo_critico`)
+ * ------------------------------------------------------------------------- */
+
+function fechaRequerida(value: unknown, etiqueta: string): string {
+  if (value === null || value === undefined || value === "") {
+    throw new ApiError(
+      422,
+      `La ${etiqueta} es obligatoria.`,
+      "FECHA_REQUERIDA",
+    );
+  }
+  const fecha = dateOnly(value);
+  if (!fecha) {
+    throw new ApiError(422, `La ${etiqueta} es obligatoria.`, "FECHA_REQUERIDA");
+  }
+  return fecha;
+}
+
+function fechaHoraOpcional(value: unknown, etiqueta: string): string | null {
+  if (value === null || value === undefined || value === "") return null;
+  if (typeof value !== "string") invalid();
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  const fecha = new Date(trimmed);
+  if (Number.isNaN(fecha.getTime())) {
+    throw new ApiError(
+      422,
+      `La fecha de ${etiqueta} no es válida.`,
+      "FECHA_INVALIDA",
+    );
+  }
+  return fecha.toISOString();
+}
+
+function isoOpcional(value: unknown): string | null {
+  if (!value) return null;
+  const fecha = value instanceof Date ? value : new Date(String(value));
+  return Number.isNaN(fecha.getTime()) ? null : fecha.toISOString();
+}
+
+function uuidOpcionalCaso(value: unknown, etiqueta: string): string | null {
+  if (value === null || value === undefined) return null;
+  if (typeof value !== "string") invalid();
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  if (!UUID_RE.test(trimmed)) {
+    throw new ApiError(
+      422,
+      `${etiqueta} debe ser un identificador UUID válido.`,
+      "UUID_INVALIDO",
+    );
+  }
+  return trimmed;
+}
+
+async function resolverEstadoNudo(
+  client: PoolClient,
+  value: unknown,
+): Promise<number | null> {
+  if (value === null || value === undefined) return null;
+  if (typeof value === "string" && !value.trim()) return null;
+
+  const numeric =
+    typeof value === "number"
+      ? value
+      : typeof value === "string" && /^\d+$/.test(value.trim())
+        ? Number(value.trim())
+        : null;
+  if (numeric !== null) {
+    if (!Number.isInteger(numeric)) invalid();
+    const found = await client.query<{ id: number }>(
+      `select id from core.cat_estados_hito where id = $1`,
+      [numeric],
+    );
+    if (!found.rows[0]) {
+      throw new ApiError(
+        422,
+        "El estado del nudo indicado no existe.",
+        "ESTADO_INEXISTENTE",
+      );
+    }
+    return Number(found.rows[0].id);
+  }
+  if (typeof value !== "string") invalid();
+  const found = await client.query<{ id: number }>(
+    `select id
+       from core.cat_estados_hito
+      where core.normalizar_ref(replace(codigo, '_', ' ')) = core.normalizar_ref($1)
+      order by id
+      limit 1`,
+    [value.trim()],
+  );
+  if (!found.rows[0]) {
+    throw new ApiError(
+      422,
+      "El estado del nudo indicado no existe.",
+      "ESTADO_INEXISTENTE",
+    );
+  }
+  return Number(found.rows[0].id);
+}
+
+async function resolverCompromisoCaso(
+  client: PoolClient,
+  casoId: string,
+  value: unknown,
+): Promise<string | null> {
+  const id = uuidOpcionalCaso(value, "El compromiso");
+  if (!id) return null;
+  const found = await client.query(
+    `select 1 from core.compromisos where id = $1::uuid and caso_id = $2::uuid`,
+    [id, casoId],
+  );
+  if ((found.rowCount ?? 0) === 0) {
+    throw new ApiError(
+      422,
+      "El compromiso indicado no pertenece a este caso.",
+      "COMPROMISO_INVALIDO",
+    );
+  }
+  return id;
+}
+
+async function fetchNudoCritico(
+  client: PoolClient,
+  casoId: string,
+  id: string,
+): Promise<NudoCritico | null> {
+  const { rows } = await client.query(
+    `select ${NUDO_SELECT}
+       ${NUDO_FROM}
+      where n.id = $1::uuid and n.caso_id = $2::uuid and n.anulado_en is null`,
+    [id, casoId],
+  );
+  return rows[0] ? mapNudo(rows[0]) : null;
+}
+
+export async function createCaseNudo(
+  client: PoolClient,
+  session: WriteSession,
+  code: string,
+  body: Record<string, unknown>,
+): Promise<NudoCritico> {
+  const caso = await casoPorCodigo(client, code);
+  const semanaDesde = fechaRequerida(
+    readField(body, ["semanaDesde", "semana_desde"]).value,
+    "fecha de inicio de la semana",
+  );
+  const semanaHasta = fechaRequerida(
+    readField(body, ["semanaHasta", "semana_hasta"]).value,
+    "fecha de fin de la semana",
+  );
+  if (semanaHasta < semanaDesde) {
+    throw new ApiError(
+      422,
+      "La fecha de fin de la semana no puede ser anterior a la de inicio.",
+      "SEMANA_INVALIDA",
+    );
+  }
+  const descripcion = text(
+    readField(body, ["descripcion"]).value,
+    MAX_TEXT_LENGTH,
+    false,
+  );
+  const seguimiento = text(
+    readField(body, ["seguimiento"]).value,
+    MAX_TEXT_LENGTH,
+    false,
+  );
+  if (!descripcion && !seguimiento) {
+    throw new ApiError(
+      422,
+      "El nudo debe incluir una descripción o un seguimiento.",
+      "CONTENIDO_REQUERIDO",
+    );
+  }
+  const estadoId = await resolverEstadoNudo(
+    client,
+    readField(body, ["estadoId", "estado_id", "estado"]).value,
+  );
+  const compromisoId = await resolverCompromisoCaso(
+    client,
+    caso.id,
+    readField(body, ["compromisoId", "compromiso_id"]).value,
+  );
+  const autorTexto = text(
+    readField(body, ["autorTexto", "autor_texto"]).value,
+    200,
+    false,
+  );
+
+  let insertedId: string;
+  try {
+    const { rows } = await client.query<{ id: string }>(
+      `insert into core.caso_nudo_critico
+         (caso_id, compromiso_id, semana_desde, semana_hasta, descripcion,
+          seguimiento, estado_id, autor_usuario_id, autor_texto, origen_dato,
+          nivel_clasificacion, created_by)
+       values ($1::uuid, $2::uuid, $3::date, $4::date, $5, $6, $7, $8::uuid,
+               $9, 'captura_manual', $10, $8::uuid)
+       returning id`,
+      [
+        caso.id,
+        compromisoId,
+        semanaDesde,
+        semanaHasta,
+        descripcion,
+        seguimiento,
+        estadoId,
+        session.usuarioId,
+        autorTexto,
+        caso.nivelClasificacion,
+      ],
+    );
+    insertedId = rows[0].id;
+  } catch (error) {
+    if ((error as { code?: string }).code === "23505") {
+      throw new ApiError(
+        409,
+        "Ya existe un nudo idéntico para este caso y semana.",
+        "NUDO_DUPLICADO",
+      );
+    }
+    throw error;
+  }
+
+  const nudo = await fetchNudoCritico(client, caso.id, insertedId);
+  if (!nudo) {
+    throw new ApiError(500, "No se pudo leer el nudo creado.", "READ_BACK_FAILED");
+  }
+  await auditChange(client, {
+    tabla: "core.caso_nudo_critico",
+    registroId: nudo.id,
+    accion: "INSERT",
+    usuarioId: session.usuarioId,
+    rolCodigo: session.rolCodigo,
+    antes: null,
+    despues: nudo,
+  });
+  return nudo;
+}
+
+export async function updateCaseNudo(
+  client: PoolClient,
+  session: WriteSession,
+  code: string,
+  nudoId: string,
+  body: Record<string, unknown>,
+): Promise<NudoCritico> {
+  const caso = await casoPorCodigo(client, code);
+  if (!UUID_RE.test(nudoId)) {
+    throw new ApiError(404, "El nudo crítico no existe.", "NOT_FOUND");
+  }
+  const actual = await client.query<{
+    id: string;
+    semana_desde: string;
+    semana_hasta: string;
+    descripcion: string | null;
+    seguimiento: string | null;
+    estado_id: number | null;
+    compromiso_id: string | null;
+    autor_texto: string | null;
+  }>(
+    `select id,
+            to_char(semana_desde, 'YYYY-MM-DD') as semana_desde,
+            to_char(semana_hasta, 'YYYY-MM-DD') as semana_hasta,
+            descripcion, seguimiento, estado_id, compromiso_id, autor_texto
+       from core.caso_nudo_critico
+      where id = $1::uuid and caso_id = $2::uuid and anulado_en is null`,
+    [nudoId, caso.id],
+  );
+  const fila = actual.rows[0];
+  if (!fila) {
+    throw new ApiError(404, "El nudo crítico no existe.", "NOT_FOUND");
+  }
+
+  const sets: string[] = [];
+  const params: unknown[] = [];
+  const add = (column: string, value: unknown, cast?: string) => {
+    params.push(value);
+    sets.push(`${column} = $${params.length}${cast ? `::${cast}` : ""}`);
+  };
+
+  let semanaDesde = fila.semana_desde;
+  let semanaHasta = fila.semana_hasta;
+  let descripcion = fila.descripcion;
+  let seguimiento = fila.seguimiento;
+
+  const desdeField = readField(body, ["semanaDesde", "semana_desde"]);
+  if (desdeField.present) {
+    semanaDesde = fechaRequerida(desdeField.value, "fecha de inicio de la semana");
+    add("semana_desde", semanaDesde, "date");
+  }
+  const hastaField = readField(body, ["semanaHasta", "semana_hasta"]);
+  if (hastaField.present) {
+    semanaHasta = fechaRequerida(hastaField.value, "fecha de fin de la semana");
+    add("semana_hasta", semanaHasta, "date");
+  }
+  if (hastaField.present || desdeField.present) {
+    if (semanaHasta < semanaDesde) {
+      throw new ApiError(
+        422,
+        "La fecha de fin de la semana no puede ser anterior a la de inicio.",
+        "SEMANA_INVALIDA",
+      );
+    }
+  }
+  const descripcionField = readField(body, ["descripcion"]);
+  if (descripcionField.present) {
+    descripcion = text(descripcionField.value, MAX_TEXT_LENGTH, false);
+    add("descripcion", descripcion);
+  }
+  const seguimientoField = readField(body, ["seguimiento"]);
+  if (seguimientoField.present) {
+    seguimiento = text(seguimientoField.value, MAX_TEXT_LENGTH, false);
+    add("seguimiento", seguimiento);
+  }
+  if (!descripcion && !seguimiento) {
+    throw new ApiError(
+      422,
+      "El nudo debe incluir una descripción o un seguimiento.",
+      "CONTENIDO_REQUERIDO",
+    );
+  }
+
+  const estadoField = readField(body, ["estadoId", "estado_id", "estado"]);
+  if (estadoField.present) {
+    add("estado_id", await resolverEstadoNudo(client, estadoField.value));
+  }
+  const compromisoField = readField(body, ["compromisoId", "compromiso_id"]);
+  if (compromisoField.present) {
+    add(
+      "compromiso_id",
+      await resolverCompromisoCaso(client, caso.id, compromisoField.value),
+      "uuid",
+    );
+  }
+  const autorField = readField(body, ["autorTexto", "autor_texto"]);
+  if (autorField.present) {
+    add("autor_texto", text(autorField.value, 200, false));
+  }
+  if (sets.length === 0) {
+    throw new ApiError(
+      422,
+      "No hay cambios que guardar en el nudo crítico.",
+      "SIN_CAMBIOS",
+    );
+  }
+
+  sets.push("updated_at = now()");
+  params.push(nudoId);
+  const idParam = params.length;
+  params.push(caso.id);
+  const casoParam = params.length;
+  await client.query(
+    `update core.caso_nudo_critico
+        set ${sets.join(", ")}
+      where id = $${idParam}::uuid and caso_id = $${casoParam}::uuid
+        and anulado_en is null`,
+    params,
+  );
+
+  const nudo = await fetchNudoCritico(client, caso.id, nudoId);
+  if (!nudo) {
+    throw new ApiError(404, "El nudo crítico no existe.", "NOT_FOUND");
+  }
+  await auditChange(client, {
+    tabla: "core.caso_nudo_critico",
+    registroId: nudoId,
+    accion: "UPDATE",
+    usuarioId: session.usuarioId,
+    rolCodigo: session.rolCodigo,
+    antes: fila,
+    despues: nudo,
+  });
+  return nudo;
+}
+
+export async function deleteCaseNudo(
+  client: PoolClient,
+  session: WriteSession,
+  code: string,
+  nudoId: string,
+  motivo: string | undefined,
+): Promise<void> {
+  const razon = normalizarMotivo(motivo);
+  const caso = await casoPorCodigo(client, code);
+  if (!UUID_RE.test(nudoId)) {
+    throw new ApiError(404, "El nudo crítico no existe.", "NOT_FOUND");
+  }
+  const previo = await client.query<{
+    id: string;
+    descripcion: string | null;
+    seguimiento: string | null;
+  }>(
+    `select id, descripcion, seguimiento
+       from core.caso_nudo_critico
+      where id = $1::uuid and caso_id = $2::uuid and anulado_en is null`,
+    [nudoId, caso.id],
+  );
+  if (!previo.rows[0]) {
+    throw new ApiError(404, "El nudo crítico no existe.", "NOT_FOUND");
+  }
+  const updated = await client.query(
+    `update core.caso_nudo_critico
+        set anulado_en = now(),
+            anulado_por = $3::uuid,
+            motivo_anulacion = $4,
+            updated_at = now()
+      where id = $1::uuid and caso_id = $2::uuid and anulado_en is null
+      returning id`,
+    [nudoId, caso.id, session.usuarioId, razon],
+  );
+  if ((updated.rowCount ?? 0) === 0) {
+    throw new ApiError(404, "El nudo crítico no existe.", "NOT_FOUND");
+  }
+  await auditChange(client, {
+    tabla: "core.caso_nudo_critico",
+    registroId: nudoId,
+    accion: "DELETE",
+    usuarioId: session.usuarioId,
+    rolCodigo: session.rolCodigo,
+    antes: previo.rows[0],
+    despues: { anuladoEn: new Date().toISOString(), motivo: razon },
+  });
+}
+
+/* ------------------------------------------------------------------------- *
+ * Plan de acciones del caso (`core.planes_accion` + `core.plan_acciones`)
+ * ------------------------------------------------------------------------- */
+
+export type CasePlanAccion = {
+  id: string;
+  planId: string;
+  descripcion: string;
+  responsableUid: string | null;
+  responsableTexto: string | null;
+  responsableNombre: string | null;
+  plazoCodigo: string | null;
+  plazoLimite: string | null;
+  criterioContencion: string | null;
+  estado: string;
+};
+
+export type CasePlan = {
+  id: string;
+  documentoId: string;
+  codigo: string | null;
+  titulo: string;
+  tipo: string | null;
+  tipoNombre: string | null;
+  fecha: string | null;
+  montoPresupuestal: number | null;
+  plazoLimite: string | null;
+  estadoAprobacion: string;
+  acciones: CasePlanAccion[];
+};
+
+export type CasePlanAccionesResult = {
+  caso: { id: string; codigo: string; titulo: string };
+  planes: CasePlan[];
+  estados: { valor: string; etiqueta: string }[];
+  plazos: { valor: string; etiqueta: string }[];
+  estadosAprobacion: { valor: string; etiqueta: string }[];
+  generadoEn: string;
+};
+
+const ESTADOS_PLAN_ACCION = new Map<string, string>([
+  ["pendiente", "Pendiente"],
+  ["en_curso", "En_curso"],
+  ["en curso", "En_curso"],
+  ["cumplida", "Cumplida"],
+  ["descartada", "Descartada"],
+]);
+
+const PLAZOS_PLAN_ACCION = new Map<string, string>([
+  ["inmediato", "Inmediato"],
+  ["hoy", "Hoy"],
+  ["48h", "48h"],
+]);
+
+function normalizarEstadoPlan(value: unknown): string {
+  if (typeof value !== "string" || !value.trim()) {
+    return "Pendiente";
+  }
+  const estado = ESTADOS_PLAN_ACCION.get(value.trim().toLowerCase());
+  if (!estado) {
+    throw new ApiError(
+      422,
+      "El estado de la acción debe ser Pendiente, En_curso, Cumplida o Descartada.",
+      "ESTADO_INVALIDO",
+    );
+  }
+  return estado;
+}
+
+function normalizarPlazoPlan(value: unknown): string | null {
+  if (value === null || value === undefined) return null;
+  if (typeof value !== "string") invalid();
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  const plazo = PLAZOS_PLAN_ACCION.get(trimmed.toLowerCase());
+  if (!plazo) {
+    throw new ApiError(
+      422,
+      "El plazo debe ser Inmediato, Hoy o 48h.",
+      "PLAZO_INVALIDO",
+    );
+  }
+  return plazo;
+}
+
+function mapPlanAccion(row: Record<string, any>): CasePlanAccion {
+  return {
+    id: String(row.id),
+    planId: String(row.plan_id),
+    descripcion: String(row.descripcion ?? ""),
+    responsableUid: row.responsable_uid ? String(row.responsable_uid) : null,
+    responsableTexto: (row.responsable_texto as string | null) ?? null,
+    responsableNombre: (row.responsable_nombre as string | null) ?? null,
+    plazoCodigo: (row.plazo_codigo as string | null) ?? null,
+    plazoLimite: isoOpcional(row.plazo_limite),
+    criterioContencion: (row.criterio_contencion as string | null) ?? null,
+    estado: String(row.estado ?? "Pendiente"),
+  };
+}
+
+const PLAN_ACCION_SELECT = `
+  a.id,
+  a.plan_id,
+  a.descripcion,
+  a.responsable_uid,
+  a.responsable_texto,
+  a.plazo_codigo,
+  a.plazo_limite,
+  a.criterio_contencion,
+  a.estado,
+  ac.nombre_actual as responsable_nombre
+`;
+
+async function fetchPlanAccion(
+  client: PoolClient,
+  planId: string,
+  id: string,
+): Promise<CasePlanAccion | null> {
+  const { rows } = await client.query(
+    `select ${PLAN_ACCION_SELECT}
+       from core.plan_acciones a
+       left join core.actores ac on ac.actor_uid = a.responsable_uid
+      where a.id = $1::uuid and a.plan_id = $2::uuid`,
+    [id, planId],
+  );
+  return rows[0] ? mapPlanAccion(rows[0]) : null;
+}
+
+export async function listCasePlanAcciones(
+  client: PoolClient,
+  code: string,
+): Promise<CasePlanAccionesResult> {
+  const caso = await casoPorCodigo(client, code);
+  const planesResult = await client.query(
+    `select d.id as documento_id,
+            d.codigo,
+            d.titulo,
+            to_char(d.fecha, 'YYYY-MM-DD') as fecha,
+            td.codigo as tipo,
+            td.nombre as tipo_nombre,
+            pa.monto_presupuestal::float8 as monto_presupuestal,
+            pa.plazo_limite,
+            pa.estado_aprobacion
+       from core.planes_accion pa
+       join core.documentos d on d.id = pa.documento_id
+       left join core.cat_tipos_documento td on td.id = d.tipo_id
+      where d.caso_id = $1::uuid
+        and d.anulado_en is null
+      order by d.fecha desc, d.codigo`,
+    [caso.id],
+  );
+  const planIds = planesResult.rows.map((row) => String(row.documento_id));
+  let acciones: CasePlanAccion[] = [];
+  if (planIds.length > 0) {
+    const accionesResult = await client.query(
+      `select ${PLAN_ACCION_SELECT}
+         from core.plan_acciones a
+         left join core.actores ac on ac.actor_uid = a.responsable_uid
+        where a.plan_id = any($1::uuid[])
+        order by a.plazo_limite nulls last, a.descripcion`,
+      [planIds],
+    );
+    acciones = accionesResult.rows.map(mapPlanAccion);
+  }
+  const porPlan = new Map<string, CasePlanAccion[]>();
+  for (const accion of acciones) {
+    const lista = porPlan.get(accion.planId) ?? [];
+    lista.push(accion);
+    porPlan.set(accion.planId, lista);
+  }
+  const planes: CasePlan[] = planesResult.rows.map((row) => {
+    const documentoId = String(row.documento_id);
+    return {
+      id: documentoId,
+      documentoId,
+      codigo: (row.codigo as string | null) ?? null,
+      titulo: String(row.titulo ?? ""),
+      tipo: (row.tipo as string | null) ?? null,
+      tipoNombre: (row.tipo_nombre as string | null) ?? null,
+      fecha: (row.fecha as string | null) ?? null,
+      montoPresupuestal:
+        row.monto_presupuestal === null || row.monto_presupuestal === undefined
+          ? null
+          : Number(row.monto_presupuestal),
+      plazoLimite: isoOpcional(row.plazo_limite),
+      estadoAprobacion: String(row.estado_aprobacion ?? "Borrador"),
+      acciones: porPlan.get(documentoId) ?? [],
+    };
+  });
+  return {
+    caso,
+    planes,
+    estados: [
+      { valor: "Pendiente", etiqueta: "Pendiente" },
+      { valor: "En_curso", etiqueta: "En curso" },
+      { valor: "Cumplida", etiqueta: "Cumplida" },
+      { valor: "Descartada", etiqueta: "Descartada" },
+    ],
+    plazos: [
+      { valor: "Inmediato", etiqueta: "Inmediato" },
+      { valor: "Hoy", etiqueta: "Hoy" },
+      { valor: "48h", etiqueta: "48h" },
+    ],
+    estadosAprobacion: [
+      { valor: "Borrador", etiqueta: "Borrador" },
+      { valor: "En_revision", etiqueta: "En revisión" },
+      { valor: "Aprobado", etiqueta: "Aprobado" },
+      { valor: "Rechazado", etiqueta: "Rechazado" },
+    ],
+    generadoEn: new Date().toISOString(),
+  };
+}
+
+async function crearPlanPorDefecto(
+  client: PoolClient,
+  session: WriteSession,
+  caso: { id: string; codigo: string; nivelClasificacion: number },
+): Promise<string> {
+  const tipo = await client.query<{ id: number }>(
+    `select id
+       from core.cat_tipos_documento
+      where codigo in ('par', 'pae')
+      order by case when codigo = 'par' then 0 else 1 end, id
+      limit 1`,
+  );
+  if (!tipo.rows[0]) {
+    throw new ApiError(
+      503,
+      "No está configurado el tipo de documento para planes de acción.",
+      "SIN_TIPO_PLAN",
+    );
+  }
+  const year = new Date().getFullYear();
+  let documentoId: string | null = null;
+  for (let intento = 0; intento < 2 && !documentoId; intento += 1) {
+    const codigo = await nextSequentialCode(
+      client,
+      "core.documentos",
+      "codigo",
+      `RED-${year}-`,
+      3,
+    );
+    await client.query("savepoint plan_accion_doc");
+    try {
+      const result = await client.query<{ id: string }>(
+        `insert into core.documentos
+           (tipo_id, codigo, caso_id, titulo, fecha, estado, contenido_json,
+            origen_dato, nivel_clasificacion, created_by, updated_by)
+         values ($1, $2, $3::uuid, $4, current_date, 'Cargado', '{}'::jsonb,
+                 'MANUAL', $5, $6::uuid, $6::uuid)
+         returning id`,
+        [
+          tipo.rows[0].id,
+          codigo,
+          caso.id,
+          `Plan de acción · ${caso.codigo}`,
+          caso.nivelClasificacion,
+          session.usuarioId,
+        ],
+      );
+      await client.query("release savepoint plan_accion_doc");
+      documentoId = result.rows[0].id;
+    } catch (error) {
+      await client.query("rollback to savepoint plan_accion_doc");
+      if ((error as { code?: string }).code === "23505" && intento === 0) continue;
+      throw error;
+    }
+  }
+  if (!documentoId) {
+    throw new ApiError(500, "No se pudo crear el plan de acción.", "PLAN_FAILED");
+  }
+  await client.query(
+    `insert into core.planes_accion (documento_id, estado_aprobacion)
+     values ($1::uuid, 'Borrador')`,
+    [documentoId],
+  );
+  return documentoId;
+}
+
+async function resolverPlanDelCaso(
+  client: PoolClient,
+  session: WriteSession,
+  caso: { id: string; codigo: string; nivelClasificacion: number },
+  value: unknown,
+): Promise<string> {
+  const solicitado = uuidOpcionalCaso(value, "El plan de acción");
+  if (solicitado) {
+    const existe = await client.query(
+      `select 1
+         from core.planes_accion pa
+         join core.documentos d on d.id = pa.documento_id
+        where pa.documento_id = $1::uuid
+          and d.caso_id = $2::uuid
+          and d.anulado_en is null`,
+      [solicitado, caso.id],
+    );
+    if ((existe.rowCount ?? 0) === 0) {
+      throw new ApiError(
+        422,
+        "El plan de acción indicado no pertenece a este caso.",
+        "PLAN_INVALIDO",
+      );
+    }
+    return solicitado;
+  }
+  const existente = await client.query<{ documento_id: string }>(
+    `select pa.documento_id
+       from core.planes_accion pa
+       join core.documentos d on d.id = pa.documento_id
+      where d.caso_id = $1::uuid
+        and d.anulado_en is null
+      order by d.fecha desc, d.created_at desc
+      limit 1`,
+    [caso.id],
+  );
+  if (existente.rows[0]) return String(existente.rows[0].documento_id);
+  return crearPlanPorDefecto(client, session, caso);
+}
+
+async function accionDelCaso(
+  client: PoolClient,
+  casoId: string,
+  accionId: string,
+): Promise<{ planId: string; actual: CasePlanAccion } | null> {
+  const { rows } = await client.query(
+    `select ${PLAN_ACCION_SELECT}
+       from core.plan_acciones a
+       join core.planes_accion pa on pa.documento_id = a.plan_id
+       join core.documentos d on d.id = pa.documento_id
+       left join core.actores ac on ac.actor_uid = a.responsable_uid
+      where a.id = $1::uuid
+        and d.caso_id = $2::uuid
+        and d.anulado_en is null`,
+    [accionId, casoId],
+  );
+  if (!rows[0]) return null;
+  return { planId: String(rows[0].plan_id), actual: mapPlanAccion(rows[0]) };
+}
+
+export async function createCasePlanAccion(
+  client: PoolClient,
+  session: WriteSession,
+  code: string,
+  body: Record<string, unknown>,
+): Promise<CasePlanAccion> {
+  const caso = await casoPorCodigo(client, code);
+  const planId = await resolverPlanDelCaso(
+    client,
+    session,
+    caso,
+    readField(body, ["planId", "plan_id", "documentoId", "documento_id"]).value,
+  );
+  const descripcion = text(
+    readField(body, ["descripcion"]).value,
+    MAX_TEXT_LENGTH,
+    false,
+  );
+  if (!descripcion) {
+    throw new ApiError(
+      422,
+      "La descripción de la acción es obligatoria.",
+      "DESCRIPCION_REQUERIDA",
+    );
+  }
+  const responsableUid = uuidOpcionalCaso(
+    readField(body, ["responsableUid", "responsable_uid"]).value,
+    "El responsable",
+  );
+  const responsableTexto = text(
+    readField(body, ["responsableTexto", "responsable_texto"]).value,
+    255,
+    false,
+  );
+  const plazoCodigo = normalizarPlazoPlan(
+    readField(body, ["plazoCodigo", "plazo_codigo"]).value,
+  );
+  const plazoLimite = fechaHoraOpcional(
+    readField(body, ["plazoLimite", "plazo_limite"]).value,
+    "el plazo",
+  );
+  const criterioContencion = text(
+    readField(body, ["criterioContencion", "criterio_contencion"]).value,
+    MAX_TEXT_LENGTH,
+    false,
+  );
+  const estado = normalizarEstadoPlan(readField(body, ["estado"]).value);
+
+  const { rows } = await client.query<{ id: string }>(
+    `insert into core.plan_acciones
+       (plan_id, descripcion, responsable_uid, responsable_texto, plazo_codigo,
+        plazo_limite, criterio_contencion, estado)
+     values ($1::uuid, $2, $3::uuid, $4, $5, $6::timestamptz, $7, $8)
+     returning id`,
+    [
+      planId,
+      descripcion,
+      responsableUid,
+      responsableTexto,
+      plazoCodigo,
+      plazoLimite,
+      criterioContencion,
+      estado,
+    ],
+  );
+  const accion = await fetchPlanAccion(client, planId, rows[0].id);
+  if (!accion) {
+    throw new ApiError(500, "No se pudo leer la acción creada.", "READ_BACK_FAILED");
+  }
+  await auditChange(client, {
+    tabla: "core.plan_acciones",
+    registroId: accion.id,
+    accion: "INSERT",
+    usuarioId: session.usuarioId,
+    rolCodigo: session.rolCodigo,
+    antes: null,
+    despues: accion,
+  });
+  return accion;
+}
+
+export async function updateCasePlanAccion(
+  client: PoolClient,
+  session: WriteSession,
+  code: string,
+  accionId: string,
+  body: Record<string, unknown>,
+): Promise<CasePlanAccion> {
+  const caso = await casoPorCodigo(client, code);
+  if (!UUID_RE.test(accionId)) {
+    throw new ApiError(404, "La acción del plan no existe.", "NOT_FOUND");
+  }
+  const encontrada = await accionDelCaso(client, caso.id, accionId);
+  if (!encontrada) {
+    throw new ApiError(404, "La acción del plan no existe.", "NOT_FOUND");
+  }
+
+  const sets: string[] = [];
+  const params: unknown[] = [];
+  const add = (column: string, value: unknown, cast?: string) => {
+    params.push(value);
+    sets.push(`${column} = $${params.length}${cast ? `::${cast}` : ""}`);
+  };
+
+  const descripcionField = readField(body, ["descripcion"]);
+  if (descripcionField.present) {
+    const descripcion = text(descripcionField.value, MAX_TEXT_LENGTH, false);
+    if (!descripcion) {
+      throw new ApiError(
+        422,
+        "La descripción de la acción es obligatoria.",
+        "DESCRIPCION_REQUERIDA",
+      );
+    }
+    add("descripcion", descripcion);
+  }
+  const responsableUidField = readField(body, ["responsableUid", "responsable_uid"]);
+  if (responsableUidField.present) {
+    add(
+      "responsable_uid",
+      uuidOpcionalCaso(responsableUidField.value, "El responsable"),
+      "uuid",
+    );
+  }
+  const responsableTextoField = readField(body, [
+    "responsableTexto",
+    "responsable_texto",
+  ]);
+  if (responsableTextoField.present) {
+    add("responsable_texto", text(responsableTextoField.value, 255, false));
+  }
+  const plazoCodigoField = readField(body, ["plazoCodigo", "plazo_codigo"]);
+  if (plazoCodigoField.present) {
+    add("plazo_codigo", normalizarPlazoPlan(plazoCodigoField.value));
+  }
+  const plazoLimiteField = readField(body, ["plazoLimite", "plazo_limite"]);
+  if (plazoLimiteField.present) {
+    add(
+      "plazo_limite",
+      fechaHoraOpcional(plazoLimiteField.value, "el plazo"),
+      "timestamptz",
+    );
+  }
+  const criterioField = readField(body, [
+    "criterioContencion",
+    "criterio_contencion",
+  ]);
+  if (criterioField.present) {
+    add(
+      "criterio_contencion",
+      text(criterioField.value, MAX_TEXT_LENGTH, false),
+    );
+  }
+  const estadoField = readField(body, ["estado"]);
+  if (estadoField.present) {
+    add("estado", normalizarEstadoPlan(estadoField.value));
+  }
+  if (sets.length === 0) {
+    throw new ApiError(
+      422,
+      "No hay cambios que guardar en la acción del plan.",
+      "SIN_CAMBIOS",
+    );
+  }
+  params.push(accionId);
+  const idParam = params.length;
+  await client.query(
+    `update core.plan_acciones
+        set ${sets.join(", ")}
+      where id = $${idParam}::uuid`,
+    params,
+  );
+  const accion = await fetchPlanAccion(
+    client,
+    encontrada.planId,
+    accionId,
+  );
+  if (!accion) {
+    throw new ApiError(404, "La acción del plan no existe.", "NOT_FOUND");
+  }
+  await auditChange(client, {
+    tabla: "core.plan_acciones",
+    registroId: accionId,
+    accion: "UPDATE",
+    usuarioId: session.usuarioId,
+    rolCodigo: session.rolCodigo,
+    antes: encontrada.actual,
+    despues: accion,
+  });
+  return accion;
+}
+
+export async function deleteCasePlanAccion(
+  client: PoolClient,
+  session: WriteSession,
+  code: string,
+  accionId: string,
+): Promise<void> {
+  const caso = await casoPorCodigo(client, code);
+  if (!UUID_RE.test(accionId)) {
+    throw new ApiError(404, "La acción del plan no existe.", "NOT_FOUND");
+  }
+  const encontrada = await accionDelCaso(client, caso.id, accionId);
+  if (!encontrada) {
+    throw new ApiError(404, "La acción del plan no existe.", "NOT_FOUND");
+  }
+  const permiso = await client.query<{ puede: boolean; max: number }>(
+    `select core.puede_eliminar() as puede, core.clasificacion_max() as max`,
+  );
+  if (!permiso.rows[0]?.puede || Number(permiso.rows[0]?.max ?? 0) < 3) {
+    throw new ApiError(
+      403,
+      "Sin permiso para eliminar acciones del plan.",
+      "SIN_PERMISO",
+    );
+  }
+  await client.query(
+    `delete from core.plan_acciones where id = $1::uuid`,
+    [accionId],
+  );
+  await auditChange(client, {
+    tabla: "core.plan_acciones",
+    registroId: accionId,
+    accion: "DELETE",
+    usuarioId: session.usuarioId,
+    rolCodigo: session.rolCodigo,
+    antes: encontrada.actual,
+    despues: null,
+  });
 }

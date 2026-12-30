@@ -698,6 +698,283 @@ export function aDetalleCasoConCompromisos(bruto: unknown): DetalleCasoConCompro
   };
 }
 
+/* ------------------------------------------------------------------------- *
+ * Nudos críticos y plan de acciones del caso
+ * ------------------------------------------------------------------------- */
+
+type NudoCasoVista = {
+  id: string;
+  semanaDesde: string;
+  semanaHasta: string;
+  descripcion: string | null;
+  seguimiento: string | null;
+  estado: string | null;
+  terminal: boolean;
+  abierto: boolean;
+  autor: string | null;
+  autorTexto: string | null;
+  origen: string;
+  compromisoId: string | null;
+  compromisoCodigo: string | null;
+  creado: string | null;
+};
+
+type SemanaNudosVista = {
+  desde: string;
+  hasta: string;
+  etiqueta: string;
+  nudos: NudoCasoVista[];
+};
+
+type EstadoNudoOpcion = { id: number; etiqueta: string };
+
+type NudosCasoRespuesta = {
+  semanas: SemanaNudosVista[];
+  estados: EstadoNudoOpcion[];
+};
+
+type OpcionCatalogoCorta = { valor: string; etiqueta: string };
+
+type AccionPlanVista = {
+  id: string;
+  planId: string;
+  descripcion: string;
+  responsableUid: string | null;
+  responsableTexto: string | null;
+  responsableNombre: string | null;
+  plazoCodigo: string | null;
+  plazoLimite: string | null;
+  criterioContencion: string | null;
+  estado: string;
+};
+
+type PlanAccionVista = {
+  id: string;
+  documentoId: string;
+  codigo: string | null;
+  titulo: string;
+  tipo: string | null;
+  tipoNombre: string | null;
+  fecha: string | null;
+  montoPresupuestal: number | null;
+  plazoLimite: string | null;
+  estadoAprobacion: string;
+  acciones: AccionPlanVista[];
+};
+
+type PlanAccionesCasoRespuesta = {
+  planes: PlanAccionVista[];
+  estados: OpcionCatalogoCorta[];
+  plazos: OpcionCatalogoCorta[];
+  estadosAprobacion: OpcionCatalogoCorta[];
+};
+
+function aNudoCasoVista(bruto: unknown): NudoCasoVista | null {
+  if (!esRegistro(bruto)) return null;
+  const id = textoDe(bruto, 'id');
+  const semanaDesde = textoDe(bruto, 'semanaDesde', 'semana_desde');
+  const semanaHasta = textoDe(bruto, 'semanaHasta', 'semana_hasta');
+  if (!id || !semanaDesde || !semanaHasta) return null;
+  return {
+    id,
+    semanaDesde,
+    semanaHasta,
+    descripcion: textoDe(bruto, 'descripcion'),
+    seguimiento: textoDe(bruto, 'seguimiento'),
+    estado: textoDe(bruto, 'estado'),
+    terminal: bruto['terminal'] === true,
+    abierto: bruto['abierto'] === true,
+    autor: textoDe(bruto, 'autor'),
+    autorTexto: textoDe(bruto, 'autorTexto', 'autor_texto'),
+    origen: textoDe(bruto, 'origen') ?? 'sin declarar',
+    compromisoId: textoDe(bruto, 'compromisoId', 'compromiso_id'),
+    compromisoCodigo: textoDe(bruto, 'compromisoCodigo', 'compromiso_codigo'),
+    creado: textoDe(bruto, 'creado'),
+  };
+}
+
+function aNudosCasoRespuesta(bruto: unknown): NudosCasoRespuesta {
+  const registro = esRegistro(bruto) ? bruto : {};
+  const semanas: SemanaNudosVista[] = [];
+  const crudas = registro['semanas'];
+  if (Array.isArray(crudas)) {
+    for (const semanaCruda of crudas) {
+      if (!esRegistro(semanaCruda)) continue;
+      const desde = textoDe(semanaCruda, 'desde');
+      const hasta = textoDe(semanaCruda, 'hasta');
+      if (!desde || !hasta) continue;
+      const nudos: NudoCasoVista[] = [];
+      const nudosCrudos = semanaCruda['nudos'];
+      if (Array.isArray(nudosCrudos)) {
+        for (const nudoCrudo of nudosCrudos) {
+          const nudo = aNudoCasoVista(nudoCrudo);
+          if (nudo) nudos.push(nudo);
+        }
+      }
+      semanas.push({
+        desde,
+        hasta,
+        etiqueta: textoDe(semanaCruda, 'etiqueta') ?? `${desde} – ${hasta}`,
+        nudos,
+      });
+    }
+  }
+  const estados: EstadoNudoOpcion[] = [];
+  const estadosCrudos = registro['estados'];
+  if (Array.isArray(estadosCrudos)) {
+    for (const estadoCrudo of estadosCrudos) {
+      if (!esRegistro(estadoCrudo)) continue;
+      const id = numeroDe(estadoCrudo, 'id');
+      const etiqueta = textoDe(estadoCrudo, 'etiqueta');
+      if (id !== null && etiqueta) estados.push({ id, etiqueta });
+    }
+  }
+  return { semanas, estados };
+}
+
+function aAccionPlanVista(bruto: unknown): AccionPlanVista | null {
+  if (!esRegistro(bruto)) return null;
+  const id = textoDe(bruto, 'id');
+  const planId = textoDe(bruto, 'planId', 'plan_id');
+  if (!id || !planId) return null;
+  return {
+    id,
+    planId,
+    descripcion: textoDe(bruto, 'descripcion') ?? '',
+    responsableUid: textoDe(bruto, 'responsableUid', 'responsable_uid'),
+    responsableTexto: textoDe(bruto, 'responsableTexto', 'responsable_texto'),
+    responsableNombre: textoDe(bruto, 'responsableNombre', 'responsable_nombre'),
+    plazoCodigo: textoDe(bruto, 'plazoCodigo', 'plazo_codigo'),
+    plazoLimite: textoDe(bruto, 'plazoLimite', 'plazo_limite'),
+    criterioContencion: textoDe(bruto, 'criterioContencion', 'criterio_contencion'),
+    estado: textoDe(bruto, 'estado') ?? 'Pendiente',
+  };
+}
+
+function aOpcionesCatalogoCorta(bruto: unknown): OpcionCatalogoCorta[] {
+  const opciones: OpcionCatalogoCorta[] = [];
+  if (!Array.isArray(bruto)) return opciones;
+  for (const crudo of bruto) {
+    if (!esRegistro(crudo)) continue;
+    const valor = textoDe(crudo, 'valor');
+    const etiqueta = textoDe(crudo, 'etiqueta') ?? valor;
+    if (valor && etiqueta) opciones.push({ valor, etiqueta });
+  }
+  return opciones;
+}
+
+function aPlanAccionesCasoRespuesta(bruto: unknown): PlanAccionesCasoRespuesta {
+  const registro = esRegistro(bruto) ? bruto : {};
+  const planes: PlanAccionVista[] = [];
+  const crudos = registro['planes'];
+  if (Array.isArray(crudos)) {
+    for (const planCrudo of crudos) {
+      if (!esRegistro(planCrudo)) continue;
+      const id = textoDe(planCrudo, 'id', 'documentoId', 'documento_id');
+      if (!id) continue;
+      const acciones: AccionPlanVista[] = [];
+      const accionesCrudas = planCrudo['acciones'];
+      if (Array.isArray(accionesCrudas)) {
+        for (const accionCruda of accionesCrudas) {
+          const accion = aAccionPlanVista(accionCruda);
+          if (accion) acciones.push(accion);
+        }
+      }
+      planes.push({
+        id,
+        documentoId: id,
+        codigo: textoDe(planCrudo, 'codigo'),
+        titulo: textoDe(planCrudo, 'titulo') ?? 'Plan de acción',
+        tipo: textoDe(planCrudo, 'tipo'),
+        tipoNombre: textoDe(planCrudo, 'tipoNombre', 'tipo_nombre'),
+        fecha: textoDe(planCrudo, 'fecha'),
+        montoPresupuestal: numeroDe(planCrudo, 'montoPresupuestal', 'monto_presupuestal'),
+        plazoLimite: textoDe(planCrudo, 'plazoLimite', 'plazo_limite'),
+        estadoAprobacion:
+          textoDe(planCrudo, 'estadoAprobacion', 'estado_aprobacion') ?? 'Borrador',
+        acciones,
+      });
+    }
+  }
+  return {
+    planes,
+    estados: aOpcionesCatalogoCorta(registro['estados']),
+    plazos: aOpcionesCatalogoCorta(registro['plazos']),
+    estadosAprobacion: aOpcionesCatalogoCorta(registro['estadosAprobacion']),
+  };
+}
+
+function aIsoLocalFechaHora(valor: string): string | null {
+  const limpio = valor.trim();
+  if (!limpio) return null;
+  const fecha = new Date(limpio);
+  return Number.isNaN(fecha.getTime()) ? null : fecha.toISOString();
+}
+
+function aLocalInputFechaHora(valor: string | null): string {
+  if (!valor) return '';
+  const fecha = new Date(valor);
+  if (Number.isNaN(fecha.getTime())) return '';
+  const dos = (n: number) => String(n).padStart(2, '0');
+  return `${fecha.getFullYear()}-${dos(fecha.getMonth() + 1)}-${dos(fecha.getDate())}T${dos(fecha.getHours())}:${dos(fecha.getMinutes())}`;
+}
+
+function fechaLocalIso(fecha: Date): string {
+  const dos = (n: number) => String(n).padStart(2, '0');
+  return `${fecha.getFullYear()}-${dos(fecha.getMonth() + 1)}-${dos(fecha.getDate())}`;
+}
+
+function normalizarEtiqueta(valor: string): string {
+  return valor
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .trim()
+    .toLowerCase()
+    .replace(/_/g, ' ');
+}
+
+type BorradorNudo = {
+  semanaDesde: string;
+  semanaHasta: string;
+  descripcion: string;
+  seguimiento: string;
+  estadoId: string;
+  compromisoId: string;
+};
+
+function borradorNudoVacio(): BorradorNudo {
+  return {
+    semanaDesde: '',
+    semanaHasta: '',
+    descripcion: '',
+    seguimiento: '',
+    estadoId: '',
+    compromisoId: '',
+  };
+}
+
+type BorradorAccionPlan = {
+  planId: string;
+  descripcion: string;
+  responsableTexto: string;
+  plazoCodigo: string;
+  plazoLimite: string;
+  criterioContencion: string;
+  estado: string;
+};
+
+function borradorAccionPlanVacio(): BorradorAccionPlan {
+  return {
+    planId: '',
+    descripcion: '',
+    responsableTexto: '',
+    plazoCodigo: '',
+    plazoLimite: '',
+    criterioContencion: '',
+    estado: 'Pendiente',
+  };
+}
+
 @Component({
   selector: 'app-caso-detalle',
   imports: [
@@ -2239,6 +2516,75 @@ export class CasoDetallePage {
     return estado === 'inactivo' || estado === 'cargando';
   });
 
+  /* --------------------- Nudos críticos y plan de acciones --------------------- */
+
+  private readonly nudosRecurso = consulta<NudosCasoRespuesta>({
+    fuente: () => {
+      const codigo = this.codigo();
+      return codigo
+        ? urlApi(`/v1/cases/${encodeURIComponent(codigo)}/nudos`)
+        : null;
+    },
+    esquema: aNudosCasoRespuesta,
+  });
+
+  readonly nudos = computed(() => this.nudosRecurso.valor()?.semanas ?? []);
+  readonly estadosNudo = computed(() => this.nudosRecurso.valor()?.estados ?? []);
+  readonly cargandoNudos = computed(() => this.nudosRecurso.estado() === 'cargando');
+  readonly errorLecturaNudos = computed(() => this.nudosRecurso.error()?.message ?? null);
+
+  private readonly planAccionesRecurso = consulta<PlanAccionesCasoRespuesta>({
+    fuente: () => {
+      const codigo = this.codigo();
+      return codigo
+        ? urlApi(`/v1/cases/${encodeURIComponent(codigo)}/plan-acciones`)
+        : null;
+    },
+    esquema: aPlanAccionesCasoRespuesta,
+  });
+
+  readonly planesAccion = computed(() => this.planAccionesRecurso.valor()?.planes ?? []);
+  readonly estadosPlanAccion = computed<readonly OpcionCatalogoCorta[]>(
+    () =>
+      this.planAccionesRecurso.valor()?.estados ?? [
+        { valor: 'Pendiente', etiqueta: 'Pendiente' },
+        { valor: 'En_curso', etiqueta: 'En curso' },
+        { valor: 'Cumplida', etiqueta: 'Cumplida' },
+        { valor: 'Descartada', etiqueta: 'Descartada' },
+      ],
+  );
+  readonly plazosPlanAccion = computed<readonly OpcionCatalogoCorta[]>(
+    () =>
+      this.planAccionesRecurso.valor()?.plazos ?? [
+        { valor: 'Inmediato', etiqueta: 'Inmediato' },
+        { valor: 'Hoy', etiqueta: 'Hoy' },
+        { valor: '48h', etiqueta: '48h' },
+      ],
+  );
+  readonly cargandoPlanAcciones = computed(
+    () => this.planAccionesRecurso.estado() === 'cargando',
+  );
+  readonly errorLecturaPlanAcciones = computed(
+    () => this.planAccionesRecurso.error()?.message ?? null,
+  );
+
+  readonly borradorNudo = signal<BorradorNudo>(borradorNudoVacio());
+  readonly nudoEditandoId = signal<string | null>(null);
+  readonly guardandoNudo = signal(false);
+  readonly errorNudo = signal<string | null>(null);
+  readonly avisoNudo = signal<string | null>(null);
+  readonly nudoAQuitar = signal<string | null>(null);
+  readonly motivoQuitarNudo = signal('');
+  readonly quitandoNudo = signal(false);
+
+  readonly borradorAccionPlan = signal<BorradorAccionPlan>(borradorAccionPlanVacio());
+  readonly accionPlanEditandoId = signal<string | null>(null);
+  readonly guardandoAccionPlan = signal(false);
+  readonly errorAccionPlan = signal<string | null>(null);
+  readonly avisoAccionPlan = signal<string | null>(null);
+  readonly accionPlanAQuitar = signal<string | null>(null);
+  readonly quitandoAccionPlan = signal(false);
+
   /** Último fallo del botón de exportación; vacío si no hubo. */
   readonly exportarError = signal<string | null>(null);
 
@@ -2247,6 +2593,272 @@ export class CasoDetallePage {
     this.recurso.recargar();
     this.actoresRecurso.recargar();
     this.posicionesRecurso.recargar();
+  }
+
+  /* --------------------- Nudos críticos --------------------- */
+
+  /** Id del estado del catálogo que corresponde a la etiqueta del nudo. */
+  estadoIdNudo(estado: string | null): string {
+    if (!estado) return '';
+    const buscado = normalizarEtiqueta(estado);
+    const encontrado = this.estadosNudo().find(
+      (opcion) => normalizarEtiqueta(opcion.etiqueta) === buscado,
+    );
+    return encontrado ? String(encontrado.id) : '';
+  }
+
+  nuevoNudo(): void {
+    const hoy = new Date();
+    const diaSemana = (hoy.getDay() + 6) % 7;
+    const lunes = new Date(
+      hoy.getFullYear(),
+      hoy.getMonth(),
+      hoy.getDate() - diaSemana,
+    );
+    const domingo = new Date(
+      lunes.getFullYear(),
+      lunes.getMonth(),
+      lunes.getDate() + 6,
+    );
+    this.nudoEditandoId.set(null);
+    this.borradorNudo.set({
+      ...borradorNudoVacio(),
+      semanaDesde: fechaLocalIso(lunes),
+      semanaHasta: fechaLocalIso(domingo),
+    });
+    this.errorNudo.set(null);
+    this.avisoNudo.set(null);
+  }
+
+  editarNudo(nudo: NudoCasoVista): void {
+    this.nudoEditandoId.set(nudo.id);
+    this.borradorNudo.set({
+      semanaDesde: nudo.semanaDesde,
+      semanaHasta: nudo.semanaHasta,
+      descripcion: nudo.descripcion ?? '',
+      seguimiento: nudo.seguimiento ?? '',
+      estadoId: this.estadoIdNudo(nudo.estado),
+      compromisoId: nudo.compromisoId ?? '',
+    });
+    this.errorNudo.set(null);
+    this.avisoNudo.set(null);
+  }
+
+  alCambiarNudo(campo: keyof BorradorNudo, evento: Event): void {
+    const valor = (
+      evento.target as HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
+    ).value;
+    this.borradorNudo.update((actual) => ({ ...actual, [campo]: valor }));
+    this.errorNudo.set(null);
+  }
+
+  async guardarNudo(): Promise<void> {
+    const codigo = this.codigo();
+    if (!codigo || this.guardandoNudo()) return;
+    const borrador = this.borradorNudo();
+    if (!borrador.semanaDesde || !borrador.semanaHasta) {
+      this.errorNudo.set('Indique el inicio y el fin de la semana.');
+      return;
+    }
+    if (borrador.semanaHasta < borrador.semanaDesde) {
+      this.errorNudo.set('La fecha de fin no puede ser anterior a la de inicio.');
+      return;
+    }
+    const descripcion = borrador.descripcion.trim();
+    const seguimiento = borrador.seguimiento.trim();
+    if (!descripcion && !seguimiento) {
+      this.errorNudo.set('Escriba la descripción del nudo o su seguimiento.');
+      return;
+    }
+    const cuerpo: Record<string, unknown> = {
+      semanaDesde: borrador.semanaDesde,
+      semanaHasta: borrador.semanaHasta,
+      descripcion: descripcion || null,
+      seguimiento: seguimiento || null,
+      estadoId: borrador.estadoId ? Number(borrador.estadoId) : null,
+      compromisoId: borrador.compromisoId || null,
+    };
+    const editandoId = this.nudoEditandoId();
+    if (editandoId) cuerpo['id'] = editandoId;
+    const url = urlApi(`/v1/cases/${encodeURIComponent(codigo)}/nudos`);
+
+    this.guardandoNudo.set(true);
+    this.errorNudo.set(null);
+    this.avisoNudo.set(null);
+    try {
+      await firstValueFrom(
+        editandoId
+          ? this.http.patch<unknown>(url, cuerpo)
+          : this.http.post<unknown>(url, cuerpo),
+      );
+      this.guardandoNudo.set(false);
+      this.nudoEditandoId.set(null);
+      this.borradorNudo.set(borradorNudoVacio());
+      this.nudosRecurso.recargar();
+      this.avisoNudo.set(editandoId ? 'Nudo crítico actualizado.' : 'Nudo crítico registrado.');
+    } catch (fallo: unknown) {
+      this.guardandoNudo.set(false);
+      this.errorNudo.set(aErrorApi(fallo).message);
+    }
+  }
+
+  pedirQuitarNudo(id: string): void {
+    this.nudoAQuitar.set(id);
+    this.motivoQuitarNudo.set('');
+    this.errorNudo.set(null);
+  }
+
+  cancelarQuitarNudo(): void {
+    this.nudoAQuitar.set(null);
+    this.motivoQuitarNudo.set('');
+  }
+
+  alEscribirMotivoNudo(evento: Event): void {
+    this.motivoQuitarNudo.set((evento.target as HTMLTextAreaElement).value);
+    this.errorNudo.set(null);
+  }
+
+  async confirmarQuitarNudo(): Promise<void> {
+    const id = this.nudoAQuitar();
+    const codigo = this.codigo();
+    const motivo = this.motivoQuitarNudo().trim();
+    if (!id || !codigo || this.quitandoNudo()) return;
+    if (!motivo) {
+      this.errorNudo.set('Escriba el motivo de la eliminación.');
+      return;
+    }
+    const url = urlApi(`/v1/cases/${encodeURIComponent(codigo)}/nudos`);
+    this.quitandoNudo.set(true);
+    this.errorNudo.set(null);
+    try {
+      await firstValueFrom(this.http.delete<unknown>(url, { body: { id, motivo } }));
+      this.quitandoNudo.set(false);
+      this.nudoAQuitar.set(null);
+      this.motivoQuitarNudo.set('');
+      this.nudosRecurso.recargar();
+      this.avisoNudo.set('Nudo crítico eliminado.');
+    } catch (fallo: unknown) {
+      this.quitandoNudo.set(false);
+      this.errorNudo.set(aErrorApi(fallo).message);
+    }
+  }
+
+  /* --------------------- Plan de acciones --------------------- */
+
+  etiquetaEstadoPlan(estado: string): string {
+    if (estado === 'En_curso') return 'En curso';
+    return estado.replace(/_/g, ' ');
+  }
+
+  estadoAprobacionPlan(valor: string): string {
+    if (valor === 'En_revision') return 'En revisión';
+    return valor.replace(/_/g, ' ');
+  }
+
+  nuevaAccionPlan(planId = ''): void {
+    this.accionPlanEditandoId.set(null);
+    this.borradorAccionPlan.set({ ...borradorAccionPlanVacio(), planId });
+    this.errorAccionPlan.set(null);
+    this.avisoAccionPlan.set(null);
+  }
+
+  editarAccionPlan(accion: AccionPlanVista): void {
+    this.accionPlanEditandoId.set(accion.id);
+    this.borradorAccionPlan.set({
+      planId: accion.planId,
+      descripcion: accion.descripcion,
+      responsableTexto:
+        accion.responsableTexto ?? accion.responsableNombre ?? '',
+      plazoCodigo: accion.plazoCodigo ?? '',
+      plazoLimite: aLocalInputFechaHora(accion.plazoLimite),
+      criterioContencion: accion.criterioContencion ?? '',
+      estado: accion.estado || 'Pendiente',
+    });
+    this.errorAccionPlan.set(null);
+    this.avisoAccionPlan.set(null);
+  }
+
+  alCambiarAccionPlan(campo: keyof BorradorAccionPlan, evento: Event): void {
+    const valor = (
+      evento.target as HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
+    ).value;
+    this.borradorAccionPlan.update((actual) => ({ ...actual, [campo]: valor }));
+    this.errorAccionPlan.set(null);
+  }
+
+  async guardarAccionPlan(): Promise<void> {
+    const codigo = this.codigo();
+    if (!codigo || this.guardandoAccionPlan()) return;
+    const borrador = this.borradorAccionPlan();
+    const descripcion = borrador.descripcion.trim();
+    if (!descripcion) {
+      this.errorAccionPlan.set('Escriba la descripción de la acción.');
+      return;
+    }
+    const cuerpo: Record<string, unknown> = {
+      planId: borrador.planId || null,
+      descripcion,
+      responsableTexto: borrador.responsableTexto.trim() || null,
+      plazoCodigo: borrador.plazoCodigo || null,
+      plazoLimite: aIsoLocalFechaHora(borrador.plazoLimite),
+      criterioContencion: borrador.criterioContencion.trim() || null,
+      estado: borrador.estado || 'Pendiente',
+    };
+    const editandoId = this.accionPlanEditandoId();
+    if (editandoId) cuerpo['id'] = editandoId;
+    const url = urlApi(`/v1/cases/${encodeURIComponent(codigo)}/plan-acciones`);
+
+    this.guardandoAccionPlan.set(true);
+    this.errorAccionPlan.set(null);
+    this.avisoAccionPlan.set(null);
+    try {
+      await firstValueFrom(
+        editandoId
+          ? this.http.patch<unknown>(url, cuerpo)
+          : this.http.post<unknown>(url, cuerpo),
+      );
+      this.guardandoAccionPlan.set(false);
+      this.accionPlanEditandoId.set(null);
+      this.borradorAccionPlan.set(borradorAccionPlanVacio());
+      this.planAccionesRecurso.recargar();
+      // Un alta sin plan crea un documento PAR/PAE; se refresca la ficha para
+      // que aparezca en «Documentos» sin recargar la página.
+      this.recurso.recargar();
+      this.avisoAccionPlan.set(
+        editandoId ? 'Acción del plan actualizada.' : 'Acción del plan registrada.',
+      );
+    } catch (fallo: unknown) {
+      this.guardandoAccionPlan.set(false);
+      this.errorAccionPlan.set(aErrorApi(fallo).message);
+    }
+  }
+
+  pedirQuitarAccionPlan(id: string): void {
+    this.accionPlanAQuitar.set(id);
+    this.errorAccionPlan.set(null);
+  }
+
+  cancelarQuitarAccionPlan(): void {
+    this.accionPlanAQuitar.set(null);
+  }
+
+  async confirmarQuitarAccionPlan(): Promise<void> {
+    const id = this.accionPlanAQuitar();
+    const codigo = this.codigo();
+    if (!id || !codigo || this.quitandoAccionPlan()) return;
+    const url = urlApi(`/v1/cases/${encodeURIComponent(codigo)}/plan-acciones`);
+    this.quitandoAccionPlan.set(true);
+    this.errorAccionPlan.set(null);
+    try {
+      await firstValueFrom(this.http.delete<unknown>(url, { body: { id } }));
+      this.quitandoAccionPlan.set(false);
+      this.accionPlanAQuitar.set(null);
+      this.planAccionesRecurso.recargar();
+      this.avisoAccionPlan.set('Acción del plan eliminada.');
+    } catch (fallo: unknown) {
+      this.quitandoAccionPlan.set(false);
+      this.errorAccionPlan.set(aErrorApi(fallo).message);
+    }
   }
 
   /* ----------------------------------------------------------------------- *

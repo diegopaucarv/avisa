@@ -47,4 +47,17 @@
       }
     </ul>
   }
+
+  @if (adjuntoAEliminar(); as adjunto) {
+    <app-anular-panel
+      modo="anular"
+      entidad="adjunto"
+      [codigo]="adjunto.nombre"
+      [motivoMinimo]="10"
+      [enviando]="eliminando()"
+      [errorEnvio]="errorEliminar()"
+      (cerrar)="cerrarEliminar()"
+      (hecho)="confirmarEliminar($event)"
+    />
+  }
 </section>

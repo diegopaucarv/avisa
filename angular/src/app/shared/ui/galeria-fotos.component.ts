@@ -121,7 +121,7 @@ import {
       object-fit: cover;
       border: 1px solid #e6ecf1;
       border-radius: 8px;
-      background: #f6f8fa;
+      background: var(--canvas);
     }
 
     .galeria-principal figcaption {
@@ -153,7 +153,7 @@ import {
       overflow: hidden;
       border: 2px solid transparent;
       border-radius: 7px;
-      background: #f6f8fa;
+      background: var(--canvas);
       cursor: pointer;
     }
 

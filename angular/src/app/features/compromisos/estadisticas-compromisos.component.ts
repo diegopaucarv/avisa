@@ -82,7 +82,7 @@ import {
 
     .est-jerarquia .est-grupo th,
     .est-jerarquia .est-grupo td {
-      background: #f7f9fb;
+      background: var(--canvas);
       font-weight: 700;
     }
 
@@ -198,7 +198,7 @@ import {
       height: 7px;
       border-radius: 4px;
       overflow: hidden;
-      background: #eef1f4;
+      background: var(--canvas);
     }
 
     .est-barra i {

@@ -64,15 +64,15 @@ import {
       white-space: nowrap;
     }
     .madurez-verbal {
-      background: #fdeceb;
+      background: var(--red-pale);
       color: #a3402f;
     }
     .madurez-borrador {
-      background: #fdf3dc;
+      background: var(--amber-pale);
       color: #8a5a12;
     }
     .madurez-evidencia {
-      background: #e7f4ec;
+      background: var(--green-pale);
       color: #1f6b3a;
     }
     .madurez-sin-dato {

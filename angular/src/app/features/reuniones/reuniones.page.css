@@ -135,7 +135,7 @@
   padding: 12px 14px;
   border: 1px solid var(--line);
   border-radius: 8px;
-  background: #fbfcfd;
+  background: var(--paper);
 }
 
 .reunion-datos dt {
@@ -167,7 +167,7 @@
   padding: 12px 14px;
   border: 1px solid #f0d9a8;
   border-radius: 8px;
-  background: #fdf8ec;
+  background: var(--amber-pale);
 }
 
 .reunion-confirma p {
@@ -238,7 +238,7 @@
   min-width: 24px;
   padding: 2px 8px;
   border-radius: 999px;
-  background: #eef2f6;
+  background: var(--canvas);
   color: #526577;
   font-size: 12px;
   font-variant-numeric: tabular-nums;

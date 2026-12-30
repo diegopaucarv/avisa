@@ -293,7 +293,7 @@ export async function sincronizarPescaMayorista(
     } else {
       origen = "archivo";
       const { stat } = await import("node:fs/promises");
-      archivoBytes = (await stat(rutaArchivo)).size;
+      archivoBytes = (await stat(/*turbopackIgnore: true*/ rutaArchivo)).size;
       log(`Usando archivo local: ${rutaArchivo} (${archivoBytes} bytes).`);
     }
 

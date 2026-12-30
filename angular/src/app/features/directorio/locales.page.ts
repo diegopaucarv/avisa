@@ -1,3 +1,4 @@
+import { HttpClient } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -10,7 +11,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DomSanitizer, type SafeResourceUrl } from '@angular/platform-browser';
 import { map } from 'rxjs';
@@ -24,6 +25,7 @@ import {
   type Coleccion,
 } from '../../core/http/coleccion';
 import { consulta } from '../../core/http/consulta';
+import { aErrorApi } from '../../core/http/errores';
 import { CapacidadesService } from '../../core/permisos/capacidades.service';
 import {
   aFoto,
@@ -33,7 +35,9 @@ import {
   type Foto,
 } from '../../dominio/medios';
 import { BarraSeleccionComponent } from '../../shared/ui/barra-seleccion.component';
+import { BotonAccionComponent } from '../../shared/ui/boton-accion.component';
 import { GaleriaFotosComponent } from '../../shared/ui/galeria-fotos.component';
+import { ModalPanelComponent } from '../../shared/ui/modal-panel.component';
 import { IconoComponent } from '../../shared/ui/icono.component';
 import { EMOJI_SECCION } from '../../shared/ui/entidad-emojis';
 import {
@@ -60,6 +64,7 @@ import {
   territorioDeLocal,
   ubicacionDeLocal,
   type LocalDirectorio,
+  type ResponsableLocal,
 } from './local.mapeo';
 import { leerRiesgosMarkdown, parsearNotasLocal, unirRiesgos } from './local-notas';
 import { parsearFicha } from './ficha-plantilla';
@@ -81,6 +86,43 @@ const FILTROS_INICIALES: FiltrosLocales = {
   pagina: 1,
   tamano: TAMANO_PAGINA,
 };
+
+type ResponsableFormulario = {
+  nombre: string;
+  correo: string;
+  telefono: string;
+};
+
+function aResponsableLocal(bruto: unknown): ResponsableLocal | null {
+  if (!bruto || typeof bruto !== 'object' || Array.isArray(bruto)) return null;
+  const registro = bruto as Record<string, unknown>;
+  const id = typeof registro['id'] === 'string' ? registro['id'] : '';
+  if (!id) return null;
+  const texto = (clave: string): string | null => {
+    const valor = registro[clave];
+    return typeof valor === 'string' && valor.trim() ? valor.trim() : null;
+  };
+  return {
+    id,
+    nombre: texto('nombre'),
+    correo: texto('correo'),
+    telefono: texto('telefono'),
+  };
+}
+
+function aResponsablesDeLocal(bruto: unknown): ResponsableLocal[] {
+  const filas = Array.isArray(bruto)
+    ? bruto
+    : bruto && typeof bruto === 'object'
+      ? ((bruto as Record<string, unknown>)['responsables'] ??
+        (bruto as Record<string, unknown>)['items'] ??
+        [])
+      : [];
+  if (!Array.isArray(filas)) return [];
+  return filas
+    .map(aResponsableLocal)
+    .filter((item): item is ResponsableLocal => item !== null);
+}
 
 /**
  * Directorio · Locales.
@@ -108,6 +150,8 @@ const FILTROS_INICIALES: FiltrosLocales = {
     TablaComponent,
     CeldaTablaDirectiva,
     LocalModalComponent,
+    BotonAccionComponent,
+    ModalPanelComponent,
   ],
   templateUrl: './locales.page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -172,7 +216,7 @@ const FILTROS_INICIALES: FiltrosLocales = {
       height: 32px;
       object-fit: cover;
       border-radius: 6px;
-      background: #f6f8fa;
+      background: var(--canvas);
     }
 
     .local-actualizando {
@@ -220,7 +264,7 @@ const FILTROS_INICIALES: FiltrosLocales = {
     }
 
     .ficha-no-disponible {
-      background: #fff3e5;
+      background: var(--amber-pale);
       color: #a6732d;
     }
 
@@ -321,6 +365,99 @@ const FILTROS_INICIALES: FiltrosLocales = {
       border-top: 1px solid #eef2f6;
     }
 
+    .responsables-cabecera {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .responsables-lista {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .responsable-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .responsable-item:first-child {
+      border-top: 0;
+      padding-top: 0;
+    }
+
+    .responsable-texto {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .responsable-nombre {
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      overflow-wrap: anywhere;
+    }
+
+    .responsable-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 10px;
+      color: var(--muted);
+      font-size: 12px;
+      overflow-wrap: anywhere;
+    }
+
+    .responsable-acciones {
+      display: flex;
+      flex: none;
+      gap: 4px;
+    }
+
+    .responsable-form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .responsable-form label {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      color: var(--ink-2);
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .responsable-form input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--paper);
+      color: var(--ink);
+      font: inherit;
+      font-weight: 400;
+    }
+
+    .responsable-confirmar-texto {
+      margin: 0;
+      color: var(--ink-2);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
     .ficha-recomendacion {
       margin: 0;
       color: #52677a;
@@ -348,7 +485,7 @@ const FILTROS_INICIALES: FiltrosLocales = {
       height: 320px;
       border: 1px solid #e6ecf1;
       border-radius: 10px;
-      background: #f6f8fa;
+      background: var(--canvas);
     }
 
     .ficha-mapa {
@@ -563,7 +700,7 @@ const FILTROS_INICIALES: FiltrosLocales = {
       padding: 12px 14px;
       border: 1px solid #e0e6ec;
       border-radius: 10px;
-      background: #f9fbfd;
+      background: var(--paper);
       color: #1a2b3e;
       font:
         500 13px/22px ui-monospace,
@@ -594,7 +731,7 @@ const FILTROS_INICIALES: FiltrosLocales = {
       gap: 10px;
       padding: 14px 20px;
       border-top: 1px solid #e8edf1;
-      background: #fafbfc;
+      background: var(--paper);
     }
 
     .modal-pie-grupo {
@@ -632,6 +769,7 @@ const FILTROS_INICIALES: FiltrosLocales = {
 export class LocalesPage {
   private readonly ruta = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly http = inject(HttpClient);
   private readonly destruccion = inject(DestroyRef);
   private readonly injector = inject(Injector);
   private readonly capacidades = inject(CapacidadesService);
@@ -935,6 +1073,10 @@ export class LocalesPage {
         // hay texto escrito. El panel emite `cerrar` y sólo entonces seguimos.
         if (this.mensajeAbierto()) return;
 
+        // Los modales de responsables viven encima de la ficha y gestionan su
+        // propio Escape; no deben cerrar también el panel de fondo.
+        if (this.responsableModalAbierto() || this.responsableAEliminar()) return;
+
         // Las dos ventanas viven en el mismo componente: WhatsApp, que siempre
         // va encima, se cierra antes que la ficha.
         if (this.whatsappLocal()) {
@@ -974,6 +1116,188 @@ export class LocalesPage {
     this.seleccionado.set(local);
   }
 
+  /* ------------------------------------------------------------------ */
+  /* Responsables del local (`core.local_responsables`)                  */
+  /* ------------------------------------------------------------------ */
+
+  private readonly responsablesConsulta = consulta<ResponsableLocal[]>({
+    fuente: () => {
+      const local = this.seleccionado();
+      return local?.id
+        ? urlApi(`/v1/locales/${encodeURIComponent(local.id)}/responsables`)
+        : null;
+    },
+    esquema: aResponsablesDeLocal,
+  });
+
+  readonly responsables = computed(() => this.responsablesConsulta.valor() ?? []);
+  readonly responsablesCargando = computed(
+    () => this.responsablesConsulta.estado() === 'cargando',
+  );
+  readonly responsablesError = computed(
+    () => this.responsablesConsulta.error()?.message ?? null,
+  );
+  readonly puedeGestionarResponsables = computed(() => this.puedeEditar());
+  readonly puedeEliminarResponsables = computed(() => this.capacidades.puedeEliminar());
+  readonly mostrarResponsables = computed(
+    () =>
+      this.responsables().length > 0 ||
+      (this.seleccionado()?.responsables.length ?? 0) > 0 ||
+      this.puedeGestionarResponsables(),
+  );
+
+  readonly responsableModalAbierto = signal(false);
+  readonly responsableEditando = signal<ResponsableLocal | null>(null);
+  readonly responsableForm = signal<ResponsableFormulario>({
+    nombre: '',
+    correo: '',
+    telefono: '',
+  });
+  readonly responsableGuardando = signal(false);
+  readonly responsableErrorForm = signal<string | null>(null);
+
+  readonly responsableAEliminar = signal<ResponsableLocal | null>(null);
+  readonly responsableEliminando = signal(false);
+  readonly responsableErrorEliminar = signal<string | null>(null);
+
+  abrirNuevoResponsable(): void {
+    if (!this.puedeGestionarResponsables()) return;
+    this.responsableEditando.set(null);
+    this.responsableForm.set({ nombre: '', correo: '', telefono: '' });
+    this.responsableErrorForm.set(null);
+    this.responsableModalAbierto.set(true);
+  }
+
+  abrirEditarResponsable(item: ResponsableLocal): void {
+    if (!this.puedeGestionarResponsables()) return;
+    this.responsableEditando.set(item);
+    this.responsableForm.set({
+      nombre: item.nombre ?? '',
+      correo: item.correo ?? '',
+      telefono: item.telefono ?? '',
+    });
+    this.responsableErrorForm.set(null);
+    this.responsableModalAbierto.set(true);
+  }
+
+  cerrarResponsableModal(): void {
+    if (this.responsableGuardando()) return;
+    this.responsableModalAbierto.set(false);
+    this.responsableErrorForm.set(null);
+  }
+
+  actualizarResponsableCampo(
+    campo: keyof ResponsableFormulario,
+    evento: Event,
+  ): void {
+    const valor = (evento.target as HTMLInputElement).value;
+    this.responsableForm.update((actual) => ({ ...actual, [campo]: valor }));
+  }
+
+  guardarResponsable(evento: Event): void {
+    evento.preventDefault();
+    const local = this.seleccionado();
+    if (
+      !local ||
+      !this.puedeGestionarResponsables() ||
+      this.responsableGuardando()
+    ) {
+      return;
+    }
+
+    const form = this.responsableForm();
+    const nombre = form.nombre.trim();
+    const correo = form.correo.trim();
+    const telefono = form.telefono.trim();
+    if (!nombre && !correo && !telefono) {
+      this.responsableErrorForm.set(
+        'Indique al menos el nombre, correo o teléfono del responsable.',
+      );
+      return;
+    }
+
+    const payload = {
+      nombre: nombre || null,
+      correo: correo || null,
+      telefono: telefono || null,
+    };
+    const actual = this.responsableEditando();
+    const url = actual
+      ? urlApi(
+          `/v1/locales/${encodeURIComponent(local.id)}/responsables/${encodeURIComponent(actual.id)}`,
+        )
+      : urlApi(`/v1/locales/${encodeURIComponent(local.id)}/responsables`);
+    const peticion = actual
+      ? this.http.patch<unknown>(url, payload)
+      : this.http.post<unknown>(url, payload);
+
+    this.responsableGuardando.set(true);
+    this.responsableErrorForm.set(null);
+    peticion.pipe(takeUntilDestroyed(this.destruccion)).subscribe({
+      next: () => {
+        this.responsableGuardando.set(false);
+        this.responsableModalAbierto.set(false);
+        this.responsablesConsulta.recargar();
+        this.listado.recargar();
+      },
+      error: (fallo: unknown) => {
+        this.responsableGuardando.set(false);
+        this.responsableErrorForm.set(
+          aErrorApi(fallo, 'No se pudo guardar el responsable.').message,
+        );
+      },
+    });
+  }
+
+  solicitarEliminarResponsable(item: ResponsableLocal): void {
+    if (!this.puedeEliminarResponsables()) return;
+    this.responsableAEliminar.set(item);
+    this.responsableErrorEliminar.set(null);
+  }
+
+  cancelarEliminarResponsable(): void {
+    if (this.responsableEliminando()) return;
+    this.responsableAEliminar.set(null);
+    this.responsableErrorEliminar.set(null);
+  }
+
+  confirmarEliminarResponsable(): void {
+    const local = this.seleccionado();
+    const item = this.responsableAEliminar();
+    if (
+      !local ||
+      !item ||
+      !this.puedeEliminarResponsables() ||
+      this.responsableEliminando()
+    ) {
+      return;
+    }
+
+    this.responsableEliminando.set(true);
+    this.responsableErrorEliminar.set(null);
+    this.http
+      .delete<unknown>(
+        urlApi(
+          `/v1/locales/${encodeURIComponent(local.id)}/responsables/${encodeURIComponent(item.id)}`,
+        ),
+      )
+      .pipe(takeUntilDestroyed(this.destruccion))
+      .subscribe({
+        next: () => {
+          this.responsableEliminando.set(false);
+          this.responsableAEliminar.set(null);
+          this.responsablesConsulta.recargar();
+          this.listado.recargar();
+        },
+        error: (fallo: unknown) => {
+          this.responsableEliminando.set(false);
+          this.responsableErrorEliminar.set(
+            aErrorApi(fallo, 'No se pudo quitar el responsable.').message,
+          );
+        },
+      });
+  }
+
   abrir(local: LocalDirectorio): void {
     const estabaCerrado = this.seleccionado() === null;
     if (estabaCerrado && typeof document !== 'undefined') {
@@ -981,6 +1305,8 @@ export class LocalesPage {
       this.focoPrevio = activo instanceof HTMLElement ? activo : null;
     }
 
+    this.responsableModalAbierto.set(false);
+    this.responsableAEliminar.set(null);
     this.seleccionado.set(local);
     afterNextRender(() => this.panel()?.nativeElement.focus({ preventScroll: true }), {
       injector: this.injector,
@@ -990,6 +1316,8 @@ export class LocalesPage {
   cerrarPanel(): void {
     // Ficha y compositor comparten ciclo: cerrar la ficha cierra el panel.
     this.mensajeAbierto.set(false);
+    this.responsableModalAbierto.set(false);
+    this.responsableAEliminar.set(null);
     if (this.seleccionado() === null) return;
 
     // El panel se desmonta en el acto: el mensaje no debe esperar animación.

@@ -185,6 +185,12 @@ export const routes: Routes = [
           import('./features/modal-view/modal-view.page').then((m) => m.ModalViewPage),
       },
       {
+        path: 'repositorios/eventos',
+        data: { titulo: 'Eventos' },
+        loadComponent: () =>
+          import('./features/eventos/eventos.page').then((m) => m.EventosPage),
+      },
+      {
         path: 'repositorios/casos/:codigo',
         data: { titulo: 'Caso' },
         loadComponent: () =>
@@ -292,6 +298,16 @@ export const routes: Routes = [
         data: { titulo: 'Organizaciones' },
         loadComponent: () =>
           import('./features/directorio/organizaciones.page').then((m) => m.OrganizacionesPage),
+      },
+      {
+        path: 'repositorios/directorio/organizaciones/nueva',
+        data: {
+          titulo: 'Nueva organización',
+          entidad: 'organizacion',
+          volver: '/repositorios/directorio/organizaciones',
+        },
+        loadComponent: () =>
+          import('./features/modal-view/modal-view.page').then((m) => m.ModalViewPage),
       },
       {
         path: 'repositorios/directorio/instituciones',
@@ -411,6 +427,26 @@ export const routes: Routes = [
         data: { titulo: 'Clima Social' },
         loadComponent: () =>
           import('./features/clima-social/clima-social.page').then((m) => m.ClimaSocialPage),
+      },
+      {
+        path: 'productos/clima-social/nueva',
+        data: {
+          titulo: 'Nuevo reporte de clima social',
+          entidad: 'clima',
+          volver: '/productos/clima-social',
+        },
+        loadComponent: () =>
+          import('./features/modal-view/modal-view.page').then((m) => m.ModalViewPage),
+      },
+      {
+        path: 'productos/clima-social/:id',
+        data: {
+          titulo: 'Editar reporte de clima social',
+          entidad: 'clima',
+          volver: '/productos/clima-social',
+        },
+        loadComponent: () =>
+          import('./features/modal-view/modal-view.page').then((m) => m.ModalViewPage),
       },
       {
         path: 'productos/alertas',
@@ -542,6 +578,7 @@ export const routes: Routes = [
       },
       { path: 'casos', redirectTo: redirigir('repositorios/casos'), pathMatch: 'full' },
       { path: 'reuniones', redirectTo: redirigir('repositorios/reuniones'), pathMatch: 'full' },
+      { path: 'eventos', redirectTo: redirigir('repositorios/eventos'), pathMatch: 'full' },
       { path: 'mesas', redirectTo: redirigir('repositorios/mesas'), pathMatch: 'full' },
       { path: 'documentos', redirectTo: redirigir('repositorios/documentos'), pathMatch: 'full' },
       { path: 'resultados', redirectTo: redirigir('repositorios/resultados'), pathMatch: 'full' },

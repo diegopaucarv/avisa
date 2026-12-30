@@ -782,3 +782,311 @@ export async function updateLocal(
   if (!local) throw new Error("No se pudo leer el local actualizado.");
   return local;
 }
+
+/* ------------------------------------------------------------------ */
+/* Responsables del local (`core.local_responsables`)                 */
+/* ------------------------------------------------------------------ */
+
+const RESPONSABLE_UUID_RE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Roles con `core.roles.puede_crear`/`puede_editar` (misma matriz que la RLS). */
+const ROLES_ESCRITURA_RESPONSABLES = new Set([
+  "administrador",
+  "sectorista",
+  "direccion_oaipcs",
+  "servicio_agente",
+  "auditor",
+  "analista_cualitativo",
+  "curador_politica",
+]);
+
+/** Roles con `core.roles.puede_eliminar = true`: sólo sectorista y administrador. */
+const ROLES_ELIMINAR_RESPONSABLES = new Set(["administrador", "sectorista"]);
+
+function puedeEditarResponsable(rolCodigo: string): boolean {
+  return ROLES_ESCRITURA_RESPONSABLES.has(rolCodigo);
+}
+
+function puedeEliminarResponsable(rolCodigo: string): boolean {
+  return ROLES_ELIMINAR_RESPONSABLES.has(rolCodigo);
+}
+
+async function resolverLocalId(
+  client: PoolClient,
+  ref: string,
+): Promise<string | null> {
+  const limpio = ref.trim();
+  if (!limpio) return null;
+  const result = await client.query<{ id: string }>(
+    `select id::text as id
+       from core.locales
+      where id::text = $1 or codigo = $1
+      limit 1`,
+    [limpio],
+  );
+  return result.rows[0]?.id ?? null;
+}
+
+function mapResponsable(row: Record<string, unknown>): ResponsableLocal {
+  return {
+    id: row.id as string,
+    nombre: (row.nombre as string | null) ?? null,
+    correo: (row.correo as string | null) ?? null,
+    telefono: (row.telefono as string | null) ?? null,
+  };
+}
+
+function leerTextoResponsable(
+  input: Record<string, unknown>,
+  key: string,
+  etiqueta: string,
+  max: number,
+): string | null | undefined {
+  const valor = textoOpcional(input, key, etiqueta);
+  if (valor === undefined || valor === null) return valor;
+  if (valor.length > max) {
+    throw new ApiError(
+      422,
+      `El campo «${etiqueta}» no puede superar ${max} caracteres.`,
+      "CAMPO_INVALIDO",
+    );
+  }
+  return valor;
+}
+
+/**
+ * Responsables de un local (`core.local_responsables`). Devuelve `null` cuando
+ * el local no existe, para que la ruta responda 404.
+ */
+export async function listarResponsablesLocal(
+  client: PoolClient,
+  ref: string,
+): Promise<ResponsableLocal[] | null> {
+  const localId = await resolverLocalId(client, ref);
+  if (!localId) return null;
+
+  const result = await client.query(
+    `select id::text as id, nombre, correo, telefono
+       from core.local_responsables
+      where local_id = $1::uuid
+      order by created_at asc, id asc`,
+    [localId],
+  );
+  return result.rows.map((row) =>
+    mapResponsable(row as Record<string, unknown>),
+  );
+}
+
+/** Añade un responsable al local. Al menos uno de nombre/correo/teléfono. */
+export async function crearResponsableLocal(
+  client: PoolClient,
+  ctx: LocalWriteContext,
+  ref: string,
+  body: unknown,
+): Promise<ResponsableLocal> {
+  if (!puedeEditarResponsable(ctx.rolCodigo)) {
+    throw new ApiError(
+      403,
+      "Sin permiso para añadir responsables al local.",
+      "SIN_PERMISO",
+    );
+  }
+  const input = asObject(body);
+  const localId = await resolverLocalId(client, ref);
+  if (!localId) {
+    throw new ApiError(404, "El local no existe.", "NOT_FOUND");
+  }
+
+  const nombre = leerTextoResponsable(input, "nombre", "nombre", 255) ?? null;
+  const correo = leerTextoResponsable(input, "correo", "correo", 255) ?? null;
+  const telefono =
+    leerTextoResponsable(input, "telefono", "teléfono", 50) ?? null;
+  if (!nombre && !correo && !telefono) {
+    throw new ApiError(
+      422,
+      "Indique al menos el nombre, correo o teléfono del responsable.",
+      "CAMPO_REQUERIDO",
+    );
+  }
+
+  const inserted = await client.query(
+    `insert into core.local_responsables (local_id, nombre, correo, telefono)
+     values ($1::uuid, $2, $3, $4)
+     returning id::text as id, nombre, correo, telefono`,
+    [localId, nombre, correo, telefono],
+  );
+  const row = inserted.rows[0] as Record<string, unknown>;
+  const responsable = mapResponsable(row);
+
+  await auditChange(client, {
+    tabla: "core.local_responsables",
+    registroId: responsable.id,
+    accion: "INSERT",
+    usuarioId: ctx.usuarioId,
+    rolCodigo: ctx.rolCodigo,
+    despues: { local_id: localId, nombre, correo, telefono },
+  });
+  return responsable;
+}
+
+/** Edita un responsable del local. Sólo toca los campos enviados. */
+export async function actualizarResponsableLocal(
+  client: PoolClient,
+  ctx: LocalWriteContext,
+  ref: string,
+  responsableId: string,
+  body: unknown,
+): Promise<ResponsableLocal> {
+  if (!puedeEditarResponsable(ctx.rolCodigo)) {
+    throw new ApiError(
+      403,
+      "Sin permiso para editar responsables del local.",
+      "SIN_PERMISO",
+    );
+  }
+  const input = asObject(body);
+  const localId = await resolverLocalId(client, ref);
+  if (!localId) {
+    throw new ApiError(404, "El local no existe.", "NOT_FOUND");
+  }
+  if (!RESPONSABLE_UUID_RE.test(responsableId)) {
+    throw new ApiError(404, "El responsable no existe.", "NOT_FOUND");
+  }
+
+  const currentResult = await client.query(
+    `select id::text as id, nombre, correo, telefono
+       from core.local_responsables
+      where id = $1::uuid and local_id = $2::uuid`,
+    [responsableId, localId],
+  );
+  const current = currentResult.rows[0] as Record<string, unknown> | undefined;
+  if (!current) {
+    throw new ApiError(404, "El responsable no existe.", "NOT_FOUND");
+  }
+
+  const sets: string[] = [];
+  const params: unknown[] = [];
+  const add = (column: string, value: unknown) => {
+    params.push(value);
+    sets.push(`${column} = $${params.length}`);
+  };
+
+  const nombre = leerTextoResponsable(input, "nombre", "nombre", 255);
+  if (nombre !== undefined) add("nombre", nombre);
+  const correo = leerTextoResponsable(input, "correo", "correo", 255);
+  if (correo !== undefined) add("correo", correo);
+  const telefono = leerTextoResponsable(input, "telefono", "teléfono", 50);
+  if (telefono !== undefined) add("telefono", telefono);
+
+  if (sets.length === 0) {
+    throw new ApiError(422, "No hay cambios para guardar.", "SIN_CAMBIOS");
+  }
+
+  const resultanteNombre =
+    nombre !== undefined ? nombre : ((current.nombre as string | null) ?? null);
+  const resultanteCorreo =
+    correo !== undefined ? correo : ((current.correo as string | null) ?? null);
+  const resultanteTelefono =
+    telefono !== undefined
+      ? telefono
+      : ((current.telefono as string | null) ?? null);
+  if (!resultanteNombre && !resultanteCorreo && !resultanteTelefono) {
+    throw new ApiError(
+      422,
+      "Indique al menos el nombre, correo o teléfono del responsable.",
+      "CAMPO_REQUERIDO",
+    );
+  }
+
+  params.push(responsableId, localId);
+  const updated = await client.query(
+    `update core.local_responsables
+        set ${sets.join(", ")}
+      where id = $${params.length - 1}::uuid
+        and local_id = $${params.length}::uuid
+      returning id::text as id, nombre, correo, telefono`,
+    params,
+  );
+  const row = updated.rows[0] as Record<string, unknown> | undefined;
+  if (!row) {
+    throw new ApiError(404, "El responsable no existe.", "NOT_FOUND");
+  }
+  const responsable = mapResponsable(row);
+
+  await auditChange(client, {
+    tabla: "core.local_responsables",
+    registroId: responsable.id,
+    accion: "UPDATE",
+    usuarioId: ctx.usuarioId,
+    rolCodigo: ctx.rolCodigo,
+    antes: {
+      local_id: localId,
+      nombre: current.nombre,
+      correo: current.correo,
+      telefono: current.telefono,
+    },
+    despues: {
+      local_id: localId,
+      nombre: responsable.nombre,
+      correo: responsable.correo,
+      telefono: responsable.telefono,
+    },
+  });
+  return responsable;
+}
+
+/** Elimina un responsable del local. La tabla no tiene baja lógica. */
+export async function eliminarResponsableLocal(
+  client: PoolClient,
+  ctx: LocalWriteContext,
+  ref: string,
+  responsableId: string,
+): Promise<{ id: string; eliminado: boolean }> {
+  if (!puedeEliminarResponsable(ctx.rolCodigo)) {
+    throw new ApiError(
+      403,
+      "Sin permiso para eliminar responsables del local.",
+      "SIN_PERMISO",
+    );
+  }
+  const localId = await resolverLocalId(client, ref);
+  if (!localId) {
+    throw new ApiError(404, "El local no existe.", "NOT_FOUND");
+  }
+  if (!RESPONSABLE_UUID_RE.test(responsableId)) {
+    throw new ApiError(404, "El responsable no existe.", "NOT_FOUND");
+  }
+
+  const currentResult = await client.query(
+    `select id::text as id, nombre, correo, telefono
+       from core.local_responsables
+      where id = $1::uuid and local_id = $2::uuid`,
+    [responsableId, localId],
+  );
+  const current = currentResult.rows[0] as Record<string, unknown> | undefined;
+  if (!current) {
+    throw new ApiError(404, "El responsable no existe.", "NOT_FOUND");
+  }
+
+  await client.query(
+    `delete from core.local_responsables
+      where id = $1::uuid and local_id = $2::uuid`,
+    [responsableId, localId],
+  );
+
+  await auditChange(client, {
+    tabla: "core.local_responsables",
+    registroId: responsableId,
+    accion: "DELETE",
+    usuarioId: ctx.usuarioId,
+    rolCodigo: ctx.rolCodigo,
+    antes: {
+      local_id: localId,
+      nombre: current.nombre,
+      correo: current.correo,
+      telefono: current.telefono,
+    },
+  });
+  return { id: responsableId, eliminado: true };
+}

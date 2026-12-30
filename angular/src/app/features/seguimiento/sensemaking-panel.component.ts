@@ -278,11 +278,11 @@ import { SeguimientoService } from './seguimiento.service';
       font-weight: 700;
     }
     .acuse-confirmado {
-      background: #e7f4ec;
+      background: var(--green-pale);
       color: #1f6b3a;
     }
     .acuse-reservas {
-      background: #fdf3dc;
+      background: var(--amber-pale);
       color: #8a5a12;
     }
     .acuse-pendiente {

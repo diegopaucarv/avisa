@@ -438,13 +438,6 @@ export const SECCIONES_LAUNCHER: readonly SeccionNav[] = [
             tipo: 'ver',
           },
         ],
-        analizar: {
-          etiqueta: 'Analizar actores',
-          ruta: '/analisis/actores',
-          icono: 'analisis',
-          descripcion: 'Abrir el análisis de actores.',
-          tipo: 'analizar',
-        },
       },
       {
         etiqueta: 'Documentos',

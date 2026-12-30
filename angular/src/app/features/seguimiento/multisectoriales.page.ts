@@ -1337,7 +1337,7 @@ function valoresDescripcion(
       white-space: nowrap;
     }
     .seg-cumplido {
-      background: #e7f4ec;
+      background: var(--green-pale);
       color: #1f6b3a;
     }
     .seg-desestimado {
@@ -1345,7 +1345,7 @@ function valoresDescripcion(
       color: #5d6d7c;
     }
     .seg-incumplido {
-      background: #fdeceb;
+      background: var(--red-pale);
       color: #a3402f;
     }
     .seg-en-proceso {
@@ -1353,7 +1353,7 @@ function valoresDescripcion(
       color: #2455a2;
     }
     .seg-sin-informacion {
-      background: #fdf3dc;
+      background: var(--amber-pale);
       color: #8a5a12;
     }
     .clima-badge {
@@ -1367,15 +1367,15 @@ function valoresDescripcion(
       white-space: nowrap;
     }
     .clima-alineado {
-      background: #e7f4ec;
+      background: var(--green-pale);
       color: #1f6b3a;
     }
     .clima-tension {
-      background: #fdf3dc;
+      background: var(--amber-pale);
       color: #8a5a12;
     }
     .clima-cuestionado {
-      background: #fdeceb;
+      background: var(--red-pale);
       color: #a3402f;
     }
     .clima-sin-dato {
@@ -1385,7 +1385,7 @@ function valoresDescripcion(
     .alerta-mini {
       padding: 1px 6px;
       border-radius: 999px;
-      background: #fdeceb;
+      background: var(--red-pale);
       color: #a3402f;
       font-size: 10px;
       font-weight: 700;
@@ -1434,7 +1434,7 @@ function valoresDescripcion(
     .multi-conflicto {
       padding: 1px 7px;
       border-radius: 999px;
-      background: #fdeceb;
+      background: var(--red-pale);
       color: #a3402f;
       font-size: 10.5px;
       font-weight: 700;
@@ -1522,7 +1522,7 @@ function valoresDescripcion(
       padding: 1px 8px;
       border: 1px solid #f0d9b5;
       border-radius: 999px;
-      background: var(--amber-pale, #fff4e2);
+      background: var(--amber-pale, var(--amber-pale));
       color: var(--amber, #aa6a11);
       font-size: 11px;
       font-weight: 700;
@@ -1536,7 +1536,7 @@ function valoresDescripcion(
       margin-top: 2px;
       padding: 1px 7px;
       border-radius: 999px;
-      background: #fdeceb;
+      background: var(--red-pale);
       color: #a3402f;
       font-size: 10.5px;
       font-weight: 700;

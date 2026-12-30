@@ -124,6 +124,200 @@
           </button>
         </div>
       </form>
+
+      @if (mostrarEvidencias()) {
+        <section class="detail-section demanda-evidencias" aria-labelledby="demanda-panel-evidencias">
+          <h3 id="demanda-panel-evidencias">Evidencias</h3>
+
+          @if (avisoEvidencia(); as aviso) {
+            <p class="form-hint" role="status">{{ aviso }}</p>
+          }
+          @if (errorEvidencia(); as error) {
+            <p class="form-error" role="alert">{{ error }}</p>
+          }
+
+          @if (cargandoEvidencias()) {
+            <p class="form-hint" role="status">Cargando evidencias…</p>
+          } @else if (errorCargaEvidencias(); as falloCarga) {
+            <p class="form-error" role="alert">{{ falloCarga.message }}</p>
+          } @else if (evidencias().length === 0) {
+            <p class="form-hint">Sin evidencias registradas para esta demanda.</p>
+          } @else {
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Fuente</th>
+                  <th>Referencia</th>
+                  <th>Archivo</th>
+                  <th>Fecha</th>
+                  @if (puedeModificar()) {
+                    <th>Acción</th>
+                  }
+                </tr>
+              </thead>
+              <tbody>
+                @for (evidencia of evidencias(); track evidencia.id) {
+                  <tr>
+                    <td>{{ evidencia.fuenteTipo }}</td>
+                    <td>
+                      @if (esEnlace(evidencia.urlReferencia)) {
+                        <a
+                          class="table-link"
+                          [href]="evidencia.urlReferencia"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          {{ evidencia.urlReferencia }}
+                        </a>
+                      } @else {
+                        {{ evidencia.urlReferencia || '—' }}
+                      }
+                    </td>
+                    <td>
+                      @if (esEnlace(evidencia.archivoAdjuntoUrl)) {
+                        <a
+                          class="table-link"
+                          [href]="evidencia.archivoAdjuntoUrl"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          {{ evidencia.archivoAdjuntoUrl }}
+                        </a>
+                      } @else {
+                        {{ evidencia.archivoAdjuntoUrl || '—' }}
+                      }
+                    </td>
+                    <td>{{ evidencia.fechaIncorporacion || '—' }}</td>
+                    @if (puedeModificar()) {
+                      <td>
+                        @if (evidenciaPorQuitar() === evidencia.id) {
+                          <button
+                            type="button"
+                            class="button-secondary"
+                            [disabled]="guardandoEvidencia()"
+                            (click)="quitarEvidencia(evidencia)"
+                          >
+                            Confirmar
+                          </button>
+                          <button
+                            type="button"
+                            class="button-secondary"
+                            (click)="cancelarQuitarEvidencia()"
+                          >
+                            Cancelar
+                          </button>
+                        } @else {
+                          <button
+                            type="button"
+                            class="button-secondary"
+                            (click)="editarEvidencia(evidencia)"
+                          >
+                            Editar
+                          </button>
+                          @if (puedeEliminar()) {
+                            <button
+                              type="button"
+                              class="button-secondary"
+                              (click)="pedirQuitarEvidencia(evidencia)"
+                            >
+                              Quitar
+                            </button>
+                          }
+                        }
+                      </td>
+                    }
+                  </tr>
+                }
+              </tbody>
+            </table>
+          }
+
+          @if (puedeModificar()) {
+            @if (evidenciaFormularioAbierto()) {
+              <form class="demanda-formulario" (submit)="alEnviarEvidencia($event)">
+                <div class="form-field">
+                  <label class="form-label campo-obligatorio" for="demanda-evidencia-fuente">
+                    Fuente
+                  </label>
+                  <select
+                    id="demanda-evidencia-fuente"
+                    class="form-select"
+                    required
+                    [value]="evidenciaFuente()"
+                    (change)="campoEvidenciaFuente($event)"
+                  >
+                    @for (fuente of fuentesEvidencia; track fuente) {
+                      <option [value]="fuente">{{ fuente }}</option>
+                    }
+                  </select>
+                </div>
+
+                <div class="form-field">
+                  <label class="form-label" for="demanda-evidencia-url">URL de referencia</label>
+                  <input
+                    id="demanda-evidencia-url"
+                    class="form-input"
+                    type="url"
+                    placeholder="https://"
+                    [value]="evidenciaUrl()"
+                    (input)="campoEvidenciaUrl($event)"
+                  />
+                </div>
+
+                <div class="form-field">
+                  <label class="form-label" for="demanda-evidencia-archivo">Archivo adjunto (URL)</label>
+                  <input
+                    id="demanda-evidencia-archivo"
+                    class="form-input"
+                    type="url"
+                    placeholder="https://"
+                    [value]="evidenciaArchivo()"
+                    (input)="campoEvidenciaArchivo($event)"
+                  />
+                </div>
+
+                <div class="form-field">
+                  <label class="form-label campo-obligatorio" for="demanda-evidencia-fecha">
+                    Fecha de incorporación
+                  </label>
+                  <input
+                    id="demanda-evidencia-fecha"
+                    class="form-input"
+                    type="date"
+                    required
+                    [value]="evidenciaFecha()"
+                    (input)="campoEvidenciaFecha($event)"
+                  />
+                </div>
+
+                <div class="demanda-formulario-acciones">
+                  <button
+                    type="submit"
+                    class="button-primary"
+                    [disabled]="guardandoEvidencia()"
+                  >
+                    {{ guardandoEvidencia() ? 'Guardando…' : 'Guardar evidencia' }}
+                  </button>
+                  <button
+                    type="button"
+                    class="button-secondary"
+                    [disabled]="guardandoEvidencia()"
+                    (click)="cancelarEvidenciaFormulario()"
+                  >
+                    Cancelar
+                  </button>
+                </div>
+              </form>
+            } @else {
+              <div class="demanda-formulario-acciones">
+                <button type="button" class="button-secondary" (click)="abrirEvidenciaNueva()">
+                  Añadir evidencia
+                </button>
+              </div>
+            }
+          }
+        </section>
+      }
     </div>
   </aside>
 </div>

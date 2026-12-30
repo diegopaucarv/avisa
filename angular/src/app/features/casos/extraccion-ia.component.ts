@@ -111,7 +111,7 @@ function aPropuesta(
       padding: 9px 11px;
       border: 1px dashed #d9a441;
       border-radius: 8px;
-      background: #fff8e8;
+      background: var(--amber-pale);
       color: #7a5410;
       font-size: 12.5px;
       line-height: 1.5;
@@ -216,12 +216,12 @@ function aPropuesta(
     }
 
     .extraccion-confianza.medio {
-      background: #fff4d6;
+      background: var(--amber-pale);
       color: #7a5410;
     }
 
     .extraccion-confianza.bajo {
-      background: #fde8e8;
+      background: var(--red-pale);
       color: #8a1f1f;
     }
 

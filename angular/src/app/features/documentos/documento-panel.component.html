@@ -447,6 +447,181 @@
           </dl>
         </section>
 
+        @if (mostrarActores()) {
+          <section class="detail-section" aria-labelledby="documento-panel-actores">
+            <h3 id="documento-panel-actores">Actores</h3>
+
+            @if (avisoActores(); as avisoActoresTexto) {
+              <p class="panel-aviso" role="status">{{ avisoActoresTexto }}</p>
+            }
+            @if (errorActores(); as errorActoresTexto) {
+              <p class="form-error" role="alert">{{ errorActoresTexto }}</p>
+            }
+
+            @if (cargandoActores()) {
+              <p class="panel-nota" role="status">Cargando actores…</p>
+            } @else if (actores().length === 0) {
+              <p class="panel-vacio">Sin actores vinculados al documento.</p>
+            } @else {
+              <table class="docs">
+                <thead>
+                  <tr>
+                    <th>Actor</th>
+                    <th>Rol</th>
+                    <th>Principal</th>
+                    @if (puedeModificar()) {
+                      <th>Acción</th>
+                    }
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (actor of actores(); track actor.actorUid) {
+                    <tr>
+                      <td>{{ actor.actorNombre || actor.actorUid }}</td>
+                      <td>{{ actor.rol || '—' }}</td>
+                      <td>{{ actor.esPrincipal ? 'Sí' : 'No' }}</td>
+                      @if (puedeModificar()) {
+                        <td>
+                          @if (actorPorQuitar() === actor.actorUid) {
+                            <span class="panel-nota">¿Quitar el vínculo?</span>
+                            <button
+                              type="button"
+                              class="doc-link"
+                              [disabled]="guardandoActor()"
+                              (click)="quitarActor(actor)"
+                            >
+                              Confirmar
+                            </button>
+                            <button
+                              type="button"
+                              class="doc-link"
+                              (click)="cancelarQuitarActor()"
+                            >
+                              Cancelar
+                            </button>
+                          } @else {
+                            <button
+                              type="button"
+                              class="doc-link"
+                              (click)="editarActor(actor)"
+                            >
+                              Editar
+                            </button>
+                            @if (puedeAnular()) {
+                              <button
+                                type="button"
+                                class="doc-link"
+                                (click)="pedirQuitarActor(actor)"
+                              >
+                                Quitar
+                              </button>
+                            }
+                          }
+                        </td>
+                      }
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            }
+
+            @if (puedeModificar()) {
+              @if (actorFormularioAbierto()) {
+                <form class="panel-formulario" (submit)="alEnviarActor($event)">
+                  @if (actorEditandoUid() === null) {
+                    <div class="form-field">
+                      <label class="form-label campo-obligatorio" for="documento-actor-buscar">
+                        Actor
+                      </label>
+                      <input
+                        id="documento-actor-buscar"
+                        class="form-input"
+                        type="search"
+                        autocomplete="off"
+                        placeholder="Buscar actor por nombre"
+                        [value]="actorConsulta()"
+                        (input)="buscarActor($event)"
+                      />
+                      @if (actorSeleccionado(); as elegido) {
+                        <p class="form-hint">Seleccionado: {{ elegido.nombre }}</p>
+                      } @else if (buscandoActores()) {
+                        <p class="form-hint" role="status">Buscando actores…</p>
+                      } @else if (errorActoresBusqueda(); as errorBusqueda) {
+                        <p class="form-error" role="alert">{{ errorBusqueda.message }}</p>
+                      } @else if (actoresEncontrados().length > 0) {
+                        <ul class="actor-resultados">
+                          @for (opcion of actoresEncontrados(); track opcion.id) {
+                            <li>
+                              <button
+                                type="button"
+                                class="button-secondary"
+                                (click)="elegirActor(opcion)"
+                              >
+                                {{ opcion.nombre }}
+                              </button>
+                            </li>
+                          }
+                        </ul>
+                      } @else if (actorConsulta().trim().length >= 2) {
+                        <p class="form-hint">Sin resultados.</p>
+                      }
+                    </div>
+                  } @else {
+                    <p class="panel-nota">
+                      Actor: <strong>{{ actorSeleccionado()?.nombre }}</strong>
+                    </p>
+                  }
+
+                  <div class="form-field">
+                    <label class="form-label" for="documento-actor-rol">Rol</label>
+                    <input
+                      id="documento-actor-rol"
+                      class="form-input"
+                      type="text"
+                      maxlength="120"
+                      [value]="actorRol()"
+                      (input)="campoActorRol($event)"
+                    />
+                  </div>
+
+                  <label class="actor-principal">
+                    <input
+                      type="checkbox"
+                      [checked]="actorPrincipal()"
+                      (change)="campoActorPrincipal($event)"
+                    />
+                    Actor principal
+                  </label>
+
+                  <div class="panel-formulario-acciones">
+                    <button
+                      type="submit"
+                      class="button-primary"
+                      [disabled]="guardandoActor()"
+                    >
+                      {{ guardandoActor() ? 'Guardando…' : 'Guardar actor' }}
+                    </button>
+                    <button
+                      type="button"
+                      class="button-secondary"
+                      [disabled]="guardandoActor()"
+                      (click)="cancelarActorFormulario()"
+                    >
+                      Cancelar
+                    </button>
+                  </div>
+                </form>
+              } @else {
+                <div class="panel-acciones-archivo">
+                  <button type="button" class="button-secondary" (click)="abrirActorNuevo()">
+                    Añadir actor
+                  </button>
+                </div>
+              }
+            }
+          </section>
+        }
+
         <section class="detail-section" aria-labelledby="documento-panel-resumen">
           <h3 id="documento-panel-resumen">Resumen ejecutivo</h3>
           @if (d.resumen) {

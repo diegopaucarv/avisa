@@ -2118,3 +2118,1089 @@ async function unarchiveUpdate(
     throw error;
   }
 }
+
+/* ------------------------------------------------------------------------- *
+ * Subentidades de alerta: destinatarios, revisión, especies y derivaciones
+ * ------------------------------------------------------------------------- */
+
+const UUID_SUBRECURSO_RE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const CANALES_DESTINATARIO = new Set(["correo", "whatsapp", "sms"]);
+const ESTADOS_DERIVACION = new Map<string, string>([
+  ["pendiente", "Pendiente"],
+  ["en_atencion", "En_atencion"],
+  ["en atencion", "En_atencion"],
+  ["en atención", "En_atencion"],
+  ["atendida", "Atendida"],
+]);
+
+/** Resuelve el `[id]` de la URL (uuid o código legible) bajo la RLS vigente. */
+async function resolverAlertaSubrecurso(
+  client: PoolClient,
+  idOCodigo: string,
+): Promise<string> {
+  const { rows } = await client.query<{ id: string }>(
+    `select id
+       from core.alertas_tempranas
+      where id::text = $1 or codigo_alerta = $1
+      order by (id::text = $1) desc
+      limit 1`,
+    [idOCodigo],
+  );
+  const id = rows[0]?.id;
+  if (!id) throw new ApiError(404, "La alerta no existe.", "NOT_FOUND");
+  return id;
+}
+
+function uuidOpcional(value: unknown): string | null {
+  if (value === null || value === undefined) return null;
+  if (typeof value !== "string") invalid();
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  if (!UUID_SUBRECURSO_RE.test(trimmed)) {
+    throw new ApiError(
+      422,
+      "El identificador debe ser un UUID válido.",
+      "UUID_INVALIDO",
+    );
+  }
+  return trimmed;
+}
+
+function enteroOpcional(value: unknown): number | null {
+  if (value === null || value === undefined || value === "") return null;
+  const numero = typeof value === "number" ? value : Number(String(value).trim());
+  if (!Number.isInteger(numero)) invalid();
+  return numero;
+}
+
+function enteroRequerido(value: unknown): number {
+  const numero = enteroOpcional(value);
+  if (numero === null) {
+    throw new ApiError(
+      422,
+      "El campo numérico es obligatorio.",
+      "INVALID_INPUT",
+    );
+  }
+  return numero;
+}
+
+function timestampValue(
+  value: unknown,
+  etiqueta: string,
+  obligatorio: boolean,
+): string | null {
+  if (value === null || value === undefined || value === "") {
+    if (obligatorio) invalid();
+    return null;
+  }
+  if (typeof value !== "string") invalid();
+  const trimmed = value.trim();
+  if (!trimmed) {
+    if (obligatorio) invalid();
+    return null;
+  }
+  const fecha = new Date(trimmed);
+  if (Number.isNaN(fecha.getTime())) {
+    throw new ApiError(
+      422,
+      `La fecha de ${etiqueta} no es válida.`,
+      "FECHA_INVALIDA",
+    );
+  }
+  return fecha.toISOString();
+}
+
+async function rolActual(client: PoolClient): Promise<string> {
+  const result = await client.query<{ rol: string }>(
+    `select core.rol_actual() as rol`,
+  );
+  return String(result.rows[0]?.rol ?? "");
+}
+
+/* ----------------------------- Destinatarios ----------------------------- */
+
+export type AlertDestinatario = {
+  id: string;
+  alertaId: string;
+  usuarioId: string | null;
+  usuarioNombre: string | null;
+  cargo: string | null;
+  canal: string;
+  motivo: string | null;
+  notificadoEn: string | null;
+  createdAt: string | null;
+  updatedAt: string | null;
+};
+
+export type AlertDestinatariosResult = {
+  items: AlertDestinatario[];
+  usuarios: { id: string; nombre: string }[];
+};
+
+const DESTINATARIO_SELECT = `
+  d.id,
+  d.alerta_id,
+  d.usuario_id,
+  u.nombre as usuario_nombre,
+  d.cargo,
+  d.canal,
+  d.motivo,
+  d.notificado_en,
+  d.created_at,
+  d.updated_at
+`;
+
+function mapDestinatario(row: Record<string, any>): AlertDestinatario {
+  return {
+    id: String(row.id),
+    alertaId: String(row.alerta_id),
+    usuarioId: row.usuario_id ? String(row.usuario_id) : null,
+    usuarioNombre: (row.usuario_nombre as string | null) ?? null,
+    cargo: (row.cargo as string | null) ?? null,
+    canal: String(row.canal ?? "correo"),
+    motivo: (row.motivo as string | null) ?? null,
+    notificadoEn: isoOrNull(row.notificado_en),
+    createdAt: isoOrNull(row.created_at),
+    updatedAt: isoOrNull(row.updated_at),
+  };
+}
+
+function normalizarCanalDestinatario(value: string): string {
+  const normalizado = value.trim().toLowerCase();
+  if (!CANALES_DESTINATARIO.has(normalizado)) {
+    throw new ApiError(
+      422,
+      "El canal del destinatario debe ser correo, whatsapp o sms.",
+      "CANAL_INVALIDO",
+    );
+  }
+  return normalizado;
+}
+
+async function fetchDestinatario(
+  client: PoolClient,
+  alertaId: string,
+  id: string,
+): Promise<AlertDestinatario | null> {
+  const { rows } = await client.query(
+    `select ${DESTINATARIO_SELECT}
+       from core.alerta_destinatario d
+       left join core.usuarios u on u.id = d.usuario_id
+      where d.id = $1::uuid and d.alerta_id = $2::uuid`,
+    [id, alertaId],
+  );
+  return rows[0] ? mapDestinatario(rows[0]) : null;
+}
+
+export async function listAlertDestinatarios(
+  client: PoolClient,
+  idOCodigo: string,
+): Promise<AlertDestinatariosResult> {
+  const alertaId = await resolverAlertaSubrecurso(client, idOCodigo);
+  const { rows } = await client.query(
+    `select ${DESTINATARIO_SELECT}
+       from core.alerta_destinatario d
+       left join core.usuarios u on u.id = d.usuario_id
+      where d.alerta_id = $1::uuid
+      order by d.created_at asc, d.id asc`,
+    [alertaId],
+  );
+  // `core.nombres_sectoristas()` es security definer (migración 74). Si aún no
+  // existe se devuelve un catálogo vacío sin abortar la transacción.
+  const funcion = await client.query<{ ok: boolean }>(
+    `select to_regprocedure('core.nombres_sectoristas()') is not null as ok`,
+  );
+  let usuarios: { id: string; nombre: string }[] = [];
+  if (funcion.rows[0]?.ok) {
+    const catalogo = await client.query<{ id: string; nombre: string }>(
+      `select id::text as id, nombre
+         from core.nombres_sectoristas()
+        order by nombre`,
+    );
+    usuarios = catalogo.rows;
+  }
+  return { items: rows.map(mapDestinatario), usuarios };
+}
+
+export async function createAlertDestinatario(
+  client: PoolClient,
+  scope: WriteSession,
+  idOCodigo: string,
+  body: Record<string, unknown>,
+): Promise<AlertDestinatario> {
+  const alertaId = await resolverAlertaSubrecurso(client, idOCodigo);
+  const usuarioId = uuidOpcional(readField(body, ["usuarioId", "usuario_id"]).value);
+  const cargo = text(readField(body, ["cargo"]).value, 80, false);
+  if ((usuarioId === null) === (cargo === null)) {
+    throw new ApiError(
+      422,
+      "Indique un usuario o un cargo institucional, pero no ambos.",
+      "DESTINATARIO_IDENTIDAD",
+    );
+  }
+  const canalRaw = text(readField(body, ["canal"]).value, 20, false) ?? "correo";
+  const canal = normalizarCanalDestinatario(canalRaw);
+  const motivo = text(readField(body, ["motivo"]).value, 120, false);
+  const notificadoEn = timestampValue(
+    readField(body, ["notificadoEn", "notificado_en"]).value,
+    "la notificación",
+    false,
+  );
+
+  const { rows } = await client.query<{ id: string }>(
+    `insert into core.alerta_destinatario
+       (alerta_id, usuario_id, cargo, canal, motivo, notificado_en, created_by, updated_by)
+     values ($1::uuid, $2::uuid, $3, $4, $5, $6::timestamptz, $7::uuid, $7::uuid)
+     returning id`,
+    [alertaId, usuarioId, cargo, canal, motivo, notificadoEn, scope.usuarioId],
+  );
+  const destinatario = await fetchDestinatario(client, alertaId, rows[0].id);
+  if (!destinatario) {
+    throw new ApiError(500, "No se pudo leer el destinatario creado.", "READ_BACK_FAILED");
+  }
+  await auditChange(client, {
+    tabla: "core.alerta_destinatario",
+    registroId: destinatario.id,
+    accion: "INSERT",
+    usuarioId: scope.usuarioId,
+    rolCodigo: scope.rolCodigo,
+    antes: null,
+    despues: destinatario,
+  });
+  return destinatario;
+}
+
+export async function updateAlertDestinatario(
+  client: PoolClient,
+  scope: WriteSession,
+  idOCodigo: string,
+  destinatarioId: string,
+  body: Record<string, unknown>,
+): Promise<AlertDestinatario> {
+  const alertaId = await resolverAlertaSubrecurso(client, idOCodigo);
+  if (!UUID_SUBRECURSO_RE.test(destinatarioId)) {
+    throw new ApiError(404, "El destinatario no existe.", "NOT_FOUND");
+  }
+  const actual = await fetchDestinatario(client, alertaId, destinatarioId);
+  if (!actual) {
+    throw new ApiError(404, "El destinatario no existe.", "NOT_FOUND");
+  }
+
+  const sets: string[] = [];
+  const params: unknown[] = [];
+  const add = (column: string, value: unknown, cast?: string) => {
+    params.push(value);
+    sets.push(`${column} = $${params.length}${cast ? `::${cast}` : ""}`);
+  };
+
+  const usuario = readField(body, ["usuarioId", "usuario_id"]);
+  const cargoField = readField(body, ["cargo"]);
+  const canalField = readField(body, ["canal"]);
+  const motivoField = readField(body, ["motivo"]);
+  const notificadoField = readField(body, ["notificadoEn", "notificado_en"]);
+
+  let usuarioFinal = actual.usuarioId;
+  let cargoFinal = actual.cargo;
+  if (usuario.present) {
+    usuarioFinal = uuidOpcional(usuario.value);
+    add("usuario_id", usuarioFinal, "uuid");
+  }
+  if (cargoField.present) {
+    cargoFinal = text(cargoField.value, 80, false);
+    add("cargo", cargoFinal);
+  }
+  if ((usuarioFinal === null) === (cargoFinal === null)) {
+    throw new ApiError(
+      422,
+      "Indique un usuario o un cargo institucional, pero no ambos.",
+      "DESTINATARIO_IDENTIDAD",
+    );
+  }
+  if (canalField.present) {
+    const canalRaw = text(canalField.value, 20, true) as string;
+    add("canal", normalizarCanalDestinatario(canalRaw));
+  }
+  if (motivoField.present) {
+    add("motivo", text(motivoField.value, 120, false));
+  }
+  if (notificadoField.present) {
+    add(
+      "notificado_en",
+      timestampValue(notificadoField.value, "la notificación", false),
+      "timestamptz",
+    );
+  }
+  if (sets.length === 0) {
+    throw new ApiError(
+      422,
+      "No hay cambios que guardar en el destinatario.",
+      "SIN_CAMBIOS",
+    );
+  }
+
+  add("updated_by", scope.usuarioId, "uuid");
+  sets.push("updated_at = now()");
+  params.push(destinatarioId);
+  const idParam = params.length;
+  params.push(alertaId);
+  const alertaParam = params.length;
+
+  const updated = await client.query<{ id: string }>(
+    `update core.alerta_destinatario
+        set ${sets.join(", ")}
+      where id = $${idParam}::uuid and alerta_id = $${alertaParam}::uuid
+      returning id`,
+    params,
+  );
+  if (!updated.rows[0]) {
+    throw new ApiError(404, "El destinatario no existe.", "NOT_FOUND");
+  }
+  const destinatario = await fetchDestinatario(client, alertaId, destinatarioId);
+  if (!destinatario) {
+    throw new ApiError(500, "No se pudo leer el destinatario actualizado.", "READ_BACK_FAILED");
+  }
+  await auditChange(client, {
+    tabla: "core.alerta_destinatario",
+    registroId: destinatarioId,
+    accion: "UPDATE",
+    usuarioId: scope.usuarioId,
+    rolCodigo: scope.rolCodigo,
+    antes: actual,
+    despues: destinatario,
+  });
+  return destinatario;
+}
+
+export async function deleteAlertDestinatario(
+  client: PoolClient,
+  scope: WriteSession,
+  idOCodigo: string,
+  destinatarioId: string,
+): Promise<void> {
+  const alertaId = await resolverAlertaSubrecurso(client, idOCodigo);
+  if (!UUID_SUBRECURSO_RE.test(destinatarioId)) {
+    throw new ApiError(404, "El destinatario no existe.", "NOT_FOUND");
+  }
+  const actual = await fetchDestinatario(client, alertaId, destinatarioId);
+  if (!actual) {
+    throw new ApiError(404, "El destinatario no existe.", "NOT_FOUND");
+  }
+  if ((await rolActual(client)) !== "administrador") {
+    throw new ApiError(
+      403,
+      "Sólo administración puede eliminar destinatarios de una alerta.",
+      "SIN_PERMISO",
+    );
+  }
+  await client.query(
+    `delete from core.alerta_destinatario
+      where id = $1::uuid and alerta_id = $2::uuid`,
+    [destinatarioId, alertaId],
+  );
+  await auditChange(client, {
+    tabla: "core.alerta_destinatario",
+    registroId: destinatarioId,
+    accion: "DELETE",
+    usuarioId: scope.usuarioId,
+    rolCodigo: scope.rolCodigo,
+    antes: actual,
+    despues: null,
+  });
+}
+
+/* -------------------------------- Revisión -------------------------------- */
+
+export type AlertRevisionItem = {
+  id: string;
+  alertaId: string;
+  usuarioId: string | null;
+  usuarioNombre: string | null;
+  accion: string | null;
+  createdAt: string | null;
+};
+
+export type AlertRevisionesResult = { items: AlertRevisionItem[] };
+
+const REVISION_SELECT = `
+  r.id,
+  r.alerta_id,
+  r.usuario_id,
+  u.nombre as usuario_nombre,
+  r.accion,
+  r.created_at
+`;
+
+function mapRevisionItem(row: Record<string, any>): AlertRevisionItem {
+  return {
+    id: String(row.id),
+    alertaId: String(row.alerta_id),
+    usuarioId: row.usuario_id ? String(row.usuario_id) : null,
+    usuarioNombre: (row.usuario_nombre as string | null) ?? null,
+    accion: (row.accion as string | null) ?? null,
+    createdAt: isoOrNull(row.created_at),
+  };
+}
+
+async function fetchRevisionItem(
+  client: PoolClient,
+  alertaId: string,
+  id: string,
+): Promise<AlertRevisionItem | null> {
+  const { rows } = await client.query(
+    `select ${REVISION_SELECT}
+       from core.alerta_revision r
+       left join core.usuarios u on u.id = r.usuario_id
+      where r.id = $1::uuid and r.alerta_id = $2::uuid`,
+    [id, alertaId],
+  );
+  return rows[0] ? mapRevisionItem(rows[0]) : null;
+}
+
+export async function listAlertRevisions(
+  client: PoolClient,
+  idOCodigo: string,
+): Promise<AlertRevisionesResult> {
+  const alertaId = await resolverAlertaSubrecurso(client, idOCodigo);
+  const { rows } = await client.query(
+    `select ${REVISION_SELECT}
+       from core.alerta_revision r
+       left join core.usuarios u on u.id = r.usuario_id
+      where r.alerta_id = $1::uuid
+      order by r.created_at desc, r.id desc`,
+    [alertaId],
+  );
+  return { items: rows.map(mapRevisionItem) };
+}
+
+export async function createAlertRevision(
+  client: PoolClient,
+  scope: WriteSession,
+  idOCodigo: string,
+  body: Record<string, unknown>,
+): Promise<AlertRevisionItem> {
+  const alertaId = await resolverAlertaSubrecurso(client, idOCodigo);
+  // `core.alerta_revision` no tiene RLS: el permiso de alta se comprueba aquí
+  // con la misma matriz de roles que el resto de escrituras.
+  const permiso = await client.query<{ ok: boolean }>(
+    `select core.puede_crear() as ok`,
+  );
+  if (!permiso.rows[0]?.ok) {
+    throw new ApiError(
+      403,
+      "Sin permiso para registrar revisiones en esta alerta.",
+      "SIN_PERMISO",
+    );
+  }
+  const accionCampo = readField(body, ["accion"]);
+  if (
+    !accionCampo.present ||
+    typeof accionCampo.value !== "string" ||
+    !accionCampo.value.trim()
+  ) {
+    throw new ApiError(
+      422,
+      "La acción de la revisión es obligatoria.",
+      "ACCION_REQUERIDA",
+    );
+  }
+  const accion = requiredText(accionCampo.value, 255);
+  const { rows } = await client.query<{ id: string }>(
+    `insert into core.alerta_revision (alerta_id, usuario_id, accion)
+     values ($1::uuid, $2::uuid, $3)
+     returning id`,
+    [alertaId, scope.usuarioId, accion],
+  );
+  const revision = await fetchRevisionItem(client, alertaId, rows[0].id);
+  if (!revision) {
+    throw new ApiError(500, "No se pudo leer la revisión creada.", "READ_BACK_FAILED");
+  }
+  await auditChange(client, {
+    tabla: "core.alerta_revision",
+    registroId: revision.id,
+    accion: "INSERT",
+    usuarioId: scope.usuarioId,
+    rolCodigo: scope.rolCodigo,
+    antes: null,
+    despues: revision,
+  });
+  return revision;
+}
+
+export async function updateAlertRevision(
+  client: PoolClient,
+  scope: WriteSession,
+  idOCodigo: string,
+  revisionId: string,
+  body: Record<string, unknown>,
+): Promise<AlertRevisionItem> {
+  const alertaId = await resolverAlertaSubrecurso(client, idOCodigo);
+  if (!UUID_SUBRECURSO_RE.test(revisionId)) {
+    throw new ApiError(404, "La revisión no existe.", "NOT_FOUND");
+  }
+  const actual = await fetchRevisionItem(client, alertaId, revisionId);
+  if (!actual) {
+    throw new ApiError(404, "La revisión no existe.", "NOT_FOUND");
+  }
+  if ((await rolActual(client)) !== "administrador") {
+    throw new ApiError(
+      403,
+      "Sólo administración puede modificar el historial de revisiones.",
+      "SIN_PERMISO",
+    );
+  }
+  const accionField = readField(body, ["accion"]);
+  if (!accionField.present) {
+    throw new ApiError(
+      422,
+      "No hay cambios que guardar en la revisión.",
+      "SIN_CAMBIOS",
+    );
+  }
+  const accion = requiredText(accionField.value, 255);
+  await client.query(
+    `update core.alerta_revision
+        set accion = $3
+      where id = $1::uuid and alerta_id = $2::uuid`,
+    [revisionId, alertaId, accion],
+  );
+  const revision = await fetchRevisionItem(client, alertaId, revisionId);
+  if (!revision) {
+    throw new ApiError(404, "La revisión no existe.", "NOT_FOUND");
+  }
+  await auditChange(client, {
+    tabla: "core.alerta_revision",
+    registroId: revisionId,
+    accion: "UPDATE",
+    usuarioId: scope.usuarioId,
+    rolCodigo: scope.rolCodigo,
+    antes: actual,
+    despues: revision,
+  });
+  return revision;
+}
+
+export async function deleteAlertRevision(
+  client: PoolClient,
+  scope: WriteSession,
+  idOCodigo: string,
+  revisionId: string,
+): Promise<void> {
+  const alertaId = await resolverAlertaSubrecurso(client, idOCodigo);
+  if (!UUID_SUBRECURSO_RE.test(revisionId)) {
+    throw new ApiError(404, "La revisión no existe.", "NOT_FOUND");
+  }
+  const actual = await fetchRevisionItem(client, alertaId, revisionId);
+  if (!actual) {
+    throw new ApiError(404, "La revisión no existe.", "NOT_FOUND");
+  }
+  if ((await rolActual(client)) !== "administrador") {
+    throw new ApiError(
+      403,
+      "Sólo administración puede eliminar revisiones de una alerta.",
+      "SIN_PERMISO",
+    );
+  }
+  await client.query(
+    `delete from core.alerta_revision
+      where id = $1::uuid and alerta_id = $2::uuid`,
+    [revisionId, alertaId],
+  );
+  await auditChange(client, {
+    tabla: "core.alerta_revision",
+    registroId: revisionId,
+    accion: "DELETE",
+    usuarioId: scope.usuarioId,
+    rolCodigo: scope.rolCodigo,
+    antes: actual,
+    despues: null,
+  });
+}
+
+/* -------------------------------- Especies -------------------------------- */
+
+export type AlertEspecie = {
+  id: number;
+  nombreComun: string;
+  nombreCientifico: string | null;
+  grupoBiologico: string | null;
+  ambito: string | null;
+};
+
+export type AlertEspeciesResult = {
+  items: AlertEspecie[];
+  catalogo: AlertEspecie[];
+};
+
+function mapEspecie(row: Record<string, any>): AlertEspecie {
+  return {
+    id: Number(row.id),
+    nombreComun: String(row.nombre_comun ?? ""),
+    nombreCientifico: (row.nombre_cientifico as string | null) ?? null,
+    grupoBiologico: (row.grupo_biologico as string | null) ?? null,
+    ambito: (row.ambito as string | null) ?? null,
+  };
+}
+
+export async function listAlertEspecies(
+  client: PoolClient,
+  idOCodigo: string,
+): Promise<AlertEspeciesResult> {
+  const alertaId = await resolverAlertaSubrecurso(client, idOCodigo);
+  const [seleccionadas, catalogo] = await Promise.all([
+    client.query(
+      `select e.id, e.nombre_comun, e.nombre_cientifico,
+              e.grupo_biologico, e.ambito
+         from core.alerta_especies ae
+         join core.cat_especies e on e.id = ae.especie_id
+        where ae.alerta_id = $1::uuid
+        order by e.nombre_comun`,
+      [alertaId],
+    ),
+    client.query(
+      `select id, nombre_comun, nombre_cientifico,
+              grupo_biologico, ambito
+         from core.cat_especies
+        order by nombre_comun`,
+    ),
+  ]);
+  return {
+    items: seleccionadas.rows.map(mapEspecie),
+    catalogo: catalogo.rows.map(mapEspecie),
+  };
+}
+
+export async function createAlertEspecie(
+  client: PoolClient,
+  scope: WriteSession,
+  idOCodigo: string,
+  body: Record<string, unknown>,
+): Promise<AlertEspecie> {
+  const alertaId = await resolverAlertaSubrecurso(client, idOCodigo);
+  const especieId = enteroRequerido(
+    readField(body, ["especieId", "especie_id"]).value,
+  );
+  const existe = await client.query(
+    `select 1 from core.cat_especies where id = $1`,
+    [especieId],
+  );
+  if ((existe.rowCount ?? 0) === 0) {
+    throw new ApiError(422, "La especie indicada no existe.", "ESPECIE_INEXISTENTE");
+  }
+  const inserted = await client.query(
+    `insert into core.alerta_especies (alerta_id, especie_id)
+     values ($1::uuid, $2)
+     on conflict (alerta_id, especie_id) do nothing
+     returning especie_id`,
+    [alertaId, especieId],
+  );
+  if ((inserted.rowCount ?? 0) === 0) {
+    throw new ApiError(
+      409,
+      "La especie ya está asociada a esta alerta.",
+      "ESPECIE_DUPLICADA",
+    );
+  }
+  const { rows } = await client.query(
+    `select id, nombre_comun, nombre_cientifico, grupo_biologico, ambito
+       from core.cat_especies
+      where id = $1`,
+    [especieId],
+  );
+  const especie = mapEspecie(rows[0]);
+  await auditChange(client, {
+    tabla: "core.alerta_especies",
+    registroId: `${alertaId}:${especieId}`,
+    accion: "INSERT",
+    usuarioId: scope.usuarioId,
+    rolCodigo: scope.rolCodigo,
+    antes: null,
+    despues: { alertaId, especieId },
+  });
+  return especie;
+}
+
+export async function deleteAlertEspecie(
+  client: PoolClient,
+  scope: WriteSession,
+  idOCodigo: string,
+  especieIdRaw: unknown,
+): Promise<void> {
+  const alertaId = await resolverAlertaSubrecurso(client, idOCodigo);
+  const especieId = enteroRequerido(especieIdRaw);
+  const existe = await client.query(
+    `select 1 from core.alerta_especies
+      where alerta_id = $1::uuid and especie_id = $2`,
+    [alertaId, especieId],
+  );
+  if ((existe.rowCount ?? 0) === 0) {
+    throw new ApiError(
+      404,
+      "La especie no está asociada a esta alerta.",
+      "NOT_FOUND",
+    );
+  }
+  const permiso = await client.query<{ puede: boolean; max: number }>(
+    `select core.puede_eliminar() as puede, core.clasificacion_max() as max`,
+  );
+  if (!permiso.rows[0]?.puede || Number(permiso.rows[0]?.max ?? 0) < 3) {
+    throw new ApiError(
+      403,
+      "Sin permiso para quitar especies de esta alerta.",
+      "SIN_PERMISO",
+    );
+  }
+  await client.query(
+    `delete from core.alerta_especies
+      where alerta_id = $1::uuid and especie_id = $2`,
+    [alertaId, especieId],
+  );
+  await auditChange(client, {
+    tabla: "core.alerta_especies",
+    registroId: `${alertaId}:${especieId}`,
+    accion: "DELETE",
+    usuarioId: scope.usuarioId,
+    rolCodigo: scope.rolCodigo,
+    antes: { alertaId, especieId },
+    despues: null,
+  });
+}
+
+/* ------------------------------ Derivaciones ------------------------------ */
+
+export type AlertDerivacion = {
+  id: string;
+  alertaId: string;
+  areaDestinoId: number;
+  areaSiglas: string | null;
+  areaNombre: string | null;
+  fechaDerivacion: string | null;
+  fechaLimite: string | null;
+  fechaAtencion: string | null;
+  estadoAtencion: string;
+};
+
+export type AlertDerivacionesResult = {
+  items: AlertDerivacion[];
+  areas: { id: number; siglas: string | null; nombre: string }[];
+  estados: { valor: string; etiqueta: string }[];
+};
+
+const DERIVACION_SELECT = `
+  dv.id,
+  dv.alerta_id,
+  dv.area_destino_id,
+  ao.siglas as area_siglas,
+  coalesce(ao.nombre_completo, ao.siglas) as area_nombre,
+  dv.fecha_derivacion,
+  dv.fecha_limite,
+  dv.fecha_atencion,
+  dv.estado_atencion
+`;
+
+function mapDerivacion(row: Record<string, any>): AlertDerivacion {
+  return {
+    id: String(row.id),
+    alertaId: String(row.alerta_id),
+    areaDestinoId: Number(row.area_destino_id),
+    areaSiglas: (row.area_siglas as string | null) ?? null,
+    areaNombre: (row.area_nombre as string | null) ?? null,
+    fechaDerivacion: isoOrNull(row.fecha_derivacion),
+    fechaLimite: isoOrNull(row.fecha_limite),
+    fechaAtencion: isoOrNull(row.fecha_atencion),
+    estadoAtencion: String(row.estado_atencion ?? "Pendiente"),
+  };
+}
+
+function normalizarEstadoDerivacion(value: unknown): string {
+  if (typeof value !== "string" || !value.trim()) {
+    throw new ApiError(
+      422,
+      "El estado de atención es obligatorio.",
+      "ESTADO_INVALIDO",
+    );
+  }
+  const normalizado = ESTADOS_DERIVACION.get(value.trim().toLowerCase());
+  if (!normalizado) {
+    throw new ApiError(
+      422,
+      "El estado de atención debe ser Pendiente, En_atencion o Atendida.",
+      "ESTADO_INVALIDO",
+    );
+  }
+  return normalizado;
+}
+
+async function fetchDerivacion(
+  client: PoolClient,
+  alertaId: string,
+  id: string,
+): Promise<AlertDerivacion | null> {
+  const { rows } = await client.query(
+    `select ${DERIVACION_SELECT}
+       from core.derivaciones_alerta dv
+       left join core.cat_unidades_organicas ao on ao.id = dv.area_destino_id
+      where dv.id = $1::uuid and dv.alerta_id = $2::uuid`,
+    [id, alertaId],
+  );
+  return rows[0] ? mapDerivacion(rows[0]) : null;
+}
+
+async function validarAreaDestino(
+  client: PoolClient,
+  areaDestinoId: number,
+): Promise<void> {
+  const { rowCount } = await client.query(
+    `select 1 from core.cat_unidades_organicas where id = $1`,
+    [areaDestinoId],
+  );
+  if ((rowCount ?? 0) === 0) {
+    throw new ApiError(
+      422,
+      "El área de destino no existe.",
+      "AREA_INEXISTENTE",
+    );
+  }
+}
+
+export async function listAlertDerivaciones(
+  client: PoolClient,
+  idOCodigo: string,
+): Promise<AlertDerivacionesResult> {
+  const alertaId = await resolverAlertaSubrecurso(client, idOCodigo);
+  const [derivaciones, areas] = await Promise.all([
+    client.query(
+      `select ${DERIVACION_SELECT}
+         from core.derivaciones_alerta dv
+         left join core.cat_unidades_organicas ao on ao.id = dv.area_destino_id
+        where dv.alerta_id = $1::uuid
+        order by dv.fecha_derivacion desc, dv.id desc`,
+      [alertaId],
+    ),
+    client.query(
+      `select id, siglas, coalesce(nombre_completo, siglas) as nombre
+         from core.cat_unidades_organicas
+        order by siglas`,
+    ),
+  ]);
+  return {
+    items: derivaciones.rows.map(mapDerivacion),
+    areas: areas.rows.map((row) => ({
+      id: Number(row.id),
+      siglas: (row.siglas as string | null) ?? null,
+      nombre: String(row.nombre ?? ""),
+    })),
+    estados: [
+      { valor: "Pendiente", etiqueta: "Pendiente" },
+      { valor: "En_atencion", etiqueta: "En atención" },
+      { valor: "Atendida", etiqueta: "Atendida" },
+    ],
+  };
+}
+
+export async function createAlertDerivacion(
+  client: PoolClient,
+  scope: WriteSession,
+  idOCodigo: string,
+  body: Record<string, unknown>,
+): Promise<AlertDerivacion> {
+  const alertaId = await resolverAlertaSubrecurso(client, idOCodigo);
+  const areaDestinoId = enteroRequerido(
+    readField(body, ["areaDestinoId", "area_destino_id"]).value,
+  );
+  await validarAreaDestino(client, areaDestinoId);
+  const fechaDerivacion = timestampValue(
+    readField(body, ["fechaDerivacion", "fecha_derivacion"]).value,
+    "la derivación",
+    false,
+  );
+  const fechaLimite = timestampValue(
+    readField(body, ["fechaLimite", "fecha_limite"]).value,
+    "el límite",
+    false,
+  );
+  const fechaAtencion = timestampValue(
+    readField(body, ["fechaAtencion", "fecha_atencion"]).value,
+    "la atención",
+    false,
+  );
+  const estadoCampo = readField(body, ["estadoAtencion", "estado_atencion"]);
+  const estadoAtencion = estadoCampo.present
+    ? normalizarEstadoDerivacion(estadoCampo.value)
+    : "Pendiente";
+
+  const { rows } = await client.query<{ id: string }>(
+    `insert into core.derivaciones_alerta
+       (alerta_id, area_destino_id, fecha_derivacion, fecha_limite, fecha_atencion, estado_atencion)
+     values ($1::uuid, $2, coalesce($3::timestamptz, now()), $4::timestamptz, $5::timestamptz, $6)
+     returning id`,
+    [
+      alertaId,
+      areaDestinoId,
+      fechaDerivacion,
+      fechaLimite,
+      fechaAtencion,
+      estadoAtencion,
+    ],
+  );
+  const derivacion = await fetchDerivacion(client, alertaId, rows[0].id);
+  if (!derivacion) {
+    throw new ApiError(500, "No se pudo leer la derivación creada.", "READ_BACK_FAILED");
+  }
+  await auditChange(client, {
+    tabla: "core.derivaciones_alerta",
+    registroId: derivacion.id,
+    accion: "INSERT",
+    usuarioId: scope.usuarioId,
+    rolCodigo: scope.rolCodigo,
+    antes: null,
+    despues: derivacion,
+  });
+  return derivacion;
+}
+
+export async function updateAlertDerivacion(
+  client: PoolClient,
+  scope: WriteSession,
+  idOCodigo: string,
+  derivacionId: string,
+  body: Record<string, unknown>,
+): Promise<AlertDerivacion> {
+  const alertaId = await resolverAlertaSubrecurso(client, idOCodigo);
+  if (!UUID_SUBRECURSO_RE.test(derivacionId)) {
+    throw new ApiError(404, "La derivación no existe.", "NOT_FOUND");
+  }
+  const actual = await fetchDerivacion(client, alertaId, derivacionId);
+  if (!actual) {
+    throw new ApiError(404, "La derivación no existe.", "NOT_FOUND");
+  }
+
+  const sets: string[] = [];
+  const params: unknown[] = [];
+  const add = (column: string, value: unknown, cast?: string) => {
+    params.push(value);
+    sets.push(`${column} = $${params.length}${cast ? `::${cast}` : ""}`);
+  };
+
+  const areaField = readField(body, ["areaDestinoId", "area_destino_id"]);
+  if (areaField.present) {
+    const areaId = enteroRequerido(areaField.value);
+    await validarAreaDestino(client, areaId);
+    add("area_destino_id", areaId);
+  }
+  const derivacionField = readField(body, ["fechaDerivacion", "fecha_derivacion"]);
+  if (derivacionField.present) {
+    add(
+      "fecha_derivacion",
+      timestampValue(derivacionField.value, "la derivación", true),
+      "timestamptz",
+    );
+  }
+  const limiteField = readField(body, ["fechaLimite", "fecha_limite"]);
+  if (limiteField.present) {
+    add(
+      "fecha_limite",
+      timestampValue(limiteField.value, "el límite", false),
+      "timestamptz",
+    );
+  }
+  const atencionField = readField(body, ["fechaAtencion", "fecha_atencion"]);
+  let fechaAtencionFinal = actual.fechaAtencion;
+  if (atencionField.present) {
+    fechaAtencionFinal = timestampValue(
+      atencionField.value,
+      "la atención",
+      false,
+    );
+    add("fecha_atencion", fechaAtencionFinal, "timestamptz");
+  }
+  const estadoField = readField(body, ["estadoAtencion", "estado_atencion"]);
+  let estadoFinal = actual.estadoAtencion;
+  if (estadoField.present) {
+    estadoFinal = normalizarEstadoDerivacion(estadoField.value);
+    add("estado_atencion", estadoFinal);
+  }
+  // Una derivación marcada como atendida sin fecha explícita registra el
+  // momento de la atención; así el estado no queda desprovisto de sustento
+  // temporal. No se dispara al cambiar otros campos de una fila ya atendida.
+  if (
+    estadoField.present &&
+    estadoFinal === "Atendida" &&
+    fechaAtencionFinal === null &&
+    !atencionField.present
+  ) {
+    add("fecha_atencion", new Date().toISOString(), "timestamptz");
+  }
+  if (sets.length === 0) {
+    throw new ApiError(
+      422,
+      "No hay cambios que guardar en la derivación.",
+      "SIN_CAMBIOS",
+    );
+  }
+  params.push(derivacionId);
+  const idParam = params.length;
+  params.push(alertaId);
+  const alertaParam = params.length;
+  await client.query(
+    `update core.derivaciones_alerta
+        set ${sets.join(", ")}
+      where id = $${idParam}::uuid and alerta_id = $${alertaParam}::uuid`,
+    params,
+  );
+  const derivacion = await fetchDerivacion(client, alertaId, derivacionId);
+  if (!derivacion) {
+    throw new ApiError(404, "La derivación no existe.", "NOT_FOUND");
+  }
+  await auditChange(client, {
+    tabla: "core.derivaciones_alerta",
+    registroId: derivacionId,
+    accion: "UPDATE",
+    usuarioId: scope.usuarioId,
+    rolCodigo: scope.rolCodigo,
+    antes: actual,
+    despues: derivacion,
+  });
+  return derivacion;
+}
+
+export async function deleteAlertDerivacion(
+  client: PoolClient,
+  scope: WriteSession,
+  idOCodigo: string,
+  derivacionId: string,
+): Promise<void> {
+  const alertaId = await resolverAlertaSubrecurso(client, idOCodigo);
+  if (!UUID_SUBRECURSO_RE.test(derivacionId)) {
+    throw new ApiError(404, "La derivación no existe.", "NOT_FOUND");
+  }
+  const actual = await fetchDerivacion(client, alertaId, derivacionId);
+  if (!actual) {
+    throw new ApiError(404, "La derivación no existe.", "NOT_FOUND");
+  }
+  const permiso = await client.query<{ puede: boolean; max: number }>(
+    `select core.puede_eliminar() as puede, core.clasificacion_max() as max`,
+  );
+  if (!permiso.rows[0]?.puede || Number(permiso.rows[0]?.max ?? 0) < 3) {
+    throw new ApiError(
+      403,
+      "Sin permiso para eliminar derivaciones de esta alerta.",
+      "SIN_PERMISO",
+    );
+  }
+  await client.query(
+    `delete from core.derivaciones_alerta
+      where id = $1::uuid and alerta_id = $2::uuid`,
+    [derivacionId, alertaId],
+  );
+  await auditChange(client, {
+    tabla: "core.derivaciones_alerta",
+    registroId: derivacionId,
+    accion: "DELETE",
+    usuarioId: scope.usuarioId,
+    rolCodigo: scope.rolCodigo,
+    antes: actual,
+    despues: null,
+  });
+}

@@ -190,7 +190,7 @@ const FILTROS_INICIALES = { q: '' };
 
     .search-result:hover,
     .search-result:focus-visible {
-      background: #fbfcfd;
+      background: var(--paper);
     }
 
     .search-result-icono {

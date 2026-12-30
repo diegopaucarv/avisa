@@ -43,7 +43,7 @@ import { formatearFecha } from '../../shared/formato-fecha';
       width: max-content;
       padding: 2px 8px;
       border-radius: 999px;
-      background: #fdf3dc;
+      background: var(--amber-pale);
       color: #8a5a12;
       font-size: 11.5px;
       font-weight: 700;

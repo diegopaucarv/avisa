@@ -98,7 +98,7 @@ import { EnviarMensajeService } from './enviar-mensaje.service';
     }
 
     .enviar-mensaje-fab-vacia:hover {
-      background: #f5f7f8;
+      background: var(--canvas);
     }
 
     .enviar-mensaje-contador {
@@ -112,7 +112,7 @@ import { EnviarMensajeService } from './enviar-mensaje.service';
     }
 
     .enviar-mensaje-fab-vacia .enviar-mensaje-contador {
-      background: #eef2f6;
+      background: var(--canvas);
       color: #526577;
     }
 

@@ -153,7 +153,7 @@ type MarcaFuente = {
       width: 22px;
       height: 22px;
       border-radius: 999px;
-      background: #eef2f6;
+      background: var(--canvas);
       color: #7b8896;
       font-size: 12.5px;
       font-weight: 700;
@@ -272,7 +272,7 @@ type MarcaFuente = {
       padding: 6px 10px;
       border: 1px solid #e6ebef;
       border-radius: 8px;
-      background: #fafbfc;
+      background: var(--paper);
     }
 
     .sync-fuente {
@@ -398,7 +398,7 @@ type MarcaFuente = {
       padding: 9px 11px;
       border: 1px solid #e6ebef;
       border-radius: 8px;
-      background: #fafbfc;
+      background: var(--paper);
     }
 
     .contador-etiqueta {

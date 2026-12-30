@@ -80,7 +80,7 @@ import type { FilaArchivo } from './archivo.tipos';
     }
 
     .panel-entidad {
-      background: #f0f3f5;
+      background: var(--canvas);
       color: #657684;
     }
 

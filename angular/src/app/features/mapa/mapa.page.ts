@@ -461,7 +461,7 @@ function compararInicio(a: string | null, b: string | null): number {
     }
 
     .mapa-flotante:hover {
-      background: #f1f5f9;
+      background: var(--canvas);
       color: #1d427f;
     }
 

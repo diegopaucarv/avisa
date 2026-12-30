@@ -271,7 +271,7 @@ const CATALOGOS_VACIOS: CatalogosAlta = {
       padding: 11px 12px;
       border: 1px solid #e8d3a3;
       border-radius: 7px;
-      background: #fdf8ec;
+      background: var(--amber-pale);
     }
 
     .duplicados-aviso h3 {

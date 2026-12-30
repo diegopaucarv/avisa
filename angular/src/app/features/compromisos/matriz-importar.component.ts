@@ -124,7 +124,7 @@ function aMapaEquivalencias(bruto: unknown): ReadonlyMap<string, string> {
       margin: 0;
       padding: 8px 10px;
       border-radius: 6px;
-      background: #f6f8fa;
+      background: var(--canvas);
       color: #5f7180;
       font-size: 13px;
       line-height: 1.5;

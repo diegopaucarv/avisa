@@ -1,0 +1,174 @@
+<section class="view-body" aria-labelledby="titulo-eventos">
+  <header class="view-head">
+    <div>
+      <h1 id="titulo-eventos">
+        Eventos <span aria-hidden="true">{{ emojiEvento }}</span>
+      </h1>
+      <p class="view-sub">
+        Sesiones y eventos registrados. Busque por identificador, lugar o tema y registre un
+        nuevo hecho en la cronología de su caso.
+      </p>
+    </div>
+    <div class="view-actions">
+      @if (capacidades.puedeEditar()) {
+        <button type="button" class="button-primary" (click)="abrirAlta()">
+          Nuevo evento
+        </button>
+      }
+      <button type="button" class="button-secondary" (click)="recargar()">Recargar</button>
+    </div>
+  </header>
+
+  <div class="filter-bar filter-bar-wrap">
+    <label class="search-field">
+      <app-icono nombre="buscar" [tamano]="14" />
+      <input
+        type="search"
+        placeholder="Buscar por evento, lugar o tema"
+        aria-label="Buscar eventos"
+        [value]="filtros().q"
+        (input)="buscar($event)"
+      />
+    </label>
+
+    <label class="select-filter">
+      Desde
+      <input
+        type="date"
+        aria-label="Filtrar eventos desde"
+        [value]="filtros().desde"
+        (change)="cambiarDesde($event)"
+      />
+    </label>
+
+    <label class="select-filter">
+      Hasta
+      <input
+        type="date"
+        aria-label="Filtrar eventos hasta"
+        [value]="filtros().hasta"
+        (change)="cambiarHasta($event)"
+      />
+    </label>
+
+    <button type="button" class="button-secondary" (click)="limpiar()">Limpiar filtros</button>
+  </div>
+
+  @if (estado() === 'error') {
+    <div class="empty-state" role="alert">
+      <strong>No se pudieron cargar los eventos</strong>
+      <p>{{ error()?.message }}</p>
+      <button type="button" class="button-secondary" (click)="recargar()">Reintentar</button>
+    </div>
+  } @else if (eventos().length === 0) {
+    @if (estado() === 'cargando' || estado() === 'inactivo') {
+      <div class="empty-state" role="status">Cargando eventos…</div>
+    } @else {
+      <div class="empty-state">
+        <strong>Sin eventos para estos filtros</strong>
+        <p>No hay eventos que coincidan con la búsqueda.</p>
+      </div>
+    }
+  } @else {
+    @if (estado() === 'cargando') {
+      <p class="eventos-actualizando" role="status">Actualizando el listado…</p>
+    }
+
+    <app-tabla
+      [columnas]="columnas"
+      [filas]="filasVisibles()"
+      [cargando]="estado() === 'cargando'"
+      claveFila="eventoCanonicoId"
+      resumen="Eventos registrados"
+    >
+      <ng-template appCeldaTabla="eventoCanonicoId" let-fila>
+        <strong>{{ fila.eventoCanonicoId }}</strong>
+      </ng-template>
+
+      <ng-template appCeldaTabla="fecha" let-fila>
+        {{ fechaTexto(fila.fecha) }}
+      </ng-template>
+
+      <ng-template appCeldaTabla="lugar" let-fila>
+        {{ fila.lugar || '—' }}
+      </ng-template>
+
+      <ng-template appCeldaTabla="tema" let-fila>
+        {{ fila.tema || '—' }}
+      </ng-template>
+
+      <ng-template appCeldaTabla="totalAsistencias" let-fila>
+        {{ fila.totalAsistencias ?? '—' }}
+      </ng-template>
+
+      <ng-template appCeldaTabla="actoresUnicos" let-fila>
+        {{ fila.actoresUnicos ?? '—' }}
+      </ng-template>
+
+      <ng-template appCeldaTabla="totalFirmas" let-fila>
+        {{ fila.totalFirmas ?? '—' }}
+      </ng-template>
+
+      <ng-template appCeldaTabla="ospasDistintas" let-fila>
+        {{ fila.ospasDistintas ?? '—' }}
+      </ng-template>
+    </app-tabla>
+  }
+
+  @if (total() > 0 && estado() !== 'error') {
+    <app-paginacion
+      [pagina]="filtros().pagina"
+      [tamano]="filtros().tamano"
+      [total]="total()"
+      (paginaCambia)="cambiarPagina($event)"
+      (tamanoCambia)="cambiarTamano($event)"
+    />
+  }
+
+  @if (altaAbierta()) {
+    <app-modal-panel
+      titulo="Nuevo evento"
+      subtitulo="Elija el caso al que pertenece el hecho. El formulario se abrirá en una vista propia."
+      variante="centrado"
+      tamano="compacto"
+      (cerrar)="cerrarAlta()"
+    >
+      <div class="eventos-alta">
+        <label class="search-field">
+          <app-icono nombre="buscar" [tamano]="14" />
+          <input
+            type="search"
+            placeholder="Buscar caso por código o título"
+            aria-label="Buscar caso para el nuevo evento"
+            (input)="buscarCaso($event)"
+          />
+        </label>
+
+        @if (estadoCasos() === 'cargando') {
+          <p class="form-hint" role="status">Buscando casos…</p>
+        } @else if (errorCasos(); as fallo) {
+          <p class="form-error" role="alert">{{ fallo.message }}</p>
+        } @else if (casos().length > 0) {
+          <ul class="eventos-casos">
+            @for (caso of casos(); track caso.codigo) {
+              <li>
+                <button type="button" class="eventos-caso" (click)="elegirCaso(caso)">
+                  <strong>{{ caso.codigo }}</strong>
+                  <span>{{ caso.titulo }}</span>
+                </button>
+              </li>
+            }
+          </ul>
+        } @else if (busquedaCaso().trim().length >= 2) {
+          <p class="form-hint">Sin casos para esa búsqueda.</p>
+        } @else {
+          <p class="form-hint">Escriba al menos 2 caracteres para buscar un caso.</p>
+        }
+      </div>
+
+      <button modal-pie type="button" class="button-secondary" (click)="cerrarAlta()">
+        Cancelar
+      </button>
+    </app-modal-panel>
+  }
+</section>

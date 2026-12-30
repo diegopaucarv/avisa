@@ -382,7 +382,7 @@ function digitosTelefono(telefono: string): string {
       min-width: 22px;
       padding: 2px 8px;
       border-radius: 999px;
-      background: #eef2f6;
+      background: var(--canvas);
       color: #526577;
       font-size: 12px;
       font-variant-numeric: tabular-nums;
@@ -491,7 +491,7 @@ function digitosTelefono(telefono: string): string {
     }
 
     .mensaje-quitar:hover {
-      background: #f5f7f8;
+      background: var(--canvas);
     }
 
     .mensaje-buscador {
@@ -596,7 +596,7 @@ function digitosTelefono(telefono: string): string {
     }
 
     .mensaje-estado-error {
-      background: #fdf1ef;
+      background: var(--red-pale);
       color: #a34c45;
     }
   `,

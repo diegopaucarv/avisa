@@ -153,7 +153,7 @@ import {
 
     .flujo-paso--hecho .flujo-paso-marca {
       border-color: #cfe4d8;
-      background: #edf6f0;
+      background: var(--green-pale);
       color: #52806a;
     }
 
@@ -193,7 +193,7 @@ import {
       padding: 12px 13px;
       border: 1px solid #f0d9b5;
       border-radius: 10px;
-      background: #fff8ee;
+      background: var(--amber-pale);
     }
 
     .flujo-confirmacion p {

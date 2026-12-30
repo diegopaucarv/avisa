@@ -183,7 +183,7 @@ const FILTROS_INICIALES: FiltrosDemandas = {
 
     .caso-opcion:hover:not(:disabled) {
       border-color: #c4d3e2;
-      background: #fafcfe;
+      background: var(--paper);
     }
 
     .caso-opcion:disabled {

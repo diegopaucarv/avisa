@@ -139,6 +139,78 @@
             </div>
           </div>
         }
+        @if (mostrarAlias()) {
+          <section class="panel-seccion alias-seccion" aria-labelledby="actor-panel-alias">
+            <div class="alias-cabecera">
+              <h3 id="actor-panel-alias">Alias</h3>
+              @if (puedeGestionarAlias()) {
+                <app-boton-accion
+                  icono="mas"
+                  etiqueta="Añadir alias"
+                  ariaLabel="Añadir alias"
+                  titulo="Añadir alias"
+                  (accion)="abrirNuevoAlias()"
+                />
+              }
+            </div>
+            @if (aliasError(); as error) {
+              <p class="panel-error" role="alert">{{ error }}</p>
+            }
+            @if (aliasCargando() && alias().length === 0) {
+              <p class="panel-vacio">Cargando alias…</p>
+            } @else if (alias().length === 0) {
+              <p class="panel-vacio">Sin alias registrados.</p>
+            } @else {
+              <ul class="alias-lista">
+                @for (item of alias(); track item.id) {
+                  <li class="alias-item">
+                    <div class="alias-texto">
+                      <span class="alias-nombre">{{ item.alias }}</span>
+                      <span class="alias-meta">
+                        <span class="alias-tipo">{{ etiquetaTipoAlias(item.tipo) }}</span>
+                        @if (item.fuente) {
+                          <span>· {{ item.fuente }}</span>
+                        }
+                        @if (item.confianza !== null) {
+                          <span>· Confianza {{ formatearConfianzaAlias(item.confianza) }}</span>
+                        }
+                        @if (item.esValidadoHumano) {
+                          <span class="alias-validado">· Validado</span>
+                        }
+                        @if (item.createdAt) {
+                          <span>· Registrado {{ formatearFechaAlias(item.createdAt) }}</span>
+                        }
+                      </span>
+                    </div>
+                    @if (puedeGestionarAlias() || puedeEliminarAlias()) {
+                      <div class="alias-acciones">
+                        @if (puedeGestionarAlias()) {
+                          <app-boton-accion
+                            icono="lapiz"
+                            etiqueta="Editar"
+                            [ariaLabel]="'Editar el alias ' + item.alias"
+                            [titulo]="'Editar el alias ' + item.alias"
+                            (accion)="abrirEditarAlias(item)"
+                          />
+                        }
+                        @if (puedeEliminarAlias()) {
+                          <app-boton-accion
+                            icono="papelera"
+                            etiqueta="Quitar"
+                            tono="peligro"
+                            [ariaLabel]="'Quitar el alias ' + item.alias"
+                            [titulo]="'Quitar el alias ' + item.alias"
+                            (accion)="solicitarEliminarAlias(item)"
+                          />
+                        }
+                      </div>
+                    }
+                  </li>
+                }
+              </ul>
+            }
+          </section>
+        }
         @if (editando()) {
           <form
             class="actor-editor"
@@ -806,3 +878,136 @@
     }
   </aside>
 </div>
+
+@if (aliasModalAbierto()) {
+  <app-modal-panel
+    variante="centrado"
+    tamano="compacto"
+    [titulo]="aliasEditando() ? 'Editar alias' : 'Nuevo alias'"
+    [subtitulo]="
+      aliasEditando()
+        ? 'Actualice el nombre alternativo del actor.'
+        : 'Registre un nombre alternativo con el que se conoce al actor.'
+    "
+    codigo="Alias"
+    etiquetaCerrar="Cerrar el formulario de alias"
+    [bloqueado]="aliasGuardando()"
+    (cerrar)="cerrarAliasModal()"
+  >
+    <form class="alias-form" (submit)="guardarAlias($event)">
+      <label>
+        <span class="campo-obligatorio">Alias</span>
+        <input
+          type="text"
+          required
+          maxlength="200"
+          autocomplete="off"
+          [value]="aliasForm().alias"
+          (input)="actualizarAliasCampo('alias', $event)"
+        />
+      </label>
+      <label>
+        <span class="campo-obligatorio">Tipo</span>
+        <select [value]="aliasForm().tipo" (change)="actualizarAliasCampo('tipo', $event)">
+          @for (tipo of tiposAlias; track tipo.valor) {
+            <option [value]="tipo.valor">{{ tipo.etiqueta }}</option>
+          }
+        </select>
+      </label>
+      <label>
+        Fuente
+        <input
+          type="text"
+          maxlength="200"
+          autocomplete="off"
+          placeholder="Entrevista, documento, sistema anterior…"
+          [value]="aliasForm().fuente"
+          (input)="actualizarAliasCampo('fuente', $event)"
+        />
+      </label>
+      <label>
+        Confianza
+        <input
+          type="number"
+          min="0"
+          max="1"
+          step="0.01"
+          inputmode="decimal"
+          placeholder="0 a 1"
+          [value]="aliasForm().confianza"
+          (input)="actualizarAliasCampo('confianza', $event)"
+        />
+        <span class="alias-pista">
+          Valor entre 0 y 1; por debajo de 0.7 exige revisión humana.
+        </span>
+      </label>
+      <label class="alias-check">
+        <input
+          type="checkbox"
+          [checked]="aliasForm().esValidadoHumano"
+          (change)="actualizarAliasValidado($event)"
+        />
+        <span>Validado por un analista</span>
+      </label>
+      @if (aliasErrorForm(); as mensaje) {
+        <p class="panel-error" role="alert">{{ mensaje }}</p>
+      }
+    </form>
+    <button
+      modal-pie
+      type="button"
+      class="button-secondary"
+      [disabled]="aliasGuardando()"
+      (click)="cerrarAliasModal()"
+    >
+      Cancelar
+    </button>
+    <button
+      modal-pie
+      type="button"
+      class="button-primary"
+      [disabled]="aliasGuardando() || !aliasForm().alias.trim()"
+      (click)="guardarAlias($event)"
+    >
+      {{ aliasGuardando() ? 'Guardando…' : aliasEditando() ? 'Guardar cambios' : 'Crear alias' }}
+    </button>
+  </app-modal-panel>
+}
+
+@if (aliasAEliminar(); as item) {
+  <app-modal-panel
+    variante="centrado"
+    tamano="compacto"
+    titulo="Quitar alias"
+    [subtitulo]="'¿Quitar el alias «' + item.alias + '» del actor?'"
+    codigo="Alias"
+    etiquetaCerrar="Cerrar la confirmación"
+    [bloqueado]="aliasEliminando()"
+    (cerrar)="cancelarEliminarAlias()"
+  >
+    <p class="alias-confirmar-texto">
+      Esta acción elimina el alias de la ficha. No se puede deshacer.
+    </p>
+    @if (aliasErrorEliminar(); as mensaje) {
+      <p class="panel-error" role="alert">{{ mensaje }}</p>
+    }
+    <button
+      modal-pie
+      type="button"
+      class="button-secondary"
+      [disabled]="aliasEliminando()"
+      (click)="cancelarEliminarAlias()"
+    >
+      Cancelar
+    </button>
+    <button
+      modal-pie
+      type="button"
+      class="button-danger"
+      [disabled]="aliasEliminando()"
+      (click)="confirmarEliminarAlias()"
+    >
+      {{ aliasEliminando() ? 'Quitando…' : 'Quitar alias' }}
+    </button>
+  </app-modal-panel>
+}

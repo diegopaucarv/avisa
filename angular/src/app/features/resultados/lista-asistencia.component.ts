@@ -696,7 +696,7 @@ type Fila = {
     }
 
     .la-nota--amber {
-      background: var(--amber-pale, #fff4e2);
+      background: var(--amber-pale, var(--amber-pale));
       color: #7a4d0c;
     }
 
@@ -811,7 +811,7 @@ type Fila = {
     }
 
     .la-estado--om {
-      background: #eef1f4;
+      background: var(--canvas);
       color: var(--muted, #5d6d7c);
     }
 
@@ -821,7 +821,7 @@ type Fila = {
     }
 
     .la-estado--pend {
-      background: var(--amber-pale, #fff4e2);
+      background: var(--amber-pale, var(--amber-pale));
       color: var(--amber, #aa6a11);
     }
 

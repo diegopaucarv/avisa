@@ -68,7 +68,7 @@ const LIMITE_VISIBLE = 40;
     .importar-nota {
       padding: 7px 9px;
       border-left: 3px solid #cfdae6;
-      background: #f7f9fb;
+      background: var(--canvas);
       border-radius: 0 6px 6px 0;
     }
 

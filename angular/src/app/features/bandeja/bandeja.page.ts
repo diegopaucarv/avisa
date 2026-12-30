@@ -181,13 +181,13 @@ function formularioVacio(): FormularioTarjeta {
 
     .tag.tipo-alerta {
       border-color: #f3c3bd;
-      background: #fdf1ef;
+      background: var(--red-pale);
       color: var(--red);
     }
 
     .tag.tipo-compromiso {
       border-color: #f5d6b3;
-      background: #fdf6ec;
+      background: var(--amber-pale);
       color: #8a5a00;
     }
 
@@ -199,25 +199,25 @@ function formularioVacio(): FormularioTarjeta {
 
     .tag.tipo-caso {
       border-color: #c9e3d5;
-      background: #eef7f2;
+      background: var(--green-pale);
       color: var(--green);
     }
 
     .tag.r-alto {
       border-color: #f3c3bd;
-      background: #fdf1ef;
+      background: var(--red-pale);
       color: var(--red);
     }
 
     .tag.r-moderado {
       border-color: #f5d6b3;
-      background: #fdf6ec;
+      background: var(--amber-pale);
       color: #ad741d;
     }
 
     .tag.r-bajo {
       border-color: #c9e3d5;
-      background: #eef7f2;
+      background: var(--green-pale);
       color: var(--green);
     }
 
@@ -238,7 +238,7 @@ function formularioVacio(): FormularioTarjeta {
     .tarjeta-code code {
       padding: 0 3px;
       border-radius: 3px;
-      background: #eef1f4;
+      background: var(--canvas);
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 10px;
     }
@@ -290,7 +290,7 @@ function formularioVacio(): FormularioTarjeta {
       padding: 5px 7px;
       border: 1px solid #f5d6b3;
       border-radius: 6px;
-      background: #fdf6ec;
+      background: var(--amber-pale);
       color: #8a5a00;
       font-size: 10.5px;
       line-height: 1.4;
@@ -433,7 +433,7 @@ function formularioVacio(): FormularioTarjeta {
       padding: 12px 14px;
       border: 1px solid #f1d9a8;
       border-radius: 8px;
-      background: #fffaf0;
+      background: var(--amber-pale);
       color: #8a5a00;
       font-size: 12px;
       line-height: 1.5;

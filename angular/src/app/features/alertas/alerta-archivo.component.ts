@@ -88,7 +88,7 @@ export type ModoArchivo = 'archivar' | 'desarchivar';
       margin-top: 6px;
       padding: 2px 8px;
       border-radius: 999px;
-      background: #eef3fa;
+      background: var(--blue-pale);
       color: #4a6b93;
       font-size: 11.5px;
       font-weight: 700;

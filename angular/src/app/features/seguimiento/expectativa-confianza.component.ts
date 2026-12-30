@@ -58,15 +58,15 @@ import {
       white-space: nowrap;
     }
     .expectativa-alta {
-      background: #e7f4ec;
+      background: var(--green-pale);
       color: #1f6b3a;
     }
     .expectativa-media {
-      background: #fdf3dc;
+      background: var(--amber-pale);
       color: #8a5a12;
     }
     .expectativa-baja {
-      background: #fdeceb;
+      background: var(--red-pale);
       color: #a3402f;
     }
     .expectativa-sin-dato {

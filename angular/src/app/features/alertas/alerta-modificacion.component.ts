@@ -83,7 +83,7 @@ const MAXIMO_MOTIVO = 500;
       margin-top: 6px;
       padding: 2px 8px;
       border-radius: 999px;
-      background: #eef3fa;
+      background: var(--blue-pale);
       color: #4a6b93;
       font-size: 11.5px;
       font-weight: 700;
@@ -124,7 +124,7 @@ const MAXIMO_MOTIVO = 500;
       padding: 8px 10px;
       border: 1px solid #e8edf1;
       border-radius: 8px;
-      background: #fbfcfd;
+      background: var(--paper);
     }
 
     .modal-actores dt {

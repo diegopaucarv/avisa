@@ -43,15 +43,15 @@ import {
       white-space: nowrap;
     }
     .calidad-sustantiva {
-      background: #e7f4ec;
+      background: var(--green-pale);
       color: #1f6b3a;
     }
     .calidad-cosmetica {
-      background: #fdf3dc;
+      background: var(--amber-pale);
       color: #8a5a12;
     }
     .calidad-sin-cambio {
-      background: #fdeceb;
+      background: var(--red-pale);
       color: #a3402f;
     }
     .calidad-sin-dato {
