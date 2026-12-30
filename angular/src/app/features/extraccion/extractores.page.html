@@ -1,0 +1,527 @@
+<section class="view-body" aria-labelledby="titulo-extractores">
+  <header class="view-head">
+    <div>
+      <h1 id="titulo-extractores">Extractores automáticos</h1>
+      <p class="view-subtitle">
+        Configure y ejecute los extractores de WhatsApp y Normativas (FEN). Las propuestas
+        generadas se revisan y se aceptan en los formularios correspondientes.
+      </p>
+    </div>
+    <div class="view-actions">
+      @if (esAdmin()) {
+        <a class="button-secondary" routerLink="/administracion/etl">
+          <app-icono nombre="ajustes" [tamano]="14" />
+          Configuración ETL
+        </a>
+      }
+      <a class="button-secondary" routerLink="/entrada/procesar">
+        <app-icono nombre="documentos" [tamano]="14" />
+        Procesar documentos
+      </a>
+    </div>
+  </header>
+
+  <div class="segmented extractor-tabs" role="tablist" aria-label="Extractores automáticos">
+    <button
+      type="button"
+      role="tab"
+      id="tab-whatsapp"
+      data-tab="whatsapp"
+      [attr.aria-selected]="extractor() === 'whatsapp'"
+      [attr.aria-pressed]="extractor() === 'whatsapp'"
+      aria-controls="panel-whatsapp"
+      (click)="seleccionarExtractor('whatsapp')"
+    >
+      <app-icono nombre="whatsapp" [tamano]="13" />
+      WhatsApp
+    </button>
+    <button
+      type="button"
+      role="tab"
+      id="tab-normativas"
+      data-tab="normativas"
+      [attr.aria-selected]="extractor() === 'normativas'"
+      [attr.aria-pressed]="extractor() === 'normativas'"
+      aria-controls="panel-normativas"
+      (click)="seleccionarExtractor('normativas')"
+    >
+      <app-icono nombre="documentos" [tamano]="13" />
+      Normativas (FEN)
+    </button>
+  </div>
+
+  @if (extractor() === 'whatsapp') {
+    <section
+      class="extractor-panel"
+      id="panel-whatsapp"
+      role="tabpanel"
+      aria-labelledby="tab-whatsapp"
+    >
+      <article class="surface extractor-card" aria-labelledby="titulo-whatsapp">
+        <div class="extractor-card-head">
+          <div>
+            <h2 id="titulo-whatsapp" class="extractor-card-title">
+              <app-icono nombre="whatsapp" [tamano]="16" />
+              WhatsApp
+            </h2>
+            <p class="extractor-card-sub">
+              Extrae mensajes de los grupos configurados y los deja como propuestas para revisar.
+            </p>
+          </div>
+          <span [class]="'extractor-badge ' + claseEstadoWhatsapp()">
+            {{ etiquetaEstadoWhatsapp() }}
+          </span>
+        </div>
+
+        @if (estadoWhatsapp() === 'no_configurado') {
+          <div class="extractor-nota extractor-nota-warn" role="status">
+            <strong>El acceso a WhatsApp no está configurado.</strong>
+            <p>
+              Configure la URL, la sesión y la API key de WAHA en
+              <a routerLink="/entrada/extraccion">Extracción de mensajes</a>.
+            </p>
+          </div>
+        } @else if (estadoWhatsapp() === 'error') {
+          <div class="extractor-nota extractor-nota-error" role="alert">
+            <strong>No se pudieron consultar los grupos de WhatsApp.</strong>
+            <p>{{ errorGrupos()?.message }}</p>
+            <div class="extractor-acciones">
+              <button type="button" class="button-secondary" (click)="cargarGrupos()">
+                Reintentar
+              </button>
+            </div>
+          </div>
+        } @else if (estadoWhatsapp() === 'sin_permiso') {
+          <p class="extractor-nota" role="status">
+            Su rol no permite ver ni configurar la extracción automática de WhatsApp.
+          </p>
+        }
+
+        <dl class="extractor-datos">
+          <dt>Última ejecución</dt>
+          <dd>
+            {{ ultimaEjecucion() ? formatearFechaHora(ultimaEjecucion()) : 'Sin ejecuciones' }}
+          </dd>
+          <dt>Próxima ejecución</dt>
+          <dd>
+            {{ proximaEjecucion() ? formatearFechaHora(proximaEjecucion()) : 'Sin programar' }}
+          </dd>
+        </dl>
+
+        @if (errorConfig(); as error) {
+          <div class="extractor-nota extractor-nota-error" role="alert">
+            <strong>No se pudo cargar la configuración.</strong>
+            <p>{{ error.message }}</p>
+            <div class="extractor-acciones">
+              <button type="button" class="button-secondary" (click)="cargarConfig()">
+                Reintentar
+              </button>
+            </div>
+          </div>
+        } @else if (cargandoConfig()) {
+          <p class="extractor-vacio" role="status">Cargando configuración…</p>
+        } @else if (!sinPermisoConfig()) {
+          <form class="extractor-form" (submit)="alEnviarConfig($event)">
+            <div class="extractor-form-grid">
+              <label class="extractor-check">
+                <input
+                  type="checkbox"
+                  [checked]="activo()"
+                  (change)="cambiarActivo($event)"
+                />
+                <span>Extracción automática activa</span>
+              </label>
+
+              <div class="form-field">
+                <label class="form-label" for="extractor-cada-horas">Frecuencia</label>
+                <select
+                  id="extractor-cada-horas"
+                  class="form-select"
+                  [value]="cadaHoras()"
+                  (change)="cambiarCadaHoras($event)"
+                >
+                  @for (horas of cadaHorasOpciones(); track horas) {
+                    <option [value]="horas">
+                      Cada {{ horas }} {{ horas === 1 ? 'hora' : 'horas' }}
+                    </option>
+                  }
+                </select>
+              </div>
+            </div>
+
+            <fieldset class="extractor-fieldset">
+              <legend class="form-label">Grupos de WhatsApp</legend>
+              @if (gruposDisponibles().length === 0) {
+                <p class="extractor-vacio">
+                  No hay grupos disponibles. Configure el acceso a WhatsApp en
+                  <a routerLink="/entrada/extraccion">Extracción de mensajes</a>.
+                </p>
+              } @else {
+                <div class="extractor-grupos">
+                  @for (grupo of gruposDisponibles(); track grupo.id) {
+                    <label class="extractor-check extractor-grupo">
+                      <input
+                        type="checkbox"
+                        [checked]="estaGrupoSeleccionado(grupo.id)"
+                        (change)="alternarGrupo(grupo.id, $event)"
+                      />
+                      <span class="extractor-grupo-copy">
+                        <strong>{{ grupo.nombre }}</strong>
+                        <code>{{ grupo.id }}</code>
+                      </span>
+                    </label>
+                  }
+                </div>
+              }
+            </fieldset>
+
+            <fieldset class="extractor-fieldset">
+              <legend class="form-label">Qué extraer</legend>
+              <div class="extractor-tipos">
+                @for (tipo of tiposOpciones; track tipo.valor) {
+                  <label class="extractor-check extractor-tipo">
+                    <input
+                      type="checkbox"
+                      [checked]="estaTipoSeleccionado(tipo.valor)"
+                      (change)="alternarTipo(tipo.valor, $event)"
+                    />
+                    <span>{{ tipo.etiqueta }}</span>
+                  </label>
+                }
+              </div>
+            </fieldset>
+
+            <div class="form-field">
+              <span class="form-label">Rango de fechas</span>
+              <app-rango-fechas
+                [desde]="desde()"
+                [hasta]="hasta()"
+                [maximo]="hoy"
+                idBase="extractor-rango"
+                etiquetaGrupo="Rango de fechas de la extracción"
+                (cambio)="cambiarRango($event)"
+              />
+            </div>
+
+            @if (errorExtraccion(); as error) {
+              <p class="form-error" role="alert">{{ error }}</p>
+            }
+
+            <div class="extractor-acciones">
+              <button
+                type="submit"
+                class="button-primary"
+                [disabled]="!puedeGuardar()"
+                [attr.title]="tituloGuardar()"
+              >
+                <app-icono nombre="check" [tamano]="14" />
+                {{ guardando() ? 'Guardando…' : 'Guardar configuración' }}
+              </button>
+              <button
+                type="button"
+                class="button-secondary"
+                [disabled]="!puedeExtraerAhora()"
+                [attr.title]="tituloExtraer()"
+                (click)="extraerAhora()"
+              >
+                <app-icono nombre="reloj-mas" [tamano]="14" />
+                {{ extrayendo() ? 'Extrayendo…' : 'Extraer ahora' }}
+              </button>
+            </div>
+          </form>
+        }
+
+        @if (resultadoOmitido(); as omitido) {
+          <div class="extractor-resultado" role="status">
+            <strong>Extracción omitida</strong>
+            <p>{{ omitido.motivo }}</p>
+            @if (omitido.proximaEjecucion) {
+              <p>Próxima ejecución: {{ formatearFechaHora(omitido.proximaEjecucion) }}</p>
+            }
+          </div>
+        }
+
+        @if (resultadoResumen(); as resumen) {
+          <div class="extractor-resultado" role="status">
+            <strong>Resultado de la extracción</strong>
+            <p>
+              Corrida <code class="extractor-codigo">{{ resumen.corridaId }}</code> ·
+              {{ resumen.grupos }} grupo(s) ·
+              {{ resumen.mensajes }} mensajes ·
+              {{ resumen.importados }} importados ·
+              {{ resumen.duplicados }} duplicados ·
+              {{ resumen.errores.length }} error(es).
+            </p>
+            <p>
+              Rango: {{ formatearFecha(resumen.desde) }} – {{ formatearFecha(resumen.hasta) }}
+            </p>
+            @if (resumen.errores.length > 0) {
+              <ul class="extractor-errores">
+                @for (error of resumen.errores; track error.grupoId) {
+                  <li>
+                    <strong>{{ error.grupoNombre }}</strong>: {{ error.mensaje }}
+                  </li>
+                }
+              </ul>
+            }
+          </div>
+        }
+      </article>
+    </section>
+  } @else {
+    <section
+      class="extractor-panel"
+      id="panel-normativas"
+      role="tabpanel"
+      aria-labelledby="tab-normativas"
+    >
+      <article class="surface extractor-card" aria-labelledby="titulo-normativas">
+        <div class="extractor-card-head">
+          <div>
+            <h2 id="titulo-normativas" class="extractor-card-title">
+              <app-icono nombre="documentos" [tamano]="16" />
+              Normativas (FEN)
+            </h2>
+            <p class="extractor-card-sub">
+              Extractor de normativas y emergencias de la FEN (El Peruano / Gob.pe PCM). El
+              pipeline se ejecuta con el script
+              <code>scripts/extractores_automaticos/normativas/pipeline.py</code>.
+            </p>
+          </div>
+          <span class="extractor-badge nodata">Runner Python</span>
+        </div>
+
+        <div class="extractor-nota" role="note">
+          <strong>El runner es el script Python.</strong>
+          <p>
+            Todavía no hay un endpoint que ejecute el pipeline desde esta vista. Los resultados
+            se revisan y se cargan a AVISA mediante los flujos de documentos y normativas.
+          </p>
+        </div>
+
+        <dl class="extractor-datos">
+          <dt>Última corrida</dt>
+          <dd>
+            @if (ultimaCorridaNormativas(); as corrida) {
+              {{ formatearFechaHora(corrida.inicio) }} ·
+              <span [class]="'extractor-badge ' + claseEstadoCorrida(corrida.estado)">
+                {{ etiquetaEstadoCorrida(corrida.estado) }}
+              </span>
+            } @else if (cargandoCorridas()) {
+              Cargando…
+            } @else {
+              Sin ejecuciones registradas
+            }
+          </dd>
+          <dt>Estado</dt>
+          <dd>Sin endpoint de ejecución automática</dd>
+        </dl>
+
+        <div class="extractor-acciones">
+          <button
+            type="button"
+            class="button-secondary"
+            disabled
+            title="Falta el endpoint para ejecutar el pipeline de normativas; use el script Python."
+          >
+            <app-icono nombre="reloj-mas" [tamano]="14" />
+            Ejecutar ahora
+          </button>
+          <a class="button-secondary" routerLink="/entrada/procesar">
+            <app-icono nombre="documentos" [tamano]="14" />
+            Procesar documentos
+          </a>
+        </div>
+
+        <section class="extractor-fuentes" aria-labelledby="titulo-fuentes-rss">
+          <h3 id="titulo-fuentes-rss" class="extractor-subtitle">Fuentes autorizadas (RSS)</h3>
+          @if (errorFuentes(); as error) {
+            <p class="extractor-vacio">
+              No se pudieron consultar las fuentes: {{ error.message }}
+            </p>
+          } @else if (cargandoFuentes()) {
+            <p class="extractor-vacio" role="status">Cargando fuentes…</p>
+          } @else if (fuentes().length === 0) {
+            <p class="extractor-vacio">No hay fuentes RSS registradas.</p>
+          } @else {
+            <ul class="extractor-fuentes-lista">
+              @for (fuente of fuentes(); track fuente.id) {
+                <li>
+                  <strong>{{ fuente.origen }}</strong>
+                  <span class="extractor-badge nodata">{{ fuente.estado }}</span>
+                  @if (fuente.ultimaEjecucion) {
+                    <span>Última: {{ formatearFechaHora(fuente.ultimaEjecucion) }}</span>
+                  } @else {
+                    <span>Sin ejecución</span>
+                  }
+                </li>
+              }
+            </ul>
+          }
+        </section>
+      </article>
+    </section>
+  }
+
+  <section class="surface extractor-tabla" aria-labelledby="titulo-corridas">
+    <div class="extractor-tabla-head">
+      <div>
+        <h2 id="titulo-corridas">Historial de corridas</h2>
+        <p>Corridas registradas para {{ etiquetaExtractor() }}.</p>
+      </div>
+      <button type="button" class="button-secondary" (click)="cargarCorridas()">
+        <app-icono nombre="reloj-mas" [tamano]="14" />
+        Recargar
+      </button>
+    </div>
+
+    @if (errorCorridas(); as error) {
+      <p class="form-error" role="alert">{{ error.message }}</p>
+    }
+
+    <app-tabla
+      [columnas]="columnasCorridas"
+      [filas]="corridas()"
+      [cargando]="cargandoCorridas()"
+      claveFila="id"
+      vacio="No hay corridas registradas para este extractor."
+    >
+      <ng-template appCeldaTabla="estado" let-fila>
+        <span [class]="'extractor-badge ' + claseEstadoCorrida(fila.estado)">
+          {{ etiquetaEstadoCorrida(fila.estado) }}
+        </span>
+      </ng-template>
+    </app-tabla>
+
+    @if (totalCorridas() > 0) {
+      <app-paginacion
+        [pagina]="paginaCorridas()"
+        [tamano]="tamanoCorridas()"
+        [total]="totalCorridas()"
+        (paginaCambia)="cambiarPaginaCorridas($event)"
+        (tamanoCambia)="cambiarTamanoCorridas($event)"
+      />
+    }
+  </section>
+
+  <section class="surface extractor-tabla" aria-labelledby="titulo-propuestas">
+    <div class="extractor-tabla-head">
+      <div>
+        <h2 id="titulo-propuestas">Propuestas pendientes</h2>
+        <p>Propuestas generadas por {{ etiquetaExtractor() }} pendientes de revisar.</p>
+      </div>
+      <div class="extractor-acciones">
+        <button
+          type="button"
+          class="button-primary"
+          [disabled]="!puedeAplicar()"
+          [attr.title]="tituloAplicar()"
+          (click)="aplicarAceptadas()"
+        >
+          <app-icono nombre="check" [tamano]="14" />
+          {{ aplicando() ? 'Aplicando…' : 'Aplicar aceptadas' }}
+        </button>
+        <button type="button" class="button-secondary" (click)="cargarPropuestas()">
+          <app-icono nombre="reloj-mas" [tamano]="14" />
+          Recargar
+        </button>
+      </div>
+    </div>
+
+    @if (errorPropuestas(); as error) {
+      <p class="form-error" role="alert">{{ error.message }}</p>
+    }
+    @if (errorPropuestasAccion(); as error) {
+      <p class="form-error" role="alert">{{ error }}</p>
+    }
+
+    @if (resultadoAplicacion(); as resultado) {
+      <div class="extractor-resultado" role="status">
+        <strong>Resultado de la aplicación</strong>
+        <p>{{ resultado.aplicadas }} aplicada(s) · {{ resultado.errores }} error(es).</p>
+        @if (resultado.errores > 0) {
+          <ul class="extractor-errores">
+            @for (item of resultado.resultados; track item.id) {
+              @if (!item.ok) {
+                <li>
+                  <code class="extractor-codigo">{{ item.tablaDestino }}</code>:
+                  {{ item.resultado }}
+                </li>
+              }
+            }
+          </ul>
+        }
+      </div>
+    }
+
+    <app-tabla
+      [columnas]="columnasPropuestas"
+      [filas]="propuestas()"
+      [cargando]="cargandoPropuestas()"
+      claveFila="id"
+      vacio="No hay propuestas pendientes para este extractor."
+    >
+      <ng-template appCeldaTabla="tablaDestino" let-fila>
+        <code class="extractor-codigo">{{ fila.tablaDestino }}</code>
+      </ng-template>
+
+      <ng-template appCeldaTabla="estado" let-fila>
+        <span [class]="'extractor-badge ' + claseEstadoPropuesta(fila.estado)">
+          {{ etiquetaEstadoPropuesta(fila.estado) }}
+        </span>
+      </ng-template>
+
+      <ng-template appCeldaTabla="acciones" let-fila>
+        <div class="extractor-acciones-fila">
+          <a
+            class="button-secondary extractor-mini"
+            [routerLink]="rutaRevisar(fila)"
+            [queryParams]="queryParamsRevisar(fila)"
+          >
+            Revisar
+          </a>
+          @if (estadoDeFila(fila) === 'pendiente') {
+            <button
+              type="button"
+              class="button-secondary extractor-mini"
+              [disabled]="!puedeEditar() || propuestaEnCurso() === idDeFila(fila)"
+              [attr.title]="!puedeEditar() ? 'Su rol no permite aceptar propuestas.' : null"
+              (click)="aceptarPropuesta(fila)"
+            >
+              Aceptar
+            </button>
+            <button
+              type="button"
+              class="button-secondary extractor-mini"
+              [disabled]="!puedeEditar() || propuestaEnCurso() === idDeFila(fila)"
+              [attr.title]="!puedeEditar() ? 'Su rol no permite descartar propuestas.' : null"
+              (click)="descartarPropuesta(fila)"
+            >
+              Descartar
+            </button>
+          } @else if (estadoDeFila(fila) === 'aceptada') {
+            <button
+              type="button"
+              class="button-secondary extractor-mini"
+              [disabled]="!puedeEditar() || propuestaEnCurso() === idDeFila(fila)"
+              [attr.title]="!puedeEditar() ? 'Su rol no permite descartar propuestas.' : null"
+              (click)="descartarPropuesta(fila)"
+            >
+              Descartar
+            </button>
+          }
+        </div>
+      </ng-template>
+    </app-tabla>
+
+    @if (totalPropuestas() > 0) {
+      <app-paginacion
+        [pagina]="paginaPropuestas()"
+        [tamano]="tamanoPropuestas()"
+        [total]="totalPropuestas()"
+        (paginaCambia)="cambiarPaginaPropuestas($event)"
+        (tamanoCambia)="cambiarTamanoPropuestas($event)"
+      />
+    }
+  </section>
+</section>

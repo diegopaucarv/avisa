@@ -1,6 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
+// `package.json` no se toca en esta fase: se importan aquí las specs puras de
+// la extracción automática y de las reglas ETL para que `npm run test:lib` las
+// ejecute junto con las de configuración.
+import "./automatica.spec.ts";
+import "../etl/reglas.spec.ts";
+
 import {
   ConfigInvalidaError,
   calcularFaltantes,

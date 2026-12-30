@@ -11,7 +11,7 @@ Stages
 3. normalize -> stage3_distritos_normalized.csv + stage3_report.json
 4. quality   -> quality_report.json + quality_report.md
 
-Run from scripts/fen with the venv python:
+Run from scripts/extractores_automaticos/normativas with the venv python:
 
     .venv/bin/python staged_run.py scrape --from 2026-09-30 --to 2026-12-29
     .venv/bin/python staged_run.py extract

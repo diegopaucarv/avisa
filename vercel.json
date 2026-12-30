@@ -5,6 +5,10 @@
     {
       "path": "/api/v1/pesca/sincronizar",
       "schedule": "0 6 29 * *"
+    },
+    {
+      "path": "/api/v1/extraccion/whatsapp/sincronizar",
+      "schedule": "0 * * * *"
     }
   ]
 }

@@ -14,6 +14,7 @@ const ETIQUETAS: Record<string, string> = {
   'compromisos-multisectoriales': 'Seguimiento multisectorial',
   'acciones-sensibles': 'Acciones sensibles',
   extraccion: 'Extracción de mensajes',
+  extractores: 'Extractores automáticos',
   casos: 'Casos',
   'sin-caso': 'Demandas sin caso',
   mesas: 'Mesas de diálogo',

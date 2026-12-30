@@ -209,13 +209,27 @@ flowchart TD
 
 ### 3.8 Modelo de datos y migraciones (Fase 2)
 
-| Tabla | Campos propuestos | Uso |
-|---|---|---|
-| `core.fuente_autorizada` | `id`, `origen`, `tipo`, `formatos`, `estado`, `autorizada_por`, `autorizada_en`, `ultima_ejecucion`, `created_at`, `updated_at` | Fuentes autorizadas (hoy no existe). |
-| `core.documento_fragmento` | `id`, `documento_id`, `pagina`, `offset_inicio`, `offset_fin`, `hash`, `texto`, `created_at` | Troceado con página/offset (hoy no existe; `kag.documento_fragmento` existe vacía). |
-| `core.etl_corrida` | `id`, `punto`, `origen`, `estado`, `propuestas`, `aceptadas`, `descartadas`, `operador_id`, `inicio`, `fin` | Historial de corridas (hoy no existe). |
+Migración **127** (`migration/127_extractores_automaticos_2026_12_30.sql`, pendiente de aplicar en Neon):
 
-Endpoints Fase 2: `GET/POST/PATCH/DELETE /api/v1/etl/fuentes`, `POST /api/v1/etl/propuestas`, `POST /api/v1/etl/aplicar`, `GET /api/v1/etl/corridas`.
+| Tabla | Campos | Uso |
+|---|---|---|
+| `core.fuente_autorizada` | `id`, `origen`, `tipo`, `formatos`, `estado`, `autorizada_por`, `autorizada_en`, `ultima_ejecucion`, `created_at`, `updated_at` | Fuentes autorizadas (`repositorio`, `correo`, `whatsapp`, `manual`, `rss`). |
+| `core.documento_fragmento` | `id`, `documento_id`, `pagina`, `offset_inicio`, `offset_fin`, `hash`, `texto`, `created_at` | Troceado con página/offset (`kag.documento_fragmento` sigue vacía). |
+| `core.etl_corrida` | `id`, `punto`, `origen`, `estado`, `propuestas`, `aceptadas`, `descartadas`, `operador_id`, `inicio`, `fin`, `error`, `payload_json` | Historial de corridas por punto. |
+| `core.etl_propuesta` | `id`, `corrida_id`, `punto`, `tabla_destino`, `datos_json`, `confianza`, `estado`, `resultado`, `resuelto_por`, `resuelto_en`, `created_at` | Propuestas generadas por una corrida. |
+| `avisa.extraccion_automatica` | `id = 1`, `activo`, `cada_horas`, `grupos`, `tipos`, `desde`, `hasta`, `ultima_ejecucion`, `actualizado_por`, `actualizado_en` | Configuración única del cron de WhatsApp. |
+
+Endpoints Fase 2 implementados:
+
+- `GET/POST /api/v1/etl/fuentes`; `PATCH/DELETE /api/v1/etl/fuentes/{id}` (escritura sólo admin).
+- `GET/POST /api/v1/etl/corridas` (filtros `punto`/`estado`, paginado).
+- `GET/POST /api/v1/etl/fragmentos` (`documentoId`).
+- `GET/POST /api/v1/etl/propuestas`; `PATCH /api/v1/etl/propuestas/{id}`; `POST /api/v1/etl/propuestas/aplicar`.
+- `GET/PATCH /api/v1/extraccion/automatica` (PATCH sólo admin).
+- `GET/POST /api/v1/extraccion/whatsapp/sincronizar` (cron; `Authorization: Bearer $CRON_SECRET` o sesión admin; `?forzar=1`).
+- `GET /api/v1/extraccion/corridas` (atajo de `/api/v1/etl/corridas?punto=whatsapp`).
+
+`POST /api/v1/etl/propuestas/aplicar` reutiliza los repos existentes (`cases.ts`, `alerts.ts`, `commitments.ts`, `actors.ts`, `documents.ts`, `resultados.ts`, `events.ts`) en una transacción con savepoint por propuesta. `fragmento` y `plantilla` responden `NO_IMPLEMENTADO` (bloqueados).
 
 ### 3.9 Duplicaciones a eliminar
 
@@ -262,7 +276,7 @@ Endpoints Fase 2: `GET/POST/PATCH/DELETE /api/v1/etl/fuentes`, `POST /api/v1/etl
 - Navegación: fila «Procesar documentos» en Entrada; «Configuración ETL» en Administración; breadcrumb `procesar` / `etl`; `?tab=` en Administración.
 - Pruebas: specs de `etl.page`, `procesar-documentos.page`, `procesar-documento.page`, `etl-procesar-modal` y las vistas de entidad.
 
-**Fase 2 pendiente:** tablas/endpoints nuevos, motor, historial de corridas, plantillas y AUD-01.
+**Fase 2 backend (2026-12-30):** tablas y endpoints nuevos creados en la migración 127 (pendiente de aplicar en Neon), repositorios `etl-fuentes`, `etl-corridas`, `etl-fragmentos` y `extraccion-automatica`, y cron de WhatsApp en `vercel.json`. Siguen pendientes el motor de extracción (determinista/LLM/OCR), la aplicación de `fragmento`/`plantilla`, la carga de `legacy.dim_redaccion` y AUD-01.
 
 ---
 
@@ -278,8 +292,8 @@ Endpoints Fase 2: `GET/POST/PATCH/DELETE /api/v1/etl/fuentes`, `POST /api/v1/etl
 | `compromiso` | `/entrada/procesar/compromiso` | Compromiso en prosa | `core.compromisos`, `core.hitos_compromiso` | `compromiso-panel`, `app-ia-documento` (sin uso) | existe |
 | `actor` | `/entrada/procesar/actor` | Lista de asistencia/padrón | `core.actores` | `app-lista-asistencia`, `app-importar-panel` | existe |
 | `matriz` | `/entrada/procesar/matriz` | Excel | `core.compromisos`, `core.hitos_compromiso` | `app-matriz-equipo` (sin uso), `app-importar-panel`, `matriz-conflictividad` | parcial |
-| `fragmento` | `/entrada/procesar/fragmento` | Documento largo | `core.documento_fragmento` | — | **bloqueado** (tabla no existe) |
-| `plantilla` | `/entrada/procesar/plantilla` | Plantilla | `legacy.dim_redaccion` | `clima-social-plantilla`, `alerta-plantilla` | 51 filas (mapeadas a `core.documentos`) |
+| `fragmento` | `/entrada/procesar/fragmento` | Documento largo | `core.documento_fragmento` | `GET/POST /api/v1/etl/fragmentos` | tabla creada en 127; aplicación automática bloqueada (`NO_IMPLEMENTADO`) |
+| `plantilla` | `/entrada/procesar/plantilla` | Plantilla | `legacy.dim_redaccion` | `clima-social-plantilla`, `alerta-plantilla` | 51 filas (mapeadas a `core.documentos`); aplicación automática bloqueada (`NO_IMPLEMENTADO`) |
 
 ---
 
@@ -293,7 +307,7 @@ Endpoints Fase 2: `GET/POST/PATCH/DELETE /api/v1/etl/fuentes`, `POST /api/v1/etl
 | SVC-04 | Sistema anterior (Sheets + Apps Script) | Dic. (precarga) | Copia de registros | — (datos en `legacy`) | `legacy.*` |
 | SVC-05 | Google Drive | Dic. | PDF y borradores | — (sin variables en el código) | Pendiente |
 | SVC-06 | Correo institucional (Gmail SMTP) | Dic. | Envíos con enlace | `GMAIL_USER`, `GMAIL_APP_PASSWORD`, `GMAIL_FROM_NAME` | `lib/mail/gmail.ts` |
-| SVC-07 | WhatsApp | Dic. (acotado) | Mandatos, alertas, mensajes de campo | `WAHA_URL`, `WAHA_SESSION`, `WAHA_API_KEY` (implementación actual vía WAHA; la ERS cita WhatsApp Cloud API) | `lib/extraccion/waha.ts`, `features/extraccion` |
+| SVC-07 | WhatsApp | Dic. (acotado) | Mandatos, alertas, mensajes de campo | `WAHA_URL`, `WAHA_SESSION`, `WAHA_API_KEY` (implementación actual vía WAHA; la ERS cita WhatsApp Cloud API) | `lib/extraccion/config.ts`, `lib/extraccion/waha.ts`, `scripts/extractores_automaticos/whatsapp/wsp.py`, `features/extraccion` |
 | SVC-08 | SMS | 2027 | Avisos de crisis | — | — |
 | SVC-09 | Identidad institucional | Dic. | Login/SSO | — (pendiente; hoy login DNI+clave) | `layouts/acceso` |
 | SVC-10 | Power BI | Dic. | Tableros | — (externo) | — |
@@ -306,7 +320,7 @@ Endpoints Fase 2: `GET/POST/PATCH/DELETE /api/v1/etl/fuentes`, `POST /api/v1/etl
 
 **Conexiones internas de datos** (no son servicios externos, pero se configuran en `.env`):
 - **Neon / PostgreSQL**: `APP_DATABASE_URL` (runtime, rol `avisa_api`), `NEON_OWNER_URL` (migraciones/scripts), `DATABASE_URL` (Postgres local), `APP_DB_POOL_MAX`.
-- **Cron**: `CRON_SECRET` para `/api/v1/pesca/sincronizar`.
+- **Cron**: `CRON_SECRET` para `/api/v1/pesca/sincronizar` y `/api/v1/extraccion/whatsapp/sincronizar`.
 - **OCR/extracción**: `AVISA_OCR_ENDPOINT` (`POST {mime, contenidoBase64} → {texto}`), `AVISA_EXTRACCION_URL` (`POST` de imagen/archivo → asistentes).
 
 ---
@@ -379,7 +393,7 @@ NODE_ENV=development
 - **`APP_DATABASE_URL` vs `NEON_OWNER_URL`**: la API usa `APP_DATABASE_URL` con el rol `avisa_api` (RLS activa). `NEON_OWNER_URL` solo lo usan los scripts de migración (`scripts/_aplicar_migraciones.mjs`); nunca debe estar en el runtime.
 - **`APP_CRYPTO_KEY`**: 32 bytes en base64; cifra PII y secretos de `avisa.extraccion_config`. Sin ella, guardar/leer secretos responde `503 CRYPTO_NO_DISPONIBLE`.
 - **`APP_SESSION_SECRET`**: firma HMAC-SHA256 de la cookie de sesión; mínimo 32 caracteres.
-- **`CRON_SECRET`**: Vercel Cron lo envía como `Authorization: Bearer $CRON_SECRET` a `/api/v1/pesca/sincronizar`.
+- **`CRON_SECRET`**: Vercel Cron lo envía como `Authorization: Bearer $CRON_SECRET` a `/api/v1/pesca/sincronizar` y `/api/v1/extraccion/whatsapp/sincronizar`.
 - **`GMAIL_*` vs `GOOGLE_*`**: `GMAIL_USER`/`GMAIL_APP_PASSWORD` son solo para envío SMTP (`lib/mail/gmail.ts`); `GOOGLE_*` es OAuth2 para leer correo (Gmail API). No confundirlos.
 - **`WAHA_*`**: implementación actual de WhatsApp (WAHA, HTTP API). La ERS cita WhatsApp Cloud API (Meta Graph API); si se migra, las variables cambiarán.
 - **`AVISA_IA_*`**: si `AVISA_IA_API_KEY` está vacía, o `AVISA_IA_DETERMINISTA=1`, o `AVISA_IA_HABILITADA=0`, no se llama a ningún proveedor y se usa el motor determinista local. Para Gemini, apuntar `AVISA_IA_BASE_URL` al endpoint compatible con OpenAI de Gemini y `AVISA_IA_MODELO` al modelo correspondiente.
@@ -395,7 +409,7 @@ NODE_ENV=development
 
 - **Neon**: `APP_DATABASE_URL` (runtime) y `NEON_OWNER_URL` (migraciones). No intercambiarlas.
 - **Seguridad**: `APP_SESSION_SECRET` y `APP_CRYPTO_KEY` son obligatorias para sesión y PII.
-- **Cron**: `CRON_SECRET` para la sincronización de pesca mayorista.
+- **Cron**: `CRON_SECRET` para la sincronización de pesca mayorista y la extracción automática de WhatsApp.
 - **Correo**: `GMAIL_USER` + `GMAIL_APP_PASSWORD` (SMTP) y `GOOGLE_CLIENT_ID` + `GOOGLE_CLIENT_SECRET` + `GOOGLE_REFRESH_TOKEN` (Gmail API) son credenciales distintas.
 - **WhatsApp**: `WAHA_URL` + `WAHA_SESSION` + `WAHA_API_KEY`; la BD (`avisa.extraccion_config`) tiene prioridad sobre el `.env`.
 - **IA**: `AVISA_IA_API_KEY` es opcional; sin ella todo funciona con el motor determinista.

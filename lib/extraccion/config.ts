@@ -6,6 +6,12 @@
  * `lib/db/repos/extraccion.ts` para que las pruebas con
  * `node --experimental-strip-types --test` no necesiten conexión ni cargar
  * Next.
+ *
+ * Es el único lector de `WAHA_URL`, `WAHA_SESSION` y `WAHA_API_KEY` en la API
+ * (respaldo de entorno; `avisa.extraccion_config` tiene prioridad). El otro
+ * lector es el CLI `scripts/extractores_automaticos/whatsapp/wsp.py`. No
+ * dupliques esta lectura en el backend: reutiliza `resolverConfiguracion` /
+ * `leerConfiguracionWhatsapp`.
  */
 
 export type OrigenConfig = "bd" | "entorno" | "mixto" | "ninguno";

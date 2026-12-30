@@ -77,7 +77,8 @@ Claves históricas fuera de la serie numérica, también aplicadas:
 
 ### 2.2 Pendientes de aplicar
 
-No hay migraciones pendientes de aplicar.
+Pendientes de aplicar: `126_cadencia_vacia_cero_null` y
+`127_extractores_automaticos_2026_12_30`.
 
 > **Compromisos de tres clases (28/12/2026).** La
 > `114_compromisos_tres_clases` se aplicó en Neon. Verificado: catálogo de 5
@@ -181,7 +182,14 @@ No hay migraciones pendientes de aplicar.
 > amplía los CHECK de `cadencia_meses` (0–10) y `cadencia_dias` (0–21) para
 > admitir 0 como «sin cadencia» y recrea
 > `analytics.vw_compromisos_alertas_actualizacion` para que NULL o 0 no
-> dispare alerta. **Pendiente de aplicar en Neon. Siguiente número libre: 127.**
+> dispare alerta. **Pendiente de aplicar en Neon.**
+>
+> **Extractores automáticos (30/12/2026).** La
+> `127_extractores_automaticos_2026_12_30` crea `core.fuente_autorizada`,
+> `core.documento_fragmento`, `core.etl_corrida`, `core.etl_propuesta` y
+> `avisa.extraccion_automatica`, con RLS forzada, comentarios y privilegios
+> para `avisa_app`/`avisa_api`. Aplicada en Neon
+> (`2026-12-30T21:20:10.332Z`). **Siguiente número libre: 128.**
 >
 > **Extensiones de compromisos (28/12/2026).** La
 > `115_compromisos_extensiones` se aplicó en Neon
