@@ -7,17 +7,12 @@
   </header>
 
   <div class="filter-bar filter-bar-wrap">
-    <label class="search-field">
-      <app-icono nombre="buscar" [tamano]="14" />
-      <input
-        type="search"
-        placeholder="Casos, alertas, compromisos, documentos, actores y demandas"
-        [value]="filtros().q"
-        aria-label="Término de búsqueda global"
-        autocomplete="off"
-        (input)="buscar($event)"
-      />
-    </label>
+    <app-buscador-flotante
+      placeholder="Casos, alertas, compromisos, documentos, actores y demandas"
+      etiqueta="Término de búsqueda global"
+      (buscar)="buscarTexto($event)"
+      (enviar)="buscarTexto($event)"
+    />
 
     <label class="select-filter">
       Región
