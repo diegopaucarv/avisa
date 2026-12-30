@@ -53,15 +53,16 @@ export class ExtractoresService {
     );
   }
 
-  sincronizarWhatsapp(): Promise<RespuestaSincronizar> {
+  /**
+   * Lanza la extracción manual. Devuelve el Observable para que la pantalla
+   * pueda cancelar la espera con «Detener extracción» (unsubscribe).
+   */
+  sincronizarWhatsapp$(): Observable<RespuestaSincronizar> {
     const params = new HttpParams().set('forzar', '1');
-    return this.pedir(
-      this.http.post<RespuestaSincronizar>(
-        urlApi('/v1/extraccion/whatsapp/sincronizar'),
-        null,
-        { params },
-      ),
-      'No se pudo ejecutar la extracción de WhatsApp.',
+    return this.http.post<RespuestaSincronizar>(
+      urlApi('/v1/extraccion/whatsapp/sincronizar'),
+      null,
+      { params },
     );
   }
 
