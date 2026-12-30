@@ -16,11 +16,13 @@ import {
   dividirLotes,
   mapearMensajesWaha,
   normalizarGrupos,
+  propuestasDeMensaje,
   resolverRango,
   validarConfigAutomatica,
   validarTipos,
   type ConfigAutomatica,
   type GrupoAutomatico,
+  type PropuestaWhatsapp,
   type TipoExtraccion,
 } from "../../extraccion/automatica.ts";
 import {
@@ -30,7 +32,7 @@ import {
 } from "../../extraccion/waha.ts";
 import { auditChange } from "../audit";
 import { ApiError } from "../errors";
-import { actualizarCorrida, crearCorrida } from "./etl-corridas";
+import { actualizarCorrida, crearCorrida, crearPropuestas } from "./etl-corridas";
 import {
   importarMensajes,
   leerConfiguracionWhatsapp,
@@ -180,7 +182,7 @@ export type DetalleGrupoWhatsapp = {
   id: string;
   nombre: string;
   mensajes: number;
-  importados: number;
+  propuestas: number;
   duplicados: number;
   truncado: boolean;
 };
@@ -196,7 +198,7 @@ export type ResumenExtraccionWhatsapp = {
   origen: "cron" | "manual";
   grupos: number;
   mensajes: number;
-  importados: number;
+  propuestas: number;
   duplicados: number;
   tipos: TipoExtraccion[];
   desde: string;
@@ -356,16 +358,29 @@ export async function importarExtraccionWhatsapp(
 
   const loteId = randomUUID();
   let totalMensajes = 0;
-  let totalImportados = 0;
+  let totalPropuestas = 0;
   let totalDuplicados = 0;
+  let totalMensajesImportados = 0;
+  let totalMensajesDuplicados = 0;
   const errores: ErrorGrupoWhatsapp[] = [...extraido.errores];
   const detalleGrupos: DetalleGrupoWhatsapp[] = [];
+
+  // Propuestas ya existentes (de cualquier corrida) para no duplicar el mismo
+  // mensaje en el mismo punto al repetir la extracción.
+  const existentes = await client.query<{ punto: string; mensaje_id: string }>(
+    `select punto, datos_json->>'mensajeId' as mensaje_id
+       from core.etl_propuesta
+      where datos_json ? 'mensajeId'`,
+  );
+  const vistos = new Set(
+    existentes.rows.map((fila) => `${fila.punto}:${fila.mensaje_id}`),
+  );
 
   for (const item of extraido.grupos) {
     await client.query("savepoint sp_grupo_whatsapp");
     try {
       let importados = 0;
-      let duplicados = 0;
+      let duplicadosMensajes = 0;
       for (const lote of dividirLotes(item.mensajes, 200)) {
         const res = await importarMensajes(
           client,
@@ -379,19 +394,44 @@ export async function importarExtraccionWhatsapp(
           },
         );
         importados += res.importados;
-        duplicados += res.duplicados;
+        duplicadosMensajes += res.duplicados;
+      }
+
+      // Propuestas del grupo: una por mensaje y tipo elegido, sin repetir las
+      // que ya existen para el mismo punto y mensaje.
+      const propuestasGrupo: PropuestaWhatsapp[] = item.mensajes.flatMap(
+        (mensaje) => propuestasDeMensaje(mensaje, item.grupo, config.tipos),
+      );
+      const nuevas: PropuestaWhatsapp[] = [];
+      let duplicadas = 0;
+      for (const propuesta of propuestasGrupo) {
+        const clave = `${propuesta.punto}:${String(propuesta.datosJson.mensajeId ?? "")}`;
+        if (vistos.has(clave)) {
+          duplicadas += 1;
+          continue;
+        }
+        vistos.add(clave);
+        nuevas.push(propuesta);
+      }
+      for (const lote of dividirLotes(nuevas, 500)) {
+        await crearPropuestas(client, session, {
+          corridaId: corrida.id,
+          propuestas: lote,
+        });
       }
       await client.query("release savepoint sp_grupo_whatsapp");
 
       totalMensajes += item.mensajes.length;
-      totalImportados += importados;
-      totalDuplicados += duplicados;
+      totalPropuestas += nuevas.length;
+      totalDuplicados += duplicadas;
+      totalMensajesImportados += importados;
+      totalMensajesDuplicados += duplicadosMensajes;
       detalleGrupos.push({
         id: item.grupo.id,
         nombre: item.grupo.nombre,
         mensajes: item.mensajes.length,
-        importados,
-        duplicados,
+        propuestas: nuevas.length,
+        duplicados: duplicadas,
         truncado: item.truncado,
       });
     } catch (error) {
@@ -411,7 +451,7 @@ export async function importarExtraccionWhatsapp(
         id: item.grupo.id,
         nombre: item.grupo.nombre,
         mensajes: 0,
-        importados: 0,
+        propuestas: 0,
         duplicados: 0,
         truncado: false,
       });
@@ -423,7 +463,7 @@ export async function importarExtraccionWhatsapp(
       id: error.grupoId,
       nombre: error.grupoNombre,
       mensajes: 0,
-      importados: 0,
+      propuestas: 0,
       duplicados: 0,
       truncado: false,
     });
@@ -444,8 +484,10 @@ export async function importarExtraccionWhatsapp(
       ...corrida.payloadJson,
       resultado: {
         mensajes: totalMensajes,
-        importados: totalImportados,
+        propuestas: totalPropuestas,
         duplicados: totalDuplicados,
+        mensajesImportados: totalMensajesImportados,
+        mensajesDuplicados: totalMensajesDuplicados,
         errores: errores.length,
       },
     },
@@ -469,7 +511,7 @@ export async function importarExtraccionWhatsapp(
     origen: opciones.origen,
     grupos: config.grupos.length,
     mensajes: totalMensajes,
-    importados: totalImportados,
+    propuestas: totalPropuestas,
     duplicados: totalDuplicados,
     tipos: config.tipos,
     desde: rango.desde,

@@ -238,7 +238,7 @@
               Corrida <code class="extractor-codigo">{{ resumen.corridaId }}</code> ·
               {{ resumen.grupos }} grupo(s) ·
               {{ resumen.mensajes }} mensajes ·
-              {{ resumen.importados }} importados ·
+              {{ resumen.propuestas }} propuestas ·
               {{ resumen.duplicados }} duplicados ·
               {{ resumen.errores.length }} error(es).
             </p>
@@ -374,12 +374,46 @@
       [filas]="corridas()"
       [cargando]="cargandoCorridas()"
       claveFila="id"
+      [clicable]="true"
       vacio="No hay corridas registradas para este extractor."
+      (filaClic)="seleccionarCorrida($event)"
     >
       <ng-template appCeldaTabla="estado" let-fila>
         <span [class]="'extractor-badge ' + claseEstadoCorrida(fila.estado)">
           {{ etiquetaEstadoCorrida(fila.estado) }}
         </span>
+      </ng-template>
+
+      <ng-template appCeldaTabla="acciones" let-fila>
+        <div class="extractor-acciones-fila">
+          @if (corridaAEliminar() === idDeFila(fila)) {
+            <button
+              type="button"
+              class="button-secondary extractor-mini"
+              [disabled]="!puedeEditar()"
+              (click)="confirmarEliminarCorrida(fila); $event.stopPropagation()"
+            >
+              ¿Eliminar?
+            </button>
+            <button
+              type="button"
+              class="button-secondary extractor-mini"
+              (click)="cancelarEliminarCorrida(); $event.stopPropagation()"
+            >
+              Cancelar
+            </button>
+          } @else {
+            <button
+              type="button"
+              class="button-secondary extractor-mini"
+              [disabled]="!puedeEditar()"
+              [attr.title]="!puedeEditar() ? 'Su rol no permite eliminar corridas.' : null"
+              (click)="pedirEliminarCorrida(fila); $event.stopPropagation()"
+            >
+              Eliminar
+            </button>
+          }
+        </div>
       </ng-template>
     </app-tabla>
 
@@ -406,10 +440,18 @@
           class="button-primary"
           [disabled]="!puedeAplicar()"
           [attr.title]="tituloAplicar()"
-          (click)="aplicarAceptadas()"
+          (click)="aplicarSeleccionadas()"
         >
           <app-icono nombre="check" [tamano]="14" />
-          {{ aplicando() ? 'Aplicando…' : 'Aplicar aceptadas' }}
+          {{ aplicando() ? 'Aplicando…' : 'Aplicar seleccionadas' }}
+        </button>
+        <button
+          type="button"
+          class="button-secondary"
+          [disabled]="!puedeEditar() || idsSeleccionadas().length === 0"
+          (click)="descartarSeleccionadas()"
+        >
+          Descartar seleccionadas
         </button>
         <button type="button" class="button-secondary" (click)="cargarPropuestas()">
           <app-icono nombre="reloj-mas" [tamano]="14" />
@@ -444,11 +486,24 @@
       </div>
     }
 
+    @if (corridaSeleccionada(); as corrida) {
+      <p class="form-hint">
+        Mostrando las propuestas de la corrida
+        <code class="extractor-codigo">{{ corrida.id }}</code>.
+        <button type="button" class="link-button" (click)="limpiarCorridaSeleccionada()">
+          Ver todas
+        </button>
+      </p>
+    }
+
     <app-tabla
       [columnas]="columnasPropuestas"
       [filas]="propuestas()"
       [cargando]="cargandoPropuestas()"
       claveFila="id"
+      [seleccionable]="true"
+      [seleccion]="propuestasSeleccionadas()"
+      (seleccionCambio)="propuestasSeleccionadas.set($event)"
       vacio="No hay propuestas pendientes para este extractor."
     >
       <ng-template appCeldaTabla="tablaDestino" let-fila>
@@ -500,6 +555,24 @@
               Descartar
             </button>
           }
+          <button
+            type="button"
+            class="button-secondary extractor-mini"
+            [disabled]="!puedeEditar()"
+            [attr.title]="!puedeEditar() ? 'Su rol no permite editar propuestas.' : null"
+            (click)="abrirEdicionPropuesta(fila)"
+          >
+            Editar
+          </button>
+          <button
+            type="button"
+            class="button-secondary extractor-mini"
+            [disabled]="!puedeEditar()"
+            [attr.title]="!puedeEditar() ? 'Su rol no permite eliminar propuestas.' : null"
+            (click)="eliminarPropuesta(fila)"
+          >
+            Eliminar
+          </button>
         </div>
       </ng-template>
     </app-tabla>
@@ -514,4 +587,48 @@
       />
     }
   </section>
+
+  @if (propuestaEditando(); as propuesta) {
+    <app-modal-panel
+      variante="drawer"
+      tamano="normal"
+      titulo="Editar propuesta"
+      subtitulo="Ajuste los datos antes de aplicar la propuesta."
+      [codigo]="propuesta.punto"
+      (cerrar)="cerrarEdicionPropuesta()"
+    >
+      <div class="form-field">
+        <label class="form-label" for="propuesta-datos">Datos JSON</label>
+        <textarea
+          id="propuesta-datos"
+          class="form-textarea"
+          rows="14"
+          [value]="datosEditando()"
+          (input)="alEditarDatos($event)"
+        ></textarea>
+        <span class="form-hint">Edite los campos de la propuesta; se guardan como JSON.</span>
+      </div>
+      @if (errorEdicion(); as error) {
+        <p class="form-error" role="alert">{{ error }}</p>
+      }
+      <div class="extractor-acciones" modal-pie>
+        <button
+          type="button"
+          class="button-primary"
+          [disabled]="guardandoEdicion()"
+          (click)="guardarEdicionPropuesta()"
+        >
+          {{ guardandoEdicion() ? 'Guardando…' : 'Guardar' }}
+        </button>
+        <button
+          type="button"
+          class="button-secondary"
+          [disabled]="guardandoEdicion()"
+          (click)="cerrarEdicionPropuesta()"
+        >
+          Cancelar
+        </button>
+      </div>
+    </app-modal-panel>
+  }
 </section>

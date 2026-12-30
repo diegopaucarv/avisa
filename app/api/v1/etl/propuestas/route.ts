@@ -30,6 +30,7 @@ export async function GET(request: Request) {
       (client) =>
         listarPropuestas(client, {
           corridaId: params.get("corridaId") ?? undefined,
+          corridaPunto: params.get("corridaPunto") ?? undefined,
           estado: params.get("estado") ?? undefined,
           punto: params.get("punto") ?? undefined,
           page,

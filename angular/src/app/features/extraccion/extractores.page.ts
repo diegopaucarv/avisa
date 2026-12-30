@@ -29,9 +29,11 @@ import {
   RangoFechasComponent,
   type RangoFechas,
 } from '../../shared/ui/rango-fechas.component';
+import { ModalPanelComponent } from '../../shared/ui/modal-panel.component';
 import {
   CeldaTablaDirectiva,
   TablaComponent,
+  type ClicFila,
   type ColumnaTabla,
   type FilaTabla,
 } from '../../shared/ui/tabla.component';
@@ -185,6 +187,7 @@ function formatearConfianza(valor: unknown): string {
     RangoFechasComponent,
     TablaComponent,
     CeldaTablaDirectiva,
+    ModalPanelComponent,
   ],
   templateUrl: './extractores.page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -625,6 +628,17 @@ export class ExtractoresPage implements OnInit, OnDestroy {
   readonly aplicando = signal(false);
   readonly errorPropuestasAccion = signal<string | null>(null);
   readonly resultadoAplicacion = signal<RespuestaAplicar | null>(null);
+  /** Propuestas marcadas en la tabla para aplicar/descartar en lote. */
+  readonly propuestasSeleccionadas = signal<readonly string[]>([]);
+  /** Corrida seleccionada en el historial; filtra las propuestas. */
+  readonly corridaSeleccionada = signal<CorridaEtl | null>(null);
+  /** Corrida pendiente de confirmar eliminación (confirmación en línea). */
+  readonly corridaAEliminar = signal<string | null>(null);
+  /** Propuesta en edición y su JSON en texto. */
+  readonly propuestaEditando = signal<PropuestaEtl | null>(null);
+  readonly datosEditando = signal('');
+  readonly guardandoEdicion = signal(false);
+  readonly errorEdicion = signal<string | null>(null);
 
   /* ── Fuentes autorizadas (normativas) ──────────────────────────────────── */
 
@@ -745,21 +759,17 @@ export class ExtractoresPage implements OnInit, OnDestroy {
     this.extractor() === 'normativas' ? (this.corridas()[0] ?? null) : null,
   );
 
-  readonly idsAceptadas = computed(() =>
-    this.propuestas()
-      .filter((propuesta) => propuesta.estado === 'aceptada')
-      .map((propuesta) => propuesta.id),
-  );
+  readonly idsSeleccionadas = computed(() => [...this.propuestasSeleccionadas()]);
 
   readonly puedeAplicar = computed(
-    () => this.puedeEditar() && !this.aplicando() && this.idsAceptadas().length > 0,
+    () => this.puedeEditar() && !this.aplicando() && this.idsSeleccionadas().length > 0,
   );
 
   readonly tituloAplicar = computed(() => {
     if (!this.puedeEditar()) return 'Su rol no permite aplicar propuestas.';
     if (this.aplicando()) return 'Aplicando…';
-    if (this.idsAceptadas().length === 0) {
-      return 'Acepte al menos una propuesta para aplicarla.';
+    if (this.idsSeleccionadas().length === 0) {
+      return 'Seleccione al menos una propuesta para aplicarla.';
     }
     return null;
   });
@@ -779,6 +789,7 @@ export class ExtractoresPage implements OnInit, OnDestroy {
     { clave: 'propuestas', titulo: 'Propuestas', alineacion: 'derecha' },
     { clave: 'aceptadas', titulo: 'Aceptadas', alineacion: 'derecha' },
     { clave: 'descartadas', titulo: 'Descartadas', alineacion: 'derecha' },
+    { clave: 'acciones', titulo: 'Acciones' },
   ];
 
   readonly columnasPropuestas: readonly ColumnaTabla[] = [
@@ -927,7 +938,8 @@ export class ExtractoresPage implements OnInit, OnDestroy {
     try {
       const respuesta = await this.servicio.listarPropuestas({
         estado: 'pendiente',
-        punto: extractor,
+        corridaPunto: extractor,
+        corridaId: this.corridaSeleccionada()?.id,
         pagina: this.paginaPropuestas(),
         tamano: this.tamanoPropuestas(),
       });
@@ -1067,7 +1079,7 @@ export class ExtractoresPage implements OnInit, OnDestroy {
           const resumen = resultado as ResumenSincronizacion;
           this.avisos.exito(
             'Extracción completada',
-            `${resumen.importados} importados · ${resumen.duplicados} duplicados · ${resumen.errores.length} error(es).`,
+            `${resumen.propuestas} propuestas · ${resumen.duplicados} duplicados · ${resumen.errores.length} error(es).`,
           );
         }
         void Promise.all([
@@ -1188,15 +1200,16 @@ export class ExtractoresPage implements OnInit, OnDestroy {
     }
   }
 
-  async aplicarAceptadas(): Promise<void> {
+  async aplicarSeleccionadas(): Promise<void> {
     if (!this.puedeAplicar()) return;
-    const ids = this.idsAceptadas();
+    const ids = this.idsSeleccionadas();
     this.aplicando.set(true);
     this.errorPropuestasAccion.set(null);
     this.resultadoAplicacion.set(null);
     try {
       const resultado = await this.servicio.aplicarPropuestas({ ids });
       this.resultadoAplicacion.set(resultado);
+      this.propuestasSeleccionadas.set([]);
       if (resultado.errores > 0) {
         this.avisos.error(
           'Aplicación con errores',
@@ -1219,6 +1232,142 @@ export class ExtractoresPage implements OnInit, OnDestroy {
       );
     } finally {
       this.aplicando.set(false);
+    }
+  }
+
+  async descartarSeleccionadas(): Promise<void> {
+    const ids = this.idsSeleccionadas();
+    if (!this.puedeEditar() || ids.length === 0) return;
+    this.errorPropuestasAccion.set(null);
+    try {
+      for (const id of ids) {
+        await this.servicio.actualizarPropuesta(id, { estado: 'descartada' });
+      }
+      this.propuestasSeleccionadas.set([]);
+      this.avisos.exito(
+        'Propuestas descartadas',
+        `${ids.length} propuesta(s) descartada(s).`,
+      );
+      await Promise.all([this.cargarPropuestas(), this.cargarCorridas()]);
+    } catch (error) {
+      const api = aErrorApi(error);
+      this.errorPropuestasAccion.set(api.message);
+      this.avisos.error(
+        'No se pudieron descartar las propuestas',
+        api.message,
+        api.codigo,
+      );
+    }
+  }
+
+  async eliminarPropuesta(fila: FilaTabla): Promise<void> {
+    if (!this.puedeEditar()) return;
+    const propuesta = fila as unknown as PropuestaEtl;
+    this.errorPropuestasAccion.set(null);
+    try {
+      await this.servicio.eliminarPropuesta(propuesta.id);
+      this.propuestasSeleccionadas.update((ids) => ids.filter((id) => id !== propuesta.id));
+      this.avisos.exito('Propuesta eliminada', 'La propuesta se eliminó de la corrida.');
+      await Promise.all([this.cargarPropuestas(), this.cargarCorridas()]);
+    } catch (error) {
+      const api = aErrorApi(error);
+      this.errorPropuestasAccion.set(api.message);
+      this.avisos.error(
+        'No se pudo eliminar la propuesta',
+        api.message,
+        api.codigo,
+      );
+    }
+  }
+
+  seleccionarCorrida(evento: ClicFila): void {
+    const corrida = evento.fila as unknown as CorridaEtl;
+    this.corridaSeleccionada.set(corrida);
+    this.paginaPropuestas.set(1);
+    this.propuestasSeleccionadas.set([]);
+    void this.cargarPropuestas();
+  }
+
+  limpiarCorridaSeleccionada(): void {
+    this.corridaSeleccionada.set(null);
+    this.paginaPropuestas.set(1);
+    this.propuestasSeleccionadas.set([]);
+    void this.cargarPropuestas();
+  }
+
+  pedirEliminarCorrida(fila: FilaTabla): void {
+    this.corridaAEliminar.set(this.idDeFila(fila));
+  }
+
+  cancelarEliminarCorrida(): void {
+    this.corridaAEliminar.set(null);
+  }
+
+  async confirmarEliminarCorrida(fila: FilaTabla): Promise<void> {
+    if (!this.puedeEditar()) return;
+    const id = this.idDeFila(fila);
+    this.corridaAEliminar.set(null);
+    try {
+      await this.servicio.eliminarCorrida(id);
+      if (this.corridaSeleccionada()?.id === id) this.corridaSeleccionada.set(null);
+      this.avisos.exito('Corrida eliminada', 'La corrida y sus propuestas se eliminaron.');
+      await Promise.all([this.cargarCorridas(), this.cargarPropuestas()]);
+    } catch (error) {
+      const api = aErrorApi(error);
+      this.errorCorridas.set(api);
+      this.avisos.error(
+        'No se pudo eliminar la corrida',
+        api.message,
+        api.codigo,
+      );
+    }
+  }
+
+  abrirEdicionPropuesta(fila: FilaTabla): void {
+    if (!this.puedeEditar()) return;
+    const propuesta = fila as unknown as PropuestaEtl;
+    this.propuestaEditando.set(propuesta);
+    this.datosEditando.set(JSON.stringify(propuesta.datosJson, null, 2));
+    this.errorEdicion.set(null);
+  }
+
+  cerrarEdicionPropuesta(): void {
+    if (this.guardandoEdicion()) return;
+    this.propuestaEditando.set(null);
+    this.errorEdicion.set(null);
+  }
+
+  alEditarDatos(evento: Event): void {
+    this.datosEditando.set((evento.target as HTMLTextAreaElement).value);
+  }
+
+  async guardarEdicionPropuesta(): Promise<void> {
+    const propuesta = this.propuestaEditando();
+    if (!propuesta || this.guardandoEdicion()) return;
+    let datos: Record<string, unknown>;
+    try {
+      const parsed: unknown = JSON.parse(this.datosEditando());
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+        this.errorEdicion.set('Los datos deben ser un objeto JSON.');
+        return;
+      }
+      datos = parsed as Record<string, unknown>;
+    } catch {
+      this.errorEdicion.set('El JSON no es válido.');
+      return;
+    }
+    this.guardandoEdicion.set(true);
+    this.errorEdicion.set(null);
+    try {
+      await this.servicio.actualizarPropuesta(propuesta.id, { datosJson: datos });
+      this.propuestaEditando.set(null);
+      this.avisos.exito('Propuesta actualizada', 'Los datos de la propuesta se guardaron.');
+      await this.cargarPropuestas();
+    } catch (error) {
+      const api = aErrorApi(error);
+      this.errorEdicion.set(api.message);
+    } finally {
+      this.guardandoEdicion.set(false);
     }
   }
 

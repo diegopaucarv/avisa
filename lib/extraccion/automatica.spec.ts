@@ -9,6 +9,7 @@ import {
   dividirLotes,
   mapearMensajesWaha,
   normalizarGrupos,
+  propuestasDeMensaje,
   resolverRango,
   validarConfigAutomatica,
   validarTipos,
@@ -218,4 +219,45 @@ test("dividirLotes parte en bloques del tamaño pedido", () => {
   assert.deepEqual(dividirLotes([1, 2, 3, 4, 5], 2), [[1, 2], [3, 4], [5]]);
   assert.deepEqual(dividirLotes([], 2), []);
   assert.deepEqual(dividirLotes([1, 2], 0), [[1], [2]]);
+});
+
+test("propuestasDeMensaje mapea cada tipo a su punto ETL y tabla destino", () => {
+  const mensaje = {
+    id: "msg-1",
+    fecha: "2026-12-30T12:00:00.000Z",
+    autor: "Ana",
+    texto: "Paro en la caleta\nDetalle del paro",
+    tieneAdjuntos: false,
+    payload: {},
+  };
+  const grupo = { id: "1203630@g.us", nombre: "Mesa Piura" };
+  const propuestas = propuestasDeMensaje(mensaje, grupo, [
+    "alertas_tempranas",
+    "climas_sociales",
+    "compromisos",
+    "actas",
+    "listas_asistencia",
+    "normativas",
+  ]);
+
+  assert.equal(propuestas.length, 6);
+  assert.deepEqual(
+    propuestas.map((p) => [p.punto, p.tablaDestino]),
+    [
+      ["alerta", "core.alertas_tempranas"],
+      ["documento", "core.documentos"],
+      ["compromiso", "core.compromisos"],
+      ["acta", "core.reuniones_dialogo"],
+      ["actor", "core.actores"],
+      ["documento", "core.documentos"],
+    ],
+  );
+  const alerta = propuestas[0].datosJson;
+  assert.equal(alerta.tipoExtraccion, "alertas_tempranas");
+  assert.equal(alerta.mensajeId, "msg-1");
+  assert.equal(alerta.titulo, "Paro en la caleta");
+  assert.equal(alerta.situacionActual, mensaje.texto);
+  assert.equal(alerta.grupoNombre, "Mesa Piura");
+  assert.equal(propuestas[1].datosJson.tipo, "clima_social_general");
+  assert.equal(propuestas[5].datosJson.tipo, "otro");
 });
