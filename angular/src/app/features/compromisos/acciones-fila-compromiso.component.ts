@@ -90,7 +90,7 @@ type UbicacionMenu = { top: number; left: number; ancho: number };
       padding: 4px;
       border: 1px solid #dce3e8;
       border-radius: 10px;
-      background: #fff;
+      background: var(--paper);
       box-shadow: 0 10px 30px rgb(26 43 62 / 14%);
       max-height: calc(100vh - 16px);
       overflow-y: auto;

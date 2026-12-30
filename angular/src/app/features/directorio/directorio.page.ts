@@ -46,7 +46,7 @@ import { IconoComponent } from '../../shared/ui/icono.component';
       padding: 18px 16px;
       border: 1px solid var(--line);
       border-radius: 10px;
-      background: #fff;
+      background: var(--paper);
       color: inherit;
       text-decoration: none;
       transition:

@@ -126,7 +126,7 @@ function formularioVacio(): FormularioTarjeta {
       padding: 1px 7px;
       border: 1px solid var(--line);
       border-radius: 999px;
-      background: #fff;
+      background: var(--paper);
       color: var(--muted);
       font-size: 11px;
       font-variant-numeric: tabular-nums;
@@ -159,7 +159,7 @@ function formularioVacio(): FormularioTarjeta {
       padding: 10px;
       border: 1px solid #dfe4ea;
       border-radius: 8px;
-      background: #fff;
+      background: var(--paper);
       box-shadow: 0 1px 1px rgba(17, 32, 45, 0.04);
     }
 
@@ -313,7 +313,7 @@ function formularioVacio(): FormularioTarjeta {
       padding: 3px 7px;
       border: 1px solid var(--line);
       border-radius: 5px;
-      background: #fff;
+      background: var(--paper);
       color: var(--muted);
       font: inherit;
       font-size: 10px;
@@ -370,7 +370,7 @@ function formularioVacio(): FormularioTarjeta {
       padding: 4px 7px;
       border: 1px solid #dce3e8;
       border-radius: 5px;
-      background: #fff;
+      background: var(--paper);
       color: var(--ink);
       font: inherit;
       font-size: 11px;
@@ -406,7 +406,7 @@ function formularioVacio(): FormularioTarjeta {
       padding: 3px 7px;
       border: 1px solid var(--line);
       border-radius: 5px;
-      background: #fff;
+      background: var(--paper);
       color: var(--muted);
       font: inherit;
       font-size: 10px;

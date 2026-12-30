@@ -223,7 +223,7 @@ const CATALOGOS_VACIOS: CatalogosAlta = {
       padding: 6px 8px;
       border: 1px solid #dbe3ea;
       border-radius: 6px;
-      background: #fff;
+      background: var(--paper);
       text-align: left;
     }
 
@@ -293,7 +293,7 @@ const CATALOGOS_VACIOS: CatalogosAlta = {
       padding: 8px 9px;
       border: 1px solid #e6e0cd;
       border-radius: 6px;
-      background: #fff;
+      background: var(--paper);
     }
 
     .duplicado-item.descartado {
@@ -330,7 +330,7 @@ const CATALOGOS_VACIOS: CatalogosAlta = {
       padding: 1px 7px;
       border: 1px solid #e8d3a3;
       border-radius: 10px;
-      background: #fff;
+      background: var(--paper);
       color: #7a5a16;
       font-size: 11.5px;
       font-weight: 600;

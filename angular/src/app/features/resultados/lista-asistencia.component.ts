@@ -565,7 +565,7 @@ type Fila = {
       overflow-y: auto;
       border: 1px solid var(--line, #e6ebef);
       border-radius: 8px;
-      background: #fff;
+      background: var(--paper);
     }
 
     .la-opcion {
@@ -839,7 +839,7 @@ type Fila = {
       padding: 4px 6px;
       border: 1px solid var(--line, #e6ebef);
       border-radius: 6px;
-      background: #fff;
+      background: var(--paper);
       color: var(--ink-2, #33475b);
       font: inherit;
       font-size: 11.5px;

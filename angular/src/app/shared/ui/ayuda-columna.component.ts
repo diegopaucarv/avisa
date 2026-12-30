@@ -74,7 +74,7 @@ import { AyudasService } from '../../core/ayudas/ayudas.service';
       padding: 9px 11px;
       border: 1px solid #dfe6ed;
       border-radius: 8px;
-      background: #fff;
+      background: var(--paper);
       box-shadow:
         0 16px 34px -14px rgba(16, 38, 58, 0.34),
         0 2px 6px rgba(16, 38, 58, 0.08);

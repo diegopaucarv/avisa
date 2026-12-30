@@ -16,10 +16,10 @@ import {
 
 import { firstValueFrom } from 'rxjs';
 
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 
 import { urlApi } from '../../core/config/entorno';
-import { urlConParametros } from '../../core/http/coleccion';
+import { normalizarColeccion, urlConParametros } from '../../core/http/coleccion';
 import { consulta } from '../../core/http/consulta';
 import { aErrorApi, type ErrorApi } from '../../core/http/errores';
 import {
@@ -32,7 +32,19 @@ import {
 import type { Riesgo } from '../../dominio/modelos';
 import { AdjuntosPanelComponent } from '../../shared/ui/adjuntos-panel.component';
 import { BotonAccionComponent } from '../../shared/ui/boton-accion.component';
+import {
+  BuscadorEntidadComponent,
+  type OpcionEntidadVinculo,
+} from '../../shared/ui/buscador-entidad.component';
 import { IconoComponent } from '../../shared/ui/icono.component';
+import {
+  SeccionVinculosComponent,
+  type ItemVinculoSeccion,
+} from '../../shared/ui/seccion-vinculos.component';
+import type {
+  TipoEntidadVinculo,
+  VinculoEntidad,
+} from '../../shared/ui/vinculo-entidad.component';
 import { esDialogoSuperior, salirModal } from '../../shared/ui/modal-salida';
 import {
   TerritorioBuscadorComponent,
@@ -66,7 +78,7 @@ import {
   type CandidatoDuplicadoAlerta,
   type CriterioDuplicadoAlerta,
 } from './alerta-duplicados.mapeo';
-import { CasoComboboxComponent } from './caso-combobox.component';
+import { aMesa } from '../mesas/mesa.mapeo';
 import {
   casoVinculadoDesde,
   leerCasoVinculado,
@@ -266,7 +278,8 @@ function claveProvincia(nombre: string): number {
     RouterLink,
     TerritorioBuscadorComponent,
     AdjuntosPanelComponent,
-    CasoComboboxComponent,
+    SeccionVinculosComponent,
+    BuscadorEntidadComponent,
   ],
   templateUrl: './alerta-panel.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -383,7 +396,17 @@ function claveProvincia(nombre: string): number {
       padding: 14px 15px;
       border: 1px solid #e8edf1;
       border-radius: 11px;
-      background: #fff;
+      background: var(--paper);
+    }
+
+    .vinculos-buscador {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--paper);
     }
 
     .alerta-form h3 {
@@ -418,7 +441,7 @@ function claveProvincia(nombre: string): number {
       padding: 14px 15px;
       border: 1px solid #e8edf1;
       border-radius: 11px;
-      background: #fff;
+      background: var(--paper);
     }
 
     .alerta-seccion p {
@@ -605,7 +628,7 @@ function claveProvincia(nombre: string): number {
       padding: 5px 10px;
       border: 1px dashed #c8d6e4;
       border-radius: 7px;
-      background: #fff;
+      background: var(--paper);
       color: #1f5597;
       font: inherit;
       font-size: 12.5px;
@@ -656,7 +679,7 @@ function claveProvincia(nombre: string): number {
       padding: 10px;
       border: 1px solid #e6ecf1;
       border-radius: 8px;
-      background: #fff;
+      background: var(--paper);
     }
 
     .actor-buscador-input {
@@ -791,7 +814,7 @@ function claveProvincia(nombre: string): number {
       padding: 8px 9px;
       border: 1px solid #e6e0cd;
       border-radius: 6px;
-      background: #fff;
+      background: var(--paper);
     }
 
     .duplicado-cabecera {
@@ -828,7 +851,7 @@ function claveProvincia(nombre: string): number {
       padding: 1px 7px;
       border: 1px solid #e8d3a3;
       border-radius: 10px;
-      background: #fff;
+      background: var(--paper);
       color: #7a5a16;
       font-size: 11.5px;
       font-weight: 600;
@@ -908,6 +931,7 @@ export class AlertaPanelComponent {
   readonly regiones = REGIONES_PERU;
 
   private readonly http = inject(HttpClient);
+  private readonly router = inject(Router);
   private readonly panel = viewChild<ElementRef<HTMLElement>>('panel');
   private readonly destruccion = inject(DestroyRef);
 
@@ -1104,6 +1128,58 @@ export class AlertaPanelComponent {
     }));
   });
 
+  /* ----------------------------- Vínculos ----------------------------- */
+
+  /** Vínculo de caso listo para la sección «Vínculos». */
+  readonly vinculoCaso = computed<VinculoEntidad | null>(() => {
+    if (this.esFormulario()) {
+      const codigo = this.borradorAlta().casoCode.trim();
+      if (!codigo) return null;
+      const opcion = this.casos().find((caso) => caso.codigo === codigo);
+      return {
+        tipo: 'caso',
+        id: codigo,
+        codigo,
+        titulo: opcion?.titulo ?? this.alerta()?.casoTitulo ?? null,
+      };
+    }
+    const codigo = this.alerta()?.casoCodigo?.trim();
+    if (!codigo) return null;
+    return { tipo: 'caso', id: codigo, codigo, titulo: this.casoTituloVisible() };
+  });
+
+  /** Mesa vinculada (estado local del panel; la API aún no la expone en el mapeo). */
+  readonly mesaVinculada = signal<VinculoEntidad | null>(null);
+
+  readonly vinculos = computed<readonly ItemVinculoSeccion[]>(() => [
+    { tipo: 'caso', vinculo: this.vinculoCaso() },
+    { tipo: 'mesa', vinculo: this.mesaVinculada() },
+  ]);
+
+  readonly editableVinculos = computed(() => this.esFormulario() && !this.soloLectura());
+
+  readonly buscadorVinculo = signal<TipoEntidadVinculo | null>(null);
+
+  readonly consultaCaso = signal('');
+  readonly resultadosCaso = computed<readonly OpcionEntidadVinculo[]>(() => {
+    const consulta = this.consultaCaso().trim().toLowerCase();
+    const casos = this.casos().filter((caso) => {
+      if (!consulta) return true;
+      return `${caso.codigo} ${caso.titulo}`.toLowerCase().includes(consulta);
+    });
+    return casos.slice(0, 8).map((caso) => ({
+      id: caso.codigo,
+      codigo: caso.codigo,
+      titulo: caso.titulo,
+    }));
+  });
+
+  readonly resultadosMesa = signal<readonly OpcionEntidadVinculo[]>([]);
+  readonly buscandoMesa = signal(false);
+  readonly errorMesa = signal<string | null>(null);
+  private timerMesa: ReturnType<typeof setTimeout> | null = null;
+  private turnoMesa = 0;
+
   readonly inicialDistritoAlta = computed(() => {
     const distrito = this.distritoAlta();
     if (distrito?.tipo !== 'distrito') return null;
@@ -1146,6 +1222,7 @@ export class AlertaPanelComponent {
       if (this.timerActor) clearTimeout(this.timerActor);
       if (this.timerDuplicados) clearTimeout(this.timerDuplicados);
       if (this.timerRegion) clearTimeout(this.timerRegion);
+      if (this.timerMesa) clearTimeout(this.timerMesa);
     });
 
     // Tras un guardado correcto se cierra el formulario para mostrar lo ya persistido.
@@ -1208,6 +1285,7 @@ export class AlertaPanelComponent {
    * abrir en modo «editar» como para «Modificar contenido».
    */
   private sembrar(alerta: Alerta): void {
+    this.mesaVinculada.set(null);
     const caso = this.casos().find((opcion) => opcion.codigo === alerta.casoCodigo);
     this.regionManual.set(
       Boolean(alerta.region && caso?.region && alerta.region !== caso.region),
@@ -1379,6 +1457,105 @@ export class AlertaPanelComponent {
     } else {
       this.avisoRegion.set(null);
     }
+  }
+
+  /* -------------------------- Vínculos UI --------------------------- */
+
+  alVincular(tipo: TipoEntidadVinculo): void {
+    if (tipo !== 'caso' && tipo !== 'mesa') return;
+    this.buscadorVinculo.set(tipo);
+    if (tipo === 'caso') {
+      this.consultaCaso.set('');
+      return;
+    }
+    this.errorMesa.set(null);
+    this.resultadosMesa.set([]);
+    this.buscarMesaTexto('');
+  }
+
+  alBuscarCasoVinculo(termino: string): void {
+    this.consultaCaso.set(termino);
+  }
+
+  elegirCasoVinculo(opcion: OpcionEntidadVinculo): void {
+    this.cambiarCasoAlta(opcion.codigo ?? opcion.id);
+    this.cerrarBuscadorVinculo();
+  }
+
+  alBuscarMesa(termino: string): void {
+    if (this.timerMesa) clearTimeout(this.timerMesa);
+    this.timerMesa = setTimeout(() => {
+      this.timerMesa = null;
+      this.buscarMesaTexto(termino);
+    }, 250);
+  }
+
+  private buscarMesaTexto(termino: string): void {
+    const turno = ++this.turnoMesa;
+    this.buscandoMesa.set(true);
+    this.errorMesa.set(null);
+    const url = urlConParametros(urlApi('/v1/mesas'), {
+      q: termino.trim() || undefined,
+      tamano: 8,
+      pageSize: 8,
+      pagina: 1,
+      page: 1,
+    });
+    this.http.get<unknown>(url).subscribe({
+      next: (bruto) => {
+        if (turno !== this.turnoMesa) return;
+        this.buscandoMesa.set(false);
+        this.resultadosMesa.set(
+          normalizarColeccion<unknown>(bruto)
+            .elementos.map(aMesa)
+            .map((mesa) => ({
+              id: mesa.id,
+              codigo: mesa.codigo,
+              titulo: mesa.titulo,
+            })),
+        );
+      },
+      error: (fallo: unknown) => {
+        if (turno !== this.turnoMesa) return;
+        this.buscandoMesa.set(false);
+        this.resultadosMesa.set([]);
+        this.errorMesa.set(aErrorApi(fallo, 'No se pudieron buscar mesas.').message);
+      },
+    });
+  }
+
+  elegirMesaVinculo(opcion: OpcionEntidadVinculo): void {
+    this.mesaVinculada.set({
+      tipo: 'mesa',
+      id: opcion.id,
+      codigo: opcion.codigo ?? null,
+      titulo: opcion.titulo ?? null,
+    });
+    this.cerrarBuscadorVinculo();
+  }
+
+  alQuitarVinculo(item: ItemVinculoSeccion): void {
+    if (item.tipo === 'caso') {
+      this.cambiarCasoAlta('');
+    } else if (item.tipo === 'mesa') {
+      this.mesaVinculada.set(null);
+    }
+  }
+
+  alAbrirVinculo(item: ItemVinculoSeccion): void {
+    if (item.tipo === 'caso') {
+      const codigo = item.vinculo?.codigo ?? item.vinculo?.id;
+      if (codigo) void this.router.navigate(['/casos', codigo]);
+    } else if (item.tipo === 'mesa') {
+      void this.router.navigate(['/repositorios/mesas']);
+    }
+  }
+
+  cerrarBuscadorVinculo(): void {
+    this.buscadorVinculo.set(null);
+    this.consultaCaso.set('');
+    this.resultadosMesa.set([]);
+    this.errorMesa.set(null);
   }
 
   /** Muestra un aviso informativo que desaparece solo a los 4 segundos. */

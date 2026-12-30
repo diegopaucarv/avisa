@@ -168,6 +168,8 @@ const ENLACES_TRANSVERSALES_NUEVOS: readonly EnlaceNav[] = [
       min-width: 0;
       border-radius: 8px;
       color: inherit;
+      cursor: pointer;
+      pointer-events: auto;
       text-decoration: none;
     }
 
@@ -547,7 +549,11 @@ export class ShellComponent {
       else grupos.push({ etiqueta: 'ADMINISTRACIÓN', enlaces: [...nuevos] });
     }
 
-    return grupos.filter((grupo) => grupo.enlaces.length > 0);
+    // La búsqueda transversal se muestra como acceso directo bajo «Inicio»,
+    // no como un grupo propio de la barra lateral.
+    return grupos.filter(
+      (grupo) => grupo.enlaces.length > 0 && grupo.etiqueta !== 'BÚSQUEDA',
+    );
   });
 
   /** Título de pestaña a partir de `data.titulo` de la ruta activa. */

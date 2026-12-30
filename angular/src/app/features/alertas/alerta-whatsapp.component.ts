@@ -55,7 +55,7 @@ import { copiarAlPortapapeles } from './portapapeles';
       width: min(640px, 100%);
       max-height: calc(100vh - 40px);
       border-radius: 14px;
-      background: #fff;
+      background: var(--paper);
       box-shadow: 0 24px 60px rgb(16 28 40 / 28%);
       overflow: hidden;
     }
@@ -177,7 +177,7 @@ import { copiarAlPortapapeles } from './portapapeles';
     .mensaje:focus {
       outline: 2px solid #c9d8ea;
       outline-offset: 1px;
-      background: #fff;
+      background: var(--paper);
     }
 
     .modal-foot {

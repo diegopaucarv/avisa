@@ -166,15 +166,18 @@ let siguienteId = 0;
       flex: 1 1 auto;
       min-height: 0;
       overflow-y: auto;
+      scrollbar-gutter: stable;
       display: flex;
       flex-direction: column;
       gap: var(--modal-panel-cuerpo-gap, 0);
       padding: var(--modal-panel-cuerpo-padding, 16px 22px 4px);
+      padding-right: calc(var(--modal-panel-cuerpo-padding-right, 22px) + 12px);
     }
 
     .drawer-scrim .modal-panel-cuerpo {
       gap: var(--modal-panel-cuerpo-gap, 13px);
       padding: var(--modal-panel-cuerpo-padding, 18px 22px 22px);
+      padding-right: calc(var(--modal-panel-cuerpo-padding-right, 22px) + 12px);
     }
 
     .modal-panel-pie {

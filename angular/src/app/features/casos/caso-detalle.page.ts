@@ -1032,7 +1032,7 @@ export function aDetalleCasoConCompromisos(bruto: unknown): DetalleCasoConCompro
     .posicion-grupo {
       border: 1px solid var(--line);
       border-radius: 8px;
-      background: #fff;
+      background: var(--paper);
     }
 
     .posicion-cabecera {
@@ -1135,7 +1135,7 @@ export function aDetalleCasoConCompromisos(bruto: unknown): DetalleCasoConCompro
       height: 26px;
       border: 1px solid var(--line);
       border-radius: 6px;
-      background: #fff;
+      background: var(--paper);
       color: var(--ink-2);
       font-size: 13px;
       line-height: 1;

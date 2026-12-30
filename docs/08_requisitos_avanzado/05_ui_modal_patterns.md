@@ -61,7 +61,7 @@
 | `features/compromisos/compromiso-panel.component.ts` | `app-compromiso-panel` | Compromiso — **alta/edición/consulta** (modo alta y modo ficha) | Standalone (`templateUrl`) | `compromisos.page.html` (alta + edición), `caso-detalle.page.html` (alta con `casoInicial`) |
 | `features/compromisos/compartir-formulario.component.ts` | `app-compartir-formulario` | Compartir compromisos | Standalone (`templateUrl`) | `compromisos.page.html` |
 | `features/compromisos/formulario-publico.page.ts` | `app-formulario-publico` | Actualización pública de compromiso | Página (inline) | Ruta pública |
-| `features/compromisos/validacion.page.ts` | `app-validacion-page` | Validación de compromiso | Página (inline) | Ruta `/compromisos/validacion` |
+
 | `features/compromisos/matriz-importar.component.ts` | `app-matriz-importar` | Importar matriz de equipo | Standalone (`templateUrl`) | `matriz-equipo.component.html` |
 | `features/compromisos/matriz-equipo.component.ts` | `app-matriz-equipo` | Matriz de equipo | Standalone (`templateUrl`) | Sin uso en plantillas (posible código muerto) |
 | `features/compromisos/ia-documento.component.ts` | `app-ia-documento` | IA sobre documento | Standalone (inline) | Sin uso en plantillas (posible código muerto) |

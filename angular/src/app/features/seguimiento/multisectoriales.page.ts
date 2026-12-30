@@ -1583,7 +1583,7 @@ function valoresDescripcion(
       padding: 10px 12px;
       border: 1px solid var(--line, #e6ebef);
       border-radius: 8px;
-      background: #fff;
+      background: var(--paper);
       box-shadow: 0 12px 28px rgba(15, 35, 55, 0.16);
       font-size: 12px;
       color: var(--ink-2, #33475b);

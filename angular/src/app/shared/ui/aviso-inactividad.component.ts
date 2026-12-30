@@ -37,7 +37,7 @@ import { IconoComponent } from './icono.component';
       border: 1px solid var(--line);
       border-left: 3px solid var(--amber);
       border-radius: 9px;
-      background: #fff;
+      background: var(--paper);
       color: var(--amber);
       box-shadow: 0 18px 38px -12px rgba(16, 38, 58, 0.3);
     }

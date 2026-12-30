@@ -241,7 +241,7 @@
   min-height: 420px;
   border: 1px solid var(--line);
   border-radius: 10px;
-  background: #fff;
+  background: var(--paper);
 }
 
 @media (max-width: 640px) {

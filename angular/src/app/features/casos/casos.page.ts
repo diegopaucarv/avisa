@@ -521,7 +521,7 @@ function aConteos(bruto: unknown): ConteosCasos {
       padding: 8px 10px;
       border: 1px solid #e4eaf0;
       border-radius: 6px;
-      background: #fff;
+      background: var(--paper);
     }
 
     .nudos-semana-cifras b {
@@ -548,7 +548,7 @@ function aConteos(bruto: unknown): ConteosCasos {
       padding: 8px 10px;
       border: 1px solid #e4eaf0;
       border-radius: 6px;
-      background: #fff;
+      background: var(--paper);
     }
 
     .nudos-semana-caso {

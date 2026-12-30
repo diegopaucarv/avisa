@@ -304,7 +304,7 @@ const FILTROS_INICIALES: FiltrosMatriz = {
       margin: 0 auto;
       padding: 28px 32px 34px;
       box-sizing: border-box;
-      background: #fff;
+      background: var(--paper);
       color: #14212b;
       border: 1px solid #d9e0e7;
       border-radius: 8px;
@@ -333,7 +333,7 @@ const FILTROS_INICIALES: FiltrosMatriz = {
       background: #d91023;
     }
     .hoja-emblema i:nth-child(2) {
-      background: #fff;
+      background: var(--paper);
       border-top: 1px solid #d91023;
       border-bottom: 1px solid #d91023;
     }

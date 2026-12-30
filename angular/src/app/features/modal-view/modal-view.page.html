@@ -1,0 +1,192 @@
+<section class="view-body modal-view" aria-labelledby="titulo-modal-view">
+  <header class="modal-view-cabecera">
+    <div>
+      <span class="section-eyebrow">Formulario</span>
+      <h1 id="titulo-modal-view">{{ titulo() }}</h1>
+    </div>
+    <button type="button" class="button-secondary" (click)="volver()">Volver</button>
+  </header>
+
+  <div class="modal-view-cuerpo">
+    @switch (entidad()) {
+      @case ('documento') {
+        <app-documento-panel
+          [documento]="null"
+          [tipos]="tiposDocumento()"
+          (cerrado)="volver()"
+          (creado)="alGuardar()"
+        />
+      }
+
+      @case ('compromiso') {
+        <app-compromiso-panel
+          [compromiso]="null"
+          (cerrado)="volver()"
+          (creado)="alGuardar()"
+        />
+      }
+
+      @case ('alerta') {
+        <app-alerta-panel
+          [alerta]="null"
+          [puedeModificar]="true"
+          [casoInicial]="caso() ?? ''"
+          [guardando]="guardando()"
+          [errorGuardado]="errorGuardado()"
+          [aviso]="aviso()"
+          (cerrar)="volver()"
+          (registrar)="registrarAlerta($event)"
+        />
+      }
+
+      @case ('reunion') {
+        <app-reunion-modal
+          [reunion]="null"
+          [reunionId]="reunionId()"
+          [casoInicial]="caso()"
+          (cerrado)="volver()"
+          (actualizado)="alGuardar()"
+        />
+      }
+
+      @case ('mesa') {
+        <app-mesa-modal
+          [mesa]="null"
+          [regionCaso]="region()"
+          [caso]="caso()"
+          [reunion]="reunion()"
+          [organizacion]="organizacion()"
+          (cerrar)="volver()"
+          (guardado)="alGuardar()"
+        />
+      }
+
+      @case ('actor-alta') {
+        <app-actor-panel-alta
+          [naturalezaInicial]="naturaleza()"
+          [tipoInicial]="tipo()"
+          [regionCaso]="region()"
+          [nombreInicial]="nombre()"
+          [cargoInicial]="cargo()"
+          (cerrar)="volver()"
+          (creado)="alGuardar()"
+        />
+      }
+
+      @case ('actor') {
+        @if (!actorCargado() && !cargandoActor()) {
+          <p class="modal-view-estado">
+            {{
+              errorActor() ??
+                'Abra esta vista con el identificador del actor (/repositorios/directorio/actores/:id).'
+            }}
+          </p>
+        }
+        <app-actor-panel
+          [actor]="actorCargado()"
+          [regiones]="regionesDirectorio()"
+          [regionCaso]="region()"
+          [editarInicial]="true"
+          (cerrar)="volver()"
+          (actualizado)="alGuardar()"
+        />
+      }
+
+      @case ('caso') {
+        <app-caso-panel
+          [guardando]="guardando()"
+          [errorGuardado]="errorGuardado()"
+          (cerrar)="volver()"
+          (guardar)="registrarCaso($event)"
+        />
+      }
+
+      @case ('demanda') {
+        <app-demanda-panel
+          [demanda]="null"
+          [codigoCaso]="caso() ?? ''"
+          [tematicas]="tematicasDemanda()"
+          [guardando]="guardando()"
+          [errorGuardado]="errorGuardado()"
+          (cerrar)="volver()"
+          (guardar)="guardarDemanda($event)"
+        />
+      }
+
+      @case ('evento') {
+        <app-evento-panel
+          [evento]="null"
+          [tipos]="tiposHecho()"
+          [codigoCaso]="caso() ?? ''"
+          [guardando]="guardando()"
+          [errorGuardado]="errorGuardado()"
+          (cerrar)="volver()"
+          (guardar)="guardarEvento($event)"
+        />
+      }
+
+      @case ('local') {
+        <app-local-modal
+          [local]="null"
+          [regionCaso]="region()"
+          [caso]="caso()"
+          [reunion]="reunion()"
+          [organizacion]="organizacion()"
+          (cerrar)="volver()"
+          (guardado)="alGuardar()"
+        />
+      }
+
+      @case ('autoridad') {
+        <app-autoridad-modal
+          [autoridad]="null"
+          [regionCaso]="region()"
+          [caso]="caso()"
+          [reunion]="reunion()"
+          [organizacion]="organizacion()"
+          (cerrar)="volver()"
+          (guardado)="alGuardar()"
+        />
+      }
+
+      @case ('institucion') {
+        <app-institucion-modal
+          [institucion]="null"
+          [regionCaso]="region()"
+          [caso]="caso()"
+          [reunion]="reunion()"
+          [organizacion]="organizacion()"
+          (cerrar)="volver()"
+          (guardado)="alGuardar()"
+        />
+      }
+
+      @case ('producto') {
+        <app-producto-modal
+          [producto]="null"
+          [tipoInicial]="tipo() || 'acta'"
+          [regionCaso]="region()"
+          [caso]="caso()"
+          [reunion]="reunion()"
+          [organizacion]="organizacion()"
+          (cerrar)="volver()"
+          (guardado)="alGuardar()"
+        />
+      }
+
+      @case ('sugerencia') {
+        <app-sugerencia-form
+          [sugerencia]="null"
+          [opciones]="opcionesSugerencia()"
+          [regiones]="regionesSugerencia()"
+          (cerrado)="volver()"
+          (guardado)="alGuardar()"
+        />
+      }
+
+      @default {
+        <p class="modal-view-estado">No se reconoce el formulario solicitado.</p>
+      }
+    }
+  </div>
+</section>

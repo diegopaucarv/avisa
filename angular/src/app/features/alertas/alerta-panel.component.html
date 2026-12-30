@@ -91,6 +91,46 @@
         <p class="form-hint" role="status">{{ avisoRegion }}</p>
       }
 
+      <app-seccion-vinculos
+        titulo="Vínculos"
+        [vinculos]="vinculos()"
+        [editable]="editableVinculos()"
+        (vincular)="alVincular($event)"
+        (quitar)="alQuitarVinculo($event)"
+        (abrir)="alAbrirVinculo($event)"
+      />
+
+      @if (buscadorVinculo(); as tipoBuscador) {
+        <div class="vinculos-buscador">
+          @if (tipoBuscador === 'caso') {
+            <app-buscador-entidad
+              tipo="caso"
+              etiqueta="Buscar caso"
+              placeholder="Buscar caso por código o título…"
+              [resultados]="resultadosCaso()"
+              [cargando]="false"
+              [error]="null"
+              (buscar)="alBuscarCasoVinculo($event)"
+              (elegir)="elegirCasoVinculo($event)"
+            />
+          } @else if (tipoBuscador === 'mesa') {
+            <app-buscador-entidad
+              tipo="mesa"
+              etiqueta="Buscar mesa de diálogo"
+              placeholder="Buscar mesa por código o título…"
+              [resultados]="resultadosMesa()"
+              [cargando]="buscandoMesa()"
+              [error]="errorMesa()"
+              (buscar)="alBuscarMesa($event)"
+              (elegir)="elegirMesaVinculo($event)"
+            />
+          }
+          <button type="button" class="button-secondary" (click)="cerrarBuscadorVinculo()">
+            Cerrar
+          </button>
+        </div>
+      }
+
       @if (esFormulario()) {
         <form class="alerta-form" (submit)="alEnviarAlta($event)">
           <details class="reporte-pegado">
@@ -121,7 +161,7 @@
           <h3>{{ esAlta() ? 'Datos de la alerta' : 'Modificar alerta' }}</h3>
 
           <div class="form-field">
-            <label class="form-label" for="alta-titulo">🔔 Título</label>
+            <label class="form-label campo-obligatorio" for="alta-titulo">🔔 Título</label>
             <input
               id="alta-titulo"
               type="text"
@@ -181,7 +221,7 @@
 
           <div class="rejilla-dos">
             <div class="form-field">
-              <label class="form-label" for="alta-riesgo">⚠️ Riesgo de escalamiento *</label>
+              <label class="form-label campo-obligatorio" for="alta-riesgo">⚠️ Riesgo de escalamiento</label>
               <select
                 id="alta-riesgo"
                 [value]="borradorAlta().riesgo"
@@ -195,7 +235,7 @@
             </div>
 
             <div class="form-field">
-              <label class="form-label" for="alta-alcance">Alcance geográfico *</label>
+              <label class="form-label campo-obligatorio" for="alta-alcance">Alcance geográfico</label>
               <select
                 id="alta-alcance"
                 [value]="borradorAlta().alcance"
@@ -253,35 +293,6 @@
               </p>
             </div>
           }
-
-          <div class="form-field">
-            <span class="form-label">Caso vinculado</span>
-            <app-caso-combobox
-              [opciones]="casos()"
-              [valor]="borradorAlta().casoCode"
-              (cambio)="cambiarCasoAlta($event)"
-            />
-            @if (!esAlta()) {
-              @if (alerta(); as aEdicion) {
-                @if (aEdicion.casoCodigo) {
-                  <p class="form-hint caso-edicion">
-                    Caso actual:
-                    <a
-                      class="caso-enlace"
-                      [routerLink]="['/casos', aEdicion.casoCodigo]"
-                      [attr.title]="'Abrir el expediente ' + aEdicion.casoCodigo"
-                      >{{ aEdicion.casoCodigo }}</a
-                    >
-                    @if (aEdicion.casoActualizadoEn) {
-                      · Actualizado: {{ fecha(aEdicion.casoActualizadoEn) }}
-                    } @else {
-                      · <span class="caso-actualizado-vacio">Sin fecha de actualización</span>
-                    }
-                  </p>
-                }
-              }
-            }
-          </div>
 
           <div class="form-field">
             <label class="form-label" for="alta-situacion">🔍 Situación actual</label>

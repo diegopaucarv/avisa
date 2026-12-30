@@ -148,7 +148,7 @@ function aPropuesta(
       padding: 8px 10px;
       border: 1px solid var(--line);
       border-radius: 8px;
-      background: #fff;
+      background: var(--paper);
       font-size: 13px;
       cursor: pointer;
     }

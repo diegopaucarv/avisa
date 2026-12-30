@@ -158,7 +158,7 @@ const FILTROS_INICIALES = { q: '' };
       list-style: none;
       border: 1px solid var(--line);
       border-radius: 8px;
-      background: #fff;
+      background: var(--paper);
       overflow: hidden;
     }
 

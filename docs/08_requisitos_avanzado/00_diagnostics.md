@@ -175,7 +175,7 @@
 | PANORAMA TERRITORIAL | Panorama territorial (`/mapa`), Dashboard analítico (`/dashboard`) |
 | PREVENCIÓN | Casos, Alertas tempranas, Bandeja RED-RADAR, Matriz de conflictividad, Clima social |
 | INTERVENCIÓN | Reporte de actividad (`oculto:true`), Actores, Organizaciones, Instituciones, Autoridades y agentes, Locales, Reuniones, Productos del diálogo |
-| SEGUIMIENTO | Compromisos, Acciones sensibles, Compromisos multisectoriales, Validación de compromisos |
+| SEGUIMIENTO | Compromisos, Acciones sensibles, Compromisos multisectoriales |
 | GESTIÓN DE IYC | Documentos, Extracción de mensajes (`soloSiPuedeEditar`), Archivo de sugerencias, Plantillas (`/exportaciones`), Anexos |
 | MI ESPACIO | Resumen operativo, Bandeja de trabajo, Archivo (`soloSiPuedeEliminar`) |
 | ADMINISTRACIÓN | Administración (`soloSiEsAdmin`), Consola ETL (`soloSiEsAdmin`) |
@@ -203,7 +203,7 @@
 
 ### 3.3 Pantallas extra (en la UI, no en ERS §7/§21)
 
-`/dashboard`, `/red-radar`, `/mesas`, `/resultados`, `/reuniones`, `/compromisos/validacion`, `/acciones-sensibles`, `/compromisos-multisectoriales`, `/gobierno-sugerencias`, `/exportaciones`, `/anexos`, `/direccion`, `/clima-social`, `/matriz-conflictividad`, `/bandeja`, `/resumen`, `/reportes`, `/archivo`, `/papelera`, `/busqueda`, `/notificaciones`, `/ayuda`, `/preferencias`, `/directorio/instituciones`, `/directorio/locales`, `/administracion/etl`.
+`/dashboard`, `/red-radar`, `/mesas`, `/resultados`, `/reuniones`, `/acciones-sensibles`, `/compromisos-multisectoriales`, `/gobierno-sugerencias`, `/exportaciones`, `/anexos`, `/direccion`, `/clima-social`, `/matriz-conflictividad`, `/bandeja`, `/resumen`, `/reportes`, `/archivo`, `/papelera`, `/busqueda`, `/notificaciones`, `/ayuda`, `/preferencias`, `/directorio/instituciones`, `/directorio/locales`, `/administracion/etl`.
 
 > La mayoría son ampliaciones razonables del modelo v10 (tres clases, mesas, resultados). El riesgo no es que existan, sino la **desalineación de nomenclatura y recorte** frente a la ERS.
 

@@ -80,17 +80,6 @@
           </div>
         }
       </div>
-      <a
-        class="header-icon-button"
-        routerLink="/busqueda"
-        routerLinkActive="icon-active"
-        aria-label="Búsqueda transversal"
-        aria-keyshortcuts="Control+K Meta+K"
-        title="Búsqueda transversal (Ctrl K)"
-      >
-        <app-icono nombre="buscar" [tamano]="18" />
-      </a>
-
       @if (puedeRegistrar()) {
         <div class="registrar-wrap" (click)="$event.stopPropagation()">
           <button
@@ -325,6 +314,18 @@
         >
           <app-icono nombre="cuadricula" [tamano]="17" />
           <span>Inicio</span>
+        </a>
+
+        <a
+          class="side-nav"
+          routerLink="/busqueda"
+          routerLinkActive="selected"
+          aria-keyshortcuts="Control+K Meta+K"
+          title="Búsqueda transversal (Ctrl K)"
+          (click)="menuAbierto.set(false)"
+        >
+          <app-icono nombre="buscar" [tamano]="17" />
+          <span>Búsqueda transversal</span>
         </a>
 
         <div class="sidebar-label section-nav-label">MODOS</div>

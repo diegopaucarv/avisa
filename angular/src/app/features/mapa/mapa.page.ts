@@ -439,7 +439,7 @@ function compararInicio(a: string | null, b: string | null): number {
       padding: 0;
       border: 1px solid #cfd8e3;
       border-radius: 7px;
-      background: #fff;
+      background: var(--paper);
       color: #33475b;
       box-shadow: 0 1px 4px rgba(17, 32, 45, 0.18);
       cursor: pointer;
@@ -492,7 +492,7 @@ function compararInicio(a: string | null, b: string | null): number {
       width: min(330px, calc(100% - 66px));
       border: 1px solid #dbe3ea;
       border-radius: 10px;
-      background: #fff;
+      background: var(--paper);
       box-shadow: 0 12px 32px rgba(17, 32, 45, 0.24);
       outline: none;
       animation: panel-capas-entra 160ms ease-out;
@@ -601,7 +601,7 @@ function compararInicio(a: string | null, b: string | null): number {
       width: min(52%, 620px);
       height: 100%;
       border-left: 1px solid #dbe3ea;
-      background: #fff;
+      background: var(--paper);
       box-shadow: -18px 0 44px rgba(17, 32, 45, 0.2);
       outline: none;
     }
@@ -727,7 +727,7 @@ function compararInicio(a: string | null, b: string | null): number {
       padding: 5px 7px;
       border: 1px solid #dbe3ea;
       border-radius: 6px;
-      background: #fff;
+      background: var(--paper);
       font: inherit;
       font-size: 12px;
       color: #17283a;
@@ -1157,7 +1157,7 @@ export class MapaPage {
       this.ultimoEncuadre = clave;
 
       if (alcance === null) {
-        mapa.fitBounds(LIMITES_PERU, { padding: [12, 12] });
+        mapa.fitBounds(LIMITES_PERU, { padding: [0, 0] });
         return;
       }
 
@@ -1166,7 +1166,7 @@ export class MapaPage {
         (region) => normalizarRegion(region.alcance ?? '') === claveAlcance,
       );
       const limites = this.limitesDe(delAlcance);
-      mapa.fitBounds(limites ?? L.latLngBounds(LIMITES_PERU), { padding: [16, 16] });
+      mapa.fitBounds(limites ?? L.latLngBounds(LIMITES_PERU), { padding: [0, 0] });
     });
 
     // Capa distrital: opcional y apagada por omisión. Al encenderse se pide una
@@ -1614,14 +1614,14 @@ export class MapaPage {
       );
       const limites = this.limitesDe(deSeleccion);
       if (limites) {
-        mapa.fitBounds(limites, { padding: [16, 16] });
+        mapa.fitBounds(limites, { padding: [0, 0] });
         return;
       }
     }
 
     const alcance = this.alcanceActivo();
     if (alcance === null) {
-      mapa.fitBounds(LIMITES_PERU, { padding: [12, 12] });
+      mapa.fitBounds(LIMITES_PERU, { padding: [0, 0] });
       this.ultimoEncuadre = null;
       return;
     }
@@ -1631,7 +1631,7 @@ export class MapaPage {
       (region) => normalizarRegion(region.alcance ?? '') === claveAlcance,
     );
     const limites = this.limitesDe(delAlcance);
-    mapa.fitBounds(limites ?? L.latLngBounds(LIMITES_PERU), { padding: [16, 16] });
+    mapa.fitBounds(limites ?? L.latLngBounds(LIMITES_PERU), { padding: [0, 0] });
     this.ultimoEncuadre = null;
   }
 
@@ -2001,10 +2001,13 @@ export class MapaPage {
     if (this.mapa) return;
 
     const mapa = L.map(contenedor, {
-      scrollWheelZoom: false,
+      scrollWheelZoom: true,
       zoomControl: true,
       minZoom: 3,
       maxZoom: 11,
+      // Sin ajuste a zoom entero: `fitBounds` puede usar un zoom fraccionario y
+      // el norte y el sur del encuadre tocan el borde del contenedor.
+      zoomSnap: 0,
     });
 
     L.tileLayer(TESELAS_OSM, {
@@ -2019,7 +2022,7 @@ export class MapaPage {
     const panelDistritos = mapa.getPane('distritos');
     if (panelDistritos) panelDistritos.style.zIndex = '390';
 
-    mapa.fitBounds(LIMITES_PERU, { padding: [12, 12] });
+    mapa.fitBounds(LIMITES_PERU, { padding: [0, 0] });
     this.mapa = mapa;
     this.versionMapa.update((version) => version + 1);
   }
@@ -2282,7 +2285,7 @@ export class MapaPage {
 
     const limites = capa.getBounds();
     if (region !== null && limites.isValid()) {
-      mapa.fitBounds(limites, { padding: [10, 10] });
+      mapa.fitBounds(limites, { padding: [0, 0] });
     }
   }
 

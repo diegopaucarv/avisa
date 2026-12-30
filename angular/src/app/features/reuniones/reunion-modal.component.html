@@ -37,6 +37,45 @@
           <button type="button" class="button-secondary" (click)="cerrar()">Cerrar</button>
         </div>
       } @else {
+        <section class="reunion-bloque" aria-label="Vínculos">
+          <app-seccion-vinculos
+            titulo="Vínculos"
+            [vinculos]="vinculos()"
+            [editable]="true"
+            (vincular)="alVincular($event)"
+            (quitar)="alQuitarVinculo($event)"
+            (abrir)="alAbrirVinculo($event)"
+          />
+          @if (buscadorVinculo(); as tipoBuscador) {
+            @if (tipoBuscador === 'caso') {
+              <app-buscador-entidad
+                tipo="caso"
+                etiqueta="Buscar caso"
+                placeholder="Buscar caso por código o título…"
+                [resultados]="resultadosCasoVinculo()"
+                [cargando]="buscandoCaso()"
+                [error]="errorCaso()"
+                (buscar)="alBuscarCasoVinculo($event)"
+                (elegir)="elegirCasoVinculo($event)"
+              />
+            } @else if (tipoBuscador === 'local') {
+              <app-buscador-entidad
+                tipo="local"
+                etiqueta="Buscar local"
+                placeholder="Buscar local por código o nombre…"
+                [resultados]="resultadosLocalVinculo()"
+                [cargando]="cargandoLocales()"
+                [error]="null"
+                (buscar)="alBuscarLocalVinculo($event)"
+                (elegir)="elegirLocalVinculo($event)"
+              />
+            }
+            <button type="button" class="link-button" (click)="cerrarBuscadorVinculo()">
+              Cerrar buscador
+            </button>
+          }
+        </section>
+
         <!-- a) Carga y vista previa de la lista de asistencia -->
         <section class="reunion-bloque reunion-lista-bloque" aria-labelledby="titulo-lista">
           <div class="reunion-bloque-cabecera">
@@ -180,30 +219,6 @@
           <h3 id="titulo-datos">Datos de la reunión</h3>
           <div class="reunion-form-grid">
             <label class="form-field">
-              <span class="form-label">Local</span>
-              <select
-                class="form-select"
-                aria-label="Local de la reunión"
-                [value]="localId()"
-                (change)="seleccionarLocal($event)"
-              >
-                <option value="">Sin local seleccionado</option>
-                @for (local of locales(); track local.id) {
-                  <option [value]="local.id">
-                    {{ local.nombre }}@if (local.distrito) {
-                      · {{ local.distrito }}
-                    }
-                  </option>
-                }
-              </select>
-              @if (cargandoLocales()) {
-                <span class="form-hint">Cargando locales…</span>
-              } @else if (!localId() && localNombre()) {
-                <span class="form-hint">Local registrado: {{ localNombre() }}</span>
-              }
-            </label>
-
-            <label class="form-field">
               <span class="form-label">Región (se deduce del local)</span>
               <input
                 class="form-input"
@@ -215,7 +230,7 @@
             </label>
 
             <label class="form-field">
-              <span class="form-label">Fecha de inicio</span>
+              <span class="form-label campo-obligatorio">Fecha de inicio</span>
               <input
                 class="form-input"
                 type="date"
@@ -224,57 +239,6 @@
                 (input)="actualizarFechaInicio($event)"
               />
             </label>
-
-            <div class="form-field reunion-caso-campo">
-              <span class="form-label">Caso relacionado (si hay alguno)</span>
-              @if (casoCodigo()) {
-                <div class="reunion-caso-elegido">
-                  <div>
-                    <strong>{{ casoCodigo() }}</strong>
-                    @if (casoTitulo()) {
-                      <small>{{ casoTitulo() }}</small>
-                    }
-                  </div>
-                  <button type="button" class="link-button" (click)="quitarCaso()">Quitar</button>
-                </div>
-              } @else {
-                <label class="search-field">
-                  <app-icono nombre="buscar" [tamano]="14" />
-                  <input
-                    type="search"
-                    placeholder="Buscar caso por código o título"
-                    aria-label="Buscar caso relacionado"
-                    [value]="busquedaCaso()"
-                    (input)="buscarCaso($event)"
-                  />
-                </label>
-                @if (buscandoCaso()) {
-                  <p class="reunion-nota" role="status">Buscando casos…</p>
-                }
-                @if (errorCaso(); as mensaje) {
-                  <p class="form-error" role="alert">{{ mensaje }}</p>
-                }
-                @if (casosEncontrados().length > 0) {
-                  <ul class="reunion-casos-lista">
-                    @for (caso of casosEncontrados(); track caso.id) {
-                      <li>
-                        <button
-                          type="button"
-                          class="reunion-caso-opcion"
-                          (click)="elegirCaso(caso)"
-                        >
-                          <strong>{{ caso.codigo }}</strong>
-                          <span>{{ caso.titulo }}</span>
-                          @if (caso.region) {
-                            <small>{{ caso.region }}</small>
-                          }
-                        </button>
-                      </li>
-                    }
-                  </ul>
-                }
-              }
-            </div>
           </div>
         </section>
 

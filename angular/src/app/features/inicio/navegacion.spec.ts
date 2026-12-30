@@ -3,7 +3,10 @@ import { describe, expect, it } from 'vitest';
 import {
   agruparEnlaces,
   enlaceVisible,
+  enlacesDeSecciones,
   MODOS,
+  SECCIONES_LAUNCHER,
+  seccionDeModo,
   TRANSVERSAL,
   type EnlaceNav,
   type PermisosNav,
@@ -82,5 +85,53 @@ describe('navegación por intención', () => {
     expect(grupos.map((grupo) => grupo.etiqueta)).toEqual(['A', 'B']);
     expect(grupos[0]?.enlaces.map((item) => item.ruta)).toEqual(['/a1', '/a2']);
     expect(grupos[1]?.enlaces.map((item) => item.ruta)).toEqual(['/b1']);
+  });
+
+  it('expone las cuatro etapas del launcher en orden', () => {
+    expect(SECCIONES_LAUNCHER.map((seccion) => seccion.id)).toEqual([
+      'entrada',
+      'repositorios',
+      'analisis',
+      'productos',
+    ]);
+  });
+
+  it('organiza Entrada por filas de acciones', () => {
+    const entrada = seccionDeModo('entrada');
+    expect(entrada?.filas.map((fila) => fila.etiqueta)).toEqual([
+      'Alertas tempranas',
+      'Seguimiento de acuerdos',
+      'Casos',
+      'Reuniones',
+    ]);
+    const seguimiento = entrada?.filas.find((fila) => fila.etiqueta === 'Seguimiento de acuerdos');
+    expect(seguimiento?.bulk?.map((accion) => accion.etiqueta)).toEqual([
+      'Extracción masiva · Acciones sensibles',
+      'Extracción masiva · Compromisos PRODUCE',
+      'Extracción masiva · Compromisos multisectoriales',
+    ]);
+  });
+
+  it('organiza Repositorios por filas con su botón de análisis', () => {
+    const repositorios = seccionDeModo('repositorios');
+    expect(repositorios?.filas.map((fila) => fila.etiqueta)).toEqual([
+      'Casos',
+      'Reuniones',
+      'Directorios',
+      'Documentos',
+    ]);
+    expect(repositorios?.filas.map((fila) => fila.analizar?.etiqueta)).toEqual([
+      'Analizar casos',
+      'Analizar reuniones',
+      'Analizar actores',
+      'Analizar documentos',
+    ]);
+  });
+
+  it('deriva los enlaces de las secciones hacia MODOS', () => {
+    const enlaces = enlacesDeSecciones();
+    expect(enlaces.length).toBeGreaterThan(0);
+    expect(enlaces.every((item) => item.modo !== 'transversal')).toBe(true);
+    expect(MODOS.find((modo) => modo.id === 'repositorios')?.enlaces.length).toBeGreaterThan(0);
   });
 });

@@ -7,24 +7,32 @@
  * Administración) vive fuera de los modos, pero usa el mismo formato de
  * tarjeta en el launcher.
  *
- * `ENLACES_NAV` es la fuente de verdad: de ahí salen tanto las tarjetas de
- * cada vista de aterrizaje como los enlaces de la barra lateral del shell.
+ * `SECCIONES_LAUNCHER` es la fuente de verdad del launcher: cada modo se
+ * organiza en filas de acciones (y, cuando aplica, una fila de extracción
+ * masiva y un botón de análisis al final). `ENLACES_NAV` se deriva de esas
+ * secciones y sigue alimentando `MODOS` y `TRANSVERSAL`, de modo que la barra
+ * lateral y las vistas de aterrizaje conservan su estructura.
+ *
  * Las banderas de visibilidad se conservan tal como estaban en el shell.
  */
 
 export type ModoId = 'entrada' | 'repositorios' | 'analisis' | 'productos';
+
+/** Intención visual del botón en el launcher. */
+export type TipoAccionNav = 'nuevo' | 'ver' | 'analizar' | 'bulk' | 'ir';
 
 export type AccesoNav = {
   etiqueta: string;
   ruta: string;
   icono: string;
   descripcion?: string;
+  /** Parámetros de consulta que abren el modal, filtro o vista pedidos. */
+  queryParams?: Record<string, string | number | boolean>;
+  /** Intención del botón; decide el texto y el acento de la tarjeta. */
+  tipo?: TipoAccionNav;
 };
 
-export type EnlaceNav = AccesoNav & {
-  modo: ModoId | 'transversal';
-  grupo: string;
-  exacto?: boolean;
+export type AccionNav = AccesoNav & {
   /** Sólo se dibuja para roles con capacidad de escritura (`puedeEditar`). */
   soloSiPuedeEditar?: boolean;
   /** Sólo se dibuja para roles con capacidad de anular/restaurar. */
@@ -35,6 +43,12 @@ export type EnlaceNav = AccesoNav & {
   oculto?: boolean;
 };
 
+export type EnlaceNav = AccionNav & {
+  modo: ModoId | 'transversal';
+  grupo: string;
+  exacto?: boolean;
+};
+
 export type ModoNav = AccesoNav & {
   id: ModoId;
   enlaces: readonly EnlaceNav[];
@@ -43,6 +57,25 @@ export type ModoNav = AccesoNav & {
 export type GrupoNav = {
   etiqueta: string;
   enlaces: readonly EnlaceNav[];
+};
+
+/** Una fila del launcher: acciones principales, extracción masiva y análisis. */
+export type FilaNav = {
+  etiqueta: string;
+  descripcion?: string;
+  acciones: readonly AccionNav[];
+  /** Botones correlativos de extracción/carga masiva bajo la fila. */
+  bulk?: readonly AccionNav[];
+  /** Botón de análisis al final de la fila. */
+  analizar?: AccionNav;
+};
+
+/** Una etapa del launcher (Entrada, Repositorios, Análisis o Productos). */
+export type SeccionNav = {
+  id: ModoId;
+  etiqueta: string;
+  descripcion?: string;
+  filas: readonly FilaNav[];
 };
 
 /** Permisos mínimos que necesita la navegación para filtrar enlaces. */
@@ -84,275 +117,500 @@ export const MODOS_INFO: readonly Omit<ModoNav, 'enlaces'>[] = [
   },
 ];
 
-export const ENLACES_NAV: readonly EnlaceNav[] = [
+/**
+ * Estructura del launcher por etapa.
+ *
+ * Entrada y Repositorios se organizan en filas de acciones. Los botones
+ * «nuevo» abren la búsqueda para editar o crear la entidad (no sólo un alta),
+ * por eso se nombran por la entidad y no por el verbo «Nuevo».
+ */
+export const SECCIONES_LAUNCHER: readonly SeccionNav[] = [
   /* ------------------------------------------------------------------ */
   /* Entrada                                                             */
   /* ------------------------------------------------------------------ */
   {
-    modo: 'entrada',
-    grupo: 'Reuniones',
-    etiqueta: 'Reuniones',
-    ruta: '/entrada/reuniones',
-    icono: 'reloj',
-    descripcion: 'Registrar y dar seguimiento a reuniones de diálogo.',
-  },
-  {
-    modo: 'entrada',
-    grupo: 'Procesar documentos',
-    etiqueta: 'Documentos',
-    ruta: '/entrada/documentos',
-    icono: 'documentos',
-    descripcion: 'Cargar y procesar documentos de la gestión.',
-  },
-  {
-    modo: 'entrada',
-    grupo: 'Procesar documentos',
-    etiqueta: 'Extracción de mensajes',
-    ruta: '/entrada/extraccion',
-    icono: 'bandeja',
-    descripcion: 'Extraer mensajes de WhatsApp y correo.',
-    soloSiPuedeEditar: true,
-  },
-  {
-    modo: 'entrada',
-    grupo: 'Seguimiento de Acuerdos',
-    etiqueta: 'Acciones sensibles',
-    ruta: '/entrada/acciones-sensibles',
-    icono: 'alertas',
-    descripcion: 'Seguimiento de acciones sensibles de seguimiento.',
-  },
-  {
-    modo: 'entrada',
-    grupo: 'Seguimiento de Acuerdos',
-    etiqueta: 'Compromisos PRODUCE',
-    ruta: '/entrada/compromisos',
-    icono: 'compromisos',
-    descripcion: 'Registrar y actualizar compromisos PRODUCE.',
-  },
-  {
-    modo: 'entrada',
-    grupo: 'Seguimiento de Acuerdos',
-    etiqueta: 'Validación de compromisos',
-    ruta: '/entrada/compromisos/validacion',
-    icono: 'check',
-    descripcion: 'Validar compromisos y sus hitos.',
-  },
-  {
-    modo: 'entrada',
-    grupo: 'Seguimiento de Acuerdos',
-    etiqueta: 'Seguimiento multisectorial',
-    ruta: '/entrada/compromisos-multisectoriales',
-    icono: 'organizaciones',
-    descripcion: 'Compromisos y acuerdos multisectoriales.',
+    id: 'entrada',
+    etiqueta: 'Entrada',
+    descripcion: 'Registrar reuniones, procesar documentos y dar seguimiento a acuerdos.',
+    filas: [
+      {
+        etiqueta: 'Alertas tempranas',
+        acciones: [
+          {
+            etiqueta: 'Alerta temprana',
+            ruta: '/productos/alertas',
+            queryParams: { registrar: 'alerta' },
+            icono: 'alertas',
+            descripcion: 'Buscar o registrar una alerta temprana.',
+            tipo: 'nuevo',
+            soloSiPuedeEditar: true,
+          },
+          {
+            etiqueta: 'Base de alertas tempranas',
+            ruta: '/productos/alertas',
+            icono: 'alertas',
+            descripcion: 'Consultar y editar la base de alertas tempranas.',
+            tipo: 'ver',
+          },
+        ],
+      },
+      {
+        etiqueta: 'Seguimiento de acuerdos',
+        acciones: [
+          {
+            etiqueta: 'Acción sensible',
+            ruta: '/entrada/acciones-sensibles',
+            queryParams: { registrar: 'accion-sensible' },
+            icono: 'alertas',
+            descripcion: 'Buscar o crear una acción sensible.',
+            tipo: 'nuevo',
+            soloSiPuedeEditar: true,
+          },
+          {
+            etiqueta: 'Compromiso PRODUCE',
+            ruta: '/entrada/compromisos',
+            queryParams: { registrar: 'compromiso' },
+            icono: 'compromisos',
+            descripcion: 'Buscar o crear un compromiso PRODUCE.',
+            tipo: 'nuevo',
+            soloSiPuedeEditar: true,
+          },
+          {
+            etiqueta: 'Compromiso multisectorial',
+            ruta: '/entrada/compromisos-multisectoriales',
+            queryParams: { registrar: 'compromiso-multisectorial' },
+            icono: 'organizaciones',
+            descripcion: 'Buscar o crear un compromiso multisectorial.',
+            tipo: 'nuevo',
+            soloSiPuedeEditar: true,
+          },
+          {
+            etiqueta: 'Compromisos',
+            ruta: '/entrada/compromisos',
+            icono: 'compromisos',
+            descripcion: 'Abrir la base completa de compromisos.',
+            tipo: 'ir',
+          },
+        ],
+        bulk: [
+          {
+            etiqueta: 'Extracción masiva · Acciones sensibles',
+            ruta: '/entrada/extraccion',
+            queryParams: { tipo: 'acciones-sensibles' },
+            icono: 'bandeja',
+            descripcion: 'Extraer en lote acciones sensibles.',
+            tipo: 'bulk',
+            soloSiPuedeEditar: true,
+          },
+          {
+            etiqueta: 'Extracción masiva · Compromisos PRODUCE',
+            ruta: '/entrada/extraccion',
+            queryParams: { tipo: 'compromisos' },
+            icono: 'bandeja',
+            descripcion: 'Extraer en lote compromisos PRODUCE.',
+            tipo: 'bulk',
+            soloSiPuedeEditar: true,
+          },
+          {
+            etiqueta: 'Extracción masiva · Compromisos multisectoriales',
+            ruta: '/entrada/extraccion',
+            queryParams: { tipo: 'compromisos-multisectoriales' },
+            icono: 'bandeja',
+            descripcion: 'Extraer en lote compromisos multisectoriales.',
+            tipo: 'bulk',
+            soloSiPuedeEditar: true,
+          },
+        ],
+      },
+      {
+        etiqueta: 'Casos',
+        acciones: [
+          {
+            etiqueta: 'Caso mínimo',
+            ruta: '/repositorios/casos',
+            queryParams: { registrar: 'caso', modo: 'minimo' },
+            icono: 'casos',
+            descripcion: 'Buscar o crear un caso mínimo.',
+            tipo: 'nuevo',
+            soloSiPuedeEditar: true,
+          },
+          {
+            etiqueta: 'Caso prioridad',
+            ruta: '/repositorios/casos',
+            queryParams: { registrar: 'caso', modo: 'prioridad' },
+            icono: 'casos',
+            descripcion: 'Buscar o crear un caso prioridad; cambia el estado y abre el detalle.',
+            tipo: 'nuevo',
+            soloSiPuedeEditar: true,
+          },
+          {
+            etiqueta: 'Matriz de casos prioridad',
+            ruta: '/repositorios/casos',
+            queryParams: { importar: 'matriz-prioridad' },
+            icono: 'cuadricula',
+            descripcion: 'Añadir en lote la matriz de casos prioridad.',
+            tipo: 'bulk',
+            soloSiPuedeEditar: true,
+          },
+          {
+            etiqueta: 'Casos (tabla)',
+            ruta: '/repositorios/casos',
+            queryParams: { modo: 'tabla' },
+            icono: 'casos',
+            descripcion: 'Abrir la vista de tabla de casos.',
+            tipo: 'ir',
+          },
+        ],
+      },
+      {
+        etiqueta: 'Reuniones',
+        acciones: [
+          {
+            etiqueta: 'Reunión',
+            ruta: '/repositorios/reuniones',
+            queryParams: { registrar: 'reunion' },
+            icono: 'reloj',
+            descripcion: 'Buscar o crear una reunión.',
+            tipo: 'nuevo',
+            soloSiPuedeEditar: true,
+          },
+          {
+            etiqueta: 'Evento',
+            ruta: '/repositorios/reuniones',
+            queryParams: { vista: 'eventos', registrar: 'evento' },
+            icono: 'reloj',
+            descripcion: 'Buscar o crear un evento.',
+            tipo: 'nuevo',
+            soloSiPuedeEditar: true,
+          },
+          {
+            etiqueta: 'Espacio de diálogo',
+            ruta: '/repositorios/mesas',
+            queryParams: { registrar: 'mesa' },
+            icono: 'organizaciones',
+            descripcion: 'Buscar o crear un espacio de diálogo.',
+            tipo: 'nuevo',
+            soloSiPuedeEditar: true,
+          },
+          {
+            etiqueta: 'Mesa multisectorial',
+            ruta: '/repositorios/mesas',
+            queryParams: { registrar: 'mesa', tipo: 'multisectorial' },
+            icono: 'organizaciones',
+            descripcion: 'Buscar o crear una mesa multisectorial.',
+            tipo: 'nuevo',
+            soloSiPuedeEditar: true,
+          },
+          {
+            etiqueta: 'Reuniones',
+            ruta: '/repositorios/reuniones',
+            icono: 'reloj',
+            descripcion: 'Abrir la base de reuniones y eventos.',
+            tipo: 'ir',
+          },
+        ],
+      },
+    ],
   },
 
   /* ------------------------------------------------------------------ */
   /* Repositorios                                                        */
   /* ------------------------------------------------------------------ */
   {
-    modo: 'repositorios',
-    grupo: 'Casos',
-    etiqueta: 'Casos',
-    ruta: '/repositorios/casos',
-    icono: 'casos',
-    descripcion: 'Expedientes de casos y su seguimiento.',
-  },
-  {
-    modo: 'repositorios',
-    grupo: 'Casos',
-    etiqueta: 'Demandas sin caso',
-    ruta: '/repositorios/casos/sin-caso',
-    icono: 'bandeja',
-    descripcion: 'Demandas pendientes de asignar a un caso.',
-  },
-  {
-    modo: 'repositorios',
-    grupo: 'Reuniones y espacios',
-    etiqueta: 'Reuniones',
-    ruta: '/repositorios/reuniones',
-    icono: 'reloj',
-    descripcion: 'Reuniones de diálogo registradas.',
-  },
-  {
-    modo: 'repositorios',
-    grupo: 'Reuniones y espacios',
-    etiqueta: 'Mesas de diálogo',
-    ruta: '/repositorios/mesas',
-    icono: 'organizaciones',
-    descripcion: 'Mesas y espacios de diálogo.',
-  },
-  {
-    modo: 'repositorios',
-    grupo: 'Directorio',
-    etiqueta: 'Directorios',
-    ruta: '/repositorios/directorio',
-    icono: 'cuadricula',
-    descripcion: 'Portada de los directorios.',
-  },
-  {
-    modo: 'repositorios',
-    grupo: 'Directorio',
-    etiqueta: 'Actores',
-    ruta: '/repositorios/directorio/personas',
-    icono: 'actores',
-    descripcion: 'Personas y actores vinculados a los casos.',
-  },
-  {
-    modo: 'repositorios',
-    grupo: 'Directorio',
-    etiqueta: 'Organizaciones',
-    ruta: '/repositorios/directorio/organizaciones',
-    icono: 'organizaciones',
-    descripcion: 'Organizaciones sociales, gremiales y entidades públicas.',
-  },
-  {
-    modo: 'repositorios',
-    grupo: 'Directorio',
-    etiqueta: 'Instituciones',
-    ruta: '/repositorios/directorio/instituciones',
-    icono: 'instituciones',
-    descripcion: 'Instituciones públicas y privadas.',
-  },
-  {
-    modo: 'repositorios',
-    grupo: 'Directorio',
-    etiqueta: 'Autoridades y agentes',
-    ruta: '/repositorios/directorio/autoridades',
-    icono: 'instituciones',
-    descripcion: 'Autoridades y agentes del territorio.',
-  },
-  {
-    modo: 'repositorios',
-    grupo: 'Directorio',
-    etiqueta: 'Locales',
-    ruta: '/repositorios/directorio/locales',
-    icono: 'mapa',
-    descripcion: 'Sedes de reunión y locales.',
-  },
-  {
-    modo: 'repositorios',
-    grupo: 'Documentos y productos',
-    etiqueta: 'Documentos',
-    ruta: '/repositorios/documentos',
-    icono: 'documentos',
-    descripcion: 'Documentos y archivos de la gestión.',
-  },
-  {
-    modo: 'repositorios',
-    grupo: 'Documentos y productos',
-    etiqueta: 'Productos del diálogo',
-    ruta: '/repositorios/resultados',
-    icono: 'check',
-    descripcion: 'Resultados y productos del diálogo.',
-  },
-  {
-    modo: 'repositorios',
-    grupo: 'Documentos y productos',
-    etiqueta: 'Matriz de conflictividad',
-    ruta: '/repositorios/matriz-conflictividad',
-    icono: 'casos',
-    descripcion: 'Matriz de conflictividad por territorio.',
-  },
-  {
-    modo: 'repositorios',
-    grupo: 'Documentos y productos',
-    etiqueta: 'Anexos',
-    ruta: '/repositorios/anexos',
-    icono: 'documentos',
-    descripcion: 'Anexos y plantillas de la gestión.',
+    id: 'repositorios',
+    etiqueta: 'Repositorios',
+    descripcion:
+      'Consultar y mantener las entidades canónicas: casos, directorio, documentos y espacios.',
+    filas: [
+      {
+        etiqueta: 'Casos',
+        acciones: [
+          {
+            etiqueta: 'Casos prioridad',
+            ruta: '/repositorios/casos',
+            queryParams: { priorizado: 'true' },
+            icono: 'casos',
+            descripcion: 'Casos marcados como prioridad por la Dirección.',
+            tipo: 'ver',
+          },
+          {
+            etiqueta: 'Todos los casos',
+            ruta: '/repositorios/casos',
+            icono: 'casos',
+            descripcion: 'Listado completo de casos.',
+            tipo: 'ver',
+          },
+          {
+            etiqueta: 'Demandas sin caso',
+            ruta: '/repositorios/casos/sin-caso',
+            icono: 'bandeja',
+            descripcion: 'Demandas pendientes de asignar a un caso.',
+            tipo: 'ver',
+          },
+        ],
+        analizar: {
+          etiqueta: 'Analizar casos',
+          ruta: '/analisis/casos',
+          icono: 'analisis',
+          descripcion: 'Abrir el análisis de casos.',
+          tipo: 'analizar',
+        },
+      },
+      {
+        etiqueta: 'Reuniones',
+        acciones: [
+          {
+            etiqueta: 'Locales',
+            ruta: '/repositorios/directorio/locales',
+            icono: 'mapa',
+            descripcion: 'Sedes de reunión y locales.',
+            tipo: 'ver',
+          },
+          {
+            etiqueta: 'Reuniones varias',
+            ruta: '/repositorios/reuniones',
+            icono: 'reloj',
+            descripcion: 'Reuniones de diálogo registradas.',
+            tipo: 'ver',
+          },
+          {
+            etiqueta: 'Espacios de diálogo',
+            ruta: '/repositorios/mesas',
+            icono: 'organizaciones',
+            descripcion: 'Mesas y espacios de diálogo.',
+            tipo: 'ver',
+          },
+          {
+            etiqueta: 'Eventos',
+            ruta: '/repositorios/reuniones',
+            queryParams: { vista: 'eventos' },
+            icono: 'reloj',
+            descripcion: 'Eventos registrados.',
+            tipo: 'ver',
+          },
+          {
+            etiqueta: 'Mesas multisectoriales',
+            ruta: '/repositorios/mesas',
+            queryParams: { tipo: 'multisectorial' },
+            icono: 'organizaciones',
+            descripcion: 'Mesas multisectoriales.',
+            tipo: 'ver',
+          },
+        ],
+        analizar: {
+          etiqueta: 'Analizar reuniones',
+          ruta: '/analisis/reuniones',
+          icono: 'analisis',
+          descripcion: 'Abrir el análisis de reuniones.',
+          tipo: 'analizar',
+        },
+      },
+      {
+        etiqueta: 'Directorios',
+        acciones: [
+          {
+            etiqueta: 'Actores',
+            ruta: '/repositorios/directorio/personas',
+            icono: 'actores',
+            descripcion: 'Personas y actores vinculados a los casos.',
+            tipo: 'ver',
+          },
+          {
+            etiqueta: 'OSPAS',
+            ruta: '/repositorios/directorio/organizaciones',
+            queryParams: { tipo: 'OSPA' },
+            icono: 'organizaciones',
+            descripcion: 'Organizaciones pesqueras artesanales.',
+            tipo: 'ver',
+          },
+          {
+            etiqueta: 'Autoridades y Agentes',
+            ruta: '/repositorios/directorio/autoridades',
+            icono: 'instituciones',
+            descripcion: 'Autoridades y agentes del territorio.',
+            tipo: 'ver',
+          },
+          {
+            etiqueta: 'Instituciones',
+            ruta: '/repositorios/directorio/instituciones',
+            icono: 'instituciones',
+            descripcion: 'Instituciones públicas y privadas.',
+            tipo: 'ver',
+          },
+        ],
+        analizar: {
+          etiqueta: 'Analizar actores',
+          ruta: '/analisis/actores',
+          icono: 'analisis',
+          descripcion: 'Abrir el análisis de actores.',
+          tipo: 'analizar',
+        },
+      },
+      {
+        etiqueta: 'Documentos',
+        acciones: [
+          {
+            etiqueta: 'Alertas tempranas',
+            ruta: '/productos/alertas',
+            icono: 'alertas',
+            descripcion: 'Base de alertas tempranas.',
+            tipo: 'ver',
+          },
+          {
+            etiqueta: 'Normativas',
+            ruta: '/repositorios/documentos',
+            queryParams: { tipo: 'normativa' },
+            icono: 'documentos',
+            descripcion: 'Normativas y marco legal.',
+            tipo: 'ver',
+          },
+          {
+            etiqueta: 'Productos del diálogo',
+            ruta: '/repositorios/resultados',
+            icono: 'check',
+            descripcion: 'Resultados y productos del diálogo.',
+            tipo: 'ver',
+          },
+          {
+            etiqueta: 'Reportes',
+            ruta: '/productos/reportes',
+            icono: 'actividad',
+            descripcion: 'Reportes de actividad.',
+            tipo: 'ver',
+          },
+          {
+            etiqueta: 'Clima Social',
+            ruta: '/productos/clima-social',
+            icono: 'analisis',
+            descripcion: 'Reportes de clima social.',
+            tipo: 'ver',
+          },
+        ],
+        analizar: {
+          etiqueta: 'Analizar documentos',
+          ruta: '/analisis/documentos',
+          icono: 'analisis',
+          descripcion: 'Abrir el análisis de documentos.',
+          tipo: 'analizar',
+        },
+      },
+    ],
   },
 
   /* ------------------------------------------------------------------ */
   /* Análisis                                                            */
   /* ------------------------------------------------------------------ */
   {
-    modo: 'analisis',
-    grupo: 'Territorio y tableros',
-    etiqueta: 'Gestión territorial',
-    ruta: '/analisis/mapa',
-    icono: 'mapa',
-    descripcion: 'Panorama territorial y distribución de casos.',
-  },
-  {
-    modo: 'analisis',
-    grupo: 'Territorio y tableros',
-    etiqueta: 'Dashboard analítico',
-    ruta: '/analisis/dashboard',
-    icono: 'analisis',
-    descripcion: 'Indicadores y tablero analítico.',
-  },
-  {
-    modo: 'analisis',
-    grupo: 'Territorio y tableros',
-    etiqueta: 'Bandeja RED-RADAR',
-    ruta: '/analisis/red-radar',
-    icono: 'alertas',
-    descripcion: 'Bandeja de alertas RED-RADAR.',
-  },
-  {
-    modo: 'analisis',
-    grupo: 'Casos',
-    etiqueta: 'Análisis de casos',
-    ruta: '/analisis/casos',
-    icono: 'casos',
-    descripcion: 'Análisis de casos prioritarios y su evolución.',
-  },
-  {
-    modo: 'analisis',
-    grupo: 'Resúmenes',
-    etiqueta: 'Resumen de Dirección',
-    ruta: '/analisis/direccion',
-    icono: 'actividad',
-    descripcion: 'Resumen ejecutivo para la Dirección.',
-  },
-  {
-    modo: 'analisis',
-    grupo: 'Resúmenes',
-    etiqueta: 'Resumen operativo',
-    ruta: '/analisis/resumen',
-    icono: 'cuadricula',
-    descripcion: 'Resumen operativo de la gestión.',
+    id: 'analisis',
+    etiqueta: 'Análisis',
+    descripcion: 'Leer, comparar y decidir con tableros, territorio y resúmenes.',
+    filas: [
+      {
+        etiqueta: 'Territorio y tableros',
+        acciones: [
+          {
+            etiqueta: 'Gestión territorial',
+            ruta: '/analisis/mapa',
+            icono: 'mapa',
+            descripcion: 'Panorama territorial y distribución de casos.',
+            tipo: 'ver',
+          },
+          {
+            etiqueta: 'Dashboard analítico',
+            ruta: '/analisis/dashboard',
+            icono: 'analisis',
+            descripcion: 'Indicadores y tablero analítico.',
+            tipo: 'ver',
+          },
+          {
+            etiqueta: 'Bandeja RED-RADAR',
+            ruta: '/analisis/red-radar',
+            icono: 'alertas',
+            descripcion: 'Bandeja de alertas RED-RADAR.',
+            tipo: 'ver',
+          },
+        ],
+      },
+      {
+        etiqueta: 'Casos',
+        acciones: [
+          {
+            etiqueta: 'Análisis de casos',
+            ruta: '/analisis/casos',
+            icono: 'casos',
+            descripcion: 'Análisis de casos prioritarios y su evolución.',
+            tipo: 'ver',
+          },
+        ],
+      },
+      {
+        etiqueta: 'Resúmenes',
+        acciones: [
+          {
+            etiqueta: 'Resumen de Dirección',
+            ruta: '/analisis/direccion',
+            icono: 'actividad',
+            descripcion: 'Resumen ejecutivo para la Dirección.',
+            tipo: 'ver',
+          },
+          {
+            etiqueta: 'Resumen operativo',
+            ruta: '/analisis/resumen',
+            icono: 'cuadricula',
+            descripcion: 'Resumen operativo de la gestión.',
+            tipo: 'ver',
+          },
+        ],
+      },
+    ],
   },
 
   /* ------------------------------------------------------------------ */
   /* Productos                                                           */
   /* ------------------------------------------------------------------ */
   {
-    modo: 'productos',
-    grupo: 'Salidas',
-    etiqueta: 'Clima Social',
-    ruta: '/productos/clima-social',
-    icono: 'analisis',
-    descripcion: 'Reportes de clima social.',
+    id: 'productos',
+    etiqueta: 'Productos',
+    descripcion: 'Revisar y difundir las salidas: clima social, alertas, reportes y exportaciones.',
+    filas: [
+      {
+        etiqueta: 'Salidas',
+        acciones: [
+          {
+            etiqueta: 'Clima Social',
+            ruta: '/productos/clima-social',
+            icono: 'analisis',
+            descripcion: 'Reportes de clima social.',
+            tipo: 'ver',
+          },
+          {
+            etiqueta: 'Alertas tempranas',
+            ruta: '/productos/alertas',
+            icono: 'alertas',
+            descripcion: 'Alertas tempranas y su atención.',
+            tipo: 'ver',
+          },
+          {
+            etiqueta: 'Reportes',
+            ruta: '/productos/reportes',
+            icono: 'actividad',
+            descripcion: 'Reportes de actividad.',
+            tipo: 'ver',
+          },
+          {
+            etiqueta: 'Exportaciones',
+            ruta: '/productos/exportaciones',
+            icono: 'documentos',
+            descripcion: 'Plantillas y exportaciones de datos.',
+            tipo: 'ver',
+          },
+        ],
+      },
+    ],
   },
-  {
-    modo: 'productos',
-    grupo: 'Salidas',
-    etiqueta: 'Alertas tempranas',
-    ruta: '/productos/alertas',
-    icono: 'alertas',
-    descripcion: 'Alertas tempranas y su atención.',
-  },
-  {
-    modo: 'productos',
-    grupo: 'Salidas',
-    etiqueta: 'Reportes',
-    ruta: '/productos/reportes',
-    icono: 'actividad',
-    descripcion: 'Reportes de actividad.',
-  },
-  {
-    modo: 'productos',
-    grupo: 'Salidas',
-    etiqueta: 'Exportaciones',
-    ruta: '/productos/exportaciones',
-    icono: 'documentos',
-    descripcion: 'Plantillas y exportaciones de datos.',
-  },
+];
 
-  /* ------------------------------------------------------------------ */
-  /* Transversal                                                         */
-  /* ------------------------------------------------------------------ */
+const ENLACES_TRANSVERSALES: readonly EnlaceNav[] = [
   {
     modo: 'transversal',
     grupo: 'MI ESPACIO',
@@ -431,6 +689,39 @@ export const ENLACES_NAV: readonly EnlaceNav[] = [
   },
 ];
 
+/** Convierte las acciones de una fila en enlaces planos de navegación. */
+function enlacesDeFila(seccion: SeccionNav, fila: FilaNav): EnlaceNav[] {
+  const base = { modo: seccion.id, grupo: fila.etiqueta };
+  const acciones = fila.acciones.map((accion) => ({ ...accion, ...base }));
+  const bulk = (fila.bulk ?? []).map((accion) => ({
+    ...accion,
+    ...base,
+    grupo: `${fila.etiqueta} · extracción masiva`,
+  }));
+  const analizar = fila.analizar ? [{ ...fila.analizar, ...base }] : [];
+  return [...acciones, ...bulk, ...analizar];
+}
+
+/** Enlaces planos de una sección del launcher. */
+export function enlacesDeSeccion(seccion: SeccionNav): EnlaceNav[] {
+  return seccion.filas.flatMap((fila) => enlacesDeFila(seccion, fila));
+}
+
+/** Enlaces planos de todas las secciones del launcher. */
+export function enlacesDeSecciones(): EnlaceNav[] {
+  return SECCIONES_LAUNCHER.flatMap(enlacesDeSeccion);
+}
+
+/** Sección del launcher correspondiente a un modo. */
+export function seccionDeModo(modo: ModoId): SeccionNav | undefined {
+  return SECCIONES_LAUNCHER.find((seccion) => seccion.id === modo);
+}
+
+export const ENLACES_NAV: readonly EnlaceNav[] = [
+  ...enlacesDeSecciones(),
+  ...ENLACES_TRANSVERSALES,
+];
+
 /** Agrupa enlaces por contigüidad de `grupo`, conservando el orden. */
 export function agruparEnlaces(enlaces: readonly EnlaceNav[]): GrupoNav[] {
   const grupos: Array<{ etiqueta: string; enlaces: EnlaceNav[] }> = [];
@@ -446,7 +737,7 @@ export function agruparEnlaces(enlaces: readonly EnlaceNav[]): GrupoNav[] {
 }
 
 /** Aplica las banderas de visibilidad por rol a un enlace de navegación. */
-export function enlaceVisible(enlace: EnlaceNav, permisos: PermisosNav): boolean {
+export function enlaceVisible(enlace: AccionNav, permisos: PermisosNav): boolean {
   return (
     !enlace.oculto &&
     (!enlace.soloSiPuedeEliminar || permisos.puedeEliminar()) &&

@@ -177,7 +177,7 @@ const FILTROS_INICIALES: FiltrosDemandas = {
       padding: 9px 10px;
       border: 1px solid #e4eaf0;
       border-radius: 7px;
-      background: #fff;
+      background: var(--paper);
       text-align: left;
     }
 

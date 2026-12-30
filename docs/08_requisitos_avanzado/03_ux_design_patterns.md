@@ -134,7 +134,7 @@ Componentes de panel/modal existentes (no exhaustivo):
 | **Punto de entrada** | Pantallas priorizadas (§7.1) y tableros (§7.2); inicio según rol (PAN-02) | Raíz → `/mapa`; sin home | **Home de botones grandes** (launcher) como primera vista |
 | **Navegación** | Menú y accesos según rol; modo dual trabajo/ejecutivo (§7.6) | 7 grupos temáticos, 29 enlaces, lista plana | **4 modos por intención**: Entrada / Repositorios / Análisis / Productos; botones homogéneos |
 | **Organización de la información** | Por módulos RF (Actores, Alertas, Casos, Compromisos) | Por tema (Panorama, Prevención, Intervención, Seguimiento, IYC, Mi espacio, Admin) | Por **intención de uso** (ingresar, consultar, analizar, consumir) |
-| **Ingesta** | Reuniones, documentos, compromisos como módulos separados | `/reuniones`, `/documentos`, `/compromisos`, `/acciones-sensibles`, `/compromisos-multisectoriales`, `/compromisos/validacion` dispersos | **Entrada** con 3 subflujos y sub-tipos como pestañas/filtros |
+| **Ingesta** | Reuniones, documentos, compromisos como módulos separados | `/reuniones`, `/documentos`, `/compromisos`, `/acciones-sensibles`, `/compromisos-multisectoriales` dispersos | **Entrada** con 3 subflujos y sub-tipos como pestañas/filtros |
 | **Repositorio de entidades** | Casos, actores, organizaciones, reuniones | `/casos`, `/directorio/*`, `/reuniones`, `/mesas`, `/documentos` | **Repositorios** (Casos, Reuniones, …) como almacenes canónicos |
 | **Análisis** | Tableros Power BI + vistas analíticas | `/mapa`, `/dashboard`, `/casos`, `/direccion`, `/resumen`, `/matriz-conflictividad`, `/clima-social` | **Análisis** (Gestión territorial, Dashboard, Casos en 3 vistas, con «Análisis de casos» solo prioritarios) |
 | **Productos** | Alertas tempranas, clima social, reportes | `/alertas`, `/clima-social`, `/reportes`, `/resultados` | **Productos** (Clima Social, Alertas tempranas, …) |
@@ -156,7 +156,7 @@ Componentes de panel/modal existentes (no exhaustivo):
 | **Reuniones** | Tipos de reunión (como hoy) | `/reuniones`, `reunion-modal` |
 | **Procesar documentos** | Normativas, listas de asistencia, otros tipos | `/documentos`, `/extraccion`, `/importacion` |
 | **Seguimiento de Acuerdos** → Seguimiento de Acciones | «Acciones sensibles de seguimiento» | `/acciones-sensibles` |
-| **Seguimiento de Acuerdos** → Compromisos PRODUCE | Compromisos | `/compromisos`, `/compromisos/validacion` |
+| **Seguimiento de Acuerdos** → Compromisos PRODUCE | Compromisos | `/compromisos` |
 | **Seguimiento de Acuerdos** → Seguimiento Multisectorial | Multisectorial | `/compromisos-multisectoriales` |
 
 ### 5.2 Repositorios

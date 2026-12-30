@@ -100,10 +100,22 @@ export const routes: Routes = [
           import('./features/reuniones/reuniones.page').then((m) => m.ReunionesPage),
       },
       {
+        path: 'entrada/reuniones/nueva',
+        data: { titulo: 'Nueva reunión', entidad: 'reunion', volver: '/entrada/reuniones' },
+        loadComponent: () =>
+          import('./features/modal-view/modal-view.page').then((m) => m.ModalViewPage),
+      },
+      {
         path: 'entrada/documentos',
         data: { titulo: 'Documentos' },
         loadComponent: () =>
           import('./features/documentos/documentos.page').then((m) => m.DocumentosPage),
+      },
+      {
+        path: 'entrada/documentos/nuevo',
+        data: { titulo: 'Nuevo documento', entidad: 'documento', volver: '/entrada/documentos' },
+        loadComponent: () =>
+          import('./features/modal-view/modal-view.page').then((m) => m.ModalViewPage),
       },
       {
         path: 'entrada/extraccion',
@@ -119,17 +131,22 @@ export const routes: Routes = [
             (m) => m.AccionesSensiblesPage,
           ),
       },
-      {
-        path: 'entrada/compromisos/validacion',
-        data: { titulo: 'Validación de compromisos' },
-        loadComponent: () =>
-          import('./features/compromisos/validacion.page').then((m) => m.ValidacionPage),
-      },
+
       {
         path: 'entrada/compromisos',
         data: { titulo: 'Compromisos PRODUCE' },
         loadComponent: () =>
           import('./features/compromisos/compromisos.page').then((m) => m.CompromisosPage),
+      },
+      {
+        path: 'entrada/compromisos/nuevo',
+        data: {
+          titulo: 'Nuevo compromiso',
+          entidad: 'compromiso',
+          volver: '/entrada/compromisos',
+        },
+        loadComponent: () =>
+          import('./features/modal-view/modal-view.page').then((m) => m.ModalViewPage),
       },
       {
         path: 'entrada/compromisos-multisectoriales',
@@ -150,6 +167,24 @@ export const routes: Routes = [
           import('./features/casos/demandas-sin-caso.page').then((m) => m.DemandasSinCasoPage),
       },
       {
+        path: 'repositorios/casos/nuevo',
+        data: { titulo: 'Nuevo caso', entidad: 'caso', volver: '/repositorios/casos' },
+        loadComponent: () =>
+          import('./features/modal-view/modal-view.page').then((m) => m.ModalViewPage),
+      },
+      {
+        path: 'repositorios/casos/demandas/nueva',
+        data: { titulo: 'Nueva demanda', entidad: 'demanda', volver: '/repositorios/casos' },
+        loadComponent: () =>
+          import('./features/modal-view/modal-view.page').then((m) => m.ModalViewPage),
+      },
+      {
+        path: 'repositorios/casos/eventos/nuevo',
+        data: { titulo: 'Nuevo hecho', entidad: 'evento', volver: '/repositorios/casos' },
+        loadComponent: () =>
+          import('./features/modal-view/modal-view.page').then((m) => m.ModalViewPage),
+      },
+      {
         path: 'repositorios/casos/:codigo',
         data: { titulo: 'Caso' },
         loadComponent: () =>
@@ -167,9 +202,21 @@ export const routes: Routes = [
           import('./features/reuniones/reuniones.page').then((m) => m.ReunionesPage),
       },
       {
+        path: 'repositorios/reuniones/nueva',
+        data: { titulo: 'Nueva reunión', entidad: 'reunion', volver: '/repositorios/reuniones' },
+        loadComponent: () =>
+          import('./features/modal-view/modal-view.page').then((m) => m.ModalViewPage),
+      },
+      {
         path: 'repositorios/mesas',
         data: { titulo: 'Mesas de diálogo' },
         loadComponent: () => import('./features/mesas/mesas.page').then((m) => m.MesasPage),
+      },
+      {
+        path: 'repositorios/mesas/nueva',
+        data: { titulo: 'Nueva mesa de diálogo', entidad: 'mesa', volver: '/repositorios/mesas' },
+        loadComponent: () =>
+          import('./features/modal-view/modal-view.page').then((m) => m.ModalViewPage),
       },
       {
         path: 'repositorios/documentos',
@@ -178,10 +225,22 @@ export const routes: Routes = [
           import('./features/documentos/documentos.page').then((m) => m.DocumentosPage),
       },
       {
+        path: 'repositorios/documentos/nuevo',
+        data: { titulo: 'Nuevo documento', entidad: 'documento', volver: '/repositorios/documentos' },
+        loadComponent: () =>
+          import('./features/modal-view/modal-view.page').then((m) => m.ModalViewPage),
+      },
+      {
         path: 'repositorios/resultados',
         data: { titulo: 'Productos del diálogo' },
         loadComponent: () =>
           import('./features/resultados/resultados.page').then((m) => m.ResultadosPage),
+      },
+      {
+        path: 'repositorios/resultados/nuevo',
+        data: { titulo: 'Nuevo producto', entidad: 'producto', volver: '/repositorios/resultados' },
+        loadComponent: () =>
+          import('./features/modal-view/modal-view.page').then((m) => m.ModalViewPage),
       },
       {
         path: 'repositorios/matriz-conflictividad',
@@ -209,6 +268,26 @@ export const routes: Routes = [
           import('./features/directorio/actores.page').then((m) => m.ActoresPage),
       },
       {
+        path: 'repositorios/directorio/actores/nuevo',
+        data: {
+          titulo: 'Nuevo actor',
+          entidad: 'actor-alta',
+          volver: '/repositorios/directorio/actores',
+        },
+        loadComponent: () =>
+          import('./features/modal-view/modal-view.page').then((m) => m.ModalViewPage),
+      },
+      {
+        path: 'repositorios/directorio/actores/:id',
+        data: {
+          titulo: 'Editar actor',
+          entidad: 'actor',
+          volver: '/repositorios/directorio/actores',
+        },
+        loadComponent: () =>
+          import('./features/modal-view/modal-view.page').then((m) => m.ModalViewPage),
+      },
+      {
         path: 'repositorios/directorio/organizaciones',
         data: { titulo: 'Organizaciones' },
         loadComponent: () =>
@@ -221,16 +300,46 @@ export const routes: Routes = [
           import('./features/directorio/instituciones.page').then((m) => m.InstitucionesPage),
       },
       {
+        path: 'repositorios/directorio/instituciones/nueva',
+        data: {
+          titulo: 'Nueva institución',
+          entidad: 'institucion',
+          volver: '/repositorios/directorio/instituciones',
+        },
+        loadComponent: () =>
+          import('./features/modal-view/modal-view.page').then((m) => m.ModalViewPage),
+      },
+      {
         path: 'repositorios/directorio/locales',
         data: { titulo: 'Locales' },
         loadComponent: () =>
           import('./features/directorio/locales.page').then((m) => m.LocalesPage),
       },
       {
+        path: 'repositorios/directorio/locales/nuevo',
+        data: {
+          titulo: 'Nuevo local',
+          entidad: 'local',
+          volver: '/repositorios/directorio/locales',
+        },
+        loadComponent: () =>
+          import('./features/modal-view/modal-view.page').then((m) => m.ModalViewPage),
+      },
+      {
         path: 'repositorios/directorio/autoridades',
         data: { titulo: 'Autoridades y agentes' },
         loadComponent: () =>
           import('./features/directorio/autoridades.page').then((m) => m.AutoridadesPage),
+      },
+      {
+        path: 'repositorios/directorio/autoridades/nueva',
+        data: {
+          titulo: 'Nueva autoridad',
+          entidad: 'autoridad',
+          volver: '/repositorios/directorio/autoridades',
+        },
+        loadComponent: () =>
+          import('./features/modal-view/modal-view.page').then((m) => m.ModalViewPage),
       },
       {
         path: 'repositorios/directorio',
@@ -291,6 +400,12 @@ export const routes: Routes = [
         loadComponent: () => import('./features/alertas/alertas.page').then((m) => m.AlertasPage),
       },
       {
+        path: 'productos/alertas/nueva',
+        data: { titulo: 'Nueva alerta temprana', entidad: 'alerta', volver: '/productos/alertas' },
+        loadComponent: () =>
+          import('./features/modal-view/modal-view.page').then((m) => m.ModalViewPage),
+      },
+      {
         path: 'productos/reportes',
         data: { titulo: 'Reportes' },
         loadComponent: () =>
@@ -340,6 +455,16 @@ export const routes: Routes = [
           import('./features/gobierno-sugerencias/gobierno-sugerencias.page').then(
             (m) => m.GobiernoSugerenciasPage,
           ),
+      },
+      {
+        path: 'gobierno-sugerencias/nueva',
+        data: {
+          titulo: 'Nueva sugerencia',
+          entidad: 'sugerencia',
+          volver: '/gobierno-sugerencias',
+        },
+        loadComponent: () =>
+          import('./features/modal-view/modal-view.page').then((m) => m.ModalViewPage),
       },
       {
         path: 'ayuda',
@@ -449,11 +574,7 @@ export const routes: Routes = [
         pathMatch: 'full',
       },
 
-      {
-        path: 'compromisos/validacion',
-        redirectTo: redirigir('entrada/compromisos/validacion'),
-        pathMatch: 'full',
-      },
+
       { path: 'compromisos', redirectTo: redirigir('entrada/compromisos'), pathMatch: 'full' },
       {
         path: 'acciones-sensibles',

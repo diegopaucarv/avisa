@@ -91,7 +91,7 @@
 
       <form class="caso-formulario" (submit)="alEnviarFormulario($event)">
         <label class="form-campo">
-          <span>Título</span>
+          <span class="campo-obligatorio">Título</span>
           <input
             id="caso-campo-titulo"
             class="form-input"
@@ -103,7 +103,7 @@
         </label>
 
         <fieldset class="form-field caso-regiones">
-          <legend class="form-label">Regiones</legend>
+          <legend class="form-label campo-obligatorio">Regiones</legend>
           @if (cargandoCatalogos() && regiones().length === 0) {
             <p class="form-hint" role="status">Cargando regiones…</p>
           } @else if (regiones().length === 0) {

@@ -215,7 +215,7 @@ select:focus-visible {
   height: 44px;
   border: 1px solid #dce3e9;
   border-radius: 7px;
-  background: #fff;
+  background: var(--paper);
   padding: 0 13px;
   color: var(--ink);
 }
@@ -319,7 +319,7 @@ select:focus-visible {
   align-items: center;
   justify-content: space-between;
   padding: 0 30px;
-  background: #fff;
+  background: var(--paper);
   border-bottom: 1px solid var(--line);
 }
 .header-brand,
@@ -450,7 +450,7 @@ select:focus-visible {
   z-index: 50;
   width: 236px;
   padding: 16px;
-  background: #fff;
+  background: var(--paper);
   border: 1px solid var(--line);
   border-radius: 9px;
   box-shadow: 0 16px 34px #17324a16;
@@ -488,7 +488,7 @@ select:focus-visible {
   display: flex;
   align-items: flex-start;
   gap: 9px;
-  background: #fff;
+  background: var(--paper);
   border: 1px solid var(--line);
   border-radius: 0 0 10px 10px;
   box-shadow: 0 15px 32px #1b314313;
@@ -506,7 +506,7 @@ select:focus-visible {
   left: 12px;
   right: 55px;
   top: 56px;
-  background: #fff;
+  background: var(--paper);
   border: 1px solid var(--line);
   border-radius: 8px;
   box-shadow: 0 12px 22px #17283a14;
@@ -520,7 +520,7 @@ select:focus-visible {
   gap: 7px;
   border: 0;
   border-bottom: 1px solid var(--line);
-  background: #fff;
+  background: var(--paper);
   text-align: left;
 }
 .global-results > button:last-child {
@@ -558,7 +558,7 @@ select:focus-visible {
   display: flex;
   flex-direction: column;
   padding: 17px 12px 12px 14px;
-  background: #fff;
+  background: var(--paper);
   border-right: 1px solid var(--line);
   overflow: hidden;
 }
@@ -678,6 +678,8 @@ select:focus-visible {
   border-radius: 6px;
   background: transparent;
   color: #647487;
+  cursor: pointer;
+  pointer-events: auto;
   text-align: left;
   font-size: 13px;
   transition:
@@ -796,7 +798,7 @@ select:focus-visible {
   padding: 6px;
   border: 1px solid #e1e7ed;
   border-radius: 9px;
-  background: #fff;
+  background: var(--paper);
   box-shadow:
     0 18px 38px -12px rgba(16, 38, 58, 0.3),
     0 2px 8px rgba(16, 38, 58, 0.08);
@@ -985,7 +987,7 @@ select:focus-visible {
   gap: 10px;
   border: 1px solid var(--line);
   border-radius: 8px;
-  background: #fff;
+  background: var(--paper);
 }
 .stat-icon {
   width: 29px;
@@ -1043,7 +1045,7 @@ select:focus-visible {
 .surface {
   border: 1px solid var(--line);
   border-radius: 8px;
-  background: #fff;
+  background: var(--paper);
 }
 .priority-surface,
 .signal-surface,
@@ -1099,7 +1101,7 @@ select:focus-visible {
   gap: 10px;
   border: 0;
   border-top: 1px solid #eff1f3;
-  background: #fff;
+  background: var(--paper);
   text-align: left;
 }
 .priority-task:first-of-type {
@@ -1255,7 +1257,7 @@ select:focus-visible {
   padding: 6px 9px;
   border: 0;
   border-top: 1px solid #f0f2f4;
-  background: #fff;
+  background: var(--paper);
   text-align: left;
   font-size: 12px;
   color: #667787;
@@ -1374,7 +1376,7 @@ select:focus-visible {
 }
 .button-secondary {
   border: 1px solid #dce3e8;
-  background: #fff;
+  background: var(--paper);
   color: #526577;
 }
 .button-secondary:hover {
@@ -1410,7 +1412,7 @@ select:focus-visible {
   gap: 8px;
   border: 1px solid #e0e5e9;
   border-radius: 6px;
-  background: #fff;
+  background: var(--paper);
   color: #8996a1;
 }
 /*
@@ -1445,7 +1447,7 @@ select:focus-visible {
   gap: 8px;
   border: 1px solid #e0e5e9;
   border-radius: 6px;
-  background: #fff;
+  background: var(--paper);
   color: #8b97a1;
   font-size: 12px;
 }
@@ -1480,7 +1482,7 @@ select:focus-visible {
   width: 100%;
   border: 1px solid var(--line);
   border-radius: 8px;
-  background: #fff;
+  background: var(--paper);
   color: inherit;
   font: inherit;
   text-align: left;
@@ -2011,7 +2013,7 @@ select:focus-visible {
   padding: 0 9px;
   border: 1px solid #dfe4e8;
   border-radius: 5px;
-  background: #fff;
+  background: var(--paper);
   font-size: 12px;
 }
 .empty-state {
@@ -2023,7 +2025,7 @@ select:focus-visible {
 .work-list {
   border: 1px solid var(--line);
   border-radius: 8px;
-  background: #fff;
+  background: var(--paper);
   overflow: hidden;
 }
 .work-row {
@@ -2039,7 +2041,7 @@ select:focus-visible {
   gap: 12px;
   border: 0;
   border-bottom: 1px solid #edf0f2;
-  background: #fff;
+  background: var(--paper);
   text-align: left;
 }
 .work-row:last-child {
@@ -2114,7 +2116,7 @@ select:focus-visible {
   min-width: 0;
   border: 1px solid var(--line);
   border-radius: 8px;
-  background: #fff;
+  background: var(--paper);
   overflow-x: auto;
   overscroll-behavior-x: contain;
 }
@@ -2866,7 +2868,7 @@ select:focus-visible {
   padding: 0 11px;
   border: 1px solid #dce4ea;
   border-radius: 6px;
-  background: #fff;
+  background: var(--paper);
   color: #627386;
   font-size: 13px;
 }
@@ -2981,7 +2983,7 @@ select:focus-visible {
   gap: 10px;
   border: 0;
   border-bottom: 1px solid #edf0f2;
-  background: #fff;
+  background: var(--paper);
   text-align: left;
 }
 .map-place.selected {
@@ -3056,7 +3058,7 @@ select:focus-visible {
   padding: 7px 10px;
   border: 1px solid #d9e1e7;
   border-radius: 5px;
-  background: #fff;
+  background: var(--paper);
   color: #465d70;
   font-size: 12.5px;
   box-shadow: 0 1px 4px #2030401a;
@@ -3155,8 +3157,8 @@ textarea {
   font-size: inherit;
 }
 .side-nav {
-  min-height: 40px;
-  font-size: 14px;
+  min-height: 42px;
+  font-size: 15px;
 }
 .sidebar-label {
   font-size: 12.5px;
@@ -3418,7 +3420,7 @@ textarea {
   padding: 9px;
   border: 1px solid #dfe4e8;
   border-radius: 5px;
-  background: #fff;
+  background: var(--paper);
   color: #455a6b;
   font-size: 12.5px;
   line-height: 1.5;
@@ -3471,7 +3473,7 @@ textarea {
   gap: 7px;
   border: 1px solid #e0e5e9;
   border-radius: 6px;
-  background: #fff;
+  background: var(--paper);
   color: #6c7f90;
 }
 .scope-control select {
@@ -3560,7 +3562,7 @@ textarea {
   place-items: center;
   border: 1px solid #dfe5e9;
   border-radius: 50%;
-  background: #fff;
+  background: var(--paper);
   color: #8795a0;
 }
 .journey-step.is-current .journey-step-icon {
@@ -3867,7 +3869,7 @@ textarea {
   gap: 7px;
   border: 1px solid #e0e5e9;
   border-radius: 6px;
-  background: #fff;
+  background: var(--paper);
   color: #7d8b98;
 }
 .topline-time-scope select {
@@ -3960,7 +3962,7 @@ textarea {
   height: 100%;
   display: flex;
   flex-direction: column;
-  background: #fff;
+  background: var(--paper);
   border-left: 1px solid #e2e8ee;
   box-shadow: -22px 0 48px rgba(17, 32, 45, 0.18);
 }
@@ -4242,7 +4244,7 @@ dialog.padron-dialogo[open]::backdrop {
   padding: 8px 10px;
   border: 1px solid #dbe3ea;
   border-radius: 6px;
-  background: #fff;
+  background: var(--paper);
   color: #22303f;
   font-size: 14px;
   font-family: inherit;
@@ -4389,7 +4391,7 @@ dialog.padron-dialogo[open]::backdrop {
   background: #eef2f7;
 }
 .tab-button.active {
-  background: #fff;
+  background: var(--paper);
   color: #1d4b86;
   box-shadow: 0 1px 3px rgba(17, 32, 45, 0.12);
 }
@@ -4480,7 +4482,7 @@ dialog.padron-dialogo[open]::backdrop {
   padding: 10px 12px;
   border: 1px solid #e8edf2;
   border-radius: 7px;
-  background: #fff;
+  background: var(--paper);
   font-family: inherit;
   text-align: left;
   cursor: pointer;
@@ -4608,7 +4610,7 @@ dialog.padron-dialogo[open]::backdrop {
   padding: 10px 12px;
   border: 1px solid #e8edf2;
   border-radius: 7px;
-  background: #fff;
+  background: var(--paper);
 }
 .fragment p {
   margin: 7px 0 4px;
@@ -4721,7 +4723,7 @@ dialog.padron-dialogo[open]::backdrop {
   padding: 10px 11px;
   border: 1px solid #e2e8ee;
   border-radius: 8px;
-  background: #fff;
+  background: var(--paper);
   color: #3d4c5c;
   text-align: left;
   font-family: inherit;
@@ -4999,7 +5001,7 @@ dialog.padron-dialogo[open]::backdrop {
   padding: 10px 12px;
   border: 1px solid #dfe6ed;
   border-radius: 8px;
-  background: #fff;
+  background: var(--paper);
   box-shadow:
     0 16px 34px -14px rgba(16, 38, 58, 0.34),
     0 2px 6px rgba(16, 38, 58, 0.08);
@@ -5381,7 +5383,7 @@ dialog.padron-dialogo[open]::backdrop {
   padding: 6px 8px;
   border: 1px solid #eef2f6;
   border-radius: 6px;
-  background: #fff;
+  background: var(--paper);
 }
 .hito-copy {
   display: flex;
@@ -5540,7 +5542,7 @@ dialog.padron-dialogo[open]::backdrop {
   color: #33465a;
 }
 .segmented > button[aria-pressed='true'] {
-  background: #fff;
+  background: var(--paper);
   color: #1d4b86;
   box-shadow: 0 1px 3px rgba(17, 32, 45, 0.12);
 }
@@ -5601,7 +5603,7 @@ dialog.padron-dialogo[open]::backdrop {
   align-items: center;
   gap: 12px;
   border: 0;
-  background: #fff;
+  background: var(--paper);
   text-align: left;
   font-family: inherit;
   cursor: pointer;
@@ -5882,7 +5884,7 @@ dialog.padron-dialogo[open]::backdrop {
   place-items: center;
   border: 1px solid #e0e5e9;
   border-radius: 6px;
-  background: #fff;
+  background: var(--paper);
   color: #647487;
   cursor: pointer;
 }
@@ -5923,7 +5925,7 @@ dialog.padron-dialogo[open]::backdrop {
   gap: 3px;
   border: 1px solid #edf0f2;
   border-radius: 6px;
-  background: #fff;
+  background: var(--paper);
   color: #657686;
   font-family: inherit;
   text-align: left;
@@ -6236,7 +6238,7 @@ dialog.padron-dialogo[open]::backdrop {
   gap: 14px;
   border: 1px solid #dce4ea;
   border-radius: 10px;
-  background: #fff;
+  background: var(--paper);
   box-shadow: 0 12px 32px rgba(17, 32, 45, 0.08);
 }
 .avisa-route-error-detail {
@@ -6277,7 +6279,7 @@ dialog.padron-dialogo[open]::backdrop {
   padding: 9px 11px;
   border: 1px solid #e2e8ee;
   border-radius: 8px;
-  background: #fff;
+  background: var(--paper);
   color: #3d4c5c;
   font-family: inherit;
   text-align: left;
@@ -6351,7 +6353,7 @@ dialog.padron-dialogo[open]::backdrop {
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  background: #fff;
+  background: var(--paper);
   box-shadow: 0 1px 2px rgba(17, 32, 45, 0.3);
   transition: transform 0.15s ease;
 }
@@ -6424,7 +6426,7 @@ dialog.padron-dialogo[open]::backdrop {
   padding: 14px;
   border: 1px solid var(--line);
   border-radius: 10px;
-  background: #fff;
+  background: var(--paper);
   box-shadow: 0 18px 40px rgba(27, 49, 67, 0.18);
   overflow: hidden;
 }
@@ -6561,7 +6563,7 @@ dialog.padron-dialogo[open]::backdrop {
   padding: 8px;
   border: 1px solid var(--line);
   border-radius: 8px;
-  background: #fff;
+  background: var(--paper);
   box-shadow: 0 12px 22px rgba(23, 40, 58, 0.1);
 }
 .global-search-summary {
@@ -6665,7 +6667,7 @@ dialog.padron-dialogo[open]::backdrop {
   padding: 0 8px;
   border: 1px solid #e0e5e9;
   border-radius: 6px;
-  background: #fff;
+  background: var(--paper);
   color: #64748a;
   font-size: 12px;
 }
@@ -6726,7 +6728,7 @@ dialog.padron-dialogo[open]::backdrop {
   padding: 7px 10px;
   border: 1px solid #e0e5e9;
   border-radius: 7px;
-  background: #fff;
+  background: var(--paper);
   color: #526577;
   font-family: inherit;
   font-size: 12.5px;
@@ -6795,7 +6797,7 @@ dialog.padron-dialogo[open]::backdrop {
   padding: 6px 10px;
   border: 1px solid #d9e1e7;
   border-radius: 999px;
-  background: #fff;
+  background: var(--paper);
   color: #465d70;
   font-family: inherit;
   font-size: 12.5px;
@@ -7610,4 +7612,23 @@ html[data-theme='dark'] .avisa-sidebar .side-nav-pending,
 html[data-theme='dark'] .avisa-sidebar .side-nav-pending:hover {
   color: var(--muted);
   background: transparent;
+}
+
+/* ── Marca visual de campo obligatorio ──────────────────────────────────── */
+/* Se aplica a la etiqueta (o al span que contiene el texto) del campo. */
+.campo-obligatorio::after {
+  content: ' *';
+  color: var(--amber);
+  font-weight: 700;
+}
+
+/* Componentes que renderizan su propia etiqueta: se marca el host y se
+   apunta a la etiqueta concreta para no marcar campos opcionales vecinos. */
+.campo-obligatorio-host label[for$='-accion']::after,
+.campo-obligatorio-host label[for$='-tipo']::after,
+.campo-obligatorio-host label[for$='-unidad']::after,
+.campo-obligatorio-host .campo-inline-etiqueta::after {
+  content: ' *';
+  color: var(--amber);
+  font-weight: 700;
 }

@@ -14,6 +14,7 @@
  *   tipo no tiene anexo y no se fabrica ninguno.
  */
 
+import { normalizarColeccion } from '../../core/http/coleccion';
 import { booleano, esRegistro, fechaIso, leer, lista, numero, texto } from '../../dominio/mapeo';
 import {
   formatearFechaCompacta,
@@ -111,6 +112,10 @@ export type Documento = {
   /** Nombre legible del responsable; `null` si no se puede resolver. */
   responsableNombre: string | null;
   reunionId: string | null;
+  mesaId?: string | null;
+  compromisoId?: string | null;
+  alertaId?: string | null;
+  demandaId?: string | null;
   distritoId: number | null;
   /** Sólo viene en `GET /api/v1/documents/:id`. */
   codigoLegado: string | null;
@@ -230,6 +235,11 @@ export type PatchDocumento = {
   archivo?: string | null;
   estado?: string | null;
   casoCode?: string | null;
+  reunionId?: string | null;
+  mesaId?: string | null;
+  compromisoId?: string | null;
+  alertaId?: string | null;
+  demandaId?: string | null;
 };
 
 /**
@@ -245,6 +255,11 @@ export type AltaDocumento = {
   titulo: string;
   tipo: string;
   casoCode?: string;
+  reunionId?: string;
+  mesaId?: string;
+  compromisoId?: string;
+  alertaId?: string;
+  demandaId?: string;
   /** `YYYY-MM-DD`; si se omite, el servidor usa la fecha del alta. */
   fecha?: string;
   resumen?: string;
@@ -294,6 +309,10 @@ export function aDocumento(bruto: unknown): Documento {
     responsableUsuarioId: texto(registro, ['responsableUsuarioId', 'responsable_usuario_id']),
     responsableNombre: texto(registro, ['responsableNombre', 'responsable_nombre']),
     reunionId: texto(registro, ['reunionId', 'reunion_id']),
+    mesaId: texto(registro, ['mesaId', 'mesa_id']),
+    compromisoId: texto(registro, ['compromisoId', 'compromiso_id']),
+    alertaId: texto(registro, ['alertaId', 'alerta_id']),
+    demandaId: texto(registro, ['demandaId', 'demanda_id']),
     distritoId: numero(registro, ['distritoId', 'distrito_id']),
     codigoLegado: texto(registro, ['codigoLegado', 'codigo_legado']),
     anuladoEn: texto(registro, ['anuladoEn', 'anulado_en']),
@@ -434,6 +453,74 @@ export function aOtroDocumento(bruto: unknown): OtroDocumento {
     url: texto(registro, ['url']),
     resumen: texto(registro, ['resumen']),
   };
+}
+
+/* ------------------------------------------------------------------------- *
+ * Opciones para el buscador de vínculos
+ * ------------------------------------------------------------------------- */
+
+/** Opción mínima que consume `app-buscador-entidad`. */
+export type OpcionVinculo = {
+  id: string;
+  codigo?: string | null;
+  titulo?: string | null;
+  etiqueta?: string | null;
+};
+
+function opcionesVinculo(
+  bruto: unknown,
+  mapear: (registro: Record<string, unknown>) => OpcionVinculo,
+): OpcionVinculo[] {
+  return normalizarColeccion<unknown>(bruto)
+    .elementos.map((item) => mapear(esRegistro(item) ? item : {}))
+    .filter((opcion) => Boolean(opcion.id));
+}
+
+export function aOpcionesCaso(bruto: unknown): OpcionVinculo[] {
+  return opcionesVinculo(bruto, (registro) => ({
+    id: texto(registro, ['id']) ?? '',
+    codigo: texto(registro, ['codigo', 'code']),
+    titulo: texto(registro, ['titulo', 'title']),
+  }));
+}
+
+export function aOpcionesReunion(bruto: unknown): OpcionVinculo[] {
+  return opcionesVinculo(bruto, (registro) => ({
+    id: texto(registro, ['id']) ?? '',
+    codigo: texto(registro, ['codigo']),
+    titulo: texto(registro, ['titulo']),
+  }));
+}
+
+export function aOpcionesMesa(bruto: unknown): OpcionVinculo[] {
+  return opcionesVinculo(bruto, (registro) => ({
+    id: texto(registro, ['id']) ?? '',
+    codigo: texto(registro, ['codigo', 'code']),
+    titulo: texto(registro, ['titulo', 'title']),
+  }));
+}
+
+export function aOpcionesCompromiso(bruto: unknown): OpcionVinculo[] {
+  return opcionesVinculo(bruto, (registro) => ({
+    id: texto(registro, ['id']) ?? '',
+    codigo: texto(registro, ['codigo']),
+    titulo: texto(registro, ['accion', 'titulo']),
+  }));
+}
+
+export function aOpcionesAlerta(bruto: unknown): OpcionVinculo[] {
+  return opcionesVinculo(bruto, (registro) => ({
+    id: texto(registro, ['id']) ?? '',
+    codigo: texto(registro, ['codigo']),
+    titulo: texto(registro, ['titulo']),
+  }));
+}
+
+export function aOpcionesDemanda(bruto: unknown): OpcionVinculo[] {
+  return opcionesVinculo(bruto, (registro) => ({
+    id: texto(registro, ['id']) ?? '',
+    titulo: texto(registro, ['descripcion', 'problema', 'propuesta', 'pedido']),
+  }));
 }
 
 /* ------------------------------------------------------------------------- *

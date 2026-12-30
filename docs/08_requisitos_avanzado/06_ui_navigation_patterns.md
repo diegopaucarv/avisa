@@ -55,7 +55,7 @@ No se modificó código. Cuando este documento y el código discrepen, manda el 
 | 13 | `compromisos` | `CompromisosPage` | sí | — | — | |
 | 14 | `acciones-sensibles` | `AccionesSensiblesPage` | sí | — | — | |
 | 15 | `compromisos-multisectoriales` | `MultisectorialesPage` | sí | — | — | |
-| 16 | `compromisos/validacion` | `ValidacionPage` | sí | — | — | |
+
 | 17 | `mesas` | `MesasPage` | sí | — | — | **Fuera del menú.** |
 | 18 | `documentos` | `DocumentosPage` | sí | — | — | |
 | 19 | `extraccion` | `ExtraccionPage` | sí | — | `titulo: 'Extracción de mensajes'` | |
@@ -87,7 +87,7 @@ No se modificó código. Cuando este documento y el código discrepen, manda el 
 - **Ninguna ruta hija tiene guard de rol.** El único guard es `sesionGuard` en el contenedor `''`. El control de acceso por rol es **solo de UI** (visibilidad en `ENLACES_NAV` + chequeos en el componente). `/administracion/etl` no tiene chequeo de rol en el componente: un usuario autenticado puede abrirla por URL.
 - `data.titulo` se declara en 10 rutas pero **no se consume** en ningún componente (no hay `Title` service ni lectura de `route.data` en el shell). Es metadato muerto.
 - `casos/sin-caso` está antes de `casos/:codigo`, por lo que el orden de rutas es correcto.
-- `compromisos/validacion` convive con `compromisos`; el enlace de `compromisos` usa `exacto: true` para no quedar activo en la subruta.
+
 
 ---
 
@@ -122,7 +122,7 @@ No se modificó código. Cuando este documento y el código discrepen, manda el 
 | 16 | SEGUIMIENTO | Compromisos | `/compromisos` | `compromisos` | `exacto: true` | sí |
 | 17 | SEGUIMIENTO | Acciones sensibles | `/acciones-sensibles` | `alertas` | `exacto: true` | sí |
 | 18 | SEGUIMIENTO | Compromisos multisectoriales | `/compromisos-multisectoriales` | `organizaciones` | `exacto: true` | sí |
-| 19 | SEGUIMIENTO | Validación de compromisos | `/compromisos/validacion` | `check` | `exacto: true` | sí |
+
 | 20 | GESTIÓN DE IYC | Documentos | `/documentos` | `documentos` | `oculto: false` | sí |
 | 21 | GESTIÓN DE IYC | Extracción de mensajes | `/extraccion` | `bandeja` | `soloSiPuedeEditar: true` | según rol |
 | 22 | GESTIÓN DE IYC | Archivo de sugerencias | `/gobierno-sugerencias` | `analisis` | — | sí |
@@ -299,7 +299,7 @@ No hay una convención única; conviven varias superficies «tipo portada»:
 | 14 | **`data.titulo` no se consume** | 10 rutas declaran `data: { titulo }`; ningún componente lo lee. | Metadato muerto; no hay título de pestaña ni breadcrumb automático. |
 | 15 | **El mapa no enlaza al listado filtrado** | `mapa.page.html` solo enlaza a `/casos/:codigo`; `mapa-sitio.md` afirma que abre `/casos` filtrado por región. | Documentación y código discrepan; el «panorama» no es puerta de entrada al listado. |
 | 16 | **Módulos fuera de alcance visibles en la barra** | «Bandeja RED-RADAR» (el propio texto dice que el conector no existe), «Matriz de conflictividad» (Anexo 15), «Archivo de sugerencias», «Plantillas», «Anexos», «Consola ETL». | Ruido en la navegación principal; módulos experimentales o de soporte compiten con el flujo operativo. |
-| 17 | **`exacto` solo en 4 enlaces** | `compromisos`, `acciones-sensibles`, `compromisos-multisectoriales`, `compromisos/validacion`. | Necesario por el solapamiento `/compromisos` vs `/compromisos/validacion`; el resto usa el comportamiento por defecto. |
+| 17 | **`exacto` solo en 3 enlaces** | `compromisos`, `acciones-sensibles`, `compromisos-multisectoriales`. | Necesario por el solapamiento de rutas; el resto usa el comportamiento por defecto. |
 | 18 | **Menú de perfil con enlaces fuera de la barra** | `/preferencias` y `/ayuda` solo están en el dropdown de perfil. | Navegación «transversal» separada de la barra. |
 | 19 | **Búsqueda y notificaciones fuera de la barra** | Iconos en la cabecera (`/busqueda`, `/notificaciones`). | Correcto como accesos globales, pero no forman parte del modelo de grupos. |
 | 20 | **`/casos/sin-caso` sin entrada en la barra** | Solo se llega desde `/bandeja` (toolbar y tarjetas) y desde búsqueda. | Pantalla operativa sin acceso directo desde el menú. |
@@ -315,7 +315,7 @@ No hay una convención única; conviven varias superficies «tipo portada»:
 | PANORAMA TERRITORIAL | Panorama territorial, Dashboard analítico |
 | PREVENCIÓN | Casos, Alertas tempranas, Bandeja RED-RADAR, Matriz de conflictividad, Clima social |
 | INTERVENCIÓN | Reporte de actividad (oculto), Actores, Organizaciones, Instituciones, Autoridades y agentes, Locales, Reuniones, Productos del diálogo |
-| SEGUIMIENTO | Compromisos, Acciones sensibles, Compromisos multisectoriales, Validación de compromisos |
+| SEGUIMIENTO | Compromisos, Acciones sensibles, Compromisos multisectoriales |
 | GESTIÓN DE IYC | Documentos, Extracción de mensajes, Archivo de sugerencias, Plantillas, Anexos |
 | MI ESPACIO | Resumen operativo, Bandeja de trabajo, Archivo |
 | ADMINISTRACIÓN | Administración, Consola ETL |
@@ -325,7 +325,7 @@ No hay una convención única; conviven varias superficies «tipo portada»:
 | Intención propuesta | Qué debería contener (según el código actual) |
 |---------------------|-----------------------------------------------|
 | **Entrada** (ingesta y registro) | `+ Nuevo` (Caso, Demanda, Compromiso, Alerta, Clima social, Actor/Organización/Institución), `Importar` (Casos, Directorio, Asistencia, Compromisos, Matriz), `/extraccion` (WhatsApp/correo), `/documentos` (carga documental), formularios públicos por token. |
-| **Repositorios** (consulta y custodia) | `/casos`, `/alertas`, `/compromisos`, `/acciones-sensibles`, `/compromisos-multisectoriales`, `/compromisos/validacion`, `/clima-social`, `/reuniones`, `/mesas`, `/resultados`, `/directorio/*` (personas, organizaciones, instituciones, autoridades, locales), `/documentos`, `/archivo`, `/anexos`, `/gobierno-sugerencias`. |
+| **Repositorios** (consulta y custodia) | `/casos`, `/alertas`, `/compromisos`, `/acciones-sensibles`, `/compromisos-multisectoriales`, `/clima-social`, `/reuniones`, `/mesas`, `/resultados`, `/directorio/*` (personas, organizaciones, instituciones, autoridades, locales), `/documentos`, `/archivo`, `/anexos`, `/gobierno-sugerencias`. |
 | **Análisis** (lectura y síntesis) | `/mapa`, `/dashboard`, `/resumen`, `/direccion`, `/red-radar`, `/matriz-conflictividad`, `/busqueda`, `/notificaciones`. |
 | **Productos** (salidas y artefactos) | `/exportaciones` (Plantillas), `/reportes`, `/anexos`, `/resultados` (productos del diálogo), `/clima-social` (reporte), `/gobierno-sugerencias` (sugerencias), `/direccion` (hoja imprimible). |
 | **Transversal** (soporte) | `/preferencias`, `/ayuda`, `/administracion`, `/administracion/etl`, `/acceso`. |
