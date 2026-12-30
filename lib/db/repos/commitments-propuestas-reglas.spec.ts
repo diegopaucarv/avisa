@@ -57,6 +57,12 @@ test("normalizarCamposPropuesta valida y normaliza campos permitidos", () => {
     () => normalizarCamposPropuesta({ cadenciaMeses: 11 }, ["cadenciaMeses"], "multisectorial"),
     "CADENCIA_INVALIDA",
   );
+  // 0 se acepta como «sin cadencia».
+  assert.equal(
+    normalizarCamposPropuesta({ cadenciaMeses: 0 }, ["cadenciaMeses"], "multisectorial")
+      .cadenciaMeses,
+    0,
+  );
   esperaRegla(
     () => normalizarCamposPropuesta({ documentoFuenteId: "no-uuid" }, ["documentoFuenteId"], "multisectorial"),
     "INVALID_INPUT",

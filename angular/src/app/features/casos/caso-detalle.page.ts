@@ -56,6 +56,8 @@ import {
   type HitoCasoConResponsable,
 } from '../compromisos/compromiso.mapeo';
 import { CompromisoPanelComponent } from '../compromisos/compromiso-panel.component';
+import { EtlProcesarModalComponent } from '../etl/etl-procesar-modal.component';
+import type { PuntoProcesar } from '../etl/etl.procesar';
 import {
   claseVigencia,
   fechaTexto as fechaTextoMesa,
@@ -992,6 +994,7 @@ function borradorAccionPlanVacio(): BorradorAccionPlan {
     BotonAccionComponent,
     ExtraccionIaComponent,
     CompromisoPanelComponent,
+    EtlProcesarModalComponent,
   ],
   templateUrl: './caso-detalle.page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -3561,6 +3564,18 @@ export class CasoDetallePage {
 
   cerrarExtraccion(): void {
     this.panelExtraccionAbierto.set(false);
+  }
+
+  /** Procesamiento ETL desde la ficha del caso (cronología o riesgo). */
+  readonly procesarPunto = signal<PuntoProcesar | null>(null);
+
+  abrirProcesar(punto: PuntoProcesar): void {
+    if (!this.puedeModificar()) return;
+    this.procesarPunto.set(punto);
+  }
+
+  cerrarProcesar(): void {
+    this.procesarPunto.set(null);
   }
 
   readonly actorADesvincular = signal<string | null>(null);

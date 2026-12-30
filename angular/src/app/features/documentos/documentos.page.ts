@@ -44,6 +44,7 @@ import {
   sortDeOrdenListado,
 } from '../../shared/ui/orden-listado.component';
 import { crearOrdenServidorUrl } from '../../shared/ui/orden-tabla';
+import { resolverLista, usarPreferenciasLista } from '../../shared/ui/preferencias-lista';
 import { PaginacionComponent } from '../../shared/ui/paginacion.component';
 import { crearSenalRecienCreado } from '../../shared/ui/recien-creado';
 import { SeleccionTabla } from '../../shared/ui/seleccion-tabla';
@@ -424,6 +425,10 @@ export class DocumentosPage {
         : '';
     return {
       ...raw,
+      sort:
+        raw.orden === 'recent'
+          ? resolverLista(raw.sort, this.prefsLista.orden(), '')
+          : raw.sort,
       regiones,
       usaAmbito: !explicito && regionesEfectivas.length > 0,
     };
@@ -472,6 +477,10 @@ export class DocumentosPage {
   });
 
   /** Vista del listado: árbol del RAG (por defecto) o tabla operativa. */
+  /** Orden y vista guardados en la cuenta del usuario. */
+  private readonly prefsLista = usarPreferenciasLista('documentos');
+  private vistaTocada = false;
+
   readonly vista = signal<'arbol' | 'tabla'>('arbol');
 
   /** El árbol se sirve completo y sin paginar sólo fuera de la papelera. */
@@ -806,6 +815,12 @@ export class DocumentosPage {
       if (!activo || filas.length === 0) return;
       host.querySelector('tbody tr')?.classList.add('item-nuevo');
     });
+    // Vista guardada en la cuenta: se aplica si el usuario no la cambió aún.
+    effect(() => {
+      const guardada = this.prefsLista.vista();
+      if (this.vistaTocada) return;
+      if (guardada === 'arbol' || guardada === 'tabla') this.vista.set(guardada);
+    });
     effect(() => {
       if (this.registroSolicitado() !== 'documento') return;
       this.abrirAlta();
@@ -841,7 +856,9 @@ export class DocumentosPage {
   }
 
   cambiarVista(vista: 'arbol' | 'tabla'): void {
+    this.vistaTocada = true;
     this.vista.set(vista);
+    this.prefsLista.guardarVista(vista);
   }
 
   etiquetaAnexo(anexoNumero: number): string {
@@ -1057,8 +1074,10 @@ export class DocumentosPage {
   }
 
   cambiarOrdenListado(valor: string): void {
+    const sort = sortDeOrdenListado(valor, 'titulo');
+    this.prefsLista.guardarOrden(sort);
     void this.actualizar({
-      sort: sortDeOrdenListado(valor, 'titulo'),
+      sort,
       orden: 'recent',
       pagina: 1,
     });

@@ -121,26 +121,27 @@ const DIAS_SIN_ACTUALIZACION_SQL = `case
 end`;
 const ALERTA_ACTUALIZACION_SQL = `case
   when cmp.clase = 'accion_sensible' then
-    coalesce(
-      case
-        when ${FECHA_EFECTIVA_SQL} is null then false
-        else greatest(0, floor(extract(epoch from (now() - ${FECHA_EFECTIVA_SQL})) / 86400))::int >= coalesce(cmp.cadencia_dias, 21)
-      end,
-      false
-    )
+    case
+      when ${FECHA_EFECTIVA_SQL} is null then false
+      when cmp.cadencia_dias is null or cmp.cadencia_dias <= 0 then false
+      else greatest(0, floor(extract(epoch from (now() - ${FECHA_EFECTIVA_SQL})) / 86400))::int >= cmp.cadencia_dias
+    end
   else
-    coalesce(
-      ${FECHA_EFECTIVA_SQL}
-        + make_interval(months => coalesce(cmp.cadencia_meses, 1)::int)
-        <= now(),
-      false
-    )
+    case
+      when ${FECHA_EFECTIVA_SQL} is null then false
+      when cmp.cadencia_meses is null or cmp.cadencia_meses <= 0 then false
+      else ${FECHA_EFECTIVA_SQL}
+        + make_interval(months => cmp.cadencia_meses::int)
+        <= now()
+    end
 end`;
 
 const BLOQUEO_CRONICO_SQL = `(
   cmp.clase = 'accion_sensible'
   and ${DIAS_SIN_ACTUALIZACION_SQL} is not null
-  and ${DIAS_SIN_ACTUALIZACION_SQL} >= 2 * coalesce(cmp.cadencia_dias, 21)
+  and cmp.cadencia_dias is not null
+  and cmp.cadencia_dias > 0
+  and ${DIAS_SIN_ACTUALIZACION_SQL} >= 2 * cmp.cadencia_dias
 )`;
 
 // Regla canónica compartida con el frontend (`cumplidoEnPapelDe`): clima en
@@ -2613,10 +2614,12 @@ export async function createCommitment(
 
     const cadenciaMesesRaw = optionalInt(input, "cadenciaMeses");
     const cadenciaDiasRaw = optionalInt(input, "cadenciaDias");
+    // Si la cadencia queda vacía se guarda NULL (sin cadencia); 0 también se
+    // acepta como «sin cadencia».
     const cadenciaMeses =
-      clase === "accion_sensible" ? null : (cadenciaMesesRaw ?? 1);
+      clase === "accion_sensible" ? null : (cadenciaMesesRaw ?? null);
     const cadenciaDias =
-      clase === "accion_sensible" ? (cadenciaDiasRaw ?? 21) : null;
+      clase === "accion_sensible" ? (cadenciaDiasRaw ?? null) : null;
 
     const madurezRaw = optionalText(input, "madurezProbatoria");
     let madurez: string | null;
@@ -4792,25 +4795,26 @@ export async function getCommitmentsSummary(
       select f.*,
         case
           when f.clase = 'accion_sensible' then
-            coalesce(
-              case
-                when f.fecha_efectiva is null then false
-                else greatest(0, floor(extract(epoch from (now() - f.fecha_efectiva)) / 86400))::int >= coalesce(f.cadencia_dias, 21)
-              end,
-              false
-            )
+            case
+              when f.fecha_efectiva is null then false
+              when f.cadencia_dias is null or f.cadencia_dias <= 0 then false
+              else greatest(0, floor(extract(epoch from (now() - f.fecha_efectiva)) / 86400))::int >= f.cadencia_dias
+            end
           else
-            coalesce(
-              f.fecha_efectiva
-                + make_interval(months => coalesce(f.cadencia_meses, 1)::int)
-                <= now(),
-              false
-            )
+            case
+              when f.fecha_efectiva is null then false
+              when f.cadencia_meses is null or f.cadencia_meses <= 0 then false
+              else f.fecha_efectiva
+                + make_interval(months => f.cadencia_meses::int)
+                <= now()
+            end
         end as alerta_actualizacion,
         (
           f.clase = 'accion_sensible'
           and f.fecha_efectiva is not null
-          and greatest(0, floor(extract(epoch from (now() - f.fecha_efectiva)) / 86400))::int >= 2 * coalesce(f.cadencia_dias, 21)
+          and f.cadencia_dias is not null
+          and f.cadencia_dias > 0
+          and greatest(0, floor(extract(epoch from (now() - f.fecha_efectiva)) / 86400))::int >= 2 * f.cadencia_dias
         ) as bloqueo_cronico,
         (
           f.estado_seguimiento = 'cumplido'
@@ -5123,7 +5127,7 @@ export async function getCommitmentsEstadisticas(
   ];
   const FECHA_EFECTIVA_C = `greatest(c.fecha_ultima_actualizacion, coalesce((select max(h.actualizado_en) from core.hitos_compromiso h where h.compromiso_id = c.id and h.anulado_en is null), c.fecha_ultima_actualizacion))`;
   const DIAS_C = `case when ${FECHA_EFECTIVA_C} is null then null else greatest(0, floor(extract(epoch from (now() - ${FECHA_EFECTIVA_C})) / 86400))::int end`;
-  const ALERTA_C = `case when c.clase = 'accion_sensible' then coalesce(case when ${FECHA_EFECTIVA_C} is null then false else ${DIAS_C} >= coalesce(c.cadencia_dias, 21) end, false) else coalesce(${FECHA_EFECTIVA_C} + make_interval(months => coalesce(c.cadencia_meses, 1)::int) <= now(), false) end`;
+  const ALERTA_C = `case when c.clase = 'accion_sensible' then case when ${FECHA_EFECTIVA_C} is null then false when c.cadencia_dias is null or c.cadencia_dias <= 0 then false else ${DIAS_C} >= c.cadencia_dias end else case when ${FECHA_EFECTIVA_C} is null then false when c.cadencia_meses is null or c.cadencia_meses <= 0 then false else ${FECHA_EFECTIVA_C} + make_interval(months => c.cadencia_meses::int) <= now() end end`;
   const CUMPLIDO_PAPEL_C = `(es.codigo = 'cumplido' and (c.clima_social in ('cuestionado', 'tension_latente') or coalesce(btrim(c.evidencia_recepcion_social), '') = '' or c.riesgo_recurrencia = 'alto'))`;
   const LEGITIMIDAD_C = `case when c.legitimidad_territorial is not null then c.legitimidad_territorial when c.clima_social = 'cuestionado' or c.expectativa_confianza = 'baja' or c.percepcion_actores = 'desfavorable' or ${CUMPLIDO_PAPEL_C} then 'baja' when c.clima_social = 'tension_latente' or c.expectativa_confianza = 'media' or c.percepcion_actores = 'neutra' then 'media' else 'alta' end`;
 
@@ -5226,7 +5230,7 @@ export async function getCommitmentsEstadisticas(
     const bloqueo = parseBool(filtros.bloqueoCronico);
     if (bloqueo !== undefined) {
       where.push(
-        `(c.clase = 'accion_sensible' and ${DIAS_C} is not null and ${DIAS_C} >= 2 * coalesce(c.cadencia_dias, 21)) = ${bind(bloqueo)}`,
+        `(c.clase = 'accion_sensible' and ${DIAS_C} is not null and c.cadencia_dias is not null and c.cadencia_dias > 0 and ${DIAS_C} >= 2 * c.cadencia_dias) = ${bind(bloqueo)}`,
       );
     }
   }
@@ -5354,25 +5358,26 @@ export async function getCommitmentsEstadisticas(
       select b.*,
         case
           when b.clase = 'accion_sensible' then
-            coalesce(
-              case
-                when b.fecha_efectiva is null then false
-                else greatest(0, floor(extract(epoch from (now() - b.fecha_efectiva)) / 86400))::int >= coalesce(b.cadencia_dias, 21)
-              end,
-              false
-            )
+            case
+              when b.fecha_efectiva is null then false
+              when b.cadencia_dias is null or b.cadencia_dias <= 0 then false
+              else greatest(0, floor(extract(epoch from (now() - b.fecha_efectiva)) / 86400))::int >= b.cadencia_dias
+            end
           else
-            coalesce(
-              b.fecha_efectiva
-                + make_interval(months => coalesce(b.cadencia_meses, 1)::int)
-                <= now(),
-              false
-            )
+            case
+              when b.fecha_efectiva is null then false
+              when b.cadencia_meses is null or b.cadencia_meses <= 0 then false
+              else b.fecha_efectiva
+                + make_interval(months => b.cadencia_meses::int)
+                <= now()
+            end
         end as alerta_actualizacion,
         (
           b.clase = 'accion_sensible'
           and b.fecha_efectiva is not null
-          and greatest(0, floor(extract(epoch from (now() - b.fecha_efectiva)) / 86400))::int >= 2 * coalesce(b.cadencia_dias, 21)
+          and b.cadencia_dias is not null
+          and b.cadencia_dias > 0
+          and greatest(0, floor(extract(epoch from (now() - b.fecha_efectiva)) / 86400))::int >= 2 * b.cadencia_dias
         ) as bloqueo_cronico,
         (
           b.estado_seguimiento = 'cumplido'

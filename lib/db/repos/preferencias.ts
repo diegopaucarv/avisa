@@ -1,6 +1,26 @@
 import type { PoolClient } from "pg";
 
 import { ApiError } from "../errors";
+import {
+  CLAVES_FIJAS,
+  DENSIDADES,
+  TAMANO_PAGINA_MAX,
+  TAMANO_PAGINA_MIN,
+  TEMAS,
+  esClaveLista,
+  esClavePreferencia,
+  type ClaveFija,
+} from "./preferencias-claves";
+
+export {
+  CLAVES_FIJAS,
+  DENSIDADES,
+  TAMANO_PAGINA_MAX,
+  TAMANO_PAGINA_MIN,
+  TEMAS,
+  esClavePreferencia,
+  type ClaveFija,
+};
 
 /**
  * Preferencias por usuario (`core.usuario_preferencia`, migración 49).
@@ -18,24 +38,15 @@ import { ApiError } from "../errors";
  *  · `columnas<Entidad>` — JSON con las columnas visibles de una lista
  *    (`columnasCasos`, `columnasActores`, …). Arreglo de claves u objeto de
  *    banderas; se guarda tal cual.
+ *  · `orden<Entidad>` — `sort` elegido en una lista (`ordenCasos`, …). Cadena
+ *    vacía = orden por defecto (última modificación).
+ *  · `vista<Entidad>` — modo de presentación de una lista (`vistaCasos` =
+ *    `tarjetas` | `tabla`; `vistaCompromisos` = `tabla` | `calendario` |
+ *    `estadisticas` | `tablero`; `vistaDocumentos` = `arbol` | `tabla`).
  *
  * Un `PATCH` con valor `null` borra la fila: la preferencia vuelve al defecto
  * del cliente. No se siembran filas vacías.
  */
-
-export const CLAVES_FIJAS = [
-  "tamanoPagina",
-  "tema",
-  "densidad",
-  "zonaHoraria",
-] as const;
-
-export type ClaveFija = (typeof CLAVES_FIJAS)[number];
-
-export const TEMAS = ["claro", "oscuro", "auto"] as const;
-export const DENSIDADES = ["comoda", "compacta"] as const;
-export const TAMANO_PAGINA_MIN = 1;
-export const TAMANO_PAGINA_MAX = 100;
 
 /** Un `PATCH` no puede traer la tabla entera: 40 claves es de sobra. */
 const MAX_CLAVES_POR_PATCH = 40;
@@ -45,6 +56,11 @@ const MAX_COLUMNAS = 200;
 
 const CLAVE_COLUMNAS = /^columnas[A-Z][A-Za-z0-9]{0,60}$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** `sort` de una lista: `''`, `recent`, `titulo:asc`, `col:asc,col2:desc`… */
+const ORDEN_VALIDO = /^[A-Za-z0-9_:,.-]*$/;
+/** Modo de presentación: `tarjetas`, `tabla`, `arbol`, `calendario`… */
+const VISTA_VALIDA = /^[a-z0-9_-]+$/;
 
 export type PreferenciasUsuario = {
   preferencias: Record<string, unknown>;
@@ -62,12 +78,31 @@ function esRegistro(valor: unknown): valor is Record<string, unknown> {
   return typeof valor === "object" && valor !== null && !Array.isArray(valor);
 }
 
-/** `true` si la clave es una de las fijas o sigue el patrón `columnas<Entidad>`. */
-export function esClavePreferencia(clave: string): boolean {
-  return (
-    (CLAVES_FIJAS as readonly string[]).includes(clave) ||
-    CLAVE_COLUMNAS.test(clave)
-  );
+function validarLista(clave: string, valor: unknown): void {
+  if (typeof valor !== "string") {
+    throw new ApiError(
+      422,
+      `«${clave}» debe ser una cadena.`,
+      "VALOR_INVALIDO",
+    );
+  }
+  if (clave.startsWith("orden")) {
+    if (valor.length > 120 || !ORDEN_VALIDO.test(valor)) {
+      throw new ApiError(
+        422,
+        `«${clave}» debe ser un orden válido (por ejemplo, titulo:asc).`,
+        "VALOR_INVALIDO",
+      );
+    }
+    return;
+  }
+  if (valor.length > 40 || !VISTA_VALIDA.test(valor)) {
+    throw new ApiError(
+      422,
+      `«${clave}» debe ser un modo de presentación válido (por ejemplo, tabla).`,
+      "VALOR_INVALIDO",
+    );
+  }
 }
 
 function zonaHorariaValida(zona: string): boolean {
@@ -147,7 +182,7 @@ function validarValor(clave: string, valor: unknown): void {
       422,
       `La preferencia «${clave}» no existe. Claves admitidas: ${CLAVES_FIJAS.join(
         ", ",
-      )} y columnas<Entidad>.`,
+      )}, columnas<Entidad>, orden<Entidad> y vista<Entidad>.`,
       "CLAVE_INVALIDA",
     );
   }
@@ -190,7 +225,8 @@ function validarValor(clave: string, valor: unknown): void {
       }
       return;
     default:
-      validarColumnas(clave, valor);
+      if (esClaveLista(clave)) validarLista(clave, valor);
+      else validarColumnas(clave, valor);
   }
 }
 

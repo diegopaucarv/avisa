@@ -216,6 +216,26 @@
                 (accion)="anular.emit()"
               />
             }
+            @if (puedeModificar()) {
+              <button
+                type="button"
+                class="button-secondary"
+                title="Procesar el documento y sus registros derivados"
+                (click)="abrirProcesar('documento')"
+              >
+                <app-icono nombre="documentos" [tamano]="14" />
+                Procesar documento
+              </button>
+              <button
+                type="button"
+                class="button-secondary"
+                title="Trocear un documento largo en fragmentos"
+                (click)="abrirProcesar('fragmento')"
+              >
+                <app-icono nombre="actividad" [tamano]="14" />
+                Trocear
+              </button>
+            }
           }
           <button
             type="button"
@@ -1047,3 +1067,15 @@
     }
   </aside>
 </div>
+
+@if (procesarPunto(); as punto) {
+  <app-etl-procesar-modal
+    [abierto]="true"
+    [punto]="punto"
+    [contexto]="{
+      documento: cabecera()?.codigo ?? cabecera()?.id ?? undefined,
+      caso: cabecera()?.casoCode ?? undefined,
+    }"
+    (cerrar)="cerrarProcesar()"
+  />
+}

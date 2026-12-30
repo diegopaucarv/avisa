@@ -93,9 +93,10 @@ function avisosIniciales(plataforma: object): PreferenciasAviso {
  * se aplica y se persiste en la cuenta.
  *
  * El ámbito predeterminado y los avisos siguen en `localStorage`: la API no
- * valida esas claves (`tamanoPagina`, `tema`, `densidad`, `zonaHoraria`), así
- * que se guardan con «Guardar preferencias» y se declara su alcance. El tamaño
- * de página no se guarda: ningún listado lo lee.
+ * valida esas claves, así que se guardan con «Guardar preferencias» y se
+ * declara su alcance. El orden y la presentación de cada lista se guardan en la
+ * cuenta (`orden<Entidad>`, `vista<Entidad>`). El tamaño de página no se guarda:
+ * ningún listado lo lee.
  */
 @Component({
   selector: 'app-preferencias',

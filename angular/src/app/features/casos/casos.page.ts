@@ -42,6 +42,7 @@ import {
 } from '../../shared/ui/orden-listado.component';
 import { crearOrdenServidorUrl } from '../../shared/ui/orden-tabla';
 import { PaginacionComponent } from '../../shared/ui/paginacion.component';
+import { resolverLista, usarPreferenciasLista } from '../../shared/ui/preferencias-lista';
 import { crearSenalRecienCreado } from '../../shared/ui/recien-creado';
 import { SeleccionTabla } from '../../shared/ui/seleccion-tabla';
 import { ThOrdenDirective } from '../../shared/ui/th-orden.directive';
@@ -150,7 +151,7 @@ const FILTROS_INICIALES: FiltrosCasos = {
   sinRegion: false,
   pagina: 1,
   tamano: TAMANO_PAGINA,
-  orden: 'risk',
+  orden: 'recent',
   sort: '',
   espacio: '',
   ver: 'activos',
@@ -163,9 +164,9 @@ const ORDENES = [
 ] as const;
 
 /**
- * Orden con el que abre el listado. `risk` deja el riesgo Alto primero y los
- * archivados al final (los ordena el servidor). Es sólo el valor por defecto:
- * `?orden=…` sigue mandando para que la URL compartida reproduzca la vista.
+ * Orden con el que abre el listado: última modificación. Es sólo el valor por
+ * defecto: `?orden=…` sigue mandando para que la URL compartida reproduzca la
+ * vista.
  */
 const ORDEN_INICIAL = 'recent';
 
@@ -612,6 +613,10 @@ export class CasosPage {
   private readonly importacion = inject(ImportacionService);
   readonly capacidades = inject(CapacidadesService);
 
+  /** Orden y formato de la lista guardados en la cuenta del usuario. */
+  private readonly prefsLista = usarPreferenciasLista('casos');
+  private modoTocado = false;
+
   readonly ordenes = ORDENES;
   readonly modo = signal<ModoVista>('tarjetas');
 
@@ -771,6 +776,10 @@ export class CasosPage {
             : '';
     return {
       ...raw,
+      sort:
+        raw.orden === ORDEN_INICIAL
+          ? resolverLista(raw.sort, this.prefsLista.orden(), '')
+          : raw.sort,
       region,
       regiones,
       usaAmbito: raw.espacio !== 'mesas' && !explicito && ambito.length > 0,
@@ -945,13 +954,15 @@ export class CasosPage {
   private temporizadorSectorista?: ReturnType<typeof setTimeout>;
 
   cambiarModo(modo: ModoVista): void {
+    this.modoTocado = true;
     this.modo.set(modo);
+    this.prefsLista.guardarVista(modo);
   }
 
   /** El formato de la lista es un desplegable a la izquierda (item 100). */
   cambiarModoDesde(evento: Event): void {
     const valor = (evento.target as HTMLSelectElement).value;
-    this.modo.set(valor === 'tabla' ? 'tabla' : 'tarjetas');
+    this.cambiarModo(valor === 'tabla' ? 'tabla' : 'tarjetas');
   }
 
   /** Cambia entre vigentes y papelera; al entrar en la papelera fuerza tabla. */
@@ -1029,8 +1040,10 @@ export class CasosPage {
 
   /** Selector de orden de la barra: `sort` manda sobre el orden heredado. */
   cambiarOrdenListado(valor: string): void {
+    const sort = sortDeOrdenListado(valor, 'titulo');
+    this.prefsLista.guardarOrden(sort);
     void this.actualizar({
-      sort: sortDeOrdenListado(valor, 'titulo'),
+      sort,
       orden: ORDEN_INICIAL,
       pagina: 1,
     });
@@ -1167,6 +1180,13 @@ export class CasosPage {
 
     effect(() => {
       if (this.modoSolicitado() === 'tabla') this.modo.set('tabla');
+    });
+
+    // Formato guardado en la cuenta: se aplica si la URL no trae `modo`.
+    effect(() => {
+      const guardada = this.prefsLista.vista();
+      if (this.modoTocado || this.modoSolicitado() !== null) return;
+      if (guardada === 'tarjetas' || guardada === 'tabla') this.modo.set(guardada);
     });
 
     effect(() => {

@@ -124,6 +124,18 @@ export const routes: Routes = [
           import('./features/extraccion/extraccion.page').then((m) => m.ExtraccionPage),
       },
       {
+        path: 'entrada/procesar',
+        data: { titulo: 'Procesar documentos' },
+        loadComponent: () =>
+          import('./features/etl/procesar-documentos.page').then((m) => m.ProcesarDocumentosPage),
+      },
+      {
+        path: 'entrada/procesar/:punto',
+        data: { titulo: 'Procesar documento' },
+        loadComponent: () =>
+          import('./features/etl/procesar-documento.page').then((m) => m.ProcesarDocumentoPage),
+      },
+      {
         path: 'entrada/acciones-sensibles',
         data: { titulo: 'Acciones sensibles' },
         loadComponent: () =>
@@ -546,7 +558,7 @@ export const routes: Routes = [
       {
         path: 'administracion/etl',
         canActivate: [adminGuard],
-        data: { titulo: 'Consola ETL' },
+        data: { titulo: 'Configuración ETL' },
         loadComponent: () => import('./features/etl/etl.page').then((m) => m.EtlPage),
       },
       {

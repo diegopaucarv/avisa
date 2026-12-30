@@ -83,6 +83,17 @@
             [titulo]="'Compartir el compromiso ' + cabecera().codigo"
             (accion)="compartir.emit()"
           />
+          @if (puedeModificar()) {
+            <button
+              type="button"
+              class="button-secondary"
+              title="Procesar el compromiso en prosa y sus hitos"
+              (click)="abrirProcesar('compromiso')"
+            >
+              <app-icono nombre="compromisos" [tamano]="14" />
+              Procesar compromiso
+            </button>
+          }
         }
         <button
           type="button"
@@ -1621,6 +1632,15 @@
 
   </aside>
 </div>
+
+@if (procesarPunto(); as punto) {
+  <app-etl-procesar-modal
+    [abierto]="true"
+    [punto]="punto"
+    [contexto]="{ caso: casoPertenencia()?.codigo ?? undefined }"
+    (cerrar)="cerrarProcesar()"
+  />
+}
 
 @if (nuevoActorAbierto()) {
   <app-actor-panel-alta

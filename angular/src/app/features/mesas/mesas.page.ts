@@ -31,6 +31,7 @@ import {
 } from '../../shared/ui/orden-listado.component';
 import { PaginacionComponent } from '../../shared/ui/paginacion.component';
 import { crearOrdenServidorUrl } from '../../shared/ui/orden-tabla';
+import { resolverLista, usarPreferenciasLista } from '../../shared/ui/preferencias-lista';
 import { crearSenalRecienCreado } from '../../shared/ui/recien-creado';
 import {
   CeldaTablaDirectiva,
@@ -111,6 +112,8 @@ type RespuestaMesas = {
   `,
 })
 export class MesasPage {
+  /** Orden guardado en la cuenta del usuario. */
+  private readonly prefsLista = usarPreferenciasLista('mesas');
   private readonly ruta = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly capacidades = inject(CapacidadesService);
@@ -164,7 +167,10 @@ export class MesasPage {
     },
   );
 
-  readonly filtros = computed(() => this.parametros());
+  readonly filtros = computed(() => ({
+    ...this.parametros(),
+    sort: resolverLista(this.parametros().sort, this.prefsLista.orden(), ''),
+  }));
 
   /** Opción del selector de orden estándar (reciente / alfabético). */
   readonly ordenListado = computed(() => ordenListadoDeSort(this.filtros().sort, 'mesa'));
@@ -330,7 +336,9 @@ export class MesasPage {
   }
 
   cambiarOrdenListado(valor: string): void {
-    void this.actualizar({ sort: sortDeOrdenListado(valor, 'mesa'), pagina: 1 });
+    const sort = sortDeOrdenListado(valor, 'mesa');
+    this.prefsLista.guardarOrden(sort);
+    void this.actualizar({ sort, pagina: 1 });
   }
 
   alternarAvanzada(): void {

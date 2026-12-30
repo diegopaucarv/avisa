@@ -32,6 +32,7 @@ import {
   sortDeOrdenListado,
 } from '../../shared/ui/orden-listado.component';
 import { crearOrdenServidorUrl } from '../../shared/ui/orden-tabla';
+import { resolverLista, usarPreferenciasLista } from '../../shared/ui/preferencias-lista';
 import { crearSenalRecienCreado } from '../../shared/ui/recien-creado';
 import { ThOrdenDirective } from '../../shared/ui/th-orden.directive';
 import {
@@ -617,8 +618,16 @@ export class ResultadosPage {
   /** Orden en el servidor: `sort=clave:dir,clave:dir` sobre todos los registros. */
   readonly ordenUrl = signal(this.ruta?.snapshot?.queryParamMap?.get('sort') ?? '');
 
+  /** Orden guardado en la cuenta del usuario. */
+  private readonly prefsLista = usarPreferenciasLista('resultados');
+
+  /** Orden efectivo: URL explícita > preferencia guardada > defecto. */
+  private readonly ordenEfectivo = computed(() =>
+    resolverLista(this.ordenUrl(), this.prefsLista.orden(), ''),
+  );
+
   /** Opción del selector de orden estándar (reciente / alfabético). */
-  readonly ordenListado = computed(() => ordenListadoDeSort(this.ordenUrl(), 'titulo'));
+  readonly ordenListado = computed(() => ordenListadoDeSort(this.ordenEfectivo(), 'titulo'));
 
   /** Desplegable de «Búsqueda avanzada»: región y pestaña son filtros. */
   readonly avanzadaAbierta = signal(false);
@@ -642,7 +651,7 @@ export class ResultadosPage {
         q: this.q().trim(),
         tipo: this.activa(),
         regiones: parametroRegiones(this.regionesEfectivas()) ?? '',
-        sort: this.ordenUrl(),
+        sort: this.ordenEfectivo(),
       });
     },
     esquema: (bruto) => {
@@ -657,7 +666,7 @@ export class ResultadosPage {
   readonly error = this.listado.error;
 
   readonly orden = crearOrdenServidorUrl({
-    leer: () => this.ordenUrl(),
+    leer: () => this.ordenEfectivo(),
     escribir: (sort) => this.escribirOrden(sort),
   });
 
@@ -705,6 +714,7 @@ export class ResultadosPage {
   }
 
   private escribirOrden(sort: string): void {
+    this.prefsLista.guardarOrden(sort);
     this.ordenUrl.set(sort);
     this.pagina.set(1);
     if (!this.router) return;

@@ -25,6 +25,7 @@ import {
   urlConParametros,
 } from '../../core/http/coleccion';
 import { aErrorApi } from '../../core/http/errores';
+import { CapacidadesService } from '../../core/permisos/capacidades.service';
 import { diaIso, hoyIso } from '../../core/fecha/zona-horaria';
 import type { Caso } from '../../dominio/modelos';
 import { formatearFecha } from '../../shared/formato-fecha';
@@ -56,6 +57,8 @@ import {
   type ReunionOpcion,
 } from '../compromisos/compromiso-panel.component';
 import { aCompromiso, type Compromiso } from '../compromisos/compromiso.mapeo';
+import { EtlProcesarModalComponent } from '../etl/etl-procesar-modal.component';
+import type { PuntoProcesar } from '../etl/etl.procesar';
 import type { ActorDirectorio } from '../directorio/directorio.mapeo';
 import type { LocalDirectorio } from '../directorio/local.mapeo';
 import {
@@ -171,6 +174,7 @@ function archivoDesdeCache(cache: ArchivoListaCache): File {
     ProgramarReunionComponent,
     SeccionVinculosComponent,
     BuscadorEntidadComponent,
+    EtlProcesarModalComponent,
   ],
   templateUrl: './reunion-modal.component.html',
   styleUrl: './reunion-modal.component.css',
@@ -186,6 +190,9 @@ export class ReunionModalComponent {
   private readonly adjuntos = inject(AdjuntosService);
   private readonly borradorServicio = inject(ReunionesBorradorService);
   private readonly destruir = inject(DestroyRef);
+  private readonly capacidades = inject(CapacidadesService);
+
+  readonly puedeEditar = this.capacidades.puedeEditar;
 
   /** Reunión preseleccionada; si falta y no hay id, el modal crea una nueva. */
   readonly reunion = input<ReunionResumen | null>(null);
@@ -1652,5 +1659,17 @@ export class ReunionModalComponent {
 
   cerrar(): void {
     salirModal(this.panel()?.nativeElement, () => this.cerrado.emit());
+  }
+
+  /** Procesamiento ETL del acta o ayuda memoria de la reunión. */
+  readonly procesarPunto = signal<PuntoProcesar | null>(null);
+
+  abrirProcesar(punto: PuntoProcesar): void {
+    if (!this.puedeEditar() || !this.esEdicion()) return;
+    this.procesarPunto.set(punto);
+  }
+
+  cerrarProcesar(): void {
+    this.procesarPunto.set(null);
   }
 }

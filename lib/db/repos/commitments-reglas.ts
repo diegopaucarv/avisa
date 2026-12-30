@@ -606,45 +606,33 @@ export function validarFuente(params: {
 }
 
 export function validarCadencia(
-  clase: ClaseCompromiso,
+  _clase: ClaseCompromiso,
   cadenciaMeses: number | null,
   cadenciaDias: number | null,
 ): void {
+  // Una cadencia vacía (NULL o 0) significa «sin cadencia»: no se exige un
+  // valor por clase ni se rellena con 1/21.
   if (cadenciaMeses !== null) {
     if (
       !Number.isInteger(cadenciaMeses) ||
-      cadenciaMeses < 1 ||
+      cadenciaMeses < 0 ||
       cadenciaMeses > 10
     ) {
       throw new ReglaError(
         422,
-        "La cadencia en meses debe ser un entero entre 1 y 10.",
+        "La cadencia en meses debe ser un entero entre 0 y 10 (0 = sin cadencia).",
         "CADENCIA_INVALIDA",
       );
     }
   }
   if (cadenciaDias !== null) {
-    if (!Number.isInteger(cadenciaDias) || cadenciaDias < 1 || cadenciaDias > 21) {
+    if (!Number.isInteger(cadenciaDias) || cadenciaDias < 0 || cadenciaDias > 21) {
       throw new ReglaError(
         422,
-        "La cadencia en días debe ser un entero entre 1 y 21.",
+        "La cadencia en días debe ser un entero entre 0 y 21 (0 = sin cadencia).",
         "CADENCIA_INVALIDA",
       );
     }
-  }
-  if (clase === "compromiso" && cadenciaMeses === null) {
-    throw new ReglaError(
-      422,
-      "El compromiso exige cadencia en meses (1–10).",
-      "CADENCIA_INVALIDA",
-    );
-  }
-  if (clase === "accion_sensible" && cadenciaDias === null) {
-    throw new ReglaError(
-      422,
-      "La acción sensible exige cadencia en días (1–21).",
-      "CADENCIA_INVALIDA",
-    );
   }
 }
 
@@ -748,10 +736,12 @@ export function calcularAlertaActualizacion(params: {
   const ahora = params.ahora ?? new Date();
 
   if (params.clase === "accion_sensible") {
+    if (params.cadenciaDias === null || params.cadenciaDias <= 0) return false;
     const dias = diasSinActualizacion(fecha, ahora) ?? 0;
-    return dias >= (params.cadenciaDias ?? 21);
+    return dias >= params.cadenciaDias;
   }
-  const limite = sumarMeses(fecha, params.cadenciaMeses ?? 1);
+  if (params.cadenciaMeses === null || params.cadenciaMeses <= 0) return false;
+  const limite = sumarMeses(fecha, params.cadenciaMeses);
   return limite.getTime() <= ahora.getTime();
 }
 

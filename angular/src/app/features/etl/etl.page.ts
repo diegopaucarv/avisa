@@ -1,21 +1,20 @@
-import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 
 import { urlApi } from '../../core/config/entorno';
-import { TAMANO_PAGINA, paramsDePagina, urlConParametros } from '../../core/http/coleccion';
 import { consulta } from '../../core/http/consulta';
+import { CapacidadesService } from '../../core/permisos/capacidades.service';
 import { IconoComponent } from '../../shared/ui/icono.component';
-import { crearOrdenServidorUrl } from '../../shared/ui/orden-tabla';
-import { PaginacionComponent } from '../../shared/ui/paginacion.component';
-import { ThOrdenDirective } from '../../shared/ui/th-orden.directive';
 import {
-  DESTINOS,
-  DESTINOS_PRINCIPALES,
-  ORIGENES_MATERIAL,
-  aEjecucionColeccion,
+  CeldaTablaDirectiva,
+  TablaComponent,
+  type ColumnaTabla,
+  type FilaTabla,
+} from '../../shared/ui/tabla.component';
+import { EtlInventarioComponent } from './etl-inventario.component';
+import {
   aResumen,
-  conteosDeDestino,
   conteosPorClave,
-  estadoDestino,
   etiquetaDestinoIngesta,
   etiquetaEstadoIntegracion,
   etiquetaProtocolo,
@@ -24,36 +23,45 @@ import {
   formatearFechaHoraDdMmAaaa,
   formatearNumero,
   tonoEstadoIntegracion,
-  type DestinoPrincipal,
-  type Ejecucion,
-  type EstadoDato,
   type FuenteIntegracion,
-  type OrigenMaterial,
   type ResumenEtl,
-  type TokenDestino,
 } from './etl.mapeo';
 
-export type PestanaEtl = 'extraccion' | 'fuentes' | 'historial';
+export type PestanaEtl = 'fuentes' | 'catalogos' | 'diagnostico' | 'aplicaciones';
 
-const PESTANAS: readonly PestanaEtl[] = ['extraccion', 'fuentes', 'historial'];
+const PESTANAS: readonly { valor: PestanaEtl; etiqueta: string; icono: string }[] = [
+  { valor: 'fuentes', etiqueta: 'Fuentes', icono: 'organizaciones' },
+  { valor: 'catalogos', etiqueta: 'Catálogos', icono: 'cuadricula' },
+  { valor: 'diagnostico', etiqueta: 'Diagnóstico', icono: 'actividad' },
+  { valor: 'aplicaciones', etiqueta: 'Aplicaciones', icono: 'casos' },
+];
 
 /**
- * Consola ETL · Extracción, Fuentes e Historial.
+ * Configuración ETL · Fuentes, Catálogos, Diagnóstico y Aplicaciones.
  *
- * La pantalla es honesta sobre lo que existe: no hay motor de extracción, ni
- * cola de trabajos, ni programación, ni reintentos. Se muestran los datos
- * reales que la base sí tiene —conteos de `core`, `legacy` y `staging`,
- * migraciones aplicadas en `core.migracion_log`, enlaces declarados en
- * `core.integraciones` y los catálogos de formatos, tipos de documento y
- * puntos de ingesta— y lo que no existe se declara con su motivo.
+ * Es una vista de configuración y diagnóstico, no un motor de extracción. Se
+ * muestran los datos reales que la base sí tiene —enlaces de
+ * `core.integraciones`, conteos de `core`, `legacy` y `staging`, puntos de
+ * ingesta y el estado de las tablas destino— y lo que no existe se declara con
+ * su motivo.
  *
- * Los botones sin backend («Analizar», «Aplicar aceptadas», «Agregar fuente»,
- * «Reejecutar») quedan deshabilitados con un `title` que explica qué falta.
- * El textarea y el selector de origen/destino son estado local: no envían nada.
+ * Las tablas que ya viven en Administración (lista blanca, catálogos de tipos
+ * de documento y migraciones) no se duplican: se enlazan con `?tab=`. El
+ * procesamiento de documentos se trasladó a `/entrada/procesar`; cada fila del
+ * inventario «Dónde aplica en AVISA» enlaza a su punto.
+ *
+ * Los botones sin backend («Agregar fuente», «Editar», «Suspender») quedan
+ * deshabilitados con un `title` que explica qué falta.
  */
 @Component({
   selector: 'app-etl-page',
-  imports: [IconoComponent, PaginacionComponent, ThOrdenDirective],
+  imports: [
+    IconoComponent,
+    RouterLink,
+    TablaComponent,
+    CeldaTablaDirectiva,
+    EtlInventarioComponent,
+  ],
   templateUrl: './etl.page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
@@ -78,53 +86,6 @@ const PESTANAS: readonly PestanaEtl[] = ['extraccion', 'fuentes', 'historial'];
       align-items: flex-start;
       justify-content: space-between;
       gap: 16px;
-    }
-
-    /* ── pestañas ─────────────────────────────────────────────────────── */
-
-    .etl-tabs {
-      display: inline-flex;
-      flex-wrap: wrap;
-      gap: 3px;
-      padding: 3px;
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      background: var(--canvas);
-      width: max-content;
-      max-width: 100%;
-    }
-
-    .etl-tabs button {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 7px 13px;
-      border: 0;
-      border-radius: 6px;
-      background: transparent;
-      color: var(--muted);
-      font: 600 12.5px var(--font-sans);
-      cursor: pointer;
-    }
-
-    .etl-tabs button:hover {
-      color: var(--ink-2);
-      background: var(--paper);
-    }
-
-    .etl-tabs button[aria-selected='true'] {
-      background: var(--paper);
-      color: var(--ink);
-      box-shadow: 0 1px 3px rgba(17, 32, 45, 0.12);
-    }
-
-    .etl-tab-num {
-      padding: 1px 6px;
-      border-radius: 10px;
-      background: var(--blue-pale);
-      color: var(--blue);
-      font-size: 11px;
-      font-weight: 700;
     }
 
     .etl-panel {
@@ -165,12 +126,6 @@ const PESTANAS: readonly PestanaEtl[] = ['extraccion', 'fuentes', 'historial'];
       color: var(--muted);
       font-size: 12.5px;
       line-height: 1.55;
-    }
-
-    .etl-tags {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
     }
 
     .etl-tag {
@@ -247,66 +202,13 @@ const PESTANAS: readonly PestanaEtl[] = ['extraccion', 'fuentes', 'historial'];
       text-align: center;
     }
 
-    .etl-notas {
-      margin: 10px 0 0;
-      padding-left: 18px;
-      color: var(--ink-2);
-      font-size: 12.5px;
-      line-height: 1.6;
-    }
-
-    .etl-notas li + li {
-      margin-top: 6px;
-    }
-
     .etl-error {
       margin: 0;
       color: var(--red);
       font-size: 12.5px;
     }
 
-    /* ── disposición ──────────────────────────────────────────────────── */
-
-    .etl-split {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
-      gap: 14px;
-      align-items: start;
-    }
-
-    .etl-fields {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .etl-field {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .etl-lab {
-      color: var(--ink-2);
-      font-size: 12px;
-      font-weight: 700;
-    }
-
-    .etl-field textarea {
-      width: 100%;
-      min-height: 128px;
-      padding: 10px 12px;
-      border: 1px solid var(--line);
-      border-radius: 7px;
-      background: var(--paper);
-      color: var(--ink);
-      font: 400 12.5px/1.6 var(--font-sans);
-      resize: vertical;
-    }
-
-    .etl-field textarea::placeholder {
-      color: var(--muted);
-    }
+    /* ── botones y enlaces ────────────────────────────────────────────── */
 
     .etl-row {
       display: flex;
@@ -316,14 +218,12 @@ const PESTANAS: readonly PestanaEtl[] = ['extraccion', 'fuentes', 'historial'];
       margin-top: 14px;
     }
 
-    .etl-row .button-primary,
     .etl-row .button-secondary {
       padding: 7px 13px;
       border-radius: 6px;
       font: 600 12.5px var(--font-sans);
     }
 
-    .etl-row .button-primary:disabled,
     .etl-row .button-secondary:disabled,
     .etl-mini:disabled {
       opacity: 0.45;
@@ -343,58 +243,18 @@ const PESTANAS: readonly PestanaEtl[] = ['extraccion', 'fuentes', 'historial'];
       background: var(--canvas);
     }
 
-    /* ── propuesta ────────────────────────────────────────────────────── */
-
-    .etl-pairs {
-      display: grid;
-      grid-template-columns: max-content minmax(0, 1fr);
-      gap: 5px 12px;
-      margin: 0;
-    }
-
-    .etl-pairs dt {
-      color: var(--muted);
-      font-size: 11.5px;
-      font-weight: 700;
-    }
-
-    .etl-pairs dd {
-      margin: 0;
-      color: var(--ink-2);
-      font-size: 12px;
-      line-height: 1.5;
-      overflow-wrap: anywhere;
-    }
-
-    .etl-destino-bloque {
-      margin-top: 14px;
-      padding-top: 14px;
-      border-top: 1px solid var(--line);
-    }
-
-    .etl-subtitle {
-      margin: 0 0 8px;
-      color: var(--ink);
-      font: 700 12.5px var(--font-sans);
+    .etl-enlace-boton {
+      text-decoration: none;
     }
 
     /* ── tablas ───────────────────────────────────────────────────────── */
 
-    .etl-tabla-destinos td {
+    .etl-celda-texto {
+      min-width: 150px;
       white-space: normal;
-      vertical-align: top;
-      line-height: 1.55;
+      line-height: 1.5;
     }
 
-    .etl-tabla-destinos th:first-child {
-      width: 26%;
-    }
-
-    .etl-tabla-destinos th:nth-child(2) {
-      width: 20%;
-    }
-
-    .etl-destino-celda code,
     .etl-codigo {
       padding: 1px 4px;
       border-radius: 4px;
@@ -406,11 +266,6 @@ const PESTANAS: readonly PestanaEtl[] = ['extraccion', 'fuentes', 'historial'];
         Menlo,
         monospace;
       overflow-wrap: anywhere;
-    }
-
-    .etl-num {
-      text-align: right;
-      font-variant-numeric: tabular-nums;
     }
 
     .etl-acciones {
@@ -458,36 +313,16 @@ const PESTANAS: readonly PestanaEtl[] = ['extraccion', 'fuentes', 'historial'];
       color: var(--muted);
     }
 
-    /* ── chips y métricas ─────────────────────────────────────────────── */
+    /* ── enlaces a Administración ─────────────────────────────────────── */
 
-    .etl-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin: 0;
-      padding: 0;
-      list-style: none;
-    }
-
-    .etl-chips li {
-      padding: 3px 9px;
-      border: 1px solid var(--line);
-      border-radius: 11px;
-      background: var(--canvas);
-      color: var(--ink-2);
-      font:
-        500 11.5px ui-monospace,
-        SFMono-Regular,
-        Menlo,
-        monospace;
-    }
-
-    .etl-catalogo {
+    .etl-enlaces {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 14px;
       align-items: start;
     }
+
+    /* ── métricas ─────────────────────────────────────────────────────── */
 
     .etl-metricas {
       display: grid;
@@ -513,11 +348,6 @@ const PESTANAS: readonly PestanaEtl[] = ['extraccion', 'fuentes', 'historial'];
       color: var(--ink);
       font: 700 23px/1.1 var(--font-display);
       letter-spacing: -0.5px;
-    }
-
-    .etl-metrica .v.sin-dato {
-      color: var(--muted);
-      font-size: 16px;
     }
 
     .etl-metrica .s {
@@ -608,8 +438,7 @@ const PESTANAS: readonly PestanaEtl[] = ['extraccion', 'fuentes', 'historial'];
     }
 
     @media (max-width: 1180px) {
-      .etl-split,
-      .etl-catalogo {
+      .etl-enlaces {
         grid-template-columns: minmax(0, 1fr);
       }
     }
@@ -630,61 +459,85 @@ const PESTANAS: readonly PestanaEtl[] = ['extraccion', 'fuentes', 'historial'];
   `,
 })
 export class EtlPage {
-  readonly origenes = ORIGENES_MATERIAL;
-  readonly destinosPrincipales = DESTINOS_PRINCIPALES;
+  readonly capacidades = inject(CapacidadesService);
 
-  readonly pestana = signal<PestanaEtl>('extraccion');
-  readonly origen = signal<OrigenMaterial>('texto');
-  readonly destino = signal<DestinoPrincipal>('caso');
-  readonly texto = signal('');
-  readonly migracionSeleccionada = signal<string | null>(null);
-  readonly pagina = signal(1);
-  readonly tamano = signal(TAMANO_PAGINA);
-  /** Orden en el servidor: `sort=clave:dir,clave:dir` sobre todos los registros. */
-  readonly ordenUrl = signal('');
-
-  readonly orden = crearOrdenServidorUrl({
-    leer: () => this.ordenUrl(),
-    escribir: (sort) => {
-      this.ordenUrl.set(sort);
-      this.pagina.set(1);
-    },
-  });
+  readonly pestanas = PESTANAS;
+  readonly pestana = signal<PestanaEtl>('fuentes');
 
   private readonly resumenConsulta = consulta({
     fuente: () => urlApi('/v1/etl/resumen'),
     esquema: (bruto) => aResumen(bruto),
   });
 
-  private readonly ejecucionesConsulta = consulta({
-    fuente: () =>
-      urlConParametros(urlApi('/v1/etl/ejecuciones'), {
-        sort: this.ordenUrl(),
-        ...paramsDePagina({ pagina: this.pagina(), tamano: this.tamano() }),
-      }),
-    esquema: (bruto) => aEjecucionColeccion(bruto),
-  });
-
   readonly resumen = this.resumenConsulta.valor;
   readonly estadoResumen = this.resumenConsulta.estado;
   readonly errorResumen = this.resumenConsulta.error;
 
-  readonly ejecuciones = this.ejecucionesConsulta.valor;
-  readonly estadoEjecuciones = this.ejecucionesConsulta.estado;
-  readonly errorEjecuciones = this.ejecucionesConsulta.error;
-
   readonly conteos = computed(() => conteosPorClave(this.resumen()));
 
-  readonly filasDestino = computed(() =>
-    DESTINOS.map((fila) => ({ fila, estado: estadoDestino(fila, this.conteos()) })),
+  readonly columnasFuentes: readonly ColumnaTabla[] = [
+    { clave: 'sistema', titulo: 'Origen', ancho: '170px' },
+    { clave: 'sentido', titulo: 'Sentido' },
+    { clave: 'protocolo', titulo: 'Protocolo' },
+    { clave: 'ultimaSincronizacion', titulo: 'Última sincronización' },
+    { clave: 'estado', titulo: 'Estado' },
+    {
+      clave: 'enlaces',
+      titulo: 'Enlaces',
+      alineacion: 'derecha',
+      formato: (valor) => formatearNumero(valor as number),
+    },
+    { clave: 'acciones', titulo: 'Acciones' },
+  ];
+
+  readonly columnasPuntosIngesta: readonly ColumnaTabla[] = [
+    { clave: 'codigo', titulo: 'Código', ancho: '160px' },
+    { clave: 'descripcion', titulo: 'Descripción' },
+    { clave: 'destino', titulo: 'Destino', ancho: '120px' },
+  ];
+
+  readonly columnasEsquemas: readonly ColumnaTabla[] = [
+    { clave: 'esquema', titulo: 'Esquema', ancho: '160px' },
+    {
+      clave: 'totalTablas',
+      titulo: 'Tablas',
+      alineacion: 'derecha',
+      formato: (valor) => formatearNumero(valor as number),
+    },
+    {
+      clave: 'totalFilas',
+      titulo: 'Filas',
+      alineacion: 'derecha',
+      formato: (valor) => formatearNumero(valor as number),
+    },
+  ];
+
+  readonly filasFuentes = computed<readonly FilaTabla[]>(() =>
+    (this.resumen()?.fuentesIntegracion ?? []).map((fuente) => ({
+      sistema: fuente.sistema,
+      sentido: this.unirSentidos(fuente),
+      protocolo: this.unirProtocolos(fuente),
+      ultimaSincronizacion: fuente.ultimaSincronizacion,
+      estados: fuente.estados,
+      enlaces: fuente.enlaces,
+    })),
   );
 
-  readonly tablasDestino = computed(() => conteosDeDestino(this.destino(), this.conteos()));
+  readonly filasPuntosIngesta = computed<readonly FilaTabla[]>(() =>
+    (this.resumen()?.catalogos.puntosIngesta ?? []).map((punto) => ({
+      codigo: punto.codigo,
+      descripcion: punto.descripcion || 'sin dato',
+      destino: etiquetaDestinoIngesta(punto.destino),
+    })),
+  );
 
-  readonly etiquetaDestinoActual = computed(() => {
-    const opcion = DESTINOS_PRINCIPALES.find((item) => item.clave === this.destino());
-    return opcion?.etiqueta ?? 'sin dato';
-  });
+  readonly filasEsquemas = computed<readonly FilaTabla[]>(() =>
+    (this.resumen()?.esquemas ?? []).map((esquema) => ({
+      esquema: esquema.esquema,
+      totalTablas: esquema.totalTablas,
+      totalFilas: esquema.totalFilas,
+    })),
+  );
 
   readonly core = computed(() => this.resumen()?.esquemas.find((e) => e.esquema === 'core'));
 
@@ -708,16 +561,15 @@ export class EtlPage {
 
   readonly fuentesTotal = computed(() => this.resumen()?.fuentesIntegracion.length ?? 0);
 
-  readonly migracionesTotal = computed(
-    () => this.ejecuciones()?.total ?? this.resumen()?.migraciones.aplicadas ?? 0,
+  readonly formatosTotal = computed(() => this.resumen()?.catalogos.formatos.length ?? 0);
+
+  readonly tiposDocumentoTotal = computed(
+    () => this.resumen()?.catalogos.tiposDocumento.length ?? 0,
   );
 
-  readonly migracionDetalle = computed<Ejecucion | null>(() => {
-    const lista = this.ejecuciones()?.elementos ?? [];
-    const clave = this.migracionSeleccionada();
-    if (clave) return lista.find((item) => item.clave === clave) ?? null;
-    return lista[0] ?? null;
-  });
+  readonly migracionesTotal = computed(() => this.resumen()?.migraciones.aplicadas ?? 0);
+
+  readonly ultimaMigracion = computed(() => this.resumen()?.migraciones.ultima ?? null);
 
   readonly generadoEn = computed(() => this.resumen()?.generadoEn ?? null);
 
@@ -726,7 +578,6 @@ export class EtlPage {
   readonly formatearFechaHoraDdMmAaaa = formatearFechaHoraDdMmAaaa;
   readonly etiquetaEstadoIntegracion = etiquetaEstadoIntegracion;
   readonly tonoEstadoIntegracion = tonoEstadoIntegracion;
-  readonly etiquetaDestinoIngesta = etiquetaDestinoIngesta;
 
   seleccionarPestana(pestana: PestanaEtl): void {
     this.pestana.set(pestana);
@@ -751,52 +602,14 @@ export class EtlPage {
 
     const boton = botones[siguiente];
     const valor = boton?.getAttribute('data-tab');
-    if (!boton || !valor || !PESTANAS.includes(valor as PestanaEtl)) return;
+    if (!boton || !valor || !PESTANAS.some((pestana) => pestana.valor === valor)) return;
 
     this.seleccionarPestana(valor as PestanaEtl);
     boton.focus();
   }
 
-  cambiarOrigen(clave: OrigenMaterial): void {
-    this.origen.set(clave);
-  }
-
-  cambiarDestino(clave: DestinoPrincipal): void {
-    this.destino.set(clave);
-  }
-
-  alEscribir(evento: Event): void {
-    this.texto.set((evento.target as HTMLTextAreaElement).value);
-  }
-
-  limpiar(): void {
-    this.texto.set('');
-  }
-
-  verMigracion(clave: string): void {
-    this.migracionSeleccionada.set(clave);
-  }
-
-  cambiarPagina(pagina: number): void {
-    this.pagina.set(pagina);
-  }
-
-  cambiarTamano(tamano: number): void {
-    this.tamano.set(tamano);
-    this.pagina.set(1);
-  }
-
   recargar(): void {
     this.resumenConsulta.recargar();
-    this.ejecucionesConsulta.recargar();
-  }
-
-  tonoDe(estado: EstadoDato): string {
-    return `etl-st ${estado.tono}`;
-  }
-
-  esCodigo(token: TokenDestino): boolean {
-    return token.tipo === 'codigo';
   }
 
   /** Sentidos de un enlace, ya traducidos y unidos por coma. */
@@ -809,14 +622,16 @@ export class EtlPage {
     return fuente.protocolos.map(etiquetaProtocolo).join(', ');
   }
 
-  /** Clave a mostrar en el título del detalle; `—` si no hay selección. */
-  claveDetalle(componente: Ejecucion | null): string {
-    return componente?.clave ?? '—';
-  }
-
   resumenEsquema(esquema: ResumenEtl['esquemas'][number]): string {
     return `${formatearNumero(esquema.totalTablas)} tablas · ${formatearNumero(
       esquema.totalFilas,
     )} filas`;
+  }
+
+  estadosDeFila(fila: FilaTabla): readonly string[] {
+    const estados = fila['estados'];
+    return Array.isArray(estados)
+      ? estados.filter((estado): estado is string => typeof estado === 'string')
+      : [];
   }
 }

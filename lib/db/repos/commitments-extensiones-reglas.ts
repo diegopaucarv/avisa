@@ -306,7 +306,8 @@ export function calcularBloqueoCronico(params: {
   ) {
     return false;
   }
-  const cadencia = params.cadenciaDias ?? 21;
+  const cadencia = params.cadenciaDias;
+  if (cadencia === null || cadencia === undefined || cadencia <= 0) return false;
   return params.diasSinActualizacion >= cadencia * 2;
 }
 

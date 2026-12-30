@@ -22,9 +22,9 @@ describe('CampoCadenciaComponent', () => {
     const input = host.querySelector('#alta-seg-cadencia-dias') as HTMLInputElement;
     expect(input).not.toBeNull();
     expect(input.value).toBe('14');
-    expect(host.textContent).toContain('Cadencia (días, 1–21)');
+    expect(host.textContent).toContain('Cadencia (días, 0–21)');
 
-    let emitido = 0;
+    let emitido: number | null = 0;
     fixture.componentInstance.valorCambio.subscribe((valor) => (emitido = valor));
     fixture.componentInstance.alCambiar({ target: { value: '7' } } as unknown as Event);
     expect(emitido).toBe(7);
@@ -41,12 +41,23 @@ describe('CampoCadenciaComponent', () => {
     const input = host.querySelector('#act-cadencia-meses') as HTMLInputElement;
     expect(input).not.toBeNull();
     expect(input.value).toBe('3');
-    expect(host.textContent).toContain('Cadencia (meses, 1–10)');
+    expect(host.textContent).toContain('Cadencia (meses, 0–10)');
 
-    let emitido = 0;
+    let emitido: number | null = 0;
     fixture.componentInstance.valorCambio.subscribe((valor) => (emitido = valor));
     fixture.componentInstance.alCambiar({ target: { value: '5' } } as unknown as Event);
     expect(emitido).toBe(5);
+  });
+
+  it('emite null cuando el campo queda vacío', () => {
+    const fixture = montar();
+    fixture.componentRef.setInput('campo', 'cadenciaDias');
+    fixture.detectChanges();
+
+    let emitido: number | null = 0;
+    fixture.componentInstance.valorCambio.subscribe((valor) => (emitido = valor));
+    fixture.componentInstance.alCambiar({ target: { value: '' } } as unknown as Event);
+    expect(emitido).toBeNull();
   });
 
   it('deshabilita el campo en solo lectura', () => {

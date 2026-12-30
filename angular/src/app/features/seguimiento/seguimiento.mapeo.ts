@@ -258,10 +258,12 @@ export function etiquetaCadencia(
   cadenciaDias: number | null,
 ): string {
   if (clase === 'accion_sensible') {
-    const dias = cadenciaDias ?? 21;
+    const dias = cadenciaDias ?? 0;
+    if (dias <= 0) return 'Sin cadencia';
     return `Cada ${dias} día${dias === 1 ? '' : 's'}`;
   }
-  const meses = cadenciaMeses ?? 1;
+  const meses = cadenciaMeses ?? 0;
+  if (meses <= 0) return 'Sin cadencia';
   return `Cada ${meses} mes${meses === 1 ? '' : 'es'}`;
 }
 
@@ -278,7 +280,8 @@ export function textoAlertaActualizacion(compromiso: {
       : `Actualizado hace ${compromiso.diasSinActualizacion} día${compromiso.diasSinActualizacion === 1 ? '' : 's'}`;
   }
   if (compromiso.clase === 'accion_sensible') {
-    const dias = compromiso.cadenciaDias ?? 21;
+    const dias = compromiso.cadenciaDias ?? 0;
+    if (dias <= 0) return 'Sin cadencia';
     return `Alerta de ${dias} días sin movimiento`;
   }
   return `Cadencia vencida (${etiquetaCadencia(compromiso.clase, compromiso.cadenciaMeses, compromiso.cadenciaDias)})`;

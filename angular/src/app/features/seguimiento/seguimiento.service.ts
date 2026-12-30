@@ -180,8 +180,8 @@ export type CuerpoAltaCompromiso = {
   unidad?: string;
   estadoSeguimiento?: string;
   tipo?: string;
-  cadenciaMeses?: number;
-  cadenciaDias?: number;
+  cadenciaMeses?: number | null;
+  cadenciaDias?: number | null;
   madurezProbatoria?: string;
   climaSocial?: string;
   climaSocialNota?: string;

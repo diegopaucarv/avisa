@@ -121,6 +121,11 @@ describe('cadencia y alerta', () => {
     expect(etiquetaCadencia('compromiso', 3, null)).toBe('Cada 3 meses');
     expect(etiquetaCadencia('compromiso', 1, null)).toBe('Cada 1 mes');
     expect(etiquetaCadencia('accion_sensible', null, 21)).toBe('Cada 21 días');
+    // Vacía (NULL o 0) = sin cadencia.
+    expect(etiquetaCadencia('compromiso', null, null)).toBe('Sin cadencia');
+    expect(etiquetaCadencia('compromiso', 0, null)).toBe('Sin cadencia');
+    expect(etiquetaCadencia('accion_sensible', null, null)).toBe('Sin cadencia');
+    expect(etiquetaCadencia('accion_sensible', null, 0)).toBe('Sin cadencia');
   });
 
   it('describe la alerta de 21 días y la cadencia vencida', () => {

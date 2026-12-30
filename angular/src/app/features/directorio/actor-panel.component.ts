@@ -23,6 +23,8 @@ import { consulta } from '../../core/http/consulta';
 import { aErrorApi } from '../../core/http/errores';
 import { resolverUrlMedia } from '../../core/http/url-media';
 import { CapacidadesService } from '../../core/permisos/capacidades.service';
+import { EtlProcesarModalComponent } from '../etl/etl-procesar-modal.component';
+import type { PuntoProcesar } from '../etl/etl.procesar';
 import { aFoto, esFotoPintable, fotoPrincipal, urlFoto, type Foto } from '../../dominio/medios';
 import { booleano, esRegistro, lista, numero, texto } from '../../dominio/mapeo';
 import {
@@ -233,6 +235,7 @@ function aAliasDeActor(bruto: unknown): AliasActor[] {
     ModalPanelComponent,
     SeccionVinculosComponent,
     TerritorioBuscadorComponent,
+    EtlProcesarModalComponent,
   ],
   templateUrl: './actor-panel.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -1094,6 +1097,18 @@ export class ActorPanelComponent {
   /** Cierra con la animación de salida y luego avisa al contenedor. */
   cerrarConSalida(): void {
     salirModal(this.panel()?.nativeElement, () => this.cerrar.emit());
+  }
+
+  /** Procesamiento ETL de la lista de asistencia o padrón del actor. */
+  readonly procesarPunto = signal<PuntoProcesar | null>(null);
+
+  abrirProcesar(punto: PuntoProcesar): void {
+    if (!this.puedeEditar() || this.editando()) return;
+    this.procesarPunto.set(punto);
+  }
+
+  cerrarProcesar(): void {
+    this.procesarPunto.set(null);
   }
   readonly actualizado = output<ActorDirectorio>();
   readonly alternarLista = output<void>();

@@ -18,14 +18,27 @@
         </h2>
         <p>{{ reunionActual()?.titulo || titulo() || 'Completa la ficha y la lista de asistencia' }}</p>
       </div>
-      <button
-        type="button"
-        class="icon-button"
-        aria-label="Cerrar el panel de la reunión"
-        (click)="cerrar()"
-      >
-        <app-icono nombre="cerrar" [tamano]="18" />
-      </button>
+      <div class="reunion-acciones-fila">
+        @if (esEdicion() && puedeEditar()) {
+          <button
+            type="button"
+            class="button-secondary"
+            title="Procesar el acta o ayuda memoria de la reunión"
+            (click)="abrirProcesar('acta')"
+          >
+            <app-icono nombre="compromisos" [tamano]="14" />
+            Procesar acta
+          </button>
+        }
+        <button
+          type="button"
+          class="icon-button"
+          aria-label="Cerrar el panel de la reunión"
+          (click)="cerrar()"
+        >
+          <app-icono nombre="cerrar" [tamano]="18" />
+        </button>
+      </div>
     </header>
 
     <div class="drawer-body reunion-cuerpo">
@@ -547,6 +560,18 @@
     </footer>
   </aside>
 </div>
+
+@if (procesarPunto(); as punto) {
+  <app-etl-procesar-modal
+    [abierto]="true"
+    [punto]="punto"
+    [contexto]="{
+      reunion: reunionActual()?.codigo ?? reunionActual()?.id ?? reunionId() ?? undefined,
+      caso: casoCodigo() || reunionActual()?.casoCodigo || undefined,
+    }"
+    (cerrar)="cerrarProcesar()"
+  />
+}
 
 @if (compromisoAbierto()) {
   <app-compromiso-panel

@@ -101,6 +101,23 @@ test("bloqueo crónico: dos ciclos de cadencia en acciones sensibles", () => {
     }),
     false,
   );
+  // Sin cadencia (NULL o 0) no hay bloqueo crónico.
+  assert.equal(
+    calcularBloqueoCronico({
+      clase: "accion_sensible",
+      diasSinActualizacion: 100,
+      cadenciaDias: null,
+    }),
+    false,
+  );
+  assert.equal(
+    calcularBloqueoCronico({
+      clase: "accion_sensible",
+      diasSinActualizacion: 100,
+      cadenciaDias: 0,
+    }),
+    false,
+  );
 });
 
 test("cumplido en papel: clima en riesgo, sin evidencia social o recurrencia alta", () => {
@@ -316,20 +333,21 @@ test("participación simétrica y feature flags por defecto", () => {
   );
 });
 
-test("bloqueo crónico: cadencia por defecto, límites y clase nula", () => {
+test("bloqueo crónico: cadencia vacía, límites y clase nula", () => {
+  // Sin cadencia (NULL o 0) no hay bloqueo crónico.
   assert.equal(
     calcularBloqueoCronico({
       clase: "accion_sensible",
       diasSinActualizacion: 42,
       cadenciaDias: null,
     }),
-    true,
+    false,
   );
   assert.equal(
     calcularBloqueoCronico({
       clase: "accion_sensible",
-      diasSinActualizacion: 41,
-      cadenciaDias: null,
+      diasSinActualizacion: 42,
+      cadenciaDias: 0,
     }),
     false,
   );

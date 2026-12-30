@@ -78,11 +78,25 @@ function guardarEspejo(valores: ValoresPreferencia): void {
 
 /** `casos` → `columnasCasos`; `alertas-tempranas` → `columnasAlertasTempranas`. */
 export function claveColumnas(entidad: string): string {
+  return `columnas${sufijoEntidad(entidad)}`;
+}
+
+/** `casos` → `ordenCasos`; `alertas-tempranas` → `ordenAlertasTempranas`. */
+export function claveOrden(entidad: string): string {
+  return `orden${sufijoEntidad(entidad)}`;
+}
+
+/** `casos` → `vistaCasos`; `alertas-tempranas` → `vistaAlertasTempranas`. */
+export function claveVista(entidad: string): string {
+  return `vista${sufijoEntidad(entidad)}`;
+}
+
+function sufijoEntidad(entidad: string): string {
   const partes = entidad
     .split(/[^A-Za-z0-9]+/)
     .filter((parte) => parte.length > 0)
     .map((parte) => parte.charAt(0).toUpperCase() + parte.slice(1));
-  return `columnas${partes.join('')}`;
+  return partes.join('');
 }
 
 @Injectable({ providedIn: 'root' })
@@ -146,6 +160,28 @@ export class PreferenciasService {
   columnas(entidad: string): unknown {
     const valor = this._valores()[claveColumnas(entidad)];
     return valor === undefined ? null : valor;
+  }
+
+  /** Orden guardado de una lista (`ordenCasos`, …); `null` si no hay. */
+  ordenLista(entidad: string): string | null {
+    const valor = this._valores()[claveOrden(entidad)];
+    return typeof valor === 'string' ? valor : null;
+  }
+
+  /** Modo de presentación guardado de una lista (`vistaCasos`, …); `null` si no hay. */
+  vistaLista(entidad: string): string | null {
+    const valor = this._valores()[claveVista(entidad)];
+    return typeof valor === 'string' ? valor : null;
+  }
+
+  /** Persiste el orden de una lista (optimista e idempotente). */
+  async fijarOrdenLista(entidad: string, valor: string): Promise<void> {
+    return this.fijar(claveOrden(entidad), valor);
+  }
+
+  /** Persiste el modo de presentación de una lista (optimista e idempotente). */
+  async fijarVistaLista(entidad: string, valor: string): Promise<void> {
+    return this.fijar(claveVista(entidad), valor);
   }
 
   /**

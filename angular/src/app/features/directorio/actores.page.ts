@@ -41,6 +41,7 @@ import {
   sortDeOrdenListado,
 } from '../../shared/ui/orden-listado.component';
 import { crearOrdenServidorUrl } from '../../shared/ui/orden-tabla';
+import { resolverLista, usarPreferenciasLista } from '../../shared/ui/preferencias-lista';
 import { crearSenalRecienCreado } from '../../shared/ui/recien-creado';
 import { PaginacionComponent } from '../../shared/ui/paginacion.component';
 import { ThOrdenDirective } from '../../shared/ui/th-orden.directive';
@@ -359,6 +360,8 @@ const SIN_MEMBRESIAS: MembresiaActor[] = [];
   `,
 })
 export class ActoresPage {
+  /** Orden guardado en la cuenta del usuario. */
+  private readonly prefsLista = usarPreferenciasLista('actores');
   private readonly ruta = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly destruccion = inject(DestroyRef);
@@ -410,6 +413,7 @@ export class ActoresPage {
 
   readonly filtros = computed<FiltrosActores>(() => ({
     ...this.parametros(),
+    sort: resolverLista(this.parametros().sort, this.prefsLista.orden(), ''),
     naturaleza: this.naturalezaActiva(),
   }));
 
@@ -834,7 +838,9 @@ export class ActoresPage {
   }
 
   cambiarOrdenListado(valor: string): void {
-    void this.actualizar({ sort: sortDeOrdenListado(valor, 'nombre'), pagina: 1 });
+    const sort = sortDeOrdenListado(valor, 'nombre');
+    this.prefsLista.guardarOrden(sort);
+    void this.actualizar({ sort, pagina: 1 });
   }
 
   cambiarTipo(evento: Event): void {

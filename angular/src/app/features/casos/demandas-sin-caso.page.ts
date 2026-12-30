@@ -37,6 +37,7 @@ import {
 } from '../../shared/ui/orden-listado.component';
 import { crearOrdenServidorUrl } from '../../shared/ui/orden-tabla';
 import { PaginacionComponent } from '../../shared/ui/paginacion.component';
+import { resolverLista, usarPreferenciasLista } from '../../shared/ui/preferencias-lista';
 import { ThOrdenDirective } from '../../shared/ui/th-orden.directive';
 import { SeleccionTabla } from '../../shared/ui/seleccion-tabla';
 import {
@@ -243,6 +244,8 @@ const FILTROS_INICIALES: FiltrosDemandas = {
 })
 export class DemandasSinCasoPage {
   private readonly ruta = inject(ActivatedRoute);
+  /** Orden guardado en la cuenta del usuario. */
+  private readonly prefsLista = usarPreferenciasLista('demandas-sin-caso');
   private readonly router = inject(Router);
   private readonly http = inject(HttpClient);
   private readonly destruccion = inject(DestroyRef);
@@ -268,17 +271,20 @@ export class DemandasSinCasoPage {
     { initialValue: FILTROS_INICIALES },
   );
 
-  readonly filtros = computed(() => this.parametros());
+  readonly filtros = computed(() => ({
+    ...this.parametros(),
+    sort: resolverLista(this.parametros().sort, this.prefsLista.orden(), ''),
+  }));
 
   /** Orden del selector de la barra: se deduce del `sort` vigente. */
   readonly ordenListado = computed(() => ordenListadoDeSort(this.filtros().sort, 'descripcion'));
 
   /** ¿Hay algún filtro de la búsqueda avanzada puesto? */
-  readonly filtrosAvanzadosActivos = computed(() => Boolean(this.filtros().estado));
+  readonly filtrosAvanzadosActivos = computed(() => (this.filtros().estado ? 1 : 0));
 
   private readonly listado = consulta<ColeccionDemandas>({
     fuente: () => {
-      const filtros = this.parametros();
+      const filtros = this.filtros();
       return urlConParametros(urlApi('/v1/demandas'), {
         ...paramsDePagina({ pagina: filtros.pagina, tamano: filtros.tamano }),
         q: filtros.q,
@@ -413,7 +419,9 @@ export class DemandasSinCasoPage {
 
   /** Selector de orden de la barra: `sort` vacío deja el orden del servidor. */
   cambiarOrdenListado(valor: string): void {
-    void this.actualizar({ sort: sortDeOrdenListado(valor, 'descripcion'), pagina: 1 });
+    const sort = sortDeOrdenListado(valor, 'descripcion');
+    this.prefsLista.guardarOrden(sort);
+    void this.actualizar({ sort, pagina: 1 });
   }
 
   cambiarPagina(pagina: number): void {

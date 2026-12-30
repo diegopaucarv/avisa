@@ -84,9 +84,8 @@ describe('DocumentosPage: barra, búsqueda avanzada y orden', () => {
     expect(barra.textContent).not.toContain('Activos');
     expect(barra.textContent).not.toContain('Anulados');
 
-    const vista = host.querySelector('.view-toolbar') as HTMLElement;
-    expect(vista.textContent).toContain('Árbol');
-    expect(vista.textContent).toContain('Tabla');
+    expect(barra.textContent).toContain('Árbol');
+    expect(barra.textContent).toContain('Tabla');
   });
 
   it('mueve los filtros y el switch Activos / Anulados al panel avanzado', () => {

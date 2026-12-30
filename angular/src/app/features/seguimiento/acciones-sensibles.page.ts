@@ -1931,9 +1931,17 @@ export class AccionesSensiblesPage {
   }
 
   private cadenciaDiasEfectiva(compromiso: Compromiso): number | null {
-    if (compromiso.clase === 'accion_sensible') return compromiso.cadenciaDias ?? 21;
-    if (compromiso.cadenciaMeses !== null) return compromiso.cadenciaMeses * 30;
-    if (compromiso.cadenciaDias !== null) return compromiso.cadenciaDias;
+    if (compromiso.clase === 'accion_sensible') {
+      return compromiso.cadenciaDias !== null && compromiso.cadenciaDias > 0
+        ? compromiso.cadenciaDias
+        : null;
+    }
+    if (compromiso.cadenciaMeses !== null && compromiso.cadenciaMeses > 0) {
+      return compromiso.cadenciaMeses * 30;
+    }
+    if (compromiso.cadenciaDias !== null && compromiso.cadenciaDias > 0) {
+      return compromiso.cadenciaDias;
+    }
     return null;
   }
 
@@ -2014,7 +2022,7 @@ export class AccionesSensiblesPage {
   }
 
   private cadenciaValor(c: Compromiso): number {
-    return c.clase === 'accion_sensible' ? (c.cadenciaDias ?? 21) : (c.cadenciaMeses ?? 1);
+    return c.clase === 'accion_sensible' ? (c.cadenciaDias ?? 0) : (c.cadenciaMeses ?? 0);
   }
 
   iniciarEdicionTitulo(): void {
@@ -2173,11 +2181,11 @@ export class AccionesSensiblesPage {
           const numero = Number(this.borradorCampo());
           const esAccion = c.clase === 'accion_sensible';
           const max = esAccion ? 21 : 10;
-          if (!Number.isInteger(numero) || numero < 1 || numero > max) {
+          if (!Number.isInteger(numero) || numero < 0 || numero > max) {
             this.errorCampo.set(
               esAccion
-                ? 'La cadencia debe ser un número entero entre 1 y 21 días.'
-                : 'La cadencia debe ser un número entero entre 1 y 10 meses.',
+                ? 'La cadencia debe ser un número entero entre 0 y 21 días (0 = sin cadencia).'
+                : 'La cadencia debe ser un número entero entre 0 y 10 meses (0 = sin cadencia).',
             );
             return;
           }
@@ -2185,11 +2193,12 @@ export class AccionesSensiblesPage {
             this.cancelarCampo();
             return;
           }
+          const cadencia = numero > 0 ? numero : null;
           await this.servicio.actualizar(
             id,
             this.cuerpoActualizacion({
-              cadenciaMeses: esAccion ? null : numero,
-              cadenciaDias: esAccion ? numero : null,
+              cadenciaMeses: esAccion ? null : cadencia,
+              cadenciaDias: esAccion ? cadencia : null,
             }),
           );
           break;

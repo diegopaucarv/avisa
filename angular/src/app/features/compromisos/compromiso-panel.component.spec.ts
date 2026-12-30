@@ -840,3 +840,32 @@ describe('CompromisoPanelComponent: modo edición y secciones movidas', () => {
     expect(summaries).not.toContain('Actores vinculados');
   });
 });
+
+describe('CompromisoPanelComponent: procesar compromiso', () => {
+  afterEach(() => TestBed.resetTestingModule());
+
+  it('abre el modal ETL con el punto compromiso', async () => {
+    const fixture = montar([], ['administrador']);
+    const http = TestBed.inject(HttpTestingController);
+    await flushPendientes(http);
+    fixture.detectChanges();
+
+    const host = fixture.nativeElement as HTMLElement;
+    const boton = Array.from(host.querySelectorAll('button')).find((item) =>
+      item.textContent?.includes('Procesar compromiso'),
+    ) as HTMLButtonElement | undefined;
+    expect(boton).toBeTruthy();
+
+    boton?.click();
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.procesarPunto()).toBe('compromiso');
+    expect(host.querySelector('app-etl-procesar-modal')).not.toBeNull();
+
+    const resumen = http.expectOne((req) => req.url.includes('/v1/etl/resumen'));
+    resumen.flush({});
+    fixture.detectChanges();
+
+    expect(host.textContent).toContain('No hay motor conectado');
+  });
+});

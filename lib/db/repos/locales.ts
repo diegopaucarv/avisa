@@ -66,6 +66,7 @@ export type LocalListQuery = {
 /** Columnas ordenables (`sort=columna:asc|desc`) sobre todos los registros. */
 const SORTS_LOCALES: Record<string, string> = {
   nombre: ordenTexto("l.nombre"),
+  actualizado: "l.updated_at",
   region: ordenTexto("coalesce(rg.nombre, '')"),
   distrito: ordenTexto("coalesce(d.nombre, '')"),
   contacto: ordenTexto("coalesce(l.contacto_nombre, '')"),
@@ -212,11 +213,13 @@ export async function listLocales(
 
   const page = Math.max(1, Math.trunc(query.page ?? 1));
   const pageSize = Math.min(100, Math.max(1, Math.trunc(query.pageSize ?? 25)));
-  // `core.locales` no tiene columna de fecha de modificación: el orden por
-  // defecto es alfabético.
-  const order = parsearOrden(query.sort, SORTS_LOCALES, "l.nombre asc, l.id asc", {
-    desempate: "l.id asc",
-  });
+  // Orden por defecto: última modificación (migración 125).
+  const order = parsearOrden(
+    query.sort,
+    SORTS_LOCALES,
+    "l.updated_at desc nulls last, l.nombre asc, l.id asc",
+    { desempate: "l.id asc" },
+  );
 
   const sql = `
     select ${LOCAL_SELECT},
@@ -764,7 +767,7 @@ export async function updateLocal(
   params.push(id);
   const updated = await client.query(
     `update core.locales
-        set ${sets.join(", ")}
+        set ${sets.join(", ")}, updated_at = now()
       where id = $${params.length}
       returning *`,
     params,
