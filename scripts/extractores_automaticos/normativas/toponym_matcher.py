@@ -25,8 +25,8 @@ from pathlib import Path
 # Paths
 # ---------------------------------------------------------------------------
 
-_BASE_DIR = Path(__file__).resolve().parent          # scripts/fen
-_SCRIPTS_DIR = _BASE_DIR.parent                      # scripts
+_BASE_DIR = Path(__file__).resolve().parent          # scripts/extractores_automaticos/normativas
+_SCRIPTS_DIR = _BASE_DIR.parent.parent               # scripts
 _PROJECT_ROOT = _SCRIPTS_DIR.parent                  # avisa
 
 RUTA_UBIGEO_INEI = _PROJECT_ROOT / "gis" / "ubigeo_inei_2025.csv"

@@ -108,3 +108,29 @@ GOOGLE_USER_ID=me
 - `GET /api/v1/extraccion/correo/etiquetas` debe listar las etiquetas de Gmail.
 - Si se borra un campo en la vista (o se envía `null`/`""` en `PUT /config`),
   AVISA vuelve al respaldo de `.env`.
+
+## 4. Extracción automática de WhatsApp (cron)
+
+La configuración del cron vive en `avisa.extraccion_automatica` (fila única
+`id = 1`) y se administra con `GET/PATCH /api/v1/extraccion/automatica` (PATCH
+sólo `administrador`). Campos: `activo`, `cadaHoras` (1–168), `grupos` (array de
+`{ id, nombre }` o strings), `tipos`, `desde` y `hasta`.
+
+**Los cron jobs están desactivados por ahora** (`vercel.json` con `crons: []` y
+`avisa.extraccion_automatica.activo = false`). La extracción se ejecuta
+manualmente con «Extraer ahora» (`POST /api/v1/extraccion/whatsapp/sincronizar`
+con sesión de administrador). El endpoint también acepta
+`Authorization: Bearer $CRON_SECRET` para cuando se reactive el cron; respeta
+`cada_horas` (por defecto 24) y `ultima_ejecucion`, y `?forzar=1` salta la
+guarda. Para cada grupo llama a `listarMensajes` y reutiliza `importarMensajes`
+(dedup por `(ambito, origen_id)`), registrando la corrida en `core.etl_corrida`
+con `punto = 'whatsapp'`. El grupo clave configurado es «Conflictólogos +
+Directora» (`120363428121514616@g.us`).
+
+Los únicos lectores de `WAHA_URL`/`WAHA_SESSION`/`WAHA_API_KEY` son
+`lib/extraccion/config.ts` (respaldo de entorno; la BD tiene prioridad) y el CLI
+`scripts/extractores_automaticos/whatsapp/wsp.py`. El backend no duplica esa
+lectura: usa `leerConfiguracionWhatsapp` / `resolverConfiguracion`.
+
+Ver `scripts/extractores_automaticos/README.md` para ambos extractores
+(WhatsApp y normativas DEE-FEN).

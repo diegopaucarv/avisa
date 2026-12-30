@@ -124,6 +124,12 @@ export const routes: Routes = [
           import('./features/extraccion/extraccion.page').then((m) => m.ExtraccionPage),
       },
       {
+        path: 'entrada/extractores',
+        data: { titulo: 'Extractores automáticos' },
+        loadComponent: () =>
+          import('./features/extraccion/extractores.page').then((m) => m.ExtractoresPage),
+      },
+      {
         path: 'entrada/procesar',
         data: { titulo: 'Procesar documentos' },
         loadComponent: () =>

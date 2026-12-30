@@ -1,3 +1,17 @@
+"""CLI de extracción y envío de mensajes de WhatsApp vía WAHA.
+
+Este script es el único lector de `WAHA_URL`, `WAHA_SESSION` y `WAHA_API_KEY`
+fuera de la API. En la API, la lectura de esas variables vive en
+`lib/extraccion/config.ts` (respaldo de entorno; la tabla
+`avisa.extraccion_config` tiene prioridad). No agregues otra lectura de
+entorno en el backend: reutiliza `leerConfiguracionWhatsapp` /
+`resolverConfiguracion`.
+
+La API y el cron (`/api/v1/extraccion/whatsapp/sincronizar`) usan la
+configuración de la base y el cliente `lib/extraccion/waha.ts`; este CLI sirve
+para operar WAHA a mano desde la terminal.
+"""
+
 import argparse
 import csv
 import json

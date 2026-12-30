@@ -100,6 +100,7 @@ describe('navegación por intención', () => {
     expect(entrada?.filas.map((fila) => fila.etiqueta)).toEqual([
       'Alertas tempranas',
       'Procesar documentos',
+      'Extractores automáticos',
       'Seguimiento de acuerdos',
       'Casos',
       'Reuniones',
@@ -107,6 +108,27 @@ describe('navegación por intención', () => {
     const procesar = entrada?.filas.find((fila) => fila.etiqueta === 'Procesar documentos');
     expect(procesar?.acciones.map((accion) => accion.ruta)).toContain('/entrada/procesar');
     expect(procesar?.acciones.length).toBe(11);
+    const extractores = entrada?.filas.find((fila) => fila.etiqueta === 'Extractores automáticos');
+    expect(extractores?.acciones.map((accion) => accion.etiqueta)).toEqual([
+      'Extractores automáticos',
+      'WhatsApp',
+      'Normativas (FEN)',
+    ]);
+    expect(extractores?.acciones.map((accion) => accion.ruta)).toEqual([
+      '/entrada/extractores',
+      '/entrada/extractores',
+      '/entrada/extractores',
+    ]);
+    expect(extractores?.acciones.map((accion) => accion.queryParams)).toEqual([
+      undefined,
+      { extractor: 'whatsapp' },
+      { extractor: 'normativas' },
+    ]);
+    expect(extractores?.acciones.map((accion) => accion.tipo)).toEqual([
+      'ver',
+      'procesar',
+      'procesar',
+    ]);
     const seguimiento = entrada?.filas.find((fila) => fila.etiqueta === 'Seguimiento de acuerdos');
     expect(seguimiento?.bulk?.map((accion) => accion.etiqueta)).toEqual([
       'Extracción masiva · Acciones sensibles',

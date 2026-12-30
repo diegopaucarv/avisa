@@ -1,0 +1,147 @@
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { firstValueFrom, type Observable } from 'rxjs';
+
+import { urlApi } from '../../core/config/entorno';
+import { aErrorApi } from '../../core/http/errores';
+import type {
+  ConfigAutomatica,
+  CorridaEtl,
+  CuerpoAplicar,
+  CuerpoConfigAutomatica,
+  CuerpoPropuestaPatch,
+  FuenteAutorizada,
+  ParametrosCorridas,
+  ParametrosPropuestas,
+  PropuestaEtl,
+  RespuestaAplicar,
+  RespuestaFuentes,
+  RespuestaGruposWhatsapp,
+  RespuestaPaginada,
+  RespuestaSincronizar,
+} from './extractores.tipos';
+
+/**
+ * Cliente HTTP de los extractores automáticos.
+ *
+ * Agrupa la configuración del cron de WhatsApp, la sincronización manual, el
+ * historial de corridas, las propuestas ETL y las fuentes autorizadas. Todos
+ * los errores pasan por `aErrorApi()` para conservar el sobre `{ detail, code }`.
+ */
+@Injectable({ providedIn: 'root' })
+export class ExtractoresService {
+  private readonly http = inject(HttpClient);
+
+  obtenerConfigAutomatica(): Promise<ConfigAutomatica> {
+    return this.pedir(
+      this.http.get<ConfigAutomatica>(urlApi('/v1/extraccion/automatica')),
+      'No se pudo cargar la configuración de extracción automática.',
+    );
+  }
+
+  guardarConfigAutomatica(cuerpo: CuerpoConfigAutomatica): Promise<ConfigAutomatica> {
+    return this.pedir(
+      this.http.patch<ConfigAutomatica>(urlApi('/v1/extraccion/automatica'), cuerpo),
+      'No se pudo guardar la configuración de extracción automática.',
+    );
+  }
+
+  listarGruposWhatsapp(): Promise<RespuestaGruposWhatsapp> {
+    return this.pedir(
+      this.http.get<RespuestaGruposWhatsapp>(urlApi('/v1/extraccion/whatsapp/grupos')),
+      'No se pudieron listar los grupos de WhatsApp.',
+    );
+  }
+
+  sincronizarWhatsapp(): Promise<RespuestaSincronizar> {
+    const params = new HttpParams().set('forzar', '1');
+    return this.pedir(
+      this.http.post<RespuestaSincronizar>(
+        urlApi('/v1/extraccion/whatsapp/sincronizar'),
+        null,
+        { params },
+      ),
+      'No se pudo ejecutar la extracción de WhatsApp.',
+    );
+  }
+
+  listarCorridasWhatsapp(params: ParametrosCorridas): Promise<RespuestaPaginada<CorridaEtl>> {
+    return this.pedir(
+      this.http.get<RespuestaPaginada<CorridaEtl>>(urlApi('/v1/extraccion/corridas'), {
+        params: this.paramsCorridas('whatsapp', params),
+      }),
+      'No se pudo cargar el historial de corridas de WhatsApp.',
+    );
+  }
+
+  listarCorridasNormativas(params: ParametrosCorridas): Promise<RespuestaPaginada<CorridaEtl>> {
+    return this.pedir(
+      this.http.get<RespuestaPaginada<CorridaEtl>>(urlApi('/v1/etl/corridas'), {
+        params: this.paramsCorridas('normativas', params),
+      }),
+      'No se pudo cargar el historial de corridas de normativas.',
+    );
+  }
+
+  listarPropuestas(params: ParametrosPropuestas): Promise<RespuestaPaginada<PropuestaEtl>> {
+    let httpParams = new HttpParams()
+      .set('pagina', String(params.pagina))
+      .set('tamano', String(params.tamano));
+    if (params.estado) httpParams = httpParams.set('estado', params.estado);
+    if (params.punto) httpParams = httpParams.set('punto', params.punto);
+    if (params.corridaId) httpParams = httpParams.set('corridaId', params.corridaId);
+
+    return this.pedir(
+      this.http.get<RespuestaPaginada<PropuestaEtl>>(urlApi('/v1/etl/propuestas'), {
+        params: httpParams,
+      }),
+      'No se pudieron cargar las propuestas.',
+    );
+  }
+
+  actualizarPropuesta(
+    id: string,
+    cuerpo: CuerpoPropuestaPatch,
+  ): Promise<{ propuesta: PropuestaEtl }> {
+    return this.pedir(
+      this.http.patch<{ propuesta: PropuestaEtl }>(
+        urlApi(`/v1/etl/propuestas/${encodeURIComponent(id)}`),
+        cuerpo,
+      ),
+      'No se pudo actualizar la propuesta.',
+    );
+  }
+
+  aplicarPropuestas(cuerpo: CuerpoAplicar): Promise<RespuestaAplicar> {
+    return this.pedir(
+      this.http.post<RespuestaAplicar>(urlApi('/v1/etl/propuestas/aplicar'), cuerpo),
+      'No se pudieron aplicar las propuestas.',
+    );
+  }
+
+  listarFuentes(tipo?: string): Promise<RespuestaFuentes> {
+    let httpParams = new HttpParams();
+    if (tipo) httpParams = httpParams.set('tipo', tipo);
+    return this.pedir(
+      this.http.get<RespuestaFuentes>(urlApi('/v1/etl/fuentes'), { params: httpParams }),
+      'No se pudieron cargar las fuentes autorizadas.',
+    );
+  }
+
+  private paramsCorridas(punto: string, params: ParametrosCorridas): HttpParams {
+    let httpParams = new HttpParams()
+      .set('punto', punto)
+      .set('pagina', String(params.pagina))
+      .set('tamano', String(params.tamano));
+    if (params.estado) httpParams = httpParams.set('estado', params.estado);
+    return httpParams;
+  }
+
+  private async pedir<T>(peticion: Observable<T>, respaldo: string): Promise<T> {
+    try {
+      return await firstValueFrom(peticion);
+    } catch (error) {
+      throw aErrorApi(error, respaldo);
+    }
+  }
+}

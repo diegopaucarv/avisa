@@ -1,0 +1,1276 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  OnInit,
+  computed,
+  effect,
+  inject,
+  linkedSignal,
+  signal,
+} from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { map } from 'rxjs';
+
+import {
+  formatearFecha,
+  formatearFechaHora,
+  hoyIso,
+  primerDiaDelMes,
+} from '../../core/fecha/zona-horaria';
+import { aErrorApi, type ErrorApi } from '../../core/http/errores';
+import { CapacidadesService } from '../../core/permisos/capacidades.service';
+import { AvisosService } from '../../shared/ui/avisos.service';
+import { RUTA_CREAR_ENTIDAD } from '../../shared/ui/entidad-emojis';
+import { IconoComponent } from '../../shared/ui/icono.component';
+import { PaginacionComponent } from '../../shared/ui/paginacion.component';
+import {
+  RangoFechasComponent,
+  type RangoFechas,
+} from '../../shared/ui/rango-fechas.component';
+import {
+  CeldaTablaDirectiva,
+  TablaComponent,
+  type ColumnaTabla,
+  type FilaTabla,
+} from '../../shared/ui/tabla.component';
+import { ExtractoresService } from './extractores.service';
+import {
+  TIPOS_EXTRACCION,
+  type ConfigAutomatica,
+  type CorridaEtl,
+  type FuenteAutorizada,
+  type GrupoAutomatico,
+  type GrupoWhatsapp,
+  type PropuestaEtl,
+  type RespuestaAplicar,
+  type RespuestaSincronizar,
+  type ResumenSincronizacion,
+  type SincronizacionOmitida,
+  type TipoExtraccion,
+} from './extractores.tipos';
+
+type ExtractorId = 'whatsapp' | 'normativas';
+type EstadoWhatsapp = 'cargando' | 'configurado' | 'no_configurado' | 'error' | 'sin_permiso';
+
+const TIPOS_OPCIONES: readonly { valor: TipoExtraccion; etiqueta: string }[] = [
+  { valor: 'alertas_tempranas', etiqueta: 'Alertas tempranas' },
+  { valor: 'climas_sociales', etiqueta: 'Climas sociales' },
+  { valor: 'compromisos', etiqueta: 'Compromisos' },
+  { valor: 'actas', etiqueta: 'Actas' },
+  { valor: 'listas_asistencia', etiqueta: 'Listas de asistencia' },
+  { valor: 'normativas', etiqueta: 'Normativas' },
+];
+
+
+
+const PUNTOS_ETL = new Set([
+  'cronologia',
+  'riesgo',
+  'documento',
+  'alerta',
+  'acta',
+  'compromiso',
+  'actor',
+  'matriz',
+  'fragmento',
+  'plantilla',
+]);
+
+const RUTA_POR_TIPO: Record<TipoExtraccion, string> = {
+  alertas_tempranas: '/productos/alertas',
+  climas_sociales: '/productos/clima-social/nueva',
+  compromisos: RUTA_CREAR_ENTIDAD.compromiso,
+  actas: RUTA_CREAR_ENTIDAD.reunion,
+  listas_asistencia: '/entrada/procesar/actor',
+  normativas: RUTA_CREAR_ENTIDAD.documento,
+};
+
+function esTipoExtraccion(valor: unknown): valor is TipoExtraccion {
+  return (
+    typeof valor === 'string' &&
+    (TIPOS_EXTRACCION as readonly string[]).includes(valor)
+  );
+}
+
+function etiquetaTipo(tipo: TipoExtraccion): string {
+  return TIPOS_OPCIONES.find((opcion) => opcion.valor === tipo)?.etiqueta ?? tipo;
+}
+
+function tipoDePropuesta(propuesta: PropuestaEtl): TipoExtraccion | null {
+  if (esTipoExtraccion(propuesta.punto)) return propuesta.punto;
+  const tipo = propuesta.datosJson['tipo'];
+  if (esTipoExtraccion(tipo)) return tipo;
+  return null;
+}
+
+function etiquetaPuntoPropuesta(propuesta: PropuestaEtl): string {
+  const tipo = tipoDePropuesta(propuesta);
+  if (tipo) return etiquetaTipo(tipo);
+  return propuesta.punto || '—';
+}
+
+function rutaRevisarPropuesta(propuesta: PropuestaEtl): string {
+  const tipo = tipoDePropuesta(propuesta);
+  if (tipo) return RUTA_POR_TIPO[tipo];
+  if (typeof propuesta.punto === 'string' && PUNTOS_ETL.has(propuesta.punto)) {
+    return `/entrada/procesar/${propuesta.punto}`;
+  }
+  return '/entrada/procesar';
+}
+
+function queryParamsRevisarPropuesta(propuesta: PropuestaEtl): Record<string, string> {
+  return tipoDePropuesta(propuesta) === 'alertas_tempranas'
+    ? { registrar: 'alerta' }
+    : {};
+}
+
+function resumenDatos(datos: Record<string, unknown>): string {
+  const claves = [
+    'titulo',
+    'nombre',
+    'descripcion',
+    'texto',
+    'situacion_actual',
+    'compromiso',
+    'asunto',
+  ];
+  for (const clave of claves) {
+    const valor = datos[clave];
+    if (typeof valor === 'string' && valor.trim()) {
+      const texto = valor.trim();
+      return texto.length > 120 ? `${texto.slice(0, 117)}…` : texto;
+    }
+  }
+  try {
+    const texto = JSON.stringify(datos);
+    return texto.length > 120 ? `${texto.slice(0, 117)}…` : texto;
+  } catch {
+    return '—';
+  }
+}
+
+function etiquetaOrigen(origen: unknown): string {
+  switch (origen) {
+    case 'manual':
+      return 'Manual';
+    case 'cron':
+      return 'Cron';
+    default:
+      return typeof origen === 'string' && origen ? origen : '—';
+  }
+}
+
+function formatearConfianza(valor: unknown): string {
+  if (typeof valor !== 'number' || !Number.isFinite(valor)) return '—';
+  return `${Math.round(valor * 100)}%`;
+}
+
+/**
+ * Vista de extractores automáticos (`/entrada/extractores`).
+ *
+ * Reúne los dos extractores: WhatsApp (configuración del cron, ejecución
+ * manual, historial y propuestas) y Normativas (FEN), cuyo runner sigue siendo
+ * el script Python. La configuración y las propuestas se revisan en línea, sin
+ * modales; las acciones de escritura se reservan a administración o a roles con
+ * capacidad de edición según el endpoint.
+ */
+@Component({
+  selector: 'app-extractores-page',
+  imports: [
+    RouterLink,
+    IconoComponent,
+    PaginacionComponent,
+    RangoFechasComponent,
+    TablaComponent,
+    CeldaTablaDirectiva,
+  ],
+  templateUrl: './extractores.page.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  styles: `
+    :host {
+      display: block;
+    }
+
+    .extractor-tabs {
+      align-self: flex-start;
+    }
+
+    .extractor-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .extractor-card {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 16px 18px 18px;
+    }
+
+    .extractor-card-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px 14px;
+    }
+
+    .extractor-card-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0;
+      color: var(--ink);
+      font: 700 15px var(--font-display);
+      letter-spacing: -0.15px;
+    }
+
+    .extractor-card-title app-icono {
+      color: var(--blue);
+    }
+
+    .extractor-card-sub {
+      max-width: 760px;
+      margin: 5px 0 0;
+      color: var(--muted);
+      font-size: 12.5px;
+      line-height: 1.55;
+    }
+
+    .extractor-card-sub code,
+    .extractor-codigo,
+    .extractor-grupo-copy code {
+      padding: 1px 4px;
+      border-radius: 4px;
+      background: var(--canvas);
+      color: var(--ink-2);
+      font:
+        500 11px ui-monospace,
+        SFMono-Regular,
+        Menlo,
+        monospace;
+      overflow-wrap: anywhere;
+    }
+
+    .extractor-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .extractor-badge.ok {
+      background: var(--green-pale);
+      color: var(--green);
+    }
+
+    .extractor-badge.bad {
+      background: var(--red-pale);
+      color: var(--red);
+    }
+
+    .extractor-badge.warn {
+      background: var(--amber-pale);
+      color: var(--amber);
+    }
+
+    .extractor-badge.nodata {
+      background: var(--canvas);
+      color: var(--muted);
+    }
+
+    .extractor-datos {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 4px 10px;
+      margin: 0;
+      font-size: 12.5px;
+    }
+
+    .extractor-datos dt {
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .extractor-datos dd {
+      margin: 0;
+      color: var(--ink-2);
+      overflow-wrap: anywhere;
+    }
+
+    .extractor-nota {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-left: 3px solid var(--blue);
+      border-radius: 0 7px 7px 0;
+      background: var(--canvas);
+      color: var(--ink-2);
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+
+    .extractor-nota strong {
+      color: var(--ink);
+    }
+
+    .extractor-nota p {
+      margin: 0;
+    }
+
+    .extractor-nota a {
+      color: var(--blue);
+      font-weight: 600;
+    }
+
+    .extractor-nota-warn {
+      border-left-color: var(--amber);
+      background: var(--amber-pale);
+    }
+
+    .extractor-nota-error {
+      border-left-color: var(--red);
+      background: var(--red-pale);
+    }
+
+    .extractor-form {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .extractor-form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+
+    .extractor-check {
+      display: inline-flex;
+      align-items: flex-start;
+      gap: 8px;
+      color: var(--ink-2);
+      font-size: 12.5px;
+      line-height: 1.45;
+      cursor: pointer;
+    }
+
+    .extractor-check input {
+      margin: 2px 0 0;
+      accent-color: var(--blue);
+    }
+
+    .extractor-fieldset {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      min-width: 0;
+    }
+
+    .extractor-fieldset legend {
+      padding: 0;
+    }
+
+    .extractor-grupos {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      max-height: 240px;
+      overflow-y: auto;
+      padding: 2px;
+    }
+
+    .extractor-grupo {
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: var(--paper);
+    }
+
+    .extractor-grupo-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .extractor-grupo-copy strong {
+      color: var(--ink);
+      font-size: 12.5px;
+      font-weight: 600;
+      overflow-wrap: anywhere;
+    }
+
+    .extractor-tipos {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .extractor-tipo {
+      padding: 6px 10px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--paper);
+    }
+
+    .extractor-acciones {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .extractor-acciones a.button-secondary {
+      text-decoration: none;
+    }
+
+    .extractor-resultado {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-left: 3px solid var(--green);
+      border-radius: 0 7px 7px 0;
+      background: var(--green-pale);
+      color: var(--ink-2);
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+
+    .extractor-resultado strong {
+      color: var(--ink);
+    }
+
+    .extractor-resultado p {
+      margin: 0;
+    }
+
+    .extractor-errores {
+      margin: 4px 0 0;
+      padding-left: 18px;
+      color: var(--red);
+    }
+
+    .extractor-tabla {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 16px 18px 18px;
+    }
+
+    .extractor-tabla-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px 14px;
+    }
+
+    .extractor-tabla-head h2 {
+      margin: 0;
+      color: var(--ink);
+      font: 700 14.5px var(--font-display);
+      letter-spacing: -0.15px;
+    }
+
+    .extractor-tabla-head p {
+      max-width: 720px;
+      margin: 5px 0 0;
+      color: var(--muted);
+      font-size: 12.5px;
+      line-height: 1.55;
+    }
+
+    .extractor-subtitle {
+      margin: 0 0 8px;
+      color: var(--ink);
+      font: 700 12.5px var(--font-sans);
+    }
+
+    .extractor-fuentes {
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+    }
+
+    .extractor-fuentes-lista {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      font-size: 12.5px;
+    }
+
+    .extractor-fuentes-lista li {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      color: var(--ink-2);
+    }
+
+    .extractor-vacio {
+      margin: 0;
+      color: var(--muted);
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+
+    .extractor-mini {
+      min-height: 28px;
+      padding: 0 8px;
+      font-size: 12px;
+      text-decoration: none;
+    }
+
+    .extractor-acciones-fila {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    @media (max-width: 860px) {
+      .extractor-form-grid,
+      .extractor-grupos {
+        grid-template-columns: 1fr;
+      }
+    }
+  `,
+})
+export class ExtractoresPage implements OnInit {
+  private readonly ruta = inject(ActivatedRoute);
+  private readonly servicio = inject(ExtractoresService);
+  private readonly avisos = inject(AvisosService);
+  readonly capacidades = inject(CapacidadesService);
+
+  readonly esAdmin = this.capacidades.esAdmin;
+  readonly puedeEditar = this.capacidades.puedeEditar;
+
+  readonly hoy = hoyIso();
+  private readonly desdeDefecto = primerDiaDelMes(this.hoy);
+  private readonly hastaDefecto = this.hoy;
+
+  private readonly extractorParam = toSignal(
+    this.ruta.queryParamMap.pipe(map((params) => params.get('extractor') ?? '')),
+    { initialValue: '' },
+  );
+
+  readonly extractor = linkedSignal<ExtractorId>(() =>
+    this.extractorParam() === 'normativas' ? 'normativas' : 'whatsapp',
+  );
+
+  readonly tiposOpciones = TIPOS_OPCIONES;
+  readonly formatearFecha = formatearFecha;
+  readonly formatearFechaHora = formatearFechaHora;
+
+  /* ── Configuración de WhatsApp ─────────────────────────────────────────── */
+
+  readonly config = signal<ConfigAutomatica | null>(null);
+  readonly cargandoConfig = signal(true);
+  readonly errorConfig = signal<ErrorApi | null>(null);
+  readonly sinPermisoConfig = signal(false);
+
+  readonly gruposWaha = signal<readonly GrupoWhatsapp[]>([]);
+  readonly cargandoGrupos = signal(true);
+  readonly errorGrupos = signal<ErrorApi | null>(null);
+
+  readonly activo = signal(false);
+  readonly cadaHoras = signal(24);
+  readonly gruposSeleccionados = signal<readonly string[]>([]);
+  readonly tiposSeleccionados = signal<readonly TipoExtraccion[]>([]);
+  readonly desde = signal<string | null>(this.desdeDefecto);
+  readonly hasta = signal<string | null>(this.hastaDefecto);
+
+  readonly guardando = signal(false);
+  readonly extrayendo = signal(false);
+  readonly errorExtraccion = signal<string | null>(null);
+  readonly resultadoExtraccion = signal<RespuestaSincronizar | null>(null);
+
+  /* ── Corridas y propuestas del extractor activo ────────────────────────── */
+
+  readonly corridas = signal<readonly CorridaEtl[]>([]);
+  readonly totalCorridas = signal(0);
+  readonly paginaCorridas = signal(1);
+  readonly tamanoCorridas = signal(25);
+  readonly cargandoCorridas = signal(false);
+  readonly errorCorridas = signal<ErrorApi | null>(null);
+
+  readonly propuestas = signal<readonly PropuestaEtl[]>([]);
+  readonly totalPropuestas = signal(0);
+  readonly paginaPropuestas = signal(1);
+  readonly tamanoPropuestas = signal(25);
+  readonly cargandoPropuestas = signal(false);
+  readonly errorPropuestas = signal<ErrorApi | null>(null);
+  readonly propuestaEnCurso = signal<string | null>(null);
+  readonly aplicando = signal(false);
+  readonly errorPropuestasAccion = signal<string | null>(null);
+  readonly resultadoAplicacion = signal<RespuestaAplicar | null>(null);
+
+  /* ── Fuentes autorizadas (normativas) ──────────────────────────────────── */
+
+  readonly fuentes = signal<readonly FuenteAutorizada[]>([]);
+  readonly cargandoFuentes = signal(false);
+  readonly errorFuentes = signal<ErrorApi | null>(null);
+
+  private readonly extractorCargado = signal<ExtractorId | null>(null);
+  private fuentesSolicitadas = false;
+  private turnoCorridas = 0;
+  private turnoPropuestas = 0;
+
+  readonly estadoWhatsapp = computed<EstadoWhatsapp>(() => {
+    if (this.sinPermisoConfig()) return 'sin_permiso';
+    if (this.cargandoGrupos()) return 'cargando';
+    const error = this.errorGrupos();
+    if (!error) return 'configurado';
+    if (error.estado === 503 || error.codigo === 'EXTRACCION_NO_CONFIGURADA') {
+      return 'no_configurado';
+    }
+    return 'error';
+  });
+
+  readonly whatsappConfigurado = computed(() => this.estadoWhatsapp() === 'configurado');
+
+  readonly claseEstadoWhatsapp = computed(() => {
+    switch (this.estadoWhatsapp()) {
+      case 'configurado':
+        return 'ok';
+      case 'no_configurado':
+      case 'error':
+        return 'bad';
+      default:
+        return 'nodata';
+    }
+  });
+
+  readonly etiquetaEstadoWhatsapp = computed(() => {
+    switch (this.estadoWhatsapp()) {
+      case 'configurado':
+        return 'Configurado';
+      case 'no_configurado':
+        return 'No configurado';
+      case 'error':
+        return 'Error';
+      case 'sin_permiso':
+        return 'Sin permiso';
+      default:
+        return 'Cargando…';
+    }
+  });
+
+  readonly gruposDisponibles = computed<readonly GrupoAutomatico[]>(() => {
+    const mapa = new Map<string, GrupoAutomatico>();
+    for (const grupo of this.gruposWaha()) {
+      mapa.set(grupo.id, { id: grupo.id, nombre: grupo.nombre });
+    }
+    for (const grupo of this.config()?.grupos ?? []) {
+      if (!mapa.has(grupo.id)) mapa.set(grupo.id, grupo);
+    }
+    return [...mapa.values()];
+  });
+
+
+  readonly ultimaEjecucion = computed(() => this.config()?.ultimaEjecucion ?? null);
+  readonly proximaEjecucion = computed(() => this.config()?.proximaEjecucion ?? null);
+
+  readonly puedeGuardar = computed(
+    () =>
+      this.esAdmin() &&
+      !this.guardando() &&
+      !this.cargandoConfig() &&
+      this.config() !== null,
+  );
+
+  readonly tituloGuardar = computed(() => {
+    if (!this.esAdmin()) return 'Sólo administración puede guardar la configuración.';
+    if (this.guardando()) return 'Guardando…';
+    if (this.cargandoConfig()) return 'Cargando la configuración…';
+    if (!this.config()) return 'No se pudo cargar la configuración.';
+    return null;
+  });
+
+  readonly puedeExtraerAhora = computed(() => {
+    if (!this.esAdmin()) return false;
+    if (!this.whatsappConfigurado()) return false;
+    if (this.extrayendo()) return false;
+    return (this.config()?.grupos.length ?? 0) > 0;
+  });
+
+  readonly tituloExtraer = computed(() => {
+    if (!this.esAdmin()) return 'Sólo administración puede ejecutar la extracción.';
+    if (!this.whatsappConfigurado()) return 'El acceso a WhatsApp no está configurado.';
+    if (this.extrayendo()) return 'Extrayendo…';
+    if ((this.config()?.grupos.length ?? 0) === 0) {
+      return 'Guarde la configuración con al menos un grupo antes de extraer.';
+    }
+    return null;
+  });
+
+  readonly resultadoOmitido = computed<SincronizacionOmitida | null>(() => {
+    const resultado = this.resultadoExtraccion();
+    return resultado && 'omitido' in resultado && resultado.omitido ? resultado : null;
+  });
+
+  readonly resultadoResumen = computed<ResumenSincronizacion | null>(() => {
+    const resultado = this.resultadoExtraccion();
+    return resultado && !('omitido' in resultado && resultado.omitido)
+      ? (resultado as ResumenSincronizacion)
+      : null;
+  });
+
+  readonly etiquetaExtractor = computed(() =>
+    this.extractor() === 'whatsapp' ? 'WhatsApp' : 'Normativas (FEN)',
+  );
+
+  readonly ultimaCorridaNormativas = computed(() =>
+    this.extractor() === 'normativas' ? (this.corridas()[0] ?? null) : null,
+  );
+
+  readonly idsAceptadas = computed(() =>
+    this.propuestas()
+      .filter((propuesta) => propuesta.estado === 'aceptada')
+      .map((propuesta) => propuesta.id),
+  );
+
+  readonly puedeAplicar = computed(
+    () => this.puedeEditar() && !this.aplicando() && this.idsAceptadas().length > 0,
+  );
+
+  readonly tituloAplicar = computed(() => {
+    if (!this.puedeEditar()) return 'Su rol no permite aplicar propuestas.';
+    if (this.aplicando()) return 'Aplicando…';
+    if (this.idsAceptadas().length === 0) {
+      return 'Acepte al menos una propuesta para aplicarla.';
+    }
+    return null;
+  });
+
+  readonly columnasCorridas: readonly ColumnaTabla[] = [
+    {
+      clave: 'inicio',
+      titulo: 'Inicio',
+      formato: (valor) => formatearFechaHora(valor as string | null),
+    },
+    {
+      clave: 'origen',
+      titulo: 'Origen',
+      formato: (valor) => etiquetaOrigen(valor),
+    },
+    { clave: 'estado', titulo: 'Estado' },
+    { clave: 'propuestas', titulo: 'Propuestas', alineacion: 'derecha' },
+    { clave: 'aceptadas', titulo: 'Aceptadas', alineacion: 'derecha' },
+    { clave: 'descartadas', titulo: 'Descartadas', alineacion: 'derecha' },
+  ];
+
+  readonly columnasPropuestas: readonly ColumnaTabla[] = [
+    {
+      clave: 'punto',
+      titulo: 'Tipo',
+      formato: (_valor, fila) =>
+        etiquetaPuntoPropuesta(fila as unknown as PropuestaEtl),
+    },
+    { clave: 'tablaDestino', titulo: 'Tabla destino' },
+    {
+      clave: 'datos',
+      titulo: 'Datos',
+      formato: (_valor, fila) =>
+        resumenDatos((fila as unknown as PropuestaEtl).datosJson),
+    },
+    {
+      clave: 'confianza',
+      titulo: 'Confianza',
+      alineacion: 'derecha',
+      formato: (valor) => formatearConfianza(valor),
+    },
+    { clave: 'estado', titulo: 'Estado' },
+    { clave: 'acciones', titulo: 'Acciones' },
+  ];
+
+  constructor() {
+    effect(() => {
+      const actual = this.extractor();
+      if (this.extractorCargado() === actual) return;
+      this.extractorCargado.set(actual);
+      this.paginaCorridas.set(1);
+      this.paginaPropuestas.set(1);
+      this.resultadoExtraccion.set(null);
+      this.resultadoAplicacion.set(null);
+      this.errorExtraccion.set(null);
+      this.errorPropuestasAccion.set(null);
+      void this.cargarDatosExtractor();
+      if (actual === 'normativas' && !this.fuentesSolicitadas) {
+        this.fuentesSolicitadas = true;
+        void this.cargarFuentes();
+      }
+    });
+  }
+
+  ngOnInit(): void {
+    if (this.puedeEditar()) {
+      void Promise.all([this.cargarConfig(), this.cargarGrupos()]);
+    } else {
+      this.sinPermisoConfig.set(true);
+      this.cargandoConfig.set(false);
+      this.cargandoGrupos.set(false);
+    }
+  }
+
+  seleccionarExtractor(valor: ExtractorId): void {
+    this.extractor.set(valor);
+  }
+
+  /* ── Carga ─────────────────────────────────────────────────────────────── */
+
+  async cargarConfig(): Promise<void> {
+    this.cargandoConfig.set(true);
+    this.errorConfig.set(null);
+    try {
+      const config = await this.servicio.obtenerConfigAutomatica();
+      this.aplicarConfig(config);
+    } catch (error) {
+      const api = aErrorApi(error);
+      this.errorConfig.set(api);
+      if (api.estado === 403) {
+        this.sinPermisoConfig.set(true);
+      } else {
+        this.avisos.error(
+          'No se pudo cargar la configuración automática',
+          api.message,
+          api.codigo,
+        );
+      }
+    } finally {
+      this.cargandoConfig.set(false);
+    }
+  }
+
+  async cargarGrupos(): Promise<void> {
+    this.cargandoGrupos.set(true);
+    this.errorGrupos.set(null);
+    try {
+      const respuesta = await this.servicio.listarGruposWhatsapp();
+      this.gruposWaha.set(respuesta.grupos);
+    } catch (error) {
+      const api = aErrorApi(error);
+      this.errorGrupos.set(api);
+      if (api.estado !== 503 && api.codigo !== 'EXTRACCION_NO_CONFIGURADA') {
+        this.avisos.error(
+          'No se pudieron listar los grupos de WhatsApp',
+          api.message,
+          api.codigo,
+        );
+      }
+    } finally {
+      this.cargandoGrupos.set(false);
+    }
+  }
+
+  async cargarDatosExtractor(): Promise<void> {
+    await Promise.all([this.cargarCorridas(), this.cargarPropuestas()]);
+  }
+
+  async cargarCorridas(): Promise<void> {
+    const turno = ++this.turnoCorridas;
+    const extractor = this.extractor();
+    this.cargandoCorridas.set(true);
+    this.errorCorridas.set(null);
+    try {
+      const params = {
+        pagina: this.paginaCorridas(),
+        tamano: this.tamanoCorridas(),
+      };
+      const respuesta =
+        extractor === 'whatsapp'
+          ? await this.servicio.listarCorridasWhatsapp(params)
+          : await this.servicio.listarCorridasNormativas(params);
+      if (turno !== this.turnoCorridas) return;
+      this.corridas.set(respuesta.items);
+      this.totalCorridas.set(respuesta.total);
+    } catch (error) {
+      if (turno !== this.turnoCorridas) return;
+      const api = aErrorApi(error);
+      this.errorCorridas.set(api);
+      this.avisos.error(
+        'No se pudo cargar el historial de corridas',
+        api.message,
+        api.codigo,
+      );
+    } finally {
+      if (turno === this.turnoCorridas) this.cargandoCorridas.set(false);
+    }
+  }
+
+  async cargarPropuestas(): Promise<void> {
+    const turno = ++this.turnoPropuestas;
+    const extractor = this.extractor();
+    this.cargandoPropuestas.set(true);
+    this.errorPropuestas.set(null);
+    try {
+      const respuesta = await this.servicio.listarPropuestas({
+        estado: 'pendiente',
+        punto: extractor,
+        pagina: this.paginaPropuestas(),
+        tamano: this.tamanoPropuestas(),
+      });
+      if (turno !== this.turnoPropuestas) return;
+      this.propuestas.set(respuesta.items);
+      this.totalPropuestas.set(respuesta.total);
+    } catch (error) {
+      if (turno !== this.turnoPropuestas) return;
+      const api = aErrorApi(error);
+      this.errorPropuestas.set(api);
+      this.avisos.error(
+        'No se pudieron cargar las propuestas',
+        api.message,
+        api.codigo,
+      );
+    } finally {
+      if (turno === this.turnoPropuestas) this.cargandoPropuestas.set(false);
+    }
+  }
+
+  async cargarFuentes(): Promise<void> {
+    this.cargandoFuentes.set(true);
+    this.errorFuentes.set(null);
+    try {
+      const respuesta = await this.servicio.listarFuentes('rss');
+      this.fuentes.set(respuesta.items);
+    } catch (error) {
+      this.errorFuentes.set(aErrorApi(error));
+    } finally {
+      this.cargandoFuentes.set(false);
+    }
+  }
+
+  private aplicarConfig(config: ConfigAutomatica): void {
+    this.config.set(config);
+    this.activo.set(config.activo);
+    this.cadaHoras.set(config.cadaHoras);
+    this.gruposSeleccionados.set(config.grupos.map((grupo) => grupo.id));
+    this.tiposSeleccionados.set([...config.tipos]);
+    this.desde.set(config.desde ?? this.desdeDefecto);
+    this.hasta.set(config.hasta ?? this.hastaDefecto);
+  }
+
+  /* ── Formulario ────────────────────────────────────────────────────────── */
+
+
+  estaGrupoSeleccionado(id: string): boolean {
+    return this.gruposSeleccionados().includes(id);
+  }
+
+  alternarGrupo(id: string, evento: Event): void {
+    const marcado = (evento.target as HTMLInputElement).checked;
+    this.gruposSeleccionados.update((lista) =>
+      marcado
+        ? lista.includes(id)
+          ? lista
+          : [...lista, id]
+        : lista.filter((item) => item !== id),
+    );
+  }
+
+  estaTipoSeleccionado(tipo: TipoExtraccion): boolean {
+    return this.tiposSeleccionados().includes(tipo);
+  }
+
+  alternarTipo(tipo: TipoExtraccion, evento: Event): void {
+    const marcado = (evento.target as HTMLInputElement).checked;
+    this.tiposSeleccionados.update((lista) =>
+      marcado
+        ? lista.includes(tipo)
+          ? lista
+          : [...lista, tipo]
+        : lista.filter((item) => item !== tipo),
+    );
+  }
+
+  cambiarRango(rango: RangoFechas): void {
+    this.desde.set(rango.desde);
+    this.hasta.set(rango.hasta);
+  }
+
+  alEnviarConfig(evento: Event): void {
+    evento.preventDefault();
+    void this.guardarConfiguracion();
+  }
+
+  async guardarConfiguracion(): Promise<void> {
+    if (!this.puedeGuardar()) return;
+    this.guardando.set(true);
+    this.errorExtraccion.set(null);
+    try {
+      const nombres = new Map(
+        this.gruposDisponibles().map((grupo) => [grupo.id, grupo.nombre]),
+      );
+      const grupos = this.gruposSeleccionados().map((id) => ({
+        id,
+        nombre: nombres.get(id) ?? id,
+      }));
+      const config = await this.servicio.guardarConfigAutomatica({
+        // El cron está desactivado por ahora: la ejecución es manual.
+        activo: false,
+        cadaHoras: this.cadaHoras(),
+        grupos,
+        tipos: [...this.tiposSeleccionados()],
+        desde: this.desde(),
+        hasta: this.hasta(),
+      });
+      this.aplicarConfig(config);
+      this.avisos.exito(
+        'Configuración guardada',
+        'La extracción automática de WhatsApp se actualizó.',
+      );
+    } catch (error) {
+      const api = aErrorApi(error);
+      this.errorExtraccion.set(api.message);
+      this.avisos.error(
+        'No se pudo guardar la configuración',
+        api.message,
+        api.codigo,
+      );
+    } finally {
+      this.guardando.set(false);
+    }
+  }
+
+  async extraerAhora(): Promise<void> {
+    if (!this.puedeExtraerAhora()) return;
+    this.extrayendo.set(true);
+    this.errorExtraccion.set(null);
+    this.resultadoExtraccion.set(null);
+    try {
+      const resultado = await this.servicio.sincronizarWhatsapp();
+      this.resultadoExtraccion.set(resultado);
+      if ('omitido' in resultado && resultado.omitido) {
+        this.avisos.info('Extracción omitida', resultado.motivo);
+      } else {
+        const resumen = resultado as ResumenSincronizacion;
+        this.avisos.exito(
+          'Extracción completada',
+          `${resumen.importados} importados · ${resumen.duplicados} duplicados · ${resumen.errores.length} error(es).`,
+        );
+      }
+      await Promise.all([
+        this.cargarConfig(),
+        this.cargarCorridas(),
+        this.cargarPropuestas(),
+      ]);
+    } catch (error) {
+      const api = aErrorApi(error);
+      this.errorExtraccion.set(api.message);
+      this.avisos.error(
+        'No se pudo ejecutar la extracción',
+        api.message,
+        api.codigo,
+      );
+    } finally {
+      this.extrayendo.set(false);
+    }
+  }
+
+  /* ── Paginación ────────────────────────────────────────────────────────── */
+
+  cambiarPaginaCorridas(pagina: number): void {
+    this.paginaCorridas.set(pagina);
+    void this.cargarCorridas();
+  }
+
+  cambiarTamanoCorridas(tamano: number): void {
+    this.tamanoCorridas.set(tamano);
+    this.paginaCorridas.set(1);
+    void this.cargarCorridas();
+  }
+
+  cambiarPaginaPropuestas(pagina: number): void {
+    this.paginaPropuestas.set(pagina);
+    void this.cargarPropuestas();
+  }
+
+  cambiarTamanoPropuestas(tamano: number): void {
+    this.tamanoPropuestas.set(tamano);
+    this.paginaPropuestas.set(1);
+    void this.cargarPropuestas();
+  }
+
+  /* ── Propuestas ────────────────────────────────────────────────────────── */
+
+  async aceptarPropuesta(fila: FilaTabla): Promise<void> {
+    await this.cambiarEstadoPropuesta(fila, 'aceptada');
+  }
+
+  async descartarPropuesta(fila: FilaTabla): Promise<void> {
+    await this.cambiarEstadoPropuesta(fila, 'descartada');
+  }
+
+  private async cambiarEstadoPropuesta(
+    fila: FilaTabla,
+    estado: 'aceptada' | 'descartada',
+  ): Promise<void> {
+    if (!this.puedeEditar()) return;
+    const propuesta = fila as unknown as PropuestaEtl;
+    if (this.propuestaEnCurso()) return;
+    this.propuestaEnCurso.set(propuesta.id);
+    this.errorPropuestasAccion.set(null);
+    try {
+      const { propuesta: actualizada } = await this.servicio.actualizarPropuesta(
+        propuesta.id,
+        { estado },
+      );
+      if (estado === 'descartada') {
+        this.propuestas.update((lista) =>
+          lista.filter((item) => item.id !== propuesta.id),
+        );
+        this.totalPropuestas.update((total) => Math.max(0, total - 1));
+      } else {
+        this.propuestas.update((lista) =>
+          lista.map((item) => (item.id === propuesta.id ? actualizada : item)),
+        );
+      }
+      this.avisos.exito(
+        estado === 'aceptada' ? 'Propuesta aceptada' : 'Propuesta descartada',
+        estado === 'aceptada'
+          ? 'La propuesta quedó lista para aplicar.'
+          : 'La propuesta se descartó.',
+      );
+      void this.cargarCorridas();
+    } catch (error) {
+      const api = aErrorApi(error);
+      this.errorPropuestasAccion.set(api.message);
+      this.avisos.error(
+        'No se pudo actualizar la propuesta',
+        api.message,
+        api.codigo,
+      );
+    } finally {
+      this.propuestaEnCurso.set(null);
+    }
+  }
+
+  async aplicarAceptadas(): Promise<void> {
+    if (!this.puedeAplicar()) return;
+    const ids = this.idsAceptadas();
+    this.aplicando.set(true);
+    this.errorPropuestasAccion.set(null);
+    this.resultadoAplicacion.set(null);
+    try {
+      const resultado = await this.servicio.aplicarPropuestas({ ids });
+      this.resultadoAplicacion.set(resultado);
+      if (resultado.errores > 0) {
+        this.avisos.error(
+          'Aplicación con errores',
+          `${resultado.aplicadas} aplicada(s) y ${resultado.errores} con error.`,
+        );
+      } else {
+        this.avisos.exito(
+          'Propuestas aplicadas',
+          `${resultado.aplicadas} propuesta(s) aplicada(s).`,
+        );
+      }
+      await Promise.all([this.cargarPropuestas(), this.cargarCorridas()]);
+    } catch (error) {
+      const api = aErrorApi(error);
+      this.errorPropuestasAccion.set(api.message);
+      this.avisos.error(
+        'No se pudieron aplicar las propuestas',
+        api.message,
+        api.codigo,
+      );
+    } finally {
+      this.aplicando.set(false);
+    }
+  }
+
+  /* ── Ayudas de plantilla ───────────────────────────────────────────────── */
+
+  rutaRevisar(fila: FilaTabla): string {
+    return rutaRevisarPropuesta(fila as unknown as PropuestaEtl);
+  }
+
+  queryParamsRevisar(fila: FilaTabla): Record<string, string> {
+    return queryParamsRevisarPropuesta(fila as unknown as PropuestaEtl);
+  }
+
+  idDeFila(fila: FilaTabla): string {
+    return String(fila['id'] ?? '');
+  }
+
+  estadoDeFila(fila: FilaTabla): string {
+    return String(fila['estado'] ?? '');
+  }
+
+  claseEstadoCorrida(valor: unknown): string {
+    switch (valor) {
+      case 'completada':
+        return 'ok';
+      case 'fallida':
+        return 'bad';
+      case 'en_curso':
+        return 'warn';
+      default:
+        return 'nodata';
+    }
+  }
+
+  etiquetaEstadoCorrida(valor: unknown): string {
+    switch (valor) {
+      case 'completada':
+        return 'Completada';
+      case 'fallida':
+        return 'Fallida';
+      case 'en_curso':
+        return 'En curso';
+      case 'cancelada':
+        return 'Cancelada';
+      default:
+        return 'Sin dato';
+    }
+  }
+
+  claseEstadoPropuesta(valor: unknown): string {
+    switch (valor) {
+      case 'aceptada':
+      case 'aplicada':
+        return 'ok';
+      case 'pendiente':
+        return 'warn';
+      case 'error':
+        return 'bad';
+      default:
+        return 'nodata';
+    }
+  }
+
+  etiquetaEstadoPropuesta(valor: unknown): string {
+    switch (valor) {
+      case 'pendiente':
+        return 'Pendiente';
+      case 'aceptada':
+        return 'Aceptada';
+      case 'aplicada':
+        return 'Aplicada';
+      case 'descartada':
+        return 'Descartada';
+      case 'error':
+        return 'Error';
+      default:
+        return 'Sin dato';
+    }
+  }
+}

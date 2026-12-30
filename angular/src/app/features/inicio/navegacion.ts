@@ -247,6 +247,36 @@ export const SECCIONES_LAUNCHER: readonly SeccionNav[] = [
         ],
       },
       {
+        etiqueta: 'Extractores automáticos',
+        acciones: [
+          {
+            etiqueta: 'Extractores automáticos',
+            ruta: '/entrada/extractores',
+            icono: 'actividad',
+            descripcion: 'Configurar y ejecutar los extractores automáticos.',
+            tipo: 'ver',
+          },
+          {
+            etiqueta: 'WhatsApp',
+            ruta: '/entrada/extractores',
+            queryParams: { extractor: 'whatsapp' },
+            icono: 'whatsapp',
+            descripcion: 'Configurar la extracción automática de WhatsApp.',
+            tipo: 'procesar',
+            soloSiPuedeEditar: true,
+          },
+          {
+            etiqueta: 'Normativas (FEN)',
+            ruta: '/entrada/extractores',
+            queryParams: { extractor: 'normativas' },
+            icono: 'documentos',
+            descripcion: 'Revisar el extractor de normativas y emergencias FEN.',
+            tipo: 'procesar',
+            soloSiPuedeEditar: true,
+          },
+        ],
+      },
+      {
         etiqueta: 'Seguimiento de acuerdos',
         acciones: [
           {

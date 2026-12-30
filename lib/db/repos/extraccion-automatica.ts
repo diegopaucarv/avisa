@@ -1,0 +1,400 @@
+/**
+ * Repositorio de la extracción automática de WhatsApp.
+ *
+ * No lee `WAHA_*` directamente: reutiliza `leerConfiguracionWhatsapp` (BD >
+ * entorno) y el cliente `lib/extraccion/waha.ts`. Los mensajes se importan con
+ * `importarMensajes`, que deduplica por `(ambito, origen_id)`.
+ */
+
+import { randomUUID } from "node:crypto";
+import type { PoolClient } from "pg";
+
+import {
+  ConfigAutomaticaError,
+  calcularProximaEjecucion,
+  configAutomaticaPorDefecto,
+  dividirLotes,
+  mapearMensajesWaha,
+  normalizarGrupos,
+  resolverRango,
+  validarConfigAutomatica,
+  validarTipos,
+  type ConfigAutomatica,
+  type GrupoAutomatico,
+  type TipoExtraccion,
+} from "../../extraccion/automatica.ts";
+import {
+  listarMensajes,
+  WahaError,
+  type FetchLike,
+} from "../../extraccion/waha.ts";
+import { auditChange } from "../audit";
+import { ApiError } from "../errors";
+import { actualizarCorrida, crearCorrida } from "./etl-corridas";
+import {
+  importarMensajes,
+  leerConfiguracionWhatsapp,
+} from "./extraccion";
+
+type ConfigRow = {
+  activo: boolean;
+  cada_horas: number;
+  grupos: unknown;
+  tipos: unknown;
+  desde: string | null;
+  hasta: string | null;
+  ultima_ejecucion: Date | string | null;
+  actualizado_por: string | null;
+  actualizado_en: Date | string | null;
+};
+
+function aIso(valor: Date | string): string {
+  return valor instanceof Date
+    ? valor.toISOString()
+    : new Date(valor).toISOString();
+}
+
+function aIsoOpcional(valor: Date | string | null): string | null {
+  return valor === null ? null : aIso(valor);
+}
+
+function fechaDeBd(valor: string | null): string | null {
+  return valor === null ? null : valor.slice(0, 10);
+}
+
+function gruposDeBd(valor: unknown): GrupoAutomatico[] {
+  try {
+    return normalizarGrupos(valor);
+  } catch {
+    return [];
+  }
+}
+
+function tiposDeBd(valor: unknown): TipoExtraccion[] {
+  try {
+    return validarTipos(valor);
+  } catch {
+    return [];
+  }
+}
+
+function convertirRegla(error: unknown): never {
+  if (error instanceof ConfigAutomaticaError) {
+    throw new ApiError(error.status, error.message, error.code);
+  }
+  throw error;
+}
+
+export async function leerConfigAutomatica(
+  client: PoolClient,
+): Promise<ConfigAutomatica> {
+  const result = await client.query<ConfigRow>(
+    `select activo,
+            cada_horas,
+            grupos,
+            tipos,
+            to_char(desde, 'YYYY-MM-DD') as desde,
+            to_char(hasta, 'YYYY-MM-DD') as hasta,
+            ultima_ejecucion,
+            actualizado_por::text as actualizado_por,
+            actualizado_en
+       from avisa.extraccion_automatica
+      where id = 1`,
+  );
+  const row = result.rows[0];
+  if (!row) return configAutomaticaPorDefecto();
+
+  const ultimaEjecucion = aIsoOpcional(row.ultima_ejecucion);
+  const cadaHoras = Number(row.cada_horas);
+  const proxima = calcularProximaEjecucion(ultimaEjecucion, cadaHoras);
+
+  return {
+    activo: row.activo,
+    cadaHoras,
+    grupos: gruposDeBd(row.grupos),
+    tipos: tiposDeBd(row.tipos),
+    desde: fechaDeBd(row.desde),
+    hasta: fechaDeBd(row.hasta),
+    ultimaEjecucion,
+    actualizadoPor: row.actualizado_por,
+    actualizadoEn: aIsoOpcional(row.actualizado_en),
+    proximaEjecucion: proxima ? proxima.toISOString() : null,
+  };
+}
+
+export async function guardarConfigAutomatica(
+  client: PoolClient,
+  session: { usuarioId: string; rolCodigo: string },
+  input: unknown,
+): Promise<ConfigAutomatica> {
+  const actual = await leerConfigAutomatica(client);
+
+  let datos: ReturnType<typeof validarConfigAutomatica>;
+  try {
+    datos = validarConfigAutomatica(input, actual);
+  } catch (error) {
+    convertirRegla(error);
+  }
+
+  await client.query(
+    `insert into avisa.extraccion_automatica
+       (id, activo, cada_horas, grupos, tipos, desde, hasta,
+        actualizado_por, actualizado_en)
+     values (1, $1, $2, $3::jsonb, $4::jsonb, $5::date, $6::date,
+             $7::uuid, now())
+     on conflict (id) do update
+       set activo = excluded.activo,
+           cada_horas = excluded.cada_horas,
+           grupos = excluded.grupos,
+           tipos = excluded.tipos,
+           desde = excluded.desde,
+           hasta = excluded.hasta,
+           actualizado_por = excluded.actualizado_por,
+           actualizado_en = now()`,
+    [
+      datos.activo,
+      datos.cadaHoras,
+      JSON.stringify(datos.grupos),
+      JSON.stringify(datos.tipos),
+      datos.desde,
+      datos.hasta,
+      session.usuarioId,
+    ],
+  );
+
+  const guardada = await leerConfigAutomatica(client);
+  await auditChange(client, {
+    tabla: "avisa.extraccion_automatica",
+    registroId: "1",
+    accion: actual.actualizadoEn ? "UPDATE" : "INSERT",
+    usuarioId: session.usuarioId,
+    rolCodigo: session.rolCodigo,
+    antes: actual as unknown as Record<string, unknown>,
+    despues: guardada as unknown as Record<string, unknown>,
+  });
+  return guardada;
+}
+
+export type OpcionesExtraccionWhatsapp = {
+  origen: "cron" | "manual";
+  /** `null` para el cron; por defecto el usuario de la sesión. */
+  operadorId?: string | null;
+  ahora?: Date;
+  fetchImpl?: FetchLike;
+  limitePorGrupo?: number;
+};
+
+export type DetalleGrupoWhatsapp = {
+  id: string;
+  nombre: string;
+  mensajes: number;
+  importados: number;
+  duplicados: number;
+  truncado: boolean;
+};
+
+export type ErrorGrupoWhatsapp = {
+  grupoId: string;
+  grupoNombre: string;
+  mensaje: string;
+};
+
+export type ResumenExtraccionWhatsapp = {
+  corridaId: string;
+  origen: "cron" | "manual";
+  grupos: number;
+  mensajes: number;
+  importados: number;
+  duplicados: number;
+  tipos: TipoExtraccion[];
+  desde: string;
+  hasta: string;
+  errores: ErrorGrupoWhatsapp[];
+  detalleGrupos: DetalleGrupoWhatsapp[];
+};
+
+export async function ejecutarExtraccionWhatsapp(
+  client: PoolClient,
+  session: { usuarioId: string; rolCodigo: string },
+  opciones: OpcionesExtraccionWhatsapp,
+): Promise<ResumenExtraccionWhatsapp> {
+  const config = await leerConfigAutomatica(client);
+  if (config.grupos.length === 0) {
+    throw new ApiError(
+      422,
+      "No hay grupos de WhatsApp configurados para la extracción automática.",
+      "SIN_GRUPOS",
+    );
+  }
+
+  const ahora = opciones.ahora ?? new Date();
+  let rango: { desde: string; hasta: string };
+  try {
+    rango = resolverRango(config, ahora);
+  } catch (error) {
+    convertirRegla(error);
+  }
+
+  const waha = await leerConfiguracionWhatsapp(client);
+  if (!waha.configurado || !waha.baseUrl || !waha.apiKey) {
+    throw new ApiError(
+      503,
+      `La extracción de WhatsApp no está configurada (${waha.faltantes.join(", ")}).`,
+      "EXTRACCION_NO_CONFIGURADA",
+    );
+  }
+  const wahaConfig = {
+    baseUrl: waha.baseUrl,
+    session: waha.session,
+    apiKey: waha.apiKey,
+  };
+
+  const corrida = await crearCorrida(
+    client,
+    session,
+    {
+      punto: "whatsapp",
+      origen: opciones.origen,
+      payloadJson: {
+        grupos: config.grupos.map((grupo) => grupo.id),
+        desde: rango.desde,
+        hasta: rango.hasta,
+        tipos: config.tipos,
+      },
+    },
+    {
+      operadorId:
+        opciones.operadorId === undefined
+          ? session.usuarioId
+          : opciones.operadorId,
+    },
+  );
+
+  const loteId = randomUUID();
+  let totalMensajes = 0;
+  let totalImportados = 0;
+  let totalDuplicados = 0;
+  const errores: ErrorGrupoWhatsapp[] = [];
+  const detalleGrupos: DetalleGrupoWhatsapp[] = [];
+
+  for (const grupo of config.grupos) {
+    await client.query("savepoint sp_grupo_whatsapp");
+    try {
+      const resultado = await listarMensajes(
+        wahaConfig,
+        {
+          grupoId: grupo.id,
+          desde: rango.desde,
+          hasta: rango.hasta,
+          limite: opciones.limitePorGrupo ?? 500,
+          orden: "asc",
+          grupoNombre: grupo.nombre,
+        },
+        opciones.fetchImpl,
+      );
+      const mensajes = mapearMensajesWaha(resultado.mensajes, grupo);
+      let importados = 0;
+      let duplicados = 0;
+      for (const lote of dividirLotes(mensajes, 200)) {
+        const res = await importarMensajes(
+          client,
+          { usuarioId: session.usuarioId },
+          {
+            ambito: "whatsapp",
+            loteId,
+            grupoId: grupo.id,
+            grupoNombre: grupo.nombre,
+            mensajes: lote,
+          },
+        );
+        importados += res.importados;
+        duplicados += res.duplicados;
+      }
+      await client.query("release savepoint sp_grupo_whatsapp");
+
+      totalMensajes += mensajes.length;
+      totalImportados += importados;
+      totalDuplicados += duplicados;
+      detalleGrupos.push({
+        id: grupo.id,
+        nombre: grupo.nombre,
+        mensajes: mensajes.length,
+        importados,
+        duplicados,
+        truncado: resultado.truncado,
+      });
+    } catch (error) {
+      await client.query("rollback to savepoint sp_grupo_whatsapp");
+      const mensaje =
+        error instanceof WahaError
+          ? error.message
+          : error instanceof ApiError
+            ? error.message
+            : error instanceof Error
+              ? error.message
+              : "Error desconocido al extraer el grupo.";
+      errores.push({
+        grupoId: grupo.id,
+        grupoNombre: grupo.nombre,
+        mensaje,
+      });
+      detalleGrupos.push({
+        id: grupo.id,
+        nombre: grupo.nombre,
+        mensajes: 0,
+        importados: 0,
+        duplicados: 0,
+        truncado: false,
+      });
+    }
+  }
+
+  const estado = errores.length > 0 ? "fallida" : "completada";
+  const errorCorrida =
+    errores.length > 0
+      ? `${errores.length} grupo(s) con error: ${errores
+          .map((item) => item.grupoNombre)
+          .join(", ")}`
+      : null;
+  await actualizarCorrida(client, session, corrida.id, {
+    estado,
+    fin: new Date().toISOString(),
+    error: errorCorrida,
+    payloadJson: {
+      ...corrida.payloadJson,
+      resultado: {
+        mensajes: totalMensajes,
+        importados: totalImportados,
+        duplicados: totalDuplicados,
+        errores: errores.length,
+      },
+    },
+  });
+
+  await client.query(
+    `update avisa.extraccion_automatica
+        set ultima_ejecucion = now()
+      where id = 1`,
+  );
+  await client.query(
+    `update core.fuente_autorizada
+        set ultima_ejecucion = now(),
+            updated_at = now()
+      where tipo = 'whatsapp'
+        and estado = 'activa'`,
+  );
+
+  return {
+    corridaId: corrida.id,
+    origen: opciones.origen,
+    grupos: config.grupos.length,
+    mensajes: totalMensajes,
+    importados: totalImportados,
+    duplicados: totalDuplicados,
+    tipos: config.tipos,
+    desde: rango.desde,
+    hasta: rango.hasta,
+    errores,
+    detalleGrupos,
+  };
+}

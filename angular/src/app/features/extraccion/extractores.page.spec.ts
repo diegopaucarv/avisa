@@ -1,0 +1,616 @@
+import { provideHttpClient } from '@angular/common/http';
+import {
+  HttpTestingController,
+  provideHttpClientTesting,
+} from '@angular/common/http/testing';
+import { signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
+import { of } from 'rxjs';
+import { afterEach, describe, expect, it } from 'vitest';
+
+import { SesionStore } from '../../core/auth/sesion.store';
+import { aDdMmAaaa, hoyIso, primerDiaDelMes } from '../../core/fecha/zona-horaria';
+import { AvisosService } from '../../shared/ui/avisos.service';
+import { ExtractoresPage } from './extractores.page';
+import type {
+  ConfigAutomatica,
+  PropuestaEtl,
+  RespuestaGruposWhatsapp,
+} from './extractores.tipos';
+
+const CONFIG: ConfigAutomatica = {
+  activo: true,
+  cadaHoras: 6,
+  grupos: [{ id: '1203630@g.us', nombre: 'Mesa de diálogo' }],
+  tipos: ['alertas_tempranas', 'compromisos'],
+  desde: null,
+  hasta: null,
+  ultimaEjecucion: '2026-12-30T15:00:00.000Z',
+  actualizadoPor: null,
+  actualizadoEn: '2026-12-30T14:00:00.000Z',
+  proximaEjecucion: '2026-12-30T21:00:00.000Z',
+};
+
+const GRUPOS: RespuestaGruposWhatsapp = {
+  grupos: [
+    { id: '1203630@g.us', nombre: 'Mesa de diálogo', participantes: 12 },
+    { id: '1203631@g.us', nombre: 'Comité', participantes: 8 },
+  ],
+  origen: 'bd',
+};
+
+const CORRIDAS = {
+  items: [
+    {
+      id: 'c1',
+      punto: 'whatsapp',
+      origen: 'manual',
+      estado: 'completada',
+      propuestas: 2,
+      aceptadas: 1,
+      descartadas: 0,
+      operadorId: null,
+      inicio: '2026-12-30T15:00:00.000Z',
+      fin: '2026-12-30T15:01:00.000Z',
+      error: null,
+      payloadJson: {},
+    },
+  ],
+  total: 1,
+  page: 1,
+  pageSize: 25,
+  pagina: 1,
+  tamanoPagina: 25,
+};
+
+const CORRIDAS_NORMATIVAS = {
+  items: [
+    {
+      id: 'c2',
+      punto: 'normativas',
+      origen: 'script',
+      estado: 'completada',
+      propuestas: 3,
+      aceptadas: 0,
+      descartadas: 0,
+      operadorId: null,
+      inicio: '2026-12-29T10:00:00.000Z',
+      fin: '2026-12-29T10:05:00.000Z',
+      error: null,
+      payloadJson: {},
+    },
+  ],
+  total: 1,
+  page: 1,
+  pageSize: 25,
+  pagina: 1,
+  tamanoPagina: 25,
+};
+
+function propuesta(
+  id: string,
+  punto: string,
+  extra: Partial<PropuestaEtl> = {},
+): PropuestaEtl {
+  return {
+    id,
+    corridaId: 'c1',
+    punto,
+    tablaDestino: 'core.alertas_tempranas',
+    datosJson: { titulo: `Propuesta ${id}`, tipo: punto },
+    confianza: 0.85,
+    estado: 'pendiente',
+    resultado: null,
+    resueltoPor: null,
+    resueltoEn: null,
+    createdAt: '2026-12-30T15:00:00.000Z',
+    ...extra,
+  };
+}
+
+const PROPUESTAS = {
+  items: [propuesta('p1', 'alertas_tempranas')],
+  total: 1,
+  page: 1,
+  pageSize: 25,
+  pagina: 1,
+  tamanoPagina: 25,
+};
+
+const PROPUESTAS_NORMATIVAS = {
+  items: [
+    propuesta('p2', 'normativas', {
+      corridaId: 'c2',
+      tablaDestino: 'core.documentos',
+      datosJson: { titulo: 'DS 149-2026-PCM', tipo: 'normativas' },
+      confianza: 0.9,
+    }),
+  ],
+  total: 1,
+  page: 1,
+  pageSize: 25,
+  pagina: 1,
+  tamanoPagina: 25,
+};
+
+const FUENTES = {
+  items: [
+    {
+      id: 'f1',
+      origen: 'El Peruano',
+      tipo: 'rss',
+      formatos: ['xml'],
+      estado: 'activa',
+      autorizadaPor: null,
+      autorizadaEn: '2026-12-01T00:00:00.000Z',
+      ultimaEjecucion: '2026-12-29T10:00:00.000Z',
+      createdAt: '2026-12-01T00:00:00.000Z',
+      updatedAt: '2026-12-29T10:00:00.000Z',
+    },
+  ],
+  total: 1,
+};
+
+const RESUMEN_SYNC = {
+  corridaId: 'c3',
+  origen: 'manual',
+  grupos: 1,
+  mensajes: 5,
+  importados: 3,
+  duplicados: 2,
+  tipos: ['alertas_tempranas'],
+  desde: '2026-12-01',
+  hasta: '2026-12-30',
+  errores: [],
+  detalleGrupos: [],
+};
+
+type OpcionesMontaje = {
+  extractor?: 'whatsapp' | 'normativas';
+  grupos?: '503' | RespuestaGruposWhatsapp;
+  config?: ConfigAutomatica;
+  propuestas?: typeof PROPUESTAS;
+};
+
+async function montar(rol = 'administrador', opciones: OpcionesMontaje = {}) {
+  const queryParamMap = of(
+    convertToParamMap(opciones.extractor ? { extractor: opciones.extractor } : {}),
+  );
+
+  TestBed.configureTestingModule({
+    providers: [
+      provideHttpClient(),
+      provideHttpClientTesting(),
+      provideRouter([]),
+      { provide: ActivatedRoute, useValue: { queryParamMap } },
+      { provide: SesionStore, useValue: { roles: signal([rol]) } },
+    ],
+  });
+
+  const fixture = TestBed.createComponent(ExtractoresPage);
+  fixture.detectChanges();
+  const http = TestBed.inject(HttpTestingController);
+
+  const puedeEditar = rol !== 'consulta_lectura';
+  if (puedeEditar) {
+    const reqConfig = http.expectOne(
+      (req) => req.url === '/api/v1/extraccion/automatica',
+    );
+    reqConfig.flush(opciones.config ?? CONFIG);
+
+    const reqGrupos = http.expectOne(
+      (req) => req.url === '/api/v1/extraccion/whatsapp/grupos',
+    );
+    if (opciones.grupos === '503') {
+      reqGrupos.flush(
+        {
+          detail: 'La extracción de WhatsApp no está configurada (WAHA_URL, WAHA_API_KEY).',
+          code: 'EXTRACCION_NO_CONFIGURADA',
+        },
+        { status: 503, statusText: 'Service Unavailable' },
+      );
+    } else {
+      reqGrupos.flush(opciones.grupos ?? GRUPOS);
+    }
+  }
+
+  const extractor = opciones.extractor ?? 'whatsapp';
+  if (extractor === 'whatsapp') {
+    const reqCorridas = http.expectOne(
+      (req) => req.url === '/api/v1/extraccion/corridas',
+    );
+    expect(reqCorridas.request.params.get('punto')).toBe('whatsapp');
+    expect(reqCorridas.request.params.get('pagina')).toBe('1');
+    expect(reqCorridas.request.params.get('tamano')).toBe('25');
+    reqCorridas.flush(CORRIDAS);
+
+    const reqPropuestas = http.expectOne(
+      (req) => req.url === '/api/v1/etl/propuestas',
+    );
+    expect(reqPropuestas.request.params.get('estado')).toBe('pendiente');
+    expect(reqPropuestas.request.params.get('punto')).toBe('whatsapp');
+    reqPropuestas.flush(opciones.propuestas ?? PROPUESTAS);
+  } else {
+    const reqCorridas = http.expectOne((req) => req.url === '/api/v1/etl/corridas');
+    expect(reqCorridas.request.params.get('punto')).toBe('normativas');
+    reqCorridas.flush(CORRIDAS_NORMATIVAS);
+
+    const reqPropuestas = http.expectOne(
+      (req) => req.url === '/api/v1/etl/propuestas',
+    );
+    expect(reqPropuestas.request.params.get('estado')).toBe('pendiente');
+    expect(reqPropuestas.request.params.get('punto')).toBe('normativas');
+    reqPropuestas.flush(PROPUESTAS_NORMATIVAS);
+
+    const reqFuentes = http.expectOne((req) => req.url === '/api/v1/etl/fuentes');
+    expect(reqFuentes.request.params.get('tipo')).toBe('rss');
+    reqFuentes.flush(FUENTES);
+  }
+
+  await asentar(fixture);
+  return { fixture, http };
+}
+
+function textoBoton(
+  host: HTMLElement,
+  etiqueta: string,
+): HTMLButtonElement | undefined {
+  return Array.from(host.querySelectorAll('button')).find(
+    (boton) => boton.textContent?.trim() === etiqueta,
+  );
+}
+
+async function asentar(fixture: {
+  whenStable(): Promise<unknown>;
+  detectChanges(): void;
+}): Promise<void> {
+  await fixture.whenStable();
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  fixture.detectChanges();
+}
+
+describe('ExtractoresPage', () => {
+  afterEach(() => TestBed.resetTestingModule());
+
+  it('muestra la cabecera, las pestañas y los accesos de administración', async () => {
+    const { fixture } = await montar();
+    const host = fixture.nativeElement as HTMLElement;
+
+    expect(host.querySelector('h1')?.textContent).toContain('Extractores automáticos');
+    expect(host.querySelector('a[href="/administracion/etl"]')).not.toBeNull();
+    expect(host.querySelector('a[href="/entrada/procesar"]')).not.toBeNull();
+
+    const pestanas = Array.from(host.querySelectorAll('[role="tab"]')).map((boton) =>
+      boton.textContent?.trim(),
+    );
+    expect(pestanas).toEqual(['WhatsApp', 'Normativas (FEN)']);
+    expect(host.querySelector('#panel-whatsapp')).not.toBeNull();
+    expect(host.querySelector('#panel-normativas')).toBeNull();
+  });
+
+  it('carga la configuración, los grupos y las propuestas pendientes', async () => {
+    const { fixture } = await montar();
+    const host = fixture.nativeElement as HTMLElement;
+
+    expect(host.textContent).toContain('Configurado');
+    expect(host.textContent).toContain('Mesa de diálogo');
+    expect(host.textContent).toContain('1203630@g.us');
+    expect(host.textContent).toContain('Comité');
+    expect(host.textContent).toContain('1203631@g.us');
+    expect(host.textContent).toContain('Última ejecución');
+    expect(host.textContent).toContain('Próxima ejecución');
+
+    expect(host.querySelectorAll('app-tabla')).toHaveLength(2);
+    expect(host.querySelectorAll('app-tabla')[0]?.querySelectorAll('tbody tr')).toHaveLength(1);
+    expect(host.querySelectorAll('app-tabla')[1]?.querySelectorAll('tbody tr')).toHaveLength(1);
+
+    expect(host.textContent).toContain('Alertas tempranas');
+    expect(host.textContent).toContain('core.alertas_tempranas');
+    expect(host.textContent).toContain('85%');
+    expect(host.textContent).toContain('Pendiente');
+    expect(host.textContent).toContain('Revisar');
+    expect(host.textContent).toContain('Aceptar');
+    expect(host.textContent).toContain('Descartar');
+  });
+
+  it('usa el mes actual como rango de fechas por defecto', async () => {
+    const { fixture } = await montar();
+    const host = fixture.nativeElement as HTMLElement;
+
+    const hoy = hoyIso();
+    const desde = host.querySelector<HTMLInputElement>('#extractor-rango-desde');
+    const hasta = host.querySelector<HTMLInputElement>('#extractor-rango-hasta');
+
+    expect(desde?.value).toBe(aDdMmAaaa(primerDiaDelMes(hoy)));
+    expect(hasta?.value).toBe(aDdMmAaaa(hoy));
+
+    const atajoMes = Array.from(
+      host.querySelectorAll<HTMLButtonElement>('app-rango-fechas .atajo'),
+    ).find((boton) => boton.textContent?.trim() === 'Mes actual');
+    expect(atajoMes).toBeTruthy();
+  });
+
+  it('ofrece los seis tipos de extracción y marca los configurados', async () => {
+    const { fixture } = await montar();
+    const host = fixture.nativeElement as HTMLElement;
+
+    const etiquetas = Array.from(host.querySelectorAll('.extractor-tipo')).map(
+      (label) => label.textContent?.trim(),
+    );
+    expect(etiquetas).toEqual([
+      'Alertas tempranas',
+      'Climas sociales',
+      'Compromisos',
+      'Actas',
+      'Listas de asistencia',
+      'Normativas',
+    ]);
+
+    const marcados = Array.from(
+      host.querySelectorAll<HTMLInputElement>('.extractor-tipo input'),
+    )
+      .filter((input) => input.checked)
+      .map((input) => input.closest('label')?.textContent?.trim());
+    expect(marcados).toEqual(['Alertas tempranas', 'Compromisos']);
+  });
+
+  it('guarda la configuración con PATCH y envía grupos, tipos y rango', async () => {
+    const { fixture, http } = await montar();
+    const host = fixture.nativeElement as HTMLElement;
+    const avisos = TestBed.inject(AvisosService);
+
+    const form = host.querySelector<HTMLFormElement>('form.extractor-form');
+    expect(form).not.toBeNull();
+    form?.dispatchEvent(new Event('submit'));
+
+    const req = http.expectOne('/api/v1/extraccion/automatica');
+    expect(req.request.method).toBe('PATCH');
+    const hoy = hoyIso();
+    expect(req.request.body).toEqual({
+      activo: false,
+      cadaHoras: 6,
+      grupos: [{ id: '1203630@g.us', nombre: 'Mesa de diálogo' }],
+      tipos: ['alertas_tempranas', 'compromisos'],
+      desde: primerDiaDelMes(hoy),
+      hasta: hoy,
+    });
+    req.flush(CONFIG);
+    await asentar(fixture);
+
+    expect(avisos.avisos().some((aviso) => aviso.titulo === 'Configuración guardada')).toBe(
+      true,
+    );
+  });
+
+  it('ejecuta la extracción manual con POST sincronizar?forzar=1 y muestra el resumen', async () => {
+    const { fixture, http } = await montar();
+    const host = fixture.nativeElement as HTMLElement;
+
+    const extraer = textoBoton(host, 'Extraer ahora');
+    expect(extraer).toBeTruthy();
+    expect(extraer?.disabled).toBe(false);
+    extraer?.click();
+
+    const req = http.expectOne(
+      (peticion) => peticion.url === '/api/v1/extraccion/whatsapp/sincronizar',
+    );
+    expect(req.request.method).toBe('POST');
+    expect(req.request.params.get('forzar')).toBe('1');
+    req.flush(RESUMEN_SYNC);
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    http
+      .expectOne((peticion) => peticion.url === '/api/v1/extraccion/automatica')
+      .flush(CONFIG);
+    http
+      .expectOne((peticion) => peticion.url === '/api/v1/extraccion/corridas')
+      .flush(CORRIDAS);
+    http
+      .expectOne((peticion) => peticion.url === '/api/v1/etl/propuestas')
+      .flush(PROPUESTAS);
+
+    await asentar(fixture);
+
+    expect(host.textContent).toContain('Resultado de la extracción');
+    expect(host.textContent).toContain('3 importados');
+    expect(host.textContent).toContain('2 duplicados');
+    expect(host.textContent).toContain('0 error(es)');
+  });
+
+  it('acepta una propuesta, la aplica y llama a los endpoints', async () => {
+    const { fixture, http } = await montar();
+    const host = fixture.nativeElement as HTMLElement;
+
+    const aceptar = textoBoton(host, 'Aceptar');
+    expect(aceptar).toBeTruthy();
+    aceptar?.click();
+
+    const reqPatch = http.expectOne('/api/v1/etl/propuestas/p1');
+    expect(reqPatch.request.method).toBe('PATCH');
+    expect(reqPatch.request.body).toEqual({ estado: 'aceptada' });
+    reqPatch.flush({
+      propuesta: { ...PROPUESTAS.items[0], estado: 'aceptada' },
+    });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    http
+      .expectOne((peticion) => peticion.url === '/api/v1/extraccion/corridas')
+      .flush(CORRIDAS);
+    await asentar(fixture);
+
+    expect(host.textContent).toContain('Aceptada');
+    const aplicar = textoBoton(host, 'Aplicar aceptadas');
+    expect(aplicar?.disabled).toBe(false);
+    aplicar?.click();
+
+    const reqAplicar = http.expectOne('/api/v1/etl/propuestas/aplicar');
+    expect(reqAplicar.request.method).toBe('POST');
+    expect(reqAplicar.request.body).toEqual({ ids: ['p1'] });
+    reqAplicar.flush({
+      aplicadas: 1,
+      errores: 0,
+      resultados: [
+        {
+          id: 'p1',
+          punto: 'alertas_tempranas',
+          tablaDestino: 'core.alertas_tempranas',
+          ok: true,
+          estado: 'aplicada',
+          codigo: null,
+          resultado: 'Alerta creada',
+          registroId: 'r1',
+        },
+      ],
+      corridaId: null,
+    });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    http
+      .expectOne((peticion) => peticion.url === '/api/v1/etl/propuestas')
+      .flush({ ...PROPUESTAS, items: [], total: 0 });
+    http
+      .expectOne((peticion) => peticion.url === '/api/v1/extraccion/corridas')
+      .flush(CORRIDAS);
+    await asentar(fixture);
+
+    expect(host.textContent).toContain('Resultado de la aplicación');
+    expect(host.textContent).toContain('1 aplicada(s)');
+  });
+
+  it('genera la ruta de Revisar según el tipo de propuesta', async () => {
+    const propuestasMultiples = {
+      items: [
+        propuesta('p1', 'alertas_tempranas'),
+        propuesta('p2', 'climas_sociales'),
+        propuesta('p3', 'compromisos'),
+        propuesta('p4', 'actas'),
+        propuesta('p5', 'listas_asistencia'),
+        propuesta('p6', 'normativas'),
+        propuesta('p7', 'alerta'),
+      ],
+      total: 7,
+      page: 1,
+      pageSize: 25,
+      pagina: 1,
+      tamanoPagina: 25,
+    };
+    const { fixture } = await montar('administrador', { propuestas: propuestasMultiples });
+    const host = fixture.nativeElement as HTMLElement;
+
+    const enlaces = Array.from(
+      host.querySelectorAll<HTMLAnchorElement>('app-tabla a.extractor-mini'),
+    ).map((enlace) => enlace.getAttribute('href'));
+
+    expect(enlaces).toEqual([
+      '/productos/alertas?registrar=alerta',
+      '/productos/clima-social/nueva',
+      '/entrada/compromisos/nuevo',
+      '/repositorios/reuniones/nueva',
+      '/entrada/procesar/actor',
+      '/repositorios/documentos/nuevo',
+      '/entrada/procesar/alerta',
+    ]);
+  });
+
+  it('muestra el estado no configurado si grupos responde 503', async () => {
+    const { fixture } = await montar('administrador', { grupos: '503' });
+    const host = fixture.nativeElement as HTMLElement;
+
+    expect(host.textContent).toContain('No configurado');
+    expect(host.textContent).toContain('El acceso a WhatsApp no está configurado.');
+    expect(host.querySelector('a[href="/entrada/extraccion"]')).not.toBeNull();
+
+    const extraer = textoBoton(host, 'Extraer ahora');
+    expect(extraer?.disabled).toBe(true);
+    expect(extraer?.getAttribute('title')).toContain('El acceso a WhatsApp no está configurado.');
+  });
+
+  it('deshabilita guardar y extraer para un rol no administrador con edición', async () => {
+    const { fixture } = await montar('sectorista');
+    const host = fixture.nativeElement as HTMLElement;
+
+    expect(host.querySelector('a[href="/administracion/etl"]')).toBeNull();
+    expect(host.querySelector('a[href="/entrada/procesar"]')).not.toBeNull();
+
+    const guardar = textoBoton(host, 'Guardar configuración');
+    expect(guardar?.disabled).toBe(true);
+    expect(guardar?.getAttribute('title')).toContain('Sólo administración');
+
+    const extraer = textoBoton(host, 'Extraer ahora');
+    expect(extraer?.disabled).toBe(true);
+    expect(extraer?.getAttribute('title')).toContain('Sólo administración');
+  });
+
+  it('oculta la configuración para un rol sin permiso de edición', async () => {
+    const { fixture } = await montar('consulta_lectura');
+    const host = fixture.nativeElement as HTMLElement;
+
+    expect(host.textContent).toContain(
+      'Su rol no permite ver ni configurar la extracción automática de WhatsApp.',
+    );
+    expect(host.querySelector('form.extractor-form')).toBeNull();
+    expect(host.querySelectorAll('app-tabla')).toHaveLength(2);
+
+    const aceptar = textoBoton(host, 'Aceptar');
+    expect(aceptar?.disabled).toBe(true);
+    expect(aceptar?.getAttribute('title')).toContain('Su rol no permite aceptar propuestas.');
+
+    const aplicar = textoBoton(host, 'Aplicar aceptadas');
+    expect(aplicar?.disabled).toBe(true);
+    expect(aplicar?.getAttribute('title')).toContain('Su rol no permite aplicar propuestas.');
+  });
+
+  it('abre Normativas (FEN) con ?extractor=normativas y muestra el runner Python', async () => {
+    const { fixture } = await montar('administrador', { extractor: 'normativas' });
+    const host = fixture.nativeElement as HTMLElement;
+
+    expect(host.querySelector('#panel-normativas')).not.toBeNull();
+    expect(host.querySelector('#panel-whatsapp')).toBeNull();
+    expect(host.textContent).toContain('Normativas (FEN)');
+    expect(host.textContent).toContain('Runner Python');
+    expect(host.textContent).toContain('El runner es el script Python.');
+    expect(host.textContent).toContain('Fuentes autorizadas (RSS)');
+    expect(host.textContent).toContain('El Peruano');
+    expect(host.textContent).toContain('Completada');
+
+    const ejecutar = textoBoton(host, 'Ejecutar ahora');
+    expect(ejecutar?.disabled).toBe(true);
+    expect(ejecutar?.getAttribute('title')).toContain('Falta el endpoint');
+
+    const enlaces = Array.from(
+      host.querySelectorAll<HTMLAnchorElement>('app-tabla a.extractor-mini'),
+    ).map((enlace) => enlace.getAttribute('href'));
+    expect(enlaces).toContain('/repositorios/documentos/nuevo');
+  });
+
+  it('cambia de pestaña y recarga corridas y propuestas del extractor', async () => {
+    const { fixture, http } = await montar();
+    const host = fixture.nativeElement as HTMLElement;
+
+    const tab = host.querySelector<HTMLButtonElement>('[data-tab="normativas"]');
+    expect(tab).not.toBeNull();
+    tab?.click();
+    fixture.detectChanges();
+
+    const reqCorridas = http.expectOne((req) => req.url === '/api/v1/etl/corridas');
+    expect(reqCorridas.request.params.get('punto')).toBe('normativas');
+    reqCorridas.flush(CORRIDAS_NORMATIVAS);
+
+    const reqPropuestas = http.expectOne(
+      (req) => req.url === '/api/v1/etl/propuestas',
+    );
+    expect(reqPropuestas.request.params.get('punto')).toBe('normativas');
+    reqPropuestas.flush(PROPUESTAS_NORMATIVAS);
+
+    const reqFuentes = http.expectOne((req) => req.url === '/api/v1/etl/fuentes');
+    expect(reqFuentes.request.params.get('tipo')).toBe('rss');
+    reqFuentes.flush(FUENTES);
+
+    await asentar(fixture);
+
+    expect(host.querySelector('#panel-normativas')).not.toBeNull();
+    expect(host.textContent).toContain('Runner Python');
+    expect(host.textContent).toContain('El Peruano');
+  });
+});
