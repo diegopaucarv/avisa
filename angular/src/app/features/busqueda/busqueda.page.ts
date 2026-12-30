@@ -20,6 +20,12 @@ import {
 } from '../../core/sector/sector-filtro';
 import { REGIONES_UBIGEO } from '../../core/territorio/ubigeo';
 import { IconoComponent } from '../../shared/ui/icono.component';
+import {
+  BuscadorEntidadComponent,
+  type OpcionEntidadVinculo,
+} from '../../shared/ui/buscador-entidad.component';
+import { rutaCrearEntidad } from '../../shared/ui/entidad-emojis';
+import type { TipoEntidadVinculo } from '../../shared/ui/vinculo-entidad.component';
 import { BusquedaFichaComponent } from './busqueda-ficha.component';
 import {
   GRUPOS,
@@ -35,6 +41,7 @@ import {
   type IndiceBusqueda,
   type Resultado,
   type ResultadoEnlazado,
+  type TipoBusqueda,
 } from './busqueda.mapeo';
 
 type GrupoVista = {
@@ -74,7 +81,7 @@ const FILTROS_INICIALES = { q: '' };
  */
 @Component({
   selector: 'app-busqueda',
-  imports: [RouterLink, IconoComponent, BusquedaFichaComponent],
+  imports: [RouterLink, IconoComponent, BusquedaFichaComponent, BuscadorEntidadComponent],
   templateUrl: './busqueda.page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
@@ -158,7 +165,7 @@ const FILTROS_INICIALES = { q: '' };
       list-style: none;
       border: 1px solid var(--line);
       border-radius: 8px;
-      background: #fff;
+      background: var(--paper);
       overflow: hidden;
     }
 
@@ -328,6 +335,36 @@ export class BusquedaPage {
   /** Resultado cuya ficha está abierta; `null` cuando el drawer está cerrado. */
   readonly ficha = signal<ResultadoEnlazado | null>(null);
 
+  /** Buscador general (overlay) con varios botones «Crear». */
+  readonly buscadorAbierto = signal(false);
+  readonly tiposCrear: readonly TipoEntidadVinculo[] = [
+    'caso',
+    'actor',
+    'compromiso',
+    'alerta',
+    'documento',
+    'demanda',
+    'reunion',
+    'mesa',
+    'local',
+    'organizacion',
+    'institucion',
+    'autoridad',
+    'evento',
+    'producto',
+    'sugerencia',
+  ];
+  readonly resultadosBuscador = computed<readonly OpcionEntidadVinculo[]>(() =>
+    this.gruposConResultados().flatMap((grupo) =>
+      grupo.resultados.map((resultado) => ({
+        id: resultado.id,
+        tipo: this.tipoEntidad(resultado.tipo),
+        codigo: resultado.codigo,
+        titulo: resultado.titulo,
+      })),
+    ),
+  );
+
   private readonly parametros = toSignal(
     this.ruta.queryParamMap.pipe(
       map((params) => ({
@@ -448,10 +485,44 @@ export class BusquedaPage {
 
   buscar(evento: Event): void {
     const valor = (evento.target as HTMLInputElement).value;
+    this.buscarTexto(valor);
+  }
+
+  buscarTexto(valor: string): void {
     clearTimeout(this.temporizador);
     this.temporizador = setTimeout(() => {
       void this.actualizar({ q: valor });
     }, 300);
+  }
+
+  abrirBuscador(): void {
+    this.buscadorAbierto.set(true);
+  }
+
+  cerrarBuscador(): void {
+    this.buscadorAbierto.set(false);
+  }
+
+  crearEntidad(tipo: TipoEntidadVinculo): void {
+    this.buscadorAbierto.set(false);
+    void this.router.navigateByUrl(rutaCrearEntidad(tipo));
+  }
+
+  private tipoEntidad(tipo: TipoBusqueda): TipoEntidadVinculo {
+    switch (tipo) {
+      case 'case':
+        return 'caso';
+      case 'alert':
+        return 'alerta';
+      case 'commitment':
+        return 'compromiso';
+      case 'document':
+        return 'documento';
+      case 'actor':
+        return 'actor';
+      case 'demanda':
+        return 'demanda';
+    }
   }
 
   cambiarRegion(evento: Event): void {

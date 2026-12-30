@@ -69,7 +69,7 @@ La SPA **no está en estado de mockup**: no quedan pantallas montadas con `<app-
 | 12 | `/compromisos` | `CompromisosPage` | `compromisos` | SEGUIMIENTO | sesión | Real (parcial) |
 | 13 | `/acciones-sensibles` | `AccionesSensiblesPage` | `seguimiento` | SEGUIMIENTO | sesión | Real |
 | 14 | `/compromisos-multisectoriales` | `MultisectorialesPage` | `seguimiento` | SEGUIMIENTO | sesión | Real |
-| 15 | `/compromisos/validacion` | `ValidacionPage` | `compromisos` | SEGUIMIENTO | sesión | Real |
+
 | 16 | `/mesas` | `MesasPage` | `mesas` | fuera del menú | sesión | Real |
 | 17 | `/documentos` | `DocumentosPage` | `documentos` | GESTIÓN DE IYC | sesión | Real (parcial) |
 | 18 | `/extraccion` | `ExtraccionPage` | `extraccion` | GESTIÓN DE IYC | `soloSiPuedeEditar` | Real (parcial) |
@@ -105,7 +105,7 @@ La SPA **no está en estado de mockup**: no quedan pantallas montadas con `<app-
 | PANORAMA TERRITORIAL | Panorama territorial (`/mapa`), Dashboard analítico (`/dashboard`) |
 | PREVENCIÓN | Casos, Alertas tempranas, Bandeja RED-RADAR, Matriz de conflictividad, Clima social |
 | INTERVENCIÓN | Reporte de actividad (`oculto:true`), Actores, Organizaciones, Instituciones, Autoridades y agentes, Locales, Reuniones, Productos del diálogo |
-| SEGUIMIENTO | Compromisos, Acciones sensibles, Compromisos multisectoriales, Validación de compromisos |
+| SEGUIMIENTO | Compromisos, Acciones sensibles, Compromisos multisectoriales |
 | GESTIÓN DE IYC | Documentos, Extracción de mensajes (`soloSiPuedeEditar`), Archivo de sugerencias, Plantillas (`/exportaciones`), Anexos |
 | MI ESPACIO | Resumen operativo, Bandeja de trabajo, Archivo (`soloSiPuedeEliminar`) |
 | ADMINISTRACIÓN | Administración (`soloSiEsAdmin`), Consola ETL (`soloSiEsAdmin`) |
@@ -180,7 +180,7 @@ La SPA **no está en estado de mockup**: no quedan pantallas montadas con `<app-
 | `/mesas` | `features/mesas` | No en ERS §7; parte del modelo v10 |
 | `/resultados` (Productos del diálogo) | `features/resultados` | No en ERS §7 |
 | `/reuniones` | `features/reuniones` | No en ERS §7 (ERS §10 HU-08 habla de relatorías, no de pantalla de reuniones) |
-| `/compromisos/validacion`, `/acciones-sensibles`, `/compromisos-multisectoriales`, pestaña «Tablero político» | `features/compromisos`, `features/seguimiento` | Modelo de tres clases (v10/COMPROMISOS_TRES_CLASES, migración 114/115); no está en ERS v0.6 |
+| `/acciones-sensibles`, `/compromisos-multisectoriales`, pestaña «Tablero político» | `features/compromisos`, `features/seguimiento` | Modelo de tres clases (v10/COMPROMISOS_TRES_CLASES, migración 114/115); no está en ERS v0.6 |
 | `/gobierno-sugerencias` | `features/gobierno-sugerencias` | No en ERS §7 |
 | `/exportaciones` (rótulo «Plantillas») y `/anexos` | `features/exportaciones`, `features/anexos` | No en ERS §7 (galería de anexos) |
 | `/direccion` (Resumen de Dirección) | `features/direccion` | No en ERS §7; cercano a TAB-03/TAB-04 |

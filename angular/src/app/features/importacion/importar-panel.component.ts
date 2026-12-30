@@ -51,7 +51,7 @@ const LIMITE_VISIBLE = 40;
       padding: 0 9px;
       border: 1px solid #e0e5e9;
       border-radius: 6px;
-      background: #fff;
+      background: var(--paper);
       color: #33465a;
       font-size: 13px;
     }

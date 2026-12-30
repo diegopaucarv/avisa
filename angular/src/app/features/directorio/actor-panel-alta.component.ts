@@ -12,16 +12,30 @@ import {
   untracked,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Router } from '@angular/router';
 
 import { urlApi } from '../../core/config/entorno';
 import { normalizarColeccion, urlConParametros } from '../../core/http/coleccion';
 import { consulta } from '../../core/http/consulta';
 import { aErrorApi } from '../../core/http/errores';
+import {
+  BuscadorEntidadComponent,
+  type OpcionEntidadVinculo,
+} from '../../shared/ui/buscador-entidad.component';
 import { ModalPanelComponent } from '../../shared/ui/modal-panel.component';
+import { rutaCrearEntidad } from '../../shared/ui/entidad-emojis';
+import {
+  SeccionVinculosComponent,
+  type ItemVinculoSeccion,
+} from '../../shared/ui/seccion-vinculos.component';
 import {
   TerritorioBuscadorComponent,
   type OpcionTerritorio,
 } from '../../shared/ui/territorio-buscador.component';
+import {
+  type TipoEntidadVinculo,
+  type VinculoEntidad,
+} from '../../shared/ui/vinculo-entidad.component';
 import {
   aActorDirectorio,
   aCatalogosDirectorio,
@@ -69,7 +83,12 @@ const MOTIVO_DUPLICADOS = 5;
  */
 @Component({
   selector: 'app-actor-panel-alta',
-  imports: [ModalPanelComponent, TerritorioBuscadorComponent],
+  imports: [
+    BuscadorEntidadComponent,
+    ModalPanelComponent,
+    SeccionVinculosComponent,
+    TerritorioBuscadorComponent,
+  ],
   templateUrl: './actor-panel-alta.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
@@ -216,6 +235,29 @@ const MOTIVO_DUPLICADOS = 5;
       line-height: 1.5;
     }
 
+    .alta-vinculos {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 0 0 18px;
+    }
+
+    .alta-buscador-vinculo {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px 12px;
+      border: 1px solid var(--line, #e2e8ee);
+      border-radius: 10px;
+      background: var(--paper, #fff);
+    }
+
+    .alta-buscador-vinculo-acciones {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
     @media (max-width: 640px) {
       .alta-grid {
         grid-template-columns: 1fr;
@@ -253,6 +295,7 @@ export class ActorPanelAltaComponent {
   readonly creado = output<ActorDirectorio>();
 
   private readonly http = inject(HttpClient);
+  private readonly router = inject(Router);
   private readonly destruccion = inject(DestroyRef);
 
   readonly naturaleza = signal<NaturalezaAlta>('persona');
@@ -339,6 +382,55 @@ export class ActorPanelAltaComponent {
 
   readonly opcionesOrganizacion = computed(() => this.organizaciones.valor() ?? []);
 
+  readonly cargandoOrganizaciones = computed(() => this.organizaciones.estado() === 'cargando');
+  readonly errorOrganizaciones = computed(() => this.organizaciones.error()?.message ?? null);
+
+  /** Búsqueda local del buscador de organizaciones del vínculo. */
+  readonly busquedaOrganizacion = signal('');
+  readonly vinculoBuscando = signal<TipoEntidadVinculo | null>(null);
+
+  readonly resultadosOrganizacion = computed<OpcionEntidadVinculo[]>(() => {
+    const termino = this.busquedaOrganizacion().trim().toLowerCase();
+    return this.opcionesOrganizacion()
+      .filter((org) => {
+        if (!termino) return true;
+        return (
+          org.nombre.toLowerCase().includes(termino) ||
+          (org.abreviatura ?? '').toLowerCase().includes(termino)
+        );
+      })
+      .map((org) => ({
+        id: org.id,
+        codigo: org.abreviatura,
+        titulo: org.nombre,
+        etiqueta: org.nombre,
+      }));
+  });
+
+  readonly vinculoOrganizacion = computed<VinculoEntidad | null>(() => {
+    const uid = this.organizacionUid();
+    if (!uid) return null;
+    const org = this.opcionesOrganizacion().find((opcion) => opcion.id === uid);
+    return {
+      tipo: 'organizacion',
+      id: uid,
+      codigo: org?.abreviatura ?? null,
+      titulo: org?.nombre ?? 'Organización seleccionada',
+      etiqueta: org?.nombre ?? 'Organización',
+    };
+  });
+
+  readonly vinculos = computed<ItemVinculoSeccion[]>(() => {
+    if (this.esOrganizacion()) return [];
+    return [
+      {
+        tipo: 'organizacion',
+        vinculo: this.vinculoOrganizacion(),
+        editable: true,
+      },
+    ];
+  });
+
   constructor() {
     effect(() => {
       const naturaleza = this.naturalezaInicial();
@@ -398,7 +490,51 @@ export class ActorPanelAltaComponent {
     );
     this.dni.set('');
     this.ruc.set('');
+    if (valor === 'organizacion') {
+      this.vinculoBuscando.set(null);
+      this.busquedaOrganizacion.set('');
+    }
     if (this.nombre().trim().length >= 3) this.buscarDuplicados(this.nombre());
+  }
+
+  alVincular(tipo: TipoEntidadVinculo): void {
+    if (tipo !== 'organizacion' || this.esOrganizacion()) return;
+    this.busquedaOrganizacion.set('');
+    this.vinculoBuscando.set(tipo);
+  }
+
+  alBuscarOrganizacionVinculo(termino: string): void {
+    this.busquedaOrganizacion.set(termino);
+  }
+
+  alTeclaBuscadorVinculo(evento: KeyboardEvent): void {
+    if (evento.key === 'Escape' && this.vinculoBuscando()) {
+      evento.stopPropagation();
+      this.cerrarBuscadorVinculo();
+    }
+  }
+
+  alElegirOrganizacionVinculo(opcion: OpcionEntidadVinculo): void {
+    this.organizacionUid.set(opcion.id);
+    this.cerrarBuscadorVinculo();
+  }
+
+  alQuitarVinculo(item: ItemVinculoSeccion): void {
+    if (item.tipo === 'organizacion') this.organizacionUid.set('');
+  }
+
+  alAbrirVinculo(item: ItemVinculoSeccion): void {
+    if (item.tipo === 'organizacion') this.alVincular('organizacion');
+  }
+
+  cerrarBuscadorVinculo(): void {
+    this.vinculoBuscando.set(null);
+    this.busquedaOrganizacion.set('');
+  }
+
+  crearEntidad(tipo: TipoEntidadVinculo): void {
+    this.cerrarBuscadorVinculo();
+    void this.router.navigateByUrl(rutaCrearEntidad(tipo));
   }
 
   cambiarRegion(evento: Event): void {

@@ -71,7 +71,7 @@ export type ResultadoTriaje = {
       width: min(560px, 100%);
       max-height: calc(100vh - 40px);
       border-radius: 14px;
-      background: #fff;
+      background: var(--paper);
       box-shadow: 0 24px 60px rgb(16 28 40 / 28%);
       overflow: hidden;
     }
@@ -213,7 +213,7 @@ export type ResultadoTriaje = {
       padding: 1px 7px;
       border: 1px solid #e8d3a3;
       border-radius: 10px;
-      background: #fff;
+      background: var(--paper);
       color: #7a5a16;
       font-size: 11.5px;
       font-weight: 600;

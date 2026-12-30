@@ -2,6 +2,11 @@
   <header class="view-head">
     <h1 id="titulo-organizaciones">Organizaciones</h1>
     <div class="view-actions">
+      @if (capacidades.puedeEditar()) {
+        <button type="button" class="button-primary" (click)="abrirAltaOrganizacion()">
+          Nueva organización
+        </button>
+      }
       <app-barra-seleccion
         entidad="organizaciones"
         [cantidad]="idsSeleccionados().length"

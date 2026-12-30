@@ -143,7 +143,7 @@ function grupoDe(subsector: string | null): string {
       padding: 8px 10px;
       border: 1px solid #dde5ec;
       border-radius: 8px;
-      background: #fff;
+      background: var(--paper);
       text-align: left;
       font: inherit;
       cursor: pointer;
@@ -188,7 +188,7 @@ function grupoDe(subsector: string | null): string {
       padding: 8px;
       border: 1px solid #dde5ec;
       border-radius: 10px;
-      background: #fff;
+      background: var(--paper);
     }
 
     .combo-buscador {

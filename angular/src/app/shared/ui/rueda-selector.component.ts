@@ -113,7 +113,7 @@ type OpcionRueda = { valor: number; etiqueta: string };
       overflow: hidden;
       border: 1px solid var(--line, #dbe3ea);
       border-radius: 8px;
-      background: #fff;
+      background: var(--paper);
       mask-image: linear-gradient(
         to bottom,
         transparent 0%,

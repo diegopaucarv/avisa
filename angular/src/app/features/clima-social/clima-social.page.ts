@@ -18,6 +18,7 @@ import { REGIONES_UBIGEO } from '../../core/territorio/ubigeo';
 
 import { ExportarMenuComponent } from '../../shared/ui/exportar-menu.component';
 import { IconoComponent } from '../../shared/ui/icono.component';
+import { EMOJI_SECCION } from '../../shared/ui/entidad-emojis';
 import { OrdenTabla } from '../../shared/ui/orden-tabla';
 import { ThOrdenDirective } from '../../shared/ui/th-orden.directive';
 import { PanoramaService } from '../mapa/panorama.service';
@@ -73,7 +74,7 @@ type Indicador = {
     <section class="view-body" aria-labelledby="titulo-clima-social">
       <header class="view-head">
         <div>
-          <h1 id="titulo-clima-social">Clima social <span aria-hidden="true">☁️</span></h1>
+          <h1 id="titulo-clima-social">Clima social <span aria-hidden="true">${EMOJI_SECCION.clima}</span></h1>
         </div>
         <div class="view-actions">
           <button type="button" class="button-primary" (click)="abrirCrear()">

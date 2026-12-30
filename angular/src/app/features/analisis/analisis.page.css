@@ -1,0 +1,55 @@
+:host {
+  display: block;
+}
+
+.celda-analisis {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.celda-analisis .codigo {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.celda-analisis .titulo {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.celda-analisis .detalle {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.acciones-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.filtros-analisis {
+  flex-wrap: wrap;
+}
+
+.filtros-analisis .search-field {
+  flex: 1 1 260px;
+}
+
+.filtros-analisis .select-filter {
+  flex: none;
+}
+
+@media (max-width: 720px) {
+  .filtros-analisis {
+    align-items: stretch;
+  }
+
+  .filtros-analisis .search-field {
+    max-width: none;
+  }
+}

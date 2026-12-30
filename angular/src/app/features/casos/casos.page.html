@@ -5,6 +5,11 @@
     </div>
     @if (!verPapelera()) {
       <div class="view-actions">
+        @if (capacidades.puedeEditar()) {
+          <button type="button" class="button-primary" (click)="abrirAlta()">
+            Nuevo caso
+          </button>
+        }
         <div class="segmented" role="group" aria-label="Formato de la lista de casos">
           <button
             type="button"
@@ -253,7 +258,7 @@
       <p>{{ error()?.message }}</p>
       <button type="button" class="button-secondary" (click)="recargar()">Reintentar</button>
     </div>
-  } @else if (casos().length === 0) {
+  } @else if (filasVisibles().length === 0) {
     @if (verPapelera()) {
       <div class="empty-state">
         <strong>No hay casos anulados</strong>
@@ -475,6 +480,7 @@
   }
   @if (panelAbierto()) {
     <app-caso-panel
+      [modo]="modoAlta()"
       [guardando]="guardando()"
       [errorGuardado]="errorAlta()"
       [duplicados]="duplicadosAlta()"

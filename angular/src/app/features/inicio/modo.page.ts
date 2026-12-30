@@ -1,20 +1,20 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
-import { RouterLink } from '@angular/router';
 
 import { CapacidadesService } from '../../core/permisos/capacidades.service';
-import { agruparEnlaces, enlaceVisible, MODOS, type ModoId } from './navegacion';
+import { enlaceVisible, MODOS, seccionDeModo, type ModoId } from './navegacion';
 import { TarjetaAccesoComponent } from './tarjeta-acceso.component';
 
 /**
  * Vista de aterrizaje de un modo (Entrada, Repositorios, Análisis o Productos).
  *
  * Todos los modos usan el mismo componente y el mismo formato: cabecera con
- * título y descripción, y tarjetas grandes agrupadas por subflujo. El modo se
- * recibe por `data.modo` de la ruta.
+ * título y descripción, y filas de tarjetas por subflujo. El modo se recibe
+ * por `data.modo` de la ruta. La estructura de filas sale de
+ * `SECCIONES_LAUNCHER`, la misma que usa el launcher de inicio.
  */
 @Component({
   selector: 'app-modo',
-  imports: [RouterLink, TarjetaAccesoComponent],
+  imports: [TarjetaAccesoComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="view-body modo" aria-labelledby="titulo-modo">
@@ -24,17 +24,26 @@ import { TarjetaAccesoComponent } from './tarjeta-acceso.component';
           <h1 id="titulo-modo">{{ modoNav().etiqueta }}</h1>
           <p class="modo-descripcion">{{ modoNav().descripcion }}</p>
         </div>
-        <a class="button-secondary" routerLink="/">Volver al inicio</a>
       </header>
 
-      @for (grupo of grupos(); track grupo.etiqueta) {
+      @for (fila of filas(); track fila.etiqueta) {
         <section class="modo-grupo" [attr.aria-labelledby]="'grupo-' + $index">
-          <h2 [id]="'grupo-' + $index">{{ grupo.etiqueta }}</h2>
+          <h2 [id]="'grupo-' + $index">{{ fila.etiqueta }}</h2>
           <div class="modo-grid">
-            @for (enlace of grupo.enlaces; track enlace.ruta) {
-              <app-tarjeta-acceso [acceso]="enlace" />
+            @for (accion of fila.acciones; track accion.ruta + accion.etiqueta) {
+              <app-tarjeta-acceso [acceso]="accion" [compacta]="true" />
+            }
+            @if (fila.analizar; as analizar) {
+              <app-tarjeta-acceso [acceso]="analizar" [compacta]="true" />
             }
           </div>
+          @if (fila.bulk.length > 0) {
+            <div class="modo-grid modo-grid-bulk">
+              @for (accion of fila.bulk; track accion.ruta + accion.etiqueta) {
+                <app-tarjeta-acceso [acceso]="accion" [compacta]="true" />
+              }
+            </div>
+          }
         </section>
       }
     </section>
@@ -58,7 +67,6 @@ import { TarjetaAccesoComponent } from './tarjeta-acceso.component';
     .modo-head {
       display: flex;
       align-items: flex-start;
-      justify-content: space-between;
       gap: 16px;
       flex-wrap: wrap;
     }
@@ -94,8 +102,12 @@ import { TarjetaAccesoComponent } from './tarjeta-acceso.component';
 
     .modo-grid {
       display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+    }
+
+    .modo-grid-bulk {
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 14px;
     }
 
     @media (max-width: 720px) {
@@ -112,10 +124,21 @@ export class ModoPage {
 
   readonly modoNav = computed(() => MODOS.find((modo) => modo.id === this.modo()) ?? MODOS[0]);
 
-  readonly grupos = computed(() => {
-    const visibles = this.modoNav().enlaces.filter((enlace) =>
-      enlaceVisible(enlace, this.capacidades),
-    );
-    return agruparEnlaces(visibles);
+  readonly filas = computed(() => {
+    const seccion = seccionDeModo(this.modo());
+    if (!seccion) return [];
+    return seccion.filas
+      .map((fila) => ({
+        ...fila,
+        acciones: fila.acciones.filter((accion) => enlaceVisible(accion, this.capacidades)),
+        bulk: (fila.bulk ?? []).filter((accion) => enlaceVisible(accion, this.capacidades)),
+        analizar:
+          fila.analizar && enlaceVisible(fila.analizar, this.capacidades)
+            ? fila.analizar
+            : undefined,
+      }))
+      .filter(
+        (fila) => fila.acciones.length > 0 || fila.bulk.length > 0 || fila.analizar !== undefined,
+      );
   });
 }

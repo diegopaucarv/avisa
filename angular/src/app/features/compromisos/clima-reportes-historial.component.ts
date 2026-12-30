@@ -331,7 +331,7 @@ import { SeguimientoService } from '../seguimiento/seguimiento.service';
       padding: 8px 10px;
       border: 1px solid var(--line, #dbe3ea);
       border-radius: 6px;
-      background: #fff;
+      background: var(--paper);
       text-align: left;
       cursor: pointer;
     }

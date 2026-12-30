@@ -5,14 +5,16 @@
       <p class="view-subtitle">Espacios de diálogo registrados y su vigencia</p>
     </div>
     <div class="view-actions">
-      <button type="button" class="button-primary" (click)="abrirAltaMesa()">
-        <app-icono nombre="documentos" [tamano]="14" />
-        Nueva mesa
-      </button>
-      <button type="button" class="button-secondary" (click)="abrirReunion()">
-        <app-icono nombre="documentos" [tamano]="14" />
-        Abrir reunión
-      </button>
+      @if (puedeEditar()) {
+        <button type="button" class="button-primary" (click)="abrirAltaMesa()">
+          <app-icono nombre="documentos" [tamano]="14" />
+          Nueva mesa
+        </button>
+        <button type="button" class="button-secondary" (click)="abrirReunion()">
+          <app-icono nombre="documentos" [tamano]="14" />
+          Abrir reunión
+        </button>
+      }
     </div>
   </header>
 

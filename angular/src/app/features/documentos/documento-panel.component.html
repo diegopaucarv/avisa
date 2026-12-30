@@ -24,6 +24,28 @@
       </header>
 
       <div class="drawer-body panel-cuerpo">
+        <div class="panel-vinculos">
+          <app-seccion-vinculos
+            titulo="Vínculos"
+            [vinculos]="vinculos()"
+            [editable]="vinculosEditables()"
+            (vincular)="abrirBuscador($event)"
+            (quitar)="quitarVinculo($event)"
+          />
+          @if (tipoBuscando(); as tipo) {
+            <app-buscador-entidad
+              [tipo]="tipo"
+              [resultados]="resultadosVinculo()"
+              [cargando]="cargandoVinculo()"
+              [error]="errorVinculo()"
+              (buscar)="buscarVinculo($event)"
+              (elegir)="elegirVinculo($event)"
+              (cerrar)="tipoBuscando.set(null)"
+              (crear)="crearEntidad($event)"
+            />
+          }
+        </div>
+
         @if (errorGuardado(); as errorGuardar) {
           <p class="form-error" role="alert">{{ errorGuardar }}</p>
         }
@@ -33,7 +55,7 @@
 
         <form class="panel-formulario" (submit)="alEnviarAlta($event)">
           <div class="form-field">
-            <label class="form-label" for="documento-alta-titulo">Título</label>
+            <label class="form-label campo-obligatorio" for="documento-alta-titulo">Título</label>
             <input
               id="documento-alta-titulo"
               class="form-input"
@@ -45,7 +67,7 @@
           </div>
 
           <div class="form-field">
-            <label class="form-label" for="documento-alta-tipo">Tipo</label>
+            <label class="form-label campo-obligatorio" for="documento-alta-tipo">Tipo</label>
             <select
               id="documento-alta-tipo"
               class="form-select"
@@ -81,53 +103,6 @@
             </span>
           </div>
 
-          <div class="form-field">
-            <label class="form-label" for="documento-alta-caso">Caso vinculado</label>
-            @if (casoElegido(); as casoSel) {
-              <div class="panel-caso-elegido">
-                <div class="panel-caso-elegido-copia">
-                  <span class="panel-caso-codigo">{{ casoSel.codigo }}</span>
-                  <span class="panel-caso-titulo">{{ casoSel.titulo }}</span>
-                </div>
-                <button type="button" class="button-secondary" (click)="quitarCaso()">
-                  Quitar
-                </button>
-              </div>
-            } @else {
-              <input
-                id="documento-alta-caso"
-                class="form-input"
-                type="search"
-                placeholder="Buscar caso por código o título"
-                [value]="busquedaCaso()"
-                (input)="buscarCaso($event)"
-              />
-              @if (estadoCasos() === 'cargando') {
-                <p class="form-hint" role="status">Buscando casos…</p>
-              } @else if (estadoCasos() === 'error') {
-                <p class="form-error" role="alert">{{ errorCasos()?.message }}</p>
-              } @else if (!busquedaCaso().trim()) {
-                <p class="form-hint">Opcional. Escriba un código o parte del título del caso.</p>
-              } @else if (casosEncontrados().length === 0) {
-                <p class="form-hint">Sin casos para la búsqueda.</p>
-              } @else {
-                <ul class="panel-caso-lista">
-                  @for (casoSugerido of casosEncontrados(); track casoSugerido.id) {
-                    <li>
-                      <button
-                        type="button"
-                        class="panel-caso-opcion"
-                        (click)="elegirCaso(casoSugerido)"
-                      >
-                        <span class="panel-caso-codigo">{{ casoSugerido.codigo }}</span>
-                        <span class="panel-caso-titulo">{{ casoSugerido.titulo }}</span>
-                      </button>
-                    </li>
-                  }
-                </ul>
-              }
-            }
-          </div>
 
           <div class="form-field">
             <label class="form-label" for="documento-alta-resumen">Resumen ejecutivo</label>
@@ -254,6 +229,28 @@
       </header>
 
       <div class="drawer-body panel-cuerpo">
+        <div class="panel-vinculos">
+          <app-seccion-vinculos
+            titulo="Vínculos"
+            [vinculos]="vinculos()"
+            [editable]="vinculosEditables()"
+            (vincular)="abrirBuscador($event)"
+            (quitar)="quitarVinculo($event)"
+          />
+          @if (tipoBuscando(); as tipo) {
+            <app-buscador-entidad
+              [tipo]="tipo"
+              [resultados]="resultadosVinculo()"
+              [cargando]="cargandoVinculo()"
+              [error]="errorVinculo()"
+              (buscar)="buscarVinculo($event)"
+              (elegir)="elegirVinculo($event)"
+              (cerrar)="tipoBuscando.set(null)"
+              (crear)="crearEntidad($event)"
+            />
+          }
+        </div>
+
         @if (aviso()) {
           <p class="panel-aviso" role="status">{{ aviso() }}</p>
         }
@@ -278,7 +275,7 @@
         @if (formulario(); as b) {
           <form class="panel-formulario" (submit)="alEnviarFormulario($event)">
             <div class="form-field">
-              <label class="form-label" for="documento-campo-titulo">Título</label>
+              <label class="form-label campo-obligatorio" for="documento-campo-titulo">Título</label>
               <input
                 id="documento-campo-titulo"
                 class="form-input"
@@ -289,7 +286,7 @@
             </div>
 
             <div class="form-field">
-              <label class="form-label" for="documento-campo-tipo">Tipo</label>
+              <label class="form-label campo-obligatorio" for="documento-campo-tipo">Tipo</label>
               <select
                 id="documento-campo-tipo"
                 class="form-select"
@@ -311,7 +308,7 @@
             </div>
 
             <div class="form-field">
-              <label class="form-label" for="documento-campo-fecha">Fecha</label>
+              <label class="form-label campo-obligatorio" for="documento-campo-fecha">Fecha</label>
               <input
                 id="documento-campo-fecha"
                 class="form-input"
@@ -344,19 +341,6 @@
               <span class="form-hint">Enlace o ruta del PDF. Vacío retira el archivo.</span>
             </div>
 
-            <div class="form-field">
-              <label class="form-label" for="documento-campo-caso">Caso vinculado</label>
-              <input
-                id="documento-campo-caso"
-                class="form-input"
-                type="text"
-                [value]="b.casoCode"
-                (input)="campo('casoCode', $event)"
-              />
-              <span class="form-hint">
-                Código de un caso existente. Vacío desvincula el documento.
-              </span>
-            </div>
 
             <div class="panel-formulario-acciones">
               <button type="submit" class="button-primary" [disabled]="guardando()">

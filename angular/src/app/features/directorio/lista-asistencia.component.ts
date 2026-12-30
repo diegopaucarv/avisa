@@ -240,7 +240,7 @@ type PiiPadron = { dni: string | null; telefono: string | null };
     /* Sin entradas la lista sigue accesible, pero no llama la atención. */
     .lista-asistencia-fab-vacia {
       border-color: #cfd9e2;
-      background: #fff;
+      background: var(--paper);
       color: #465a6c;
       box-shadow: 0 8px 20px rgb(17 32 45 / 12%);
     }
@@ -292,7 +292,7 @@ type PiiPadron = { dni: string | null; telefono: string | null };
       padding: 0 10px;
       border: 1px solid #cfd9e2;
       border-radius: 6px;
-      background: #fff;
+      background: var(--paper);
       color: #26384a;
       font: inherit;
     }
@@ -389,7 +389,7 @@ type PiiPadron = { dni: string | null; telefono: string | null };
       padding: 5px 8px;
       border: 1px solid #dce3e8;
       border-radius: 5px;
-      background: #fff;
+      background: var(--paper);
       color: #526577;
       font-size: 12.5px;
       cursor: pointer;

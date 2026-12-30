@@ -93,10 +93,10 @@ const LIMITES_PERU: [number, number][] = [
 ];
 
 /**
- * Relleno mínimo (px) entre los límites encuadrados y el borde del contenedor:
- * el cuadrángulo debe casi tocar el div para aprovechar todo su tamaño.
+ * Relleno (px) entre los límites encuadrados y el borde del contenedor: sin
+ * relleno, el norte y el sur del encuadre tocan el borde del div.
  */
-const RELLENO_ENCUADRE = 6;
+const RELLENO_ENCUADRE = 0;
 
 /**
  * Holgura proporcional de los límites máximos de paneo alrededor del Perú
@@ -454,7 +454,7 @@ function compararInicio(a: string | null, b: string | null): number {
       padding: 0;
       border: 1px solid #cfd8e3;
       border-radius: 7px;
-      background: #fff;
+      background: var(--paper);
       color: #33475b;
       box-shadow: 0 1px 4px rgba(17, 32, 45, 0.18);
       cursor: pointer;
@@ -507,7 +507,7 @@ function compararInicio(a: string | null, b: string | null): number {
       width: min(330px, calc(100% - 66px));
       border: 1px solid #dbe3ea;
       border-radius: 10px;
-      background: #fff;
+      background: var(--paper);
       box-shadow: 0 12px 32px rgba(17, 32, 45, 0.24);
       outline: none;
       animation: panel-capas-entra 160ms ease-out;
@@ -616,7 +616,7 @@ function compararInicio(a: string | null, b: string | null): number {
       width: min(52%, 620px);
       height: 100%;
       border-left: 1px solid #dbe3ea;
-      background: #fff;
+      background: var(--paper);
       box-shadow: -18px 0 44px rgba(17, 32, 45, 0.2);
       outline: none;
     }
@@ -742,7 +742,7 @@ function compararInicio(a: string | null, b: string | null): number {
       padding: 5px 7px;
       border: 1px solid #dbe3ea;
       border-radius: 6px;
-      background: #fff;
+      background: var(--paper);
       font: inherit;
       font-size: 12px;
       color: #17283a;
@@ -2025,7 +2025,7 @@ export class MapaPage {
     if (this.mapa) return;
 
     const mapa = L.map(contenedor, {
-      scrollWheelZoom: false,
+      scrollWheelZoom: true,
       zoomControl: true,
       minZoom: 3,
       maxZoom: ZOOM_MAXIMO,

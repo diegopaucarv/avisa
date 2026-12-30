@@ -8,6 +8,37 @@
   [bloqueado]="enviando()"
   (cerrar)="cerrar.emit()"
 >
+  <app-seccion-vinculos
+    titulo="Vínculos"
+    [vinculos]="vinculos()"
+    [editable]="true"
+    (vincular)="alVincular($event)"
+    (quitar)="alQuitarVinculo($event)"
+    (abrir)="alAbrirVinculo($event)"
+  />
+
+  @if (buscadorVinculo(); as tipoBuscador) {
+    <div class="vinculos-buscador">
+      @if (tipoBuscador === 'caso') {
+        <app-buscador-entidad
+          tipo="caso"
+          etiqueta="Buscar caso"
+          placeholder="Buscar caso por código o título…"
+          [resultados]="resultadosCaso()"
+          [cargando]="buscandoCaso()"
+          [error]="errorCaso()"
+          (buscar)="alBuscarCaso($event)"
+          (elegir)="elegirCasoVinculo($event)"
+          (cerrar)="cerrarBuscadorVinculo()"
+          (crear)="crearEntidad($event)"
+        />
+      }
+      <button type="button" class="button-secondary" (click)="cerrarBuscadorVinculo()">
+        Cerrar
+      </button>
+    </div>
+  }
+
   <form class="mesa-form" (submit)="guardar($event)">
     @if (regionCaso() || caso() || reunion() || organizacion()) {
       <p class="mesa-pista">
@@ -29,7 +60,7 @@
 
     <div class="mesa-grid">
       <label>
-        Código *
+        <span class="campo-obligatorio">Código</span>
         <input
           type="text"
           required
@@ -42,7 +73,7 @@
         />
       </label>
       <label>
-        Título *
+        <span class="campo-obligatorio">Título</span>
         <input
           type="text"
           required
@@ -172,16 +203,6 @@
         />
       </label>
 
-      <label>
-        Caso vinculado
-        <input
-          type="text"
-          maxlength="60"
-          placeholder="MD-2026-0001"
-          [value]="casoCodigo()"
-          (input)="casoCodigo.set($any($event.target).value)"
-        />
-      </label>
       <label class="mesa-check">
         <input
           type="checkbox"

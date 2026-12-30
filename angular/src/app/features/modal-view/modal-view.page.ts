@@ -1,0 +1,410 @@
+import { Location } from '@angular/common';
+import { HttpClient } from '@angular/common/http';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  ViewEncapsulation,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router, type Data } from '@angular/router';
+import { of, type Observable } from 'rxjs';
+
+import { urlApi } from '../../core/config/entorno';
+import { aErrorApi } from '../../core/http/errores';
+import { esRegistro } from '../../dominio/mapeo';
+import { AlertaPanelComponent } from '../alertas/alerta-panel.component';
+import type { AltaAlerta } from '../alertas/alerta.mapeo';
+import { CasoPanelComponent, type CuerpoCasoAlta } from '../casos/caso-panel.component';
+import {
+  DemandaPanelComponent,
+  type CuerpoDemanda,
+  type OpcionTematicaDemanda,
+} from '../casos/demanda-panel.component';
+import {
+  EventoPanelComponent,
+  aTiposHecho,
+  type CuerpoEvento,
+  type OpcionTipoHecho,
+} from '../casos/evento-panel.component';
+import { CompromisoPanelComponent } from '../compromisos/compromiso-panel.component';
+import { ActorPanelAltaComponent } from '../directorio/actor-panel-alta.component';
+import { ActorPanelComponent } from '../directorio/actor-panel.component';
+import { AutoridadModalComponent } from '../directorio/autoridad-modal.component';
+import {
+  aActorDirectorio,
+  aCatalogosDirectorio,
+  type ActorDirectorio,
+  type OpcionCatalogo as OpcionCatalogoDirectorio,
+} from '../directorio/directorio.mapeo';
+import { InstitucionModalComponent } from '../directorio/institucion-modal.component';
+import { LocalModalComponent } from '../directorio/local-modal.component';
+import { DocumentoPanelComponent } from '../documentos/documento-panel.component';
+import {
+  aTiposDocumento,
+  type OpcionCatalogo as OpcionCatalogoDocumento,
+} from '../documentos/documento.mapeo';
+import { SugerenciaFormComponent } from '../gobierno-sugerencias/sugerencia-form.component';
+import {
+  aOpcionesSugerencias,
+  aRegiones,
+  type OpcionRegion,
+  type OpcionesSugerencias,
+} from '../gobierno-sugerencias/sugerencia.mapeo';
+import { MesaModalComponent } from '../mesas/mesa-modal.component';
+import { ProductoModalComponent } from '../resultados/producto-modal.component';
+import { ReunionModalComponent } from '../reuniones/reunion-modal.component';
+
+/** Tipos de entidad que tienen un modal de creación/edición y una vista de página. */
+export type EntidadModal =
+  | 'documento'
+  | 'compromiso'
+  | 'alerta'
+  | 'reunion'
+  | 'mesa'
+  | 'actor-alta'
+  | 'actor'
+  | 'caso'
+  | 'demanda'
+  | 'evento'
+  | 'local'
+  | 'autoridad'
+  | 'institucion'
+  | 'producto'
+  | 'sugerencia';
+
+const ENTIDADES_MODAL: readonly EntidadModal[] = [
+  'documento',
+  'compromiso',
+  'alerta',
+  'reunion',
+  'mesa',
+  'actor-alta',
+  'actor',
+  'caso',
+  'demanda',
+  'evento',
+  'local',
+  'autoridad',
+  'institucion',
+  'producto',
+  'sugerencia',
+];
+
+/** Alias aceptados en `data.entidad` (selectores, plurales y nombres cortos). */
+const ALIAS_ENTIDAD: Readonly<Record<string, EntidadModal>> = {
+  'documento-panel': 'documento',
+  documentos: 'documento',
+  'compromiso-panel': 'compromiso',
+  compromisos: 'compromiso',
+  'alerta-panel': 'alerta',
+  alertas: 'alerta',
+  'reunion-modal': 'reunion',
+  reuniones: 'reunion',
+  'mesa-modal': 'mesa',
+  mesas: 'mesa',
+  'actor-panel-alta': 'actor-alta',
+  'actor-alta-panel': 'actor-alta',
+  'actor-panel': 'actor',
+  actores: 'actor',
+  'caso-panel': 'caso',
+  casos: 'caso',
+  'demanda-panel': 'demanda',
+  demandas: 'demanda',
+  'evento-panel': 'evento',
+  eventos: 'evento',
+  'local-modal': 'local',
+  locales: 'local',
+  'autoridad-modal': 'autoridad',
+  autoridades: 'autoridad',
+  'institucion-modal': 'institucion',
+  instituciones: 'institucion',
+  'producto-modal': 'producto',
+  productos: 'producto',
+  'sugerencia-form': 'sugerencia',
+  sugerencias: 'sugerencia',
+};
+
+function normalizarEntidad(valor: string): EntidadModal | null {
+  const clave = valor.trim().toLowerCase();
+  if (ENTIDADES_MODAL.includes(clave as EntidadModal)) return clave as EntidadModal;
+  return ALIAS_ENTIDAD[clave] ?? null;
+}
+
+/** `GET /api/v1/catalogs` → temáticas con su `id` numérico. */
+function aTematicasDemanda(bruto: unknown): readonly OpcionTematicaDemanda[] {
+  const registro = esRegistro(bruto) ? bruto : {};
+  const crudo = registro['catalogs'] ?? registro['catalogos'];
+  const catalogo = esRegistro(crudo) ? crudo : {};
+  const filas = catalogo['tematicas'];
+  if (!Array.isArray(filas)) return [];
+
+  const opciones: OpcionTematicaDemanda[] = [];
+  for (const fila of filas) {
+    if (!esRegistro(fila)) continue;
+    const idBruto = fila['id'];
+    const id = typeof idBruto === 'number' ? idBruto : Number(idBruto);
+    const nombreBruto = fila['etiqueta'] ?? fila['codigo'] ?? fila['nombre'];
+    if (Number.isFinite(id) && typeof nombreBruto === 'string' && nombreBruto.trim()) {
+      opciones.push({ id, nombre: nombreBruto.trim() });
+    }
+  }
+  return opciones;
+}
+
+/**
+ * Vista de página completa para los modales de creación/edición.
+ *
+ * Reutiliza el componente modal existente (no lo reimplementa) y lo presenta
+ * como contenido de la página en lugar de como capa superpuesta. El tipo de
+ * entidad llega por `data.entidad` de la ruta; `data.titulo` alimenta la
+ * cabecera y `data.volver` indica a dónde regresar al cerrar o guardar.
+ *
+ * Los formularios que delegan la escritura en su contenedor (`caso`, `demanda`,
+ * `evento` y `alerta`) se persisten aquí contra la misma API que usan sus
+ * vistas de origen. El resto de modales ya conoce su contrato HTTP y sólo
+ * emite el aviso de cierre o de guardado.
+ */
+@Component({
+  selector: 'app-modal-view',
+  imports: [
+    DocumentoPanelComponent,
+    CompromisoPanelComponent,
+    AlertaPanelComponent,
+    ReunionModalComponent,
+    MesaModalComponent,
+    ActorPanelAltaComponent,
+    ActorPanelComponent,
+    CasoPanelComponent,
+    DemandaPanelComponent,
+    EventoPanelComponent,
+    LocalModalComponent,
+    AutoridadModalComponent,
+    InstitucionModalComponent,
+    ProductoModalComponent,
+    SugerenciaFormComponent,
+  ],
+  templateUrl: './modal-view.page.html',
+  styleUrl: './modal-view.page.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  encapsulation: ViewEncapsulation.None,
+})
+export class ModalViewPage {
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly location = inject(Location);
+  private readonly http = inject(HttpClient);
+  private readonly destruccion = inject(DestroyRef);
+
+  private readonly snapshot = this.route.snapshot;
+  private readonly query = this.snapshot?.queryParamMap;
+  private readonly params = this.snapshot?.paramMap;
+
+  private readonly datosRuta = toSignal(
+    (this.route.data as Observable<Data> | undefined) ?? of(this.snapshot?.data ?? {}),
+    { initialValue: this.snapshot?.data ?? {} },
+  );
+
+  readonly entidad = computed<EntidadModal | null>(() => {
+    const datos = this.datosRuta();
+    const bruto = datos['entidad'] ?? datos['tipoEntidad'] ?? datos['modal'] ?? datos['tipo'];
+    if (typeof bruto !== 'string') return null;
+    return normalizarEntidad(bruto);
+  });
+
+  readonly titulo = computed(() => {
+    const valor = this.datosRuta()['titulo'];
+    return typeof valor === 'string' && valor.trim() ? valor.trim() : 'Formulario';
+  });
+
+  readonly volverRuta = computed(() => {
+    const valor = this.datosRuta()['volver'];
+    return typeof valor === 'string' && valor.trim() ? valor.trim() : null;
+  });
+
+  /* ------------------------- Contexto de la ruta ------------------------- */
+
+  readonly caso = computed(() => this.query?.get('caso')?.trim() || null);
+  readonly region = computed(() => this.query?.get('region')?.trim() ?? '');
+  readonly reunion = computed(() => this.query?.get('reunion')?.trim() || null);
+  readonly organizacion = computed(() => this.query?.get('organizacion')?.trim() || null);
+  readonly tipo = computed(() => this.query?.get('tipo')?.trim() ?? '');
+  readonly nombre = computed(() => this.query?.get('nombre')?.trim() ?? '');
+  readonly cargo = computed(() => this.query?.get('cargo')?.trim() ?? '');
+
+  readonly naturaleza = computed<'persona' | 'organizacion'>(() => {
+    const valor = (this.query?.get('naturaleza') ?? '').trim().toLowerCase();
+    return valor === 'organizacion' || valor === 'organización' ? 'organizacion' : 'persona';
+  });
+
+  readonly reunionId = computed(() => {
+    const id = this.params?.get('id') ?? this.query?.get('id');
+    return id?.trim() || null;
+  });
+
+  readonly actorId = computed(() => {
+    const id = this.params?.get('id') ?? this.query?.get('id');
+    return id?.trim() || null;
+  });
+
+  /* --------------------------- Catálogos y estado ------------------------ */
+
+  readonly tiposDocumento = signal<readonly OpcionCatalogoDocumento[]>([]);
+  readonly regionesDirectorio = signal<readonly OpcionCatalogoDirectorio[]>([]);
+  readonly tiposHecho = signal<readonly OpcionTipoHecho[]>([]);
+  readonly tematicasDemanda = signal<readonly OpcionTematicaDemanda[]>([]);
+  readonly opcionesSugerencia = signal<OpcionesSugerencias | null>(null);
+  readonly regionesSugerencia = signal<readonly OpcionRegion[]>([]);
+
+  readonly actorCargado = signal<ActorDirectorio | null>(null);
+  readonly cargandoActor = signal(false);
+  readonly errorActor = signal<string | null>(null);
+
+  readonly guardando = signal(false);
+  readonly errorGuardado = signal<string | null>(null);
+  readonly aviso = signal<string | null>(null);
+
+  constructor() {
+    this.cargarContexto();
+  }
+
+  private cargarContexto(): void {
+    const entidad = this.entidad();
+    if (!entidad) return;
+
+    if (
+      entidad === 'documento' ||
+      entidad === 'actor' ||
+      entidad === 'demanda' ||
+      entidad === 'evento'
+    ) {
+      this.http
+        .get<unknown>(urlApi('/v1/catalogs'))
+        .pipe(takeUntilDestroyed(this.destruccion))
+        .subscribe({
+          next: (bruto) => {
+            if (entidad === 'documento') this.tiposDocumento.set(aTiposDocumento(bruto));
+            if (entidad === 'actor') {
+              this.regionesDirectorio.set(aCatalogosDirectorio(bruto).regiones);
+            }
+            if (entidad === 'demanda') this.tematicasDemanda.set(aTematicasDemanda(bruto));
+            if (entidad === 'evento') this.tiposHecho.set(aTiposHecho(bruto));
+          },
+          // Sin catálogo el formulario sigue siendo usable; los selects quedan vacíos.
+          error: () => undefined,
+        });
+    }
+
+    if (entidad === 'sugerencia') {
+      this.http
+        .get<unknown>(urlApi('/v1/sugerencias/opciones'))
+        .pipe(takeUntilDestroyed(this.destruccion))
+        .subscribe({
+          next: (bruto) => this.opcionesSugerencia.set(aOpcionesSugerencias(bruto)),
+          error: () => undefined,
+        });
+      this.http
+        .get<unknown>(urlApi('/v1/catalogs'))
+        .pipe(takeUntilDestroyed(this.destruccion))
+        .subscribe({
+          next: (bruto) => this.regionesSugerencia.set(aRegiones(bruto)),
+          error: () => undefined,
+        });
+    }
+
+    if (entidad === 'actor') {
+      const id = this.actorId();
+      if (!id) return;
+      this.cargandoActor.set(true);
+      this.errorActor.set(null);
+      this.http
+        .get<unknown>(urlApi(`/v1/actors/${encodeURIComponent(id)}`))
+        .pipe(takeUntilDestroyed(this.destruccion))
+        .subscribe({
+          next: (bruto) => {
+            this.cargandoActor.set(false);
+            this.actorCargado.set(aActorDirectorio(bruto));
+          },
+          error: (fallo: unknown) => {
+            this.cargandoActor.set(false);
+            this.errorActor.set(aErrorApi(fallo, 'No se pudo cargar el actor.').message);
+          },
+        });
+    }
+  }
+
+  /* ------------------------------ Navegación ----------------------------- */
+
+  volver(): void {
+    const destino = this.volverRuta();
+    if (destino) {
+      void this.router.navigateByUrl(destino);
+      return;
+    }
+    if (typeof window !== 'undefined' && window.history.length > 1) {
+      this.location.back();
+      return;
+    }
+    void this.router.navigateByUrl('/');
+  }
+
+  alGuardar(): void {
+    this.volver();
+  }
+
+  /* ------------------------- Persistencia delegada ----------------------- */
+
+  registrarCaso(cuerpo: CuerpoCasoAlta): void {
+    if (this.guardando()) return;
+    this.enviar('/v1/cases', cuerpo, 'No se pudo registrar el caso.');
+  }
+
+  guardarDemanda(cuerpo: CuerpoDemanda): void {
+    if (this.guardando()) return;
+    const codigoCaso = this.caso();
+    const cuerpoFinal =
+      codigoCaso && !cuerpo.casoCode ? { ...cuerpo, casoCode: codigoCaso } : cuerpo;
+    this.enviar('/v1/demandas', cuerpoFinal, 'No se pudo guardar la demanda.');
+  }
+
+  guardarEvento(cuerpo: CuerpoEvento): void {
+    if (this.guardando()) return;
+    const codigo = this.caso();
+    if (!codigo) {
+      this.errorGuardado.set('Falta el caso para registrar el hecho.');
+      return;
+    }
+    this.enviar(
+      `/v1/cases/${encodeURIComponent(codigo)}/events`,
+      cuerpo,
+      'No se pudo guardar el hecho.',
+    );
+  }
+
+  registrarAlerta(cuerpo: AltaAlerta): void {
+    if (this.guardando()) return;
+    this.enviar('/v1/alerts', cuerpo, 'No se pudo registrar la alerta.');
+  }
+
+  private enviar(ruta: string, cuerpo: unknown, respaldo: string): void {
+    this.guardando.set(true);
+    this.errorGuardado.set(null);
+    this.aviso.set(null);
+    this.http
+      .post<unknown>(urlApi(ruta), cuerpo)
+      .pipe(takeUntilDestroyed(this.destruccion))
+      .subscribe({
+        next: () => {
+          this.guardando.set(false);
+          this.alGuardar();
+        },
+        error: (fallo: unknown) => {
+          this.guardando.set(false);
+          this.errorGuardado.set(aErrorApi(fallo, respaldo).message);
+        },
+      });
+  }
+}

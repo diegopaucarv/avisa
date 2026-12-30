@@ -922,6 +922,12 @@ export class OrganizacionesPage {
     });
   }
 
+  abrirAltaOrganizacion(): void {
+    if (!this.capacidades.puedeEditar()) return;
+    this.altaTipo.set('');
+    this.altaNaturaleza.set('organizacion');
+  }
+
   cerrarAlta(): void {
     this.altaNaturaleza.set(null);
     this.altaTipo.set('');

@@ -8,10 +8,12 @@
       </p>
     </div>
     <div class="view-actions">
-      <button type="button" class="button-primary" (click)="abrirAlta()">
-        <app-icono nombre="documentos" [tamano]="14" />
-        Nueva autoridad
-      </button>
+      @if (capacidades.puedeEditar()) {
+        <button type="button" class="button-primary" (click)="abrirAlta()">
+          <app-icono nombre="documentos" [tamano]="14" />
+          Nueva autoridad
+        </button>
+      }
       <app-barra-seleccion
         entidad="actores"
         [cantidad]="seleccion.cantidad()"

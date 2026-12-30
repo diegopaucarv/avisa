@@ -12,10 +12,25 @@ import {
   untracked,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Router } from '@angular/router';
 
 import { urlApi } from '../../core/config/entorno';
 import { aErrorApi } from '../../core/http/errores';
+import {
+  BuscadorEntidadComponent,
+  type OpcionEntidadVinculo,
+} from '../../shared/ui/buscador-entidad.component';
 import { ModalPanelComponent } from '../../shared/ui/modal-panel.component';
+import {
+  SeccionVinculosComponent,
+  type ItemVinculoSeccion,
+} from '../../shared/ui/seccion-vinculos.component';
+import type {
+  TipoEntidadVinculo,
+  VinculoEntidad,
+} from '../../shared/ui/vinculo-entidad.component';
+import { rutaCrearEntidad } from '../../shared/ui/entidad-emojis';
+import { ResultadosService } from '../resultados/resultados.service';
 import {
   ESTADOS_VIGENCIA,
   NATURALEZAS,
@@ -39,7 +54,7 @@ import {
  */
 @Component({
   selector: 'app-mesa-modal',
-  imports: [ModalPanelComponent],
+  imports: [ModalPanelComponent, SeccionVinculosComponent, BuscadorEntidadComponent],
   templateUrl: './mesa-modal.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
@@ -105,6 +120,15 @@ import {
       color: #a3402f;
       font-size: 12.5px;
     }
+    .vinculos-buscador {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px 12px;
+      border: 1px solid var(--line, #dbe3ea);
+      border-radius: 10px;
+      background: var(--paper, #fff);
+    }
     @media (max-width: 640px) {
       .mesa-grid {
         grid-template-columns: 1fr;
@@ -125,6 +149,8 @@ export class MesaModalComponent {
   readonly guardado = output<Mesa>();
 
   private readonly http = inject(HttpClient);
+  private readonly router = inject(Router);
+  private readonly resultados = inject(ResultadosService);
   private readonly destruccion = inject(DestroyRef);
 
   readonly naturalezas = NATURALEZAS;
@@ -161,9 +187,35 @@ export class MesaModalComponent {
       : 'Registre el espacio de diálogo y su marco de vigencia.',
   );
 
+  /* ----------------------------- Vínculos ----------------------------- */
+
+  readonly buscadorVinculo = signal<TipoEntidadVinculo | null>(null);
+  readonly resultadosCaso = signal<readonly OpcionEntidadVinculo[]>([]);
+  readonly buscandoCaso = signal(false);
+  readonly errorCaso = signal<string | null>(null);
+  private timerCaso: ReturnType<typeof setTimeout> | null = null;
+  private turnoCaso = 0;
+
+  readonly vinculoCaso = computed<VinculoEntidad | null>(() => {
+    const codigo = this.casoCodigo().trim();
+    if (!codigo) return null;
+    const encontrado = this.resultadosCaso().find(
+      (caso) => (caso.codigo ?? caso.id) === codigo,
+    );
+    return { tipo: 'caso', id: codigo, codigo, titulo: encontrado?.titulo ?? null };
+  });
+
+  readonly vinculos = computed<readonly ItemVinculoSeccion[]>(() => [
+    { tipo: 'caso', vinculo: this.vinculoCaso() },
+  ]);
+
   private ultimoId: string | null = null;
 
   constructor() {
+    this.destruccion.onDestroy(() => {
+      if (this.timerCaso) clearTimeout(this.timerCaso);
+    });
+
     effect(() => {
       const mesa = this.mesa();
       const id = mesa?.id ?? null;
@@ -249,6 +301,74 @@ export class MesaModalComponent {
         this.error.set(aErrorApi(fallo, 'No se pudo guardar la mesa.').message);
       },
     });
+  }
+
+  /* -------------------------- Vínculos UI --------------------------- */
+
+  alVincular(tipo: TipoEntidadVinculo): void {
+    if (tipo !== 'caso') return;
+    this.buscadorVinculo.set('caso');
+    this.errorCaso.set(null);
+    this.resultadosCaso.set([]);
+    this.buscarCasoTexto('');
+  }
+
+  alBuscarCaso(termino: string): void {
+    if (this.timerCaso) clearTimeout(this.timerCaso);
+    this.timerCaso = setTimeout(() => {
+      this.timerCaso = null;
+      this.buscarCasoTexto(termino);
+    }, 250);
+  }
+
+  private buscarCasoTexto(termino: string): void {
+    const turno = ++this.turnoCaso;
+    this.buscandoCaso.set(true);
+    this.errorCaso.set(null);
+    this.resultados.buscarCasos(termino, 8).subscribe({
+      next: (casos) => {
+        if (turno !== this.turnoCaso) return;
+        this.buscandoCaso.set(false);
+        this.resultadosCaso.set(
+          casos.map((caso) => ({
+            id: caso.codigo,
+            codigo: caso.codigo,
+            titulo: caso.titulo,
+          })),
+        );
+      },
+      error: (fallo: unknown) => {
+        if (turno !== this.turnoCaso) return;
+        this.buscandoCaso.set(false);
+        this.resultadosCaso.set([]);
+        this.errorCaso.set(aErrorApi(fallo, 'No se pudieron buscar casos.').message);
+      },
+    });
+  }
+
+  elegirCasoVinculo(opcion: OpcionEntidadVinculo): void {
+    this.casoCodigo.set(opcion.codigo ?? opcion.id);
+    this.cerrarBuscadorVinculo();
+  }
+
+  alQuitarVinculo(item: ItemVinculoSeccion): void {
+    if (item.tipo === 'caso') this.casoCodigo.set('');
+  }
+
+  alAbrirVinculo(item: ItemVinculoSeccion): void {
+    if (item.tipo !== 'caso') return;
+    const codigo = item.vinculo?.codigo ?? item.vinculo?.id;
+    if (codigo) void this.router.navigate(['/casos', codigo]);
+  }
+
+  cerrarBuscadorVinculo(): void {
+    this.buscadorVinculo.set(null);
+    this.errorCaso.set(null);
+  }
+
+  crearEntidad(tipo: TipoEntidadVinculo): void {
+    this.cerrarBuscadorVinculo();
+    void this.router.navigateByUrl(rutaCrearEntidad(tipo));
   }
 
   private validar(): string | null {

@@ -53,7 +53,7 @@ export type ModoArchivo = 'archivar' | 'desarchivar';
       width: min(560px, 100%);
       max-height: calc(100vh - 40px);
       border-radius: 14px;
-      background: #fff;
+      background: var(--paper);
       box-shadow: 0 24px 60px rgb(16 28 40 / 28%);
       overflow: hidden;
     }

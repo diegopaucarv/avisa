@@ -62,7 +62,7 @@
               </div>
             } @else {
               <div class="form-field">
-                <label class="form-label" for="sug-caso">Caso</label>
+                <label class="form-label campo-obligatorio" for="sug-caso">Caso</label>
                 <input
                   id="sug-caso"
                   class="form-input"
@@ -105,7 +105,7 @@
           } @else {
             <div class="form-grid">
               <div class="form-field">
-                <label class="form-label" for="sug-region">Región</label>
+                <label class="form-label campo-obligatorio" for="sug-region">Región</label>
                 <select
                   id="sug-region"
                   class="form-select"
@@ -124,7 +124,7 @@
               </div>
 
               <div class="form-field">
-                <label class="form-label" for="sug-territorio">Territorio declarado</label>
+                <label class="form-label campo-obligatorio" for="sug-territorio">Territorio declarado</label>
                 <input
                   id="sug-territorio"
                   class="form-input"
@@ -143,7 +143,7 @@
           <h3 id="form-contenido">Qué se sugiere</h3>
 
           <div class="form-field">
-            <label class="form-label" for="sug-titulo">Título de la sugerencia</label>
+            <label class="form-label campo-obligatorio" for="sug-titulo">Título de la sugerencia</label>
             <input
               id="sug-titulo"
               class="form-input"
@@ -357,7 +357,7 @@
 
           @if (formulario().estado === 'rechazada') {
             <div class="form-field">
-              <label class="form-label" for="sug-motivo">Motivo del rechazo</label>
+              <label class="form-label campo-obligatorio" for="sug-motivo">Motivo del rechazo</label>
               <textarea
                 id="sug-motivo"
                 class="form-textarea"

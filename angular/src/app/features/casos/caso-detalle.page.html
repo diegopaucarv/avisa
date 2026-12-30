@@ -13,15 +13,15 @@
         <div class="breadcrumb-current">
           <a routerLink="/casos">Casos</a>
           <app-icono nombre="chevron-derecha" [tamano]="13" />
-          <strong>📁 {{ d.caso.codigo }}</strong>
+          <strong>{{ emoji.caso }} {{ d.caso.codigo }}</strong>
           <span class="view-actualizacion"
-            >🕒 Última actualización: {{ fechaTexto(d.caso.actualizado) }}</span
+            >{{ emoji.reloj }} Última actualización: {{ fechaTexto(d.caso.actualizado) }}</span
           >
         </div>
         <h1 id="titulo-caso">{{ d.caso.titulo }}</h1>
         <div class="caso-etiquetas">
           <div class="etiquetas-linea">
-            <span class="status-badge">📍 Región: {{ d.caso.region || 'Sin región' }}</span>
+            <span class="status-badge">{{ emoji.mapa }} Región: {{ d.caso.region || 'Sin región' }}</span>
             @if (!anulado() && editando() === 'riesgo') {
               <div class="badge-edit">
                 <select class="form-select" (change)="alCambiarCampo($event)">
@@ -70,7 +70,7 @@
                     aria-label="Editar el nivel de riesgo"
                     (click)="abrirEdicion('riesgo')"
                   >
-                    ✎
+                    {{ emoji.editar }}
                   </button>
                 }
               </span>
@@ -123,7 +123,7 @@
                     aria-label="Editar el nivel de conflictividad"
                     (click)="abrirEdicion('nivelConflicto')"
                   >
-                    ✎
+                    {{ emoji.editar }}
                   </button>
                 }
               </span>
@@ -247,7 +247,7 @@
           <p class="form-hint aviso-ok" role="status">{{ aviso }}</p>
         }
         <section class="resumen-caso" aria-labelledby="resumen-caso-titulo">
-          <h2 id="resumen-caso-titulo">☰ Resumen del caso</h2>
+          <h2 id="resumen-caso-titulo">{{ emoji.menu }} Resumen del caso</h2>
           @if (editando() === 'resumenEjecutivo') {
             <div class="edit-form">
               <textarea
@@ -1572,7 +1572,7 @@
       <aside class="ficha-lateral" aria-label="Expediente del caso">
         <app-riel-relaciones [enlaces]="enlacesRiel()" />
         <section class="canva-riel" aria-labelledby="analisis-caso">
-          <h2 id="analisis-caso" class="canva-titulo">📊 Análisis de caso (Canva)</h2>
+          <h2 id="analisis-caso" class="canva-titulo">{{ emoji.grafico }} Análisis de caso (Canva)</h2>
           @if (editandoCanva()) {
             <form class="canva-editor" (submit)="guardarCanva($event)">
               <input

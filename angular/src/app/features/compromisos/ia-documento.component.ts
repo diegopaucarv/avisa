@@ -740,7 +740,7 @@ type ModoZona = 'inicial' | 'buscar' | 'pegar' | 'documento' | 'texto';
     }
     .ia-doc-input-pendiente {
       border-color: #94a3b8;
-      background: #fff;
+      background: var(--paper);
     }
     .ia-doc-input-aceptado {
       border-color: #2f7d4f;

@@ -14,7 +14,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { from, switchMap } from 'rxjs';
 
 import { urlApi } from '../../core/config/entorno';
@@ -24,13 +24,26 @@ import { aErrorApi } from '../../core/http/errores';
 import { resolverUrlMedia } from '../../core/http/url-media';
 import { CapacidadesService } from '../../core/permisos/capacidades.service';
 import { aFoto, esFotoPintable, fotoPrincipal, urlFoto, type Foto } from '../../dominio/medios';
+import {
+  BuscadorEntidadComponent,
+  type OpcionEntidadVinculo,
+} from '../../shared/ui/buscador-entidad.component';
 import { BotonAccionComponent } from '../../shared/ui/boton-accion.component';
 import { IconoComponent } from '../../shared/ui/icono.component';
 import { esDialogoSuperior, salirModal } from '../../shared/ui/modal-salida';
 import {
+  SeccionVinculosComponent,
+  type ItemVinculoSeccion,
+} from '../../shared/ui/seccion-vinculos.component';
+import {
   TerritorioBuscadorComponent,
   type OpcionTerritorio,
 } from '../../shared/ui/territorio-buscador.component';
+import {
+  type TipoEntidadVinculo,
+  type VinculoEntidad,
+} from '../../shared/ui/vinculo-entidad.component';
+import { rutaCrearEntidad } from '../../shared/ui/entidad-emojis';
 import {
   aActorDirectorio,
   aCasosDeActor,
@@ -150,7 +163,13 @@ type ActorEdicion = Record<CampoActorEdicion, string> & {
  */
 @Component({
   selector: 'app-actor-panel',
-  imports: [IconoComponent, BotonAccionComponent, RouterLink, TerritorioBuscadorComponent],
+  imports: [
+    IconoComponent,
+    BotonAccionComponent,
+    BuscadorEntidadComponent,
+    SeccionVinculosComponent,
+    TerritorioBuscadorComponent,
+  ],
   templateUrl: './actor-panel.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
@@ -167,6 +186,23 @@ type ActorEdicion = Record<CampoActorEdicion, string> & {
     .drawer-body {
       flex: 1 1 auto;
       min-height: 0;
+    }
+
+    .vinculo-buscador {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px 12px;
+      border: 1px solid var(--line, #e2e8ee);
+      border-radius: 10px;
+      background: var(--paper, #fff);
+    }
+
+    .vinculo-buscador-acciones {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 8px;
     }
 
     /* Cabecera: foto cuadrada pequeña + identidad, sin insignias. */
@@ -337,7 +373,7 @@ type ActorEdicion = Record<CampoActorEdicion, string> & {
       padding: 2px 6px;
       border: 1px solid #dce3e8;
       border-radius: 5px;
-      background: #fff;
+      background: var(--paper);
       color: #526577;
       font-size: 11.5px;
       line-height: 1.4;
@@ -500,7 +536,7 @@ type ActorEdicion = Record<CampoActorEdicion, string> & {
       padding: 7px 9px;
       border: 1px solid #dce3e8;
       border-radius: 6px;
-      background: #fff;
+      background: var(--paper);
       color: #33475b;
       font: inherit;
       font-weight: 400;
@@ -529,7 +565,7 @@ type ActorEdicion = Record<CampoActorEdicion, string> & {
       list-style: none;
       border: 1px solid #dce3e8;
       border-radius: 6px;
-      background: #fff;
+      background: var(--paper);
       overflow: hidden;
     }
 
@@ -615,7 +651,7 @@ type ActorEdicion = Record<CampoActorEdicion, string> & {
       padding: 6px 9px;
       border: 1px solid #dce3e8;
       border-radius: 6px;
-      background: #fff;
+      background: var(--paper);
       color: #33475b;
       font: inherit;
       font-weight: 400;
@@ -646,7 +682,7 @@ type ActorEdicion = Record<CampoActorEdicion, string> & {
       padding: 6px;
       border: 1px solid #dce5ef;
       border-radius: 8px;
-      background: #fff;
+      background: var(--paper);
       box-shadow: 0 12px 32px rgb(25 45 68 / 14%);
     }
 
@@ -1013,6 +1049,17 @@ export class ActorPanelComponent {
   /** Opciones visibles ahora mismo en el combobox. */
   readonly orgOpciones = computed(() => this.organizacionesCombo.valor() ?? []);
   readonly orgCargando = computed(() => this.organizacionesCombo.estado() === 'cargando');
+  readonly orgError = computed(() => this.organizacionesCombo.error()?.message ?? null);
+
+  /** Opciones del buscador de organización del vínculo. */
+  readonly orgResultadosVinculo = computed<OpcionEntidadVinculo[]>(() =>
+    this.orgOpciones().map((org) => ({
+      id: org.id,
+      codigo: org.abreviatura,
+      titulo: org.nombre,
+      etiqueta: org.nombre,
+    })),
+  );
 
   /* ------------------------------------------------------------------ */
   /* Casos en los que participa el actor                                 */
@@ -1047,6 +1094,11 @@ export class ActorPanelComponent {
     this.comboOrgAbierto.set(true);
   }
 
+  crearEntidad(tipo: TipoEntidadVinculo): void {
+    this.cerrarComboOrganizacion();
+    void this.router.navigateByUrl(rutaCrearEntidad(tipo));
+  }
+
   cerrarComboOrganizacion(): void {
     clearTimeout(this.temporizadorOrg);
     this.comboOrgAbierto.set(false);
@@ -1055,47 +1107,19 @@ export class ActorPanelComponent {
     this.comboOrgIndice.set(-1);
   }
 
-  alBuscarOrganizacion(evento: Event): void {
-    const valor = (evento.target as HTMLInputElement).value;
-    this.comboOrgBusqueda.set(valor);
+  alBuscarOrganizacion(termino: string): void {
+    this.comboOrgBusqueda.set(termino);
     clearTimeout(this.temporizadorOrg);
     this.temporizadorOrg = setTimeout(() => {
-      this.comboOrgTermino.set(valor.trim());
+      this.comboOrgTermino.set(termino.trim());
       this.comboOrgIndice.set(0);
     }, 250);
   }
 
-  /**
-   * Teclado del combobox: flechas para recorrer, Enter para elegir (sólo en
-   * edición) y Escape para cerrar la lista sin cerrar la ficha. El
-   * `stopPropagation` evita que el atajo global del panel cierre el drawer.
-   */
-  alTeclaOrganizacion(evento: KeyboardEvent): void {
-    if (evento.key === 'Escape') {
-      if (this.comboOrgAbierto()) {
-        evento.stopPropagation();
-        this.cerrarComboOrganizacion();
-      }
-      return;
-    }
-
-    if (!this.comboOrgAbierto()) return;
-    const total = this.orgOpciones().length;
-    if (total === 0) return;
-
-    if (evento.key === 'ArrowDown' || evento.key === 'ArrowUp') {
-      evento.preventDefault();
-      const paso = evento.key === 'ArrowDown' ? 1 : -1;
-      this.comboOrgIndice.set((this.comboOrgIndice() + paso + total) % total);
-      return;
-    }
-
-    if (evento.key === 'Enter' && this.editando()) {
-      const org = this.orgOpciones()[this.comboOrgIndice()];
-      if (org) {
-        evento.preventDefault();
-        this.elegirOrganizacion(org);
-      }
+  alTeclaBuscador(evento: KeyboardEvent): void {
+    if (evento.key === 'Escape' && this.comboOrgAbierto()) {
+      evento.stopPropagation();
+      this.cerrarComboOrganizacion();
     }
   }
 
@@ -1104,6 +1128,45 @@ export class ActorPanelComponent {
     if (!this.editando()) return;
     this.borrador.update((actual) => ({ ...actual, organizacion: org.nombre }));
     this.cerrarComboOrganizacion();
+  }
+
+  alVincular(tipo: TipoEntidadVinculo): void {
+    if (tipo !== 'organizacion' || !this.editando()) return;
+    this.alternarComboOrganizacion();
+  }
+
+  alElegirOrganizacionVinculo(opcion: OpcionEntidadVinculo): void {
+    const org = this.orgOpciones().find((candidata) => candidata.id === opcion.id);
+    if (org) {
+      this.elegirOrganizacion(org);
+      return;
+    }
+    if (!this.editando()) return;
+    this.borrador.update((actual) => ({
+      ...actual,
+      organizacion: opcion.titulo || opcion.etiqueta || opcion.id,
+    }));
+    this.cerrarComboOrganizacion();
+  }
+
+  alQuitarVinculo(item: ItemVinculoSeccion): void {
+    if (item.tipo !== 'organizacion' || !this.editando()) return;
+    this.borrador.update((actual) => ({ ...actual, organizacion: '' }));
+    this.cerrarComboOrganizacion();
+  }
+
+  alAbrirVinculo(item: ItemVinculoSeccion): void {
+    if (item.tipo === 'organizacion') {
+      if (this.editando()) this.alternarComboOrganizacion();
+      return;
+    }
+    if (item.tipo === 'caso' && item.vinculo?.codigo) {
+      void this.router.navigate(['/casos', item.vinculo.codigo], { fragment: 'actores-caso' });
+      return;
+    }
+    if (item.tipo === 'local') {
+      void this.router.navigate(['/repositorios/directorio/locales']);
+    }
   }
 
   /** Pie del combo: el alta de organización la abre la pantalla de organizaciones. */
@@ -1128,6 +1191,66 @@ export class ActorPanelComponent {
 
   /** Organización: la ficha muestra RUC y OSPA en lugar de membresía. */
   readonly esOrganizacion = computed(() => this.actor()?.naturaleza === 'Organización');
+
+  readonly vinculoOrganizacion = computed<VinculoEntidad | null>(() => {
+    const nombre = (
+      this.editando() ? this.borrador().organizacion : (this.actor()?.organizacionAncla ?? '')
+    ).trim();
+    if (!nombre) return null;
+    const org = this.orgOpciones().find((candidata) => candidata.nombre === nombre);
+    return {
+      tipo: 'organizacion',
+      id: org?.id,
+      codigo: org?.abreviatura,
+      titulo: nombre,
+      etiqueta: nombre,
+    };
+  });
+
+  readonly vinculos = computed<ItemVinculoSeccion[]>(() => {
+    const items: ItemVinculoSeccion[] = [];
+    if (!this.esOrganizacion()) {
+      items.push({
+        tipo: 'organizacion',
+        vinculo: this.vinculoOrganizacion(),
+        editable: this.editando(),
+      });
+    }
+
+    const casos = this.casos();
+    if (casos.length > 0) {
+      const caso = casos[0];
+      items.push({
+        tipo: 'caso',
+        vinculo: {
+          tipo: 'caso',
+          id: caso.codigo,
+          codigo: caso.codigo,
+          titulo: casos.length > 1 ? `${caso.nombre} (+${casos.length - 1})` : caso.nombre,
+          etiqueta: caso.nombre,
+        },
+        editable: false,
+      });
+    }
+
+    const locales = this.actor()?.localesDelActor ?? [];
+    if (locales.length > 0) {
+      const local = locales[0];
+      items.push({
+        tipo: 'local',
+        vinculo: {
+          tipo: 'local',
+          id: local.id,
+          codigo: local.codigo,
+          titulo: locales.length > 1 ? `${local.nombre} (+${locales.length - 1})` : local.nombre,
+          etiqueta: local.nombre,
+        },
+        editable: false,
+      });
+    }
+
+    return items;
+  });
 
   /**
    * `true` cuando el tipo elegido es «Actor público». El nivel de gobierno
@@ -1372,6 +1495,7 @@ export class ActorPanelComponent {
     this.avisoFoto.set(null);
     this.avisoRegion.set(null);
     this.comprobarAvisoRegion(actor.region ?? '');
+    this.cerrarComboOrganizacion();
     this.editando.set(true);
     // El DNI sólo se edita con la PII descifrada. Al abrir la edición se pide una
     // sola vez: si el rol no autoriza no se hace ninguna llamada y el campo queda
@@ -1384,6 +1508,7 @@ export class ActorPanelComponent {
     this.avisoFoto.set(null);
     this.avisoRegion.set(null);
     clearTimeout(this.temporizadorRegion);
+    this.cerrarComboOrganizacion();
     this.editando.set(false);
   }
 
@@ -1690,6 +1815,7 @@ export class ActorPanelComponent {
           // seguiría mostrando el teléfono/correo/DNI anteriores al guardado.
           this.aplicarPiiGuardada({ dni, telefono, email });
           this.actualizado.emit(aActorDirectorio(respuesta));
+          this.cerrarComboOrganizacion();
           this.editando.set(false);
           this.guardandoEdicion.set(false);
         },

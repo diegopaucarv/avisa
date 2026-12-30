@@ -14,23 +14,30 @@ import {
   viewChild,
 } from '@angular/core';
 import { DomSanitizer, type SafeResourceUrl, type SafeUrl } from '@angular/platform-browser';
+import { Router } from '@angular/router';
 
 import { urlApi } from '../../core/config/entorno';
-import {
-  normalizarColeccion,
-  paramsDePagina,
-  urlConParametros,
-  type Coleccion,
-} from '../../core/http/coleccion';
+import { paramsDePagina, urlConParametros } from '../../core/http/coleccion';
 import { consulta } from '../../core/http/consulta';
 import { aErrorApi } from '../../core/http/errores';
 import { CapacidadesService } from '../../core/permisos/capacidades.service';
-import { aCaso } from '../../dominio/mapeo';
-import type { Caso } from '../../dominio/modelos';
 import { BotonAccionComponent } from '../../shared/ui/boton-accion.component';
+import {
+  BuscadorEntidadComponent,
+  type OpcionEntidadVinculo,
+} from '../../shared/ui/buscador-entidad.component';
 import { IconoComponent } from '../../shared/ui/icono.component';
+import { EMOJI_SECCION, rutaCrearEntidad } from '../../shared/ui/entidad-emojis';
 import { esDialogoSuperior, salirModal } from '../../shared/ui/modal-salida';
 import { AdjuntosPanelComponent } from '../../shared/ui/adjuntos-panel.component';
+import {
+  SeccionVinculosComponent,
+  type ItemVinculoSeccion,
+} from '../../shared/ui/seccion-vinculos.component';
+import type {
+  TipoEntidadVinculo,
+  VinculoEntidad,
+} from '../../shared/ui/vinculo-entidad.component';
 import {
   ACEPTADOS_DOCUMENTO,
   DocumentoArchivoService,
@@ -38,6 +45,12 @@ import {
 } from './documento-archivo.service';
 import {
   aDetalleDocumento,
+  aOpcionesAlerta,
+  aOpcionesCaso,
+  aOpcionesCompromiso,
+  aOpcionesDemanda,
+  aOpcionesMesa,
+  aOpcionesReunion,
   claseEstado,
   etapaFlujo,
   etiquetaAnexo,
@@ -52,6 +65,7 @@ import {
   type EstadoExtraccion,
   type ExtraccionDocumento,
   type OpcionCatalogo,
+  type OpcionVinculo,
   type PatchDocumento,
   type VersionDocumento,
 } from './documento.mapeo';
@@ -62,7 +76,6 @@ type BorradorDocumento = {
   fecha: string;
   resumen: string;
   archivo: string;
-  casoCode: string;
 };
 
 /** Campos del alta; el caso se elige con el buscador (`casoElegido`). */
@@ -94,6 +107,16 @@ function diferenciaTexto(valor: string, original: string | null): string | null 
   return limpio ? limpio : null;
 }
 
+/** Igual que `diferenciaTexto`, para identificadores de vínculo. */
+function diferenciaId(
+  valor: string | null | undefined,
+  original: string | null | undefined,
+): string | null | undefined {
+  const actual = (valor ?? '').trim();
+  if (actual === (original ?? '').trim()) return undefined;
+  return actual ? actual : null;
+}
+
 /**
  * Panel lateral derecho de un documento.
  *
@@ -108,7 +131,13 @@ function diferenciaTexto(valor: string, original: string | null): string | null 
  */
 @Component({
   selector: 'app-documento-panel',
-  imports: [IconoComponent, BotonAccionComponent, AdjuntosPanelComponent],
+  imports: [
+    IconoComponent,
+    BotonAccionComponent,
+    AdjuntosPanelComponent,
+    SeccionVinculosComponent,
+    BuscadorEntidadComponent,
+  ],
   templateUrl: './documento-panel.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
@@ -331,61 +360,10 @@ function diferenciaTexto(valor: string, original: string | null): string | null 
       font-size: 12px;
     }
 
-    .panel-caso-lista {
+    .panel-vinculos {
       display: flex;
       flex-direction: column;
-      gap: 6px;
-      margin: 8px 0 0;
-      padding: 0;
-      list-style: none;
-    }
-
-    .panel-caso-opcion {
-      width: 100%;
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-      padding: 8px 10px;
-      border: 1px solid var(--line);
-      border-radius: 6px;
-      background: #fff;
-      text-align: left;
-      cursor: pointer;
-    }
-
-    .panel-caso-opcion:hover {
-      border-color: var(--blue);
-      background: #fafcfe;
-    }
-
-    .panel-caso-codigo {
-      color: var(--ink);
-      font-size: 12.5px;
-      font-weight: 700;
-    }
-
-    .panel-caso-titulo {
-      color: var(--muted);
-      font-size: 12px;
-      line-height: 1.45;
-    }
-
-    .panel-caso-elegido {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 8px 10px;
-      border: 1px solid var(--line);
-      border-radius: 6px;
-      background: #fbfcfd;
-    }
-
-    .panel-caso-elegido-copia {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-      min-width: 0;
+      gap: 8px;
     }
 
     /* ── Archivo, visor, versiones y extracciones ──────────────── */
@@ -446,7 +424,7 @@ function diferenciaTexto(valor: string, original: string | null): string | null 
       width: 100%;
       height: 520px;
       border: 0;
-      background: #fff;
+      background: var(--paper);
     }
 
     .visor-imagen {
@@ -493,7 +471,7 @@ function diferenciaTexto(valor: string, original: string | null): string | null 
     }
 
     .flag::before {
-      content: '⚑';
+      content: '${EMOJI_SECCION.bandera}';
       font-size: 13px;
       line-height: 1.25;
     }
@@ -655,6 +633,7 @@ function diferenciaTexto(valor: string, original: string | null): string | null 
 })
 export class DocumentoPanelComponent {
   private readonly http = inject(HttpClient);
+  private readonly router = inject(Router);
   private readonly capacidades = inject(CapacidadesService);
   private readonly destruccion = inject(DestroyRef);
 
@@ -718,9 +697,40 @@ export class DocumentoPanelComponent {
   readonly formulario = computed(() => (this.editando() ? this.borrador() : null));
 
   readonly borradorAlta = signal<BorradorAlta>(borradorAltaVacio());
+
+  /* -------- Vínculos del documento -------- */
+
   readonly busquedaCaso = signal('');
-  readonly casoElegido = signal<Caso | null>(null);
+  readonly casoElegido = signal<OpcionEntidadVinculo | null>(null);
   private temporizadorCaso?: ReturnType<typeof setTimeout>;
+
+  readonly busquedaReunion = signal('');
+  readonly reunionElegida = signal<OpcionEntidadVinculo | null>(null);
+  private temporizadorReunion?: ReturnType<typeof setTimeout>;
+
+  readonly busquedaMesa = signal('');
+  readonly mesaElegida = signal<OpcionEntidadVinculo | null>(null);
+  private temporizadorMesa?: ReturnType<typeof setTimeout>;
+
+  readonly busquedaCompromiso = signal('');
+  readonly compromisoElegido = signal<OpcionEntidadVinculo | null>(null);
+  private temporizadorCompromiso?: ReturnType<typeof setTimeout>;
+
+  readonly busquedaAlerta = signal('');
+  readonly alertaElegida = signal<OpcionEntidadVinculo | null>(null);
+  private temporizadorAlerta?: ReturnType<typeof setTimeout>;
+
+  readonly busquedaDemanda = signal('');
+  readonly demandaElegida = signal<OpcionEntidadVinculo | null>(null);
+  private temporizadorDemanda?: ReturnType<typeof setTimeout>;
+
+  /** Tipo de entidad cuyo buscador está abierto; `null` = ninguno. */
+  readonly tipoBuscando = signal<TipoEntidadVinculo | null>(null);
+
+  /** Sólo se pueden tocar los vínculos en el alta o mientras se edita. */
+  readonly vinculosEditables = computed(() =>
+    this.modoAlta() ? this.capacidades.puedeEditar() : this.editando() && this.puedeModificar(),
+  );
 
   /**
    * Validar / Rechazar no pasan por el formulario: son acciones explícitas
@@ -789,12 +799,13 @@ export class DocumentoPanelComponent {
   });
 
   /**
-   * Casos para el alta: sólo se consulta en modo alta y con un término escrito.
-   * `GET /api/v1/cases?q=` busca por código, título y resumen.
+   * Casos para el vínculo: se consulta con un término escrito mientras el
+   * buscador de casos está abierto. `GET /api/v1/cases?q=` busca por código,
+   * título y resumen.
    */
-  private readonly casosRecurso = consulta<Coleccion<Caso>>({
+  private readonly casosRecurso = consulta<readonly OpcionVinculo[]>({
     fuente: () => {
-      if (!this.modoAlta()) return null;
+      if (this.tipoBuscando() !== 'caso') return null;
       const q = this.busquedaCaso().trim();
       if (!q) return null;
       return urlConParametros(urlApi('/v1/cases'), {
@@ -803,15 +814,170 @@ export class DocumentoPanelComponent {
         sort: 'recent',
       });
     },
-    esquema: (bruto) => {
-      const coleccion = normalizarColeccion<unknown>(bruto);
-      return { ...coleccion, elementos: coleccion.elementos.map(aCaso) };
-    },
+    esquema: aOpcionesCaso,
   });
 
-  readonly casosEncontrados = computed(() => this.casosRecurso.valor()?.elementos ?? []);
+  readonly casosEncontrados = computed(() => this.casosRecurso.valor() ?? []);
   readonly estadoCasos = this.casosRecurso.estado;
   readonly errorCasos = this.casosRecurso.error;
+
+  private readonly reunionesRecurso = consulta<readonly OpcionVinculo[]>({
+    fuente: () => {
+      if (this.tipoBuscando() !== 'reunion') return null;
+      const q = this.busquedaReunion().trim();
+      if (!q) return null;
+      return urlConParametros(urlApi('/v1/reuniones'), {
+        ...paramsDePagina({ pagina: 1, tamano: 6 }),
+        q,
+      });
+    },
+    esquema: aOpcionesReunion,
+  });
+
+  readonly reunionesEncontradas = computed(() => this.reunionesRecurso.valor() ?? []);
+  readonly estadoReuniones = this.reunionesRecurso.estado;
+  readonly errorReuniones = this.reunionesRecurso.error;
+
+  private readonly mesasRecurso = consulta<readonly OpcionVinculo[]>({
+    fuente: () => {
+      if (this.tipoBuscando() !== 'mesa') return null;
+      const q = this.busquedaMesa().trim();
+      if (!q) return null;
+      return urlConParametros(urlApi('/v1/mesas'), {
+        ...paramsDePagina({ pagina: 1, tamano: 6 }),
+        q,
+      });
+    },
+    esquema: aOpcionesMesa,
+  });
+
+  readonly mesasEncontradas = computed(() => this.mesasRecurso.valor() ?? []);
+  readonly estadoMesas = this.mesasRecurso.estado;
+  readonly errorMesas = this.mesasRecurso.error;
+
+  private readonly compromisosRecurso = consulta<readonly OpcionVinculo[]>({
+    fuente: () => {
+      if (this.tipoBuscando() !== 'compromiso') return null;
+      const q = this.busquedaCompromiso().trim();
+      if (!q) return null;
+      return urlConParametros(urlApi('/v1/commitments'), {
+        ...paramsDePagina({ pagina: 1, tamano: 6 }),
+        q,
+      });
+    },
+    esquema: aOpcionesCompromiso,
+  });
+
+  readonly compromisosEncontrados = computed(() => this.compromisosRecurso.valor() ?? []);
+  readonly estadoCompromisos = this.compromisosRecurso.estado;
+  readonly errorCompromisos = this.compromisosRecurso.error;
+
+  private readonly alertasRecurso = consulta<readonly OpcionVinculo[]>({
+    fuente: () => {
+      if (this.tipoBuscando() !== 'alerta') return null;
+      const q = this.busquedaAlerta().trim();
+      if (!q) return null;
+      return urlConParametros(urlApi('/v1/alerts'), {
+        ...paramsDePagina({ pagina: 1, tamano: 6 }),
+        q,
+      });
+    },
+    esquema: aOpcionesAlerta,
+  });
+
+  readonly alertasEncontradas = computed(() => this.alertasRecurso.valor() ?? []);
+  readonly estadoAlertas = this.alertasRecurso.estado;
+  readonly errorAlertas = this.alertasRecurso.error;
+
+  private readonly demandasRecurso = consulta<readonly OpcionVinculo[]>({
+    fuente: () => {
+      if (this.tipoBuscando() !== 'demanda') return null;
+      const q = this.busquedaDemanda().trim();
+      if (!q) return null;
+      return urlConParametros(urlApi('/v1/demandas'), {
+        ...paramsDePagina({ pagina: 1, tamano: 6 }),
+        q,
+      });
+    },
+    esquema: aOpcionesDemanda,
+  });
+
+  readonly demandasEncontradas = computed(() => this.demandasRecurso.valor() ?? []);
+  readonly estadoDemandas = this.demandasRecurso.estado;
+  readonly errorDemandas = this.demandasRecurso.error;
+
+  readonly vinculos = computed<readonly ItemVinculoSeccion[]>(() => {
+    const editable = this.vinculosEditables();
+    return [
+      { tipo: 'caso', vinculo: this.aVinculo('caso', this.casoElegido()), editable },
+      { tipo: 'reunion', vinculo: this.aVinculo('reunion', this.reunionElegida()), editable },
+      { tipo: 'mesa', vinculo: this.aVinculo('mesa', this.mesaElegida()), editable },
+      {
+        tipo: 'compromiso',
+        vinculo: this.aVinculo('compromiso', this.compromisoElegido()),
+        editable,
+      },
+      { tipo: 'alerta', vinculo: this.aVinculo('alerta', this.alertaElegida()), editable },
+      { tipo: 'demanda', vinculo: this.aVinculo('demanda', this.demandaElegida()), editable },
+    ];
+  });
+
+  readonly resultadosVinculo = computed<readonly OpcionVinculo[]>(() => {
+    switch (this.tipoBuscando()) {
+      case 'caso':
+        return this.casosEncontrados();
+      case 'reunion':
+        return this.reunionesEncontradas();
+      case 'mesa':
+        return this.mesasEncontradas();
+      case 'compromiso':
+        return this.compromisosEncontrados();
+      case 'alerta':
+        return this.alertasEncontradas();
+      case 'demanda':
+        return this.demandasEncontradas();
+      default:
+        return [];
+    }
+  });
+
+  readonly cargandoVinculo = computed(() => {
+    switch (this.tipoBuscando()) {
+      case 'caso':
+        return this.estadoCasos() === 'cargando';
+      case 'reunion':
+        return this.estadoReuniones() === 'cargando';
+      case 'mesa':
+        return this.estadoMesas() === 'cargando';
+      case 'compromiso':
+        return this.estadoCompromisos() === 'cargando';
+      case 'alerta':
+        return this.estadoAlertas() === 'cargando';
+      case 'demanda':
+        return this.estadoDemandas() === 'cargando';
+      default:
+        return false;
+    }
+  });
+
+  readonly errorVinculo = computed<string | null>(() => {
+    switch (this.tipoBuscando()) {
+      case 'caso':
+        return this.errorCasos()?.message ?? null;
+      case 'reunion':
+        return this.errorReuniones()?.message ?? null;
+      case 'mesa':
+        return this.errorMesas()?.message ?? null;
+      case 'compromiso':
+        return this.errorCompromisos()?.message ?? null;
+      case 'alerta':
+        return this.errorAlertas()?.message ?? null;
+      case 'demanda':
+        return this.errorDemandas()?.message ?? null;
+      default:
+        return null;
+    }
+  });
 
   private readonly panel = viewChild<ElementRef<HTMLElement>>('panel');
 
@@ -836,7 +1002,7 @@ export class DocumentoPanelComponent {
       document.addEventListener('keydown', alEscape);
       this.destruccion.onDestroy(() => {
         document.removeEventListener('keydown', alEscape);
-        clearTimeout(this.temporizadorCaso);
+        this.limpiarTemporizadores();
         this.focoPrevio?.focus?.();
       });
     }
@@ -855,8 +1021,9 @@ export class DocumentoPanelComponent {
       this.errorEstado.set(null);
       this.avisoEstado.set(null);
       this.borradorAlta.set(borradorAltaVacio());
-      this.busquedaCaso.set('');
-      this.casoElegido.set(null);
+      this.tipoBuscando.set(null);
+      this.limpiarBusquedas();
+      this.sembrarVinculos(this.documento());
 
       this.limpiarVisor();
       this.errorArchivo.set(null);
@@ -911,24 +1078,263 @@ export class DocumentoPanelComponent {
     return valor ? /^https?:\/\//i.test(valor) : false;
   }
 
-  /** Debounce de ~300 ms para el buscador de casos del alta. */
-  buscarCaso(evento: Event): void {
-    const valor = (evento.target as HTMLInputElement).value;
+  /** Debounce de ~300 ms para el buscador de casos. */
+  buscarCaso(valor: string | Event): void {
+    const texto = typeof valor === 'string' ? valor : (valor.target as HTMLInputElement).value;
     this.casoElegido.set(null);
     clearTimeout(this.temporizadorCaso);
-    this.temporizadorCaso = setTimeout(() => this.busquedaCaso.set(valor), 300);
+    this.temporizadorCaso = setTimeout(() => this.busquedaCaso.set(texto), 300);
   }
 
-  elegirCaso(caso: Caso): void {
-    if (!caso.codigo) return;
-    this.casoElegido.set(caso);
+  elegirCaso(opcion: OpcionEntidadVinculo): void {
+    if (!opcion.codigo) return;
+    this.casoElegido.set(opcion);
     this.busquedaCaso.set('');
+    clearTimeout(this.temporizadorCaso);
+    this.tipoBuscando.set(null);
   }
 
   quitarCaso(): void {
     this.casoElegido.set(null);
     this.busquedaCaso.set('');
     clearTimeout(this.temporizadorCaso);
+    if (this.tipoBuscando() === 'caso') this.tipoBuscando.set(null);
+  }
+
+  crearEntidad(tipo: TipoEntidadVinculo): void {
+    this.tipoBuscando.set(null);
+    void this.router.navigateByUrl(rutaCrearEntidad(tipo));
+  }
+
+  buscarReunion(valor: string): void {
+    this.reunionElegida.set(null);
+    clearTimeout(this.temporizadorReunion);
+    this.temporizadorReunion = setTimeout(() => this.busquedaReunion.set(valor), 300);
+  }
+
+  elegirReunion(opcion: OpcionEntidadVinculo): void {
+    if (!opcion.id) return;
+    this.reunionElegida.set(opcion);
+    this.busquedaReunion.set('');
+    clearTimeout(this.temporizadorReunion);
+    this.tipoBuscando.set(null);
+  }
+
+  quitarReunion(): void {
+    this.reunionElegida.set(null);
+    this.busquedaReunion.set('');
+    clearTimeout(this.temporizadorReunion);
+    if (this.tipoBuscando() === 'reunion') this.tipoBuscando.set(null);
+  }
+
+  buscarMesa(valor: string): void {
+    this.mesaElegida.set(null);
+    clearTimeout(this.temporizadorMesa);
+    this.temporizadorMesa = setTimeout(() => this.busquedaMesa.set(valor), 300);
+  }
+
+  elegirMesa(opcion: OpcionEntidadVinculo): void {
+    if (!opcion.id) return;
+    this.mesaElegida.set(opcion);
+    this.busquedaMesa.set('');
+    clearTimeout(this.temporizadorMesa);
+    this.tipoBuscando.set(null);
+  }
+
+  quitarMesa(): void {
+    this.mesaElegida.set(null);
+    this.busquedaMesa.set('');
+    clearTimeout(this.temporizadorMesa);
+    if (this.tipoBuscando() === 'mesa') this.tipoBuscando.set(null);
+  }
+
+  buscarCompromiso(valor: string): void {
+    this.compromisoElegido.set(null);
+    clearTimeout(this.temporizadorCompromiso);
+    this.temporizadorCompromiso = setTimeout(() => this.busquedaCompromiso.set(valor), 300);
+  }
+
+  elegirCompromiso(opcion: OpcionEntidadVinculo): void {
+    if (!opcion.id) return;
+    this.compromisoElegido.set(opcion);
+    this.busquedaCompromiso.set('');
+    clearTimeout(this.temporizadorCompromiso);
+    this.tipoBuscando.set(null);
+  }
+
+  quitarCompromiso(): void {
+    this.compromisoElegido.set(null);
+    this.busquedaCompromiso.set('');
+    clearTimeout(this.temporizadorCompromiso);
+    if (this.tipoBuscando() === 'compromiso') this.tipoBuscando.set(null);
+  }
+
+  buscarAlerta(valor: string): void {
+    this.alertaElegida.set(null);
+    clearTimeout(this.temporizadorAlerta);
+    this.temporizadorAlerta = setTimeout(() => this.busquedaAlerta.set(valor), 300);
+  }
+
+  elegirAlerta(opcion: OpcionEntidadVinculo): void {
+    if (!opcion.id) return;
+    this.alertaElegida.set(opcion);
+    this.busquedaAlerta.set('');
+    clearTimeout(this.temporizadorAlerta);
+    this.tipoBuscando.set(null);
+  }
+
+  quitarAlerta(): void {
+    this.alertaElegida.set(null);
+    this.busquedaAlerta.set('');
+    clearTimeout(this.temporizadorAlerta);
+    if (this.tipoBuscando() === 'alerta') this.tipoBuscando.set(null);
+  }
+
+  buscarDemanda(valor: string): void {
+    this.demandaElegida.set(null);
+    clearTimeout(this.temporizadorDemanda);
+    this.temporizadorDemanda = setTimeout(() => this.busquedaDemanda.set(valor), 300);
+  }
+
+  elegirDemanda(opcion: OpcionEntidadVinculo): void {
+    if (!opcion.id) return;
+    this.demandaElegida.set(opcion);
+    this.busquedaDemanda.set('');
+    clearTimeout(this.temporizadorDemanda);
+    this.tipoBuscando.set(null);
+  }
+
+  quitarDemanda(): void {
+    this.demandaElegida.set(null);
+    this.busquedaDemanda.set('');
+    clearTimeout(this.temporizadorDemanda);
+    if (this.tipoBuscando() === 'demanda') this.tipoBuscando.set(null);
+  }
+
+  /** Abre el buscador del tipo pulsado en la sección «Vínculos». */
+  abrirBuscador(tipo: TipoEntidadVinculo): void {
+    if (!this.vinculosEditables()) return;
+    this.limpiarBusquedas();
+    this.tipoBuscando.set(tipo);
+  }
+
+  buscarVinculo(valor: string): void {
+    switch (this.tipoBuscando()) {
+      case 'caso':
+        this.buscarCaso(valor);
+        break;
+      case 'reunion':
+        this.buscarReunion(valor);
+        break;
+      case 'mesa':
+        this.buscarMesa(valor);
+        break;
+      case 'compromiso':
+        this.buscarCompromiso(valor);
+        break;
+      case 'alerta':
+        this.buscarAlerta(valor);
+        break;
+      case 'demanda':
+        this.buscarDemanda(valor);
+        break;
+    }
+  }
+
+  elegirVinculo(opcion: OpcionEntidadVinculo): void {
+    switch (this.tipoBuscando()) {
+      case 'caso':
+        this.elegirCaso(opcion);
+        break;
+      case 'reunion':
+        this.elegirReunion(opcion);
+        break;
+      case 'mesa':
+        this.elegirMesa(opcion);
+        break;
+      case 'compromiso':
+        this.elegirCompromiso(opcion);
+        break;
+      case 'alerta':
+        this.elegirAlerta(opcion);
+        break;
+      case 'demanda':
+        this.elegirDemanda(opcion);
+        break;
+    }
+  }
+
+  quitarVinculo(item: ItemVinculoSeccion): void {
+    switch (item.tipo) {
+      case 'caso':
+        this.quitarCaso();
+        break;
+      case 'reunion':
+        this.quitarReunion();
+        break;
+      case 'mesa':
+        this.quitarMesa();
+        break;
+      case 'compromiso':
+        this.quitarCompromiso();
+        break;
+      case 'alerta':
+        this.quitarAlerta();
+        break;
+      case 'demanda':
+        this.quitarDemanda();
+        break;
+    }
+  }
+
+  private aVinculo(
+    tipo: TipoEntidadVinculo,
+    opcion: OpcionEntidadVinculo | null,
+  ): VinculoEntidad | null {
+    if (!opcion) return null;
+    return {
+      tipo,
+      id: opcion.id || null,
+      codigo: opcion.codigo ?? null,
+      titulo: opcion.titulo ?? null,
+      etiqueta: opcion.etiqueta ?? null,
+    };
+  }
+
+  private sembrarVinculos(documento: Documento | null): void {
+    this.casoElegido.set(
+      documento && (documento.casoId || documento.casoCode)
+        ? {
+            id: documento.casoId ?? '',
+            codigo: documento.casoCode,
+            titulo: documento.casoTitulo,
+          }
+        : null,
+    );
+    this.reunionElegida.set(documento?.reunionId ? { id: documento.reunionId } : null);
+    this.mesaElegida.set(documento?.mesaId ? { id: documento.mesaId } : null);
+    this.compromisoElegido.set(documento?.compromisoId ? { id: documento.compromisoId } : null);
+    this.alertaElegida.set(documento?.alertaId ? { id: documento.alertaId } : null);
+    this.demandaElegida.set(documento?.demandaId ? { id: documento.demandaId } : null);
+  }
+
+  private limpiarBusquedas(): void {
+    this.busquedaCaso.set('');
+    this.busquedaReunion.set('');
+    this.busquedaMesa.set('');
+    this.busquedaCompromiso.set('');
+    this.busquedaAlerta.set('');
+    this.busquedaDemanda.set('');
+    this.limpiarTemporizadores();
+  }
+
+  private limpiarTemporizadores(): void {
+    clearTimeout(this.temporizadorCaso);
+    clearTimeout(this.temporizadorReunion);
+    clearTimeout(this.temporizadorMesa);
+    clearTimeout(this.temporizadorCompromiso);
+    clearTimeout(this.temporizadorAlerta);
+    clearTimeout(this.temporizadorDemanda);
   }
 
   campoAlta(clave: CampoAlta, evento: Event): void {
@@ -971,6 +1377,22 @@ export class DocumentoPanelComponent {
 
     const casoCode = this.casoElegido()?.codigo ?? '';
     if (casoCode) cuerpo.casoCode = casoCode;
+
+    const reunionId = this.reunionElegida()?.id ?? '';
+    if (reunionId) cuerpo.reunionId = reunionId;
+
+    const mesaId = this.mesaElegida()?.id ?? '';
+    if (mesaId) cuerpo.mesaId = mesaId;
+
+    const compromisoId = this.compromisoElegido()?.id ?? '';
+    if (compromisoId) cuerpo.compromisoId = compromisoId;
+
+    const alertaId = this.alertaElegida()?.id ?? '';
+    if (alertaId) cuerpo.alertaId = alertaId;
+
+    const demandaId = this.demandaElegida()?.id ?? '';
+    if (demandaId) cuerpo.demandaId = demandaId;
+
     if (borrador.fecha) cuerpo.fecha = borrador.fecha;
 
     const resumen = borrador.resumen.trim();
@@ -1016,8 +1438,10 @@ export class DocumentoPanelComponent {
       fecha: documento.fecha ?? '',
       resumen: documento.resumen ?? '',
       archivo: documento.archivo ?? '',
-      casoCode: documento.casoCode ?? '',
     });
+    this.tipoBuscando.set(null);
+    this.limpiarBusquedas();
+    this.sembrarVinculos(documento);
     this.mensajeLocal.set(null);
     this.errorGuardado.set(null);
     this.aviso.set(null);
@@ -1030,6 +1454,9 @@ export class DocumentoPanelComponent {
     this.editando.set(false);
     this.borrador.set(null);
     this.mensajeLocal.set(null);
+    this.tipoBuscando.set(null);
+    this.limpiarBusquedas();
+    this.sembrarVinculos(this.cabecera());
   }
 
   campo(clave: CampoBorrador, evento: Event): void {
@@ -1086,8 +1513,23 @@ export class DocumentoPanelComponent {
     const archivo = diferenciaTexto(borrador.archivo, documento.archivo);
     if (archivo !== undefined) cambios.archivo = archivo;
 
-    const casoCode = diferenciaTexto(borrador.casoCode, documento.casoCode);
+    const casoCode = diferenciaTexto(this.casoElegido()?.codigo ?? '', documento.casoCode);
     if (casoCode !== undefined) cambios.casoCode = casoCode;
+
+    const reunionId = diferenciaId(this.reunionElegida()?.id, documento.reunionId);
+    if (reunionId !== undefined) cambios.reunionId = reunionId;
+
+    const mesaId = diferenciaId(this.mesaElegida()?.id, documento.mesaId);
+    if (mesaId !== undefined) cambios.mesaId = mesaId;
+
+    const compromisoId = diferenciaId(this.compromisoElegido()?.id, documento.compromisoId);
+    if (compromisoId !== undefined) cambios.compromisoId = compromisoId;
+
+    const alertaId = diferenciaId(this.alertaElegida()?.id, documento.alertaId);
+    if (alertaId !== undefined) cambios.alertaId = alertaId;
+
+    const demandaId = diferenciaId(this.demandaElegida()?.id, documento.demandaId);
+    if (demandaId !== undefined) cambios.demandaId = demandaId;
 
     if (Object.keys(cambios).length === 0) {
       this.mensajeLocal.set('No hay cambios que guardar.');
@@ -1467,6 +1909,8 @@ export class DocumentoPanelComponent {
         this.guardando.set(false);
         this.editando.set(false);
         this.borrador.set(null);
+        this.tipoBuscando.set(null);
+        this.limpiarBusquedas();
         this.aviso.set('Cambios guardados.');
         this.detalleRecurso.recargar();
         this.actualizado.emit();

@@ -457,7 +457,7 @@ function digitosTelefono(telefono: string): string {
       padding: 0 9px;
       border: 1px solid #cfd9e2;
       border-radius: 6px;
-      background: #fff;
+      background: var(--paper);
       color: #26384a;
       font: inherit;
       font-weight: 400;
@@ -484,7 +484,7 @@ function digitosTelefono(telefono: string): string {
       padding: 5px 8px;
       border: 1px solid #dce3e8;
       border-radius: 5px;
-      background: #fff;
+      background: var(--paper);
       color: #526577;
       font-size: 12.5px;
       cursor: pointer;
@@ -539,7 +539,7 @@ function digitosTelefono(telefono: string): string {
       padding: 8px 10px;
       border: 1px solid #cfd9e2;
       border-radius: 6px;
-      background: #fff;
+      background: var(--paper);
       color: #26384a;
       font: inherit;
       font-weight: 400;

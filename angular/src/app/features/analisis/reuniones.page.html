@@ -1,0 +1,120 @@
+<section class="view-body" aria-labelledby="titulo-analisis-reuniones">
+  <header class="view-head">
+    <div>
+      <h1 id="titulo-analisis-reuniones">Análisis de reuniones</h1>
+      <p class="view-subtitle">
+        Lectura analítica de las reuniones de diálogo registradas: volumen, vínculo con casos y
+        participación por reunión.
+      </p>
+    </div>
+    <div class="view-actions acciones-cabecera">
+      <a class="button-secondary" routerLink="/repositorios/reuniones">
+        <app-icono nombre="reloj" [tamano]="14" />
+        Abrir repositorio
+      </a>
+    </div>
+  </header>
+
+  <div class="executive-kpis" aria-label="Indicadores de reuniones">
+    <div class="stat-card">
+      <span class="stat-icon"><app-icono nombre="reloj" [tamano]="16" /></span>
+      <span class="stat-copy">
+        <span>Reuniones registradas</span>
+        <strong>{{ totalReuniones() ?? '—' }}</strong>
+        <small>Total del servidor</small>
+      </span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-icon green"><app-icono nombre="actividad" [tamano]="16" /></span>
+      <span class="stat-copy">
+        <span>Eventos registrados</span>
+        <strong>{{ totalEventos() ?? '—' }}</strong>
+        <small>Agenda canónica</small>
+      </span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-icon amber"><app-icono nombre="actores" [tamano]="16" /></span>
+      <span class="stat-copy">
+        <span>Asistentes (página)</span>
+        <strong>{{ asistentesPagina() }}</strong>
+        <small>Suma de la página visible</small>
+      </span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-icon"><app-icono nombre="casos" [tamano]="16" /></span>
+      <span class="stat-copy">
+        <span>Con caso (página)</span>
+        <strong>{{ conCasoPagina() }}</strong>
+        <small>Reuniones vinculadas a un caso</small>
+      </span>
+    </div>
+  </div>
+
+  <div class="filter-bar filtros-analisis">
+    <label class="search-field">
+      <app-icono nombre="buscar" [tamano]="14" />
+      <input
+        type="search"
+        placeholder="Buscar por código, título, lugar o caso"
+        [value]="q()"
+        aria-label="Buscar reuniones"
+        (input)="alBuscar($event)"
+      />
+    </label>
+    <button type="button" class="button-secondary" [disabled]="!q()" (click)="limpiar()">
+      Limpiar filtros
+    </button>
+    <span class="result-count">{{ total() }} reuniones</span>
+  </div>
+
+  @if (error(); as fallo) {
+  <div class="empty-state" role="alert">
+    <strong>No se pudo cargar el análisis de reuniones</strong>
+    <p>{{ fallo.message }}</p>
+    <button type="button" class="button-secondary" (click)="recargar()">Reintentar</button>
+  </div>
+  } @else {
+  <app-tabla
+    [columnas]="columnas"
+    [filas]="reuniones()"
+    [cargando]="estado() === 'cargando'"
+    vacio="No hay reuniones que coincidan con los filtros."
+    [claveFila]="'id'"
+    [clicable]="true"
+    [control]="orden"
+    resumen="Reuniones de diálogo registradas y su vínculo con casos"
+    (filaClic)="alClicFila($event)"
+  >
+    <ng-template appCeldaTabla="titulo" let-fila>
+      <div class="celda-analisis">
+        @if (fila.codigo) {
+        <span class="codigo">{{ fila.codigo }}</span>
+        }
+        <span class="titulo">{{ fila.titulo || 'Sin título' }}</span>
+      </div>
+    </ng-template>
+
+    <ng-template appCeldaTabla="lugar" let-fila>
+      {{ fila.lugar || '—' }}
+    </ng-template>
+
+    <ng-template appCeldaTabla="caso" let-fila>
+      <div class="celda-analisis">
+        @if (fila.casoCodigo) {
+        <span class="codigo">{{ fila.casoCodigo }}</span>
+        }
+        <span class="detalle">{{ fila.casoNombre || '—' }}</span>
+      </div>
+    </ng-template>
+  </app-tabla>
+
+  @if (total() > 0) {
+  <app-paginacion
+    [pagina]="pagina()"
+    [tamano]="tamano()"
+    [total]="total()"
+    (paginaCambia)="cambiarPagina($event)"
+    (tamanoCambia)="cambiarTamano($event)"
+  />
+  } }
+</section>

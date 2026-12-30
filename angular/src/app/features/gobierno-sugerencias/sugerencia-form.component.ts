@@ -178,7 +178,7 @@ function casoDe(sugerencia: Sugerencia): CasoOpcion | null {
       padding: 8px 10px;
       border: 1px solid var(--line);
       border-radius: 6px;
-      background: #fff;
+      background: var(--paper);
       text-align: left;
     }
     .panel-caso-opcion:hover {

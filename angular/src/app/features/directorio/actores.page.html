@@ -2,10 +2,11 @@
   <header class="view-head">
     <h1 id="titulo-actores">{{ titulo() }}</h1>
     <div class="view-actions">
-      <!--
-        El alta se ofrece desde el encabezado del shell («+ Nuevo»): aquí no se
-        repite un menú que compita con esas acciones.
-      -->
+      @if (capacidades.puedeEditar()) {
+        <button type="button" class="button-primary" (click)="abrirAlta('persona')">
+          Nuevo actor
+        </button>
+      }
 
       <app-barra-seleccion
         entidad="actores"

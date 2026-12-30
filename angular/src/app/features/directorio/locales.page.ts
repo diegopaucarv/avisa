@@ -35,6 +35,7 @@ import {
 import { BarraSeleccionComponent } from '../../shared/ui/barra-seleccion.component';
 import { GaleriaFotosComponent } from '../../shared/ui/galeria-fotos.component';
 import { IconoComponent } from '../../shared/ui/icono.component';
+import { EMOJI_SECCION } from '../../shared/ui/entidad-emojis';
 import {
   MensajePanelComponent,
   type DestinatarioMensaje,
@@ -457,7 +458,7 @@ const FILTROS_INICIALES: FiltrosLocales = {
       width: min(900px, 100%);
       max-height: calc(100vh - 40px);
       border-radius: 14px;
-      background: #fff;
+      background: var(--paper);
       box-shadow: 0 24px 60px rgb(16 28 40 / 28%);
       overflow: hidden;
     }
@@ -576,7 +577,7 @@ const FILTROS_INICIALES: FiltrosLocales = {
     .whatsapp-texto:focus {
       outline: 2px solid #c9d8ea;
       outline-offset: 1px;
-      background: #fff;
+      background: var(--paper);
     }
 
     .modal-nota {
@@ -638,6 +639,7 @@ export class LocalesPage {
 
   /** El contacto del local sólo se pinta si el rol puede ver datos personales. */
   readonly puedeVerPii = this.capacidades.puedeVerPii;
+  readonly puedeEditar = this.capacidades.puedeEditar;
 
   private readonly parametros = toSignal(
     this.ruta.queryParamMap.pipe(
@@ -951,6 +953,7 @@ export class LocalesPage {
   }
 
   abrirAltaLocal(): void {
+    if (!this.puedeEditar()) return;
     this.localEdicion.set(null);
     this.localModalAbierta.set(true);
   }
@@ -1249,7 +1252,7 @@ export class LocalesPage {
    * líneas vacías para los datos que la base no registra.
    */
   private mensajeDeWhatsapp(local: LocalDirectorio): string {
-    const lineas: string[] = [`📍 *LOCAL | ${local.nombre.toUpperCase()}*`];
+    const lineas: string[] = [`${EMOJI_SECCION.mapa} *LOCAL | ${local.nombre.toUpperCase()}*`];
 
     if (local.codigo) lineas.push(`*Código:* ${local.codigo}`);
     lineas.push(`*Disponible:* ${local.disponible ? 'Sí' : 'No'}`);
@@ -1259,15 +1262,15 @@ export class LocalesPage {
     if (local.ubicacionRef) lineas.push(`*Referencia:* ${local.ubicacionRef}`);
 
     const condiciones: string[] = [];
-    if (local.aforo !== null) condiciones.push(`✅ Aforo: ${local.aforo} personas`);
-    if (local.ingresos) condiciones.push(`✅ Accesos: ${local.ingresos}`);
+    if (local.aforo !== null) condiciones.push(`${EMOJI_SECCION.activo} Aforo: ${local.aforo} personas`);
+    if (local.ingresos) condiciones.push(`${EMOJI_SECCION.activo} Accesos: ${local.ingresos}`);
     condiciones.push(...this.equipamiento('Proyector / pantalla', local.tieneProyector));
     condiciones.push(...this.equipamiento('Equipos de cómputo', local.tieneEquiposComputo));
     condiciones.push(...this.equipamiento('Audio y micrófonos', local.tieneAudioMicro));
 
     if (condiciones.length > 0) lineas.push('*Condiciones del local:*', ...condiciones);
 
-    if (local.recomendacion) lineas.push(`🟡 *EVALUACIÓN:* ${local.recomendacion}`);
+    if (local.recomendacion) lineas.push(`${EMOJI_SECCION.punto} *EVALUACIÓN:* ${local.recomendacion}`);
 
     const contacto = this.puedeVerPii() ? contactoDeLocal(local) : null;
     if (contacto) lineas.push(`*Contacto:* ${contacto}`);
@@ -1278,7 +1281,7 @@ export class LocalesPage {
   /** Línea ✅/❌ del equipamiento; vacía cuando la base no registra el dato. */
   private equipamiento(etiqueta: string, valor: boolean | null): string[] {
     if (valor === null) return [];
-    return [`${valor ? '✅' : '❌'} ${etiqueta}`];
+    return [`${valor ? EMOJI_SECCION.activo : EMOJI_SECCION.inactivo} ${etiqueta}`];
   }
 
   private actualizar(cambios: Partial<FiltrosLocales>): void {

@@ -7,6 +7,39 @@
   etiquetaCerrar="Cerrar el formulario de alta"
   (cerrar)="cerrar.emit()"
 >
+  @if (!esOrganizacion()) {
+    <div class="alta-vinculos">
+      <app-seccion-vinculos
+        titulo="Vínculos"
+        [vinculos]="vinculos()"
+        [editable]="true"
+        (vincular)="alVincular($event)"
+        (quitar)="alQuitarVinculo($event)"
+        (abrir)="alAbrirVinculo($event)"
+      />
+      @if (vinculoBuscando(); as tipoBuscando) {
+        <div class="alta-buscador-vinculo" (keydown)="alTeclaBuscadorVinculo($event)">
+          <app-buscador-entidad
+            [tipo]="tipoBuscando"
+            placeholder="Buscar por nombre o abreviatura…"
+            [resultados]="resultadosOrganizacion()"
+            [cargando]="cargandoOrganizaciones()"
+            [error]="errorOrganizaciones()"
+            (buscar)="alBuscarOrganizacionVinculo($event)"
+            (elegir)="alElegirOrganizacionVinculo($event)"
+            (cerrar)="cerrarBuscadorVinculo()"
+            (crear)="crearEntidad($event)"
+          />
+          <div class="alta-buscador-vinculo-acciones">
+            <button type="button" class="button-secondary" (click)="cerrarBuscadorVinculo()">
+              Cancelar
+            </button>
+          </div>
+        </div>
+      }
+    </div>
+  }
+
   <form (submit)="guardar($event)">
     <section class="alta-bloque" aria-labelledby="alta-naturaleza">
       <h3 id="alta-naturaleza"><span class="num">01</span>Naturaleza del actor</h3>
@@ -39,7 +72,7 @@
       @if (compacto()) {
         <div class="alta-grid">
           <label class="ancho">
-            {{ esOrganizacion() ? 'Nombre de la organización *' : 'Nombre completo *' }}
+            <span class="campo-obligatorio">{{ esOrganizacion() ? 'Nombre de la organización' : 'Nombre completo' }}</span>
             <input
               type="text"
               required
@@ -58,20 +91,6 @@
               }
             </select>
           </label>
-          @if (!esOrganizacion()) {
-            <label>
-              Organización
-              <select
-                [value]="organizacionUid()"
-                (change)="organizacionUid.set($any($event.target).value)"
-              >
-                <option value="">Sin organización</option>
-                @for (organizacion of opcionesOrganizacion(); track organizacion.id) {
-                  <option [value]="organizacion.id">{{ organizacion.nombre }}</option>
-                }
-              </select>
-            </label>
-          }
           <label>
             Cargo
             <input
@@ -109,7 +128,7 @@
       } @else {
         <div class="alta-grid">
           <label class="ancho">
-            Nombre completo o razón social *
+            <span class="campo-obligatorio">Nombre completo o razón social</span>
             <input
               type="text"
               required
@@ -341,22 +360,10 @@
         <section class="alta-bloque" aria-labelledby="alta-membresia">
           <h3 id="alta-membresia"><span class="num">03</span>Membresía OSPA (opcional)</h3>
           <div class="alta-grid">
-            <label class="ancho">
-              Organización
-              <select
-                [value]="organizacionUid()"
-                (change)="organizacionUid.set($any($event.target).value)"
-              >
-                <option value="">Sin membresía</option>
-                @for (organizacion of opcionesOrganizacion(); track organizacion.id) {
-                  <option [value]="organizacion.id">{{ organizacion.nombre }}</option>
-                }
-              </select>
-              <span class="alta-pista">
-                En las organizaciones, expediente y estado OSPA suelen estar vacíos: el vínculo se
-                captura, no se valida contra padrón.
-              </span>
-            </label>
+            <span class="alta-pista ancho">
+              En las organizaciones, expediente y estado OSPA suelen estar vacíos: el vínculo se
+              captura, no se valida contra padrón.
+            </span>
             <label>
               Cargo en la organización
               <input

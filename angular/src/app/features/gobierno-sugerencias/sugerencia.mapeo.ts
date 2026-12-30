@@ -1,4 +1,5 @@
 import { booleano, esRegistro, numero, texto } from '../../dominio/mapeo';
+import { EMOJI_SECCION } from '../../shared/ui/entidad-emojis';
 
 /**
  * Dominio de la pantalla «Archivo de sugerencias».
@@ -45,14 +46,14 @@ export type EstadoSugerenciaVista = {
 
 export const ESTADOS_SUGERENCIA: readonly EstadoSugerenciaVista[] = [
   { codigo: 'pendiente', etiqueta: 'Pendiente', simbolo: '○', clave: 'pendiente' },
-  { codigo: 'aceptada', etiqueta: 'Aceptada', simbolo: '✓', clave: 'aceptada' },
+  { codigo: 'aceptada', etiqueta: 'Aceptada', simbolo: EMOJI_SECCION.check, clave: 'aceptada' },
   {
     codigo: 'aceptada_con_cambios',
     etiqueta: 'Aceptada con cambios',
-    simbolo: '✎',
+    simbolo: EMOJI_SECCION.editar,
     clave: 'cambios',
   },
-  { codigo: 'rechazada', etiqueta: 'Rechazada', simbolo: '✕', clave: 'rechazada' },
+  { codigo: 'rechazada', etiqueta: 'Rechazada', simbolo: EMOJI_SECCION.cerrar, clave: 'rechazada' },
   { codigo: 'expirada', etiqueta: 'Expirada', simbolo: '◷', clave: 'expirada' },
 ];
 

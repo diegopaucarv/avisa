@@ -49,9 +49,26 @@ import {
 import { aReuniones } from '../resultados/resultados.mapeo';
 import type { Caso } from '../../dominio/modelos';
 import { BotonAccionComponent } from '../../shared/ui/boton-accion.component';
+import {
+  BuscadorEntidadComponent,
+  type OpcionEntidadVinculo,
+} from '../../shared/ui/buscador-entidad.component';
 import { IconoComponent } from '../../shared/ui/icono.component';
+import {
+  SeccionVinculosComponent,
+  type ItemVinculoSeccion,
+} from '../../shared/ui/seccion-vinculos.component';
+import type {
+  TipoEntidadVinculo,
+  VinculoEntidad,
+} from '../../shared/ui/vinculo-entidad.component';
+import { rutaCrearEntidad } from '../../shared/ui/entidad-emojis';
 import { esDialogoSuperior, salirModal } from '../../shared/ui/modal-salida';
 import { AdjuntosPanelComponent } from '../../shared/ui/adjuntos-panel.component';
+import {
+  CampoInlineComponent,
+  nuevoIdempotencyKey,
+} from '../../shared/ui/campo-inline.component';
 import { formatearFechaHora } from '../../shared/formato-fecha';
 import { codigoHitoCorto, etiquetaHito as etiquetaHitoDe } from '../../shared/hito-texto';
 import {
@@ -60,9 +77,11 @@ import {
   FeatureFlagsService,
   incluirDetalleCompromiso,
 } from '../../core/feature-flags/feature-flags.service';
-import { ActualizacionFormComponent } from '../seguimiento/actualizacion-form.component';
 import { CampoClasificacionComponent } from '../seguimiento/campos/campo-clasificacion.component';
 import { CampoDescripcionesComponent } from '../seguimiento/campos/campo-descripciones.component';
+import { CampoEstadoSeguimientoComponent } from '../seguimiento/campos/campo-estado-seguimiento.component';
+import { CampoFuenteComponent } from '../seguimiento/campos/campo-fuente.component';
+import { ClimaSocialSelectorComponent } from '../seguimiento/clima-social-selector.component';
 import { ClimaReportesHistorialComponent } from './clima-reportes-historial.component';
 import { EscalamientoModalComponent } from '../seguimiento/escalamiento-modal.component';
 import { IaAltaComponent, type CamposIaAlta } from '../seguimiento/ia-alta.component';
@@ -72,15 +91,25 @@ import { SensemakingPanelComponent } from '../seguimiento/sensemaking-panel.comp
 import { SesionMediacionComponent } from '../seguimiento/sesion-mediacion.component';
 import { VinculoActoresComponent } from '../seguimiento/vinculo-actores.component';
 import {
+  CLIMAS_SOCIALES,
+  ESTADOS_SEGUIMIENTO,
+  FUENTES_TIPO,
+  MADUREZ_PROBATORIA,
+  esEstadoTerminal,
   etiquetaCadencia,
   etiquetaClima,
   etiquetaEstadoSeguimiento,
   etiquetaMadurez,
+  requiereFuente,
   type ClimaSocial,
   type EstadoSeguimiento,
+  type FuenteTipo,
   type HitoSeguimiento,
 } from '../seguimiento/seguimiento.mapeo';
-import { SeguimientoService } from '../seguimiento/seguimiento.service';
+import {
+  SeguimientoService,
+  type CuerpoActualizacion,
+} from '../seguimiento/seguimiento.service';
 import {
   HistorialPuntosComponent,
   type ValorHistorial,
@@ -345,12 +374,17 @@ const COMPROMISO_VACIO: Compromiso = aCompromiso({});
     RouterLink,
     IconoComponent,
     BotonAccionComponent,
+    BuscadorEntidadComponent,
+    SeccionVinculosComponent,
     AdjuntosPanelComponent,
     ActorPanelAltaComponent,
     TerritorioBuscadorComponent,
-    ActualizacionFormComponent,
+    CampoInlineComponent,
     CampoClasificacionComponent,
     CampoDescripcionesComponent,
+    CampoEstadoSeguimientoComponent,
+    CampoFuenteComponent,
+    ClimaSocialSelectorComponent,
     ClimaReportesHistorialComponent,
     EscalamientoModalComponent,
     IaAltaComponent,
@@ -373,7 +407,7 @@ const COMPROMISO_VACIO: Compromiso = aCompromiso({});
       top: 0;
       z-index: 4;
       flex: 0 0 auto;
-      background: #fff;
+      background: var(--paper);
     }
     .drawer-body {
       flex: 1;
@@ -472,7 +506,7 @@ const COMPROMISO_VACIO: Compromiso = aCompromiso({});
       padding: 10px 12px;
       border: 1px solid var(--line, #e6ebef);
       border-radius: 8px;
-      background: #fff;
+      background: var(--paper);
       box-shadow: 0 12px 28px rgba(15, 35, 55, 0.16);
       font-size: 12px;
       color: var(--ink-2, #33475b);
@@ -572,7 +606,7 @@ const COMPROMISO_VACIO: Compromiso = aCompromiso({});
       padding: 0 8px;
       border: 1px solid #dbe3ea;
       border-radius: 6px;
-      background: #fff;
+      background: var(--paper);
       color: #1d427f;
       font: 600 11.5px/1 var(--font-body, system-ui);
       cursor: pointer;
@@ -676,7 +710,7 @@ const COMPROMISO_VACIO: Compromiso = aCompromiso({});
       padding: 8px 10px;
       border: 1px solid var(--line);
       border-radius: 6px;
-      background: #fff;
+      background: var(--paper);
       text-align: left;
       cursor: pointer;
     }
@@ -733,6 +767,15 @@ const COMPROMISO_VACIO: Compromiso = aCompromiso({});
     .panel-caso-edicion h4 {
       margin: 0;
       font-size: 12.5px;
+    }
+    .panel-vinculo-buscador {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--paper);
     }
     .badge-enlace {
       text-decoration: none;
@@ -968,8 +1011,27 @@ export class CompromisoPanelComponent {
   readonly guardandoTitulo = signal(false);
   readonly tituloError = signal<string | null>(null);
 
-  /* Modo edición del formulario de actualización (un solo botón «Editar»). */
-  readonly editando = signal(false);
+  /* Edición inline de los campos de la ficha (un campo a la vez). */
+  readonly campoEditando = signal<string | null>(null);
+  readonly borradorCampo = signal('');
+  readonly guardandoCampo = signal(false);
+  readonly errorCampo = signal<string | null>(null);
+  readonly borradorEstado = signal<EstadoSeguimiento>('sin_informacion');
+  readonly borradorMotivoReapertura = signal('');
+  readonly borradorAplicarHitos = signal(false);
+  readonly borradorFuenteTipo = signal<FuenteTipo | ''>('');
+  readonly borradorFuenteTexto = signal('');
+  readonly borradorDocumentoFuenteId = signal('');
+  readonly borradorClima = signal<ClimaSocial | null>(null);
+  readonly borradorClimaNota = signal('');
+  readonly editandoEspacio = signal(false);
+
+  readonly estadosSeguimiento = ESTADOS_SEGUIMIENTO;
+  readonly climasSociales = CLIMAS_SOCIALES;
+  readonly fuentesTipo = FUENTES_TIPO;
+  readonly madureces = MADUREZ_PROBATORIA;
+  readonly tiposCompromiso = TIPOS_COMPROMISO.map((valor) => ({ valor, etiqueta: valor }));
+  readonly puedePriorizar = this.capacidades.esDireccion;
 
   /* Tabla de clima social: filtro y orden simple por columna. */
   readonly filtroClima = signal('');
@@ -981,6 +1043,28 @@ export class CompromisoPanelComponent {
   readonly puedeEscribirSeguimiento = this.capacidades.puedeEscribirSeguimiento;
   readonly puedeGenerarIa = this.capacidades.puedeGenerarPropuestaIA;
   readonly puedeAplicarIa = this.capacidades.puedeAplicarPropuestaIA;
+
+  readonly esReapertura = computed(() => {
+    const inicial = this.cabecera().estadoSeguimiento;
+    const actual = this.borradorEstado();
+    return esEstadoTerminal(inicial) && actual !== inicial;
+  });
+
+  readonly requiereConfirmarHitos = computed(
+    () =>
+      this.hitos().length > 0 &&
+      this.borradorEstado() !== this.cabecera().estadoSeguimiento &&
+      !this.borradorAplicarHitos(),
+  );
+
+  readonly fuenteFaltante = computed(() => {
+    const c = this.cabecera();
+    return (
+      requiereFuente(c.clase, c.estadoSeguimiento, c.madurezProbatoria) &&
+      !this.borradorFuenteTexto().trim() &&
+      !this.borradorDocumentoFuenteId().trim()
+    );
+  });
 
   /** Extensiones internas activas por feature flag (migración 115). */
   readonly extEscalamientos = computed(() =>
@@ -1029,6 +1113,11 @@ export class CompromisoPanelComponent {
   readonly busquedaCaso = signal('');
   readonly casoElegido = signal<Caso | null>(null);
   private temporizadorCaso?: ReturnType<typeof setTimeout>;
+
+  /** Tipo de entidad cuyo buscador de vínculo está abierto en la sección Vínculos. */
+  readonly vinculoBuscando = signal<TipoEntidadVinculo | null>(null);
+  /** Filtro local de demandas del caso en el buscador de vínculo. */
+  readonly busquedaDemanda = signal('');
 
   /** Destino del compromiso en el alta (F1: caso, reunión o mesa). */
   readonly destino = signal<DestinoCompromiso>('caso');
@@ -1122,7 +1211,12 @@ export class CompromisoPanelComponent {
   /** Reuniones para el selector de destino del alta. */
   private readonly reunionesRecurso = consulta<readonly ReunionOpcion[]>({
     fuente: () => {
-      if (!this.modoAlta() || this.destino() !== 'reunion') return null;
+      if (
+        !this.modoAlta() ||
+        (this.destino() !== 'reunion' && this.vinculoBuscando() !== 'reunion')
+      ) {
+        return null;
+      }
       return urlConParametros(urlApi('/v1/reuniones'), {
         ...paramsDePagina({ pagina: 1, tamano: 8 }),
         q: this.busquedaReunion(),
@@ -1222,10 +1316,13 @@ export class CompromisoPanelComponent {
 
   private readonly espaciosRecurso = consulta<readonly EspacioDialogo[]>({
     fuente: () => {
-      if (!this.modoAlta() || this.modoEspacio() !== 'existente') return null;
+      const enAlta =
+        this.modoAlta() &&
+        (this.modoEspacio() === 'existente' || this.vinculoBuscando() === 'mesa');
+      if (!enAlta && !this.editandoEspacio()) return null;
       return urlConParametros(urlApi('/v1/commitments/espacios'), {
         ...paramsDePagina({ pagina: 1, tamano: 100 }),
-        q: this.busquedaEspacio(),
+        q: enAlta ? this.busquedaEspacio() : '',
       });
     },
     esquema: (bruto) =>
@@ -1297,6 +1394,135 @@ export class CompromisoPanelComponent {
   readonly compromisosBorrador = signal<readonly FormularioCompromiso[]>([
     formularioVacio(),
   ]);
+
+  /** Demandas del caso filtradas por el texto del buscador de vínculo. */
+  readonly demandasFiltradas = computed(() => {
+    const filtro = this.busquedaDemanda().trim().toLowerCase();
+    if (!filtro) return this.demandasCaso();
+    return this.demandasCaso().filter((demanda) =>
+      this.etiquetaDemandaCaso(demanda).toLowerCase().includes(filtro),
+    );
+  });
+
+  /** Demanda elegida en el alta (compartida por los borradores). */
+  readonly demandaVinculadaAlta = computed<VinculoEntidad | null>(() => {
+    const id = this.compromisosBorrador().find((borrador) => borrador.demandaId)?.demandaId;
+    if (!id) return null;
+    const demanda = this.demandasCaso().find((item) => item.id === id);
+    return {
+      tipo: 'demanda',
+      id,
+      codigo: null,
+      titulo: demanda ? this.etiquetaDemandaCaso(demanda) : null,
+    };
+  });
+
+  /** Vínculos del alta en el orden canónico de la sección. */
+  readonly vinculosAlta = computed<readonly ItemVinculoSeccion[]>(() => {
+    const caso = this.casoElegido();
+    const reunion = this.reunionElegida();
+    const espacio = this.espacioElegido();
+    return [
+      {
+        tipo: 'caso',
+        vinculo: caso
+          ? { tipo: 'caso', id: caso.id, codigo: caso.codigo, titulo: caso.titulo }
+          : null,
+      },
+      {
+        tipo: 'reunion',
+        vinculo: reunion
+          ? { tipo: 'reunion', id: reunion.id, codigo: reunion.codigo, titulo: reunion.titulo }
+          : null,
+      },
+      {
+        tipo: 'mesa',
+        vinculo: espacio
+          ? { tipo: 'mesa', id: espacio.id, codigo: espacio.codigo, titulo: espacio.titulo }
+          : null,
+      },
+      {
+        tipo: 'demanda',
+        vinculo: this.demandaVinculadaAlta(),
+      },
+    ];
+  });
+
+  /** Datos del buscador de entidad abierto desde la sección Vínculos. */
+  readonly buscadorVinculo = computed<{
+    tipo: TipoEntidadVinculo;
+    etiqueta: string;
+    placeholder: string;
+    resultados: readonly OpcionEntidadVinculo[];
+    cargando: boolean;
+    error: string | null;
+  } | null>(() => {
+    const tipo = this.vinculoBuscando();
+    if (!tipo) return null;
+    switch (tipo) {
+      case 'caso':
+        return {
+          tipo,
+          etiqueta: 'Buscar caso',
+          placeholder: 'Buscar caso por código o título',
+          resultados: this.casosEncontrados().map((caso) => ({
+            id: caso.id,
+            codigo: caso.codigo,
+            titulo: caso.titulo,
+            etiqueta: caso.region,
+          })),
+          cargando: this.estadoCasos() === 'cargando' || this.estadoCasos() === 'inactivo',
+          error: this.errorCasos()?.message ?? null,
+        };
+      case 'reunion':
+        return {
+          tipo,
+          etiqueta: 'Buscar reunión',
+          placeholder: 'Buscar reunión por código o título',
+          resultados: this.reunionesEncontradas().map((reunion) => ({
+            id: reunion.id,
+            codigo: reunion.codigo,
+            titulo: reunion.titulo,
+            etiqueta: reunion.fecha ? this.fechaTexto(reunion.fecha) : null,
+          })),
+          cargando:
+            this.estadoReuniones() === 'cargando' || this.estadoReuniones() === 'inactivo',
+          error: this.errorReuniones()?.message ?? null,
+        };
+      case 'mesa':
+        return {
+          tipo,
+          etiqueta: 'Buscar espacio de diálogo',
+          placeholder: 'Buscar espacio por código o nombre',
+          resultados: this.espaciosEncontrados().map((espacio) => ({
+            id: espacio.id,
+            codigo: espacio.codigo,
+            titulo: espacio.titulo,
+            etiqueta: espacio.casoCodigo,
+          })),
+          cargando: this.estadoEspacios() === 'cargando' || this.estadoEspacios() === 'inactivo',
+          error: this.errorEspacios()?.message ?? null,
+        };
+      case 'demanda':
+        return {
+          tipo,
+          etiqueta: 'Buscar demanda',
+          placeholder: 'Buscar demanda del caso',
+          resultados: this.demandasFiltradas().map((demanda) => ({
+            id: demanda.id,
+            codigo: null,
+            titulo: this.etiquetaDemandaCaso(demanda),
+            etiqueta: null,
+          })),
+          cargando:
+            Boolean(this.casoElegido()) &&
+            (this.estadoDemandas() === 'cargando' || this.estadoDemandas() === 'inactivo'),
+          error: this.errorDemandas()?.message ?? null,
+        };
+      default:
+        return null;
+    }
+  });
 
   readonly detalle = this.recurso.valor;
   readonly estadoCarga = this.recurso.estado;
@@ -1548,30 +1774,16 @@ export class CompromisoPanelComponent {
   /** Reunión vinculada (detalle o fila) para la cadena de pertenencia. */
   readonly reunionVinculada = computed<ReunionOpcion | null>(() => {
     const reunion = this.detalle()?.reunion;
-    const c = this.cabecera();
-    if (reunion && (reunion.id || reunion.codigo || reunion.titulo)) {
-      return {
-        id: reunion.id ?? c.reunionId ?? '',
-        codigo: reunion.codigo ?? c.reunionCodigo,
-        titulo: reunion.titulo ?? c.reunionTitulo,
-        fecha: reunion.fecha ?? c.reunionFecha,
-        casoId: reunion.casoId ?? c.reunionCasoId,
-        casoCodigo: reunion.casoCodigo ?? c.reunionCasoCodigo,
-        casoTitulo: reunion.casoTitulo ?? c.reunionCasoTitulo,
-      };
-    }
-    if (c.reunionId || c.reunionCodigo || c.reunionTitulo) {
-      return {
-        id: c.reunionId ?? '',
-        codigo: c.reunionCodigo,
-        titulo: c.reunionTitulo,
-        fecha: c.reunionFecha,
-        casoId: c.reunionCasoId,
-        casoCodigo: c.reunionCasoCodigo,
-        casoTitulo: c.reunionCasoTitulo,
-      };
-    }
-    return null;
+    if (!reunion || (!reunion.id && !reunion.codigo && !reunion.titulo)) return null;
+    return {
+      id: reunion.id ?? '',
+      codigo: reunion.codigo,
+      titulo: reunion.titulo,
+      fecha: reunion.fecha,
+      casoId: null,
+      casoCodigo: null,
+      casoTitulo: null,
+    };
   });
 
   /** Caso de la cadena: el directo o, si falta, el de la reunión. */
@@ -1715,7 +1927,9 @@ export class CompromisoPanelComponent {
       this.puntoFocalAbierto.set(false);
       this.editandoPuntoFocal.set(false);
       this.puntoFocalError.set(null);
-      this.editando.set(false);
+      this.campoEditando.set(null);
+      this.errorCampo.set(null);
+      this.editandoEspacio.set(false);
       this.espacioNuevoAbierto.set(false);
       this.errorEspacio.set(null);
       this.editandoCaso.set(false);
@@ -1808,13 +2022,338 @@ export class CompromisoPanelComponent {
   /* Título editable (PATCH /v1/commitments/{id})                        */
   /* ------------------------------------------------------------------ */
 
-  iniciarEdicion(): void {
-    if (!this.puedeEscribirSeguimiento()) return;
-    this.editando.set(true);
+  private cadenciaValor(c: Compromiso): number {
+    return c.clase === 'accion_sensible'
+      ? (c.cadenciaDias ?? 21)
+      : (c.cadenciaMeses ?? 1);
   }
 
-  cerrarEdicion(): void {
-    this.editando.set(false);
+  iniciarCampo(campo: string): void {
+    const c = this.cabecera();
+    this.errorCampo.set(null);
+    this.campoEditando.set(campo);
+    switch (campo) {
+      case 'priorizado':
+        this.borradorCampo.set(String(c.priorizado));
+        break;
+      case 'cadencia':
+        this.borradorCampo.set(String(this.cadenciaValor(c)));
+        break;
+      case 'unidad':
+        this.borradorCampo.set(c.unidad ?? '');
+        break;
+      case 'tipo':
+        this.borradorCampo.set(c.tipo ?? '');
+        break;
+      case 'madurezProbatoria':
+        this.borradorCampo.set(c.madurezProbatoria ?? '');
+        break;
+      case 'descripcionInicial':
+        this.borradorCampo.set(c.descripcionInicial ?? '');
+        break;
+      case 'descripcionActual':
+        this.borradorCampo.set(c.descripcionActual ?? '');
+        break;
+      case 'estadoSeguimiento':
+        this.borradorEstado.set(c.estadoSeguimiento);
+        this.borradorMotivoReapertura.set('');
+        this.borradorAplicarHitos.set(false);
+        break;
+      case 'fuente':
+        this.borradorFuenteTipo.set(c.fuenteTipo ?? '');
+        this.borradorFuenteTexto.set(c.fuenteActualizacion ?? '');
+        this.borradorDocumentoFuenteId.set(c.documentoFuenteId ?? '');
+        break;
+      case 'clima':
+        this.borradorClima.set(c.climaSocial);
+        this.borradorClimaNota.set(c.climaSocialNota ?? '');
+        break;
+      case 'mesa':
+        this.borradorCampo.set(c.mesaId ?? '');
+        break;
+    }
+  }
+
+  cancelarCampo(): void {
+    this.campoEditando.set(null);
+    this.errorCampo.set(null);
+  }
+
+  async guardarCampo(campo: string): Promise<void> {
+    if (this.guardandoCampo()) return;
+    const c = this.cabecera();
+    const id = c.id;
+    if (!id) return;
+    this.errorCampo.set(null);
+    this.guardandoCampo.set(true);
+    try {
+      switch (campo) {
+        case 'priorizado': {
+          if (!this.puedePriorizar()) return;
+          const valor = this.borradorCampo() === 'true';
+          if (valor === c.priorizado) {
+            this.cancelarCampo();
+            return;
+          }
+          await this.seguimiento.actualizarCanonico(id, {
+            version: c.version,
+            priorizado: valor,
+          });
+          break;
+        }
+        case 'unidad': {
+          if (!this.puedeModificar()) return;
+          const valor = this.borradorCampo().trim();
+          if (!valor) {
+            this.errorCampo.set('La unidad responsable es obligatoria.');
+            return;
+          }
+          if (valor === (c.unidad ?? '')) {
+            this.cancelarCampo();
+            return;
+          }
+          await this.seguimiento.actualizarCanonico(id, {
+            version: c.version,
+            unidad: valor,
+          });
+          break;
+        }
+        case 'tipo': {
+          if (!this.puedeModificar()) return;
+          const valor = this.borradorCampo();
+          if (!(TIPOS_COMPROMISO as readonly string[]).includes(valor)) {
+            this.errorCampo.set('El tipo de compromiso no es válido.');
+            return;
+          }
+          if (valor === c.tipo) {
+            this.cancelarCampo();
+            return;
+          }
+          await this.seguimiento.actualizarCanonico(id, {
+            version: c.version,
+            tipo: valor,
+          });
+          break;
+        }
+        case 'mesa': {
+          if (!this.puedeModificar()) return;
+          const valor = this.borradorCampo() || null;
+          if (valor === (c.mesaId ?? null)) {
+            this.cancelarCampo();
+            return;
+          }
+          await this.seguimiento.actualizarCanonico(id, {
+            version: c.version,
+            mesaId: valor,
+          });
+          break;
+        }
+        case 'cadencia': {
+          if (!this.puedeEscribirSeguimiento()) return;
+          const numero = Number(this.borradorCampo());
+          const esAccion = c.clase === 'accion_sensible';
+          const max = esAccion ? 21 : 10;
+          if (!Number.isInteger(numero) || numero < 1 || numero > max) {
+            this.errorCampo.set(
+              esAccion
+                ? 'La cadencia debe ser un número entero entre 1 y 21 días.'
+                : 'La cadencia debe ser un número entero entre 1 y 10 meses.',
+            );
+            return;
+          }
+          if (numero === this.cadenciaValor(c)) {
+            this.cancelarCampo();
+            return;
+          }
+          await this.seguimiento.actualizar(
+            id,
+            this.cuerpoActualizacion({
+              cadenciaMeses: esAccion ? null : numero,
+              cadenciaDias: esAccion ? numero : null,
+            }),
+          );
+          break;
+        }
+        case 'madurezProbatoria': {
+          if (!this.puedeEscribirSeguimiento()) return;
+          const valor = this.borradorCampo() || null;
+          if (valor === (c.madurezProbatoria ?? null)) {
+            this.cancelarCampo();
+            return;
+          }
+          await this.seguimiento.actualizar(
+            id,
+            this.cuerpoActualizacion({ madurezProbatoria: valor }),
+          );
+          break;
+        }
+        case 'descripcionInicial':
+        case 'descripcionActual': {
+          if (!this.puedeEscribirSeguimiento()) return;
+          const valor = this.borradorCampo().trim();
+          const actual =
+            campo === 'descripcionInicial'
+              ? (c.descripcionInicial ?? '')
+              : (c.descripcionActual ?? '');
+          if (valor === actual) {
+            this.cancelarCampo();
+            return;
+          }
+          await this.seguimiento.actualizar(
+            id,
+            this.cuerpoActualizacion({ [campo]: valor || null }),
+          );
+          break;
+        }
+        case 'estadoSeguimiento': {
+          if (!this.puedeEscribirSeguimiento()) return;
+          const nuevo = this.borradorEstado();
+          if (nuevo === c.estadoSeguimiento) {
+            this.cancelarCampo();
+            return;
+          }
+          if (this.requiereConfirmarHitos()) {
+            this.errorCampo.set(
+              'El compromiso tiene hitos: marque «Aplicar estado a hitos» para cambiar el estado.',
+            );
+            return;
+          }
+          if (this.esReapertura() && !this.borradorMotivoReapertura().trim()) {
+            this.errorCampo.set('Indique el motivo de reapertura del estado terminal.');
+            return;
+          }
+          await this.seguimiento.actualizar(
+            id,
+            this.cuerpoActualizacion({
+              estadoSeguimiento: nuevo,
+              aplicarHitos: this.borradorAplicarHitos(),
+              motivoReapertura: this.borradorMotivoReapertura().trim() || null,
+            }),
+          );
+          break;
+        }
+        case 'fuente': {
+          if (!this.puedeEscribirSeguimiento()) return;
+          const tipo = this.borradorFuenteTipo() || null;
+          const texto = this.borradorFuenteTexto().trim() || null;
+          const doc = this.borradorDocumentoFuenteId().trim() || null;
+          if (
+            tipo === (c.fuenteTipo ?? null) &&
+            texto === (c.fuenteActualizacion ?? null) &&
+            doc === (c.documentoFuenteId ?? null)
+          ) {
+            this.cancelarCampo();
+            return;
+          }
+          await this.seguimiento.actualizar(
+            id,
+            this.cuerpoActualizacion({
+              fuenteTipo: tipo,
+              fuenteActualizacion: texto,
+              documentoFuenteId: doc,
+            }),
+          );
+          break;
+        }
+        case 'clima': {
+          if (!this.puedeEscribirSeguimiento()) return;
+          const clima = this.borradorClima();
+          const nota = this.borradorClimaNota().trim() || null;
+          if (clima === c.climaSocial && nota === (c.climaSocialNota ?? null)) {
+            this.cancelarCampo();
+            return;
+          }
+          await this.seguimiento.actualizar(
+            id,
+            this.cuerpoActualizacion({ climaSocial: clima, climaSocialNota: nota }),
+          );
+          break;
+        }
+        default:
+          return;
+      }
+      this.campoEditando.set(null);
+      this.recargarTodo();
+      this.actualizado.emit();
+    } catch (fallo) {
+      const api = aErrorApi(fallo, 'No se pudo guardar el campo.');
+      if (api.estado === 409 && api.codigo === 'VERSION_CONFLICTO') {
+        this.errorCampo.set(
+          'VERSION_CONFLICTO: el compromiso cambió de versión. Se recargó el detalle.',
+        );
+        this.recargarTodo();
+      } else if (api.estado === 422) {
+        this.errorCampo.set(api.message);
+        this.recargarTodo();
+      } else {
+        this.errorCampo.set(api.message);
+      }
+    } finally {
+      this.guardandoCampo.set(false);
+    }
+  }
+
+  private cuerpoActualizacion(cambios: Partial<CuerpoActualizacion>): CuerpoActualizacion {
+    const c = this.cabecera();
+    const esAccion = c.clase === 'accion_sensible';
+    return {
+      version: c.version,
+      idempotencyKey: nuevoIdempotencyKey(),
+      estadoSeguimiento: c.estadoSeguimiento,
+      titulo: c.titulo ?? null,
+      descripcionInicial: c.descripcionInicial ?? null,
+      descripcionActual: c.descripcionActual ?? null,
+      fuenteTipo: c.fuenteTipo ?? null,
+      fuenteActualizacion: c.fuenteActualizacion ?? null,
+      documentoFuenteId: c.documentoFuenteId ?? null,
+      cadenciaMeses: esAccion ? null : (c.cadenciaMeses ?? null),
+      cadenciaDias: esAccion ? (c.cadenciaDias ?? null) : null,
+      madurezProbatoria: c.madurezProbatoria ?? null,
+      climaSocial: c.climaSocial ?? null,
+      climaSocialNota: c.climaSocialNota ?? null,
+      nota: null,
+      aplicarHitos: false,
+      motivoReapertura: null,
+      ...cambios,
+    };
+  }
+
+  iniciarEdicionEspacio(): void {
+    if (!this.puedeModificar()) return;
+    this.errorCampo.set(null);
+    this.borradorCampo.set(this.cabecera().mesaId ?? '');
+    this.editandoEspacio.set(true);
+  }
+
+  cancelarEdicionEspacio(): void {
+    this.editandoEspacio.set(false);
+    this.errorCampo.set(null);
+  }
+
+  async guardarEspacioVinculado(): Promise<void> {
+    if (this.guardandoCampo()) return;
+    const c = this.cabecera();
+    const id = c.id;
+    if (!id) return;
+    const valor = this.borradorCampo() || null;
+    if (valor === (c.mesaId ?? null)) {
+      this.cancelarEdicionEspacio();
+      return;
+    }
+    this.guardandoCampo.set(true);
+    this.errorCampo.set(null);
+    try {
+      await this.seguimiento.actualizarCanonico(id, { version: c.version, mesaId: valor });
+      this.editandoEspacio.set(false);
+      this.recargarTodo();
+      this.actualizado.emit();
+    } catch (fallo) {
+      const api = aErrorApi(fallo, 'No se pudo guardar el espacio de diálogo.');
+      this.errorCampo.set(api.message);
+      if (api.estado === 409 || api.estado === 422) this.recargarTodo();
+    } finally {
+      this.guardandoCampo.set(false);
+    }
   }
 
   iniciarEdicionTitulo(): void {
@@ -2131,9 +2670,130 @@ export class CompromisoPanelComponent {
     this.editError.set(null);
   }
 
+  /* ------------------------------------------------------------------ */
+  /* Sección Vínculos del alta                                           */
+  /* ------------------------------------------------------------------ */
+
+  abrirBuscadorVinculo(tipo: TipoEntidadVinculo, cambiarDestino = true): void {
+    if (cambiarDestino) {
+      if (tipo === 'caso') {
+        if (this.destino() !== 'mesa' || this.modoEspacio() !== 'nuevo') {
+          this.destino.set('caso');
+        }
+      } else if (tipo === 'reunion') {
+        this.destino.set('reunion');
+      } else if (tipo === 'mesa') {
+        this.destino.set('mesa');
+        this.modoEspacio.set('existente');
+      }
+    } else if (tipo === 'mesa') {
+      this.modoEspacio.set('existente');
+    }
+    if (tipo === 'caso') this.busquedaCaso.set('');
+    if (tipo === 'reunion') this.busquedaReunion.set('');
+    if (tipo === 'mesa') this.busquedaEspacio.set('');
+    if (tipo === 'demanda') this.busquedaDemanda.set('');
+    this.vinculoBuscando.set(tipo);
+    this.editError.set(null);
+  }
+
+  abrirVinculo(item: ItemVinculoSeccion): void {
+    this.abrirBuscadorVinculo(item.tipo, false);
+  }
+
+  cerrarBuscadorVinculo(): void {
+    this.vinculoBuscando.set(null);
+    this.busquedaDemanda.set('');
+  }
+
+  crearEntidad(tipo: TipoEntidadVinculo): void {
+    this.cerrarBuscadorVinculo();
+    void this.router.navigateByUrl(rutaCrearEntidad(tipo));
+  }
+
+  buscarVinculo(texto: string): void {
+    const tipo = this.vinculoBuscando();
+    if (!tipo) return;
+    switch (tipo) {
+      case 'caso':
+        this.buscarCasoTexto(texto);
+        break;
+      case 'reunion':
+        this.buscarReunionTexto(texto);
+        break;
+      case 'mesa':
+        this.busquedaEspacio.set(texto);
+        break;
+      case 'demanda':
+        this.busquedaDemanda.set(texto);
+        break;
+    }
+  }
+
+  elegirVinculo(opcion: OpcionEntidadVinculo): void {
+    const tipo = this.vinculoBuscando();
+    if (!tipo) return;
+    switch (tipo) {
+      case 'caso': {
+        const caso = this.casosEncontrados().find((item) => item.id === opcion.id);
+        if (caso) this.elegirCaso(caso);
+        break;
+      }
+      case 'reunion': {
+        const reunion = this.reunionesEncontradas().find((item) => item.id === opcion.id);
+        if (reunion) this.elegirReunion(reunion);
+        break;
+      }
+      case 'mesa': {
+        const espacio = this.espaciosEncontrados().find((item) => item.id === opcion.id);
+        if (espacio) void this.elegirEspacio(espacio);
+        break;
+      }
+      case 'demanda':
+        this.elegirDemandaVinculo(opcion.id);
+        break;
+    }
+    this.vinculoBuscando.set(null);
+  }
+
+  quitarVinculo(item: ItemVinculoSeccion): void {
+    switch (item.tipo) {
+      case 'caso':
+        this.quitarCaso();
+        break;
+      case 'reunion':
+        this.quitarReunion();
+        if (this.destino() === 'reunion') this.destino.set('caso');
+        break;
+      case 'mesa':
+        this.quitarEspacio();
+        if (this.destino() === 'mesa') this.destino.set('caso');
+        break;
+      case 'demanda':
+        this.quitarDemandaVinculo();
+        break;
+    }
+    if (this.vinculoBuscando() === item.tipo) this.vinculoBuscando.set(null);
+  }
+
+  elegirDemandaVinculo(id: string): void {
+    this.compromisosBorrador.update((lista) =>
+      lista.map((borrador) => ({ ...borrador, demandaId: id })),
+    );
+    this.busquedaDemanda.set('');
+    this.editError.set(null);
+  }
+
+  quitarDemandaVinculo(): void {
+    this.limpiarDemandasBorrador();
+    this.busquedaDemanda.set('');
+  }
+
   buscarReunion(evento: Event): void {
-    const valor = (evento.target as HTMLInputElement).value;
-    this.reunionElegida.set(null);
+    this.buscarReunionTexto((evento.target as HTMLInputElement).value);
+  }
+
+  private buscarReunionTexto(valor: string): void {
     clearTimeout(this.temporizadorReunion);
     this.temporizadorReunion = setTimeout(() => this.busquedaReunion.set(valor), 300);
   }
@@ -2150,8 +2810,10 @@ export class CompromisoPanelComponent {
   }
 
   buscarCaso(evento: Event): void {
-    const valor = (evento.target as HTMLInputElement).value;
-    this.casoElegido.set(null);
+    this.buscarCasoTexto((evento.target as HTMLInputElement).value);
+  }
+
+  private buscarCasoTexto(valor: string): void {
     clearTimeout(this.temporizadorCaso);
     this.temporizadorCaso = setTimeout(() => this.busquedaCaso.set(valor), 300);
   }
@@ -2329,6 +2991,7 @@ export class CompromisoPanelComponent {
     if (modo === 'nuevo') {
       this.espacioElegido.set(null);
       this.busquedaEspacio.set('');
+      if (this.vinculoBuscando() === 'mesa') this.vinculoBuscando.set(null);
     }
   }
 
@@ -2508,7 +3171,12 @@ export class CompromisoPanelComponent {
   /* ------------------------------------------------------------------ */
 
   agregarCompromisoBorrador(): void {
-    this.compromisosBorrador.update((lista) => [...lista, formularioVacio()]);
+    const demandaId =
+      this.compromisosBorrador().find((borrador) => borrador.demandaId)?.demandaId ?? '';
+    this.compromisosBorrador.update((lista) => [
+      ...lista,
+      { ...formularioVacio(), demandaId },
+    ]);
   }
 
   quitarCompromisoBorrador(indice: number): void {
@@ -2603,11 +3271,6 @@ export class CompromisoPanelComponent {
     this.reportesRecurso.recargar();
   }
 
-  alGuardarSeguimiento(): void {
-    this.editando.set(false);
-    this.recargarTodo();
-    this.actualizado.emit();
-  }
 
   alAplicarIa(): void {
     this.recargarTodo();

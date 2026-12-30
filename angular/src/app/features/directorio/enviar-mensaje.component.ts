@@ -92,7 +92,7 @@ import { EnviarMensajeService } from './enviar-mensaje.service';
     /* Sin destinatarios el botón sigue accesible, pero no llama la atención. */
     .enviar-mensaje-fab-vacia {
       border-color: #cfd9e2;
-      background: #fff;
+      background: var(--paper);
       color: #465a6c;
       box-shadow: 0 8px 20px rgb(17 32 45 / 12%);
     }

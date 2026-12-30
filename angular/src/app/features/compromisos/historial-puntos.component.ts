@@ -105,7 +105,7 @@ export type VersionHistorial = {
       padding: 0;
       border: 1px solid #9fb3c8;
       border-radius: 50%;
-      background: #fff;
+      background: var(--paper);
       cursor: pointer;
     }
     .historial-punto.activo {

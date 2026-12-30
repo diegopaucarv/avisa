@@ -183,7 +183,7 @@
   padding: 10px;
   border: 1px solid var(--line);
   border-radius: 8px;
-  background: #fff;
+  background: var(--paper);
 }
 
 .reunion-extraidos {
@@ -286,7 +286,7 @@
   padding: 7px 9px;
   border: 1px solid var(--line);
   border-radius: 6px;
-  background: #fff;
+  background: var(--paper);
   text-align: left;
   cursor: pointer;
   font: inherit;

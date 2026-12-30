@@ -10,7 +10,7 @@
     <header class="drawer-head">
       <div class="caso-panel-cabecera">
         <p class="caso-panel-codigo">Nuevo caso</p>
-        <h2 id="caso-panel-titulo">Alta de caso</h2>
+        <h2 id="caso-panel-titulo">{{ tituloPanel() }}</h2>
       </div>
 
       <button
@@ -91,7 +91,7 @@
 
       <form class="caso-formulario" (submit)="alEnviarFormulario($event)">
         <label class="form-campo">
-          <span>Título</span>
+          <span class="campo-obligatorio">Título</span>
           <input
             id="caso-campo-titulo"
             class="form-input"
@@ -103,7 +103,7 @@
         </label>
 
         <fieldset class="form-field caso-regiones">
-          <legend class="form-label">Regiones</legend>
+          <legend class="form-label campo-obligatorio">Regiones</legend>
           @if (cargandoCatalogos() && regiones().length === 0) {
             <p class="form-hint" role="status">Cargando regiones…</p>
           } @else if (regiones().length === 0) {
@@ -141,6 +141,7 @@
           (elegido)="alElegirTerritorio($event)"
         />
 
+        @if (!esMinimo()) {
         <label class="form-campo">
           <span>Subsector</span>
           <select
@@ -222,6 +223,7 @@
             (input)="campo('fechaInicio', $event)"
           />
         </label>
+        }
 
         <div class="caso-formulario-acciones">
           <button type="submit" class="button-primary" [disabled]="guardando() || verificando()">

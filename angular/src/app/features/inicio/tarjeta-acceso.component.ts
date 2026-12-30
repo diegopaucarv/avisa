@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { IconoComponent } from '../../shared/ui/icono.component';
@@ -8,6 +8,11 @@ import type { AccesoNav } from './navegacion';
  * Tarjeta grande de acceso. Es el mismo componente para los modos del
  * launcher, las tarjetas de cada vista de aterrizaje y los accesos
  * transversales: así todos los botones principales se comportan igual.
+ *
+ * El estilo de tarjeta replica la portada de Directorios: fondo de papel,
+ * borde suave, icono en azul pálido y botón inferior. `compacta` reduce la
+ * altura para las filas del launcher y `tipo` ajusta el texto y el acento
+ * según la intención (nuevo, ver, analizar, extracción masiva o ir).
  */
 @Component({
   selector: 'app-tarjeta-acceso',
@@ -17,8 +22,11 @@ import type { AccesoNav } from './navegacion';
     <a
       class="acceso-card"
       [class.destacada]="destacada()"
+      [class.compacta]="compacta()"
+      [class.tipo-analizar]="acceso().tipo === 'analizar'"
       [routerLink]="acceso().ruta"
-      [attr.aria-label]="'Abrir ' + acceso().etiqueta"
+      [queryParams]="acceso().queryParams ?? {}"
+      [attr.aria-label]="textoBoton() + ' ' + acceso().etiqueta"
     >
       <span class="acceso-icono">
         <app-icono [nombre]="acceso().icono" [tamano]="destacada() ? 26 : 22" />
@@ -30,7 +38,7 @@ import type { AccesoNav } from './navegacion';
         }
       </span>
       <span class="acceso-boton">
-        Abrir
+        {{ textoBoton() }}
         <app-icono nombre="chevron-derecha" [tamano]="13" />
       </span>
     </a>
@@ -49,7 +57,7 @@ import type { AccesoNav } from './navegacion';
       padding: 18px 16px;
       border: 1px solid var(--line);
       border-radius: 10px;
-      background: #fff;
+      background: var(--paper);
       color: inherit;
       text-decoration: none;
       transition:
@@ -61,7 +69,7 @@ import type { AccesoNav } from './navegacion';
     .acceso-card:hover,
     .acceso-card:focus-visible {
       border-color: var(--blue);
-      box-shadow: 0 8px 22px rgba(35, 56, 77, 0.1);
+      box-shadow: 0 8px 22px color-mix(in srgb, var(--ink) 10%, transparent);
       transform: translateY(-1px);
       outline: none;
     }
@@ -69,6 +77,20 @@ import type { AccesoNav } from './navegacion';
     .acceso-card.destacada {
       min-height: 200px;
       padding: 22px 20px;
+    }
+
+    .acceso-card.compacta {
+      min-height: 132px;
+      padding: 14px;
+    }
+
+    .acceso-card.tipo-analizar {
+      border-style: dashed;
+    }
+
+    .acceso-card.tipo-analizar .acceso-icono {
+      background: var(--blue);
+      color: var(--paper);
     }
 
     .acceso-icono {
@@ -79,6 +101,11 @@ import type { AccesoNav } from './navegacion';
       border-radius: 10px;
       background: var(--blue-pale);
       color: var(--blue);
+    }
+
+    .acceso-card.compacta .acceso-icono {
+      width: 36px;
+      height: 36px;
     }
 
     .acceso-card.destacada .acceso-icono {
@@ -94,8 +121,12 @@ import type { AccesoNav } from './navegacion';
     }
 
     .acceso-copy strong {
-      color: #1c2a38;
+      color: var(--ink);
       font: 700 16px/1.25 var(--font-display);
+    }
+
+    .acceso-card.compacta .acceso-copy strong {
+      font-size: 14.5px;
     }
 
     .acceso-card.destacada .acceso-copy strong {
@@ -103,9 +134,13 @@ import type { AccesoNav } from './navegacion';
     }
 
     .acceso-copy span {
-      color: #7b8896;
+      color: var(--muted);
       font-size: 13px;
       line-height: 1.5;
+    }
+
+    .acceso-card.compacta .acceso-copy span {
+      font-size: 12px;
     }
 
     .acceso-boton {
@@ -122,4 +157,20 @@ import type { AccesoNav } from './navegacion';
 export class TarjetaAccesoComponent {
   readonly acceso = input.required<AccesoNav>();
   readonly destacada = input(false);
+  readonly compacta = input(false);
+
+  readonly textoBoton = computed(() => {
+    switch (this.acceso().tipo) {
+      case 'nuevo':
+        return 'Buscar o crear';
+      case 'analizar':
+        return 'Analizar';
+      case 'bulk':
+        return 'Cargar en lote';
+      case 'ir':
+        return 'Ir';
+      default:
+        return 'Abrir';
+    }
+  });
 }

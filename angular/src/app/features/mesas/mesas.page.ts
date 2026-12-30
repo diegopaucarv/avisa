@@ -3,6 +3,7 @@ import {
   Component,
   DestroyRef,
   computed,
+  effect,
   inject,
   signal,
 } from '@angular/core';
@@ -18,6 +19,7 @@ import {
   type Coleccion,
 } from '../../core/http/coleccion';
 import { consulta } from '../../core/http/consulta';
+import { CapacidadesService } from '../../core/permisos/capacidades.service';
 import { IconoComponent } from '../../shared/ui/icono.component';
 import { PaginacionComponent } from '../../shared/ui/paginacion.component';
 import { crearOrdenServidorUrl } from '../../shared/ui/orden-tabla';
@@ -98,6 +100,9 @@ type RespuestaMesas = {
 export class MesasPage {
   private readonly ruta = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly capacidades = inject(CapacidadesService);
+
+  readonly puedeEditar = this.capacidades.puedeEditar;
 
   readonly estados = ESTADOS_VIGENCIA;
   readonly naturalezas = NATURALEZAS;
@@ -113,6 +118,15 @@ export class MesasPage {
   /** Modal canónico de alta/edición de mesa. */
   readonly mesaModalAbierta = signal(false);
   readonly mesaEdicion = signal<MesaFicha | null>(null);
+
+  private readonly registroSolicitado = toSignal(
+    this.ruta.queryParamMap.pipe(map((params) => params.get('registrar'))),
+    { initialValue: null },
+  );
+  readonly tipoSolicitado = toSignal(
+    this.ruta.queryParamMap.pipe(map((params) => params.get('tipo') ?? '')),
+    { initialValue: '' },
+  );
 
   private readonly parametros = toSignal(
     this.ruta.queryParamMap.pipe(
@@ -170,8 +184,20 @@ export class MesasPage {
     },
   });
 
-  readonly mesas = computed(() => this.recurso.valor()?.coleccion.elementos ?? []);
-  readonly total = computed(() => this.recurso.valor()?.coleccion.total ?? 0);
+  readonly mesas = computed(() => {
+    const elementos = this.recurso.valor()?.coleccion.elementos ?? [];
+    const tipo = this.tipoSolicitado().trim().toLowerCase();
+    if (!tipo) return elementos;
+    return elementos.filter(
+      (mesa) =>
+        (mesa.tipoInstrumento ?? '').toLowerCase().includes(tipo) ||
+        mesa.titulo.toLowerCase().includes(tipo),
+    );
+  });
+  readonly total = computed(() => {
+    if (this.tipoSolicitado().trim()) return this.mesas().length;
+    return this.recurso.valor()?.coleccion.total ?? 0;
+  });
   readonly error = this.recurso.error;
 
   readonly cargando = computed(() => {
@@ -224,6 +250,17 @@ export class MesasPage {
   constructor() {
     // Una navegación de búsqueda pendiente no debe ejecutarse tras salir.
     inject(DestroyRef).onDestroy(() => clearTimeout(this.temporizador));
+
+    effect(() => {
+      if (this.registroSolicitado() !== 'mesa') return;
+      if (this.puedeEditar()) this.abrirAltaMesa();
+      void this.router.navigate([], {
+        relativeTo: this.ruta,
+        queryParams: { registrar: null, tipo: null },
+        queryParamsHandling: 'merge',
+        replaceUrl: true,
+      });
+    });
   }
 
   buscar(evento: Event): void {
@@ -285,6 +322,7 @@ export class MesasPage {
   }
 
   abrirAltaMesa(): void {
+    if (!this.puedeEditar()) return;
     this.mesaEdicion.set(null);
     this.mesaModalAbierta.set(true);
   }

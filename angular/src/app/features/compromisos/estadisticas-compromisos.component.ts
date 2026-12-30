@@ -62,7 +62,7 @@ import {
       padding: 10px 12px;
       border: 1px solid var(--line);
       border-radius: 8px;
-      background: #fff;
+      background: var(--paper);
     }
 
     .est-ventana-etiqueta {
@@ -135,7 +135,7 @@ import {
       padding: 14px 16px;
       border: 1px solid var(--line);
       border-radius: 8px;
-      background: #fff;
+      background: var(--paper);
     }
 
     .est-card h3 {

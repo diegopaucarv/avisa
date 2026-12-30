@@ -1,0 +1,81 @@
+.modal-view {
+  gap: 18px;
+}
+
+.modal-view-cabecera {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.modal-view-cabecera h1 {
+  margin: 4px 0 0;
+  font: 700 24px/1.15 var(--font-display);
+  letter-spacing: -0.3px;
+}
+
+.modal-view-cuerpo {
+  width: 100%;
+  max-width: 960px;
+}
+
+.modal-view-estado {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--line, #dbe3ea);
+  border-radius: 10px;
+  background: var(--paper, #fff);
+  color: var(--muted, #5d6d7c);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/*
+ * El modal reutilizado se presenta como contenido de la página: se neutraliza
+ * el velo fijo y el panel se integra al flujo normal del shell.
+ */
+.modal-view .drawer-scrim,
+.modal-view .modal-scrim {
+  position: static !important;
+  inset: auto !important;
+  display: block !important;
+  overflow: visible !important;
+  padding: 0 !important;
+  background: transparent !important;
+  animation: none !important;
+  z-index: auto !important;
+}
+
+.modal-view .drawer,
+.modal-view .modal {
+  position: static !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  height: auto !important;
+  max-height: none !important;
+  margin: 0 !important;
+  border: 1px solid var(--line, #e2e8ee) !important;
+  border-radius: 14px !important;
+  box-shadow: 0 1px 2px rgba(17, 32, 45, 0.04) !important;
+  animation: none !important;
+  overflow: visible !important;
+}
+
+.modal-view .modal-panel-cuerpo {
+  overflow-y: visible !important;
+}
+
+.modal-view .drawer-scrim.is-cerrando,
+.modal-view .modal-scrim.is-cerrando,
+.modal-view .drawer.is-cerrando,
+.modal-view .modal.is-cerrando {
+  animation: none !important;
+}
+
+@media (max-width: 720px) {
+  .modal-view-cabecera h1 {
+    font-size: 20px;
+  }
+}

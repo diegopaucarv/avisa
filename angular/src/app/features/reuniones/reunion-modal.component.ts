@@ -14,7 +14,7 @@ import {
   untracked,
   viewChild,
 } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 
 import { urlApi } from '../../core/config/entorno';
@@ -28,7 +28,20 @@ import { aErrorApi } from '../../core/http/errores';
 import { diaIso, hoyIso } from '../../core/fecha/zona-horaria';
 import type { Caso } from '../../dominio/modelos';
 import { formatearFecha } from '../../shared/formato-fecha';
+import {
+  BuscadorEntidadComponent,
+  type OpcionEntidadVinculo,
+} from '../../shared/ui/buscador-entidad.component';
 import { IconoComponent } from '../../shared/ui/icono.component';
+import {
+  SeccionVinculosComponent,
+  type ItemVinculoSeccion,
+} from '../../shared/ui/seccion-vinculos.component';
+import type {
+  TipoEntidadVinculo,
+  VinculoEntidad,
+} from '../../shared/ui/vinculo-entidad.component';
+import { rutaCrearEntidad } from '../../shared/ui/entidad-emojis';
 import {
   MensajePanelComponent,
   type DestinatarioMensaje,
@@ -156,6 +169,8 @@ function archivoDesdeCache(cache: ArchivoListaCache): File {
     CompromisoPanelComponent,
     MensajePanelComponent,
     ProgramarReunionComponent,
+    SeccionVinculosComponent,
+    BuscadorEntidadComponent,
   ],
   templateUrl: './reunion-modal.component.html',
   styleUrl: './reunion-modal.component.css',
@@ -166,6 +181,7 @@ function archivoDesdeCache(cache: ArchivoListaCache): File {
 })
 export class ReunionModalComponent {
   private readonly http = inject(HttpClient);
+  private readonly router = inject(Router);
   private readonly servicio = inject(ResultadosService);
   private readonly adjuntos = inject(AdjuntosService);
   private readonly borradorServicio = inject(ReunionesBorradorService);
@@ -248,6 +264,58 @@ export class ReunionModalComponent {
     () => this.locales().find((local) => local.id === this.localId()) ?? null,
   );
   readonly regionVisible = computed(() => this.localSeleccionado()?.region ?? this.region());
+
+  /* ----------------------------- Vínculos ----------------------------- */
+
+  readonly buscadorVinculo = signal<TipoEntidadVinculo | null>(null);
+  readonly consultaLocal = signal('');
+
+  readonly vinculoCaso = computed<VinculoEntidad | null>(() => {
+    const codigo = this.casoCodigo().trim();
+    if (!codigo) return null;
+    return { tipo: 'caso', id: codigo, codigo, titulo: this.casoTitulo() || null };
+  });
+
+  readonly vinculoLocal = computed<VinculoEntidad | null>(() => {
+    const id = this.localId().trim();
+    const nombre = this.localNombre().trim();
+    if (!id && !nombre) return null;
+    const local = this.localSeleccionado();
+    return {
+      tipo: 'local',
+      id: id || null,
+      codigo: local?.codigo ?? null,
+      titulo: local?.nombre ?? nombre,
+    };
+  });
+
+  readonly vinculos = computed<readonly ItemVinculoSeccion[]>(() => [
+    { tipo: 'caso', vinculo: this.vinculoCaso() },
+    { tipo: 'local', vinculo: this.vinculoLocal() },
+  ]);
+
+  readonly resultadosCasoVinculo = computed<readonly OpcionEntidadVinculo[]>(() =>
+    this.casosEncontrados().map((caso) => ({
+      id: caso.codigo,
+      codigo: caso.codigo,
+      titulo: caso.titulo,
+    })),
+  );
+
+  readonly resultadosLocalVinculo = computed<readonly OpcionEntidadVinculo[]>(() => {
+    const consulta = normalizarTexto(this.consultaLocal());
+    const locales = this.locales().filter((local) => {
+      if (!consulta) return true;
+      return normalizarTexto(
+        `${local.codigo} ${local.nombre} ${local.distrito ?? ''}`,
+      ).includes(consulta);
+    });
+    return locales.slice(0, 8).map((local) => ({
+      id: local.id,
+      codigo: local.codigo,
+      titulo: local.nombre,
+    }));
+  });
 
   private readonly fichaOriginal = signal<SnapshotFicha | null>(null);
 
@@ -630,13 +698,98 @@ export class ReunionModalComponent {
 
   /* ----------------------------- Ficha UI ---------------------------- */
 
-  seleccionarLocal(evento: Event): void {
-    const id = (evento.target as HTMLSelectElement).value;
-    const local = this.locales().find((item) => item.id === id) ?? null;
+  private fijarLocal(local: LocalDirectorio | null): void {
     this.localId.set(local?.id ?? '');
     this.localNombre.set(local?.nombre ?? '');
     this.region.set(local?.region ?? '');
     this.guardarBorrador();
+  }
+
+  seleccionarLocal(evento: Event): void {
+    const id = (evento.target as HTMLSelectElement).value;
+    this.fijarLocal(this.locales().find((item) => item.id === id) ?? null);
+  }
+
+  /* -------------------------- Vínculos UI --------------------------- */
+
+  alVincular(tipo: TipoEntidadVinculo): void {
+    if (tipo !== 'caso' && tipo !== 'local') return;
+    this.buscadorVinculo.set(tipo);
+    if (tipo === 'caso') {
+      this.casosEncontrados.set([]);
+      this.errorCaso.set(null);
+      this.buscarCasoTexto('');
+      return;
+    }
+    this.consultaLocal.set('');
+  }
+
+  alBuscarCasoVinculo(termino: string): void {
+    this.busquedaCaso.set(termino);
+    if (this.timerCaso) clearTimeout(this.timerCaso);
+    this.timerCaso = setTimeout(() => {
+      this.timerCaso = null;
+      this.buscarCasoTexto(termino);
+    }, 250);
+  }
+
+  elegirCasoVinculo(opcion: OpcionEntidadVinculo): void {
+    const codigo = opcion.codigo ?? opcion.id;
+    const caso = this.casosEncontrados().find((item) => item.codigo === codigo);
+    if (caso) {
+      this.elegirCaso(caso);
+    } else {
+      this.casoCodigo.set(codigo);
+      this.casoTitulo.set(opcion.titulo ?? '');
+      this.guardarBorrador();
+    }
+    this.cerrarBuscadorVinculo();
+  }
+
+  alBuscarLocalVinculo(termino: string): void {
+    this.consultaLocal.set(termino);
+  }
+
+  elegirLocalVinculo(opcion: OpcionEntidadVinculo): void {
+    const local = this.locales().find((item) => item.id === opcion.id) ?? null;
+    if (local) {
+      this.fijarLocal(local);
+    } else {
+      this.localId.set(opcion.id);
+      this.localNombre.set(opcion.titulo ?? opcion.etiqueta ?? '');
+      this.region.set('');
+      this.guardarBorrador();
+    }
+    this.cerrarBuscadorVinculo();
+  }
+
+  alQuitarVinculo(item: ItemVinculoSeccion): void {
+    if (item.tipo === 'caso') {
+      this.quitarCaso();
+    } else if (item.tipo === 'local') {
+      this.fijarLocal(null);
+    }
+  }
+
+  alAbrirVinculo(item: ItemVinculoSeccion): void {
+    if (item.tipo === 'caso') {
+      const codigo = item.vinculo?.codigo ?? item.vinculo?.id;
+      if (codigo) void this.router.navigate(['/casos', codigo]);
+    } else if (item.tipo === 'local') {
+      void this.router.navigate(['/repositorios/directorio/locales']);
+    }
+  }
+
+  cerrarBuscadorVinculo(): void {
+    this.buscadorVinculo.set(null);
+    this.consultaLocal.set('');
+    this.casosEncontrados.set([]);
+    this.errorCaso.set(null);
+  }
+
+  crearEntidad(tipo: TipoEntidadVinculo): void {
+    this.cerrarBuscadorVinculo();
+    void this.router.navigateByUrl(rutaCrearEntidad(tipo));
   }
 
   actualizarFechaInicio(evento: Event): void {

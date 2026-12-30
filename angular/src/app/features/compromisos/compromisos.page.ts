@@ -347,7 +347,7 @@ function isoAyer(): string {
       overflow-y: auto;
       border: 1px solid #dce3e8;
       border-radius: 10px;
-      background: #fff;
+      background: var(--paper);
       box-shadow:
         0 18px 38px -12px rgb(16 38 58 / 30%),
         0 2px 8px rgb(16 38 58 / 8%);
@@ -368,7 +368,7 @@ function isoAyer(): string {
       padding: 0 8px;
       border: 1px solid #e0e5e9;
       border-radius: 6px;
-      background: #fff;
+      background: var(--paper);
     }
     .busqueda-avanzada-panel .filtro-oficina {
       grid-column: 1 / -1;
