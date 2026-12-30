@@ -316,17 +316,6 @@
           <span>Inicio</span>
         </a>
 
-        <a
-          class="side-nav"
-          routerLink="/busqueda"
-          routerLinkActive="selected"
-          aria-keyshortcuts="Control+B Meta+B"
-          title="Búsqueda transversal (Ctrl+B)"
-          (click)="menuAbierto.set(false)"
-        >
-          <app-icono nombre="buscar" [tamano]="17" />
-          <span>Búsqueda transversal</span>
-        </a>
 
         <div class="sidebar-label section-nav-label">MODOS</div>
         <nav aria-label="Modos de trabajo">
@@ -378,6 +367,7 @@
     }
 
     <main class="avisa-main">
+      <app-breadcrumb [items]="migajas()" />
       <router-outlet />
       <footer class="app-footer">
         <span

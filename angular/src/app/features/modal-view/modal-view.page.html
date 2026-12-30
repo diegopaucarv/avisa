@@ -73,6 +73,18 @@
         />
       }
 
+      @case ('organizacion') {
+        <app-actor-panel-alta
+          [naturalezaInicial]="'organizacion'"
+          [tipoInicial]="tipo()"
+          [regionCaso]="region()"
+          [nombreInicial]="nombre()"
+          [cargoInicial]="cargo()"
+          (cerrar)="volver()"
+          (creado)="alGuardar()"
+        />
+      }
+
       @case ('actor') {
         @if (!actorCargado() && !cargandoActor()) {
           <p class="modal-view-estado">
@@ -90,6 +102,21 @@
           (cerrar)="volver()"
           (actualizado)="alGuardar()"
         />
+      }
+
+      @case ('clima') {
+        @if (cargandoClima()) {
+          <p class="modal-view-estado" role="status">Cargando el reporte de clima social…</p>
+        } @else if (errorClima(); as mensaje) {
+          <p class="modal-view-estado" role="alert">{{ mensaje }}</p>
+        } @else {
+          <app-clima-social-crear
+            [regiones]="regionesClima"
+            [documento]="climaCargado()"
+            [contenidoInicial]="climaContenido()"
+            (cerrado)="volver()"
+          />
+        }
       }
 
       @case ('caso') {

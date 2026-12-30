@@ -88,6 +88,55 @@ export function cuerpoCreacionReporte(entrada: EntradaReporteClima): Record<stri
 }
 
 /**
+ * Cuerpo de `PATCH /api/v1/documents/:id` para editar un reporte de clima social.
+ *
+ * `updateDocument` rechaza `fecha: null` y las cadenas vacías en los opcionales,
+ * así que la fecha sólo viaja si tiene valor y los campos vacíos se limpian con
+ * `null` (resumen) o eliminando la clave de `contenido_json`. El contenido previo
+ * se conserva para no perder columnas del legado (`c20`, `c21`, …) al editar.
+ */
+export function cuerpoActualizacionReporte(
+  entrada: EntradaReporteClima,
+  contenidoPrevio: Record<string, unknown> = {},
+): Record<string, unknown> {
+  const cuerpo: Record<string, unknown> = {
+    titulo: entrada.titulo.trim(),
+    tipo: entrada.tipo,
+  };
+
+  const fecha = entrada.fecha?.trim();
+  if (fecha) cuerpo['fecha'] = fecha;
+
+  const resumen = entrada.resumen?.trim();
+  cuerpo['resumen'] = resumen || null;
+
+  const contenido: Record<string, unknown> = { ...contenidoPrevio };
+  const region = entrada.region?.trim();
+  if (region) contenido['region'] = region;
+  else delete contenido['region'];
+
+  const ambito = entrada.ambito?.trim();
+  if (ambito) contenido['ambito'] = ambito;
+  else delete contenido['ambito'];
+
+  if (entrada.nivelRiesgo) contenido['nivelRiesgo'] = entrada.nivelRiesgo;
+  else delete contenido['nivelRiesgo'];
+
+  const observaciones = entrada.contenido?.trim();
+  if (observaciones) contenido['c14'] = observaciones;
+  else delete contenido['c14'];
+
+  const resumenEnContenido = observaciones
+    ? (parsearPlantillaClimaSocial(observaciones)?.resumen.length ?? 0) > 0
+    : false;
+  if (resumen && !resumenEnContenido) contenido['c13'] = resumen;
+  else delete contenido['c13'];
+
+  cuerpo['contenido'] = contenido;
+  return cuerpo;
+}
+
+/**
  * Alta de un reporte de clima social: crea el documento, sube el archivo final
  * y, si se pide, envía el correo institucional.
  *
@@ -102,6 +151,21 @@ export class ClimaSocialCrearService {
   async crearReporte(entrada: EntradaReporteClima): Promise<DocumentoClima> {
     const bruto = await firstValueFrom(
       this.http.post<unknown>(urlApi('/v1/documents'), cuerpoCreacionReporte(entrada)),
+    );
+    return documentoDeRespuesta(bruto);
+  }
+
+  /** `PATCH /api/v1/documents/{id}`: edita metadatos y `contenido_json` del reporte. */
+  async actualizarReporte(
+    id: string,
+    entrada: EntradaReporteClima,
+    contenidoPrevio: Record<string, unknown> = {},
+  ): Promise<DocumentoClima> {
+    const bruto = await firstValueFrom(
+      this.http.patch<unknown>(
+        urlApi(`/v1/documents/${encodeURIComponent(id)}`),
+        cuerpoActualizacionReporte(entrada, contenidoPrevio),
+      ),
     );
     return documentoDeRespuesta(bruto);
   }

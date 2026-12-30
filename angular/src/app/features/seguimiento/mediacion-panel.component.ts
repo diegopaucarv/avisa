@@ -238,7 +238,7 @@ import { SeguimientoService } from './seguimiento.service';
     .mediacion-estado {
       padding: 2px 8px;
       border-radius: 999px;
-      background: #fdf3dc;
+      background: var(--amber-pale);
       color: #8a5a12;
       font-size: 11px;
       font-weight: 700;

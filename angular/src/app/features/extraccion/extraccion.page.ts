@@ -117,12 +117,12 @@ function etiquetaOrigen(origen: OrigenConfig | undefined): string {
     }
 
     .extraccion-badge-ok {
-      background: #e7f4ec;
+      background: var(--green-pale);
       color: #1f6b3a;
     }
 
     .extraccion-badge-pendiente {
-      background: #fdeceb;
+      background: var(--red-pale);
       color: #a3402f;
     }
 

@@ -389,7 +389,7 @@ const FILTROS_INICIALES: FiltrosMatriz = {
     .hoja-tabla th {
       padding: 6px 7px;
       border: 1px solid #c9d3dc;
-      background: #eef2f6;
+      background: var(--canvas);
       color: #33475b;
       font-size: 8.5px;
       font-weight: 700;
@@ -405,7 +405,7 @@ const FILTROS_INICIALES: FiltrosMatriz = {
       vertical-align: top;
     }
     .hoja-tabla tbody tr:nth-child(even) td {
-      background: #f8fafc;
+      background: var(--canvas);
     }
     .hoja-pie {
       margin-top: 14px;

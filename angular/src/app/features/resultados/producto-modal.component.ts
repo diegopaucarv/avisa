@@ -129,7 +129,7 @@ const ESTADOS_PRODUCTO = [
       margin: 0;
       padding: 8px 10px;
       border-radius: 8px;
-      background: #fdeceb;
+      background: var(--red-pale);
       color: #a3402f;
       font-size: 12.5px;
     }

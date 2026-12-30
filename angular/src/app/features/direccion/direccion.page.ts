@@ -181,7 +181,7 @@ function totalDemandas(bruto: unknown): number {
 
     .data-table tfoot td {
       border-top: 1px solid #e6ebef;
-      background: #fafbfc;
+      background: var(--paper);
       color: #465a6c;
       font-weight: 600;
     }

@@ -51,7 +51,7 @@
 
         <div class="form-grid">
           <label class="form-field">
-            <span class="form-label">Canal</span>
+            <span class="form-label campo-obligatorio">Canal</span>
             <select
               class="form-select"
               [value]="fCanal()"
@@ -65,7 +65,7 @@
           </label>
 
           <label class="form-field">
-            <span class="form-label">Destinatario</span>
+            <span class="form-label campo-obligatorio">Destinatario</span>
             <input
               class="form-input"
               type="text"
@@ -111,7 +111,7 @@
           </label>
 
           <label class="form-field">
-            <span class="form-label">Resultado</span>
+            <span class="form-label campo-obligatorio">Resultado</span>
             <input
               class="form-input"
               type="text"
@@ -146,7 +146,7 @@
             @if (fEnviarAhora()) {
               <div class="form-grid">
                 <label class="form-field">
-                  <span class="form-label">Asunto</span>
+                  <span class="form-label campo-obligatorio">Asunto</span>
                   <input
                     class="form-input"
                     type="text"
@@ -157,7 +157,7 @@
                   />
                 </label>
                 <label class="form-field envio-cuerpo">
-                  <span class="form-label">Cuerpo</span>
+                  <span class="form-label campo-obligatorio">Cuerpo</span>
                   <textarea
                     class="form-input"
                     rows="4"

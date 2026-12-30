@@ -753,6 +753,457 @@
             </section>
           }
 
+          @if (mostrarSecciones()) {
+            @if (destinatarios().length || editableSubsecciones()) {
+              <section class="alerta-seccion" aria-labelledby="alerta-destinatarios">
+                <h3 class="alerta-seccion-titulo" id="alerta-destinatarios">
+                  {{ emoji.actores }} Destinatarios
+                </h3>
+                <div class="alerta-seccion-cuerpo">
+                  @if (cargandoDestinatarios()) {
+                    <p class="alerta-vacio" role="status">Cargando destinatarios…</p>
+                  }
+                  @if (errorLecturaDestinatarios(); as errorDest) {
+                    <p class="form-error" role="alert">{{ errorDest }}</p>
+                  }
+                  @if (destinatarios().length) {
+                    <ul>
+                      @for (item of destinatarios(); track item.id) {
+                        <li>
+                          <strong>{{ nombreDestinatario(item) }}</strong>
+                          <span> · {{ etiquetaCanal(item.canal) }}</span>
+                          @if (item.motivo) {
+                            <span> · {{ item.motivo }}</span>
+                          }
+                          @if (item.notificadoEn) {
+                            <span> · Notificado {{ fecha(item.notificadoEn) }}</span>
+                          }
+                          @if (editableSubsecciones()) {
+                            <button type="button" class="link-button" (click)="editarDestinatario(item)">
+                              Editar
+                            </button>
+                            <button
+                              type="button"
+                              class="link-button"
+                              (click)="pedirQuitarDestinatario(item.id)"
+                            >
+                              Eliminar
+                            </button>
+                          }
+                          @if (destinatarioAQuitar() === item.id) {
+                            <p class="form-hint">
+                              ¿Eliminar este destinatario?
+                              <button
+                                type="button"
+                                class="button-secondary"
+                                [disabled]="quitandoDestinatario()"
+                                (click)="confirmarQuitarDestinatario()"
+                              >
+                                {{ quitandoDestinatario() ? 'Eliminando…' : 'Confirmar' }}
+                              </button>
+                              <button
+                                type="button"
+                                class="button-secondary"
+                                [disabled]="quitandoDestinatario()"
+                                (click)="cancelarQuitarDestinatario()"
+                              >
+                                Cancelar
+                              </button>
+                            </p>
+                          }
+                        </li>
+                      }
+                    </ul>
+                  } @else if (!cargandoDestinatarios()) {
+                    <p class="alerta-vacio">Sin destinatarios registrados.</p>
+                  }
+                  @if (editableSubsecciones()) {
+                    <div class="rejilla-dos">
+                      <div class="form-field">
+                        <label class="form-label" for="dest-usuario">Usuario del sistema</label>
+                        <select
+                          id="dest-usuario"
+                          [value]="borradorDestinatario().usuarioId"
+                          (change)="alCambiarDestinatario('usuarioId', $event)"
+                        >
+                          <option value="">— Sin usuario —</option>
+                          @for (usuario of usuariosDestinatario(); track usuario.id) {
+                            <option [value]="usuario.id">{{ usuario.nombre }}</option>
+                          }
+                        </select>
+                      </div>
+                      <div class="form-field">
+                        <label class="form-label" for="dest-cargo">Cargo institucional</label>
+                        <input
+                          id="dest-cargo"
+                          type="text"
+                          maxlength="80"
+                          placeholder="Jefatura de gabinete"
+                          [value]="borradorDestinatario().cargo"
+                          (input)="alCambiarDestinatario('cargo', $event)"
+                        />
+                      </div>
+                    </div>
+                    <p class="form-hint">
+                      Indique un usuario del sistema o un cargo sin cuenta, pero no ambos.
+                    </p>
+                    <div class="rejilla-dos">
+                      <div class="form-field">
+                        <label class="form-label campo-obligatorio" for="dest-canal">Canal</label>
+                        <select
+                          id="dest-canal"
+                          [value]="borradorDestinatario().canal"
+                          (change)="alCambiarDestinatario('canal', $event)"
+                        >
+                          <option value="correo">Correo</option>
+                          <option value="whatsapp">WhatsApp</option>
+                          <option value="sms">SMS</option>
+                        </select>
+                      </div>
+                      <div class="form-field">
+                        <label class="form-label" for="dest-notificado">Notificado en</label>
+                        <input
+                          id="dest-notificado"
+                          type="datetime-local"
+                          [value]="borradorDestinatario().notificadoEn"
+                          (input)="alCambiarDestinatario('notificadoEn', $event)"
+                        />
+                      </div>
+                    </div>
+                    <div class="form-field">
+                      <label class="form-label" for="dest-motivo">Motivo</label>
+                      <input
+                        id="dest-motivo"
+                        type="text"
+                        maxlength="120"
+                        [value]="borradorDestinatario().motivo"
+                        (input)="alCambiarDestinatario('motivo', $event)"
+                      />
+                    </div>
+                    @if (errorDestinatario(); as errorForm) {
+                      <p class="form-error" role="alert">{{ errorForm }}</p>
+                    }
+                    @if (avisoDestinatario(); as avisoDest) {
+                      <p class="form-hint aviso-ok" role="status">{{ avisoDest }}</p>
+                    }
+                    <div class="reporte-acciones">
+                      <button
+                        type="button"
+                        class="button-primary"
+                        [disabled]="guardandoDestinatario()"
+                        (click)="guardarDestinatario()"
+                      >
+                        {{
+                          guardandoDestinatario()
+                            ? 'Guardando…'
+                            : destinatarioEditandoId()
+                              ? 'Actualizar destinatario'
+                              : 'Añadir destinatario'
+                        }}
+                      </button>
+                      @if (destinatarioEditandoId()) {
+                        <button
+                          type="button"
+                          class="button-secondary"
+                          [disabled]="guardandoDestinatario()"
+                          (click)="nuevoDestinatario()"
+                        >
+                          Cancelar edición
+                        </button>
+                      }
+                    </div>
+                  }
+                </div>
+              </section>
+            }
+
+            @if (revisiones().length || editableSubsecciones()) {
+              <section class="alerta-seccion" aria-labelledby="alerta-revision">
+                <h3 class="alerta-seccion-titulo" id="alerta-revision">
+                  {{ emoji.notas }} Revisión
+                </h3>
+                <div class="alerta-seccion-cuerpo">
+                  @if (cargandoRevisiones() && !revisiones().length) {
+                    <p class="alerta-vacio" role="status">Cargando revisiones…</p>
+                  }
+                  @if (revisiones().length) {
+                    <ul>
+                      @for (revision of revisiones(); track revision.id) {
+                        <li>
+                          <span>{{ fecha(revision.createdAt) }}</span>
+                          <span> · {{ revision.usuarioNombre ?? 'Sin identificar' }}</span>
+                          @if (revision.accion) {
+                            <span> · {{ revision.accion }}</span>
+                          }
+                        </li>
+                      }
+                    </ul>
+                  } @else if (!cargandoRevisiones()) {
+                    <p class="alerta-vacio">Sin revisiones registradas.</p>
+                  }
+                  @if (editableSubsecciones()) {
+                    <div class="form-field">
+                      <label class="form-label campo-obligatorio" for="rev-accion">
+                        Registrar acción de revisión
+                      </label>
+                      <textarea
+                        id="rev-accion"
+                        rows="2"
+                        maxlength="255"
+                        placeholder="Validación, observación o acuerdo…"
+                        [value]="borradorRevision()"
+                        (input)="alEscribirRevision($event)"
+                      ></textarea>
+                    </div>
+                    @if (errorRevision(); as errorRev) {
+                      <p class="form-error" role="alert">{{ errorRev }}</p>
+                    }
+                    @if (avisoRevision(); as avisoRev) {
+                      <p class="form-hint aviso-ok" role="status">{{ avisoRev }}</p>
+                    }
+                    <button
+                      type="button"
+                      class="button-secondary"
+                      [disabled]="guardandoRevision()"
+                      (click)="guardarRevision()"
+                    >
+                      {{ guardandoRevision() ? 'Registrando…' : 'Registrar revisión' }}
+                    </button>
+                  }
+                </div>
+              </section>
+            }
+
+            @if (especiesAlerta().length || editableSubsecciones()) {
+              <section class="alerta-seccion" aria-labelledby="alerta-especies">
+                <h3 class="alerta-seccion-titulo" id="alerta-especies">
+                  {{ emoji.ambito }} Especies
+                </h3>
+                <div class="alerta-seccion-cuerpo">
+                  @if (cargandoEspecies()) {
+                    <p class="alerta-vacio" role="status">Cargando especies…</p>
+                  }
+                  @if (especiesAlerta().length) {
+                    <ul>
+                      @for (especie of especiesAlerta(); track especie.id) {
+                        <li>
+                          {{ etiquetaEspecie(especie) }}
+                          @if (especie.ambito) {
+                            <span> · {{ especie.ambito }}</span>
+                          }
+                          @if (editableSubsecciones()) {
+                            <button
+                              type="button"
+                              class="link-button"
+                              [disabled]="quitandoEspecie() === especie.id"
+                              (click)="quitarEspecie(especie.id)"
+                            >
+                              {{ quitandoEspecie() === especie.id ? 'Quitando…' : 'Quitar' }}
+                            </button>
+                          }
+                        </li>
+                      }
+                    </ul>
+                  } @else if (!cargandoEspecies()) {
+                    <p class="alerta-vacio">Sin especies vinculadas.</p>
+                  }
+                  @if (editableSubsecciones()) {
+                    <div class="form-field">
+                      <label class="form-label campo-obligatorio" for="alerta-especie">
+                        Añadir especie
+                      </label>
+                      <select
+                        id="alerta-especie"
+                        [value]="especieSeleccionada()"
+                        (change)="alCambiarEspecie($event)"
+                      >
+                        <option value="">Seleccione una especie</option>
+                        @for (especie of catalogoEspecies(); track especie.id) {
+                          @if (!especieYaVinculada(especie.id)) {
+                            <option [value]="especie.id">{{ etiquetaEspecie(especie) }}</option>
+                          }
+                        }
+                      </select>
+                    </div>
+                    @if (errorEspecie(); as errorEsp) {
+                      <p class="form-error" role="alert">{{ errorEsp }}</p>
+                    }
+                    @if (avisoEspecie(); as avisoEsp) {
+                      <p class="form-hint aviso-ok" role="status">{{ avisoEsp }}</p>
+                    }
+                    <button
+                      type="button"
+                      class="button-secondary"
+                      [disabled]="guardandoEspecie() || !especieSeleccionada()"
+                      (click)="agregarEspecie()"
+                    >
+                      {{ guardandoEspecie() ? 'Vinculando…' : 'Vincular especie' }}
+                    </button>
+                  }
+                </div>
+              </section>
+            }
+
+            @if (derivaciones().length || editableSubsecciones()) {
+              <section class="alerta-seccion" aria-labelledby="alerta-derivaciones">
+                <h3 class="alerta-seccion-titulo" id="alerta-derivaciones">
+                  {{ emoji.acciones }} Derivaciones
+                </h3>
+                <div class="alerta-seccion-cuerpo">
+                  @if (cargandoDerivaciones()) {
+                    <p class="alerta-vacio" role="status">Cargando derivaciones…</p>
+                  }
+                  @if (derivaciones().length) {
+                    <ul>
+                      @for (derivacion of derivaciones(); track derivacion.id) {
+                        <li>
+                          <strong>
+                            {{ derivacion.areaSiglas || derivacion.areaNombre || 'Área' }}
+                          </strong>
+                          <span> · {{ etiquetaEstadoDerivacion(derivacion.estadoAtencion) }}</span>
+                          @if (derivacion.fechaDerivacion) {
+                            <span> · Derivada {{ fecha(derivacion.fechaDerivacion) }}</span>
+                          }
+                          @if (derivacion.fechaLimite) {
+                            <span> · Límite {{ fecha(derivacion.fechaLimite) }}</span>
+                          }
+                          @if (derivacion.fechaAtencion) {
+                            <span> · Atendida {{ fecha(derivacion.fechaAtencion) }}</span>
+                          }
+                          @if (editableSubsecciones()) {
+                            <button type="button" class="link-button" (click)="editarDerivacion(derivacion)">
+                              Editar
+                            </button>
+                            <button
+                              type="button"
+                              class="link-button"
+                              (click)="pedirQuitarDerivacion(derivacion.id)"
+                            >
+                              Eliminar
+                            </button>
+                          }
+                          @if (derivacionAQuitar() === derivacion.id) {
+                            <p class="form-hint">
+                              ¿Eliminar esta derivación?
+                              <button
+                                type="button"
+                                class="button-secondary"
+                                [disabled]="quitandoDerivacion()"
+                                (click)="confirmarQuitarDerivacion()"
+                              >
+                                {{ quitandoDerivacion() ? 'Eliminando…' : 'Confirmar' }}
+                              </button>
+                              <button
+                                type="button"
+                                class="button-secondary"
+                                [disabled]="quitandoDerivacion()"
+                                (click)="cancelarQuitarDerivacion()"
+                              >
+                                Cancelar
+                              </button>
+                            </p>
+                          }
+                        </li>
+                      }
+                    </ul>
+                  } @else if (!cargandoDerivaciones()) {
+                    <p class="alerta-vacio">Sin derivaciones registradas.</p>
+                  }
+                  @if (editableSubsecciones()) {
+                    <div class="rejilla-dos">
+                      <div class="form-field">
+                        <label class="form-label campo-obligatorio" for="deriv-area">
+                          Área de destino
+                        </label>
+                        <select
+                          id="deriv-area"
+                          [value]="borradorDerivacion().areaDestinoId"
+                          (change)="alCambiarDerivacion('areaDestinoId', $event)"
+                        >
+                          <option value="">Seleccione un área</option>
+                          @for (area of areasDerivacion(); track area.id) {
+                            <option [value]="area.id">
+                              {{ area.siglas || area.nombre }}
+                            </option>
+                          }
+                        </select>
+                      </div>
+                      <div class="form-field">
+                        <label class="form-label campo-obligatorio" for="deriv-estado">
+                          Estado de atención
+                        </label>
+                        <select
+                          id="deriv-estado"
+                          [value]="borradorDerivacion().estadoAtencion"
+                          (change)="alCambiarDerivacion('estadoAtencion', $event)"
+                        >
+                          @for (estado of estadosDerivacion(); track estado.valor) {
+                            <option [value]="estado.valor">{{ estado.etiqueta }}</option>
+                          }
+                        </select>
+                      </div>
+                    </div>
+                    <div class="rejilla-dos">
+                      <div class="form-field">
+                        <label class="form-label" for="deriv-limite">Fecha límite</label>
+                        <input
+                          id="deriv-limite"
+                          type="datetime-local"
+                          [value]="borradorDerivacion().fechaLimite"
+                          (input)="alCambiarDerivacion('fechaLimite', $event)"
+                        />
+                      </div>
+                      <div class="form-field">
+                        <label class="form-label" for="deriv-atencion">Fecha de atención</label>
+                        <input
+                          id="deriv-atencion"
+                          type="datetime-local"
+                          [value]="borradorDerivacion().fechaAtencion"
+                          (input)="alCambiarDerivacion('fechaAtencion', $event)"
+                        />
+                      </div>
+                    </div>
+                    <p class="form-hint">
+                      Si no indica fecha límite, se calcula con el SLA de la prioridad.
+                    </p>
+                    @if (errorDerivacion(); as errorDer) {
+                      <p class="form-error" role="alert">{{ errorDer }}</p>
+                    }
+                    @if (avisoDerivacion(); as avisoDer) {
+                      <p class="form-hint aviso-ok" role="status">{{ avisoDer }}</p>
+                    }
+                    <div class="reporte-acciones">
+                      <button
+                        type="button"
+                        class="button-primary"
+                        [disabled]="guardandoDerivacion()"
+                        (click)="guardarDerivacion()"
+                      >
+                        {{
+                          guardandoDerivacion()
+                            ? 'Guardando…'
+                            : derivacionEditandoId()
+                              ? 'Actualizar derivación'
+                              : 'Añadir derivación'
+                        }}
+                      </button>
+                      @if (derivacionEditandoId()) {
+                        <button
+                          type="button"
+                          class="button-secondary"
+                          [disabled]="guardandoDerivacion()"
+                          (click)="nuevaDerivacion()"
+                        >
+                          Cancelar edición
+                        </button>
+                      }
+                    </div>
+                  }
+                </div>
+              </section>
+            }
+          }
+
           <section class="alerta-seccion">
             <app-adjuntos-panel
               entidadTipo="alerta"

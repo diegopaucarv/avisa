@@ -44,6 +44,7 @@ import {
 import { AvisosComponent } from '../../shared/ui/avisos.component';
 import { AvisosService } from '../../shared/ui/avisos.service';
 import { IconoComponent } from '../../shared/ui/icono.component';
+import { BreadcrumbComponent, construirMigajas } from '../../shared/ui/breadcrumb.component';
 
 /**
  * Variante del alta de actor que ofrece el menú «Nuevo»: «Persona» y
@@ -85,6 +86,7 @@ const ENLACES_TRANSVERSALES_NUEVOS: readonly EnlaceNav[] = [
     RouterLink,
     RouterLinkActive,
     IconoComponent,
+    BreadcrumbComponent,
     ActorPanelAltaComponent,
     ImportarPanelComponent,
     AvisosComponent,
@@ -202,7 +204,7 @@ const ENLACES_TRANSVERSALES_NUEVOS: readonly EnlaceNav[] = [
     }
 
     .ambito-opcion[aria-checked='true'] {
-      background: #eaf1fb;
+      background: var(--blue-pale);
       color: #1d427f;
       font-weight: 700;
     }
@@ -470,6 +472,12 @@ export class ShellComponent {
     { initialValue: this.router.url },
   );
 
+  /** Título de la ruta activa (para las migas de pan). */
+  private readonly tituloActual = signal('');
+
+  /** Migas de pan de la vista activa: Inicio > modo > subsección > detalle. */
+  readonly migajas = computed(() => construirMigajas(this.urlActual(), this.tituloActual()));
+
   readonly puedeRegistrar = this.capacidades.puedeEditar;
   readonly registrarAbierto = signal(false);
   readonly importarAbierto = signal(false);
@@ -565,6 +573,7 @@ export class ShellComponent {
       if (typeof dataTitulo === 'string' && dataTitulo) titulo = dataTitulo;
       ruta = ruta.firstChild;
     }
+    this.tituloActual.set(titulo);
     this.title.setTitle(titulo ? `${titulo} · AVISA` : 'AVISA');
   }
 

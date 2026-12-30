@@ -56,7 +56,7 @@ import {
       border: 1px solid #e6b8b0;
       border-left: 4px solid #a3402f;
       border-radius: 8px;
-      background: #fdeceb;
+      background: var(--red-pale);
     }
     .papel-titulo {
       color: #a3402f;

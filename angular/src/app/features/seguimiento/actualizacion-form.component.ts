@@ -669,7 +669,7 @@ function formularioDe(compromiso: CompromisoActualizable, clase: ClaseCompromiso
     .act-publico-aviso {
       padding: 8px 10px;
       border-radius: 8px;
-      background: #f1f5f9;
+      background: var(--canvas);
       color: #334155;
       font-size: 12px;
       line-height: 1.45;
@@ -678,13 +678,13 @@ function formularioDe(compromiso: CompromisoActualizable, clase: ClaseCompromiso
       margin: 0;
       padding: 6px 8px;
       border-radius: 6px;
-      background: #f8fafc;
+      background: var(--canvas);
       color: #475569;
       font-size: 11.5px;
       line-height: 1.45;
     }
     .act-politica-suave {
-      background: #f1f5f9;
+      background: var(--canvas);
       color: #475569;
     }
     .panel-plegable p {
@@ -709,7 +709,7 @@ function formularioDe(compromiso: CompromisoActualizable, clase: ClaseCompromiso
     .act-aviso {
       padding: 6px 8px;
       border-radius: 6px;
-      background: #f1f5f9;
+      background: var(--canvas);
       color: #475569;
     }
     .act-conflicto {

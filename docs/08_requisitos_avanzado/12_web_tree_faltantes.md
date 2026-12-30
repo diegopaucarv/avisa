@@ -11,6 +11,38 @@
 
 ---
 
+## 0. Estado de implementación (2026-12-30)
+
+**Patrones aplicados:** `docs/09_patrones/PATRONES_DISENO_E_INTERACCION.md`.
+
+### P1 — Implementado
+
+| # | Entidad / vista | Implementación |
+|---|---|---|
+| 1 | Alias de actor (`core.actor_alias`) | Sección «Alias» en `actor-panel`; repo `actors.ts`; API `GET/POST /api/v1/actors/:uid/alias` y `PATCH/DELETE /api/v1/actors/:uid/alias/:aliasId` |
+| 2 | Responsables por local (`core.local_responsables`) | Sección «Responsables» en `locales.page`; repo `locales.ts`; API `GET/POST /api/v1/locales/:id/responsables` y `PATCH/DELETE .../:responsableId` |
+| 3 | Asistencia a eventos (`core.evento_asistencia`) | Sección «Asistencia» en `evento-panel`; repo `eventos.ts`; API `GET/POST /api/v1/eventos/:id/asistencia` y `PATCH/DELETE .../:actorUid` |
+| 4 | Actores del documento (`core.documento_actores`) | Sección «Actores» en `documento-panel`; repo `documents.ts`; API `GET/POST /api/v1/documents/:id/actores` y `PATCH/DELETE .../:actorUid` |
+| 5 | Evidencias de demanda (`core.demandas_evidencias`) | Sección «Evidencias» en `demanda-panel`; repo `demandas.ts`; API `GET/POST /api/v1/demandas/:id/evidencias` y `PATCH/DELETE .../:evidenciaId` |
+| 6 | Alerta: destinatarios, revisión, especies, derivaciones | Secciones en `alerta-panel`; repo `alerts.ts`; API `GET/POST/PATCH/DELETE /api/v1/alerts/:id/{destinatarios,revision,especies,derivaciones}` |
+| 7 | Caso: nudos críticos y plan de acciones | Secciones en `caso-detalle`; repo `cases.ts`; API `GET/POST/PATCH/DELETE /api/v1/cases/:code/{nudos,plan-acciones}` |
+| 8 | Clima social: vista de modal y edición | Rutas `/productos/clima-social/nueva` y `/productos/clima-social/:id` (`ModalViewPage` entidad `clima`); edición en `clima-social-crear` |
+| 9 | Organización: vista de modal | Ruta `/repositorios/directorio/organizaciones/nueva` (`ModalViewPage` entidad `organizacion`); `RUTA_CREAR_ENTIDAD.organizacion` actualizada |
+| 10 | Evento: página propia | Ruta `/repositorios/eventos` (`EventosPage`); redirect `/eventos` |
+| — | Popup indeseable `window.prompt` en adjuntos | Reemplazado por `app-anular-panel` en `shared/ui/adjuntos-panel.component.*` |
+
+### P2 — Pendiente de implementar
+
+- Vistas propias de subentidades de compromiso: hito, actualización, escalamiento, mediación, sensemaking, vínculos, percepción, sesión de mediación, devolución a actores.
+- Secciones/bloques en Compromiso: conflictos, propuestas, IA, PIP, formularios, reportes de avance.
+- Página de administración de `core.feature_flags`.
+- Página/sección de `core.medios`.
+- Secciones de `core.consulta_reniec` y `core.acuerdo_ospa_sni` en Actor (cuando se reactive PII).
+- Sección de `core.proceso_instancia` en Caso/Alerta.
+- `core.alerta_destinatario`/`alerta_revision`/`alerta_especies`/`derivaciones_alerta` ya tienen secciones (P1.6); queda su edición avanzada si se requiere.
+
+---
+
 ## 1. Entidades sin representación alguna (ni página, ni modal, ni parte de modal)
 
 | Entidad / tabla | Evidencia | Propuesta de web tree |
@@ -76,25 +108,25 @@
 
 ## 4. Entidades útiles para añadir al web tree (prioridad)
 
-### P1 — Representación faltante o vista propia
-1. **Alias de actor** (`core.actor_alias`) — sección en Actor.
-2. **Responsables por local** (`core.local_responsables`) — sección en Local.
-3. **Asistencia a eventos** (`core.evento_asistencia`) — sección en Evento.
-4. **Actores del documento** (`core.documento_actores`) — sección en Documento.
-5. **Evidencias de demanda** (`core.demandas_evidencias`) — sección en Demanda.
-6. **Alerta: destinatarios, revisión, especies, derivaciones** — secciones en Alerta.
-7. **Caso: nudos críticos y plan de acciones** — secciones en Caso.
-8. **Clima social**: vista de modal (`/productos/clima-social/nueva`) y edición.
-9. **Organización**: vista de modal (`/repositorios/directorio/organizaciones/nueva`).
-10. **Evento**: página propia (`/repositorios/eventos`).
+### P1 — Representación faltante o vista propia (✅ implementado 2026-12-30)
+1. ✅ **Alias de actor** (`core.actor_alias`) — sección en Actor.
+2. ✅ **Responsables por local** (`core.local_responsables`) — sección en Local.
+3. ✅ **Asistencia a eventos** (`core.evento_asistencia`) — sección en Evento.
+4. ✅ **Actores del documento** (`core.documento_actores`) — sección en Documento.
+5. ✅ **Evidencias de demanda** (`core.demandas_evidencias`) — sección en Demanda.
+6. ✅ **Alerta: destinatarios, revisión, especies, derivaciones** — secciones en Alerta.
+7. ✅ **Caso: nudos críticos y plan de acciones** — secciones en Caso.
+8. ✅ **Clima social**: vista de modal (`/productos/clima-social/nueva`) y edición.
+9. ✅ **Organización**: vista de modal (`/repositorios/directorio/organizaciones/nueva`).
+10. ✅ **Evento**: página propia (`/repositorios/eventos`).
 
-### P2 — Subentidades de compromiso y administración
-11. **Hito, actualización, escalamiento, mediación, sensemaking, vínculos, percepción, sesión, devolución** — vistas propias si se requiere abrirlas directamente.
-12. **Compromiso: conflictos, propuestas, IA, PIP, formularios, reportes de avance** — secciones/bloques en el modal.
-13. **Feature flags** — página de administración.
-14. **Medios** — página/sección.
-15. **Consulta RENIEC / acuerdo OSPA/SNI** — secciones en Actor (cuando se reactive PII).
-16. **Proceso instancia** — sección en Caso/Alerta.
+### P2 — Subentidades de compromiso y administración (⏳ pendiente)
+11. ⏳ **Hito, actualización, escalamiento, mediación, sensemaking, vínculos, percepción, sesión, devolución** — vistas propias si se requiere abrirlas directamente.
+12. ⏳ **Compromiso: conflictos, propuestas, IA, PIP, formularios, reportes de avance** — secciones/bloques en el modal.
+13. ⏳ **Feature flags** — página de administración.
+14. ⏳ **Medios** — página/sección.
+15. ⏳ **Consulta RENIEC / acuerdo OSPA/SNI** — secciones en Actor (cuando se reactive PII).
+16. ⏳ **Proceso instancia** — sección en Caso/Alerta.
 
 ---
 

@@ -219,15 +219,15 @@ import { SeguimientoService } from '../seguimiento/seguimiento.service';
       font-weight: 500;
     }
     .tendencia-riesgo-aumento {
-      background: #fdeceb;
+      background: var(--red-pale);
       color: #a3402f;
     }
     .tendencia-riesgo-descenso {
-      background: #e7f4ec;
+      background: var(--green-pale);
       color: #1f6b3a;
     }
     .tendencia-riesgo-estable {
-      background: #fdf3dc;
+      background: var(--amber-pale);
       color: #8a5a12;
     }
     .tendencia-riesgo-sin-datos {
@@ -294,15 +294,15 @@ import { SeguimientoService } from '../seguimiento/seguimiento.service';
       font-weight: 700;
     }
     .riesgo-alto {
-      background: #fdeceb;
+      background: var(--red-pale);
       color: #a3402f;
     }
     .riesgo-medio {
-      background: #fdf3dc;
+      background: var(--amber-pale);
       color: #8a5a12;
     }
     .riesgo-bajo {
-      background: #e7f4ec;
+      background: var(--green-pale);
       color: #1f6b3a;
     }
     .riesgo-sin-dato {
@@ -317,7 +317,7 @@ import { SeguimientoService } from '../seguimiento/seguimiento.service';
       padding: 10px;
       border: 1px solid var(--line, #dbe3ea);
       border-radius: 8px;
-      background: #fbfcfd;
+      background: var(--paper);
     }
     .clima-vinculo-form h4 {
       margin: 0;
@@ -337,7 +337,7 @@ import { SeguimientoService } from '../seguimiento/seguimiento.service';
     }
     .clima-reporte-opcion:hover {
       border-color: var(--blue, #2f6fb0);
-      background: #fafcfe;
+      background: var(--paper);
     }
     .clima-reporte-titulo-texto {
       color: var(--muted, #5d6d7c);

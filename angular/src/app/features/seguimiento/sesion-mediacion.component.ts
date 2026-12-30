@@ -565,13 +565,13 @@ function consentimientoVacio(): ConsentimientoArea {
       padding: 8px 10px;
       border: 1px solid #e6b8b0;
       border-radius: 8px;
-      background: #fdeceb;
+      background: var(--red-pale);
       color: #a3402f;
       font-size: 12px;
     }
     .participacion-ok {
       border-color: #b9dcc6;
-      background: #e7f4ec;
+      background: var(--green-pale);
       color: #1f6b3a;
     }
     .participacion small {
@@ -673,15 +673,15 @@ function consentimientoVacio(): ConsentimientoArea {
       font-weight: 700;
     }
     .consentimiento-confirmado {
-      background: #e7f4ec;
+      background: var(--green-pale);
       color: #1f6b3a;
     }
     .consentimiento-reservas {
-      background: #fdf3dc;
+      background: var(--amber-pale);
       color: #8a5a12;
     }
     .consentimiento-rechazado {
-      background: #fdeceb;
+      background: var(--red-pale);
       color: #a3402f;
     }
     .consentimiento-pendiente {

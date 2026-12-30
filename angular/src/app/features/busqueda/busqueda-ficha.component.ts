@@ -168,7 +168,7 @@ import type { ResultadoEnlazado } from './busqueda.mapeo';
     }
 
     .panel-entidad {
-      background: #f0f3f5;
+      background: var(--canvas);
       color: #657684;
     }
 

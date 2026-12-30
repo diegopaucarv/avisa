@@ -1,3 +1,4 @@
+import { HttpClient } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -12,9 +13,15 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
+import { urlApi } from '../../core/config/entorno';
+import { consulta } from '../../core/http/consulta';
+import { aErrorApi } from '../../core/http/errores';
+import { CapacidadesService } from '../../core/permisos/capacidades.service';
 import { type EventoCaso, esRegistro, leer, lista, texto } from '../../dominio/mapeo';
 import { IconoComponent } from '../../shared/ui/icono.component';
+import { ModalPanelComponent } from '../../shared/ui/modal-panel.component';
 import { salirModal } from '../../shared/ui/modal-salida';
 
 /** Opción del catálogo `core.cat_tipos_hecho` tal como la expone `/api/v1/catalogs`. */
@@ -74,6 +81,59 @@ type BorradorEvento = {
 
 type CampoBorrador = keyof BorradorEvento;
 
+/** Fila de `core.evento_asistencia` tal como la expone la API. */
+export type AsistenciaEventoItem = {
+  eventoCanonicoId: string;
+  actorUid: string;
+  actorNombre: string | null;
+  asistio: boolean;
+  organizacionId: string | null;
+  cargo: string | null;
+  nombreOriginal: string | null;
+  dni: string | null;
+  fuente: string | null;
+  creadoEn: string;
+};
+
+type AsistenciaFormulario = {
+  actorUid: string;
+  asistio: boolean;
+  organizacionId: string;
+  cargo: string;
+  nombreOriginal: string;
+  dni: string;
+  fuente: string;
+};
+
+function aAsistenciaEvento(bruto: unknown): AsistenciaEventoItem | null {
+  if (!esRegistro(bruto)) return null;
+  const actorUid = texto(bruto, ['actorUid', 'actor_uid']);
+  if (!actorUid) return null;
+  return {
+    eventoCanonicoId: texto(bruto, ['eventoCanonicoId', 'evento_canonico_id']) ?? '',
+    actorUid,
+    actorNombre: texto(bruto, ['actorNombre', 'actor_nombre', 'nombre']),
+    asistio: bruto['asistio'] === true,
+    organizacionId: texto(bruto, ['organizacionId', 'organizacion_id']),
+    cargo: texto(bruto, ['cargo']),
+    nombreOriginal: texto(bruto, ['nombreOriginal', 'nombre_original']),
+    dni: texto(bruto, ['dni']),
+    fuente: texto(bruto, ['fuente']),
+    creadoEn: texto(bruto, ['creadoEn', 'creado_en']) ?? '',
+  };
+}
+
+function aAsistenciaDeEvento(bruto: unknown): AsistenciaEventoItem[] {
+  const filas = Array.isArray(bruto)
+    ? bruto
+    : esRegistro(bruto)
+      ? lista(bruto, ['asistentes', 'items'])
+      : [];
+  return filas
+    .map(aAsistenciaEvento)
+    .filter((item): item is AsistenciaEventoItem => item !== null);
+}
+
 /**
  * Panel lateral de un hecho de la cronología.
  *
@@ -85,7 +145,7 @@ type CampoBorrador = keyof BorradorEvento;
  */
 @Component({
   selector: 'app-evento-panel',
-  imports: [IconoComponent],
+  imports: [IconoComponent, ModalPanelComponent],
   templateUrl: './evento-panel.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
@@ -133,10 +193,136 @@ type CampoBorrador = keyof BorradorEvento;
       gap: 8px;
       margin-top: 2px;
     }
+
+    .asistencia-seccion {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+    }
+
+    .asistencia-cabecera {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .asistencia-cabecera h3 {
+      margin: 0;
+      color: var(--ink-2);
+      font: 700 12px var(--font-display);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .asistencia-anadir {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .asistencia-lista {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .asistencia-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .asistencia-item:first-child {
+      border-top: 0;
+      padding-top: 0;
+    }
+
+    .asistencia-texto {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .asistencia-nombre {
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      overflow-wrap: anywhere;
+    }
+
+    .asistencia-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 8px;
+      color: var(--muted);
+      font-size: 12px;
+      overflow-wrap: anywhere;
+    }
+
+    .asistencia-acciones {
+      display: flex;
+      flex: none;
+      gap: 4px;
+    }
+
+    .asistencia-form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .asistencia-form label {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      color: var(--ink-2);
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .asistencia-form input:not([type='checkbox']),
+    .asistencia-form select {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--paper);
+      color: var(--ink);
+      font: inherit;
+      font-weight: 400;
+    }
+
+    .asistencia-check {
+      flex-direction: row !important;
+      align-items: center;
+      gap: 8px !important;
+      font-weight: 500;
+    }
+
+    .asistencia-confirmar-texto {
+      margin: 0;
+      color: var(--ink-2);
+      font-size: 13px;
+      line-height: 1.5;
+    }
   `,
 })
 export class EventoPanelComponent {
   readonly evento = input<EventoCaso | null>(null);
+  /** `evento_canonico_id` de `core.evento` para la sección de asistencia. */
+  readonly eventoCanonicoId = input<string | null>(null);
   readonly tipos = input<readonly OpcionTipoHecho[]>([]);
   readonly cargandoTipos = input(false);
   readonly codigoCaso = input<string>('');
@@ -179,6 +365,63 @@ export class EventoPanelComponent {
 
   private readonly panel = viewChild<ElementRef<HTMLElement>>('panel');
   private readonly destruccion = inject(DestroyRef);
+  private readonly http = inject(HttpClient);
+  private readonly capacidades = inject(CapacidadesService);
+
+  /* ------------------------------------------------------------------ */
+  /* Asistencia al evento (`core.evento_asistencia`)                      */
+  /* ------------------------------------------------------------------ */
+
+  readonly puedeEliminarAsistencia = computed(() => this.capacidades.puedeEliminar());
+  readonly puedeVerPiiAsistencia = computed(() => this.capacidades.puedeVerPii());
+
+  readonly idEventoAsistencia = computed(
+    () => this.eventoCanonicoId()?.trim() || this.evento()?.id || null,
+  );
+
+  private readonly asistenciaConsulta = consulta<AsistenciaEventoItem[]>({
+    fuente: () => {
+      const id = this.idEventoAsistencia();
+      return id ? urlApi(`/v1/eventos/${encodeURIComponent(id)}/asistencia`) : null;
+    },
+    esquema: aAsistenciaDeEvento,
+  });
+
+  readonly asistentes = computed(() => this.asistenciaConsulta.valor() ?? []);
+  readonly asistenciaCargando = computed(
+    () => this.asistenciaConsulta.estado() === 'cargando',
+  );
+  readonly asistenciaError = computed(
+    () => this.asistenciaConsulta.error()?.message ?? null,
+  );
+  readonly asistenciaDisponible = computed(
+    () =>
+      this.asistenciaConsulta.estado() === 'listo' ||
+      this.asistenciaConsulta.estado() === 'cargando',
+  );
+  readonly mostrarAsistencia = computed(
+    () =>
+      this.asistenciaDisponible() &&
+      (this.asistentes().length > 0 || this.puedeModificar()),
+  );
+
+  readonly asistenciaModalAbierto = signal(false);
+  readonly asistenciaEditando = signal<AsistenciaEventoItem | null>(null);
+  readonly asistenciaForm = signal<AsistenciaFormulario>({
+    actorUid: '',
+    asistio: true,
+    organizacionId: '',
+    cargo: '',
+    nombreOriginal: '',
+    dni: '',
+    fuente: '',
+  });
+  readonly asistenciaGuardando = signal(false);
+  readonly asistenciaErrorForm = signal<string | null>(null);
+
+  readonly asistenciaAEliminar = signal<AsistenciaEventoItem | null>(null);
+  readonly asistenciaEliminando = signal(false);
+  readonly asistenciaErrorEliminar = signal<string | null>(null);
 
   /** Elemento que tenía el foco al abrir, para devolvérselo al cerrar. */
   private readonly focoPrevio =
@@ -191,6 +434,8 @@ export class EventoPanelComponent {
     // guarda por cambios escritos.
     const alEscape = (evento: KeyboardEvent): void => {
       if (evento.key !== 'Escape') return;
+      // Un modal de asistencia encima gestiona su propio Escape.
+      if (this.asistenciaModalAbierto() || this.asistenciaAEliminar()) return;
       evento.preventDefault();
       this.cerrarConSalida();
     };
@@ -211,6 +456,9 @@ export class EventoPanelComponent {
         evidencia: evento?.evidencia ?? '',
         critico: evento?.critico ?? false,
       });
+      this.asistenciaModalAbierto.set(false);
+      this.asistenciaEditando.set(null);
+      this.asistenciaAEliminar.set(null);
     });
   }
 
@@ -277,6 +525,160 @@ export class EventoPanelComponent {
 
   alTecla(evento: KeyboardEvent): void {
     if (evento.key === 'Tab') this.atraparFoco(evento);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Asistencia al evento (`core.evento_asistencia`)                      */
+  /* ------------------------------------------------------------------ */
+
+  abrirNuevaAsistencia(): void {
+    if (!this.puedeModificar()) return;
+    this.asistenciaEditando.set(null);
+    this.asistenciaForm.set({
+      actorUid: '',
+      asistio: true,
+      organizacionId: '',
+      cargo: '',
+      nombreOriginal: '',
+      dni: '',
+      fuente: '',
+    });
+    this.asistenciaErrorForm.set(null);
+    this.asistenciaModalAbierto.set(true);
+  }
+
+  abrirEditarAsistencia(item: AsistenciaEventoItem): void {
+    if (!this.puedeModificar()) return;
+    this.asistenciaEditando.set(item);
+    this.asistenciaForm.set({
+      actorUid: item.actorUid,
+      asistio: item.asistio,
+      organizacionId: item.organizacionId ?? '',
+      cargo: item.cargo ?? '',
+      nombreOriginal: item.nombreOriginal ?? '',
+      dni: item.dni ?? '',
+      fuente: item.fuente ?? '',
+    });
+    this.asistenciaErrorForm.set(null);
+    this.asistenciaModalAbierto.set(true);
+  }
+
+  cerrarAsistenciaModal(): void {
+    if (this.asistenciaGuardando()) return;
+    this.asistenciaModalAbierto.set(false);
+    this.asistenciaErrorForm.set(null);
+  }
+
+  actualizarAsistenciaCampo(
+    campo: 'actorUid' | 'organizacionId' | 'cargo' | 'nombreOriginal' | 'dni' | 'fuente',
+    evento: Event,
+  ): void {
+    const valor = (evento.target as HTMLInputElement).value;
+    this.asistenciaForm.update((actual) => ({ ...actual, [campo]: valor }));
+  }
+
+  actualizarAsistenciaAsistio(evento: Event): void {
+    this.asistenciaForm.update((actual) => ({
+      ...actual,
+      asistio: (evento.target as HTMLInputElement).checked,
+    }));
+  }
+
+  guardarAsistencia(evento: Event): void {
+    evento.preventDefault();
+    const idEvento = this.idEventoAsistencia();
+    if (!idEvento || !this.puedeModificar() || this.asistenciaGuardando()) return;
+
+    const form = this.asistenciaForm();
+    const actorUid = form.actorUid.trim();
+    if (!actorUid) {
+      this.asistenciaErrorForm.set('El actor es obligatorio.');
+      return;
+    }
+
+    const payload: Record<string, unknown> = {
+      asistio: form.asistio,
+      organizacionId: form.organizacionId.trim() || null,
+      cargo: form.cargo.trim() || null,
+      nombreOriginal: form.nombreOriginal.trim() || null,
+      dni: form.dni.trim() || null,
+      fuente: form.fuente.trim() || null,
+    };
+    const actual = this.asistenciaEditando();
+    if (!actual) payload['actorUid'] = actorUid;
+
+    const url = actual
+      ? urlApi(
+          `/v1/eventos/${encodeURIComponent(idEvento)}/asistencia/${encodeURIComponent(actual.actorUid)}`,
+        )
+      : urlApi(`/v1/eventos/${encodeURIComponent(idEvento)}/asistencia`);
+    const peticion = actual
+      ? this.http.patch<unknown>(url, payload)
+      : this.http.post<unknown>(url, payload);
+
+    this.asistenciaGuardando.set(true);
+    this.asistenciaErrorForm.set(null);
+    peticion.pipe(takeUntilDestroyed(this.destruccion)).subscribe({
+      next: () => {
+        this.asistenciaGuardando.set(false);
+        this.asistenciaModalAbierto.set(false);
+        this.asistenciaConsulta.recargar();
+      },
+      error: (fallo: unknown) => {
+        this.asistenciaGuardando.set(false);
+        this.asistenciaErrorForm.set(
+          aErrorApi(fallo, 'No se pudo guardar la asistencia.').message,
+        );
+      },
+    });
+  }
+
+  solicitarEliminarAsistencia(item: AsistenciaEventoItem): void {
+    if (!this.puedeEliminarAsistencia()) return;
+    this.asistenciaAEliminar.set(item);
+    this.asistenciaErrorEliminar.set(null);
+  }
+
+  cancelarEliminarAsistencia(): void {
+    if (this.asistenciaEliminando()) return;
+    this.asistenciaAEliminar.set(null);
+    this.asistenciaErrorEliminar.set(null);
+  }
+
+  confirmarEliminarAsistencia(): void {
+    const idEvento = this.idEventoAsistencia();
+    const item = this.asistenciaAEliminar();
+    if (
+      !idEvento ||
+      !item ||
+      !this.puedeEliminarAsistencia() ||
+      this.asistenciaEliminando()
+    ) {
+      return;
+    }
+
+    this.asistenciaEliminando.set(true);
+    this.asistenciaErrorEliminar.set(null);
+    this.http
+      .delete<unknown>(
+        urlApi(
+          `/v1/eventos/${encodeURIComponent(idEvento)}/asistencia/${encodeURIComponent(item.actorUid)}`,
+        ),
+      )
+      .pipe(takeUntilDestroyed(this.destruccion))
+      .subscribe({
+        next: () => {
+          this.asistenciaEliminando.set(false);
+          this.asistenciaAEliminar.set(null);
+          this.asistenciaConsulta.recargar();
+        },
+        error: (fallo: unknown) => {
+          this.asistenciaEliminando.set(false);
+          this.asistenciaErrorEliminar.set(
+            aErrorApi(fallo, 'No se pudo quitar el asistente.').message,
+          );
+        },
+      });
   }
 
   /** El clic fuera cierra; arrastrar dentro del contenido no. */

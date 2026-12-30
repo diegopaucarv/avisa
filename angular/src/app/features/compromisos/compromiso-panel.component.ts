@@ -456,7 +456,7 @@ const COMPROMISO_VACIO: Compromiso = aCompromiso({});
       padding: 8px 10px;
       border: 1px solid #e2e8f0;
       border-radius: 6px;
-      background: #f8fafc;
+      background: var(--canvas);
       color: #475569;
       font-size: 12.5px;
       line-height: 1.45;
@@ -467,7 +467,7 @@ const COMPROMISO_VACIO: Compromiso = aCompromiso({});
       padding: 1px 8px;
       border: 1px solid #f0d9b5;
       border-radius: 999px;
-      background: var(--amber-pale, #fff4e2);
+      background: var(--amber-pale, var(--amber-pale));
       color: var(--amber, #aa6a11);
       font-size: 11px;
       font-weight: 700;
@@ -612,7 +612,7 @@ const COMPROMISO_VACIO: Compromiso = aCompromiso({});
       cursor: pointer;
     }
     .panel-hito-toggle:hover {
-      background: #eaf1fb;
+      background: var(--blue-pale);
     }
     .panel-hito-toggle:focus-visible {
       outline: 2px solid #2455a2;
@@ -716,7 +716,7 @@ const COMPROMISO_VACIO: Compromiso = aCompromiso({});
     }
     .panel-caso-opcion:hover {
       border-color: var(--blue);
-      background: #fafcfe;
+      background: var(--paper);
     }
     .panel-caso-codigo {
       color: var(--ink);
@@ -743,7 +743,7 @@ const COMPROMISO_VACIO: Compromiso = aCompromiso({});
       padding: 8px 10px;
       border: 1px solid var(--line);
       border-radius: 6px;
-      background: #fbfcfd;
+      background: var(--paper);
     }
     .panel-caso-elegido-copia {
       display: flex;
@@ -762,7 +762,7 @@ const COMPROMISO_VACIO: Compromiso = aCompromiso({});
       padding: 10px;
       border: 1px solid var(--line);
       border-radius: 8px;
-      background: #fbfcfd;
+      background: var(--paper);
     }
     .panel-caso-edicion h4 {
       margin: 0;
@@ -851,7 +851,7 @@ const COMPROMISO_VACIO: Compromiso = aCompromiso({});
       padding: 8px 10px;
       border: 1px solid var(--line);
       border-radius: 6px;
-      background: #fbfcfd;
+      background: var(--paper);
       font-size: 12.5px;
     }
     .reporte-meta {
@@ -904,7 +904,7 @@ const COMPROMISO_VACIO: Compromiso = aCompromiso({});
       margin-top: 2px;
       padding: 1px 7px;
       border-radius: 999px;
-      background: #fdeceb;
+      background: var(--red-pale);
       color: #a3402f;
       font-size: 10.5px;
       font-weight: 700;

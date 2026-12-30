@@ -342,11 +342,11 @@ import { SeguimientoService, type CuerpoDevolucion } from './seguimiento.service
       color: var(--blue, #2455a2);
     }
     .devolucion-recibido {
-      background: #fdf3dc;
+      background: var(--amber-pale);
       color: #8a5a12;
     }
     .devolucion-respondido {
-      background: #e7f4ec;
+      background: var(--green-pale);
       color: #1f6b3a;
     }
     .devolucion-item > small {

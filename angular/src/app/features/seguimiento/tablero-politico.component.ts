@@ -456,17 +456,17 @@ type TendenciaItem = {
     }
     .clima-alineado,
     .tendencia-mejora {
-      background: #e7f4ec;
+      background: var(--green-pale);
       color: #1f6b3a;
     }
     .clima-tension,
     .tendencia-estable {
-      background: #fdf3dc;
+      background: var(--amber-pale);
       color: #8a5a12;
     }
     .clima-cuestionado,
     .tendencia-deterioro {
-      background: #fdeceb;
+      background: var(--red-pale);
       color: #a3402f;
     }
     .clima-sin-dato,
@@ -489,15 +489,15 @@ type TendenciaItem = {
       font-weight: 700;
     }
     .legitimidad-alta {
-      background: #e7f4ec;
+      background: var(--green-pale);
       color: #1f6b3a;
     }
     .legitimidad-media {
-      background: #fdf3dc;
+      background: var(--amber-pale);
       color: #8a5a12;
     }
     .legitimidad-baja {
-      background: #fdeceb;
+      background: var(--red-pale);
       color: #a3402f;
     }
     .legitimidad-sin-dato {

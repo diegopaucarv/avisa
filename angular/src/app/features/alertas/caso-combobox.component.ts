@@ -198,7 +198,7 @@ function grupoDe(subsector: string | null): string {
       padding: 6px 8px;
       border: 1px solid #e0e6ec;
       border-radius: 7px;
-      background: #f9fbfd;
+      background: var(--paper);
       color: #8b97a1;
     }
 
@@ -247,7 +247,7 @@ function grupoDe(subsector: string | null): string {
     }
 
     .combo-opcion:hover {
-      background: #eef3fa;
+      background: var(--blue-pale);
     }
 
     .combo-opcion[aria-selected='true'] {

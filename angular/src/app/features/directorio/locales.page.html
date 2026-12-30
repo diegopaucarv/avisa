@@ -336,27 +336,95 @@
           }
         </section>
 
-        <section class="ficha-seccion" aria-labelledby="local-panel-contacto">
-          <h3 id="local-panel-contacto">Contacto del local</h3>
+        @if (mostrarResponsables()) {
+        <section class="ficha-seccion" aria-labelledby="local-panel-responsables">
+          <div class="responsables-cabecera">
+            <h3 id="local-panel-responsables">Responsables</h3>
+            @if (puedeGestionarResponsables()) {
+            <app-boton-accion
+              icono="mas"
+              etiqueta="Añadir responsable"
+              ariaLabel="Añadir responsable"
+              titulo="Añadir responsable"
+              (accion)="abrirNuevoResponsable()"
+            />
+            }
+          </div>
           @if (!puedeVerPii()) {
           <p class="ficha-nota">Su rol no permite ver los datos de contacto del local.</p>
-          } @else if (local.responsables.length === 0) {
-          <p class="ficha-vacio">Sin responsable registrado.</p>
           } @else {
-          <dl class="ficha-datos ficha-responsables">
-            @for (responsable of local.responsables; track $index) {
-            <div class="ficha-ancho ficha-responsable">
-              <dt>Responsable</dt>
-              <dd>{{ responsable.nombre || 'Sin nombre' }}</dd>
-              <dt>Teléfono</dt>
-              <dd>{{ responsable.telefono || '—' }}</dd>
-              <dt>Correo</dt>
-              <dd>{{ responsable.correo || '—' }}</dd>
-            </div>
+          @if (responsablesError(); as error) {
+          <p class="form-error" role="alert">{{ error }}</p>
+          }
+          @if (responsablesCargando() && responsables().length === 0) {
+          <p class="ficha-vacio">Cargando responsables…</p>
+          } @else if (responsables().length === 0) {
+          @if (local.responsables.length > 0) {
+          <ul class="responsables-lista">
+            @for (item of local.responsables; track $index) {
+            <li class="responsable-item">
+              <div class="responsable-texto">
+                <span class="responsable-nombre">{{ item.nombre || 'Sin nombre' }}</span>
+                <span class="responsable-meta">
+                  @if (item.telefono) {
+                  <span>Teléfono: {{ item.telefono }}</span>
+                  }
+                  @if (item.correo) {
+                  <span>Correo: {{ item.correo }}</span>
+                  }
+                </span>
+              </div>
+            </li>
             }
-          </dl>
+          </ul>
+          } @else {
+          <p class="ficha-vacio">Sin responsables registrados.</p>
+          }
+          } @else {
+          <ul class="responsables-lista">
+            @for (item of responsables(); track item.id) {
+            <li class="responsable-item">
+              <div class="responsable-texto">
+                <span class="responsable-nombre">{{ item.nombre || 'Sin nombre' }}</span>
+                <span class="responsable-meta">
+                  @if (item.telefono) {
+                  <span>Teléfono: {{ item.telefono }}</span>
+                  }
+                  @if (item.correo) {
+                  <span>Correo: {{ item.correo }}</span>
+                  }
+                </span>
+              </div>
+              @if (puedeGestionarResponsables() || puedeEliminarResponsables()) {
+              <div class="responsable-acciones">
+                @if (puedeGestionarResponsables()) {
+                <app-boton-accion
+                  icono="lapiz"
+                  etiqueta="Editar"
+                  [ariaLabel]="'Editar el responsable ' + (item.nombre || 'sin nombre')"
+                  [titulo]="'Editar el responsable ' + (item.nombre || 'sin nombre')"
+                  (accion)="abrirEditarResponsable(item)"
+                />
+                }
+                @if (puedeEliminarResponsables()) {
+                <app-boton-accion
+                  icono="papelera"
+                  etiqueta="Quitar"
+                  tono="peligro"
+                  [ariaLabel]="'Quitar el responsable ' + (item.nombre || 'sin nombre')"
+                  [titulo]="'Quitar el responsable ' + (item.nombre || 'sin nombre')"
+                  (accion)="solicitarEliminarResponsable(item)"
+                />
+                }
+              </div>
+              }
+            </li>
+            }
+          </ul>
+          }
           }
         </section>
+        }
 
         <section class="ficha-seccion" aria-labelledby="local-panel-galeria">
           <h3 id="local-panel-galeria">Galería fotográfica</h3>
@@ -508,7 +576,7 @@
       </footer>
     </section>
   </div>
-  } @if (mensajeAbierto()) {
+  @if (mensajeAbierto()) {
   <app-mensaje-panel
     [abierto]="true"
     [contexto]="contextoMensaje()"
@@ -517,6 +585,122 @@
     (cerrar)="cerrarMensaje()"
     (destinatariosCambio)="alCambiarDestinatarios($event)"
   />
+  }
+
+  @if (responsableModalAbierto()) {
+  <app-modal-panel
+    variante="centrado"
+    tamano="compacto"
+    [titulo]="responsableEditando() ? 'Editar responsable' : 'Nuevo responsable'"
+    [subtitulo]="
+      responsableEditando()
+        ? 'Actualice los datos de contacto del responsable.'
+        : 'Registre una persona de contacto para este local.'
+    "
+    codigo="Responsable"
+    etiquetaCerrar="Cerrar el formulario del responsable"
+    [bloqueado]="responsableGuardando()"
+    (cerrar)="cerrarResponsableModal()"
+  >
+    <form class="responsable-form" (submit)="guardarResponsable($event)">
+      <label>
+        <span class="campo-obligatorio">Nombre</span>
+        <input
+          type="text"
+          required
+          maxlength="255"
+          autocomplete="off"
+          [value]="responsableForm().nombre"
+          (input)="actualizarResponsableCampo('nombre', $event)"
+        />
+      </label>
+      <label>
+        Correo
+        <input
+          type="email"
+          maxlength="255"
+          autocomplete="off"
+          [value]="responsableForm().correo"
+          (input)="actualizarResponsableCampo('correo', $event)"
+        />
+      </label>
+      <label>
+        Teléfono
+        <input
+          type="text"
+          maxlength="50"
+          autocomplete="off"
+          [value]="responsableForm().telefono"
+          (input)="actualizarResponsableCampo('telefono', $event)"
+        />
+      </label>
+      @if (responsableErrorForm(); as mensaje) {
+      <p class="form-error" role="alert">{{ mensaje }}</p>
+      }
+    </form>
+    <button
+      modal-pie
+      type="button"
+      class="button-secondary"
+      [disabled]="responsableGuardando()"
+      (click)="cerrarResponsableModal()"
+    >
+      Cancelar
+    </button>
+    <button
+      modal-pie
+      type="button"
+      class="button-primary"
+      [disabled]="responsableGuardando() || !responsableForm().nombre.trim()"
+      (click)="guardarResponsable($event)"
+    >
+      {{
+        responsableGuardando()
+          ? 'Guardando…'
+          : responsableEditando()
+            ? 'Guardar cambios'
+            : 'Crear responsable'
+      }}
+    </button>
+  </app-modal-panel>
+  }
+
+  @if (responsableAEliminar(); as item) {
+  <app-modal-panel
+    variante="centrado"
+    tamano="compacto"
+    titulo="Quitar responsable"
+    [subtitulo]="'¿Quitar el responsable «' + (item.nombre || 'sin nombre') + '» del local?'"
+    codigo="Responsable"
+    etiquetaCerrar="Cerrar la confirmación"
+    [bloqueado]="responsableEliminando()"
+    (cerrar)="cancelarEliminarResponsable()"
+  >
+    <p class="responsable-confirmar-texto">
+      Esta acción elimina el responsable de la ficha. No se puede deshacer.
+    </p>
+    @if (responsableErrorEliminar(); as mensaje) {
+    <p class="form-error" role="alert">{{ mensaje }}</p>
+    }
+    <button
+      modal-pie
+      type="button"
+      class="button-secondary"
+      [disabled]="responsableEliminando()"
+      (click)="cancelarEliminarResponsable()"
+    >
+      Cancelar
+    </button>
+    <button
+      modal-pie
+      type="button"
+      class="button-danger"
+      [disabled]="responsableEliminando()"
+      (click)="confirmarEliminarResponsable()"
+    >
+      {{ responsableEliminando() ? 'Quitando…' : 'Quitar responsable' }}
+    </button>
+  </app-modal-panel>
   }
 </section>
 

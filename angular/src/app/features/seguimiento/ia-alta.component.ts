@@ -270,7 +270,7 @@ export type CamposIaAlta = {
     .ia-politica {
       padding: 3px 8px;
       border-radius: 999px;
-      background: #e7f4ec;
+      background: var(--green-pale);
       color: #1f6b3a;
       font-size: 11px;
       font-weight: 700;
@@ -403,15 +403,15 @@ export type CamposIaAlta = {
       font-weight: 700;
     }
     .ia-badge-fuente {
-      background: #e7f4ec;
+      background: var(--green-pale);
       color: #1f6b3a;
     }
     .ia-badge-sin-evidencia {
-      background: #fff4e0;
+      background: var(--amber-pale);
       color: #8a5a00;
     }
     .ia-badge-bloqueado {
-      background: #fdeceb;
+      background: var(--red-pale);
       color: #a3402f;
     }
     .ia-aplicar {

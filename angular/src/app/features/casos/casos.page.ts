@@ -489,7 +489,7 @@ function aConteos(bruto: unknown): ConteosCasos {
       padding: 12px 14px;
       border: 1px solid #dbe3ea;
       border-radius: 8px;
-      background: #fbfcfd;
+      background: var(--paper);
     }
 
     .nudos-semana-head {

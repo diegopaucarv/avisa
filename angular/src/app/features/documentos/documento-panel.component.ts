@@ -17,7 +17,7 @@ import { DomSanitizer, type SafeResourceUrl, type SafeUrl } from '@angular/platf
 import { Router } from '@angular/router';
 
 import { urlApi } from '../../core/config/entorno';
-import { paramsDePagina, urlConParametros } from '../../core/http/coleccion';
+import { normalizarColeccion, paramsDePagina, urlConParametros } from '../../core/http/coleccion';
 import { consulta } from '../../core/http/consulta';
 import { aErrorApi } from '../../core/http/errores';
 import { CapacidadesService } from '../../core/permisos/capacidades.service';
@@ -99,6 +99,62 @@ function borradorAltaVacio(): BorradorAlta {
 type EstadoDecision = 'Validado' | 'Rechazado';
 
 type CampoBorrador = keyof BorradorDocumento;
+
+/** Actor vinculado al documento (`core.documento_actores`). */
+export type ActorDocumento = {
+  documentoId: string;
+  actorUid: string;
+  actorNombre: string | null;
+  rol: string | null;
+  esPrincipal: boolean;
+};
+
+/** Opción de actor del Directorio para el buscador de la sección. */
+export type ActorOpcionDirectorio = {
+  id: string;
+  nombre: string;
+};
+
+function aActorDocumento(bruto: unknown): ActorDocumento | null {
+  if (!bruto || typeof bruto !== 'object' || Array.isArray(bruto)) return null;
+  const fila = bruto as Record<string, unknown>;
+  const documentoId = fila['documentoId'] ?? fila['documento_id'];
+  const actorUid = fila['actorUid'] ?? fila['actor_uid'];
+  if (typeof documentoId !== 'string' || typeof actorUid !== 'string') return null;
+  const nombre = fila['actorNombre'] ?? fila['actor_nombre'];
+  const rol = fila['rol'];
+  const esPrincipal = fila['esPrincipal'] ?? fila['es_principal'];
+  return {
+    documentoId,
+    actorUid,
+    actorNombre: typeof nombre === 'string' ? nombre : null,
+    rol: typeof rol === 'string' ? rol : null,
+    esPrincipal: esPrincipal === true,
+  };
+}
+
+function aActoresDocumento(bruto: unknown): readonly ActorDocumento[] {
+  const actores: ActorDocumento[] = [];
+  for (const elemento of normalizarColeccion<unknown>(bruto).elementos) {
+    const actor = aActorDocumento(elemento);
+    if (actor) actores.push(actor);
+  }
+  return actores;
+}
+
+function aOpcionesActorDirectorio(bruto: unknown): readonly ActorOpcionDirectorio[] {
+  const opciones: ActorOpcionDirectorio[] = [];
+  for (const elemento of normalizarColeccion<unknown>(bruto).elementos) {
+    if (!elemento || typeof elemento !== 'object' || Array.isArray(elemento)) continue;
+    const fila = elemento as Record<string, unknown>;
+    const id = fila['id'] ?? fila['actorUid'] ?? fila['actor_uid'];
+    const nombre = fila['nombre'] ?? fila['nombre_actual'];
+    if (typeof id !== 'string' || typeof nombre !== 'string') continue;
+    if (!id.trim() || !nombre.trim()) continue;
+    opciones.push({ id: id.trim(), nombre: nombre.trim() });
+  }
+  return opciones;
+}
 
 /** `undefined` = no cambió; `null` = se vació a propósito. */
 function diferenciaTexto(valor: string, original: string | null): string | null | undefined {
@@ -182,17 +238,17 @@ function diferenciaId(
     }
 
     .panel-tipo {
-      background: #eef3fa;
+      background: var(--blue-pale);
       color: #4a6b93;
     }
 
     .panel-anexo {
-      background: #f0f3f5;
+      background: var(--canvas);
       color: #657684;
     }
 
     .panel-validado {
-      background: #edf6f0;
+      background: var(--green-pale);
       color: #52806a;
     }
 
@@ -271,7 +327,7 @@ function diferenciaId(
       margin: 0;
       padding: 8px 10px;
       border-radius: 6px;
-      background: #edf6f0;
+      background: var(--green-pale);
       color: #52806a;
       font-size: 13px;
     }
@@ -283,7 +339,7 @@ function diferenciaId(
       padding: 10px;
       border: 1px solid #f0d9d5;
       border-radius: 6px;
-      background: #fdf6f5;
+      background: var(--red-pale);
       color: #a3402f;
       font-size: 13px;
     }
@@ -453,7 +509,7 @@ function diferenciaId(
       margin-top: 6px;
       border: 1px solid var(--line, #e6ebef);
       border-radius: 8px;
-      background: #fbfcfd;
+      background: var(--paper);
     }
 
     .flag {
@@ -463,7 +519,7 @@ function diferenciaId(
       padding: 7px 10px;
       border: 1px solid #f3e0c2;
       border-radius: 7px;
-      background: var(--amber-pale, #fff4e2);
+      background: var(--amber-pale, var(--amber-pale));
       color: var(--amber, #aa6a11);
       font-size: 12px;
       font-weight: 600;
@@ -612,7 +668,7 @@ function diferenciaId(
 
     .chip-listo {
       border-color: #cbe6d8;
-      background: #eef7f2;
+      background: var(--green-pale);
       color: var(--green, #34785b);
     }
 
@@ -626,8 +682,31 @@ function diferenciaId(
     .chip-pendiente,
     .chip-en_proceso {
       border-color: #f3e0c2;
-      background: var(--amber-pale, #fff4e2);
+      background: var(--amber-pale);
       color: var(--amber, #aa6a11);
+    }
+
+    .actor-resultados {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin: 6px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .actor-resultados button {
+      width: 100%;
+      justify-content: flex-start;
+      text-align: left;
+    }
+
+    .actor-principal {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 13px;
     }
   `,
 })
@@ -773,6 +852,47 @@ export class DocumentoPanelComponent {
   readonly avisoExtraccion = signal<string | null>(null);
   readonly ejecutandoExtraccion = signal<'ocr' | 'temas' | null>(null);
   private suscripcionExtracciones?: { unsubscribe: () => void };
+
+  /* -------- Actores del documento (`core.documento_actores`) -------- */
+
+  readonly actores = signal<readonly ActorDocumento[]>([]);
+  readonly cargandoActores = signal(false);
+  readonly errorActores = signal<string | null>(null);
+  readonly avisoActores = signal<string | null>(null);
+  readonly actorFormularioAbierto = signal(false);
+  /** `null` = alta; uid = edición del rol/principal de un vínculo existente. */
+  readonly actorEditandoUid = signal<string | null>(null);
+  readonly actorConsulta = signal('');
+  readonly actorSeleccionado = signal<ActorOpcionDirectorio | null>(null);
+  readonly actorRol = signal('');
+  readonly actorPrincipal = signal(false);
+  readonly guardandoActor = signal(false);
+  readonly actorPorQuitar = signal<string | null>(null);
+
+  private readonly actoresBusquedaRecurso = consulta<readonly ActorOpcionDirectorio[]>({
+    fuente: () => {
+      if (!this.actorFormularioAbierto() || this.actorEditandoUid() !== null) return null;
+      if (this.actorSeleccionado()) return null;
+      const q = this.actorConsulta().trim();
+      if (q.length < 2) return null;
+      return urlConParametros(urlApi('/v1/actors'), {
+        ...paramsDePagina({ pagina: 1, tamano: 6 }),
+        q,
+      });
+    },
+    esquema: aOpcionesActorDirectorio,
+  });
+
+  readonly actoresEncontrados = computed(() => this.actoresBusquedaRecurso.valor() ?? []);
+  readonly buscandoActores = computed(() => this.actoresBusquedaRecurso.estado() === 'cargando');
+  readonly errorActoresBusqueda = this.actoresBusquedaRecurso.error;
+
+  /** Sección acumulable: sólo se muestra si hay vínculos o el rol puede editarlos. */
+  readonly mostrarActores = computed(() => {
+    const id = this.documento()?.id;
+    if (!id) return false;
+    return this.actores().length > 0 || this.puedeModificar();
+  });
 
   readonly extraccionOcr = computed(
     () => this.extracciones().find((item) => item.tipo === 'ocr') ?? null,
@@ -1041,9 +1161,23 @@ export class DocumentoPanelComponent {
       this.ejecutandoExtraccion.set(null);
       this.cargandoExtracciones.set(false);
 
+      this.actores.set([]);
+      this.errorActores.set(null);
+      this.avisoActores.set(null);
+      this.cargandoActores.set(false);
+      this.actorFormularioAbierto.set(false);
+      this.actorEditandoUid.set(null);
+      this.actorConsulta.set('');
+      this.actorSeleccionado.set(null);
+      this.actorRol.set('');
+      this.actorPrincipal.set(false);
+      this.guardandoActor.set(false);
+      this.actorPorQuitar.set(null);
+
       if (id) {
         this.cargarVersiones(id);
         this.cargarExtracciones(id);
+        this.cargarActores(id);
       }
     });
 
@@ -1892,6 +2026,178 @@ export class DocumentoPanelComponent {
         this.cargandoExtracciones.set(false);
       },
     });
+  }
+
+  /* -------- Actores del documento -------- */
+
+  abrirActorNuevo(): void {
+    this.actorEditandoUid.set(null);
+    this.actorFormularioAbierto.set(true);
+    this.actorConsulta.set('');
+    this.actorSeleccionado.set(null);
+    this.actorRol.set('');
+    this.actorPrincipal.set(false);
+    this.errorActores.set(null);
+    this.avisoActores.set(null);
+  }
+
+  editarActor(actor: ActorDocumento): void {
+    this.actorEditandoUid.set(actor.actorUid);
+    this.actorFormularioAbierto.set(true);
+    this.actorConsulta.set('');
+    this.actorSeleccionado.set({
+      id: actor.actorUid,
+      nombre: actor.actorNombre || actor.actorUid,
+    });
+    this.actorRol.set(actor.rol ?? '');
+    this.actorPrincipal.set(actor.esPrincipal);
+    this.errorActores.set(null);
+    this.avisoActores.set(null);
+  }
+
+  cancelarActorFormulario(): void {
+    this.actorFormularioAbierto.set(false);
+    this.actorEditandoUid.set(null);
+    this.actorConsulta.set('');
+    this.actorSeleccionado.set(null);
+    this.actorRol.set('');
+    this.actorPrincipal.set(false);
+  }
+
+  buscarActor(evento: Event): void {
+    this.actorConsulta.set((evento.target as HTMLInputElement).value);
+  }
+
+  elegirActor(opcion: ActorOpcionDirectorio): void {
+    this.actorSeleccionado.set(opcion);
+    this.actorConsulta.set(opcion.nombre);
+  }
+
+  campoActorRol(evento: Event): void {
+    this.actorRol.set((evento.target as HTMLInputElement).value);
+  }
+
+  campoActorPrincipal(evento: Event): void {
+    this.actorPrincipal.set((evento.target as HTMLInputElement).checked);
+  }
+
+  alEnviarActor(evento: Event): void {
+    evento.preventDefault();
+    this.guardarActor();
+  }
+
+  guardarActor(): void {
+    if (!this.puedeModificar() || this.guardandoActor()) return;
+    const id = this.documento()?.id;
+    if (!id) return;
+
+    const editando = this.actorEditandoUid();
+    const seleccionado = this.actorSeleccionado();
+    if (!editando && !seleccionado) {
+      this.errorActores.set('Seleccione un actor del directorio.');
+      return;
+    }
+    const actorUid = editando ?? seleccionado?.id ?? '';
+    if (!actorUid) return;
+
+    const rol = this.actorRol().trim();
+    const esPrincipal = this.actorPrincipal();
+    this.guardandoActor.set(true);
+    this.errorActores.set(null);
+    this.avisoActores.set(null);
+
+    const peticion = editando
+      ? this.http.patch<unknown>(
+          urlApi(
+            `/v1/documents/${encodeURIComponent(id)}/actores/${encodeURIComponent(actorUid)}`,
+          ),
+          { rol: rol || null, esPrincipal },
+        )
+      : this.http.post<unknown>(
+          urlApi(`/v1/documents/${encodeURIComponent(id)}/actores`),
+          { actorUid, rol: rol || null, esPrincipal },
+        );
+
+    peticion.subscribe({
+      next: () => {
+        this.guardandoActor.set(false);
+        this.actorFormularioAbierto.set(false);
+        this.actorEditandoUid.set(null);
+        this.actorConsulta.set('');
+        this.actorSeleccionado.set(null);
+        this.actorRol.set('');
+        this.actorPrincipal.set(false);
+        this.avisoActores.set(editando ? 'Actor actualizado.' : 'Actor vinculado.');
+        this.cargarActores(id);
+      },
+      error: (fallo: unknown) => {
+        this.guardandoActor.set(false);
+        this.errorActores.set(
+          aErrorApi(fallo, 'No se pudo guardar el actor.').message,
+        );
+      },
+    });
+  }
+
+  pedirQuitarActor(actor: ActorDocumento): void {
+    this.actorPorQuitar.set(actor.actorUid);
+  }
+
+  cancelarQuitarActor(): void {
+    this.actorPorQuitar.set(null);
+  }
+
+  quitarActor(actor: ActorDocumento): void {
+    if (!this.puedeModificar() || this.guardandoActor()) return;
+    const id = this.documento()?.id;
+    if (!id) return;
+
+    this.actorPorQuitar.set(null);
+    this.guardandoActor.set(true);
+    this.errorActores.set(null);
+    this.avisoActores.set(null);
+
+    this.http
+      .delete<unknown>(
+        urlApi(
+          `/v1/documents/${encodeURIComponent(id)}/actores/${encodeURIComponent(actor.actorUid)}`,
+        ),
+      )
+      .subscribe({
+        next: () => {
+          this.guardandoActor.set(false);
+          this.avisoActores.set('Actor quitado.');
+          this.cargarActores(id);
+        },
+        error: (fallo: unknown) => {
+          this.guardandoActor.set(false);
+          this.errorActores.set(
+            aErrorApi(fallo, 'No se pudo quitar el actor.').message,
+          );
+        },
+      });
+  }
+
+  private cargarActores(id: string): void {
+    this.cargandoActores.set(true);
+    this.errorActores.set(null);
+    this.http
+      .get<unknown>(urlApi(`/v1/documents/${encodeURIComponent(id)}/actores`))
+      .subscribe({
+        next: (bruto) => {
+          if (this.documento()?.id !== id) return;
+          this.actores.set(aActoresDocumento(bruto));
+          this.cargandoActores.set(false);
+        },
+        error: (fallo: unknown) => {
+          if (this.documento()?.id !== id) return;
+          this.actores.set([]);
+          this.errorActores.set(
+            aErrorApi(fallo, 'No se pudieron cargar los actores.').message,
+          );
+          this.cargandoActores.set(false);
+        },
+      });
   }
 
   private enviar(id: string, cambios: PatchDocumento): void {

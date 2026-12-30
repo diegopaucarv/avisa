@@ -317,7 +317,7 @@ type RespuestaEnvio = {
       font-size: 0.75rem;
       font-weight: 700;
       border: 1px solid var(--line, #dbe3ea);
-      background: #f7f9fb;
+      background: var(--canvas);
       color: var(--muted, #647487);
       white-space: nowrap;
     }
@@ -325,7 +325,7 @@ type RespuestaEnvio = {
     .badge-cumplido {
       color: var(--green, #2e7d5b);
       border-color: var(--green, #2e7d5b);
-      background: #eef7f2;
+      background: var(--green-pale);
     }
 
     .badge-vencido {
@@ -352,7 +352,7 @@ type RespuestaEnvio = {
       gap: 12px;
       margin: 0;
       padding: 14px;
-      background: #f8fafc;
+      background: var(--canvas);
       border: 1px solid var(--line, #dbe3ea);
       border-radius: 10px;
     }
@@ -388,7 +388,7 @@ type RespuestaEnvio = {
       padding: 14px;
       border: 1px solid var(--line, #dbe3ea);
       border-radius: 10px;
-      background: #f8fafc;
+      background: var(--canvas);
     }
 
     .descripcion-ancha h3 {
@@ -444,7 +444,7 @@ type RespuestaEnvio = {
 
     .mensaje-ok {
       color: var(--green, #2e7d5b);
-      background: #eef7f2;
+      background: var(--green-pale);
       border: 1px solid var(--green, #2e7d5b);
     }
 

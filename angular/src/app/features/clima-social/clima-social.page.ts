@@ -12,6 +12,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { map } from 'rxjs';
 
 import { urlApi } from '../../core/config/entorno';
+import { CapacidadesService } from '../../core/permisos/capacidades.service';
 import { SectorService } from '../../core/sector/sector.service';
 import { ayudaAmbitoSectorista } from '../../core/sector/sector-filtro';
 import { REGIONES_UBIGEO } from '../../core/territorio/ubigeo';
@@ -166,6 +167,14 @@ type Indicador = {
                   >
                     Abrir reporte
                   </button>
+                }
+                @if (capacidades.puedeEditar()) {
+                  <a
+                    class="button-secondary"
+                    [routerLink]="['/productos/clima-social', reporte.id]"
+                  >
+                    Editar
+                  </a>
                 }
                 <app-exportar-menu
                   entidad="documentos"
@@ -385,6 +394,14 @@ type Indicador = {
                             Ver mes
                           </button>
                         }
+                        @if (capacidades.puedeEditar()) {
+                          <a
+                            class="link-button"
+                            [routerLink]="['/productos/clima-social', documento.id]"
+                          >
+                            Editar
+                          </a>
+                        }
                       </td>
                     </tr>
                   }
@@ -592,6 +609,7 @@ type Indicador = {
 export class ClimaSocialPage {
   readonly servicio = inject(ClimaReporteService);
   readonly panorama = inject(PanoramaService);
+  readonly capacidades = inject(CapacidadesService);
   private readonly sector = inject(SectorService);
   private readonly ruta = inject(ActivatedRoute);
   private readonly router = inject(Router);

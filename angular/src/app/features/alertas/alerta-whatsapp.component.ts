@@ -15,6 +15,7 @@ import {
 
 import type { Riesgo } from '../../dominio/modelos';
 import { IconoComponent } from '../../shared/ui/icono.component';
+import { EMOJI_SECCION } from '../../shared/ui/entidad-emojis';
 import { salirModal } from '../../shared/ui/modal-salida';
 import { claveRiesgo } from './alerta.mapeo';
 import { copiarAlPortapapeles } from './portapapeles';
@@ -158,7 +159,7 @@ import { copiarAlPortapapeles } from './portapapeles';
       padding: 12px 14px;
       border: 1px solid #e0e6ec;
       border-radius: 10px;
-      background: #f9fbfd;
+      background: var(--paper);
       color: #1a2b3e;
       font:
         500 13px/22px ui-monospace,
@@ -215,6 +216,7 @@ export class AlertaWhatsappComponent {
   private readonly destruccion = inject(DestroyRef);
 
   readonly texto = signal('');
+  readonly emoji = EMOJI_SECCION;
   readonly copiado = signal(false);
   readonly errorCopia = signal<string | null>(null);
 

@@ -27,6 +27,7 @@ import {
   esRegistro,
   formatearFechaCorta,
   lista,
+  numero,
   texto,
 } from '../../dominio/mapeo';
 import type { Riesgo } from '../../dominio/modelos';
@@ -246,6 +247,239 @@ function aHechosAlerta(bruto: unknown): HechosAlerta {
   return { items, inicializada: booleano(registro, ['inicializada']) };
 }
 
+/* --------------------- Subentidades de la alerta --------------------- */
+
+type UsuarioDestinatario = { id: string; nombre: string };
+
+type DestinatarioAlertaVista = {
+  id: string;
+  usuarioId: string | null;
+  usuarioNombre: string | null;
+  cargo: string | null;
+  canal: string;
+  motivo: string | null;
+  notificadoEn: string | null;
+  createdAt: string | null;
+  updatedAt: string | null;
+};
+
+type DestinatariosAlertaRespuesta = {
+  items: DestinatarioAlertaVista[];
+  usuarios: UsuarioDestinatario[];
+};
+
+type RevisionAlertaVista = {
+  id: string;
+  usuarioId: string | null;
+  usuarioNombre: string | null;
+  accion: string | null;
+  createdAt: string | null;
+};
+
+type RevisionesAlertaRespuesta = { items: RevisionAlertaVista[] };
+
+type EspecieAlertaVista = {
+  id: number;
+  nombreComun: string;
+  nombreCientifico: string | null;
+  grupoBiologico: string | null;
+  ambito: string | null;
+};
+
+type EspeciesAlertaRespuesta = {
+  items: EspecieAlertaVista[];
+  catalogo: EspecieAlertaVista[];
+};
+
+type DerivacionAlertaVista = {
+  id: string;
+  areaDestinoId: number;
+  areaSiglas: string | null;
+  areaNombre: string | null;
+  fechaDerivacion: string | null;
+  fechaLimite: string | null;
+  fechaAtencion: string | null;
+  estadoAtencion: string;
+};
+
+type OpcionSimple = { valor: string; etiqueta: string };
+
+type AreaDerivacion = { id: number; siglas: string | null; nombre: string };
+
+type DerivacionesAlertaRespuesta = {
+  items: DerivacionAlertaVista[];
+  areas: AreaDerivacion[];
+  estados: OpcionSimple[];
+};
+
+function aDestinatarioVista(bruto: unknown): DestinatarioAlertaVista | null {
+  if (!esRegistro(bruto)) return null;
+  const id = texto(bruto, ['id']);
+  if (!id) return null;
+  return {
+    id,
+    usuarioId: texto(bruto, ['usuarioId', 'usuario_id']),
+    usuarioNombre: texto(bruto, ['usuarioNombre', 'usuario_nombre']),
+    cargo: texto(bruto, ['cargo']),
+    canal: texto(bruto, ['canal']) ?? 'correo',
+    motivo: texto(bruto, ['motivo']),
+    notificadoEn: texto(bruto, ['notificadoEn', 'notificado_en']),
+    createdAt: texto(bruto, ['createdAt', 'created_at']),
+    updatedAt: texto(bruto, ['updatedAt', 'updated_at']),
+  };
+}
+
+function aDestinatariosRespuesta(bruto: unknown): DestinatariosAlertaRespuesta {
+  const registro = esRegistro(bruto) ? bruto : {};
+  const items: DestinatarioAlertaVista[] = [];
+  for (const crudo of lista(registro, ['items'])) {
+    const item = aDestinatarioVista(crudo);
+    if (item) items.push(item);
+  }
+  const usuarios: UsuarioDestinatario[] = [];
+  for (const crudo of lista(registro, ['usuarios'])) {
+    if (!esRegistro(crudo)) continue;
+    const id = texto(crudo, ['id']);
+    const nombre = texto(crudo, ['nombre']);
+    if (id && nombre) usuarios.push({ id, nombre });
+  }
+  return { items, usuarios };
+}
+
+function aRevisionVista(bruto: unknown): RevisionAlertaVista | null {
+  if (!esRegistro(bruto)) return null;
+  const id = texto(bruto, ['id']);
+  if (!id) return null;
+  return {
+    id,
+    usuarioId: texto(bruto, ['usuarioId', 'usuario_id']),
+    usuarioNombre: texto(bruto, ['usuarioNombre', 'usuario_nombre']),
+    accion: texto(bruto, ['accion']),
+    createdAt: texto(bruto, ['createdAt', 'created_at']),
+  };
+}
+
+function aRevisionesRespuesta(bruto: unknown): RevisionesAlertaRespuesta {
+  const registro = esRegistro(bruto) ? bruto : {};
+  const items: RevisionAlertaVista[] = [];
+  for (const crudo of lista(registro, ['items'])) {
+    const item = aRevisionVista(crudo);
+    if (item) items.push(item);
+  }
+  return { items };
+}
+
+function aEspecieVista(bruto: unknown): EspecieAlertaVista | null {
+  if (!esRegistro(bruto)) return null;
+  const id = numero(bruto, ['id']);
+  if (id === null) return null;
+  return {
+    id,
+    nombreComun: texto(bruto, ['nombreComun', 'nombre_comun']) ?? 'Especie',
+    nombreCientifico: texto(bruto, ['nombreCientifico', 'nombre_cientifico']),
+    grupoBiologico: texto(bruto, ['grupoBiologico', 'grupo_biologico']),
+    ambito: texto(bruto, ['ambito']),
+  };
+}
+
+function aEspeciesRespuesta(bruto: unknown): EspeciesAlertaRespuesta {
+  const registro = esRegistro(bruto) ? bruto : {};
+  const items: EspecieAlertaVista[] = [];
+  const catalogo: EspecieAlertaVista[] = [];
+  for (const crudo of lista(registro, ['items'])) {
+    const item = aEspecieVista(crudo);
+    if (item) items.push(item);
+  }
+  for (const crudo of lista(registro, ['catalogo'])) {
+    const item = aEspecieVista(crudo);
+    if (item) catalogo.push(item);
+  }
+  return { items, catalogo };
+}
+
+function aDerivacionVista(bruto: unknown): DerivacionAlertaVista | null {
+  if (!esRegistro(bruto)) return null;
+  const id = texto(bruto, ['id']);
+  const areaDestinoId = numero(bruto, ['areaDestinoId', 'area_destino_id']);
+  if (!id || areaDestinoId === null) return null;
+  return {
+    id,
+    areaDestinoId,
+    areaSiglas: texto(bruto, ['areaSiglas', 'area_siglas']),
+    areaNombre: texto(bruto, ['areaNombre', 'area_nombre']),
+    fechaDerivacion: texto(bruto, ['fechaDerivacion', 'fecha_derivacion']),
+    fechaLimite: texto(bruto, ['fechaLimite', 'fecha_limite']),
+    fechaAtencion: texto(bruto, ['fechaAtencion', 'fecha_atencion']),
+    estadoAtencion: texto(bruto, ['estadoAtencion', 'estado_atencion']) ?? 'Pendiente',
+  };
+}
+
+function aDerivacionesRespuesta(bruto: unknown): DerivacionesAlertaRespuesta {
+  const registro = esRegistro(bruto) ? bruto : {};
+  const items: DerivacionAlertaVista[] = [];
+  for (const crudo of lista(registro, ['items'])) {
+    const item = aDerivacionVista(crudo);
+    if (item) items.push(item);
+  }
+  const areas: AreaDerivacion[] = [];
+  for (const crudo of lista(registro, ['areas'])) {
+    if (!esRegistro(crudo)) continue;
+    const id = numero(crudo, ['id']);
+    if (id === null) continue;
+    areas.push({
+      id,
+      siglas: texto(crudo, ['siglas']),
+      nombre: texto(crudo, ['nombre']) ?? '',
+    });
+  }
+  const estados: OpcionSimple[] = [];
+  for (const crudo of lista(registro, ['estados'])) {
+    if (!esRegistro(crudo)) continue;
+    const valor = texto(crudo, ['valor']);
+    const etiqueta = texto(crudo, ['etiqueta']) ?? valor;
+    if (valor && etiqueta) estados.push({ valor, etiqueta });
+  }
+  return { items, areas, estados };
+}
+
+function aIsoDeLocal(valor: string): string | null {
+  const limpio = valor.trim();
+  if (!limpio) return null;
+  const fecha = new Date(limpio);
+  return Number.isNaN(fecha.getTime()) ? null : fecha.toISOString();
+}
+
+function aLocalInput(valor: string | null): string {
+  if (!valor) return '';
+  const fecha = new Date(valor);
+  if (Number.isNaN(fecha.getTime())) return '';
+  const dos = (n: number) => String(n).padStart(2, '0');
+  return `${fecha.getFullYear()}-${dos(fecha.getMonth() + 1)}-${dos(fecha.getDate())}T${dos(fecha.getHours())}:${dos(fecha.getMinutes())}`;
+}
+
+type DestinatarioBorrador = {
+  usuarioId: string;
+  cargo: string;
+  canal: string;
+  motivo: string;
+  notificadoEn: string;
+};
+
+function destinatarioBorradorVacio(): DestinatarioBorrador {
+  return { usuarioId: '', cargo: '', canal: 'correo', motivo: '', notificadoEn: '' };
+}
+
+type DerivacionBorrador = {
+  areaDestinoId: string;
+  estadoAtencion: string;
+  fechaLimite: string;
+  fechaAtencion: string;
+};
+
+function derivacionBorradorVacio(): DerivacionBorrador {
+  return { areaDestinoId: '', estadoAtencion: 'Pendiente', fechaLimite: '', fechaAtencion: '' };
+}
+
 /**
  * Hash estable y positivo por nombre de provincia.
  *
@@ -351,7 +585,7 @@ function claveProvincia(nombre: string): number {
       display: inline-block;
       padding: 1px 6px;
       border-radius: 999px;
-      background: #fde8e8;
+      background: var(--red-pale);
       color: #ad4d46;
       font-size: 10.5px;
       font-weight: 700;
@@ -580,7 +814,7 @@ function claveProvincia(nombre: string): number {
       padding: 12px;
       border: 1px solid #e6ecf1;
       border-radius: 7px;
-      background: #fbfcfd;
+      background: var(--paper);
     }
 
     .bloque-lista > .form-label {
@@ -646,7 +880,7 @@ function claveProvincia(nombre: string): number {
       padding: 8px 10px;
       border: 1px dashed #c8d6e4;
       border-radius: 8px;
-      background: #fbfcfd;
+      background: var(--paper);
     }
 
     .reporte-pegado summary {
@@ -730,7 +964,7 @@ function claveProvincia(nombre: string): number {
       padding: 7px 9px;
       border: 1px solid #e8edf1;
       border-radius: 7px;
-      background: #fbfcfd;
+      background: var(--paper);
       text-align: left;
       font: inherit;
       cursor: pointer;
@@ -789,7 +1023,7 @@ function claveProvincia(nombre: string): number {
       padding: 11px 12px;
       border: 1px solid #e8d3a3;
       border-radius: 8px;
-      background: #fdf8ec;
+      background: var(--amber-pale);
     }
 
     .duplicados-aviso h3 {
@@ -870,7 +1104,7 @@ function claveProvincia(nombre: string): number {
     }
 
     .triaje-estado.triaje-duplicada {
-      background: #eef3fa;
+      background: var(--blue-pale);
       color: #4a6b93;
     }
 
@@ -1199,6 +1433,134 @@ export class AlertaPanelComponent {
     if (!provincia) return null;
     return { id: claveProvincia(provincia), nombre: provincia, ruta: provincia };
   });
+
+  /* --------------------- Subentidades de la alerta --------------------- */
+
+  /**
+   * Las secciones hijas sólo se pintan en la ficha (no en el alta ni mientras
+   * se edita el contenido principal). Así no compiten con el formulario.
+   */
+  readonly mostrarSecciones = computed(() => {
+    const alerta = this.alerta();
+    if (!alerta || this.esAlta()) return false;
+    return !this.esFormulario();
+  });
+
+  /** Editable si hay sesión con escritura, la ficha no es de sólo lectura y
+   * las secciones están visibles. */
+  readonly editableSubsecciones = computed(
+    () => this.mostrarSecciones() && !this.soloLectura() && this.puedeModificar(),
+  );
+
+  private readonly idAlertaSub = computed(() => {
+    if (!this.mostrarSecciones()) return null;
+    return this.alerta()?.id ?? null;
+  });
+
+  private urlSubrecurso(recurso: string): string | null {
+    const id = this.idAlertaSub();
+    return id ? urlApi(`/v1/alerts/${encodeURIComponent(id)}/${recurso}`) : null;
+  }
+
+  private readonly destinatariosRecurso = consulta<DestinatariosAlertaRespuesta>({
+    fuente: () => this.urlSubrecurso('destinatarios'),
+    esquema: aDestinatariosRespuesta,
+  });
+
+  readonly destinatarios = computed(() => this.destinatariosRecurso.valor()?.items ?? []);
+  readonly usuariosDestinatario = computed(
+    () => this.destinatariosRecurso.valor()?.usuarios ?? [],
+  );
+  readonly cargandoDestinatarios = computed(
+    () => this.destinatariosRecurso.estado() === 'cargando',
+  );
+  readonly errorLecturaDestinatarios = computed(
+    () => this.destinatariosRecurso.error()?.message ?? null,
+  );
+
+  private readonly revisionesRecurso = consulta<RevisionesAlertaRespuesta>({
+    fuente: () => this.urlSubrecurso('revision'),
+    esquema: aRevisionesRespuesta,
+  });
+
+  /** Revisiones de la tabla; si aún no responde, las del detalle de la alerta. */
+  readonly revisiones = computed<RevisionAlertaVista[]>(() => {
+    const cargado = this.revisionesRecurso.valor()?.items;
+    if (cargado) return cargado;
+    const alerta = this.alerta();
+    if (!alerta) return [];
+    return alerta.historial.map((item, indice) => ({
+      id: `historial-${indice}`,
+      usuarioId: null,
+      usuarioNombre: item.autor,
+      accion: item.accion,
+      createdAt: item.fecha,
+    }));
+  });
+  readonly cargandoRevisiones = computed(
+    () => this.revisionesRecurso.estado() === 'cargando',
+  );
+
+  private readonly especiesRecurso = consulta<EspeciesAlertaRespuesta>({
+    fuente: () => this.urlSubrecurso('especies'),
+    esquema: aEspeciesRespuesta,
+  });
+
+  readonly especiesAlerta = computed(() => this.especiesRecurso.valor()?.items ?? []);
+  readonly catalogoEspecies = computed(
+    () => this.especiesRecurso.valor()?.catalogo ?? [],
+  );
+  readonly cargandoEspecies = computed(
+    () => this.especiesRecurso.estado() === 'cargando',
+  );
+
+  private readonly derivacionesRecurso = consulta<DerivacionesAlertaRespuesta>({
+    fuente: () => this.urlSubrecurso('derivaciones'),
+    esquema: aDerivacionesRespuesta,
+  });
+
+  readonly derivaciones = computed(() => this.derivacionesRecurso.valor()?.items ?? []);
+  readonly areasDerivacion = computed(
+    () => this.derivacionesRecurso.valor()?.areas ?? [],
+  );
+  readonly estadosDerivacion = computed<readonly OpcionSimple[]>(
+    () =>
+      this.derivacionesRecurso.valor()?.estados ?? [
+        { valor: 'Pendiente', etiqueta: 'Pendiente' },
+        { valor: 'En_atencion', etiqueta: 'En atención' },
+        { valor: 'Atendida', etiqueta: 'Atendida' },
+      ],
+  );
+  readonly cargandoDerivaciones = computed(
+    () => this.derivacionesRecurso.estado() === 'cargando',
+  );
+
+  readonly destinatarioEditandoId = signal<string | null>(null);
+  readonly borradorDestinatario = signal<DestinatarioBorrador>(destinatarioBorradorVacio());
+  readonly guardandoDestinatario = signal(false);
+  readonly errorDestinatario = signal<string | null>(null);
+  readonly avisoDestinatario = signal<string | null>(null);
+  readonly destinatarioAQuitar = signal<string | null>(null);
+  readonly quitandoDestinatario = signal(false);
+
+  readonly borradorRevision = signal('');
+  readonly guardandoRevision = signal(false);
+  readonly errorRevision = signal<string | null>(null);
+  readonly avisoRevision = signal<string | null>(null);
+
+  readonly especieSeleccionada = signal('');
+  readonly guardandoEspecie = signal(false);
+  readonly errorEspecie = signal<string | null>(null);
+  readonly avisoEspecie = signal<string | null>(null);
+  readonly quitandoEspecie = signal<number | null>(null);
+
+  readonly derivacionEditandoId = signal<string | null>(null);
+  readonly borradorDerivacion = signal<DerivacionBorrador>(derivacionBorradorVacio());
+  readonly guardandoDerivacion = signal(false);
+  readonly errorDerivacion = signal<string | null>(null);
+  readonly avisoDerivacion = signal<string | null>(null);
+  readonly derivacionAQuitar = signal<string | null>(null);
+  readonly quitandoDerivacion = signal(false);
 
   private secuenciaLinea = 0;
   private timerActor: ReturnType<typeof setTimeout> | null = null;
@@ -2387,6 +2749,303 @@ export class AlertaPanelComponent {
         this.hechosServidor.set(null);
       },
     });
+  }
+
+  /* ---------------------------------------------------------------------- *
+   * Subentidades de la alerta: destinatarios, revisión, especies y derivaciones
+   * ---------------------------------------------------------------------- */
+
+  nombreDestinatario(item: DestinatarioAlertaVista): string {
+    if (item.usuarioNombre) return item.usuarioNombre;
+    if (item.usuarioId) return 'Usuario del sistema';
+    return item.cargo ?? '—';
+  }
+
+  etiquetaCanal(canal: string): string {
+    if (!canal) return '—';
+    return canal.charAt(0).toUpperCase() + canal.slice(1);
+  }
+
+  etiquetaEstadoDerivacion(valor: string): string {
+    if (valor === 'En_atencion') return 'En atención';
+    return valor.replace(/_/g, ' ');
+  }
+
+  etiquetaEspecie(item: EspecieAlertaVista): string {
+    return item.nombreCientifico
+      ? `${item.nombreComun} · ${item.nombreCientifico}`
+      : item.nombreComun;
+  }
+
+  especieYaVinculada(especieId: number): boolean {
+    return this.especiesAlerta().some((item) => item.id === especieId);
+  }
+
+  alCambiarDestinatario(campo: keyof DestinatarioBorrador, evento: Event): void {
+    const valor = (
+      evento.target as HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
+    ).value;
+    this.borradorDestinatario.update((actual) => ({ ...actual, [campo]: valor }));
+    this.errorDestinatario.set(null);
+  }
+
+  nuevoDestinatario(): void {
+    this.destinatarioEditandoId.set(null);
+    this.borradorDestinatario.set(destinatarioBorradorVacio());
+    this.errorDestinatario.set(null);
+    this.avisoDestinatario.set(null);
+  }
+
+  editarDestinatario(item: DestinatarioAlertaVista): void {
+    this.destinatarioEditandoId.set(item.id);
+    this.borradorDestinatario.set({
+      usuarioId: item.usuarioId ?? '',
+      cargo: item.cargo ?? '',
+      canal: item.canal || 'correo',
+      motivo: item.motivo ?? '',
+      notificadoEn: aLocalInput(item.notificadoEn),
+    });
+    this.errorDestinatario.set(null);
+    this.avisoDestinatario.set(null);
+  }
+
+  async guardarDestinatario(): Promise<void> {
+    const base = this.urlSubrecurso('destinatarios');
+    if (!base || this.guardandoDestinatario()) return;
+    const borrador = this.borradorDestinatario();
+    const usuarioId = borrador.usuarioId.trim();
+    const cargo = borrador.cargo.trim();
+    if (!usuarioId && !cargo) {
+      this.errorDestinatario.set('Indique un usuario o un cargo institucional.');
+      return;
+    }
+    if (usuarioId && cargo) {
+      this.errorDestinatario.set('Indique un usuario o un cargo, no ambos.');
+      return;
+    }
+    const canal = borrador.canal.trim() || 'correo';
+    const cuerpo: Record<string, unknown> = {
+      usuarioId: usuarioId || null,
+      cargo: cargo || null,
+      canal,
+      motivo: borrador.motivo.trim() || null,
+      notificadoEn: aIsoDeLocal(borrador.notificadoEn),
+    };
+    const editandoId = this.destinatarioEditandoId();
+    if (editandoId) cuerpo['id'] = editandoId;
+
+    this.guardandoDestinatario.set(true);
+    this.errorDestinatario.set(null);
+    this.avisoDestinatario.set(null);
+    try {
+      await firstValueFrom(
+        editandoId
+          ? this.http.patch<unknown>(base, cuerpo)
+          : this.http.post<unknown>(base, cuerpo),
+      );
+      this.guardandoDestinatario.set(false);
+      this.nuevoDestinatario();
+      this.destinatariosRecurso.recargar();
+      this.avisoDestinatario.set('Destinatario guardado.');
+    } catch (fallo: unknown) {
+      this.guardandoDestinatario.set(false);
+      this.errorDestinatario.set(aErrorApi(fallo).message);
+    }
+  }
+
+  pedirQuitarDestinatario(id: string): void {
+    this.destinatarioAQuitar.set(id);
+    this.errorDestinatario.set(null);
+  }
+
+  cancelarQuitarDestinatario(): void {
+    this.destinatarioAQuitar.set(null);
+  }
+
+  async confirmarQuitarDestinatario(): Promise<void> {
+    const id = this.destinatarioAQuitar();
+    const base = this.urlSubrecurso('destinatarios');
+    if (!id || !base || this.quitandoDestinatario()) return;
+    this.quitandoDestinatario.set(true);
+    this.errorDestinatario.set(null);
+    try {
+      await firstValueFrom(this.http.delete<unknown>(base, { body: { id } }));
+      this.quitandoDestinatario.set(false);
+      this.destinatarioAQuitar.set(null);
+      if (this.destinatarioEditandoId() === id) this.nuevoDestinatario();
+      this.destinatariosRecurso.recargar();
+      this.avisoDestinatario.set('Destinatario eliminado.');
+    } catch (fallo: unknown) {
+      this.quitandoDestinatario.set(false);
+      this.errorDestinatario.set(aErrorApi(fallo).message);
+    }
+  }
+
+  alEscribirRevision(evento: Event): void {
+    this.borradorRevision.set((evento.target as HTMLTextAreaElement).value);
+    this.errorRevision.set(null);
+  }
+
+  async guardarRevision(): Promise<void> {
+    const base = this.urlSubrecurso('revision');
+    const accion = this.borradorRevision().trim();
+    if (!base || this.guardandoRevision()) return;
+    if (!accion) {
+      this.errorRevision.set('Escriba la acción de revisión.');
+      return;
+    }
+    this.guardandoRevision.set(true);
+    this.errorRevision.set(null);
+    this.avisoRevision.set(null);
+    try {
+      await firstValueFrom(this.http.post<unknown>(base, { accion }));
+      this.guardandoRevision.set(false);
+      this.borradorRevision.set('');
+      this.revisionesRecurso.recargar();
+      this.avisoRevision.set('Revisión registrada.');
+    } catch (fallo: unknown) {
+      this.guardandoRevision.set(false);
+      this.errorRevision.set(aErrorApi(fallo).message);
+    }
+  }
+
+  alCambiarEspecie(evento: Event): void {
+    this.especieSeleccionada.set((evento.target as HTMLSelectElement).value);
+    this.errorEspecie.set(null);
+  }
+
+  async agregarEspecie(): Promise<void> {
+    const base = this.urlSubrecurso('especies');
+    const valor = this.especieSeleccionada();
+    if (!base || this.guardandoEspecie()) return;
+    if (!valor) {
+      this.errorEspecie.set('Seleccione una especie.');
+      return;
+    }
+    this.guardandoEspecie.set(true);
+    this.errorEspecie.set(null);
+    this.avisoEspecie.set(null);
+    try {
+      await firstValueFrom(this.http.post<unknown>(base, { especieId: Number(valor) }));
+      this.guardandoEspecie.set(false);
+      this.especieSeleccionada.set('');
+      this.especiesRecurso.recargar();
+      this.avisoEspecie.set('Especie vinculada.');
+    } catch (fallo: unknown) {
+      this.guardandoEspecie.set(false);
+      this.errorEspecie.set(aErrorApi(fallo).message);
+    }
+  }
+
+  async quitarEspecie(especieId: number): Promise<void> {
+    const base = this.urlSubrecurso('especies');
+    if (!base || this.quitandoEspecie() !== null) return;
+    this.quitandoEspecie.set(especieId);
+    this.errorEspecie.set(null);
+    this.avisoEspecie.set(null);
+    try {
+      await firstValueFrom(
+        this.http.delete<unknown>(base, { body: { especieId } }),
+      );
+      this.quitandoEspecie.set(null);
+      this.especiesRecurso.recargar();
+      this.avisoEspecie.set('Especie desvinculada.');
+    } catch (fallo: unknown) {
+      this.quitandoEspecie.set(null);
+      this.errorEspecie.set(aErrorApi(fallo).message);
+    }
+  }
+
+  alCambiarDerivacion(campo: keyof DerivacionBorrador, evento: Event): void {
+    const valor = (
+      evento.target as HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
+    ).value;
+    this.borradorDerivacion.update((actual) => ({ ...actual, [campo]: valor }));
+    this.errorDerivacion.set(null);
+  }
+
+  nuevaDerivacion(): void {
+    this.derivacionEditandoId.set(null);
+    this.borradorDerivacion.set(derivacionBorradorVacio());
+    this.errorDerivacion.set(null);
+    this.avisoDerivacion.set(null);
+  }
+
+  editarDerivacion(item: DerivacionAlertaVista): void {
+    this.derivacionEditandoId.set(item.id);
+    this.borradorDerivacion.set({
+      areaDestinoId: String(item.areaDestinoId),
+      estadoAtencion: item.estadoAtencion || 'Pendiente',
+      fechaLimite: aLocalInput(item.fechaLimite),
+      fechaAtencion: aLocalInput(item.fechaAtencion),
+    });
+    this.errorDerivacion.set(null);
+    this.avisoDerivacion.set(null);
+  }
+
+  async guardarDerivacion(): Promise<void> {
+    const base = this.urlSubrecurso('derivaciones');
+    if (!base || this.guardandoDerivacion()) return;
+    const borrador = this.borradorDerivacion();
+    const areaId = Number(borrador.areaDestinoId);
+    if (!borrador.areaDestinoId || !Number.isInteger(areaId) || areaId <= 0) {
+      this.errorDerivacion.set('Seleccione el área de destino.');
+      return;
+    }
+    const cuerpo: Record<string, unknown> = {
+      areaDestinoId: areaId,
+      estadoAtencion: borrador.estadoAtencion || 'Pendiente',
+      fechaLimite: aIsoDeLocal(borrador.fechaLimite),
+      fechaAtencion: aIsoDeLocal(borrador.fechaAtencion),
+    };
+    const editandoId = this.derivacionEditandoId();
+    if (editandoId) cuerpo['id'] = editandoId;
+
+    this.guardandoDerivacion.set(true);
+    this.errorDerivacion.set(null);
+    this.avisoDerivacion.set(null);
+    try {
+      await firstValueFrom(
+        editandoId
+          ? this.http.patch<unknown>(base, cuerpo)
+          : this.http.post<unknown>(base, cuerpo),
+      );
+      this.guardandoDerivacion.set(false);
+      this.nuevaDerivacion();
+      this.derivacionesRecurso.recargar();
+      this.avisoDerivacion.set('Derivación guardada.');
+    } catch (fallo: unknown) {
+      this.guardandoDerivacion.set(false);
+      this.errorDerivacion.set(aErrorApi(fallo).message);
+    }
+  }
+
+  pedirQuitarDerivacion(id: string): void {
+    this.derivacionAQuitar.set(id);
+    this.errorDerivacion.set(null);
+  }
+
+  cancelarQuitarDerivacion(): void {
+    this.derivacionAQuitar.set(null);
+  }
+
+  async confirmarQuitarDerivacion(): Promise<void> {
+    const id = this.derivacionAQuitar();
+    const base = this.urlSubrecurso('derivaciones');
+    if (!id || !base || this.quitandoDerivacion()) return;
+    this.quitandoDerivacion.set(true);
+    this.errorDerivacion.set(null);
+    try {
+      await firstValueFrom(this.http.delete<unknown>(base, { body: { id } }));
+      this.quitandoDerivacion.set(false);
+      this.derivacionAQuitar.set(null);
+      if (this.derivacionEditandoId() === id) this.nuevaDerivacion();
+      this.derivacionesRecurso.recargar();
+      this.avisoDerivacion.set('Derivación eliminada.');
+    } catch (fallo: unknown) {
+      this.quitandoDerivacion.set(false);
+      this.errorDerivacion.set(aErrorApi(fallo).message);
+    }
   }
 
   /* ---------------------------------------------------------------------- *

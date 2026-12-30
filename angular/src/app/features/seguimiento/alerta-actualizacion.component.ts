@@ -43,11 +43,11 @@ import {
       white-space: nowrap;
     }
     .alerta-vencida {
-      background: #fdeceb;
+      background: var(--red-pale);
       color: #a3402f;
     }
     .alerta-ok {
-      background: #e7f4ec;
+      background: var(--green-pale);
       color: #1f6b3a;
     }
     .alerta-sin-dato {

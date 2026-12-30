@@ -563,7 +563,7 @@ function isoAyer(): string {
       white-space: nowrap;
     }
     .indicador-riesgo {
-      background: #fdeceb;
+      background: var(--red-pale);
       color: #a3402f;
     }
     .indicador-ok {
@@ -571,15 +571,15 @@ function isoAyer(): string {
       color: var(--muted, #5d6d7c);
     }
     .indicador-badge.percepcion-favorable {
-      background: #e7f4ec;
+      background: var(--green-pale);
       color: #1f6b3a;
     }
     .indicador-badge.percepcion-neutra {
-      background: #fdf3dc;
+      background: var(--amber-pale);
       color: #8a5a12;
     }
     .indicador-badge.percepcion-desfavorable {
-      background: #fdeceb;
+      background: var(--red-pale);
       color: #a3402f;
     }
     /*
@@ -785,7 +785,7 @@ function isoAyer(): string {
       padding: 8px 10px;
       border: 1px solid #f0d9b5;
       border-radius: 6px;
-      background: #fff8ec;
+      background: var(--amber-pale);
       color: #8a5a1f;
       font-size: 12.5px;
       line-height: 1.45;
@@ -981,11 +981,11 @@ function isoAyer(): string {
       white-space: nowrap;
     }
     .seg-cumplido {
-      background: #f5f7f8;
+      background: var(--canvas);
       color: #8b97a1;
     }
     .seg-desestimado {
-      background: #eef1f4;
+      background: var(--canvas);
       color: #5d6d7c;
     }
     .seg-incumplido {
@@ -1025,15 +1025,15 @@ function isoAyer(): string {
       white-space: nowrap;
     }
     .clima-alineado {
-      background: #e7f4ec;
+      background: var(--green-pale);
       color: #1f6b3a;
     }
     .clima-tension {
-      background: #fdf3dc;
+      background: var(--amber-pale);
       color: #8a5a12;
     }
     .clima-cuestionado {
-      background: #fdeceb;
+      background: var(--red-pale);
       color: #a3402f;
     }
     .clima-sin-dato {
@@ -1046,7 +1046,7 @@ function isoAyer(): string {
       width: max-content;
       padding: 2px 8px;
       border-radius: 999px;
-      background: #fdeceb;
+      background: var(--red-pale);
       color: #a3402f;
       font-size: 11px;
       font-weight: 700;
@@ -1058,7 +1058,7 @@ function isoAyer(): string {
       width: max-content;
       padding: 2px 8px;
       border-radius: 999px;
-      background: #e7f4ec;
+      background: var(--green-pale);
       color: #1f6b3a;
       font-size: 11px;
       font-weight: 700;

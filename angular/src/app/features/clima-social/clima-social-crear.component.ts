@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
   inject,
   input,
   output,
@@ -63,11 +64,20 @@ function etiquetaTipo(valor: TipoReporteClima): string {
       >
         <header class="drawer-head">
           <div>
-            <p class="micro-label">Clima social · Reporte final</p>
-            <h2 id="clima-crear-titulo">Nuevo reporte de clima social</h2>
+            <p class="micro-label">
+              Clima social · {{ esEdicion() ? 'Edición' : 'Reporte final' }}
+            </p>
+            <h2 id="clima-crear-titulo">
+              {{ esEdicion() ? 'Editar reporte de clima social' : 'Nuevo reporte de clima social' }}
+            </h2>
             <p>
-              Formalice el reporte redactado en campo. Se registra como documento y puede subir el
-              archivo final.
+              @if (esEdicion()) {
+                Actualice los metadatos y el contenido del reporte. Puede reemplazar el archivo final
+                o reenviar el aviso por correo.
+              } @else {
+                Formalice el reporte redactado en campo. Se registra como documento y puede subir el
+                archivo final.
+              }
             </p>
           </div>
           <button
@@ -106,7 +116,13 @@ function etiquetaTipo(valor: TipoReporteClima): string {
             </div>
 
             <div class="form-field">
-              <label class="form-label" for="clima-crear-fecha">Fecha</label>
+              <label
+                class="form-label"
+                [class.campo-obligatorio]="esEdicion()"
+                for="clima-crear-fecha"
+              >
+                Fecha
+              </label>
               <input
                 id="clima-crear-fecha"
                 class="form-input"
@@ -119,7 +135,9 @@ function etiquetaTipo(valor: TipoReporteClima): string {
             </div>
 
             <div class="form-field clima-crear-ancho">
-              <label class="form-label" for="clima-crear-titulo-input">Título</label>
+              <label class="form-label campo-obligatorio" for="clima-crear-titulo-input">
+                Título
+              </label>
               <input
                 id="clima-crear-titulo-input"
                 class="form-input"
@@ -319,8 +337,12 @@ function etiquetaTipo(valor: TipoReporteClima): string {
               enviando()
                 ? 'Guardando…'
                 : documentoCreado()
-                  ? 'Reporte creado'
-                  : 'Crear reporte'
+                  ? esEdicion()
+                    ? 'Reporte guardado'
+                    : 'Reporte creado'
+                  : esEdicion()
+                    ? 'Guardar cambios'
+                    : 'Crear reporte'
             }}
           </button>
         </footer>
@@ -384,7 +406,11 @@ export class ClimaSocialCrearComponent {
   private readonly servicio = inject(ClimaSocialCrearService);
 
   readonly regiones = input<readonly string[]>([]);
-  /** Emitido en cuanto el documento queda creado (antes de archivo/correo). */
+  /** Documento a editar; `null` = alta de un reporte nuevo. */
+  readonly documento = input<DocumentoClima | null>(null);
+  /** `contenido_json` del documento en edición (región, ámbito, riesgo, c13/c14…). */
+  readonly contenidoInicial = input<Record<string, unknown> | null>(null);
+  /** Emitido en cuanto el documento queda creado o actualizado. */
   readonly creada = output<DocumentoClima>();
   readonly cerrado = output<void>();
 
@@ -414,6 +440,32 @@ export class ClimaSocialCrearComponent {
   readonly aviso = signal<string | null>(null);
 
   readonly tipoEtiqueta = computed(() => etiquetaTipo(this.tipo()));
+  readonly esEdicion = computed(() => this.documento() !== null);
+
+  constructor() {
+    effect(() => {
+      const documento = this.documento();
+      if (!documento) return;
+      const contenido = this.contenidoInicial() ?? {};
+
+      this.tipo.set(
+        documento.tipo === 'clima_social_focalizado'
+          ? 'clima_social_focalizado'
+          : 'clima_social_general',
+      );
+      this.titulo.set(documento.titulo ?? '');
+      this.fecha.set(documento.fecha ?? '');
+      const resumenContenido = typeof contenido['c13'] === 'string' ? contenido['c13'] : '';
+      this.resumen.set(documento.resumen ?? resumenContenido);
+      this.region.set(typeof contenido['region'] === 'string' ? contenido['region'] : '');
+      this.ambito.set(typeof contenido['ambito'] === 'string' ? contenido['ambito'] : '');
+      const nivel = contenido['nivelRiesgo'];
+      this.nivelRiesgo.set(
+        nivel === 'bajo' || nivel === 'medio' || nivel === 'alto' ? nivel : '',
+      );
+      this.contenido.set(typeof contenido['c14'] === 'string' ? contenido['c14'] : '');
+    });
+  }
 
   valorDe(evento: Event): string {
     return (evento.target as HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement).value;
@@ -493,6 +545,16 @@ export class ClimaSocialCrearComponent {
       return;
     }
 
+    if (this.esEdicion() && !this.fecha().trim()) {
+      this.error.set('Indique la fecha del reporte de clima social.');
+      return;
+    }
+
+    if (this.esEdicion() && !this.documento()?.id) {
+      this.error.set('El reporte no tiene identificador para editar.');
+      return;
+    }
+
     const archivo = this.archivo();
     if (archivo && archivo.size > MAX_DOCUMENTO_BYTES) {
       this.error.set('El archivo supera el máximo de 20 MB.');
@@ -506,7 +568,7 @@ export class ClimaSocialCrearComponent {
     this.aviso.set(null);
 
     try {
-      const documento = await this.servicio.crearReporte({
+      const entrada = {
         tipo: this.tipo(),
         titulo,
         fecha: this.fecha().trim() || null,
@@ -515,7 +577,15 @@ export class ClimaSocialCrearComponent {
         nivelRiesgo: this.nivelRiesgo() || null,
         resumen: this.resumen().trim() || null,
         contenido: this.contenido().trim() || null,
-      });
+      };
+
+      const documento = this.esEdicion()
+        ? await this.servicio.actualizarReporte(
+            this.documento()?.id ?? '',
+            entrada,
+            this.contenidoInicial() ?? {},
+          )
+        : await this.servicio.crearReporte(entrada);
 
       this.documentoCreado.set(documento);
       this.creada.emit(documento);
@@ -527,7 +597,7 @@ export class ClimaSocialCrearComponent {
           await this.servicio.subirArchivo(documento.id, archivo);
         } catch (fallo) {
           errores.push(
-            `El reporte quedó creado, pero no se pudo subir el archivo: ${
+            `El reporte quedó ${this.esEdicion() ? 'guardado' : 'creado'}, pero no se pudo subir el archivo: ${
               aErrorApi(fallo, 'No se pudo subir el archivo.').message
             }`,
           );
@@ -543,7 +613,7 @@ export class ClimaSocialCrearComponent {
           });
         } catch (fallo) {
           errores.push(
-            `El reporte quedó creado, pero no se pudo enviar el correo: ${
+            `El reporte quedó ${this.esEdicion() ? 'guardado' : 'creado'}, pero no se pudo enviar el correo: ${
               aErrorApi(fallo, 'No se pudo enviar el correo institucional.').message
             }`,
           );
@@ -552,14 +622,21 @@ export class ClimaSocialCrearComponent {
 
       if (errores.length > 0) {
         const referencia = documento.codigo ? ` (${documento.codigo})` : '';
-        this.aviso.set(`Reporte creado${referencia}.`);
+        this.aviso.set(
+          `${this.esEdicion() ? 'Reporte actualizado' : 'Reporte creado'}${referencia}.`,
+        );
         this.error.set(errores.join(' '));
       } else {
         this.cerrado.emit();
       }
     } catch (fallo) {
       this.error.set(
-        aErrorApi(fallo, 'No se pudo crear el reporte de clima social.').message,
+        aErrorApi(
+          fallo,
+          this.esEdicion()
+            ? 'No se pudo actualizar el reporte de clima social.'
+            : 'No se pudo crear el reporte de clima social.',
+        ).message,
       );
     } finally {
       this.enviando.set(false);

@@ -115,7 +115,7 @@ export type ResultadoAnulacion = {
 
     .anular-bloqueo {
       border: 1px solid #f0d9d5;
-      background: #fdf6f5;
+      background: var(--red-pale);
       color: #a3402f;
     }
   `,

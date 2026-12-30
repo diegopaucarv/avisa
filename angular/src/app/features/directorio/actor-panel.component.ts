@@ -24,12 +24,14 @@ import { aErrorApi } from '../../core/http/errores';
 import { resolverUrlMedia } from '../../core/http/url-media';
 import { CapacidadesService } from '../../core/permisos/capacidades.service';
 import { aFoto, esFotoPintable, fotoPrincipal, urlFoto, type Foto } from '../../dominio/medios';
+import { booleano, esRegistro, lista, numero, texto } from '../../dominio/mapeo';
 import {
   BuscadorEntidadComponent,
   type OpcionEntidadVinculo,
 } from '../../shared/ui/buscador-entidad.component';
 import { BotonAccionComponent } from '../../shared/ui/boton-accion.component';
 import { IconoComponent } from '../../shared/ui/icono.component';
+import { ModalPanelComponent } from '../../shared/ui/modal-panel.component';
 import { esDialogoSuperior, salirModal } from '../../shared/ui/modal-salida';
 import {
   SeccionVinculosComponent,
@@ -149,6 +151,67 @@ type ActorEdicion = Record<CampoActorEdicion, string> & {
   provincia: string;
 };
 
+/** `core.actor_alias.tipo`: el CHECK de la base sólo admite estos cinco. */
+const TIPOS_ALIAS = [
+  { valor: 'ALIAS', etiqueta: 'Alias' },
+  { valor: 'ABREVIATURA', etiqueta: 'Abreviatura' },
+  { valor: 'CARGO', etiqueta: 'Cargo' },
+  { valor: 'NOMBRE_HISTORICO', etiqueta: 'Nombre histórico' },
+  { valor: 'SOBRENOMBRE', etiqueta: 'Sobrenombre' },
+] as const;
+
+type TipoAlias = (typeof TIPOS_ALIAS)[number]['valor'];
+
+type AliasActor = {
+  id: string;
+  alias: string;
+  tipo: TipoAlias;
+  fuente: string | null;
+  confianza: number | null;
+  esValidadoHumano: boolean;
+  createdAt: string | null;
+};
+
+type AliasFormulario = {
+  alias: string;
+  tipo: TipoAlias;
+  fuente: string;
+  confianza: string;
+  esValidadoHumano: boolean;
+};
+
+function aAliasActor(bruto: unknown): AliasActor | null {
+  if (!esRegistro(bruto)) return null;
+  const id = texto(bruto, ['id']);
+  const alias = texto(bruto, ['alias']);
+  if (!id || !alias) return null;
+
+  const tipoCrudo = (texto(bruto, ['tipo']) ?? 'ALIAS').toUpperCase();
+  const tipo = TIPOS_ALIAS.some((opcion) => opcion.valor === tipoCrudo)
+    ? (tipoCrudo as TipoAlias)
+    : 'ALIAS';
+  const confianza = numero(bruto, ['confianza']);
+
+  return {
+    id,
+    alias,
+    tipo,
+    fuente: texto(bruto, ['fuente']),
+    confianza: confianza === null ? null : confianza,
+    esValidadoHumano: booleano(bruto, ['esValidadoHumano', 'es_validado_humano']),
+    createdAt: texto(bruto, ['createdAt', 'created_at']),
+  };
+}
+
+function aAliasDeActor(bruto: unknown): AliasActor[] {
+  const filas = Array.isArray(bruto)
+    ? bruto
+    : esRegistro(bruto)
+      ? lista(bruto, ['alias', 'items'])
+      : [];
+  return filas.map(aAliasActor).filter((item): item is AliasActor => item !== null);
+}
+
 /**
  * Ficha lateral de un actor del directorio.
  *
@@ -167,6 +230,7 @@ type ActorEdicion = Record<CampoActorEdicion, string> & {
     IconoComponent,
     BotonAccionComponent,
     BuscadorEntidadComponent,
+    ModalPanelComponent,
     SeccionVinculosComponent,
     TerritorioBuscadorComponent,
   ],
@@ -229,7 +293,7 @@ type ActorEdicion = Record<CampoActorEdicion, string> & {
       place-items: center;
       overflow: hidden;
       border-radius: 10px;
-      background: #eef2f6;
+      background: var(--canvas);
       color: #607284;
       font: 700 38px/1 var(--font-display);
     }
@@ -381,7 +445,7 @@ type ActorEdicion = Record<CampoActorEdicion, string> & {
     }
 
     .boton-copiar:hover {
-      background: #f5f7f8;
+      background: var(--canvas);
     }
 
     .panel-seccion {
@@ -431,7 +495,7 @@ type ActorEdicion = Record<CampoActorEdicion, string> & {
       padding: 10px;
       border: 1px solid #f0d9d5;
       border-radius: 6px;
-      background: #fdf6f5;
+      background: var(--red-pale);
       color: #a3402f;
       font-size: 13px;
     }
@@ -468,7 +532,7 @@ type ActorEdicion = Record<CampoActorEdicion, string> & {
     }
 
     .pos-dialogante {
-      background: #edf6f0;
+      background: var(--green-pale);
       color: #2f7a52;
     }
 
@@ -478,12 +542,12 @@ type ActorEdicion = Record<CampoActorEdicion, string> & {
     }
 
     .pos-conflictivo {
-      background: #fdeceb;
+      background: var(--red-pale);
       color: #b03a2e;
     }
 
     .pos-sin {
-      background: #f0f3f5;
+      background: var(--canvas);
       color: #657684;
     }
 
@@ -544,7 +608,7 @@ type ActorEdicion = Record<CampoActorEdicion, string> & {
 
     .actor-bloque input:disabled,
     .actor-bloque select:disabled {
-      background: #f5f7f8;
+      background: var(--canvas);
       color: #8a98a5;
       cursor: not-allowed;
     }
@@ -590,7 +654,7 @@ type ActorEdicion = Record<CampoActorEdicion, string> & {
     }
 
     .actor-sugerencias button:hover {
-      background: #eef3fa;
+      background: var(--blue-pale);
     }
 
     .actor-sugerencias small {
@@ -694,7 +758,7 @@ type ActorEdicion = Record<CampoActorEdicion, string> & {
       padding: 5px 7px;
       border: 1px solid #e0e6ec;
       border-radius: 6px;
-      background: #f9fbfd;
+      background: var(--paper);
       color: #8b97a1;
     }
 
@@ -743,7 +807,7 @@ type ActorEdicion = Record<CampoActorEdicion, string> & {
 
     .combo-org-opcion:hover,
     .combo-org-opcion.combo-org-resaltado {
-      background: #eef3fa;
+      background: var(--blue-pale);
     }
 
     /* En lectura las filas no son elegibles: sin realce de hover que engañe. */
@@ -752,7 +816,7 @@ type ActorEdicion = Record<CampoActorEdicion, string> & {
     }
 
     .combo-org-opcion-lectura.combo-org-resaltado {
-      background: #eef3fa;
+      background: var(--blue-pale);
     }
 
     .combo-org-opcion[aria-selected='true'] {
@@ -801,7 +865,7 @@ type ActorEdicion = Record<CampoActorEdicion, string> & {
     }
 
     .combo-org-nueva:hover {
-      background: #eef3fa;
+      background: var(--blue-pale);
     }
 
     /* Casos vinculados: enlace a la ficha del caso, en la sección de actores. */
@@ -827,7 +891,7 @@ type ActorEdicion = Record<CampoActorEdicion, string> & {
 
     .panel-caso:hover {
       border-color: #cddbe9;
-      background: #f8fafc;
+      background: var(--canvas);
     }
 
     .panel-caso-codigo {
@@ -852,6 +916,146 @@ type ActorEdicion = Record<CampoActorEdicion, string> & {
       flex: none;
       color: #7d8b98;
       font-size: 11.5px;
+    }
+
+    /* Alias del actor: sección acumulable con lista y acciones por fila. */
+    .alias-seccion {
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--paper);
+    }
+
+    .alias-cabecera {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .alias-cabecera h3 {
+      margin: 0;
+      color: var(--muted);
+      font: 700 11.5px var(--font-display);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .alias-lista {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .alias-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 0;
+      border-top: 1px solid var(--line);
+    }
+
+    .alias-item:first-child {
+      border-top: 0;
+    }
+
+    .alias-texto {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .alias-nombre {
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      overflow-wrap: anywhere;
+    }
+
+    .alias-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      color: var(--muted);
+      font-size: 11.5px;
+      line-height: 1.4;
+    }
+
+    .alias-tipo {
+      color: var(--blue-dark);
+      font-weight: 600;
+    }
+
+    .alias-validado {
+      color: var(--green);
+      font-weight: 600;
+    }
+
+    .alias-acciones {
+      display: flex;
+      flex: none;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .alias-form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .alias-form label {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      color: var(--ink-2);
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .alias-form input:not([type='checkbox']),
+    .alias-form select {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--paper);
+      color: var(--ink);
+      font: inherit;
+      font-weight: 400;
+    }
+
+    .alias-form input:focus-visible,
+    .alias-form select:focus-visible {
+      outline: 2px solid var(--blue);
+      outline-offset: 1px;
+    }
+
+    .alias-check {
+      flex-direction: row !important;
+      align-items: center;
+      gap: 8px !important;
+      font-weight: 500 !important;
+    }
+
+    .alias-pista {
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 400;
+      line-height: 1.4;
+    }
+
+    .alias-confirmar-texto {
+      margin: 0;
+      color: var(--ink-2);
+      font-size: 13px;
+      line-height: 1.5;
     }
 
     @media (max-width: 520px) {
@@ -1081,6 +1285,194 @@ export class ActorPanelComponent {
    */
   readonly regionesDerivadas = computed(() => regionesDerivadasDeCasos(this.casos()));
   readonly regionDerivadaTexto = computed(() => this.regionesDerivadas().join(', '));
+
+  /* ------------------------------------------------------------------ */
+  /* Alias del actor (`core.actor_alias`)                                */
+  /* ------------------------------------------------------------------ */
+
+  private readonly aliasConsulta = consulta<AliasActor[]>({
+    fuente: () => {
+      const id = this.actor()?.id;
+      return id ? urlApi(`/v1/actors/${encodeURIComponent(id)}/alias`) : null;
+    },
+    esquema: aAliasDeActor,
+  });
+
+  readonly alias = computed(() => this.aliasConsulta.valor() ?? []);
+  readonly aliasCargando = computed(() => this.aliasConsulta.estado() === 'cargando');
+  readonly aliasError = computed(() => this.aliasConsulta.error()?.message ?? null);
+  readonly tiposAlias = TIPOS_ALIAS;
+  readonly puedeGestionarAlias = computed(() => this.puedeEditar());
+  readonly puedeEliminarAlias = computed(() => this.capacidades.puedeEliminar());
+  readonly mostrarAlias = computed(() => this.alias().length > 0 || this.puedeGestionarAlias());
+
+  readonly aliasModalAbierto = signal(false);
+  readonly aliasEditando = signal<AliasActor | null>(null);
+  readonly aliasForm = signal<AliasFormulario>({
+    alias: '',
+    tipo: 'ALIAS',
+    fuente: '',
+    confianza: '',
+    esValidadoHumano: false,
+  });
+  readonly aliasGuardando = signal(false);
+  readonly aliasErrorForm = signal<string | null>(null);
+
+  readonly aliasAEliminar = signal<AliasActor | null>(null);
+  readonly aliasEliminando = signal(false);
+  readonly aliasErrorEliminar = signal<string | null>(null);
+
+  etiquetaTipoAlias(tipo: TipoAlias): string {
+    return TIPOS_ALIAS.find((opcion) => opcion.valor === tipo)?.etiqueta ?? tipo;
+  }
+
+  formatearConfianzaAlias(valor: number | null): string {
+    if (valor === null || valor === undefined) return '—';
+    return `${Math.round(valor * 100)} %`;
+  }
+
+  formatearFechaAlias(valor: string | null): string {
+    return formatearFechaActor(valor) ?? '—';
+  }
+
+  abrirNuevoAlias(): void {
+    if (!this.puedeGestionarAlias()) return;
+    this.aliasEditando.set(null);
+    this.aliasForm.set({
+      alias: '',
+      tipo: 'ALIAS',
+      fuente: '',
+      confianza: '',
+      esValidadoHumano: false,
+    });
+    this.aliasErrorForm.set(null);
+    this.aliasModalAbierto.set(true);
+  }
+
+  abrirEditarAlias(item: AliasActor): void {
+    if (!this.puedeGestionarAlias()) return;
+    this.aliasEditando.set(item);
+    this.aliasForm.set({
+      alias: item.alias,
+      tipo: item.tipo,
+      fuente: item.fuente ?? '',
+      confianza: item.confianza === null ? '' : String(item.confianza),
+      esValidadoHumano: item.esValidadoHumano,
+    });
+    this.aliasErrorForm.set(null);
+    this.aliasModalAbierto.set(true);
+  }
+
+  cerrarAliasModal(): void {
+    if (this.aliasGuardando()) return;
+    this.aliasModalAbierto.set(false);
+    this.aliasErrorForm.set(null);
+  }
+
+  actualizarAliasCampo(campo: 'alias' | 'tipo' | 'fuente' | 'confianza', evento: Event): void {
+    const valor = (evento.target as HTMLInputElement | HTMLSelectElement).value;
+    this.aliasForm.update((actual) => ({ ...actual, [campo]: valor }));
+  }
+
+  actualizarAliasValidado(evento: Event): void {
+    this.aliasForm.update((actual) => ({
+      ...actual,
+      esValidadoHumano: (evento.target as HTMLInputElement).checked,
+    }));
+  }
+
+  guardarAlias(evento: Event): void {
+    evento.preventDefault();
+    const actor = this.actor();
+    if (!actor || !this.puedeGestionarAlias() || this.aliasGuardando()) return;
+
+    const form = this.aliasForm();
+    const alias = form.alias.trim();
+    if (!alias) {
+      this.aliasErrorForm.set('El alias es obligatorio.');
+      return;
+    }
+
+    const confianzaTexto = form.confianza.trim();
+    let confianza: number | null = null;
+    if (confianzaTexto) {
+      const numeroConfianza = Number(confianzaTexto);
+      if (!Number.isFinite(numeroConfianza) || numeroConfianza < 0 || numeroConfianza > 1) {
+        this.aliasErrorForm.set('La confianza debe ser un número entre 0 y 1.');
+        return;
+      }
+      confianza = numeroConfianza;
+    }
+
+    const payload = {
+      alias,
+      tipo: form.tipo,
+      fuente: form.fuente.trim() || null,
+      confianza,
+      esValidadoHumano: form.esValidadoHumano,
+    };
+
+    const actual = this.aliasEditando();
+    const url = actual
+      ? urlApi(`/v1/actors/${encodeURIComponent(actor.id)}/alias/${encodeURIComponent(actual.id)}`)
+      : urlApi(`/v1/actors/${encodeURIComponent(actor.id)}/alias`);
+    const peticion = actual
+      ? this.http.patch<unknown>(url, payload)
+      : this.http.post<unknown>(url, payload);
+
+    this.aliasGuardando.set(true);
+    this.aliasErrorForm.set(null);
+    peticion.pipe(takeUntilDestroyed(this.destruccion)).subscribe({
+      next: () => {
+        this.aliasGuardando.set(false);
+        this.aliasModalAbierto.set(false);
+        this.aliasConsulta.recargar();
+      },
+      error: (fallo: unknown) => {
+        this.aliasGuardando.set(false);
+        this.aliasErrorForm.set(aErrorApi(fallo, 'No se pudo guardar el alias.').message);
+      },
+    });
+  }
+
+  solicitarEliminarAlias(item: AliasActor): void {
+    if (!this.puedeEliminarAlias()) return;
+    this.aliasAEliminar.set(item);
+    this.aliasErrorEliminar.set(null);
+  }
+
+  cancelarEliminarAlias(): void {
+    if (this.aliasEliminando()) return;
+    this.aliasAEliminar.set(null);
+    this.aliasErrorEliminar.set(null);
+  }
+
+  confirmarEliminarAlias(): void {
+    const actor = this.actor();
+    const item = this.aliasAEliminar();
+    if (!actor || !item || !this.puedeEliminarAlias() || this.aliasEliminando()) {
+      return;
+    }
+
+    this.aliasEliminando.set(true);
+    this.aliasErrorEliminar.set(null);
+    this.http
+      .delete<unknown>(
+        urlApi(`/v1/actors/${encodeURIComponent(actor.id)}/alias/${encodeURIComponent(item.id)}`),
+      )
+      .pipe(takeUntilDestroyed(this.destruccion))
+      .subscribe({
+        next: () => {
+          this.aliasEliminando.set(false);
+          this.aliasAEliminar.set(null);
+          this.aliasConsulta.recargar();
+        },
+        error: (fallo: unknown) => {
+          this.aliasEliminando.set(false);
+          this.aliasErrorEliminar.set(aErrorApi(fallo, 'No se pudo quitar el alias.').message);
+        },
+      });
+  }
 
   alternarComboOrganizacion(): void {
     if (this.comboOrgAbierto()) {
@@ -1427,6 +1819,11 @@ export class ActorPanelComponent {
       this.actorVigente = id;
       this.reiniciarPii();
       this.cerrarComboOrganizacion();
+      this.aliasModalAbierto.set(false);
+      this.aliasEditando.set(null);
+      this.aliasErrorForm.set(null);
+      this.aliasAEliminar.set(null);
+      this.aliasErrorEliminar.set(null);
     });
 
     // «Editar» desde la tabla abre la ficha ya en modo edición.

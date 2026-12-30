@@ -90,7 +90,7 @@ const NOTA_APROXIMADA =
       overflow: hidden;
       border: 1px solid #e6ecf1;
       border-radius: 8px;
-      background: #f6f8fa;
+      background: var(--canvas);
     }
 
     .mapa-local-nota {

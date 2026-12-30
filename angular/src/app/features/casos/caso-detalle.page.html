@@ -1567,6 +1567,449 @@
             </div>
           }
         </section>
+
+        @if (nudos().length || puedeModificar()) {
+          <section class="detail-section" aria-labelledby="nudos-caso">
+            <h2 id="nudos-caso">Nudos críticos</h2>
+            @if (cargandoNudos()) {
+              <p class="detail-hint" role="status">Cargando nudos críticos…</p>
+            }
+            @if (errorLecturaNudos(); as errorNudos) {
+              <p class="form-error" role="alert">{{ errorNudos }}</p>
+            }
+            @if (nudos().length === 0 && !cargandoNudos()) {
+              <p class="empty-inline">Sin nudos críticos registrados.</p>
+            }
+            @for (semana of nudos(); track semana.desde + semana.hasta) {
+              <h3>{{ semana.etiqueta }}</h3>
+              <ul>
+                @for (nudo of semana.nudos; track nudo.id) {
+                  <li>
+                    <p>
+                      @if (nudo.estado) {
+                        <span class="status-badge state-pending">{{ nudo.estado }}</span>
+                      }
+                      @if (nudo.descripcion) {
+                        <strong> {{ nudo.descripcion }}</strong>
+                      }
+                    </p>
+                    @if (nudo.seguimiento) {
+                      <p>{{ nudo.seguimiento }}</p>
+                    }
+                    <p class="detail-hint">
+                      @if (nudo.autorTexto || nudo.autor) {
+                        <span>{{ nudo.autorTexto || nudo.autor }}</span>
+                      }
+                      @if (nudo.compromisoCodigo) {
+                        <span> · {{ nudo.compromisoCodigo }}</span>
+                      }
+                      <span> · Origen: {{ nudo.origen }}</span>
+                    </p>
+                    @if (puedeModificar()) {
+                      <div class="timeline-acciones">
+                        <button
+                          type="button"
+                          class="button-secondary"
+                          (click)="editarNudo(nudo)"
+                        >
+                          Editar
+                        </button>
+                        <button
+                          type="button"
+                          class="button-secondary"
+                          (click)="pedirQuitarNudo(nudo.id)"
+                        >
+                          Eliminar
+                        </button>
+                      </div>
+                    }
+                    @if (nudoAQuitar() === nudo.id) {
+                      <div class="baja-confirmacion">
+                        <p class="form-hint">Indique el motivo para eliminar el nudo.</p>
+                        <div class="form-field">
+                          <label class="form-label campo-obligatorio" [attr.for]="'motivo-nudo-' + nudo.id">
+                            Motivo de eliminación
+                          </label>
+                          <textarea
+                            [id]="'motivo-nudo-' + nudo.id"
+                            rows="2"
+                            [value]="motivoQuitarNudo()"
+                            (input)="alEscribirMotivoNudo($event)"
+                          ></textarea>
+                        </div>
+                        <div class="timeline-acciones">
+                          <button
+                            type="button"
+                            class="button-secondary"
+                            [disabled]="quitandoNudo()"
+                            (click)="confirmarQuitarNudo()"
+                          >
+                            {{ quitandoNudo() ? 'Eliminando…' : 'Confirmar eliminación' }}
+                          </button>
+                          <button
+                            type="button"
+                            class="button-secondary"
+                            [disabled]="quitandoNudo()"
+                            (click)="cancelarQuitarNudo()"
+                          >
+                            Cancelar
+                          </button>
+                        </div>
+                      </div>
+                    }
+                  </li>
+                }
+              </ul>
+            }
+            @if (puedeModificar()) {
+              <div class="detail-section">
+                <h3>{{ nudoEditandoId() ? 'Editar nudo crítico' : 'Añadir nudo crítico' }}</h3>
+                <div class="form-grid">
+                  <div class="form-field">
+                    <label class="form-label campo-obligatorio" for="nudo-desde">
+                      Semana desde
+                    </label>
+                    <input
+                      id="nudo-desde"
+                      type="date"
+                      [value]="borradorNudo().semanaDesde"
+                      (input)="alCambiarNudo('semanaDesde', $event)"
+                    />
+                  </div>
+                  <div class="form-field">
+                    <label class="form-label campo-obligatorio" for="nudo-hasta">
+                      Semana hasta
+                    </label>
+                    <input
+                      id="nudo-hasta"
+                      type="date"
+                      [value]="borradorNudo().semanaHasta"
+                      (input)="alCambiarNudo('semanaHasta', $event)"
+                    />
+                  </div>
+                  <div class="form-field">
+                    <label class="form-label" for="nudo-estado">Estado</label>
+                    <select
+                      id="nudo-estado"
+                      [value]="borradorNudo().estadoId"
+                      (change)="alCambiarNudo('estadoId', $event)"
+                    >
+                      <option value="">Sin estado</option>
+                      @for (estado of estadosNudo(); track estado.id) {
+                        <option [value]="estado.id">{{ estado.etiqueta }}</option>
+                      }
+                    </select>
+                  </div>
+                  <div class="form-field">
+                    <label class="form-label" for="nudo-compromiso">Compromiso</label>
+                    <select
+                      id="nudo-compromiso"
+                      [value]="borradorNudo().compromisoId"
+                      (change)="alCambiarNudo('compromisoId', $event)"
+                    >
+                      <option value="">Sin compromiso</option>
+                      @for (compromiso of d.compromisos; track compromiso.id) {
+                        <option [value]="compromiso.id">
+                          {{ compromiso.codigo || compromiso.accion }}
+                        </option>
+                      }
+                    </select>
+                  </div>
+                </div>
+                <div class="form-field">
+                  <label class="form-label" for="nudo-descripcion">Nudo crítico</label>
+                  <textarea
+                    id="nudo-descripcion"
+                    rows="2"
+                    [value]="borradorNudo().descripcion"
+                    (input)="alCambiarNudo('descripcion', $event)"
+                  ></textarea>
+                </div>
+                <div class="form-field">
+                  <label class="form-label" for="nudo-seguimiento">Seguimiento</label>
+                  <textarea
+                    id="nudo-seguimiento"
+                    rows="2"
+                    [value]="borradorNudo().seguimiento"
+                    (input)="alCambiarNudo('seguimiento', $event)"
+                  ></textarea>
+                  <p class="form-hint">Indique al menos la descripción o el seguimiento.</p>
+                </div>
+                @if (errorNudo(); as errorNudoForm) {
+                  <p class="form-error" role="alert">{{ errorNudoForm }}</p>
+                }
+                @if (avisoNudo(); as avisoNudoMsg) {
+                  <p class="form-hint aviso-ok" role="status">{{ avisoNudoMsg }}</p>
+                }
+                <div class="timeline-acciones">
+                  <button
+                    type="button"
+                    class="button-primary"
+                    [disabled]="guardandoNudo()"
+                    (click)="guardarNudo()"
+                  >
+                    {{
+                      guardandoNudo()
+                        ? 'Guardando…'
+                        : nudoEditandoId()
+                          ? 'Actualizar nudo'
+                          : 'Registrar nudo'
+                    }}
+                  </button>
+                  @if (nudoEditandoId()) {
+                    <button
+                      type="button"
+                      class="button-secondary"
+                      [disabled]="guardandoNudo()"
+                      (click)="nuevoNudo()"
+                    >
+                      Cancelar edición
+                    </button>
+                  } @else {
+                    <button
+                      type="button"
+                      class="button-secondary"
+                      [disabled]="guardandoNudo()"
+                      (click)="nuevoNudo()"
+                    >
+                      Semana actual
+                    </button>
+                  }
+                </div>
+              </div>
+            }
+          </section>
+        }
+
+        @if (planesAccion().length || puedeModificar()) {
+          <section class="detail-section" aria-labelledby="plan-acciones-caso">
+            <h2 id="plan-acciones-caso">Plan de acciones</h2>
+            @if (cargandoPlanAcciones()) {
+              <p class="detail-hint" role="status">Cargando plan de acciones…</p>
+            }
+            @if (errorLecturaPlanAcciones(); as errorPlan) {
+              <p class="form-error" role="alert">{{ errorPlan }}</p>
+            }
+            @if (planesAccion().length === 0 && !cargandoPlanAcciones()) {
+              <p class="empty-inline">Sin plan de acciones registrado.</p>
+            }
+            @for (plan of planesAccion(); track plan.id) {
+              <div class="detail-section">
+                <div class="etiquetas-linea">
+                  <strong>{{ plan.codigo || 'Plan' }}</strong>
+                  <span>{{ plan.titulo }}</span>
+                  @if (plan.tipoNombre || plan.tipo) {
+                    <span>· {{ plan.tipoNombre || plan.tipo }}</span>
+                  }
+                  <span class="status-badge state-pending">
+                    {{ estadoAprobacionPlan(plan.estadoAprobacion) }}
+                  </span>
+                </div>
+                @if (plan.montoPresupuestal !== null) {
+                  <p class="detail-hint">Presupuesto: {{ plan.montoPresupuestal }}</p>
+                }
+                @if (plan.plazoLimite) {
+                  <p class="detail-hint">Plazo: {{ fechaTexto(plan.plazoLimite) }}</p>
+                }
+                @if (plan.acciones.length === 0) {
+                  <p class="empty-inline">Sin acciones registradas en este plan.</p>
+                } @else {
+                  <ul>
+                    @for (accion of plan.acciones; track accion.id) {
+                      <li>
+                        <p>
+                          <strong>{{ accion.descripcion }}</strong>
+                          <span class="status-badge state-pending">
+                            {{ etiquetaEstadoPlan(accion.estado) }}
+                          </span>
+                        </p>
+                        <p class="detail-hint">
+                          @if (accion.responsableTexto || accion.responsableNombre) {
+                            <span>
+                              Responsable: {{ accion.responsableTexto || accion.responsableNombre }}
+                            </span>
+                          }
+                          @if (accion.plazoCodigo) {
+                            <span> · Plazo: {{ accion.plazoCodigo }}</span>
+                          }
+                          @if (accion.plazoLimite) {
+                            <span> · Fecha límite: {{ fechaTexto(accion.plazoLimite) }}</span>
+                          }
+                        </p>
+                        @if (accion.criterioContencion) {
+                          <p class="detail-hint">
+                            Criterio de contención: {{ accion.criterioContencion }}
+                          </p>
+                        }
+                        @if (puedeModificar()) {
+                          <div class="timeline-acciones">
+                            <button
+                              type="button"
+                              class="button-secondary"
+                              (click)="editarAccionPlan(accion)"
+                            >
+                              Editar
+                            </button>
+                            <button
+                              type="button"
+                              class="button-secondary"
+                              (click)="pedirQuitarAccionPlan(accion.id)"
+                            >
+                              Eliminar
+                            </button>
+                          </div>
+                        }
+                        @if (accionPlanAQuitar() === accion.id) {
+                          <div class="baja-confirmacion">
+                            <p class="form-hint">¿Eliminar esta acción del plan?</p>
+                            <div class="timeline-acciones">
+                              <button
+                                type="button"
+                                class="button-secondary"
+                                [disabled]="quitandoAccionPlan()"
+                                (click)="confirmarQuitarAccionPlan()"
+                              >
+                                {{ quitandoAccionPlan() ? 'Eliminando…' : 'Confirmar' }}
+                              </button>
+                              <button
+                                type="button"
+                                class="button-secondary"
+                                [disabled]="quitandoAccionPlan()"
+                                (click)="cancelarQuitarAccionPlan()"
+                              >
+                                Cancelar
+                              </button>
+                            </div>
+                          </div>
+                        }
+                      </li>
+                    }
+                  </ul>
+                }
+              </div>
+            }
+            @if (puedeModificar()) {
+              <div class="detail-section">
+                <h3>{{ accionPlanEditandoId() ? 'Editar acción' : 'Añadir acción' }}</h3>
+                <div class="form-grid">
+                  <div class="form-field">
+                    <label class="form-label" for="plan-accion-plan">Plan</label>
+                    <select
+                      id="plan-accion-plan"
+                      [value]="borradorAccionPlan().planId"
+                      (change)="alCambiarAccionPlan('planId', $event)"
+                    >
+                      <option value="">Plan automático del caso</option>
+                      @for (plan of planesAccion(); track plan.id) {
+                        <option [value]="plan.id">{{ plan.codigo || plan.titulo }}</option>
+                      }
+                    </select>
+                  </div>
+                  <div class="form-field">
+                    <label class="form-label campo-obligatorio" for="plan-accion-estado">
+                      Estado
+                    </label>
+                    <select
+                      id="plan-accion-estado"
+                      [value]="borradorAccionPlan().estado"
+                      (change)="alCambiarAccionPlan('estado', $event)"
+                    >
+                      @for (estado of estadosPlanAccion(); track estado.valor) {
+                        <option [value]="estado.valor">{{ estado.etiqueta }}</option>
+                      }
+                    </select>
+                  </div>
+                  <div class="form-field">
+                    <label class="form-label" for="plan-accion-plazo">Plazo</label>
+                    <select
+                      id="plan-accion-plazo"
+                      [value]="borradorAccionPlan().plazoCodigo"
+                      (change)="alCambiarAccionPlan('plazoCodigo', $event)"
+                    >
+                      <option value="">Sin plazo</option>
+                      @for (plazo of plazosPlanAccion(); track plazo.valor) {
+                        <option [value]="plazo.valor">{{ plazo.etiqueta }}</option>
+                      }
+                    </select>
+                  </div>
+                  <div class="form-field">
+                    <label class="form-label" for="plan-accion-limite">Fecha límite</label>
+                    <input
+                      id="plan-accion-limite"
+                      type="datetime-local"
+                      [value]="borradorAccionPlan().plazoLimite"
+                      (input)="alCambiarAccionPlan('plazoLimite', $event)"
+                    />
+                  </div>
+                </div>
+                <div class="form-field">
+                  <label class="form-label campo-obligatorio" for="plan-accion-descripcion">
+                    Descripción
+                  </label>
+                  <textarea
+                    id="plan-accion-descripcion"
+                    rows="2"
+                    [value]="borradorAccionPlan().descripcion"
+                    (input)="alCambiarAccionPlan('descripcion', $event)"
+                  ></textarea>
+                </div>
+                <div class="form-field">
+                  <label class="form-label" for="plan-accion-responsable">Responsable</label>
+                  <input
+                    id="plan-accion-responsable"
+                    type="text"
+                    maxlength="255"
+                    [value]="borradorAccionPlan().responsableTexto"
+                    (input)="alCambiarAccionPlan('responsableTexto', $event)"
+                  />
+                </div>
+                <div class="form-field">
+                  <label class="form-label" for="plan-accion-criterio">
+                    Criterio de contención
+                  </label>
+                  <textarea
+                    id="plan-accion-criterio"
+                    rows="2"
+                    [value]="borradorAccionPlan().criterioContencion"
+                    (input)="alCambiarAccionPlan('criterioContencion', $event)"
+                  ></textarea>
+                </div>
+                @if (errorAccionPlan(); as errorAccion) {
+                  <p class="form-error" role="alert">{{ errorAccion }}</p>
+                }
+                @if (avisoAccionPlan(); as avisoAccion) {
+                  <p class="form-hint aviso-ok" role="status">{{ avisoAccion }}</p>
+                }
+                <div class="timeline-acciones">
+                  <button
+                    type="button"
+                    class="button-primary"
+                    [disabled]="guardandoAccionPlan()"
+                    (click)="guardarAccionPlan()"
+                  >
+                    {{
+                      guardandoAccionPlan()
+                        ? 'Guardando…'
+                        : accionPlanEditandoId()
+                          ? 'Actualizar acción'
+                          : 'Registrar acción'
+                    }}
+                  </button>
+                  @if (accionPlanEditandoId()) {
+                    <button
+                      type="button"
+                      class="button-secondary"
+                      [disabled]="guardandoAccionPlan()"
+                      (click)="nuevaAccionPlan()"
+                    >
+                      Cancelar edición
+                    </button>
+                  }
+                </div>
+              </div>
+            }
+          </section>
+        }
       </div>
 
       <aside class="ficha-lateral" aria-label="Expediente del caso">

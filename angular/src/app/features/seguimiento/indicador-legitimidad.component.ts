@@ -61,15 +61,15 @@ import {
       white-space: nowrap;
     }
     .legitimidad-alta {
-      background: #e7f4ec;
+      background: var(--green-pale);
       color: #1f6b3a;
     }
     .legitimidad-media {
-      background: #fdf3dc;
+      background: var(--amber-pale);
       color: #8a5a12;
     }
     .legitimidad-baja {
-      background: #fdeceb;
+      background: var(--red-pale);
       color: #a3402f;
     }
     .legitimidad-sin-dato {
@@ -80,7 +80,7 @@ import {
       width: max-content;
       padding: 1px 7px;
       border-radius: 999px;
-      background: #fdeceb;
+      background: var(--red-pale);
       color: #a3402f;
       font-size: 10.5px;
       font-weight: 700;

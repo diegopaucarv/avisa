@@ -47,15 +47,15 @@ import {
       white-space: nowrap;
     }
     .riesgo-alto {
-      background: #fdeceb;
+      background: var(--red-pale);
       color: #a3402f;
     }
     .riesgo-medio {
-      background: #fdf3dc;
+      background: var(--amber-pale);
       color: #8a5a12;
     }
     .riesgo-bajo {
-      background: #e7f4ec;
+      background: var(--green-pale);
       color: #1f6b3a;
     }
     .riesgo-sin-dato {

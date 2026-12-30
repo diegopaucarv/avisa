@@ -52,7 +52,7 @@
         (click)="copiar()"
       >
         <app-icono nombre="copiar" [tamano]="14" />
-        {{ copiado() ? 'Copiado ✓' : 'Copiar mensaje' }}
+        {{ copiado() ? 'Copiado ' + emoji.check : 'Copiar mensaje' }}
       </button>
     </footer>
   </section>

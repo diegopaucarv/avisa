@@ -142,6 +142,247 @@
           </button>
         </div>
       </form>
+
+      @if (mostrarAsistencia()) {
+        <section class="asistencia-seccion" aria-labelledby="evento-panel-asistencia">
+          <div class="asistencia-cabecera">
+            <h3 id="evento-panel-asistencia">Asistencia</h3>
+            @if (puedeModificar()) {
+              <button
+                type="button"
+                class="button-secondary asistencia-anadir"
+                (click)="abrirNuevaAsistencia()"
+              >
+                <app-icono nombre="mas" [tamano]="14" />
+                Añadir asistente
+              </button>
+            }
+          </div>
+
+          @if (asistenciaError(); as error) {
+            <p class="form-error" role="alert">{{ error }}</p>
+          }
+
+          @if (asistenciaCargando() && asistentes().length === 0) {
+            <p class="form-hint" role="status">Cargando asistentes…</p>
+          } @else if (asistentes().length === 0) {
+            <p class="form-hint">Sin asistentes registrados.</p>
+          } @else {
+            <ul class="asistencia-lista">
+              @for (item of asistentes(); track item.actorUid) {
+                <li class="asistencia-item">
+                  <div class="asistencia-texto">
+                    <span class="asistencia-nombre">
+                      {{ item.actorNombre || item.nombreOriginal || item.actorUid }}
+                    </span>
+                    <span class="asistencia-meta">
+                      <span>{{ item.asistio ? 'Asistió' : 'No asistió' }}</span>
+                      @if (item.cargo) {
+                        <span>· {{ item.cargo }}</span>
+                      }
+                      @if (item.organizacionId) {
+                        <span>· {{ item.organizacionId }}</span>
+                      }
+                      @if (puedeVerPiiAsistencia() && item.dni) {
+                        <span>· DNI {{ item.dni }}</span>
+                      }
+                      @if (item.fuente) {
+                        <span>· {{ item.fuente }}</span>
+                      }
+                    </span>
+                  </div>
+                  @if (puedeModificar() || puedeEliminarAsistencia()) {
+                    <div class="asistencia-acciones">
+                      @if (puedeModificar()) {
+                        <button
+                          type="button"
+                          class="icon-button"
+                          aria-label="Editar asistente"
+                          title="Editar asistente"
+                          (click)="abrirEditarAsistencia(item)"
+                        >
+                          <app-icono nombre="lapiz" [tamano]="14" />
+                        </button>
+                      }
+                      @if (puedeEliminarAsistencia()) {
+                        <button
+                          type="button"
+                          class="icon-button"
+                          aria-label="Quitar asistente"
+                          title="Quitar asistente"
+                          (click)="solicitarEliminarAsistencia(item)"
+                        >
+                          <app-icono nombre="papelera" [tamano]="14" />
+                        </button>
+                      }
+                    </div>
+                  }
+                </li>
+              }
+            </ul>
+          }
+        </section>
+      }
     </div>
   </aside>
 </div>
+
+@if (asistenciaModalAbierto()) {
+  <app-modal-panel
+    variante="centrado"
+    tamano="compacto"
+    [titulo]="asistenciaEditando() ? 'Editar asistente' : 'Nuevo asistente'"
+    [subtitulo]="
+      asistenciaEditando()
+        ? 'Actualice los datos de asistencia del actor.'
+        : 'Registre la asistencia de un actor al evento.'
+    "
+    codigo="Asistencia"
+    etiquetaCerrar="Cerrar el formulario de asistencia"
+    [bloqueado]="asistenciaGuardando()"
+    (cerrar)="cerrarAsistenciaModal()"
+  >
+    <form class="asistencia-form" (submit)="guardarAsistencia($event)">
+      <label>
+        <span class="campo-obligatorio">Actor (UUID)</span>
+        <input
+          type="text"
+          required
+          autocomplete="off"
+          placeholder="00000000-0000-0000-0000-000000000000"
+          [value]="asistenciaForm().actorUid"
+          [disabled]="asistenciaEditando() !== null"
+          (input)="actualizarAsistenciaCampo('actorUid', $event)"
+        />
+      </label>
+      <label class="asistencia-check">
+        <input
+          type="checkbox"
+          [checked]="asistenciaForm().asistio"
+          (change)="actualizarAsistenciaAsistio($event)"
+        />
+        <span>Asistió al evento</span>
+      </label>
+      <label>
+        Cargo
+        <input
+          type="text"
+          maxlength="255"
+          autocomplete="off"
+          [value]="asistenciaForm().cargo"
+          (input)="actualizarAsistenciaCampo('cargo', $event)"
+        />
+      </label>
+      <label>
+        Organización
+        <input
+          type="text"
+          maxlength="255"
+          autocomplete="off"
+          [value]="asistenciaForm().organizacionId"
+          (input)="actualizarAsistenciaCampo('organizacionId', $event)"
+        />
+      </label>
+      <label>
+        Nombre original
+        <input
+          type="text"
+          maxlength="255"
+          autocomplete="off"
+          [value]="asistenciaForm().nombreOriginal"
+          (input)="actualizarAsistenciaCampo('nombreOriginal', $event)"
+        />
+      </label>
+      <label>
+        DNI
+        <input
+          type="text"
+          maxlength="20"
+          autocomplete="off"
+          [value]="asistenciaForm().dni"
+          (input)="actualizarAsistenciaCampo('dni', $event)"
+        />
+      </label>
+      <label>
+        Fuente
+        <input
+          type="text"
+          maxlength="255"
+          autocomplete="off"
+          placeholder="Lista de asistencia, acta…"
+          [value]="asistenciaForm().fuente"
+          (input)="actualizarAsistenciaCampo('fuente', $event)"
+        />
+      </label>
+      @if (asistenciaErrorForm(); as mensaje) {
+        <p class="form-error" role="alert">{{ mensaje }}</p>
+      }
+    </form>
+    <button
+      modal-pie
+      type="button"
+      class="button-secondary"
+      [disabled]="asistenciaGuardando()"
+      (click)="cerrarAsistenciaModal()"
+    >
+      Cancelar
+    </button>
+    <button
+      modal-pie
+      type="button"
+      class="button-primary"
+      [disabled]="asistenciaGuardando() || !asistenciaForm().actorUid.trim()"
+      (click)="guardarAsistencia($event)"
+    >
+      {{
+        asistenciaGuardando()
+          ? 'Guardando…'
+          : asistenciaEditando()
+            ? 'Guardar cambios'
+            : 'Registrar asistente'
+      }}
+    </button>
+  </app-modal-panel>
+}
+
+@if (asistenciaAEliminar(); as item) {
+  <app-modal-panel
+    variante="centrado"
+    tamano="compacto"
+    titulo="Quitar asistente"
+    [subtitulo]="
+      '¿Quitar a «' +
+      (item.actorNombre || item.nombreOriginal || item.actorUid) +
+      '» de la asistencia del evento?'
+    "
+    codigo="Asistencia"
+    etiquetaCerrar="Cerrar la confirmación"
+    [bloqueado]="asistenciaEliminando()"
+    (cerrar)="cancelarEliminarAsistencia()"
+  >
+    <p class="asistencia-confirmar-texto">
+      Esta acción elimina el registro de asistencia. No se puede deshacer.
+    </p>
+    @if (asistenciaErrorEliminar(); as mensaje) {
+      <p class="form-error" role="alert">{{ mensaje }}</p>
+    }
+    <button
+      modal-pie
+      type="button"
+      class="button-secondary"
+      [disabled]="asistenciaEliminando()"
+      (click)="cancelarEliminarAsistencia()"
+    >
+      Cancelar
+    </button>
+    <button
+      modal-pie
+      type="button"
+      class="button-danger"
+      [disabled]="asistenciaEliminando()"
+      (click)="confirmarEliminarAsistencia()"
+    >
+      {{ asistenciaEliminando() ? 'Quitando…' : 'Quitar asistente' }}
+    </button>
+  </app-modal-panel>
+}

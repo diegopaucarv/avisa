@@ -15,6 +15,7 @@ import { of, type Observable } from 'rxjs';
 
 import { urlApi } from '../../core/config/entorno';
 import { aErrorApi } from '../../core/http/errores';
+import { REGIONES_UBIGEO } from '../../core/territorio/ubigeo';
 import { esRegistro } from '../../dominio/mapeo';
 import { AlertaPanelComponent } from '../alertas/alerta-panel.component';
 import type { AltaAlerta } from '../alertas/alerta.mapeo';
@@ -30,6 +31,11 @@ import {
   type CuerpoEvento,
   type OpcionTipoHecho,
 } from '../casos/evento-panel.component';
+import { ClimaSocialCrearComponent } from '../clima-social/clima-social-crear.component';
+import {
+  aDetalleReporte,
+  type DocumentoClima,
+} from '../clima-social/clima-social.mapeo';
 import { CompromisoPanelComponent } from '../compromisos/compromiso-panel.component';
 import { ActorPanelAltaComponent } from '../directorio/actor-panel-alta.component';
 import { ActorPanelComponent } from '../directorio/actor-panel.component';
@@ -66,7 +72,9 @@ export type EntidadModal =
   | 'reunion'
   | 'mesa'
   | 'actor-alta'
+  | 'organizacion'
   | 'actor'
+  | 'clima'
   | 'caso'
   | 'demanda'
   | 'evento'
@@ -83,7 +91,9 @@ const ENTIDADES_MODAL: readonly EntidadModal[] = [
   'reunion',
   'mesa',
   'actor-alta',
+  'organizacion',
   'actor',
+  'clima',
   'caso',
   'demanda',
   'evento',
@@ -108,8 +118,16 @@ const ALIAS_ENTIDAD: Readonly<Record<string, EntidadModal>> = {
   mesas: 'mesa',
   'actor-panel-alta': 'actor-alta',
   'actor-alta-panel': 'actor-alta',
+  organizacion: 'organizacion',
+  organizaciones: 'organizacion',
+  'organizacion-alta': 'organizacion',
+  'actor-organizacion': 'organizacion',
   'actor-panel': 'actor',
   actores: 'actor',
+  clima: 'clima',
+  'clima-social': 'clima',
+  clima_social: 'clima',
+  climas: 'clima',
   'caso-panel': 'caso',
   casos: 'caso',
   'demanda-panel': 'demanda',
@@ -178,6 +196,7 @@ function aTematicasDemanda(bruto: unknown): readonly OpcionTematicaDemanda[] {
     MesaModalComponent,
     ActorPanelAltaComponent,
     ActorPanelComponent,
+    ClimaSocialCrearComponent,
     CasoPanelComponent,
     DemandaPanelComponent,
     EventoPanelComponent,
@@ -221,6 +240,8 @@ export class ModalViewPage {
   });
 
   readonly volverRuta = computed(() => {
+    const query = this.query?.get('volver')?.trim();
+    if (query) return query;
     const valor = this.datosRuta()['volver'];
     return typeof valor === 'string' && valor.trim() ? valor.trim() : null;
   });
@@ -250,6 +271,11 @@ export class ModalViewPage {
     return id?.trim() || null;
   });
 
+  readonly climaId = computed(() => {
+    const id = this.params?.get('id') ?? this.query?.get('id');
+    return id?.trim() || null;
+  });
+
   /* --------------------------- Catálogos y estado ------------------------ */
 
   readonly tiposDocumento = signal<readonly OpcionCatalogoDocumento[]>([]);
@@ -262,6 +288,12 @@ export class ModalViewPage {
   readonly actorCargado = signal<ActorDirectorio | null>(null);
   readonly cargandoActor = signal(false);
   readonly errorActor = signal<string | null>(null);
+
+  readonly regionesClima = REGIONES_UBIGEO.map((region) => region.nombre);
+  readonly climaCargado = signal<DocumentoClima | null>(null);
+  readonly climaContenido = signal<Record<string, unknown> | null>(null);
+  readonly cargandoClima = signal(false);
+  readonly errorClima = signal<string | null>(null);
 
   readonly guardando = signal(false);
   readonly errorGuardado = signal<string | null>(null);
@@ -331,6 +363,30 @@ export class ModalViewPage {
           error: (fallo: unknown) => {
             this.cargandoActor.set(false);
             this.errorActor.set(aErrorApi(fallo, 'No se pudo cargar el actor.').message);
+          },
+        });
+    }
+
+    if (entidad === 'clima') {
+      const id = this.climaId();
+      if (!id) return;
+      this.cargandoClima.set(true);
+      this.errorClima.set(null);
+      this.http
+        .get<unknown>(urlApi(`/v1/documents/${encodeURIComponent(id)}`))
+        .pipe(takeUntilDestroyed(this.destruccion))
+        .subscribe({
+          next: (bruto) => {
+            this.cargandoClima.set(false);
+            const detalle = aDetalleReporte(bruto);
+            this.climaCargado.set(detalle.documento);
+            this.climaContenido.set(detalle.contenido);
+          },
+          error: (fallo: unknown) => {
+            this.cargandoClima.set(false);
+            this.errorClima.set(
+              aErrorApi(fallo, 'No se pudo cargar el reporte de clima social.').message,
+            );
           },
         });
     }

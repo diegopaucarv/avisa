@@ -1,0 +1,54 @@
+:host {
+  display: block;
+}
+
+.eventos-actualizando {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+.eventos-alta {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.eventos-casos {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.eventos-caso {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.eventos-caso:hover,
+.eventos-caso:focus-visible {
+  border-color: var(--blue);
+  background: var(--blue-pale);
+}
+
+.eventos-caso strong {
+  font-size: 13px;
+}
+
+.eventos-caso span {
+  color: var(--muted);
+  font-size: 12.5px;
+}

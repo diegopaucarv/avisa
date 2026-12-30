@@ -137,7 +137,7 @@ export type ResultadoFusion = {
       padding: 0 10px;
       border: 1px solid #dbe3ea;
       border-radius: 8px;
-      background: #f7f9fb;
+      background: var(--canvas);
       font: 400 13.5px/1 var(--font-body, inherit);
       box-sizing: border-box;
     }
@@ -173,7 +173,7 @@ export type ResultadoFusion = {
       margin: 0 0 14px;
       padding: 9px 11px;
       border-radius: 8px;
-      background: #eaf1fb;
+      background: var(--blue-pale);
       color: #2455a2;
       font-size: 13px;
       font-weight: 600;
@@ -186,7 +186,7 @@ export type ResultadoFusion = {
       margin: 0 0 14px;
       padding: 9px 11px;
       border-radius: 8px;
-      background: #eef2f6;
+      background: var(--canvas);
       color: #465a6c;
       font-size: 13px;
       font-weight: 600;
@@ -214,7 +214,7 @@ export type ResultadoFusion = {
       font-weight: 700;
       letter-spacing: 0.5px;
       text-transform: uppercase;
-      background: #f7f9fb;
+      background: var(--canvas);
     }
 
     table.fusion-comparar td.campo {
@@ -266,7 +266,7 @@ export type ResultadoFusion = {
       padding: 9px 11px;
       border: 1px solid #f0d9d5;
       border-radius: 7px;
-      background: #fdf6f5;
+      background: var(--red-pale);
       color: #a3402f;
       font-size: 13px;
       line-height: 1.5;
@@ -279,7 +279,7 @@ export type ResultadoFusion = {
       gap: 8px;
       padding: 14px 22px;
       border-top: 1px solid #eef2f6;
-      background: #fbfcfd;
+      background: var(--paper);
     }
   `,
 })

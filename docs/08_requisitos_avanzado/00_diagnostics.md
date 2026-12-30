@@ -723,3 +723,7 @@ La tabla maestra actualizada, con **estado actual por ítem** (Implementado / Pa
 | `05_ui_modal_patterns.md` | Inventario de paneles/modales, duplicación por entidad, puntos de entrada, herencia de contexto, primitivas |
 | `06_ui_navigation_patterns.md` | Rutas, `ENLACES_NAV`, launcher/entrada, mecanismos de creación, inconsistencias, IA por intención, roles |
 | `07_patterns_synthesis.md` | Síntesis de patrones F1/F2/F3, evidencia en toda la app, ramificaciones y preguntas abiertas |
+| `10_modals_entities_fk.md` | Inventario de modales/formularios por entidad, creación/edición y entidades FK mostradas |
+| `11_matriz_entidades.md` | Cuadro de doble entrada de las 7 entidades principales y contraste con diagnósticos |
+| `12_web_tree_faltantes.md` | Web tree: entidades faltantes, no abribles, popups indeseables; **P1 implementado y P2 pendiente** |
+| `../09_patrones/PATRONES_DISENO_E_INTERACCION.md` | Patrones de diseño, funciones e interacción vigentes (modal, vista, vínculos, emojis, formularios, tema, API) |

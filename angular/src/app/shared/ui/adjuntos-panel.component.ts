@@ -16,6 +16,7 @@ import {
   type EntidadAdjunto,
 } from '../../core/http/adjuntos.service';
 import { aErrorApi } from '../../core/http/errores';
+import { AnularPanelComponent, type ResultadoAnulacion } from './anular-panel.component';
 import { formatearFechaHora } from '../formato-fecha';
 
 /**
@@ -28,6 +29,7 @@ import { formatearFechaHora } from '../formato-fecha';
  */
 @Component({
   selector: 'app-adjuntos-panel',
+  imports: [AnularPanelComponent],
   templateUrl: './adjuntos-panel.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
@@ -182,6 +184,9 @@ export class AdjuntosPanelComponent {
   readonly cargando = signal(false);
   readonly subiendo = signal(false);
   readonly error = signal<string | null>(null);
+  readonly adjuntoAEliminar = signal<Adjunto | null>(null);
+  readonly eliminando = signal(false);
+  readonly errorEliminar = signal<string | null>(null);
 
   readonly aceptados =
     '.pdf,.jpg,.jpeg,.png,.webp,.txt,.csv,.docx,.xlsx,.pptx';
@@ -234,19 +239,33 @@ export class AdjuntosPanelComponent {
   }
 
   eliminar(adjunto: Adjunto): void {
-    const motivo = window.prompt(
-      'Motivo para eliminar el adjunto',
-      'Adjunto retirado desde la ficha',
-    );
-    if (!motivo || !motivo.trim()) return;
-
     this.error.set(null);
-    this.servicio.eliminar(adjunto.id, motivo.trim()).subscribe({
+    this.errorEliminar.set(null);
+    this.adjuntoAEliminar.set(adjunto);
+  }
+
+  cerrarEliminar(): void {
+    if (this.eliminando()) return;
+    this.adjuntoAEliminar.set(null);
+    this.errorEliminar.set(null);
+  }
+
+  confirmarEliminar(resultado: ResultadoAnulacion): void {
+    const adjunto = this.adjuntoAEliminar();
+    const motivo = resultado.motivo?.trim();
+    if (!adjunto || !motivo || this.eliminando()) return;
+
+    this.eliminando.set(true);
+    this.errorEliminar.set(null);
+    this.servicio.eliminar(adjunto.id, motivo).subscribe({
       next: () => {
         this.adjuntos.update((lista) => lista.filter((item) => item.id !== adjunto.id));
+        this.eliminando.set(false);
+        this.adjuntoAEliminar.set(null);
       },
       error: (fallo: unknown) => {
-        this.error.set(aErrorApi(fallo, 'No se pudo eliminar el adjunto.').message);
+        this.eliminando.set(false);
+        this.errorEliminar.set(aErrorApi(fallo, 'No se pudo eliminar el adjunto.').message);
       },
     });
   }

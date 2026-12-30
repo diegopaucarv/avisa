@@ -1,6 +1,8 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { Router } from '@angular/router';
 
 import { CapacidadesService } from '../../core/permisos/capacidades.service';
+import { IconoComponent } from '../../shared/ui/icono.component';
 import { agruparEnlaces, enlaceVisible, SECCIONES_LAUNCHER, TRANSVERSAL } from './navegacion';
 import { TarjetaAccesoComponent } from './tarjeta-acceso.component';
 
@@ -8,14 +10,12 @@ import { TarjetaAccesoComponent } from './tarjeta-acceso.component';
  * Launcher de inicio (patrón F3).
  *
  * Es la primera vista tras el login y muestra todo lo que se puede hacer por
- * etapa: Entrada, Repositorios, Análisis y Productos. Cada etapa se organiza
- * en filas de acciones; las filas de Repositorios terminan con su botón de
- * análisis y las de Seguimiento de acuerdos llevan debajo la extracción
- * masiva. Al final quedan los accesos transversales.
+ * etapa: Entrada, Repositorios, Análisis y Productos. Cada etapa es un
+ * dropdown plegable; la búsqueda transversal vive aquí, debajo del título.
  */
 @Component({
   selector: 'app-inicio',
-  imports: [TarjetaAccesoComponent],
+  imports: [TarjetaAccesoComponent, IconoComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="view-body inicio" aria-labelledby="titulo-inicio">
@@ -28,34 +28,65 @@ import { TarjetaAccesoComponent } from './tarjeta-acceso.component';
         </p>
       </header>
 
-      @for (seccion of secciones(); track seccion.id) {
-        <section class="inicio-seccion" [attr.aria-labelledby]="'seccion-' + seccion.id">
-          <header class="inicio-seccion-head">
-            <h2 [id]="'seccion-' + seccion.id">{{ seccion.etiqueta }}</h2>
-            @if (seccion.descripcion) {
-              <p>{{ seccion.descripcion }}</p>
-            }
-          </header>
+      <form class="inicio-busqueda" role="search" (submit)="buscar($event)">
+        <label class="search-field">
+          <app-icono nombre="buscar" [tamano]="14" />
+          <input
+            type="search"
+            placeholder="Buscar casos, alertas, compromisos, documentos, actores y demandas…"
+            aria-label="Búsqueda transversal"
+            autocomplete="off"
+            [value]="consulta()"
+            (input)="consulta.set($any($event.target).value)"
+          />
+        </label>
+        <button type="submit" class="button-primary">Buscar</button>
+      </form>
 
-          @for (fila of seccion.filas; track fila.etiqueta) {
-            <div class="inicio-fila">
-              <h3>{{ fila.etiqueta }}</h3>
-              <div class="inicio-fila-grid">
-                @for (accion of fila.acciones; track accion.ruta + accion.etiqueta) {
-                  <app-tarjeta-acceso [acceso]="accion" [compacta]="true" />
-                }
-                @if (fila.analizar; as analizar) {
-                  <app-tarjeta-acceso [acceso]="analizar" [compacta]="true" />
-                }
-              </div>
-              @if (fila.bulk.length > 0) {
-                <div
-                  class="inicio-fila-bulk"
-                  role="group"
-                  [attr.aria-label]="'Extracción masiva de ' + fila.etiqueta"
-                >
-                  @for (accion of fila.bulk; track accion.ruta + accion.etiqueta) {
-                    <app-tarjeta-acceso [acceso]="accion" [compacta]="true" />
+      @for (seccion of secciones(); track seccion.id) {
+        <section class="inicio-seccion" [class.abierta]="estaAbierta(seccion.id)">
+          <button
+            type="button"
+            class="inicio-seccion-toggle"
+            [attr.aria-expanded]="estaAbierta(seccion.id)"
+            [attr.aria-controls]="'seccion-' + seccion.id"
+            (click)="alternarSeccion(seccion.id)"
+          >
+            <span class="inicio-seccion-titulo">
+              <h2 [id]="'seccion-' + seccion.id">{{ seccion.etiqueta }}</h2>
+              @if (seccion.descripcion) {
+                <p>{{ seccion.descripcion }}</p>
+              }
+            </span>
+            <app-icono
+              [nombre]="estaAbierta(seccion.id) ? 'chevron-abajo' : 'chevron-derecha'"
+              [tamano]="18"
+            />
+          </button>
+
+          @if (estaAbierta(seccion.id)) {
+            <div class="inicio-seccion-cuerpo" [id]="'seccion-' + seccion.id">
+              @for (fila of seccion.filas; track fila.etiqueta) {
+                <div class="inicio-fila">
+                  <h3>{{ fila.etiqueta }}</h3>
+                  <div class="inicio-fila-grid">
+                    @for (accion of fila.acciones; track accion.ruta + accion.etiqueta) {
+                      <app-tarjeta-acceso [acceso]="accion" [compacta]="true" />
+                    }
+                    @if (fila.analizar; as analizar) {
+                      <app-tarjeta-acceso [acceso]="analizar" [compacta]="true" />
+                    }
+                  </div>
+                  @if (fila.bulk.length > 0) {
+                    <div
+                      class="inicio-fila-bulk"
+                      role="group"
+                      [attr.aria-label]="'Extracción masiva de ' + fila.etiqueta"
+                    >
+                      @for (accion of fila.bulk; track accion.ruta + accion.etiqueta) {
+                        <app-tarjeta-acceso [acceso]="accion" [compacta]="true" />
+                      }
+                    </div>
                   }
                 </div>
               }
@@ -115,29 +146,70 @@ import { TarjetaAccesoComponent } from './tarjeta-acceso.component';
       line-height: 1.55;
     }
 
+    .inicio-busqueda {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      max-width: 720px;
+    }
+
+    .inicio-busqueda .search-field {
+      flex: 1;
+    }
+
     .inicio-seccion {
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--paper);
+      overflow: hidden;
     }
 
-    .inicio-seccion-head {
+    .inicio-seccion-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      width: 100%;
+      padding: 16px 18px;
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      cursor: pointer;
+      text-align: left;
+      font: inherit;
+    }
+
+    .inicio-seccion-toggle:hover,
+    .inicio-seccion-toggle:focus-visible {
+      background: var(--blue-pale);
+    }
+
+    .inicio-seccion-titulo {
       display: flex;
       flex-direction: column;
       gap: 4px;
     }
 
-    .inicio-seccion-head h2 {
+    .inicio-seccion-titulo h2 {
       margin: 0;
       font: 700 20px/1.2 var(--font-display);
     }
 
-    .inicio-seccion-head p {
+    .inicio-seccion-titulo p {
       margin: 0;
       max-width: 720px;
       color: var(--muted);
       font-size: 13px;
       line-height: 1.5;
+    }
+
+    .inicio-seccion-cuerpo {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 0 18px 18px;
     }
 
     .inicio-fila {
@@ -201,11 +273,19 @@ import { TarjetaAccesoComponent } from './tarjeta-acceso.component';
       .view-body {
         padding: 18px 16px 40px;
       }
+
+      .inicio-busqueda {
+        flex-direction: column;
+        align-items: stretch;
+      }
     }
   `,
 })
 export class InicioPage {
   private readonly capacidades = inject(CapacidadesService);
+  private readonly router = inject(Router);
+
+  readonly consulta = signal('');
 
   readonly secciones = computed(() =>
     SECCIONES_LAUNCHER.map((seccion) => ({
@@ -233,4 +313,27 @@ export class InicioPage {
       ),
     ),
   );
+
+  private readonly abiertas = signal<ReadonlySet<string>>(
+    new Set(SECCIONES_LAUNCHER.map((seccion) => seccion.id)),
+  );
+
+  estaAbierta(id: string): boolean {
+    return this.abiertas().has(id);
+  }
+
+  alternarSeccion(id: string): void {
+    this.abiertas.update((actual) => {
+      const siguiente = new Set(actual);
+      if (siguiente.has(id)) siguiente.delete(id);
+      else siguiente.add(id);
+      return siguiente;
+    });
+  }
+
+  buscar(evento: Event): void {
+    evento.preventDefault();
+    const q = this.consulta().trim();
+    void this.router.navigate(['/busqueda'], { queryParams: q ? { q } : {} });
+  }
 }

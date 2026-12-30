@@ -96,13 +96,13 @@ import {
       margin: 0;
       padding: 6px 8px;
       border-radius: 6px;
-      background: #fdf3dc;
+      background: var(--amber-pale);
       color: #8a5a12;
       font-size: 11.5px;
       line-height: 1.45;
     }
     .act-politica-suave {
-      background: #e7f4ec;
+      background: var(--green-pale);
       color: #1f6b3a;
     }
     .act-ayuda {

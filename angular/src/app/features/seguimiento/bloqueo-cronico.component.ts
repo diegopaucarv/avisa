@@ -45,7 +45,7 @@ import { ChangeDetectionStrategy, Component, computed, input, output } from '@an
       width: max-content;
       padding: 2px 8px;
       border-radius: 999px;
-      background: #fdeceb;
+      background: var(--red-pale);
       color: #a3402f;
       font-size: 11.5px;
       font-weight: 700;
@@ -68,7 +68,7 @@ import { ChangeDetectionStrategy, Component, computed, input, output } from '@an
     }
     .bloqueo-chip-activo {
       border-color: #a3402f;
-      background: #fdeceb;
+      background: var(--red-pale);
       color: #a3402f;
     }
   `,

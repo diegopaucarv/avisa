@@ -103,15 +103,15 @@ import { SeguimientoService } from './seguimiento.service';
       font-weight: 700;
     }
     .tendencia-mejora {
-      background: #e7f4ec;
+      background: var(--green-pale);
       color: #1f6b3a;
     }
     .tendencia-deterioro {
-      background: #fdeceb;
+      background: var(--red-pale);
       color: #a3402f;
     }
     .tendencia-estable {
-      background: #fdf3dc;
+      background: var(--amber-pale);
       color: #8a5a12;
     }
     .tendencia-sin-datos {
@@ -148,15 +148,15 @@ import { SeguimientoService } from './seguimiento.service';
       font-weight: 700;
     }
     .clima-alineado {
-      background: #e7f4ec;
+      background: var(--green-pale);
       color: #1f6b3a;
     }
     .clima-tension {
-      background: #fdf3dc;
+      background: var(--amber-pale);
       color: #8a5a12;
     }
     .clima-cuestionado {
-      background: #fdeceb;
+      background: var(--red-pale);
       color: #a3402f;
     }
     .clima-sin-dato {

@@ -266,15 +266,15 @@ import { SeguimientoService } from './seguimiento.service';
       font-weight: 700;
     }
     .percepcion-favorable {
-      background: #e7f4ec;
+      background: var(--green-pale);
       color: #1f6b3a;
     }
     .percepcion-neutra {
-      background: #fdf3dc;
+      background: var(--amber-pale);
       color: #8a5a12;
     }
     .percepcion-desfavorable {
-      background: #fdeceb;
+      background: var(--red-pale);
       color: #a3402f;
     }
     .percepcion-sin-dato {

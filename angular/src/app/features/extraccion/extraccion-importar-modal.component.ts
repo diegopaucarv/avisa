@@ -180,7 +180,7 @@ function abreviarId(id: string): string {
       padding: 12px;
       border: 1px solid #e6c98f;
       border-radius: 10px;
-      background: #fff8e8;
+      background: var(--amber-pale);
       color: #6b4c12;
       font-size: 13px;
       line-height: 1.5;
@@ -256,7 +256,7 @@ function abreviarId(id: string): string {
 
     .extraccion-opcion[aria-pressed='true'] {
       border-color: var(--blue, #1f5597);
-      background: #eef5fd;
+      background: var(--blue-pale);
     }
 
     .extraccion-opcion strong {
@@ -290,7 +290,7 @@ function abreviarId(id: string): string {
     .extraccion-chip[aria-pressed='true'],
     .extraccion-chip-activo {
       border-color: var(--blue, #1f5597);
-      background: #eef5fd;
+      background: var(--blue-pale);
       color: var(--blue-dark, #173f73);
       font-weight: 600;
     }

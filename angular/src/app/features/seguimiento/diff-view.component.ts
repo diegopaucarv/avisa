@@ -172,11 +172,11 @@ import {
       overflow-wrap: anywhere;
     }
     .diff-agregado {
-      background: #e7f4ec;
+      background: var(--green-pale);
       color: #1f6b3a;
     }
     .diff-eliminado {
-      background: #fdeceb;
+      background: var(--red-pale);
       color: #a3402f;
     }
     .diff-igual {

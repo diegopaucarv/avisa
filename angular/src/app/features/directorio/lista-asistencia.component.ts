@@ -246,7 +246,7 @@ type PiiPadron = { dni: string | null; telefono: string | null };
     }
 
     .lista-asistencia-fab-vacia:hover {
-      background: #f5f7f8;
+      background: var(--canvas);
     }
 
     .lista-asistencia-contador {
@@ -260,7 +260,7 @@ type PiiPadron = { dni: string | null; telefono: string | null };
     }
 
     .lista-asistencia-fab-vacia .lista-asistencia-contador {
-      background: #eef2f6;
+      background: var(--canvas);
       color: #526577;
     }
 

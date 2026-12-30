@@ -192,7 +192,7 @@ const FILTROS_INICIALES: FiltrosOrganizaciones = {
       height: 32px;
       object-fit: cover;
       border-radius: 6px;
-      background: #f6f8fa;
+      background: var(--canvas);
     }
 
     .org-actualizando {
@@ -254,7 +254,7 @@ const FILTROS_INICIALES: FiltrosOrganizaciones = {
     }
 
     .ficha-chip {
-      background: #f0f3f5;
+      background: var(--canvas);
       color: #657684;
     }
 
@@ -264,7 +264,7 @@ const FILTROS_INICIALES: FiltrosOrganizaciones = {
     }
 
     .ficha-inactivo {
-      background: #fff3e5;
+      background: var(--amber-pale);
       color: #a6732d;
     }
 
@@ -708,14 +708,29 @@ export class OrganizacionesPage {
   constructor() {
     this.destruccion.onDestroy(() => clearTimeout(this.temporizadorBusqueda));
 
-    // `?alta=…` abre el modal y desaparece de la URL: recargar no lo reabre.
+    // `?alta=…` abre el alta y desaparece de la URL: recargar no lo reabre.
+    // La organización ya tiene vista propia (`/organizaciones/nueva`); el
+    // parámetro histórico se conserva como puente para los enlaces antiguos.
     effect(() => {
       const alta = this.altaSolicitada();
       if (!alta) return;
 
-      const valida = alta === 'organizacion' || alta === 'institucion';
-      if (valida && this.capacidades.puedeEditar()) {
-        this.altaTipo.set(alta === 'institucion' ? TIPO_ACTOR_PUBLICO : '');
+      if (alta === 'organizacion') {
+        if (this.capacidades.puedeEditar()) {
+          void this.router.navigate(['/repositorios/directorio/organizaciones/nueva']);
+        } else {
+          void this.router.navigate([], {
+            relativeTo: this.ruta,
+            queryParams: { alta: null },
+            queryParamsHandling: 'merge',
+            replaceUrl: true,
+          });
+        }
+        return;
+      }
+
+      if (alta === 'institucion' && this.capacidades.puedeEditar()) {
+        this.altaTipo.set(TIPO_ACTOR_PUBLICO);
         this.altaNaturaleza.set('organizacion');
       }
 
@@ -924,8 +939,7 @@ export class OrganizacionesPage {
 
   abrirAltaOrganizacion(): void {
     if (!this.capacidades.puedeEditar()) return;
-    this.altaTipo.set('');
-    this.altaNaturaleza.set('organizacion');
+    void this.router.navigate(['/repositorios/directorio/organizaciones/nueva']);
   }
 
   cerrarAlta(): void {
