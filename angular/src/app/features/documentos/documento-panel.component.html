@@ -40,6 +40,8 @@
               [error]="errorVinculo()"
               (buscar)="buscarVinculo($event)"
               (elegir)="elegirVinculo($event)"
+              (cerrar)="tipoBuscando.set(null)"
+              (crear)="crearEntidad($event)"
             />
           }
         </div>
@@ -243,6 +245,8 @@
               [error]="errorVinculo()"
               (buscar)="buscarVinculo($event)"
               (elegir)="elegirVinculo($event)"
+              (cerrar)="tipoBuscando.set(null)"
+              (crear)="crearEntidad($event)"
             />
           }
         </div>

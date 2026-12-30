@@ -57,6 +57,8 @@
                 [error]="errorCaso()"
                 (buscar)="alBuscarCasoVinculo($event)"
                 (elegir)="elegirCasoVinculo($event)"
+                (cerrar)="cerrarBuscadorVinculo()"
+                (crear)="crearEntidad($event)"
               />
             } @else if (tipoBuscador === 'local') {
               <app-buscador-entidad
@@ -68,6 +70,8 @@
                 [error]="null"
                 (buscar)="alBuscarLocalVinculo($event)"
                 (elegir)="elegirLocalVinculo($event)"
+                (cerrar)="cerrarBuscadorVinculo()"
+                (crear)="crearEntidad($event)"
               />
             }
             <button type="button" class="link-button" (click)="cerrarBuscadorVinculo()">

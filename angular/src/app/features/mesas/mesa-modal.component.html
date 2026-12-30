@@ -29,6 +29,8 @@
           [error]="errorCaso()"
           (buscar)="alBuscarCaso($event)"
           (elegir)="elegirCasoVinculo($event)"
+          (cerrar)="cerrarBuscadorVinculo()"
+          (crear)="crearEntidad($event)"
         />
       }
       <button type="button" class="button-secondary" (click)="cerrarBuscadorVinculo()">

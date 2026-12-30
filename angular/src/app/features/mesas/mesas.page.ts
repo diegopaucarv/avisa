@@ -118,7 +118,6 @@ export class MesasPage {
   /** Modal canónico de alta/edición de mesa. */
   readonly mesaModalAbierta = signal(false);
   readonly mesaEdicion = signal<MesaFicha | null>(null);
-  readonly tipoAlta = signal('');
 
   private readonly registroSolicitado = toSignal(
     this.ruta.queryParamMap.pipe(map((params) => params.get('registrar'))),
@@ -254,7 +253,7 @@ export class MesasPage {
 
     effect(() => {
       if (this.registroSolicitado() !== 'mesa') return;
-      if (this.puedeEditar()) this.abrirAltaMesa(this.tipoSolicitado());
+      if (this.puedeEditar()) this.abrirAltaMesa();
       void this.router.navigate([], {
         relativeTo: this.ruta,
         queryParams: { registrar: null, tipo: null },
@@ -322,9 +321,8 @@ export class MesasPage {
     this.seleccionada.set(null);
   }
 
-  abrirAltaMesa(tipo = ''): void {
+  abrirAltaMesa(): void {
     if (!this.puedeEditar()) return;
-    this.tipoAlta.set(tipo);
     this.mesaEdicion.set(null);
     this.mesaModalAbierta.set(true);
   }
@@ -337,7 +335,6 @@ export class MesasPage {
   cerrarModalMesa(): void {
     this.mesaModalAbierta.set(false);
     this.mesaEdicion.set(null);
-    this.tipoAlta.set('');
   }
 
   alGuardarMesa(): void {

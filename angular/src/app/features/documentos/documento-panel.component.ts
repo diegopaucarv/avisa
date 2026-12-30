@@ -14,6 +14,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { DomSanitizer, type SafeResourceUrl, type SafeUrl } from '@angular/platform-browser';
+import { Router } from '@angular/router';
 
 import { urlApi } from '../../core/config/entorno';
 import { paramsDePagina, urlConParametros } from '../../core/http/coleccion';
@@ -26,6 +27,7 @@ import {
   type OpcionEntidadVinculo,
 } from '../../shared/ui/buscador-entidad.component';
 import { IconoComponent } from '../../shared/ui/icono.component';
+import { rutaCrearEntidad } from '../../shared/ui/entidad-emojis';
 import { esDialogoSuperior, salirModal } from '../../shared/ui/modal-salida';
 import { AdjuntosPanelComponent } from '../../shared/ui/adjuntos-panel.component';
 import {
@@ -631,6 +633,7 @@ function diferenciaId(
 })
 export class DocumentoPanelComponent {
   private readonly http = inject(HttpClient);
+  private readonly router = inject(Router);
   private readonly capacidades = inject(CapacidadesService);
   private readonly destruccion = inject(DestroyRef);
 
@@ -1096,6 +1099,11 @@ export class DocumentoPanelComponent {
     this.busquedaCaso.set('');
     clearTimeout(this.temporizadorCaso);
     if (this.tipoBuscando() === 'caso') this.tipoBuscando.set(null);
+  }
+
+  crearEntidad(tipo: TipoEntidadVinculo): void {
+    this.tipoBuscando.set(null);
+    void this.router.navigateByUrl(rutaCrearEntidad(tipo));
   }
 
   buscarReunion(valor: string): void {

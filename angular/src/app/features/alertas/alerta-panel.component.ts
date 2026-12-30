@@ -45,6 +45,7 @@ import type {
   TipoEntidadVinculo,
   VinculoEntidad,
 } from '../../shared/ui/vinculo-entidad.component';
+import { EMOJI_SECCION, rutaCrearEntidad } from '../../shared/ui/entidad-emojis';
 import { esDialogoSuperior, salirModal } from '../../shared/ui/modal-salida';
 import {
   TerritorioBuscadorComponent,
@@ -894,6 +895,7 @@ function claveProvincia(nombre: string): number {
   `,
 })
 export class AlertaPanelComponent {
+  readonly emoji = EMOJI_SECCION;
   readonly alerta = input<Alerta | null>(null);
   readonly cargando = input(false);
   readonly errorCarga = input<ErrorApi | null>(null);
@@ -1556,6 +1558,11 @@ export class AlertaPanelComponent {
     this.consultaCaso.set('');
     this.resultadosMesa.set([]);
     this.errorMesa.set(null);
+  }
+
+  crearEntidad(tipo: TipoEntidadVinculo): void {
+    this.cerrarBuscadorVinculo();
+    void this.router.navigateByUrl(rutaCrearEntidad(tipo));
   }
 
   /** Muestra un aviso informativo que desaparece solo a los 4 segundos. */

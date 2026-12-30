@@ -14,6 +14,7 @@
  * sección ni el título, devuelve `null` para que la interfaz avise.
  */
 
+import { EMOJI_SECCION } from '../../shared/ui/entidad-emojis';
 import { VINETA, normalizar } from '../../shared/plantilla-texto';
 
 /** Meses en tres letras, como se escriben en el reporte (`28.ABR.2026`). */
@@ -68,31 +69,31 @@ export type DatosPlantillaAlerta = {
  * estructura obligatoria del reporte de la oficina, con los emojis y el orden
  * exactos (cambiarlos rompe el reconocimiento de otras herramientas).
  */
-export const PLANTILLA_ALERTA_TEMPRANA = `*🔔 REPORTE DE ALERTA TEMPRANA | [Título descriptivo: tema, actor principal, acción, ubicación]*
-📅 _*Fecha de emisión*: [DD.MMM.AAAA] - [HH:MM hrs, solo si está mencionado]_
-🌍 _*Ámbito*: [Local / Regional / Nacional + distrito o región]_
+export const PLANTILLA_ALERTA_TEMPRANA = `*${EMOJI_SECCION.alerta} REPORTE DE ALERTA TEMPRANA | [Título descriptivo: tema, actor principal, acción, ubicación]*
+${EMOJI_SECCION.fecha} _*Fecha de emisión*: [DD.MMM.AAAA] - [HH:MM hrs, solo si está mencionado]_
+${EMOJI_SECCION.ambito} _*Ámbito*: [Local / Regional / Nacional + distrito o región]_
 
-*🔍 1. SITUACIÓN ACTUAL*
+*${EMOJI_SECCION.situacion} 1. SITUACIÓN ACTUAL*
 - 2 a 4 líneas describiendo qué ocurre, quiénes están involucrados, qué demandan y posible evolución inmediata.
 - Tono institucional, frío, factual. Nunca especulativo sin evidencia.
 
-*🏗️ 2. HECHOS RECIENTES Y ACCIONES EN CURSO*
+*${EMOJI_SECCION.hechos} 2. HECHOS RECIENTES Y ACCIONES EN CURSO*
 - DD.MMM.AAAA — Hecho concreto.
 - Incluir números de oficio, RM, decretos y reuniones formales (2 a 5 viñetas, orden cronológico ascendente).
 
-*👥 3. ACTORES CLAVE*
+*${EMOJI_SECCION.actores} 3. ACTORES CLAVE*
 - Nombre completo — Cargo / Organización — Celular (si está disponible).
 
-*📌 4. DEMANDAS INMEDIATAS*
+*${EMOJI_SECCION.demandas} 4. DEMANDAS INMEDIATAS*
 - Exigencia explícita del actor.
 
-*⚠️ RIESGOS*
+*${EMOJI_SECCION.riesgo} RIESGOS*
 - Escalada (paro, bloqueo, marcha), orden público o afectación sectorial.
 
-*🧭 ACCIONES SUGERIDAS*
+*${EMOJI_SECCION.acciones} ACCIONES SUGERIDAS*
 - De considerarlo pertinente, se sugiere: acción preventiva o articulación intersectorial.
 
-📝 Notas para el editor:
+${EMOJI_SECCION.notas} Notas para el editor:
 - Datos faltantes o supuestos.`;
 
 /** Secciones reconocidas por su rótulo (además del emoji). */

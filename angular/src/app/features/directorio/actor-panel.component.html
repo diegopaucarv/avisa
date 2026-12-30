@@ -126,6 +126,8 @@
               [error]="orgError()"
               (buscar)="alBuscarOrganizacion($event)"
               (elegir)="alElegirOrganizacionVinculo($event)"
+              (cerrar)="cerrarComboOrganizacion()"
+              (crear)="crearEntidad($event)"
             />
             <div class="vinculo-buscador-acciones">
               <button type="button" class="button-secondary" (click)="cerrarComboOrganizacion()">

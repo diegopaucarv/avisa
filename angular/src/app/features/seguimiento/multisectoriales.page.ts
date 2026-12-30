@@ -10,7 +10,7 @@ import {
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { firstValueFrom, map } from 'rxjs';
+import { firstValueFrom, map, of } from 'rxjs';
 
 import { urlApi } from '../../core/config/entorno';
 import {
@@ -1648,10 +1648,10 @@ export class MultisectorialesPage {
   private readonly servicio = inject(SeguimientoService);
   private readonly capacidades = inject(CapacidadesService);
   private readonly flags = inject(FeatureFlagsService);
-  private readonly ruta = inject(ActivatedRoute);
+  private readonly ruta = inject(ActivatedRoute, { optional: true });
   private readonly router = inject(Router);
   private readonly registroSolicitado = toSignal(
-    this.ruta.queryParamMap.pipe(map((params) => params.get('registrar'))),
+    this.ruta?.queryParamMap.pipe(map((params) => params.get('registrar'))) ?? of(null),
     { initialValue: null },
   );
 
@@ -1957,6 +1957,7 @@ export class MultisectorialesPage {
     effect(() => {
       if (this.registroSolicitado() !== 'compromiso-multisectorial') return;
       if (this.puedeEscribir()) this.altaAbierta.set(true);
+      if (!this.ruta) return;
       void this.router.navigate([], {
         relativeTo: this.ruta,
         queryParams: { registrar: null },

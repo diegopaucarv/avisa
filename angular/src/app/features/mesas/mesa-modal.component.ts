@@ -29,6 +29,7 @@ import type {
   TipoEntidadVinculo,
   VinculoEntidad,
 } from '../../shared/ui/vinculo-entidad.component';
+import { rutaCrearEntidad } from '../../shared/ui/entidad-emojis';
 import { ResultadosService } from '../resultados/resultados.service';
 import {
   ESTADOS_VIGENCIA,
@@ -143,8 +144,6 @@ export class MesaModalComponent {
   readonly caso = input<string | null>(null);
   readonly reunion = input<string | null>(null);
   readonly organizacion = input<string | null>(null);
-  /** Tipo de mesa pedido por el launcher (`?tipo=multisectorial`). */
-  readonly tipoInicial = input('');
 
   readonly cerrar = output<void>();
   readonly guardado = output<Mesa>();
@@ -251,10 +250,6 @@ export class MesaModalComponent {
         // lo que el usuario ya haya escrito.
         if (region && !this.ambito()) this.ambito.set(region);
         if (caso && !this.casoCodigo()) this.casoCodigo.set(caso);
-        const tipo = this.tipoInicial().trim();
-        if (tipo && !this.tipoInstrumento()) {
-          this.tipoInstrumento.set(tipo.charAt(0).toUpperCase() + tipo.slice(1));
-        }
       });
     });
   }
@@ -369,6 +364,11 @@ export class MesaModalComponent {
   cerrarBuscadorVinculo(): void {
     this.buscadorVinculo.set(null);
     this.errorCaso.set(null);
+  }
+
+  crearEntidad(tipo: TipoEntidadVinculo): void {
+    this.cerrarBuscadorVinculo();
+    void this.router.navigateByUrl(rutaCrearEntidad(tipo));
   }
 
   private validar(): string | null {

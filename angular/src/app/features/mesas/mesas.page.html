@@ -173,7 +173,6 @@
 @if (mesaModalAbierta()) {
   <app-mesa-modal
     [mesa]="mesaEdicion()"
-    [tipoInicial]="tipoAlta()"
     (cerrar)="cerrarModalMesa()"
     (guardado)="alGuardarMesa()"
   />

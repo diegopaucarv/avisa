@@ -1175,6 +1175,8 @@
               [error]="buscador.error"
               (buscar)="buscarVinculo($event)"
               (elegir)="elegirVinculo($event)"
+              (cerrar)="cerrarBuscadorVinculo()"
+              (crear)="crearEntidad($event)"
             />
             @if (buscador.tipo === 'demanda' && !casoElegido()) {
               <p class="form-hint">Seleccione primero un caso para ver sus demandas.</p>

@@ -12,6 +12,7 @@ import {
   untracked,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Router } from '@angular/router';
 
 import { urlApi } from '../../core/config/entorno';
 import { normalizarColeccion, urlConParametros } from '../../core/http/coleccion';
@@ -22,6 +23,7 @@ import {
   type OpcionEntidadVinculo,
 } from '../../shared/ui/buscador-entidad.component';
 import { ModalPanelComponent } from '../../shared/ui/modal-panel.component';
+import { rutaCrearEntidad } from '../../shared/ui/entidad-emojis';
 import {
   SeccionVinculosComponent,
   type ItemVinculoSeccion,
@@ -293,6 +295,7 @@ export class ActorPanelAltaComponent {
   readonly creado = output<ActorDirectorio>();
 
   private readonly http = inject(HttpClient);
+  private readonly router = inject(Router);
   private readonly destruccion = inject(DestroyRef);
 
   readonly naturaleza = signal<NaturalezaAlta>('persona');
@@ -527,6 +530,11 @@ export class ActorPanelAltaComponent {
   cerrarBuscadorVinculo(): void {
     this.vinculoBuscando.set(null);
     this.busquedaOrganizacion.set('');
+  }
+
+  crearEntidad(tipo: TipoEntidadVinculo): void {
+    this.cerrarBuscadorVinculo();
+    void this.router.navigateByUrl(rutaCrearEntidad(tipo));
   }
 
   cambiarRegion(evento: Event): void {

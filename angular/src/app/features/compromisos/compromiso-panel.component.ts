@@ -62,6 +62,7 @@ import type {
   TipoEntidadVinculo,
   VinculoEntidad,
 } from '../../shared/ui/vinculo-entidad.component';
+import { rutaCrearEntidad } from '../../shared/ui/entidad-emojis';
 import { esDialogoSuperior, salirModal } from '../../shared/ui/modal-salida';
 import { AdjuntosPanelComponent } from '../../shared/ui/adjuntos-panel.component';
 import {
@@ -2703,6 +2704,11 @@ export class CompromisoPanelComponent {
   cerrarBuscadorVinculo(): void {
     this.vinculoBuscando.set(null);
     this.busquedaDemanda.set('');
+  }
+
+  crearEntidad(tipo: TipoEntidadVinculo): void {
+    this.cerrarBuscadorVinculo();
+    void this.router.navigateByUrl(rutaCrearEntidad(tipo));
   }
 
   buscarVinculo(texto: string): void {

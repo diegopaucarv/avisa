@@ -20,7 +20,7 @@
             <p class="alerta-codigo">
               <span>{{ a.codigo || 'Sin código' }}</span>
               <span class="alerta-modificacion"
-                >🕒 Última modificación: {{ fecha(a.ultimaModificacion) }}</span
+                >{{ emoji.reloj }} Última modificación: {{ fecha(a.ultimaModificacion) }}</span
               >
             </p>
             <h2 class="alerta-titulo">{{ tituloVisible(a) }}</h2>
@@ -112,6 +112,8 @@
               [error]="null"
               (buscar)="alBuscarCasoVinculo($event)"
               (elegir)="elegirCasoVinculo($event)"
+              (cerrar)="cerrarBuscadorVinculo()"
+              (crear)="crearEntidad($event)"
             />
           } @else if (tipoBuscador === 'mesa') {
             <app-buscador-entidad
@@ -123,6 +125,8 @@
               [error]="errorMesa()"
               (buscar)="alBuscarMesa($event)"
               (elegir)="elegirMesaVinculo($event)"
+              (cerrar)="cerrarBuscadorVinculo()"
+              (crear)="crearEntidad($event)"
             />
           }
           <button type="button" class="button-secondary" (click)="cerrarBuscadorVinculo()">
@@ -161,7 +165,7 @@
           <h3>{{ esAlta() ? 'Datos de la alerta' : 'Modificar alerta' }}</h3>
 
           <div class="form-field">
-            <label class="form-label campo-obligatorio" for="alta-titulo">🔔 Título</label>
+            <label class="form-label campo-obligatorio" for="alta-titulo">{{ emoji.alerta }} Título</label>
             <input
               id="alta-titulo"
               type="text"
@@ -221,7 +225,7 @@
 
           <div class="rejilla-dos">
             <div class="form-field">
-              <label class="form-label campo-obligatorio" for="alta-riesgo">⚠️ Riesgo de escalamiento</label>
+              <label class="form-label campo-obligatorio" for="alta-riesgo">{{ emoji.riesgo }} Riesgo de escalamiento</label>
               <select
                 id="alta-riesgo"
                 [value]="borradorAlta().riesgo"
@@ -295,7 +299,7 @@
           }
 
           <div class="form-field">
-            <label class="form-label" for="alta-situacion">🔍 Situación actual</label>
+            <label class="form-label" for="alta-situacion">{{ emoji.situacion }} Situación actual</label>
             <textarea
               id="alta-situacion"
               rows="4"
@@ -305,7 +309,7 @@
           </div>
 
           <div class="bloque-lista">
-            <span class="form-label">🏗️ Hechos recientes y acciones en curso</span>
+            <span class="form-label">{{ emoji.hechos }} Hechos recientes y acciones en curso</span>
             @if (esAlta()) {
               @for (linea of borradorAlta().hechosRecientes; track linea.id) {
                 <div class="linea-fila">
@@ -375,7 +379,7 @@
           </div>
 
           <div class="bloque-lista">
-            <span class="form-label">👥 Actores clave</span>
+            <span class="form-label">{{ emoji.actores }} Actores clave</span>
             @for (linea of borradorAlta().actoresClave; track linea.id) {
               <div class="linea-fila">
                 <textarea
@@ -454,7 +458,7 @@
           </div>
 
           <div class="bloque-lista">
-            <span class="form-label">📌 Demandas inmediatas</span>
+            <span class="form-label">{{ emoji.demandas }} Demandas inmediatas</span>
             @for (fila of borradorAlta().demandasInmediatas; track fila.id) {
               <div class="demanda-fila">
                 <input
@@ -487,7 +491,7 @@
           </div>
 
           <div class="bloque-lista">
-            <span class="form-label">⚠️ Descripción del riesgo</span>
+            <span class="form-label">{{ emoji.riesgo }} Descripción del riesgo</span>
             @for (linea of borradorAlta().descripcionRiesgo; track linea.id) {
               <div class="linea-fila">
                 <textarea
@@ -516,7 +520,7 @@
           </div>
 
           <div class="bloque-lista">
-            <span class="form-label">🧭 Acciones sugeridas</span>
+            <span class="form-label">{{ emoji.acciones }} Acciones sugeridas</span>
             @for (linea of borradorAlta().accionesSugeridas; track linea.id) {
               <div class="linea-fila">
                 <textarea
@@ -547,7 +551,7 @@
       } @else {
         @if (alerta(); as a) {
           <section class="alerta-seccion">
-            <h3 class="alerta-seccion-titulo">🔍 1. Situación actual</h3>
+            <h3 class="alerta-seccion-titulo">{{ emoji.situacion }} 1. Situación actual</h3>
             <div class="alerta-seccion-cuerpo">
               @if (a.situacionActual) {
                 <p>{{ a.situacionActual }}</p>
@@ -558,7 +562,7 @@
           </section>
 
           <section class="alerta-seccion">
-            <h3 class="alerta-seccion-titulo">🏗️ 2. Hechos recientes y acciones en curso</h3>
+            <h3 class="alerta-seccion-titulo">{{ emoji.hechos }} 2. Hechos recientes y acciones en curso</h3>
             <div class="alerta-seccion-cuerpo">
               @if (hechosVisibles().length) {
                 <ul class="hechos-lista">
@@ -580,7 +584,7 @@
           </section>
 
           <section class="alerta-seccion">
-            <h3 class="alerta-seccion-titulo">👥 3. Actores clave</h3>
+            <h3 class="alerta-seccion-titulo">{{ emoji.actores }} 3. Actores clave</h3>
             <div class="alerta-seccion-cuerpo">
               @if (a.actoresClave.length) {
                 <ul>
@@ -595,7 +599,7 @@
           </section>
 
           <section class="alerta-seccion">
-            <h3 class="alerta-seccion-titulo">📌 4. Demandas inmediatas</h3>
+            <h3 class="alerta-seccion-titulo">{{ emoji.demandas }} 4. Demandas inmediatas</h3>
             <div class="alerta-seccion-cuerpo">
               @if (a.demandasInmediatas.length) {
                 <ul>
@@ -610,7 +614,7 @@
           </section>
 
           <section class="alerta-seccion">
-            <h3 class="alerta-seccion-titulo">⚠️ 5. Descripción del riesgo</h3>
+            <h3 class="alerta-seccion-titulo">{{ emoji.riesgo }} 5. Descripción del riesgo</h3>
             <div class="alerta-seccion-cuerpo">
               @if (a.descripcionRiesgo) {
                 <p>{{ a.descripcionRiesgo }}</p>
@@ -629,7 +633,7 @@
           </section>
 
           <section class="alerta-seccion">
-            <h3 class="alerta-seccion-titulo">🧭 6. Acciones sugeridas</h3>
+            <h3 class="alerta-seccion-titulo">{{ emoji.acciones }} 6. Acciones sugeridas</h3>
             <div class="alerta-seccion-cuerpo">
               @if (a.accionesSugeridas.length) {
                 <ul>
@@ -644,7 +648,7 @@
           </section>
 
           <section class="alerta-seccion">
-            <h3 class="alerta-seccion-titulo">📁 Caso vinculado</h3>
+            <h3 class="alerta-seccion-titulo">{{ emoji.caso }} Caso vinculado</h3>
             <div class="alerta-seccion-cuerpo">
               <p>
                 @if (a.casoCodigo) {
@@ -718,7 +722,7 @@
           -->
           @if (a.triajeEstado === 'descartada' || a.triajeEstado === 'duplicada') {
             <section class="alerta-seccion triaje-seccion">
-              <h3 class="alerta-seccion-titulo">🧪 Triaje</h3>
+              <h3 class="alerta-seccion-titulo">{{ emoji.triaje }} Triaje</h3>
               <div class="alerta-seccion-cuerpo">
                 <p>
                   <span

@@ -43,6 +43,7 @@ import {
   type TipoEntidadVinculo,
   type VinculoEntidad,
 } from '../../shared/ui/vinculo-entidad.component';
+import { rutaCrearEntidad } from '../../shared/ui/entidad-emojis';
 import {
   aActorDirectorio,
   aCasosDeActor,
@@ -1091,6 +1092,11 @@ export class ActorPanelComponent {
     this.comboOrgTermino.set('');
     this.comboOrgIndice.set(0);
     this.comboOrgAbierto.set(true);
+  }
+
+  crearEntidad(tipo: TipoEntidadVinculo): void {
+    this.cerrarComboOrganizacion();
+    void this.router.navigateByUrl(rutaCrearEntidad(tipo));
   }
 
   cerrarComboOrganizacion(): void {

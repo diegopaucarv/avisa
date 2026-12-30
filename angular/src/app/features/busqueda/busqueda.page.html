@@ -3,6 +3,7 @@
     <div>
       <h1 id="titulo-busqueda">Búsqueda global</h1>
     </div>
+    <button type="button" class="button-primary" (click)="abrirBuscador()">Buscar o crear</button>
   </header>
 
   <div class="filter-bar filter-bar-wrap">
@@ -148,5 +149,20 @@
   </div>
   } } @if (ficha(); as fila) {
   <app-busqueda-ficha [fila]="fila" (cerrar)="cerrarFicha()" />
+  }
+
+  @if (buscadorAbierto()) {
+  <app-buscador-entidad
+    [tipos]="tiposCrear"
+    etiqueta="Buscar o crear"
+    placeholder="Buscar en casos, alertas, compromisos, documentos, actores y demandas…"
+    [resultados]="resultadosBuscador()"
+    [cargando]="cargando()"
+    [error]="errorListado()?.message ?? null"
+    (buscar)="buscarTexto($event)"
+    (elegir)="abrir($any($event))"
+    (crear)="crearEntidad($event)"
+    (cerrar)="cerrarBuscador()"
+  />
   }
 </section>

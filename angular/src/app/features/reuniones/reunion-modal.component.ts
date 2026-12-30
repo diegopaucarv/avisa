@@ -41,6 +41,7 @@ import type {
   TipoEntidadVinculo,
   VinculoEntidad,
 } from '../../shared/ui/vinculo-entidad.component';
+import { rutaCrearEntidad } from '../../shared/ui/entidad-emojis';
 import {
   MensajePanelComponent,
   type DestinatarioMensaje,
@@ -784,6 +785,11 @@ export class ReunionModalComponent {
     this.consultaLocal.set('');
     this.casosEncontrados.set([]);
     this.errorCaso.set(null);
+  }
+
+  crearEntidad(tipo: TipoEntidadVinculo): void {
+    this.cerrarBuscadorVinculo();
+    void this.router.navigateByUrl(rutaCrearEntidad(tipo));
   }
 
   actualizarFechaInicio(evento: Event): void {

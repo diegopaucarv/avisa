@@ -14,7 +14,11 @@ export type TipoEntidadVinculo =
   | 'reunion'
   | 'mesa'
   | 'demanda'
-  | 'documento';
+  | 'documento'
+  | 'evento'
+  | 'producto'
+  | 'sugerencia'
+  | 'autoridad';
 
 /**
  * Jerarquía de prioridad de los vínculos en todos los modales:
@@ -33,6 +37,10 @@ export const ORDEN_VINCULO: readonly TipoEntidadVinculo[] = [
   'mesa',
   'demanda',
   'documento',
+  'evento',
+  'producto',
+  'sugerencia',
+  'autoridad',
 ];
 
 export function ordenVinculo(tipo: TipoEntidadVinculo): number {
@@ -62,6 +70,10 @@ export const ENTIDAD_VINCULO: Record<TipoEntidadVinculo, { icono: string; etique
   mesa: { icono: 'organizaciones', etiqueta: 'Mesa de diálogo' },
   demanda: { icono: 'bandeja', etiqueta: 'Demanda' },
   documento: { icono: 'documentos', etiqueta: 'Documento' },
+  evento: { icono: 'reloj', etiqueta: 'Evento' },
+  producto: { icono: 'check', etiqueta: 'Producto del diálogo' },
+  sugerencia: { icono: 'analisis', etiqueta: 'Sugerencia' },
+  autoridad: { icono: 'instituciones', etiqueta: 'Autoridad' },
 };
 
 /**
