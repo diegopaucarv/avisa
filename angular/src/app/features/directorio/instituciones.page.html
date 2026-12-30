@@ -29,25 +29,51 @@
       />
     </label>
 
-    <label class="select-filter">
-      Tipo
-      <select aria-label="Filtrar por tipo" (change)="cambiarTipo($event)">
-        <option value="" [selected]="!filtros().tipo">Todos</option>
-        <option value="entidad" [selected]="filtros().tipo === 'entidad'">Entidad</option>
-        <option value="unidad" [selected]="filtros().tipo === 'unidad'">Unidad orgánica</option>
-      </select>
-    </label>
+    <app-orden-listado [valor]="ordenListado()" (cambio)="cambiarOrdenListado($event)" />
 
-    <label class="select-filter">
-      Estado
-      <select aria-label="Filtrar por estado" (change)="cambiarEstado($event)">
-        <option value="" [selected]="!filtros().estado">Todos</option>
-        <option value="Activo" [selected]="filtros().estado === 'Activo'">Activo</option>
-        <option value="Inactivo" [selected]="filtros().estado === 'Inactivo'">Inactivo</option>
-      </select>
-    </label>
+    <div class="filtro-avanzado">
+      <button
+        type="button"
+        class="button-secondary avanzado-enlace"
+        [attr.aria-expanded]="filtrosAvanzadosAbiertos()"
+        aria-controls="filtros-avanzados-instituciones"
+        (click)="alternarFiltrosAvanzados()"
+      >
+        Búsqueda avanzada
+        @if (filtrosAvanzadosActivos() > 0) {
+        <strong>· {{ filtrosAvanzadosActivos() }}</strong>
+        }
+      </button>
 
-    <button type="button" class="button-secondary" (click)="limpiar()">Limpiar filtros</button>
+      @if (filtrosAvanzadosAbiertos()) {
+      <div
+        class="panel-avanzado"
+        id="filtros-avanzados-instituciones"
+        role="group"
+        aria-label="Búsqueda avanzada de instituciones"
+      >
+        <label class="select-filter">
+          Tipo
+          <select aria-label="Filtrar por tipo" (change)="cambiarTipo($event)">
+            <option value="" [selected]="!filtros().tipo">Todos</option>
+            <option value="entidad" [selected]="filtros().tipo === 'entidad'">Entidad</option>
+            <option value="unidad" [selected]="filtros().tipo === 'unidad'">Unidad orgánica</option>
+          </select>
+        </label>
+
+        <label class="select-filter">
+          Estado
+          <select aria-label="Filtrar por estado" (change)="cambiarEstado($event)">
+            <option value="" [selected]="!filtros().estado">Todos</option>
+            <option value="Activo" [selected]="filtros().estado === 'Activo'">Activo</option>
+            <option value="Inactivo" [selected]="filtros().estado === 'Inactivo'">Inactivo</option>
+          </select>
+        </label>
+
+        <button type="button" class="button-secondary" (click)="limpiar()">Limpiar filtros</button>
+      </div>
+      }
+    </div>
   </div>
 
   @if (errorListado(); as fallo) {
@@ -84,6 +110,7 @@
               } @else {
                 @for (institucion of instituciones(); track institucion.id) {
                   <tr
+                    [class.item-nuevo]="recienCreado() && $first"
                     [class.seleccionada]="seleccionada()?.id === institucion.id"
                     (click)="seleccionar(institucion)"
                   >

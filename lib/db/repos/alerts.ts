@@ -415,11 +415,11 @@ const SORTS_ALERTAS: Record<string, string> = {
 
 function ordenAlertas(sort: string | undefined): string {
   const valor = (sort ?? "").trim();
-  if (!valor) return "a.fecha_reporte desc nulls last, a.codigo_alerta asc";
-  if (valor === "recent") return "a.fecha_reporte desc nulls last, a.codigo_alerta asc";
-  if (valor === "prioridad") return "pa.id asc nulls last, a.fecha_reporte desc nulls last, a.codigo_alerta asc";
-  if (valor === "riesgo") return `${ALERT_RIESGO_ORDEN} desc nulls last, a.fecha_reporte desc nulls last, a.codigo_alerta asc`;
-  return parsearOrden(valor, SORTS_ALERTAS, "a.fecha_reporte desc nulls last, a.codigo_alerta asc", {
+  if (!valor) return "a.updated_at desc nulls last, a.codigo_alerta asc";
+  if (valor === "recent") return "a.updated_at desc nulls last, a.codigo_alerta asc";
+  if (valor === "prioridad") return "pa.id asc nulls last, a.updated_at desc nulls last, a.codigo_alerta asc";
+  if (valor === "riesgo") return `${ALERT_RIESGO_ORDEN} desc nulls last, a.updated_at desc nulls last, a.codigo_alerta asc`;
+  return parsearOrden(valor, SORTS_ALERTAS, "a.updated_at desc nulls last, a.codigo_alerta asc", {
     desempate: "a.codigo_alerta asc",
   });
 }

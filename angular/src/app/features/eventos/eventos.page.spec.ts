@@ -99,6 +99,58 @@ describe('EventosPage', () => {
     );
   });
 
+  it('mapea el sort de la URL al selector y escribe el orden en la URL', () => {
+    const { fixture, navigate, http } = montar({ sort: 'tema_evento:asc', pagina: '2' });
+    const req = http.expectOne((peticion) => peticion.url.startsWith('/api/v1/eventos'));
+    expect(req.request.urlWithParams).toContain('sort=tema_evento%3Aasc');
+    req.flush({ items: [], total: 0 });
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.ordenListado()).toBe('alfabetico');
+    const selector = fixture.nativeElement.querySelector(
+      'app-orden-listado select',
+    ) as HTMLSelectElement;
+    expect(selector.value).toBe('alfabetico');
+
+    selector.value = 'recent';
+    selector.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+
+    expect(navigate).toHaveBeenCalledWith(
+      [],
+      expect.objectContaining({
+        queryParams: expect.objectContaining({ sort: null, pagina: null }),
+        replaceUrl: true,
+      }),
+    );
+  });
+
+  it('muestra solo búsqueda, orden y Búsqueda avanzada y oculta los filtros de fecha', () => {
+    const { fixture, http } = montar({ desde: '2026-01-01', hasta: '2026-06-30' });
+    http.expectOne((peticion) => peticion.url.startsWith('/api/v1/eventos')).flush({
+      items: [],
+      total: 0,
+    });
+    fixture.detectChanges();
+
+    const host = fixture.nativeElement as HTMLElement;
+    const barra = host.querySelector('.filter-bar') as HTMLElement;
+    expect(barra.querySelector('app-orden-listado')).not.toBeNull();
+    expect(barra.querySelectorAll('input[type="date"]').length).toBe(0);
+    expect(barra.textContent).toContain('Búsqueda avanzada');
+    expect(barra.textContent).toContain('2');
+    expect(host.querySelector('#filtros-avanzados-eventos')).toBeNull();
+
+    const boton = Array.from(barra.querySelectorAll('button')).find((elemento) =>
+      elemento.textContent?.includes('Búsqueda avanzada'),
+    ) as HTMLButtonElement;
+    boton.click();
+    fixture.detectChanges();
+
+    expect(host.querySelector('#filtros-avanzados-eventos')).not.toBeNull();
+    expect(host.querySelectorAll('input[type="date"]').length).toBe(2);
+  });
+
   it('«Nuevo evento» abre el diálogo y al elegir un caso navega a la vista de alta', async () => {
     const { fixture, navigate, http } = montar();
     http.expectOne((peticion) => peticion.url.startsWith('/api/v1/eventos')).flush({

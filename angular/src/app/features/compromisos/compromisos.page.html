@@ -95,47 +95,10 @@
       />
     </label>
 
-    <label class="select-filter">
-      Región
-      <select
-        aria-label="Filtrar por región"
-        [value]="valorRegion()"
-        (change)="filtrarRegion($event)"
-      >
-        <option value="">Todas</option>
-        @if (ambitoSectorista().length > 0) {
-        <option value="__ambito__">{{ etiquetaAmbito() }}</option>
-        }
-        @if (filtros().regiones && !filtros().usaAmbito) {
-        <option value="__multi__">Regiones: {{ filtros().regiones }}</option>
-        }
-        @for (region of regiones; track region) {
-        <option [value]="region">{{ region }}</option>
-        }
-      </select>
-    </label>
-
-    <label class="select-filter">
-      Estado
-      <select aria-label="Filtrar por estado" (change)="filtrarEstado($event)">
-        <option value="" [selected]="!filtros().estado">Todos</option>
-        @for (estado of estados; track estado) {
-        <option [value]="estado" [selected]="estado === filtros().estado">{{ estado }}</option>
-        }
-      </select>
-    </label>
-
-    <label class="select-filter">
-      Área responsable
-      <select aria-label="Filtrar por área responsable" (change)="filtrarUnidad($event)">
-        <option value="" [selected]="!filtros().unidad">Todas</option>
-        @for (unidad of unidades(); track unidad.valor) {
-        <option [value]="unidad.valor" [selected]="unidad.valor === filtros().unidad">
-          {{ unidad.etiqueta }}
-        </option>
-        }
-      </select>
-    </label>
+    <app-orden-listado
+      [valor]="ordenListado()"
+      (cambio)="cambiarOrdenListado($event)"
+    />
 
     <button
       #botonBusquedaAvanzada
@@ -159,6 +122,68 @@
       role="dialog"
       aria-label="Búsqueda avanzada de compromisos"
     >
+      <label class="select-filter">
+        Región
+        <select
+          aria-label="Filtrar por región"
+          [value]="valorRegion()"
+          (change)="filtrarRegion($event); cerrarBusquedaAvanzada()"
+        >
+          <option value="">Todas</option>
+          @if (ambitoSectorista().length > 0) {
+          <option value="__ambito__">{{ etiquetaAmbito() }}</option>
+          }
+          @if (filtros().regiones && !filtros().usaAmbito) {
+          <option value="__multi__">Regiones: {{ filtros().regiones }}</option>
+          }
+          @for (region of regiones; track region) {
+          <option [value]="region">{{ region }}</option>
+          }
+        </select>
+      </label>
+
+      <label class="select-filter">
+        Estado
+        <select
+          aria-label="Filtrar por estado"
+          (change)="filtrarEstado($event); cerrarBusquedaAvanzada()"
+        >
+          <option value="" [selected]="!filtros().estado">Todos</option>
+          @for (estado of estados; track estado) {
+          <option [value]="estado" [selected]="estado === filtros().estado">{{ estado }}</option>
+          }
+        </select>
+      </label>
+
+      <label class="select-filter">
+        Área responsable
+        <select
+          aria-label="Filtrar por área responsable"
+          (change)="filtrarUnidad($event); cerrarBusquedaAvanzada()"
+        >
+          <option value="" [selected]="!filtros().unidad">Todas</option>
+          @for (unidad of unidades(); track unidad.valor) {
+          <option [value]="unidad.valor" [selected]="unidad.valor === filtros().unidad">
+            {{ unidad.etiqueta }}
+          </option>
+          }
+        </select>
+      </label>
+
+      @if (!verPapelera()) {
+      <div class="segmented tabs-estado" role="group" aria-label="Pestañas de compromisos">
+        @for (tab of tabs; track tab.valor) {
+        <button
+          type="button"
+          [attr.aria-pressed]="(filtros().tab || '') === tab.valor"
+          (click)="cambiarTab(tab.valor); cerrarBusquedaAvanzada()"
+        >
+          {{ tab.etiqueta }}
+        </button>
+        }
+      </div>
+      }
+
       <label class="select-filter">
         Tipo de compromiso
         <select
@@ -474,19 +499,6 @@
       }
     </div>
     }
-    @if (!verPapelera()) {
-    <div class="segmented tabs-estado" role="group" aria-label="Pestañas de compromisos">
-      @for (tab of tabs; track tab.valor) {
-      <button
-        type="button"
-        [attr.aria-pressed]="(filtros().tab || '') === tab.valor"
-        (click)="cambiarTab(tab.valor)"
-      >
-        {{ tab.etiqueta }}
-      </button>
-      }
-    </div>
-    }
   </div>
 
   @if (vistaTablero()) {
@@ -530,6 +542,7 @@
   </div>
   } @else {
   <app-tabla
+    #tablaListado
     [columnas]="columnasListado"
     [filas]="filasVisibles()"
     [control]="orden"

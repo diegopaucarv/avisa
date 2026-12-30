@@ -4,6 +4,7 @@ import {
   Component,
   DestroyRef,
   ElementRef,
+  afterRenderEffect,
   computed,
   effect,
   inject,
@@ -43,8 +44,14 @@ import { BarraSeleccionComponent } from '../../shared/ui/barra-seleccion.compone
 import { BotonAccionComponent } from '../../shared/ui/boton-accion.component';
 import { IconoComponent } from '../../shared/ui/icono.component';
 import { EMOJI_SECCION } from '../../shared/ui/entidad-emojis';
+import {
+  OrdenListadoComponent,
+  ordenListadoDeSort,
+  sortDeOrdenListado,
+} from '../../shared/ui/orden-listado.component';
 import { crearOrdenServidorUrl } from '../../shared/ui/orden-tabla';
 import { PaginacionComponent } from '../../shared/ui/paginacion.component';
+import { crearSenalRecienCreado } from '../../shared/ui/recien-creado';
 import { SeleccionTabla } from '../../shared/ui/seleccion-tabla';
 import {
   TerritorioBuscadorComponent,
@@ -111,6 +118,8 @@ type FiltrosAlertas = {
   riesgo: string;
   estado: string;
   orden: string;
+  /** Orden por columna en el servidor (`columna:asc|desc`). */
+  sort: string;
   pagina: number;
   tamano: number;
   /** Sólo llega por URL: filtra el listado y presiembra el alta. */
@@ -136,6 +145,7 @@ const FILTROS_INICIALES: FiltrosAlertas = {
   riesgo: '',
   estado: '',
   orden: 'recent',
+  sort: '',
   pagina: 1,
   tamano: TAMANO_PAGINA,
   caso: '',
@@ -169,6 +179,17 @@ function totalDe(bruto: unknown): number {
 }
 
 /**
+ * `sort` efectivo que viaja a la API. El orden alfabético manda; el orden
+ * heredado (`riesgo`) sólo aplica cuando no hay `sort`. El valor `recent`
+ * viaja vacío para que el servidor aplique su orden por defecto (última
+ * modificación).
+ */
+function sortEfectivo(filtros: FiltrosAlertas): string {
+  if (filtros.sort) return filtros.sort;
+  return filtros.orden === 'recent' ? '' : filtros.orden;
+}
+
+/**
  * Alertas tempranas (RED-RADAR PRODUCE).
  *
  * Listado con paginación de servidor y filtros en la URL (`replaceUrl`). Al
@@ -193,6 +214,7 @@ function totalDe(bruto: unknown): number {
     TablaComponent,
     CeldaTablaDirectiva,
     RouterLink,
+    OrdenListadoComponent,
   ],
   templateUrl: './alertas.page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -529,6 +551,7 @@ export class AlertasPage {
         riesgo: params.get('riesgo') ?? '',
         estado: params.get('estado') ?? '',
         orden: params.get('orden') ?? 'recent',
+        sort: params.get('sort') ?? '',
         pagina: Math.max(1, Number(params.get('pagina') ?? '1') || 1),
         tamano: Math.max(1, Number(params.get('tamano') ?? String(TAMANO_PAGINA)) || TAMANO_PAGINA),
         caso: params.get('caso') ?? '',
@@ -589,7 +612,7 @@ export class AlertasPage {
       q: filtros.q,
       riesgo: filtros.riesgo,
       estado: filtros.estado,
-      sort: filtros.orden,
+      sort: sortEfectivo(filtros),
       caso: filtros.caso,
       sinCaso: filtros.sinCaso,
       region: filtros.region,
@@ -610,7 +633,7 @@ export class AlertasPage {
         q: filtros.q,
         riesgo: filtros.riesgo,
         estado: filtros.estado,
-        sort: filtros.orden,
+        sort: sortEfectivo(filtros),
         caso: filtros.caso,
         sinCaso: filtros.sinCaso,
         archivados: filtros.archivados,
@@ -641,7 +664,7 @@ export class AlertasPage {
           q: filtros.q,
           riesgo: filtros.riesgo,
           estado: filtros.estado,
-          sort: filtros.orden,
+          sort: sortEfectivo(filtros),
           caso: filtros.caso,
           sinCaso: filtros.sinCaso,
           archivados: filtros.archivados,
@@ -873,13 +896,24 @@ export class AlertasPage {
   /** Selección de la tabla (página visible) para exportar o anular en lote. */
   readonly seleccion = new SeleccionTabla();
 
+  private readonly senalRecienCreado = crearSenalRecienCreado();
+  readonly recienCreado = this.senalRecienCreado.recienCreado;
+
+  /** Host de la tabla: permite marcar la primera fila tras un alta. */
+  private readonly tablaListado = viewChild<ElementRef<HTMLElement>, ElementRef<HTMLElement>>('tablaListado', {
+    read: ElementRef,
+  });
+
+  /** Orden del selector de la barra: se deduce del `sort` vigente. */
+  readonly ordenListado = computed(() => ordenListadoDeSort(this.filtros().sort, 'titulo'));
+
   /** Ids marcados, en una referencia estable para `app-tabla`. */
   readonly idsSeleccionados = computed(() => this.seleccion.lista());
 
   /** Orden en el servidor: `orden=columna:asc|desc` sobre todos los registros. */
   readonly orden = crearOrdenServidorUrl({
-    leer: () => this.filtros().orden,
-    escribir: (sort) => void this.actualizar({ orden: sort, pagina: 1 }),
+    leer: () => sortEfectivo(this.filtros()),
+    escribir: (sort) => void this.actualizar({ sort, orden: 'recent', pagina: 1 }),
     legado: {
       recent: { clave: 'fecha', direccion: 'desc' },
       riesgo: { clave: 'riesgo', direccion: 'desc' },
@@ -930,8 +964,23 @@ export class AlertasPage {
     this.destruccion.onDestroy(() => {
       clearTimeout(this.temporizador);
       clearTimeout(this.temporizadorCopia);
+      this.senalRecienCreado.limpiar();
       document.removeEventListener('click', this.cerrarAvanzadaFuera);
       document.removeEventListener('keydown', this.cerrarAvanzadaConEscape);
+    });
+
+    // `app-tabla` pinta sus filas internamente: se marca la primera fila visible
+    // con `.item-nuevo` cuando el listado se recarga tras un alta.
+    afterRenderEffect(() => {
+      const activo = this.recienCreado();
+      const filas = this.filasVisibles();
+      const host = this.tablaListado()?.nativeElement;
+      if (!host) return;
+      for (const fila of host.querySelectorAll('tbody tr.item-nuevo')) {
+        fila.classList.remove('item-nuevo');
+      }
+      if (!activo || filas.length === 0) return;
+      host.querySelector('tbody tr')?.classList.add('item-nuevo');
     });
 
     // Desplegable de filtros: el clic fuera cierra; el de dentro, no.
@@ -1940,6 +1989,7 @@ export class AlertasPage {
         this.altaAbierta.set(false);
         this.errorGuardado.set(null);
         this.listado.recargar();
+        this.senalRecienCreado.marcar();
         this.avisoAlta.set(this.mensajeAlta(respuesta));
       },
       error: (fallo: unknown) => {
@@ -1963,17 +2013,18 @@ export class AlertasPage {
   /** Contenedor del botón y del panel: distingue el clic de dentro del de fuera. */
   private readonly filtrosAvanzados = viewChild<ElementRef<HTMLElement>>('filtrosAvanzados');
 
-  /** «Búsqueda avanzada · activos»: los filtros del panel que no están vacíos. */
+  /** Cuántos filtros de la búsqueda avanzada están activos. */
   readonly filtrosAvanzadosActivos = computed(() => {
     const filtros = this.filtros();
-    return (
-      filtros.sinCaso !== '' ||
-      filtros.archivados !== '' ||
-      filtros.anulados !== '' ||
-      filtros.region !== '' ||
-      (filtros.regiones !== '' && !filtros.usaAmbito) ||
-      filtros.distrito !== ''
-    );
+    let activos = 0;
+    if (filtros.riesgo !== '') activos += 1;
+    if (filtros.estado !== '') activos += 1;
+    if (filtros.sinCaso !== '') activos += 1;
+    if (filtros.archivados !== '' || filtros.anulados !== '') activos += 1;
+    if (filtros.region !== '' || (filtros.regiones !== '' && !filtros.usaAmbito)) activos += 1;
+    if (filtros.distrito !== '') activos += 1;
+    if (filtros.caso !== '') activos += 1;
+    return activos;
   });
 
   alternarAvanzada(): void {
@@ -2040,9 +2091,18 @@ export class AlertasPage {
     void this.actualizar({ distrito: String(opcion.id), pagina: 1 });
   }
 
+  /** Selector de orden de la barra: `sort` manda sobre el orden heredado. */
+  cambiarOrdenListado(valor: string): void {
+    void this.actualizar({
+      sort: sortDeOrdenListado(valor, 'titulo'),
+      orden: 'recent',
+      pagina: 1,
+    });
+  }
+
   cambiarOrden(evento: Event): void {
     const valor = (evento.target as HTMLSelectElement).value;
-    void this.actualizar({ orden: valor, pagina: 1 });
+    void this.actualizar({ orden: valor, sort: '', pagina: 1 });
   }
 
   cambiarPagina(pagina: number): void {
@@ -2060,7 +2120,9 @@ export class AlertasPage {
     this.deshacerFila.set(null);
     void this.router.navigate([], {
       relativeTo: this.ruta,
-      queryParams: {},
+      // El orden no es un filtro: se conserva `sort`.
+      queryParams: { sort: this.filtros().sort || null },
+      replaceUrl: true,
     });
   }
 
@@ -2134,6 +2196,7 @@ export class AlertasPage {
         riesgo: siguiente.riesgo || null,
         estado: siguiente.estado || null,
         orden: siguiente.orden !== 'recent' ? siguiente.orden : null,
+        sort: siguiente.sort || null,
         caso: siguiente.caso || null,
         sinCaso: siguiente.sinCaso || null,
         archivados: siguiente.archivados || null,

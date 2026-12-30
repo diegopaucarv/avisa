@@ -128,11 +128,9 @@ export type DemandaListResult = {
 };
 
 const SORTS: Record<string, string> = {
-  // La fecha del hecho manda: `fecha_registro` es el instante de la carga y no
-  // distingue un expediente de otro. Las demandas sin alerta van al final, con
-  // su fecha de registro como criterio de desempate.
-  recent:
-    "ah.fecha_reporte desc nulls last, d.fecha_registro desc nulls last, d.id asc",
+  // Por defecto manda la última modificación; `oldest` conserva el criterio
+  // heredado por fecha del hecho.
+  recent: "d.updated_at desc nulls last, d.id asc",
   oldest:
     "ah.fecha_reporte asc nulls last, d.fecha_registro asc nulls last, d.id asc",
 };

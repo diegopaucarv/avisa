@@ -31,8 +31,14 @@ import {
 import { REGIONES_UBIGEO } from '../../core/territorio/ubigeo';
 import { formatearFecha } from '../../shared/formato-fecha';
 import { IconoComponent } from '../../shared/ui/icono.component';
+import {
+  OrdenListadoComponent,
+  ordenListadoDeSort,
+  sortDeOrdenListado,
+} from '../../shared/ui/orden-listado.component';
 import { PaginacionComponent } from '../../shared/ui/paginacion.component';
 import { crearOrdenServidorUrl } from '../../shared/ui/orden-tabla';
+import { crearSenalRecienCreado } from '../../shared/ui/recien-creado';
 import { ThOrdenDirective } from '../../shared/ui/th-orden.directive';
 import { ReunionModalComponent } from './reunion-modal.component';
 
@@ -187,6 +193,7 @@ function aCandidato(bruto: unknown): Candidato | null {
   imports: [
     RouterLink,
     IconoComponent,
+    OrdenListadoComponent,
     PaginacionComponent,
     ReunionModalComponent,
     ThOrdenDirective,
@@ -230,14 +237,16 @@ export class ReunionesPage {
     return region;
   });
   /** Orden en el servidor: `sort=clave:dir,clave:dir` sobre todos los registros. */
-  readonly ordenUrl = signal('');
+  readonly ordenUrl = signal(
+    this.ruta.snapshot?.queryParamMap?.get('sort') ?? '',
+  );
+
+  /** Opción del selector de orden estándar (reciente / alfabético). */
+  readonly ordenListado = computed(() => ordenListadoDeSort(this.ordenUrl(), 'titulo'));
 
   readonly orden = crearOrdenServidorUrl({
     leer: () => this.ordenUrl(),
-    escribir: (sort) => {
-      this.ordenUrl.set(sort);
-      this.pagina.set(1);
-    },
+    escribir: (sort) => this.escribirOrden(sort),
   });
 
   private readonly listado = consulta<Coleccion<ReunionFila>>({
@@ -256,8 +265,19 @@ export class ReunionesPage {
   /** Reunión a cargar por id cuando se llega con `?abrir=<id>`. */
   readonly reunionIdAbierta = signal<string | null>(null);
 
-  /** Vista activa: primero Eventos, luego Espacios de diálogo. */
-  readonly vista = signal<'reuniones' | 'eventos'>('eventos');
+  /** Vista activa: por defecto reuniones; `?vista=eventos` muestra los eventos. */
+  readonly vista = signal<'reuniones' | 'eventos'>('reuniones');
+
+  /** Desplegable de «Búsqueda avanzada»: la región es un filtro, no un control fijo. */
+  readonly avanzadaAbierta = signal(false);
+
+  /** Filtros del panel avanzado activos (región elegida explícitamente). */
+  readonly filtrosAvanzadosActivos = computed(() => (this.region() !== null ? 1 : 0));
+
+  private readonly senalRecienCreado = crearSenalRecienCreado();
+  readonly recienCreado = this.senalRecienCreado.recienCreado;
+  /** `true` mientras el modal se abrió como alta: el primer `actualizado` es creación. */
+  private creandoReunion = false;
 
   /** Buscador de actor para su historial de asistencia. */
   readonly busquedaAsistencia = signal('');
@@ -292,7 +312,8 @@ export class ReunionesPage {
   constructor() {
     this.ruta.queryParamMap.pipe(takeUntilDestroyed(this.destruccion)).subscribe((params) => {
       const vista = params.get('vista');
-      if (vista === 'eventos' || vista === 'reuniones') this.vista.set(vista);
+      this.vista.set(vista === 'eventos' ? 'eventos' : 'reuniones');
+      this.ordenUrl.set(params.get('sort') ?? '');
 
       const registrar = params.get('registrar');
       if (registrar === 'reunion' || registrar === 'evento') {
@@ -315,6 +336,7 @@ export class ReunionesPage {
     });
     this.destruccion.onDestroy(() => {
       clearTimeout(this.temporizadorAsistencia);
+      this.senalRecienCreado.limpiar();
     });
   }
 
@@ -347,6 +369,7 @@ export class ReunionesPage {
   }
 
   abrir(reunion: ReunionFila): void {
+    this.creandoReunion = false;
     this.reunionIdAbierta.set(null);
     this.reunionSeleccionada.set(reunion);
     this.modalReunionAbierto.set(true);
@@ -354,6 +377,7 @@ export class ReunionesPage {
 
   /** Abre el modal sin reunión preseleccionada (vista de Eventos). */
   abrirModalReunion(): void {
+    this.creandoReunion = true;
     this.reunionIdAbierta.set(null);
     this.reunionSeleccionada.set(null);
     this.modalReunionAbierto.set(true);
@@ -371,12 +395,17 @@ export class ReunionesPage {
   }
 
   cerrarModalReunion(): void {
+    this.creandoReunion = false;
     this.modalReunionAbierto.set(false);
     this.reunionSeleccionada.set(null);
     this.reunionIdAbierta.set(null);
   }
 
   alActualizarReunion(): void {
+    if (this.creandoReunion) {
+      this.creandoReunion = false;
+      this.senalRecienCreado.marcar();
+    }
     this.listado.recargar();
   }
 
@@ -396,8 +425,30 @@ export class ReunionesPage {
     this.listado.recargar();
   }
 
-  cambiarVista(vista: 'reuniones' | 'eventos'): void {
-    this.vista.set(vista);
+  cambiarOrdenListado(valor: string): void {
+    this.escribirOrden(sortDeOrdenListado(valor, 'titulo'));
+  }
+
+  limpiar(): void {
+    this.q.set('');
+    this.region.set(null);
+    this.pagina.set(1);
+    this.listado.recargar();
+  }
+
+  private escribirOrden(sort: string): void {
+    this.ordenUrl.set(sort);
+    this.pagina.set(1);
+    void this.router.navigate([], {
+      relativeTo: this.ruta,
+      queryParams: { sort: sort || null },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
+  }
+
+  alternarAvanzada(): void {
+    this.avanzadaAbierta.update((abierto) => !abierto);
   }
 
   buscarAsistencia(evento: Event): void {

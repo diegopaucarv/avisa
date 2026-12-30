@@ -31,18 +31,6 @@
   }
 
   <div class="filter-bar filter-bar-wrap">
-    <label class="select-filter">
-      Tipo
-      <select aria-label="Filtrar por tipo" (change)="cambiarTipo($event)">
-        <option value="" [selected]="filtros().tipo === ''">Todos ({{ totalUniverso() }})</option>
-        @for (tipo of tipos(); track tipo.valor) {
-        <option [value]="tipo.valor" [selected]="filtros().tipo === tipo.valor">
-          {{ tipo.etiqueta }} ({{ tipo.conteo }})
-        </option>
-        }
-      </select>
-    </label>
-
     <label class="search-field">
       <app-icono nombre="buscar" [tamano]="14" />
       <input
@@ -54,39 +42,77 @@
       />
     </label>
 
-    <!--
-      Las facetas llegan después del primer render, así que la selección se
-      marca por opción (`[selected]`) y no con `[value]` en el `select`: así un
-      enlace profundo con `institucion=PRODUCE` se pinta al cargar las opciones.
-    -->
-    <label class="select-filter">
-      Institución
-      <select aria-label="Filtrar por institución" (change)="cambiarInstitucion($event)">
-        <option value="" [selected]="filtros().institucion === ''">Todas</option>
-        @for (institucion of instituciones(); track institucion.valor) {
-        <option
-          [value]="institucion.valor"
-          [selected]="filtros().institucion === institucion.valor"
-        >
-          {{ institucion.etiqueta }}
-        </option>
-        }
-      </select>
-    </label>
+    <app-orden-listado [valor]="ordenListado()" (cambio)="cambiarOrdenListado($event)" />
 
-    <label class="select-filter">
-      Territorio
-      <select aria-label="Filtrar por territorio" (change)="cambiarRegion($event)">
-        <option value="" [selected]="filtros().region === ''">Todos</option>
-        @for (region of regiones(); track region.valor) {
-        <option [value]="region.valor" [selected]="filtros().region === region.valor">
-          {{ region.etiqueta }}
-        </option>
+    <div class="filtro-avanzado">
+      <button
+        type="button"
+        class="button-secondary avanzado-enlace"
+        [attr.aria-expanded]="filtrosAvanzadosAbiertos()"
+        aria-controls="filtros-avanzados-autoridades"
+        (click)="alternarFiltrosAvanzados()"
+      >
+        Búsqueda avanzada
+        @if (filtrosAvanzadosActivos() > 0) {
+        <strong>· {{ filtrosAvanzadosActivos() }}</strong>
         }
-      </select>
-    </label>
+      </button>
 
-    <button type="button" class="button-secondary" (click)="limpiar()">Limpiar filtros</button>
+      @if (filtrosAvanzadosAbiertos()) {
+      <div
+        class="panel-avanzado"
+        id="filtros-avanzados-autoridades"
+        role="group"
+        aria-label="Búsqueda avanzada de autoridades"
+      >
+        <label class="select-filter">
+          Tipo
+          <select aria-label="Filtrar por tipo" (change)="cambiarTipo($event)">
+            <option value="" [selected]="filtros().tipo === ''">Todos ({{ totalUniverso() }})</option>
+            @for (tipo of tipos(); track tipo.valor) {
+            <option [value]="tipo.valor" [selected]="filtros().tipo === tipo.valor">
+              {{ tipo.etiqueta }} ({{ tipo.conteo }})
+            </option>
+            }
+          </select>
+        </label>
+
+        <!--
+          Las facetas llegan después del primer render, así que la selección se
+          marca por opción (`[selected]`) y no con `[value]` en el `select`: así un
+          enlace profundo con `institucion=PRODUCE` se pinta al cargar las opciones.
+        -->
+        <label class="select-filter">
+          Institución
+          <select aria-label="Filtrar por institución" (change)="cambiarInstitucion($event)">
+            <option value="" [selected]="filtros().institucion === ''">Todas</option>
+            @for (institucion of instituciones(); track institucion.valor) {
+            <option
+              [value]="institucion.valor"
+              [selected]="filtros().institucion === institucion.valor"
+            >
+              {{ institucion.etiqueta }}
+            </option>
+            }
+          </select>
+        </label>
+
+        <label class="select-filter">
+          Territorio
+          <select aria-label="Filtrar por territorio" (change)="cambiarRegion($event)">
+            <option value="" [selected]="filtros().region === ''">Todos</option>
+            @for (region of regiones(); track region.valor) {
+            <option [value]="region.valor" [selected]="filtros().region === region.valor">
+              {{ region.etiqueta }}
+            </option>
+            }
+          </select>
+        </label>
+
+        <button type="button" class="button-secondary" (click)="limpiar()">Limpiar filtros</button>
+      </div>
+      }
+    </div>
   </div>
 
   @if (estado() === "error") {
@@ -134,6 +160,7 @@
         @for (fila of filas(); track fila.id) {
         <tr
           class="case-row-clickable"
+          [class.item-nuevo]="recienCreado() && $first"
           [class.row-selected]="seleccionada()?.id === fila.id"
           [class.fila-inactiva]="!fila.activo"
           (click)="abrir(fila)"

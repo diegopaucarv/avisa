@@ -1,5 +1,13 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
 import { urlApi } from '../../core/config/entorno';
 import {
@@ -18,7 +26,13 @@ import {
 import { REGIONES_UBIGEO } from '../../core/territorio/ubigeo';
 import { PaginacionComponent } from '../../shared/ui/paginacion.component';
 import { IconoComponent } from '../../shared/ui/icono.component';
+import {
+  OrdenListadoComponent,
+  ordenListadoDeSort,
+  sortDeOrdenListado,
+} from '../../shared/ui/orden-listado.component';
 import { crearOrdenServidorUrl } from '../../shared/ui/orden-tabla';
+import { crearSenalRecienCreado } from '../../shared/ui/recien-creado';
 import { ThOrdenDirective } from '../../shared/ui/th-orden.directive';
 import {
   aDocumento,
@@ -76,6 +90,7 @@ const PESTANAS: readonly { codigo: Pestana; etiqueta: string; descripcion: strin
     RouterLink,
     PaginacionComponent,
     IconoComponent,
+    OrdenListadoComponent,
     ThOrdenDirective,
     ListaAsistenciaComponent,
     ProductoModalComponent,
@@ -88,22 +103,6 @@ const PESTANAS: readonly { codigo: Pestana; etiqueta: string; descripcion: strin
           <h1 id="titulo-resultados">Resultados</h1>
         </div>
         <div class="view-actions">
-          <label class="select-filter">
-            Región
-            <select
-              aria-label="Filtrar resultados por región"
-              [value]="valorRegion()"
-              (change)="cambiarRegion($event)"
-            >
-              <option value="">Todas</option>
-              @if (ambitoSectorista().length > 0) {
-                <option value="__ambito__">{{ etiquetaAmbito() }}</option>
-              }
-              @for (region of regiones; track region) {
-                <option [value]="region">{{ region }}</option>
-              }
-            </select>
-          </label>
           @if (puedeEditar()) {
             <button
               type="button"
@@ -134,19 +133,76 @@ const PESTANAS: readonly { codigo: Pestana; etiqueta: string; descripcion: strin
         </div>
       </header>
 
+      <div class="filter-bar filter-bar-wrap">
+        <label class="search-field">
+          <app-icono nombre="buscar" [tamano]="14" />
+          <input
+            type="search"
+            placeholder="Buscar por código, título o resumen"
+            aria-label="Buscar resultados"
+            [value]="q()"
+            (input)="buscar($event)"
+          />
+        </label>
 
-      <div class="segmented" role="tablist" aria-label="Tipo de resultado">
-        @for (opcion of pestanas; track opcion.codigo) {
-          <button
-            type="button"
-            role="tab"
-            [attr.aria-selected]="activa() === opcion.codigo"
-            (click)="cambiar(opcion.codigo)"
-          >
-            {{ opcion.etiqueta }}
-          </button>
-        }
+        <app-orden-listado [valor]="ordenListado()" (cambio)="cambiarOrdenListado($event)" />
+
+        <button
+          type="button"
+          class="button-secondary"
+          [attr.aria-expanded]="avanzadaAbierta()"
+          aria-controls="filtros-avanzados-resultados"
+          (click)="alternarAvanzada()"
+        >
+          Búsqueda avanzada
+          @if (filtrosAvanzadosActivos() > 0) {
+            <strong>· {{ filtrosAvanzadosActivos() }}</strong>
+          }
+        </button>
       </div>
+
+      @if (avanzadaAbierta()) {
+        <div
+          class="filter-bar filter-bar-wrap panel-avanzado"
+          id="filtros-avanzados-resultados"
+          role="group"
+          aria-label="Búsqueda avanzada de resultados"
+        >
+          <label class="select-filter">
+            Región
+            <select
+              aria-label="Filtrar resultados por región"
+              [value]="valorRegion()"
+              (change)="cambiarRegion($event)"
+            >
+              <option value="">Todas</option>
+              @if (ambitoSectorista().length > 0) {
+                <option value="__ambito__">{{ etiquetaAmbito() }}</option>
+              }
+              @for (region of regiones; track region) {
+                <option [value]="region">{{ region }}</option>
+              }
+            </select>
+          </label>
+
+          <div class="segmented" role="tablist" aria-label="Tipo de resultado">
+            @for (opcion of pestanas; track opcion.codigo) {
+              <button
+                type="button"
+                role="tab"
+                [attr.aria-selected]="activa() === opcion.codigo"
+                (click)="cambiar(opcion.codigo)"
+              >
+                {{ opcion.etiqueta }}
+              </button>
+            }
+          </div>
+
+          <button type="button" class="button-secondary" (click)="limpiar()">
+            Limpiar filtros
+          </button>
+        </div>
+      }
 
       <!-- Mismo vocabulario que alertas: deja visible el recorrido completo. -->
       <div class="flujo-leyenda" role="note" aria-label="Etapas del flujo de aprobación">
@@ -195,7 +251,10 @@ const PESTANAS: readonly { codigo: Pestana; etiqueta: string; descripcion: strin
             </thead>
             <tbody>
               @for (documento of filasVisibles(); track documento.id) {
-                <tr (click)="abrirProducto(documento)">
+                <tr
+                  [class.item-nuevo]="recienCreado() && $first"
+                  (click)="abrirProducto(documento)"
+                >
                   <td class="col-codigo" [attr.title]="documento.codigo">
                     <button
                       type="button"
@@ -521,6 +580,8 @@ const PESTANAS: readonly { codigo: Pestana; etiqueta: string; descripcion: strin
 export class ResultadosPage {
   private readonly resultados = inject(ResultadosService);
   private readonly capacidades = inject(CapacidadesService);
+  private readonly ruta = inject(ActivatedRoute, { optional: true });
+  private readonly router = inject(Router, { optional: true });
 
   readonly puedeEditar = this.capacidades.puedeEditar;
   private readonly sector = inject(SectorService);
@@ -550,15 +611,35 @@ export class ResultadosPage {
   readonly etapaDelProducto = etapaDeProducto;
 
   readonly activa = signal<Pestana>('acta');
+  readonly q = signal('');
   readonly pagina = signal(1);
   private readonly porPagina = signal(this.tamano);
   /** Orden en el servidor: `sort=clave:dir,clave:dir` sobre todos los registros. */
-  readonly ordenUrl = signal('');
+  readonly ordenUrl = signal(this.ruta?.snapshot?.queryParamMap?.get('sort') ?? '');
+
+  /** Opción del selector de orden estándar (reciente / alfabético). */
+  readonly ordenListado = computed(() => ordenListadoDeSort(this.ordenUrl(), 'titulo'));
+
+  /** Desplegable de «Búsqueda avanzada»: región y pestaña son filtros. */
+  readonly avanzadaAbierta = signal(false);
+
+  /** Filtros del panel avanzado activos (región explícita y pestaña no por defecto). */
+  readonly filtrosAvanzadosActivos = computed(() => {
+    let activos = 0;
+    if (this.region() !== null) activos += 1;
+    if (this.activa() !== 'acta') activos += 1;
+    return activos;
+  });
+
+  private readonly destruccion = inject(DestroyRef);
+  private readonly senalRecienCreado = crearSenalRecienCreado();
+  readonly recienCreado = this.senalRecienCreado.recienCreado;
 
   private readonly listado = consulta<Coleccion<Documento>>({
     fuente: () => {
       return urlConParametros(urlApi('/v1/documents'), {
         ...paramsDePagina({ pagina: this.pagina(), tamano: this.porPagina() }),
+        q: this.q().trim(),
         tipo: this.activa(),
         regiones: parametroRegiones(this.regionesEfectivas()) ?? '',
         sort: this.ordenUrl(),
@@ -577,13 +658,19 @@ export class ResultadosPage {
 
   readonly orden = crearOrdenServidorUrl({
     leer: () => this.ordenUrl(),
-    escribir: (sort) => {
-      this.ordenUrl.set(sort);
-      this.pagina.set(1);
-    },
+    escribir: (sort) => this.escribirOrden(sort),
   });
 
   readonly filasVisibles = computed(() => this.documentos());
+
+  constructor() {
+    if (this.ruta) {
+      this.ruta.queryParamMap
+        .pipe(takeUntilDestroyed(this.destruccion))
+        .subscribe((params) => this.ordenUrl.set(params.get('sort') ?? ''));
+    }
+    this.destruccion.onDestroy(() => this.senalRecienCreado.limpiar());
+  }
 
   readonly etiquetaActiva = computed(
     () => PESTANAS.find((pestana) => pestana.codigo === this.activa())?.etiqueta ?? 'Resultados',
@@ -601,11 +688,44 @@ export class ResultadosPage {
     this.productoPanel.set(null);
   }
 
+  buscar(evento: Event): void {
+    this.q.set((evento.target as HTMLInputElement).value);
+    this.pagina.set(1);
+  }
+
   cambiarRegion(evento: Event): void {
     const valor = (evento.target as HTMLSelectElement).value;
     this.region.set(valor === '__ambito__' ? null : valor);
     this.pagina.set(1);
     this.listado.recargar();
+  }
+
+  cambiarOrdenListado(valor: string): void {
+    this.escribirOrden(sortDeOrdenListado(valor, 'titulo'));
+  }
+
+  private escribirOrden(sort: string): void {
+    this.ordenUrl.set(sort);
+    this.pagina.set(1);
+    if (!this.router) return;
+    void this.router.navigate([], {
+      relativeTo: this.ruta ?? undefined,
+      queryParams: { sort: sort || null },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
+  }
+
+  alternarAvanzada(): void {
+    this.avanzadaAbierta.update((abierto) => !abierto);
+  }
+
+  limpiar(): void {
+    this.q.set('');
+    this.region.set(null);
+    this.activa.set('acta');
+    this.pagina.set(1);
+    this.productoPanel.set(null);
   }
 
   cambiarPagina(pagina: number): void {
@@ -717,7 +837,9 @@ export class ResultadosPage {
   }
 
   alGuardarProducto(producto: Documento): void {
+    const esAlta = this.productoEdicion() === null;
     this.cerrarModalProducto();
+    if (esAlta) this.senalRecienCreado.marcar();
     this.listado.recargar();
     this.productoPanel.set(producto);
   }

@@ -15,19 +15,6 @@
     </div>
   </header>
 
-  <div class="segmented" role="tablist" aria-label="Tipo de reporte de IyC">
-    @for (opcion of pestanas; track opcion.codigo) {
-    <button
-      type="button"
-      role="tab"
-      [attr.aria-selected]="pestanaActiva() === opcion.codigo"
-      (click)="cambiarPestana(opcion.codigo)"
-    >
-      {{ opcion.etiqueta }}
-    </button>
-    }
-  </div>
-
   @if (exportarError(); as mensaje) {
   <p class="exportar-error" role="alert">{{ mensaje }}</p>
   }
@@ -44,39 +31,76 @@
       />
     </label>
 
-    <label class="search-field">
-      <app-icono nombre="mapa" [tamano]="14" />
-      <input
-        type="search"
-        placeholder="Región (p. ej. Lima)"
-        [value]="filtros().region"
-        aria-label="Filtrar reportes por región"
-        (input)="filtrarRegion($event)"
-      />
-    </label>
+    <app-orden-listado [valor]="ordenListado()" (cambio)="cambiarOrdenListado($event)" />
 
-    <label class="select-filter">
-      Desde
-      <input
-        type="date"
-        [value]="filtros().desde"
-        aria-label="Fecha inicial del rango"
-        (change)="cambiarDesde($event)"
-      />
-    </label>
-
-    <label class="select-filter">
-      Hasta
-      <input
-        type="date"
-        [value]="filtros().hasta"
-        aria-label="Fecha final del rango"
-        (change)="cambiarHasta($event)"
-      />
-    </label>
-
-    <button type="button" class="button-secondary" (click)="limpiar()">Limpiar filtros</button>
+    <button
+      type="button"
+      class="button-secondary"
+      [attr.aria-expanded]="avanzadaAbierta()"
+      aria-controls="filtros-avanzados-reportes"
+      (click)="alternarAvanzada()"
+    >
+      Búsqueda avanzada
+      @if (filtrosAvanzadosActivos() > 0) {
+        <strong>· {{ filtrosAvanzadosActivos() }}</strong>
+      }
+    </button>
   </div>
+
+  @if (avanzadaAbierta()) {
+    <div
+      class="filter-bar filter-bar-wrap"
+      id="filtros-avanzados-reportes"
+      role="group"
+      aria-label="Búsqueda avanzada de reportes"
+    >
+      <div class="segmented" role="tablist" aria-label="Tipo de reporte de IyC">
+        @for (opcion of pestanas; track opcion.codigo) {
+        <button
+          type="button"
+          role="tab"
+          [attr.aria-selected]="pestanaActiva() === opcion.codigo"
+          (click)="cambiarPestana(opcion.codigo)"
+        >
+          {{ opcion.etiqueta }}
+        </button>
+        }
+      </div>
+
+      <label class="search-field">
+        <app-icono nombre="mapa" [tamano]="14" />
+        <input
+          type="search"
+          placeholder="Región (p. ej. Lima)"
+          [value]="filtros().region"
+          aria-label="Filtrar reportes por región"
+          (input)="filtrarRegion($event)"
+        />
+      </label>
+
+      <label class="select-filter">
+        Desde
+        <input
+          type="date"
+          [value]="filtros().desde"
+          aria-label="Fecha inicial del rango"
+          (change)="cambiarDesde($event)"
+        />
+      </label>
+
+      <label class="select-filter">
+        Hasta
+        <input
+          type="date"
+          [value]="filtros().hasta"
+          aria-label="Fecha final del rango"
+          (change)="cambiarHasta($event)"
+        />
+      </label>
+
+      <button type="button" class="button-secondary" (click)="limpiar()">Limpiar filtros</button>
+    </div>
+  }
 
   @if (estadoListado() === 'error') {
   <div class="empty-state" role="alert">

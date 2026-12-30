@@ -25,6 +25,11 @@ import { formatearFecha } from '../../shared/formato-fecha';
 import { EMOJI_SECCION } from '../../shared/ui/entidad-emojis';
 import { IconoComponent } from '../../shared/ui/icono.component';
 import { ModalPanelComponent } from '../../shared/ui/modal-panel.component';
+import {
+  OrdenListadoComponent,
+  ordenListadoDeSort,
+  sortDeOrdenListado,
+} from '../../shared/ui/orden-listado.component';
 import { PaginacionComponent } from '../../shared/ui/paginacion.component';
 import {
   CeldaTablaDirectiva,
@@ -36,6 +41,7 @@ type FiltrosEventos = {
   q: string;
   desde: string;
   hasta: string;
+  sort: string;
   pagina: number;
   tamano: number;
 };
@@ -44,6 +50,7 @@ const FILTROS_INICIALES: FiltrosEventos = {
   q: '',
   desde: '',
   hasta: '',
+  sort: '',
   pagina: 1,
   tamano: TAMANO_PAGINA,
 };
@@ -123,6 +130,7 @@ function aEventoFila(bruto: unknown): EventoFila | null {
   imports: [
     IconoComponent,
     ModalPanelComponent,
+    OrdenListadoComponent,
     PaginacionComponent,
     TablaComponent,
     CeldaTablaDirectiva,
@@ -145,6 +153,7 @@ export class EventosPage {
         q: params.get('q') ?? '',
         desde: params.get('desde') ?? '',
         hasta: params.get('hasta') ?? '',
+        sort: params.get('sort') ?? '',
         pagina: Math.max(1, Number(params.get('pagina') ?? '1') || 1),
         tamano: Math.min(
           100,
@@ -157,6 +166,18 @@ export class EventosPage {
 
   readonly filtros = computed(() => this.parametros());
 
+  /** Opción del selector de orden estándar (reciente / alfabético). */
+  readonly ordenListado = computed(() => ordenListadoDeSort(this.filtros().sort, 'tema_evento'));
+
+  /** Desplegable de «Búsqueda avanzada»: los filtros viven dentro del panel. */
+  readonly avanzadaAbierta = signal(false);
+
+  /** Filtros del panel avanzado activos (rango de fechas). */
+  readonly filtrosAvanzadosActivos = computed(() => {
+    const filtros = this.parametros();
+    return (filtros.desde ? 1 : 0) + (filtros.hasta ? 1 : 0);
+  });
+
   private readonly listado = consulta<Coleccion<EventoFila>>({
     fuente: () => {
       const filtros = this.parametros();
@@ -165,6 +186,7 @@ export class EventosPage {
         q: filtros.q,
         desde: filtros.desde,
         hasta: filtros.hasta,
+        sort: filtros.sort,
       });
     },
     esquema: (bruto) => {
@@ -249,6 +271,14 @@ export class EventosPage {
     void this.actualizar({ hasta: (evento.target as HTMLInputElement).value, pagina: 1 });
   }
 
+  cambiarOrdenListado(valor: string): void {
+    void this.actualizar({ sort: sortDeOrdenListado(valor, 'tema_evento'), pagina: 1 });
+  }
+
+  alternarAvanzada(): void {
+    this.avanzadaAbierta.update((abierto) => !abierto);
+  }
+
   cambiarPagina(pagina: number): void {
     void this.actualizar({ pagina });
   }
@@ -261,7 +291,9 @@ export class EventosPage {
     clearTimeout(this.temporizadorBusqueda);
     void this.router.navigate([], {
       relativeTo: this.ruta,
-      queryParams: {},
+      // El orden no es un filtro: `sort` se conserva.
+      queryParams: { q: null, desde: null, hasta: null, pagina: null, tamano: null },
+      queryParamsHandling: 'merge',
       replaceUrl: true,
     });
   }
@@ -307,6 +339,7 @@ export class EventosPage {
         q: siguiente.q || null,
         desde: siguiente.desde || null,
         hasta: siguiente.hasta || null,
+        sort: siguiente.sort || null,
         pagina: siguiente.pagina > 1 ? siguiente.pagina : null,
         tamano: siguiente.tamano !== TAMANO_PAGINA ? siguiente.tamano : null,
       },

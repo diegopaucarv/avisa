@@ -17,6 +17,8 @@ export type DocumentoClima = {
   titulo: string | null;
   /** `YYYY-MM-DD` tal como lo entrega la API. */
   fecha: string | null;
+  /** Última modificación en ISO 8601; orden por defecto del histórico. */
+  updatedAt?: string | null;
   /** Código del tipo (`clima_social_general` / `clima_social_focalizado`). */
   tipo: string | null;
   tipoNombre: string | null;
@@ -83,6 +85,7 @@ export function aDocumentoClima(bruto: unknown): DocumentoClima {
     codigo: texto(registro, ['codigo']),
     titulo: texto(registro, ['titulo']),
     fecha: texto(registro, ['fecha']),
+    updatedAt: texto(registro, ['updatedAt', 'updated_at']),
     tipo: texto(registro, ['tipo']),
     tipoNombre: texto(registro, ['tipoNombre', 'tipo_nombre']),
     anexoNumero: numero(registro, ['anexoNumero', 'anexo_numero']),
@@ -185,8 +188,16 @@ function compararReportes(a: DocumentoClima, b: DocumentoClima): number {
   return (a.codigo ?? '').localeCompare(b.codigo ?? '', 'es');
 }
 
+/** Última modificación primero; a igual marca, el criterio de reporte. */
+function compararPorActualizacion(a: DocumentoClima, b: DocumentoClima): number {
+  const actualA = a.updatedAt ?? '';
+  const actualB = b.updatedAt ?? '';
+  if (actualA !== actualB) return actualB.localeCompare(actualA);
+  return compararReportes(a, b);
+}
+
 export function documentosOrdenados(documentos: readonly DocumentoClima[]): DocumentoClima[] {
-  return [...documentos].sort(compararReportes);
+  return [...documentos].sort(compararPorActualizacion);
 }
 
 /**

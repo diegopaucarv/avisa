@@ -638,14 +638,6 @@ const ENLACES_TRANSVERSALES: readonly EnlaceNav[] = [
   },
   {
     modo: 'transversal',
-    grupo: 'BÚSQUEDA',
-    etiqueta: 'Búsqueda transversal',
-    ruta: '/busqueda',
-    icono: 'buscar',
-    descripcion: 'Buscar en casos, alertas, compromisos y documentos.',
-  },
-  {
-    modo: 'transversal',
     grupo: 'AYUDA',
     etiqueta: 'Ayuda y criterios',
     ruta: '/ayuda',

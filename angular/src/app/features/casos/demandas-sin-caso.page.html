@@ -35,6 +35,27 @@
       />
     </label>
 
+    <app-orden-listado
+      [valor]="ordenListado()"
+      (cambio)="cambiarOrdenListado($event)"
+    />
+
+    <button
+      type="button"
+      class="link-button avanzado-enlace"
+      [attr.aria-expanded]="avanzado()"
+      aria-controls="filtros-avanzados"
+      (click)="alternarAvanzado()"
+    >
+      Búsqueda avanzada
+      @if (filtrosAvanzadosActivos()) {
+      <strong>· activos</strong>
+      }
+    </button>
+  </div>
+
+  @if (avanzado()) {
+  <div class="filter-bar filter-bar-wrap" id="filtros-avanzados">
     <label class="select-filter">
       Estado
       <select aria-label="Filtrar por estado de atención" (change)="cambiarEstado($event)">
@@ -47,6 +68,7 @@
 
     <button type="button" class="button-secondary" (click)="limpiar()">Limpiar filtros</button>
   </div>
+  }
 
   @if (estado() === 'error') {
   <div class="empty-state" role="alert">

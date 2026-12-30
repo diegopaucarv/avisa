@@ -2,10 +2,13 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  ElementRef,
+  afterRenderEffect,
   computed,
   effect,
   inject,
   signal,
+  viewChild,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -21,8 +24,14 @@ import {
 import { consulta } from '../../core/http/consulta';
 import { CapacidadesService } from '../../core/permisos/capacidades.service';
 import { IconoComponent } from '../../shared/ui/icono.component';
+import {
+  OrdenListadoComponent,
+  ordenListadoDeSort,
+  sortDeOrdenListado,
+} from '../../shared/ui/orden-listado.component';
 import { PaginacionComponent } from '../../shared/ui/paginacion.component';
 import { crearOrdenServidorUrl } from '../../shared/ui/orden-tabla';
+import { crearSenalRecienCreado } from '../../shared/ui/recien-creado';
 import {
   CeldaTablaDirectiva,
   TablaComponent,
@@ -67,6 +76,7 @@ type RespuestaMesas = {
   selector: 'app-mesas',
   imports: [
     IconoComponent,
+    OrdenListadoComponent,
     PaginacionComponent,
     TablaComponent,
     CeldaTablaDirectiva,
@@ -94,6 +104,9 @@ type RespuestaMesas = {
     }
     .mesa-titulo {
       display: block;
+    }
+    .panel-avanzado {
+      margin-bottom: 14px;
     }
   `,
 })
@@ -152,6 +165,26 @@ export class MesasPage {
   );
 
   readonly filtros = computed(() => this.parametros());
+
+  /** Opción del selector de orden estándar (reciente / alfabético). */
+  readonly ordenListado = computed(() => ordenListadoDeSort(this.filtros().sort, 'mesa'));
+
+  /** Desplegable de «Búsqueda avanzada»: los filtros viven dentro del panel. */
+  readonly avanzadaAbierta = signal(false);
+
+  /** Filtros del panel avanzado activos (vigencia y naturaleza). */
+  readonly filtrosAvanzadosActivos = computed(() => {
+    const filtros = this.parametros();
+    return (filtros.vigencia ? 1 : 0) + (filtros.naturaleza ? 1 : 0);
+  });
+
+  private readonly senalRecienCreado = crearSenalRecienCreado();
+  readonly recienCreado = this.senalRecienCreado.recienCreado;
+
+  /** Host de la tabla: permite marcar la primera fila tras un alta. */
+  private readonly tablaListado = viewChild<ElementRef<HTMLElement>, ElementRef<HTMLElement>>('tablaListado', {
+    read: ElementRef,
+  });
 
   /** Ventana de paginación pedida al servidor, derivada de la URL. */
   readonly peticion = computed(() => {
@@ -249,7 +282,24 @@ export class MesasPage {
 
   constructor() {
     // Una navegación de búsqueda pendiente no debe ejecutarse tras salir.
-    inject(DestroyRef).onDestroy(() => clearTimeout(this.temporizador));
+    inject(DestroyRef).onDestroy(() => {
+      clearTimeout(this.temporizador);
+      this.senalRecienCreado.limpiar();
+    });
+
+    // `app-tabla` pinta sus filas internamente: se marca la primera fila visible
+    // con `.item-nuevo` cuando el listado se recarga tras un alta.
+    afterRenderEffect(() => {
+      const activo = this.recienCreado();
+      const filas = this.mesas();
+      const host = this.tablaListado()?.nativeElement;
+      if (!host) return;
+      for (const fila of host.querySelectorAll('tbody tr.item-nuevo')) {
+        fila.classList.remove('item-nuevo');
+      }
+      if (!activo || filas.length === 0) return;
+      host.querySelector('tbody tr')?.classList.add('item-nuevo');
+    });
 
     effect(() => {
       if (this.registroSolicitado() !== 'mesa') return;
@@ -277,6 +327,14 @@ export class MesasPage {
 
   filtrarNaturaleza(evento: Event): void {
     void this.actualizar({ naturaleza: this.valorDe(evento), pagina: 1 });
+  }
+
+  cambiarOrdenListado(valor: string): void {
+    void this.actualizar({ sort: sortDeOrdenListado(valor, 'mesa'), pagina: 1 });
+  }
+
+  alternarAvanzada(): void {
+    this.avanzadaAbierta.update((abierto) => !abierto);
   }
 
   /** Cada cifra filtra por vigencia; «todos» limpia ese filtro. */
@@ -338,7 +396,9 @@ export class MesasPage {
   }
 
   alGuardarMesa(): void {
+    const esAlta = this.mesaEdicion() === null;
     this.cerrarModalMesa();
+    if (esAlta) this.senalRecienCreado.marcar();
     this.recurso.recargar();
   }
 

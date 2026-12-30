@@ -80,73 +80,10 @@
       />
     </label>
 
-    <label class="select-filter">
-      Riesgo de escalamiento
-      <select aria-label="Filtrar por riesgo de escalamiento" (change)="cambiarRiesgo($event)">
-        <option value="" [selected]="filtros().riesgo === ''">Todos</option>
-        @for (opcion of riesgos; track opcion.valor) {
-        <option [value]="opcion.valor" [selected]="filtros().riesgo === opcion.valor">
-          {{ opcion.etiqueta }}
-        </option>
-        }
-      </select>
-    </label>
-
-    <label class="select-filter">
-      Estado
-      <select aria-label="Filtrar por estado de la alerta" (change)="cambiarEstado($event)">
-        <option value="" [selected]="filtros().estado === ''">Todos</option>
-        @for (filtro of filtrosEstado; track filtro.valor) {
-        <option [value]="filtro.valor" [selected]="filtros().estado === filtro.valor">
-          {{ filtro.etiqueta }}
-        </option>
-        }
-      </select>
-    </label>
-
-    <label class="select-filter">
-      Región
-      <select
-        aria-label="Filtrar por región"
-        [value]="valorRegion()"
-        (change)="cambiarRegion($event)"
-      >
-        <option value="">Todas</option>
-        @if (ambitoSectorista().length > 0) {
-        <option value="__ambito__">{{ etiquetaAmbito() }}</option>
-        }
-        @if (filtros().regiones && !filtros().usaAmbito) {
-        <option value="__multi__">Regiones: {{ filtros().regiones }}</option>
-        }
-        <option value="Nacional">Nacional</option>
-        @for (region of regiones; track region) {
-        <option [value]="region">{{ region }}</option>
-        }
-      </select>
-    </label>
-
-    <div class="select-filter">
-      <span>Distrito</span>
-      <app-territorio-buscador
-        etiqueta="Distrito"
-        marcador="Distrito: Islay, Piura…"
-        [soloDistritos]="true"
-        [compacto]="true"
-        [inicial]="distritoInicial()"
-        (elegido)="elegirDistrito($event)"
-      />
-    </div>
-
-    <label class="select-filter">
-      Orden
-      <select aria-label="Ordenar las alertas" (change)="cambiarOrden($event)">
-        @for (orden of ordenes; track orden.valor) {
-        <option [value]="orden.valor" [selected]="filtros().orden === orden.valor">
-          {{ orden.etiqueta }}
-        </option>
-        }
-      </select>
-    </label>
+    <app-orden-listado
+      [valor]="ordenListado()"
+      (cambio)="cambiarOrdenListado($event)"
+    />
 
     <div #filtrosAvanzados class="filtro-avanzado">
       <button
@@ -156,7 +93,7 @@
         aria-controls="filtros-avanzados-alertas"
         (click)="alternarAvanzada()"
       >
-        Búsqueda avanzada @if (filtrosAvanzadosActivos()) {<strong>· activos</strong>}
+        Búsqueda avanzada @if (filtrosAvanzadosActivos() > 0) {<strong>· {{ filtrosAvanzadosActivos() }}</strong>}
       </button>
 
       @if (avanzadaAbierta()) {
@@ -166,6 +103,74 @@
         role="group"
         aria-label="Búsqueda avanzada de alertas"
       >
+        <label class="select-filter">
+          Riesgo de escalamiento
+          <select aria-label="Filtrar por riesgo de escalamiento" (change)="cambiarRiesgo($event)">
+            <option value="" [selected]="filtros().riesgo === ''">Todos</option>
+            @for (opcion of riesgos; track opcion.valor) {
+            <option [value]="opcion.valor" [selected]="filtros().riesgo === opcion.valor">
+              {{ opcion.etiqueta }}
+            </option>
+            }
+          </select>
+        </label>
+
+        <label class="select-filter">
+          Estado
+          <select aria-label="Filtrar por estado de la alerta" (change)="cambiarEstado($event)">
+            <option value="" [selected]="filtros().estado === ''">Todos</option>
+            @for (filtro of filtrosEstado; track filtro.valor) {
+            <option [value]="filtro.valor" [selected]="filtros().estado === filtro.valor">
+              {{ filtro.etiqueta }}
+            </option>
+            }
+          </select>
+        </label>
+
+        <label class="select-filter">
+          Región
+          <select
+            aria-label="Filtrar por región"
+            [value]="valorRegion()"
+            (change)="cambiarRegion($event)"
+          >
+            <option value="">Todas</option>
+            @if (ambitoSectorista().length > 0) {
+            <option value="__ambito__">{{ etiquetaAmbito() }}</option>
+            }
+            @if (filtros().regiones && !filtros().usaAmbito) {
+            <option value="__multi__">Regiones: {{ filtros().regiones }}</option>
+            }
+            <option value="Nacional">Nacional</option>
+            @for (region of regiones; track region) {
+            <option [value]="region">{{ region }}</option>
+            }
+          </select>
+        </label>
+
+        <div class="select-filter">
+          <span>Distrito</span>
+          <app-territorio-buscador
+            etiqueta="Distrito"
+            marcador="Distrito: Islay, Piura…"
+            [soloDistritos]="true"
+            [compacto]="true"
+            [inicial]="distritoInicial()"
+            (elegido)="elegirDistrito($event)"
+          />
+        </div>
+
+        <label class="select-filter">
+          Orden
+          <select aria-label="Ordenar las alertas" (change)="cambiarOrden($event)">
+            @for (orden of ordenes; track orden.valor) {
+            <option [value]="orden.valor" [selected]="filtros().orden === orden.valor">
+              {{ orden.etiqueta }}
+            </option>
+            }
+          </select>
+        </label>
+
         <label class="select-filter">
           Caso
           <select aria-label="Filtrar por caso asignado" (change)="cambiarCaso($event)">
@@ -309,6 +314,7 @@
   }
 
   <app-tabla
+    #tablaListado
     [columnas]="columnas"
     [filas]="filasVisibles()"
     [control]="orden"
