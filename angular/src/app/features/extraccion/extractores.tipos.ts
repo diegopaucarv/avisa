@@ -67,7 +67,7 @@ export type DetalleGrupoWhatsapp = {
   readonly id: string;
   readonly nombre: string;
   readonly mensajes: number;
-  readonly importados: number;
+  readonly propuestas: number;
   readonly duplicados: number;
   readonly truncado: boolean;
 };
@@ -77,7 +77,7 @@ export type ResumenSincronizacion = {
   readonly origen: 'cron' | 'manual';
   readonly grupos: number;
   readonly mensajes: number;
-  readonly importados: number;
+  readonly propuestas: number;
   readonly duplicados: number;
   readonly tipos: readonly TipoExtraccion[];
   readonly desde: string;
@@ -196,4 +196,5 @@ export type ParametrosPropuestas = {
   estado?: string;
   punto?: string;
   corridaId?: string;
+  corridaPunto?: string;
 };

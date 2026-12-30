@@ -91,6 +91,7 @@ export class ExtractoresService {
     if (params.estado) httpParams = httpParams.set('estado', params.estado);
     if (params.punto) httpParams = httpParams.set('punto', params.punto);
     if (params.corridaId) httpParams = httpParams.set('corridaId', params.corridaId);
+    if (params.corridaPunto) httpParams = httpParams.set('corridaPunto', params.corridaPunto);
 
     return this.pedir(
       this.http.get<RespuestaPaginada<PropuestaEtl>>(urlApi('/v1/etl/propuestas'), {
@@ -117,6 +118,24 @@ export class ExtractoresService {
     return this.pedir(
       this.http.post<RespuestaAplicar>(urlApi('/v1/etl/propuestas/aplicar'), cuerpo),
       'No se pudieron aplicar las propuestas.',
+    );
+  }
+
+  eliminarPropuesta(id: string): Promise<{ eliminada: boolean }> {
+    return this.pedir(
+      this.http.delete<{ eliminada: boolean }>(
+        urlApi(`/v1/etl/propuestas/${encodeURIComponent(id)}`),
+      ),
+      'No se pudo eliminar la propuesta.',
+    );
+  }
+
+  eliminarCorrida(id: string): Promise<{ eliminada: boolean }> {
+    return this.pedir(
+      this.http.delete<{ eliminada: boolean }>(
+        urlApi(`/v1/etl/corridas/${encodeURIComponent(id)}`),
+      ),
+      'No se pudo eliminar la corrida.',
     );
   }
 

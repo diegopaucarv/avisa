@@ -338,6 +338,129 @@ export function mapearMensajesWaha(
   }));
 }
 
+export type PropuestaWhatsapp = {
+  punto: string;
+  tablaDestino: string;
+  datosJson: Record<string, unknown>;
+  confianza: number | null;
+};
+
+/** Punto ETL y tabla destino por tipo de extracción de WhatsApp. */
+const DESTINO_POR_TIPO: Record<
+  TipoExtraccion,
+  { punto: string; tablaDestino: string }
+> = {
+  alertas_tempranas: { punto: "alerta", tablaDestino: "core.alertas_tempranas" },
+  climas_sociales: { punto: "documento", tablaDestino: "core.documentos" },
+  compromisos: { punto: "compromiso", tablaDestino: "core.compromisos" },
+  actas: { punto: "acta", tablaDestino: "core.reuniones_dialogo" },
+  listas_asistencia: { punto: "actor", tablaDestino: "core.actores" },
+  normativas: { punto: "documento", tablaDestino: "core.documentos" },
+};
+
+function tituloDeMensaje(texto: string): string {
+  const linea =
+    texto
+      .split(/\r?\n/)
+      .map((parte) => parte.trim())
+      .find((parte) => parte.length > 0) ?? "";
+  const limpio = linea.replace(/\s+/g, " ").trim();
+  if (!limpio) return "Mensaje de WhatsApp";
+  return limpio.length > 120 ? `${limpio.slice(0, 117)}…` : limpio;
+}
+
+function datosDePropuesta(
+  tipo: TipoExtraccion,
+  mensaje: MensajeImportar,
+  grupo: { id: string; nombre?: string | null },
+): Record<string, unknown> {
+  const base = {
+    tipoExtraccion: tipo,
+    mensajeId: mensaje.id,
+    fecha: mensaje.fecha,
+    autor: mensaje.autor,
+    texto: mensaje.texto,
+    grupoId: grupo.id,
+    grupoNombre: grupo.nombre ?? null,
+    origen: "whatsapp",
+  };
+  const titulo = tituloDeMensaje(mensaje.texto);
+  const fechaCorta = mensaje.fecha.slice(0, 10);
+  switch (tipo) {
+    case "alertas_tempranas":
+      return {
+        ...base,
+        titulo,
+        situacionActual: mensaje.texto,
+        hechosRecientes: mensaje.texto,
+        riesgo: "Medio",
+        prioridad: "Seguimiento",
+        alcance: "Local",
+        region: "",
+        provincia: "",
+        casoCode: "",
+      };
+    case "climas_sociales":
+      return {
+        ...base,
+        tipo: "clima_social_general",
+        titulo,
+        fecha: fechaCorta,
+        resumen: mensaje.texto,
+      };
+    case "compromisos":
+      return {
+        ...base,
+        accion: mensaje.texto,
+        casoCode: "",
+      };
+    case "actas":
+      return {
+        ...base,
+        titulo,
+        fechaInicio: fechaCorta,
+      };
+    case "listas_asistencia":
+      return {
+        ...base,
+        naturaleza: "persona",
+        nombre: titulo,
+        cargo: "",
+      };
+    case "normativas":
+      return {
+        ...base,
+        tipo: "otro",
+        titulo,
+        fecha: fechaCorta,
+        resumen: mensaje.texto,
+      };
+  }
+}
+
+/**
+ * Convierte un mensaje de WhatsApp en una propuesta por cada tipo elegido.
+ *
+ * El `punto` es el del ETL (`alerta`, `documento`, `compromiso`, `acta`,
+ * `actor`) para que `aplicarPropuestas` sepa cómo aplicarla; el tipo de
+ * extracción viaja en `datosJson.tipoExtraccion`.
+ */
+export function propuestasDeMensaje(
+  mensaje: MensajeImportar,
+  grupo: { id: string; nombre?: string | null },
+  tipos: readonly TipoExtraccion[],
+): PropuestaWhatsapp[] {
+  return tipos.map((tipo) => {
+    const destino = DESTINO_POR_TIPO[tipo];
+    return {
+      punto: destino.punto,
+      tablaDestino: destino.tablaDestino,
+      datosJson: datosDePropuesta(tipo, mensaje, grupo),
+      confianza: null,
+    };
+  });
+}
+
 export function dividirLotes<T>(
   items: readonly T[],
   tamano = 200,

@@ -157,7 +157,7 @@ const RESUMEN_SYNC = {
   origen: 'manual',
   grupos: 1,
   mensajes: 5,
-  importados: 3,
+  propuestas: 3,
   duplicados: 2,
   tipos: ['alertas_tempranas'],
   desde: '2026-12-01',
@@ -229,7 +229,7 @@ async function montar(rol = 'administrador', opciones: OpcionesMontaje = {}) {
       (req) => req.url === '/api/v1/etl/propuestas',
     );
     expect(reqPropuestas.request.params.get('estado')).toBe('pendiente');
-    expect(reqPropuestas.request.params.get('punto')).toBe('whatsapp');
+    expect(reqPropuestas.request.params.get('corridaPunto')).toBe('whatsapp');
     reqPropuestas.flush(opciones.propuestas ?? PROPUESTAS);
   } else {
     const reqCorridas = http.expectOne((req) => req.url === '/api/v1/etl/corridas');
@@ -240,7 +240,7 @@ async function montar(rol = 'administrador', opciones: OpcionesMontaje = {}) {
       (req) => req.url === '/api/v1/etl/propuestas',
     );
     expect(reqPropuestas.request.params.get('estado')).toBe('pendiente');
-    expect(reqPropuestas.request.params.get('punto')).toBe('normativas');
+    expect(reqPropuestas.request.params.get('corridaPunto')).toBe('normativas');
     reqPropuestas.flush(PROPUESTAS_NORMATIVAS);
 
     const reqFuentes = http.expectOne((req) => req.url === '/api/v1/etl/fuentes');
@@ -413,7 +413,7 @@ describe('ExtractoresPage', () => {
     await asentar(fixture);
 
     expect(host.textContent).toContain('Resultado de la extracción');
-    expect(host.textContent).toContain('3 importados');
+    expect(host.textContent).toContain('3 propuestas');
     expect(host.textContent).toContain('2 duplicados');
     expect(host.textContent).toContain('0 error(es)');
   });
@@ -459,7 +459,13 @@ describe('ExtractoresPage', () => {
     await asentar(fixture);
 
     expect(host.textContent).toContain('Aceptada');
-    const aplicar = textoBoton(host, 'Aplicar aceptadas');
+    const propuestasTabla = host.querySelectorAll('app-tabla')[1];
+    const checkbox = propuestasTabla?.querySelector<HTMLInputElement>(
+      'tbody input[type="checkbox"]',
+    );
+    checkbox?.click();
+    await asentar(fixture);
+    const aplicar = textoBoton(host, 'Aplicar seleccionadas');
     expect(aplicar?.disabled).toBe(false);
     aplicar?.click();
 
@@ -575,7 +581,7 @@ describe('ExtractoresPage', () => {
     expect(aceptar?.disabled).toBe(true);
     expect(aceptar?.getAttribute('title')).toContain('Su rol no permite aceptar propuestas.');
 
-    const aplicar = textoBoton(host, 'Aplicar aceptadas');
+    const aplicar = textoBoton(host, 'Aplicar seleccionadas');
     expect(aplicar?.disabled).toBe(true);
     expect(aplicar?.getAttribute('title')).toContain('Su rol no permite aplicar propuestas.');
   });
@@ -619,7 +625,7 @@ describe('ExtractoresPage', () => {
     const reqPropuestas = http.expectOne(
       (req) => req.url === '/api/v1/etl/propuestas',
     );
-    expect(reqPropuestas.request.params.get('punto')).toBe('normativas');
+    expect(reqPropuestas.request.params.get('corridaPunto')).toBe('normativas');
     reqPropuestas.flush(PROPUESTAS_NORMATIVAS);
 
     const reqFuentes = http.expectOne((req) => req.url === '/api/v1/etl/fuentes');

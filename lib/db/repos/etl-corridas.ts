@@ -355,6 +355,8 @@ export async function actualizarCorrida(
 
 export type PropuestasQuery = {
   corridaId?: string;
+  /** Punto de la corrida (`whatsapp`, `normativas`, …). */
+  corridaPunto?: string;
   estado?: string;
   punto?: string;
   page?: number;
@@ -398,6 +400,14 @@ export async function listarPropuestas(
       "PARAMETRO_INVALIDO",
     );
   }
+  const corridaPunto = query.corridaPunto?.trim() || null;
+  if (corridaPunto && corridaPunto.length > 80) {
+    throw new ApiError(
+      400,
+      "El punto de la corrida no puede superar 80 caracteres.",
+      "PARAMETRO_INVALIDO",
+    );
+  }
 
   const result = await client.query<PropuestaRow & { total: number }>(
     `select ${PROPUESTA_SELECT},
@@ -406,9 +416,12 @@ export async function listarPropuestas(
       where ($1::uuid is null or corrida_id = $1::uuid)
         and ($2::text is null or estado = $2)
         and ($3::text is null or punto = $3)
+        and ($4::text is null or corrida_id in (
+              select id from core.etl_corrida where punto = $4
+            ))
       order by created_at desc, id desc
-      limit $4 offset $5`,
-    [corridaId, estado, punto, pageSize, (page - 1) * pageSize],
+      limit $5 offset $6`,
+    [corridaId, estado, punto, corridaPunto, pageSize, (page - 1) * pageSize],
   );
 
   return {
@@ -589,6 +602,78 @@ export async function actualizarPropuesta(
   );
   await recalcularContadoresCorrida(client, propuesta.corridaId);
   return propuesta;
+}
+
+/** Elimina una propuesta y recalcula los contadores de su corrida. */
+export async function eliminarPropuesta(
+  client: PoolClient,
+  session: { usuarioId: string; rolCodigo: string },
+  id: string,
+): Promise<void> {
+  let propuestaId: string;
+  try {
+    propuestaId = validarUuid(id, "El identificador");
+  } catch (error) {
+    convertirRegla(error);
+  }
+
+  const actual = await leerPropuesta(client, propuestaId);
+  if (!actual) {
+    throw new ApiError(
+      404,
+      "La propuesta no existe.",
+      "PROPUESTA_NO_ENCONTRADA",
+    );
+  }
+
+  await client.query(`delete from core.etl_propuesta where id = $1::uuid`, [
+    propuestaId,
+  ]);
+  await auditChange(client, {
+    tabla: "core.etl_propuesta",
+    registroId: propuestaId,
+    accion: "DELETE",
+    usuarioId: session.usuarioId,
+    rolCodigo: session.rolCodigo,
+    antes: mapPropuesta(actual) as unknown as Record<string, unknown>,
+    despues: null,
+  });
+  await recalcularContadoresCorrida(client, actual.corrida_id);
+}
+
+/** Elimina una corrida y, por cascada, sus propuestas. */
+export async function eliminarCorrida(
+  client: PoolClient,
+  session: { usuarioId: string; rolCodigo: string },
+  id: string,
+): Promise<void> {
+  let corridaId: string;
+  try {
+    corridaId = validarUuid(id, "El identificador");
+  } catch (error) {
+    convertirRegla(error);
+  }
+
+  const actual = await client.query<CorridaRow>(
+    `select ${CORRIDA_SELECT} from core.etl_corrida where id = $1::uuid`,
+    [corridaId],
+  );
+  if (!actual.rows[0]) {
+    throw new ApiError(404, "La corrida no existe.", "CORRIDA_NO_ENCONTRADA");
+  }
+
+  await client.query(`delete from core.etl_corrida where id = $1::uuid`, [
+    corridaId,
+  ]);
+  await auditChange(client, {
+    tabla: "core.etl_corrida",
+    registroId: corridaId,
+    accion: "DELETE",
+    usuarioId: session.usuarioId,
+    rolCodigo: session.rolCodigo,
+    antes: mapCorrida(actual.rows[0]) as unknown as Record<string, unknown>,
+    despues: null,
+  });
 }
 
 async function recalcularContadoresCorrida(
@@ -866,7 +951,14 @@ export async function aplicarPropuestas(
     const propuesta = mapPropuesta(row);
     corridasAfectadas.add(propuesta.corridaId);
 
-    if (propuesta.estado !== "aceptada") {
+    // Con `ids` explícitos la selección del usuario equivale a aceptarla: se
+    // aplican también las propuestas en `pendiente`. Sin `ids` (por corrida)
+    // sólo se aplican las que ya están en `aceptada`.
+    const seleccionExplicita = Boolean(datos.ids && datos.ids.length > 0);
+    const aplicable =
+      propuesta.estado === "aceptada" ||
+      (seleccionExplicita && propuesta.estado === "pendiente");
+    if (!aplicable) {
       resultados.push({
         id: propuesta.id,
         punto: propuesta.punto,
