@@ -3,15 +3,20 @@ import { test } from "node:test";
 
 import {
   ConfigAutomaticaError,
+  EMOJIS_POR_DEFECTO,
+  PALABRAS_CLAVE_POR_DEFECTO,
   calcularProximaEjecucion,
   configAutomaticaPorDefecto,
   debeEjecutarAhora,
   dividirLotes,
   mapearMensajesWaha,
   normalizarGrupos,
+  parsearReporte,
   propuestasDeMensaje,
   resolverRango,
   validarConfigAutomatica,
+  validarEmojis,
+  validarPalabrasClave,
   validarTipos,
 } from "./automatica.ts";
 
@@ -227,7 +232,7 @@ test("propuestasDeMensaje mapea cada tipo a su punto ETL y tabla destino", () =>
     fecha: "2026-12-30T12:00:00.000Z",
     autor: "Ana",
     texto:
-      "Paro en la caleta\nAlerta por conflicto social, compromiso de reunión con acta, lista de asistencia y decreto supremo",
+      "🔔 Paro en la caleta\nAlerta por conflicto social, compromiso de reunión con acta, lista de asistencia y decreto supremo",
     tieneAdjuntos: false,
     payload: {},
   };
@@ -295,4 +300,146 @@ test("propuestasDeMensaje descarta ruido y mensajes sin señal del tipo", () => 
     ["alertas_tempranas"],
   );
   assert.equal(sinSenal.length, 0);
+});
+
+test("propuestasDeMensaje sin tipos extrae todos los mensajes como documento", () => {
+  const grupo = { id: "1203630@g.us", nombre: "Mesa Piura" };
+  const propuestas = propuestasDeMensaje(
+    {
+      id: "msg-1",
+      fecha: "2026-12-30T12:00:00.000Z",
+      autor: "Ana",
+      texto: "Ok gracias",
+      tieneAdjuntos: false,
+      payload: {},
+    },
+    grupo,
+    [],
+  );
+  assert.equal(propuestas.length, 1);
+  assert.equal(propuestas[0].punto, "documento");
+  assert.equal(propuestas[0].tablaDestino, "core.documentos");
+  assert.equal(propuestas[0].datosJson.tipoExtraccion, "mensajes");
+  assert.equal(propuestas[0].datosJson.titulo, "Ok gracias");
+});
+
+test("propuestasDeMensaje usa las palabras clave configuradas", () => {
+  const grupo = { id: "1203630@g.us", nombre: "Mesa Piura" };
+  const mensaje = {
+    id: "msg-1",
+    fecha: "2026-12-30T12:00:00.000Z",
+    autor: "Ana",
+    texto: "🔔 Se registró una movilización en la plaza principal de la ciudad",
+    tieneAdjuntos: false,
+    payload: {},
+  };
+  const conDefecto = propuestasDeMensaje(mensaje, grupo, ["alertas_tempranas"]);
+  assert.equal(conDefecto.length, 1);
+  const conOtras = propuestasDeMensaje(mensaje, grupo, ["alertas_tempranas"], {
+    alertas_tempranas: ["palabra que no aparece"],
+  });
+  assert.equal(conOtras.length, 0);
+  // El emoji marcador es un AND: sin 🔔 no hay propuesta.
+  const sinCampana = propuestasDeMensaje(
+    { ...mensaje, texto: "Se registró una movilización en la plaza principal de la ciudad" },
+    grupo,
+    ["alertas_tempranas"],
+  );
+  assert.equal(sinCampana.length, 0);
+  // Si se configura otro emoji, se usa ese.
+  const conOtroEmoji = propuestasDeMensaje(
+    { ...mensaje, texto: "🚨 Se registró una movilización en la plaza" },
+    grupo,
+    ["alertas_tempranas"],
+    {},
+    { alertas_tempranas: ["🚨"] },
+  );
+  assert.equal(conOtroEmoji.length, 1);
+});
+
+test("validarPalabrasClave conserva lo omitido y normaliza listas", () => {
+  const resultado = validarPalabrasClave(
+    { alertas_tempranas: ["  Alerta Temprana ", "alerta temprana", "", "Paro"] },
+    PALABRAS_CLAVE_POR_DEFECTO,
+  );
+  assert.deepEqual(resultado.alertas_tempranas, ["Alerta Temprana", "Paro"]);
+  assert.deepEqual(resultado.climas_sociales, PALABRAS_CLAVE_POR_DEFECTO.climas_sociales);
+  assert.throws(
+    () => validarPalabrasClave({ desconocido: ["x"] }, PALABRAS_CLAVE_POR_DEFECTO),
+    ConfigAutomaticaError,
+  );
+});
+
+test("validarEmojis conserva lo omitido y deduplica", () => {
+  const resultado = validarEmojis(
+    { alertas_tempranas: ["🔔", " 🔔 ", "🚨"] },
+    EMOJIS_POR_DEFECTO,
+  );
+  assert.deepEqual(resultado.alertas_tempranas, ["🔔", "🚨"]);
+  assert.deepEqual(resultado.climas_sociales, EMOJIS_POR_DEFECTO.climas_sociales);
+});
+
+test("parsearReporte reconoce alerta temprana y clima social", () => {
+  const alerta = parsearReporte(
+    [
+      "🔔 ALERTA TEMPRANA – OAIPCS | ESCALAMIENTO DE CONFLICTIVIDAD POR COMPROMISOS PENDIENTES",
+      "",
+      "Fecha: 01DIC2026",
+      "Ámbito: Arequipa, Moquegua y Tacna.",
+      "",
+      "🔍 1. RESUMEN EJECUTIVO",
+      "Se advierte un RIESGO MUY ALTO DE CONFLICTIVIDAD.",
+      "",
+      "👥 2. ACTORES CLAVE",
+      "- Edgard Jiménez – Federación Macro Sur.",
+      "",
+      "🏗️ 3. HECHOS RELEVANTES",
+      "- 04SEP2026: Reunión con el SM.",
+      "",
+      "📣 4. PRINCIPALES DEMANDAS",
+      "1. Reglamentación de la Ley N.° 31749.",
+    ].join("\n"),
+  );
+  assert.equal(alerta.tipo, "alertas_tempranas");
+  assert.equal(
+    alerta.titulo,
+    "ESCALAMIENTO DE CONFLICTIVIDAD POR COMPROMISOS PENDIENTES",
+  );
+  assert.equal(alerta.fecha, "2026-12-01");
+  assert.equal(alerta.ambito, "Arequipa, Moquegua y Tacna");
+  assert.equal(alerta.region, "Arequipa");
+  assert.equal(alerta.riesgo, "Alto");
+  assert.match(alerta.resumen ?? "", /RIESGO MUY ALTO/);
+  assert.match(alerta.actores ?? "", /Edgard Jiménez/);
+  assert.match(alerta.hechos ?? "", /04SEP2026/);
+  assert.match(alerta.demandas ?? "", /Ley N\.° 31749/);
+
+  const clima = parsearReporte(
+    [
+      "🔔 *REPORTE DE CLIMA SOCIAL – VISITA MINISTERIAL A PUNO | OAIPCS*",
+      "",
+      "📅 *Fecha: 25NOV2026 | Ámbito: Región Puno*",
+      "",
+      "🔍 *1. RESUMEN EJECUTIVO*",
+      "La visita presenta un nivel de riesgo social BAJO.",
+      "",
+      "👥 *2. ACTORES RELEVANTES*",
+      "- Wilman Mendoza – DIREPRO Puno.",
+      "",
+      "📋 *3. PRINCIPALES TEMAS Y DEMANDAS IDENTIFICADAS*",
+      "🎣 *3.1. Pesca y acuicultura*",
+      "- Acuicultores afectados en el lago Titicaca.",
+      "",
+      "🟢 *4. EVALUACIÓN DE RIESGO SOCIAL: BAJO*",
+      "Sin convocatorias a medidas de fuerza.",
+    ].join("\n"),
+  );
+  assert.equal(clima.tipo, "climas_sociales");
+  assert.equal(clima.titulo, "VISITA MINISTERIAL A PUNO");
+  assert.equal(clima.fecha, "2026-11-25");
+  assert.equal(clima.ambito, "Región Puno");
+  assert.equal(clima.region, "Puno");
+  assert.equal(clima.riesgo, "Bajo");
+  assert.match(clima.resumen ?? "", /riesgo social BAJO/);
+  assert.match(clima.demandas ?? "", /Acuicultores afectados/);
 });

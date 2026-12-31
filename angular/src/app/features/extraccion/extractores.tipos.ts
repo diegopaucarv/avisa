@@ -24,11 +24,15 @@ export type GrupoAutomatico = {
   readonly nombre: string;
 };
 
+export type PalabrasClave = Record<TipoExtraccion, readonly string[]>;
+
 export type ConfigAutomatica = {
   readonly activo: boolean;
   readonly cadaHoras: number;
   readonly grupos: readonly GrupoAutomatico[];
   readonly tipos: readonly TipoExtraccion[];
+  readonly palabrasClave: PalabrasClave;
+  readonly emojis: PalabrasClave;
   readonly desde: string | null;
   readonly hasta: string | null;
   readonly ultimaEjecucion: string | null;
@@ -42,6 +46,8 @@ export type CuerpoConfigAutomatica = {
   cadaHoras?: number;
   grupos?: readonly GrupoAutomatico[];
   tipos?: readonly TipoExtraccion[];
+  palabrasClave?: Partial<Record<TipoExtraccion, readonly string[]>>;
+  emojis?: Partial<Record<TipoExtraccion, readonly string[]>>;
   desde?: string | null;
   hasta?: string | null;
 };

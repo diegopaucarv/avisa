@@ -47,6 +47,10 @@ export type ConfigAutomatica = {
   cadaHoras: number;
   grupos: GrupoAutomatico[];
   tipos: TipoExtraccion[];
+  /** Palabras clave por tipo; si falta un tipo se usan las de por defecto. */
+  palabrasClave: Record<TipoExtraccion, string[]>;
+  /** Emojis marcadores por tipo (AND con las palabras clave). */
+  emojis: Record<TipoExtraccion, string[]>;
   desde: string | null;
   hasta: string | null;
   ultimaEjecucion: string | null;
@@ -60,6 +64,8 @@ export type ConfigAutomaticaInput = {
   cadaHoras: number;
   grupos: GrupoAutomatico[];
   tipos: TipoExtraccion[];
+  palabrasClave: Record<TipoExtraccion, string[]>;
+  emojis: Record<TipoExtraccion, string[]>;
   desde: string | null;
   hasta: string | null;
 };
@@ -102,6 +108,8 @@ export function configAutomaticaPorDefecto(): ConfigAutomatica {
     cadaHoras: 24,
     grupos: [],
     tipos: [],
+    palabrasClave: clonarPalabrasClave(PALABRAS_CLAVE_POR_DEFECTO),
+    emojis: clonarPalabrasClave(EMOJIS_POR_DEFECTO),
     desde: null,
     hasta: null,
     ultimaEjecucion: null,
@@ -176,6 +184,113 @@ export function validarTipos(raw: unknown): TipoExtraccion[] {
   return tipos;
 }
 
+const MAX_PALABRAS_POR_TIPO = 200;
+const MAX_LARGO_PALABRA = 120;
+
+/** Copia profunda de las palabras clave por tipo. */
+export function clonarPalabrasClave(
+  origen: Record<TipoExtraccion, string[]>,
+): Record<TipoExtraccion, string[]> {
+  const copia = {} as Record<TipoExtraccion, string[]>;
+  for (const tipo of TIPOS_EXTRACCION) {
+    copia[tipo] = [...(origen[tipo] ?? [])];
+  }
+  return copia;
+}
+
+/**
+ * Valida `palabrasClave`: objeto `{ tipo: [palabra, ...] }`. Los tipos
+ * omitidos conservan la lista actual; las listas vacías son válidas (el tipo
+ * no filtraría por palabra).
+ */
+export function validarPalabrasClave(
+  raw: unknown,
+  actual: Record<TipoExtraccion, string[]>,
+): Record<TipoExtraccion, string[]> {
+  if (raw === undefined || raw === null) {
+    return clonarPalabrasClave(actual);
+  }
+  if (!esObjeto(raw)) {
+    invalido("Las palabras clave deben ser un objeto { tipo: [palabras] }.");
+  }
+  const resultado = clonarPalabrasClave(actual);
+  for (const [clave, valor] of Object.entries(raw)) {
+    if (!(TIPOS_EXTRACCION as readonly string[]).includes(clave)) {
+      invalido(`El tipo «${clave}» no es válido en palabras clave.`);
+    }
+    if (!Array.isArray(valor)) {
+      invalido(`Las palabras clave de «${clave}» deben ser una lista.`);
+    }
+    if (valor.length > MAX_PALABRAS_POR_TIPO) {
+      invalido(
+        `No se pueden configurar más de ${MAX_PALABRAS_POR_TIPO} palabras para «${clave}».`,
+      );
+    }
+    const vistos = new Set<string>();
+    const palabras: string[] = [];
+    for (const item of valor) {
+      if (typeof item !== "string") {
+        invalido(`Cada palabra clave de «${clave}» debe ser texto.`);
+      }
+      const limpia = item.trim();
+      if (!limpia) continue;
+      if (limpia.length > MAX_LARGO_PALABRA) {
+        invalido(
+          `La palabra clave «${limpia.slice(0, 20)}…» supera ${MAX_LARGO_PALABRA} caracteres.`,
+        );
+      }
+      const normalizada = normalizarTexto(limpia);
+      if (!normalizada || vistos.has(normalizada)) continue;
+      vistos.add(normalizada);
+      palabras.push(limpia);
+    }
+    resultado[clave as TipoExtraccion] = palabras;
+  }
+  return resultado;
+}
+
+/** Valida `emojis`: objeto `{ tipo: [emoji, ...] }`. */
+export function validarEmojis(
+  raw: unknown,
+  actual: Record<TipoExtraccion, string[]>,
+): Record<TipoExtraccion, string[]> {
+  if (raw === undefined || raw === null) {
+    return clonarPalabrasClave(actual);
+  }
+  if (!esObjeto(raw)) {
+    invalido("Los emojis deben ser un objeto { tipo: [emojis] }.");
+  }
+  const resultado = clonarPalabrasClave(actual);
+  for (const [clave, valor] of Object.entries(raw)) {
+    if (!(TIPOS_EXTRACCION as readonly string[]).includes(clave)) {
+      invalido(`El tipo «${clave}» no es válido en emojis.`);
+    }
+    if (!Array.isArray(valor)) {
+      invalido(`Los emojis de «${clave}» deben ser una lista.`);
+    }
+    if (valor.length > 20) {
+      invalido(`No se pueden configurar más de 20 emojis para «${clave}».`);
+    }
+    const vistos = new Set<string>();
+    const emojis: string[] = [];
+    for (const item of valor) {
+      if (typeof item !== "string") {
+        invalido(`Cada emoji de «${clave}» debe ser texto.`);
+      }
+      const limpio = item.trim();
+      if (!limpio) continue;
+      if (limpio.length > 16) {
+        invalido(`El emoji «${limpio.slice(0, 8)}…» es demasiado largo.`);
+      }
+      if (vistos.has(limpio)) continue;
+      vistos.add(limpio);
+      emojis.push(limpio);
+    }
+    resultado[clave as TipoExtraccion] = emojis;
+  }
+  return resultado;
+}
+
 /**
  * Valida un PATCH de la configuración automática y devuelve la configuración
  * efectiva completa (los campos omitidos conservan el valor actual).
@@ -213,6 +328,14 @@ export function validarConfigAutomatica(
     input.grupos !== undefined ? normalizarGrupos(input.grupos) : actual.grupos;
   const tipos =
     input.tipos !== undefined ? validarTipos(input.tipos) : actual.tipos;
+  const palabrasClave =
+    input.palabrasClave !== undefined
+      ? validarPalabrasClave(input.palabrasClave, actual.palabrasClave)
+      : clonarPalabrasClave(actual.palabrasClave);
+  const emojis =
+    input.emojis !== undefined
+      ? validarEmojis(input.emojis, actual.emojis)
+      : clonarPalabrasClave(actual.emojis);
 
   const desde =
     input.desde !== undefined
@@ -227,7 +350,7 @@ export function validarConfigAutomatica(
     invalido("La fecha «desde» no puede ser posterior a «hasta».");
   }
 
-  return { activo, cadaHoras, grupos, tipos, desde, hasta };
+  return { activo, cadaHoras, grupos, tipos, palabrasClave, emojis, desde, hasta };
 }
 
 export function calcularProximaEjecucion(
@@ -372,11 +495,14 @@ const PALABRAS_RUIDO = [
   "jajaja",
 ] as const;
 
-/** Señales mínimas por tipo de extracción (heurística determinista). */
-const PALABRAS_POR_TIPO: Record<TipoExtraccion, readonly string[]> = {
+/** Palabras clave por defecto por tipo de extracción (editables en la UI). */
+export const PALABRAS_CLAVE_POR_DEFECTO: Record<TipoExtraccion, string[]> = {
   alertas_tempranas: [
+    "alerta temprana",
     "alerta",
     "reporte de alerta",
+    "conflictividad",
+    "escalamiento",
     "paro",
     "protesta",
     "bloqueo",
@@ -406,6 +532,7 @@ const PALABRAS_POR_TIPO: Record<TipoExtraccion, readonly string[]> = {
     "ultimatum",
   ],
   climas_sociales: [
+    "reporte de clima social",
     "clima social",
     "percepcion",
     "encuesta",
@@ -416,6 +543,8 @@ const PALABRAS_POR_TIPO: Record<TipoExtraccion, readonly string[]> = {
     "opinion",
     "sondeo",
     "reporte de clima",
+    "riesgo social",
+    "visita ministerial",
   ],
   compromisos: [
     "compromiso",
@@ -459,6 +588,20 @@ const PALABRAS_POR_TIPO: Record<TipoExtraccion, readonly string[]> = {
   ],
 };
 
+/**
+ * Emojis marcadores por defecto. Se combinan con AND con las palabras clave:
+ * un mensaje es candidato si contiene alguna palabra clave Y alguno de estos
+ * emojis. Los reportes de OAIPCS empiezan con la campanita 🔔.
+ */
+export const EMOJIS_POR_DEFECTO: Record<TipoExtraccion, string[]> = {
+  alertas_tempranas: ["🔔"],
+  climas_sociales: ["🔔"],
+  compromisos: [],
+  actas: [],
+  listas_asistencia: [],
+  normativas: [],
+};
+
 function normalizarTexto(texto: string): string {
   return texto
     .normalize("NFD")
@@ -478,14 +621,30 @@ export function esMensajeRuido(texto: string): boolean {
   return (PALABRAS_RUIDO as readonly string[]).includes(limpio);
 }
 
-/** `true` si el mensaje parece candidato para el tipo elegido. */
+/**
+ * `true` si el mensaje parece candidato para el tipo elegido.
+ *
+ * El filtro es `palabra clave AND emoji marcador`: si la lista de palabras o
+ * la de emojis está vacía, ese lado no filtra. Los emojis se comparan sobre el
+ * texto original (no normalizado) para no perderlos.
+ */
 export function esCandidatoParaTipo(
   mensaje: MensajeImportar,
   tipo: TipoExtraccion,
+  palabras?: readonly string[],
+  emojis?: readonly string[],
 ): boolean {
   if (esMensajeRuido(mensaje.texto)) return false;
   const texto = normalizarTexto(mensaje.texto);
-  return PALABRAS_POR_TIPO[tipo].some((palabra) => texto.includes(palabra));
+  const lista = palabras ?? PALABRAS_CLAVE_POR_DEFECTO[tipo];
+  const listaEmojis = emojis ?? EMOJIS_POR_DEFECTO[tipo];
+  const coincidePalabra =
+    lista.length === 0 ||
+    lista.some((palabra) => texto.includes(normalizarTexto(palabra)));
+  const coincideEmoji =
+    listaEmojis.length === 0 ||
+    listaEmojis.some((emoji) => mensaje.texto.includes(emoji));
+  return coincidePalabra && coincideEmoji;
 }
 
 /** Punto ETL y tabla destino por tipo de extracción de WhatsApp. */
@@ -500,6 +659,186 @@ const DESTINO_POR_TIPO: Record<
   listas_asistencia: { punto: "actor", tablaDestino: "core.actores" },
   normativas: { punto: "documento", tablaDestino: "core.documentos" },
 };
+
+const MESES_REPORTE: Record<string, string> = {
+  ene: "01",
+  feb: "02",
+  mar: "03",
+  abr: "04",
+  may: "05",
+  jun: "06",
+  jul: "07",
+  ago: "08",
+  sep: "09",
+  set: "09",
+  oct: "10",
+  nov: "11",
+  dic: "12",
+  enero: "01",
+  febrero: "02",
+  marzo: "03",
+  abril: "04",
+  mayo: "05",
+  junio: "06",
+  julio: "07",
+  agosto: "08",
+  septiembre: "09",
+  setiembre: "09",
+  octubre: "10",
+  noviembre: "11",
+  diciembre: "12",
+};
+
+function limpiarLineaReporte(linea: string): string {
+  return linea
+    .replace(/[*_`#]/g, "")
+    .replace(/^[^A-Za-z0-9ÁÉÍÓÚÜÑáéíóúüñ]+/, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function parsearFechaReporte(valor: string): string | null {
+  const limpio = valor.trim();
+  const m1 = limpio.match(/(\d{1,2})\s*([A-Za-zÁÉÍÓÚáéíóú]{3,})\s*(\d{4})/);
+  if (m1) {
+    const mes = MESES_REPORTE[normalizarTexto(m1[2])];
+    if (mes) return `${m1[3]}-${mes}-${m1[1].padStart(2, "0")}`;
+  }
+  const m2 = limpio.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+  if (m2) {
+    return `${m2[3]}-${m2[2].padStart(2, "0")}-${m2[1].padStart(2, "0")}`;
+  }
+  const m3 = limpio.match(/(\d{4})-(\d{2})-(\d{2})/);
+  if (m3) return `${m3[1]}-${m3[2]}-${m3[3]}`;
+  return null;
+}
+
+export type ReporteParseado = {
+  tipo: "alertas_tempranas" | "climas_sociales" | null;
+  titulo: string | null;
+  fecha: string | null;
+  ambito: string | null;
+  region: string | null;
+  resumen: string | null;
+  actores: string | null;
+  hechos: string | null;
+  demandas: string | null;
+  riesgo: "Alto" | "Medio" | "Bajo" | null;
+};
+
+/**
+ * Reconoce los reportes estructurados de OAIPCS (alerta temprana y clima
+ * social): encabezado con tipo y título, fecha, ámbito y secciones numeradas.
+ */
+export function parsearReporte(texto: string): ReporteParseado {
+  const lineas = texto.split(/\r?\n/);
+  const noVacias = lineas.map((linea) => linea.trim()).filter((linea) => linea.length > 0);
+  const encabezado = limpiarLineaReporte(noVacias[0] ?? "");
+  const encabezadoNorm = normalizarTexto(encabezado);
+
+  let tipo: ReporteParseado["tipo"] = null;
+  if (encabezadoNorm.includes("alerta temprana")) tipo = "alertas_tempranas";
+  else if (encabezadoNorm.includes("clima social")) tipo = "climas_sociales";
+
+  let titulo: string | null = null;
+  if (encabezado) {
+    let resto = encabezado;
+    if (tipo === "alertas_tempranas") {
+      resto = resto.replace(/alerta\s+temprana/i, "");
+    } else if (tipo === "climas_sociales") {
+      resto = resto
+        .replace(/reporte\s+de\s+clima\s+social/i, "")
+        .replace(/clima\s+social/i, "");
+    }
+    resto = resto.replace(/^[\s–—\-:|]+/, "");
+    const segmentos = resto
+      .split("|")
+      .map((segmento) => segmento.replace(/^[\s–—\-:]+/, "").replace(/[\s–—\-:]+$/, "").trim())
+      .filter((segmento) => segmento.length > 0 && normalizarTexto(segmento) !== "oaipcs");
+    if (segmentos.length > 0) {
+      titulo = segmentos.reduce((a, b) => (b.length > a.length ? b : a));
+    }
+  }
+
+  let fecha: string | null = null;
+  let ambito: string | null = null;
+  for (const linea of noVacias.slice(0, 12)) {
+    const limpia = limpiarLineaReporte(linea);
+    if (!fecha) {
+      const m = limpia.match(/fecha\s*:\s*([^|]+)/i);
+      if (m) fecha = parsearFechaReporte(m[1]);
+    }
+    if (!ambito) {
+      const m = limpia.match(/[aá]mbito\s*:\s*([^|]+)/i);
+      if (m) ambito = m[1].replace(/[*_]/g, "").trim().replace(/[.;]+$/, "");
+    }
+  }
+
+  const secciones: Record<string, string[]> = {};
+  let actual: string | null = null;
+  for (const linea of lineas) {
+    const limpia = limpiarLineaReporte(linea);
+    const norm = normalizarTexto(limpia);
+    const sinNumero = norm.replace(/^\d+(?:\.\d+)*\.\s*/, "");
+    const esConocido =
+      /^(resumen ejecutivo|actores|hechos|principales|evaluacion de riesgo|riesgo)/.test(
+        sinNumero,
+      );
+    // Un ítem numerado en mayúsculas y corto es un encabezado de sección; una
+    // oración numerada larga (p. ej. «1. Reglamentación de la Ley…») es contenido.
+    const esNumeradoMayus =
+      /^\d+\.\s+/.test(limpia) &&
+      limpia === limpia.toUpperCase() &&
+      limpia.length <= 90;
+    if (esConocido || esNumeradoMayus) {
+      if (sinNumero.includes("resumen")) actual = "resumen";
+      else if (sinNumero.includes("actores")) actual = "actores";
+      else if (sinNumero.includes("hechos")) actual = "hechos";
+      else if (sinNumero.includes("demanda") || sinNumero.includes("temas")) actual = "demandas";
+      else if (sinNumero.includes("riesgo")) actual = "riesgo";
+      else actual = null;
+      if (actual) secciones[actual] = [];
+      continue;
+    }
+    if (actual) secciones[actual].push(linea.trim());
+  }
+  const unir = (clave: string): string | null => {
+    const partes = secciones[clave];
+    if (!partes) return null;
+    const textoSeccion = partes.join("\n").trim();
+    return textoSeccion || null;
+  };
+
+  const textoNorm = normalizarTexto(texto);
+  let riesgo: ReporteParseado["riesgo"] = null;
+  const mRiesgo =
+    textoNorm.match(/\briesgo\s+(?:social\s+)?(?:muy\s+)?(alto|medio|moderado|bajo)\b/) ??
+    textoNorm.match(/\bevaluacion\s+de\s+riesgo(?:\s+social)?\s*:\s*(alto|medio|moderado|bajo)\b/);
+  if (mRiesgo) {
+    const valor = mRiesgo[1];
+    riesgo = valor === "alto" ? "Alto" : valor === "bajo" ? "Bajo" : "Medio";
+  }
+
+  let region: string | null = null;
+  if (ambito) {
+    const sinPrefijo = ambito.replace(/^(regi[oó]n|departamento)\s+/i, "");
+    const primero = sinPrefijo.split(/,|\sy\s|\//i)[0]?.trim();
+    if (primero && primero.length <= 60) region = primero;
+  }
+
+  return {
+    tipo,
+    titulo,
+    fecha,
+    ambito,
+    region,
+    resumen: unir("resumen"),
+    actores: unir("actores"),
+    hechos: unir("hechos"),
+    demandas: unir("demandas"),
+    riesgo,
+  };
+}
 
 function tituloDeMensaje(texto: string): string {
   const linea =
@@ -527,19 +866,20 @@ function datosDePropuesta(
     grupoNombre: grupo.nombre ?? null,
     origen: "whatsapp",
   };
-  const titulo = tituloDeMensaje(mensaje.texto);
-  const fechaCorta = mensaje.fecha.slice(0, 10);
+  const reporte = parsearReporte(mensaje.texto);
+  const titulo = reporte.titulo ?? tituloDeMensaje(mensaje.texto);
+  const fechaCorta = reporte.fecha ?? mensaje.fecha.slice(0, 10);
   switch (tipo) {
     case "alertas_tempranas":
       return {
         ...base,
         titulo,
-        situacionActual: mensaje.texto,
-        hechosRecientes: mensaje.texto,
-        riesgo: "Medio",
-        prioridad: "Seguimiento",
-        alcance: "Local",
-        region: "",
+        situacionActual: reporte.resumen ?? mensaje.texto,
+        hechosRecientes: reporte.hechos ?? mensaje.texto,
+        riesgo: reporte.riesgo ?? "Medio",
+        prioridad: reporte.riesgo === "Alto" ? "Crítica inmediata" : "Seguimiento",
+        alcance: reporte.ambito ? "Región" : "Distrito",
+        region: reporte.region ?? "",
         provincia: "",
         casoCode: "",
       };
@@ -549,12 +889,12 @@ function datosDePropuesta(
         tipo: "clima_social_general",
         titulo,
         fecha: fechaCorta,
-        resumen: mensaje.texto,
+        resumen: reporte.resumen ?? mensaje.texto,
       };
     case "compromisos":
       return {
         ...base,
-        accion: mensaje.texto,
+        accion: reporte.resumen ?? mensaje.texto,
         casoCode: "",
       };
     case "actas":
@@ -576,13 +916,42 @@ function datosDePropuesta(
         tipo: "otro",
         titulo,
         fecha: fechaCorta,
-        resumen: mensaje.texto,
+        resumen: reporte.resumen ?? mensaje.texto,
       };
   }
 }
 
+/** Propuesta genérica cuando no se marcó ningún tipo: se extrae todo mensaje. */
+function propuestaGenerica(
+  mensaje: MensajeImportar,
+  grupo: { id: string; nombre?: string | null },
+): PropuestaWhatsapp {
+  const reporte = parsearReporte(mensaje.texto);
+  return {
+    punto: "documento",
+    tablaDestino: "core.documentos",
+    datosJson: {
+      tipo: "otro",
+      titulo: reporte.titulo ?? tituloDeMensaje(mensaje.texto),
+      fecha: reporte.fecha ?? mensaje.fecha.slice(0, 10),
+      resumen: reporte.resumen ?? mensaje.texto,
+      texto: mensaje.texto,
+      tipoExtraccion: "mensajes",
+      mensajeId: mensaje.id,
+      autor: mensaje.autor,
+      grupoId: grupo.id,
+      grupoNombre: grupo.nombre ?? null,
+      origen: "whatsapp",
+    },
+    confianza: null,
+  };
+}
+
 /**
  * Convierte un mensaje de WhatsApp en una propuesta por cada tipo elegido.
+ *
+ * Si no se marcó ningún tipo, devuelve una propuesta genérica (documento) para
+ * todos los mensajes, sin filtrar por palabras clave ni por ruido.
  *
  * El `punto` es el del ETL (`alerta`, `documento`, `compromiso`, `acta`,
  * `actor`) para que `aplicarPropuestas` sepa cómo aplicarla; el tipo de
@@ -592,9 +961,16 @@ export function propuestasDeMensaje(
   mensaje: MensajeImportar,
   grupo: { id: string; nombre?: string | null },
   tipos: readonly TipoExtraccion[],
+  palabrasClave: Partial<Record<TipoExtraccion, readonly string[]>> = {},
+  emojis: Partial<Record<TipoExtraccion, readonly string[]>> = {},
 ): PropuestaWhatsapp[] {
+  if (tipos.length === 0) {
+    return [propuestaGenerica(mensaje, grupo)];
+  }
   return tipos
-    .filter((tipo) => esCandidatoParaTipo(mensaje, tipo))
+    .filter((tipo) =>
+      esCandidatoParaTipo(mensaje, tipo, palabrasClave[tipo], emojis[tipo]),
+    )
     .map((tipo) => {
       const destino = DESTINO_POR_TIPO[tipo];
       return {
