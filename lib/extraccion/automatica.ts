@@ -639,8 +639,13 @@ export const CATEGORIAS_POR_DEFECTO: Record<TipoExtraccion, CategoriaExtraccion>
     tablaDestino: "core.alertas_tempranas",
     traduccion: {
       titulo: "titulo",
-      resumen: "situacionActual",
+      fecha: "fechaReporte",
+      situacion: "situacionActual",
       hechos: "hechosRecientes",
+      actores: "actoresClave",
+      demandas: "demandasInmediatas",
+      acciones: "accionesSugeridas",
+      descripcionRiesgo: "descripcionRiesgo",
       riesgo: "riesgo",
       prioridad: "prioridad",
       alcance: "alcance",
@@ -903,7 +908,8 @@ function esTituloGenerico(titulo: string): boolean {
 }
 
 function parsearFechaReporte(valor: string): string | null {
-  const limpio = valor.trim();
+  // Acepta `18DIC2026`, `18.DIC.2026`, `18 DIC 2026`, `18/12/2026` y `2026-12-18`.
+  const limpio = valor.trim().replace(/\./g, " ");
   const m1 = limpio.match(/(\d{1,2})\s*([A-Za-zÁÉÍÓÚáéíóú]{3,})\s*(\d{4})/);
   if (m1) {
     const mes = MESES_REPORTE[normalizarTexto(m1[2])];
@@ -925,9 +931,12 @@ export type ReporteParseado = {
   ambito: string | null;
   region: string | null;
   resumen: string | null;
+  situacion: string | null;
   actores: string | null;
   hechos: string | null;
   demandas: string | null;
+  acciones: string | null;
+  riesgoTexto: string | null;
   riesgo: "Alto" | "Medio" | "Bajo" | null;
 };
 
@@ -983,7 +992,7 @@ export function parsearReporte(texto: string): ReporteParseado {
   for (const linea of noVacias.slice(0, 12)) {
     const limpia = limpiarLineaReporte(linea);
     if (!fecha) {
-      const m = limpia.match(/fecha\s*:\s*([^|]+)/i);
+      const m = limpia.match(/fecha(?:\s+de\s+emisi[oó]n)?\s*:\s*([^|]+)/i);
       if (m) fecha = parsearFechaReporte(m[1]);
     }
     if (!ambito) {
@@ -999,7 +1008,7 @@ export function parsearReporte(texto: string): ReporteParseado {
     const norm = normalizarTexto(limpia);
     const sinNumero = norm.replace(/^\d+(?:\.\d+)*\.\s*/, "");
     const esConocido =
-      /^(resumen ejecutivo|actores|hechos|principales|evaluacion de riesgo|riesgo)/.test(
+      /^(resumen ejecutivo|situacion actual|antecedentes|actores|hechos|principales|demandas|acciones sugeridas|evaluacion de riesgo|riesgo\s*:|riesgo\s+(?:muy\s+)?(?:alto|medio|moderado|bajo)\b|riesgo$)/.test(
         sinNumero,
       );
     // Un ítem numerado en mayúsculas y corto es un encabezado de sección; una
@@ -1009,13 +1018,26 @@ export function parsearReporte(texto: string): ReporteParseado {
       limpia === limpia.toUpperCase() &&
       limpia.length <= 90;
     if (esConocido || esNumeradoMayus) {
-      if (sinNumero.includes("resumen")) actual = "resumen";
+      if (sinNumero.includes("situacion actual")) actual = "situacion";
+      else if (sinNumero.includes("resumen")) actual = "resumen";
       else if (sinNumero.includes("actores")) actual = "actores";
-      else if (sinNumero.includes("hechos")) actual = "hechos";
-      else if (sinNumero.includes("demanda") || sinNumero.includes("temas")) actual = "demandas";
-      else if (sinNumero.includes("riesgo")) actual = "riesgo";
-      else actual = null;
+      else if (sinNumero.includes("hechos") || sinNumero.includes("antecedentes")) {
+        actual = "hechos";
+      } else if (sinNumero.includes("demanda") || sinNumero.includes("temas")) {
+        actual = "demandas";
+      } else if (sinNumero.includes("acciones sugeridas")) {
+        actual = "acciones";
+      } else if (sinNumero.includes("riesgo")) {
+        actual = "riesgo";
+      } else {
+        actual = null;
+      }
       if (actual) secciones[actual] = [];
+      continue;
+    }
+    // El cierre de OAIPCS no pertenece a la sección anterior.
+    if (/^oaipcs\s*:/i.test(norm)) {
+      actual = null;
       continue;
     }
     if (actual) secciones[actual].push(linea.trim());
@@ -1031,6 +1053,7 @@ export function parsearReporte(texto: string): ReporteParseado {
   let riesgo: ReporteParseado["riesgo"] = null;
   const mRiesgo =
     textoNorm.match(/\briesgo\s+(?:social\s+)?(?:muy\s+)?(alto|medio|moderado|bajo)\b/) ??
+    textoNorm.match(/\briesgo\s*:\s*(alto|medio|moderado|bajo)\b/) ??
     textoNorm.match(/\bevaluacion\s+de\s+riesgo(?:\s+social)?\s*:\s*(alto|medio|moderado|bajo)\b/);
   if (mRiesgo) {
     const valor = mRiesgo[1];
@@ -1040,7 +1063,9 @@ export function parsearReporte(texto: string): ReporteParseado {
   let region: string | null = null;
   if (ambito) {
     const sinPrefijo = ambito.replace(/^(regi[oó]n|departamento)\s+/i, "");
-    const primero = sinPrefijo.split(/,|\sy\s|\//i)[0]?.trim();
+    // «Local - Lima» o «Nacional — Lima Metropolitana»: la región va tras el guion.
+    const trasGuion = sinPrefijo.split(/\s[–—-]\s/).pop()?.trim();
+    const primero = (trasGuion || sinPrefijo).split(/,|\sy\s|\//i)[0]?.trim();
     if (primero && primero.length <= 60) region = primero;
   }
 
@@ -1051,9 +1076,12 @@ export function parsearReporte(texto: string): ReporteParseado {
     ambito,
     region,
     resumen: unir("resumen"),
+    situacion: unir("situacion"),
     actores: unir("actores"),
     hechos: unir("hechos"),
     demandas: unir("demandas"),
+    acciones: unir("acciones"),
+    riesgoTexto: unir("riesgo"),
     riesgo,
   };
 }
@@ -1069,6 +1097,18 @@ function tituloDeMensaje(texto: string): string {
   return limpio.length > 120 ? `${limpio.slice(0, 117)}…` : limpio;
 }
 
+function lineasDeSeccion(texto: string): string[] {
+  return texto
+    .split(/\r?\n/)
+    .map((linea) =>
+      linea
+        .replace(/^[\s•·\-*–—]+/, "")
+        .replace(/^\d+\.\s*/, "")
+        .trim(),
+    )
+    .filter((linea) => linea.length > 0 && !linea.endsWith(":"));
+}
+
 function fuenteReporte(
   reporte: ReporteParseado,
   mensaje: MensajeImportar,
@@ -1076,12 +1116,16 @@ function fuenteReporte(
   return {
     titulo: reporte.titulo ?? tituloDeMensaje(mensaje.texto),
     fecha: reporte.fecha ?? mensaje.fecha.slice(0, 10),
+    fechaReporte: reporte.fecha ?? mensaje.fecha.slice(0, 10),
     ambito: reporte.ambito ?? "",
     region: reporte.region ?? "",
     resumen: reporte.resumen ?? mensaje.texto,
-    actores: reporte.actores ?? "",
+    situacion: reporte.situacion ?? reporte.resumen ?? mensaje.texto,
+    actores: lineasDeSeccion(reporte.actores ?? ""),
     hechos: reporte.hechos ?? mensaje.texto,
-    demandas: reporte.demandas ?? "",
+    demandas: lineasDeSeccion(reporte.demandas ?? ""),
+    acciones: lineasDeSeccion(reporte.acciones ?? ""),
+    descripcionRiesgo: reporte.riesgoTexto ?? "",
     riesgo: reporte.riesgo ?? "Medio",
     prioridad: reporte.riesgo === "Alto" ? "Crítica inmediata" : "Seguimiento",
     alcance: reporte.ambito ? "Región" : "Distrito",

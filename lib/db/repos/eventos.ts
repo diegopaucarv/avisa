@@ -84,6 +84,7 @@ const UUID_RE =
 
 /** Columnas ordenables (`sort=columna:asc|desc`) sobre todos los registros. */
 const SORTS_EVENTOS: Record<string, string> = {
+  reciente: "e.creado_en",
   tema_evento: ordenTexto("coalesce(e.tema_evento, '')"),
   fecha: "e.fecha_evento",
 };

@@ -107,6 +107,7 @@ const REUNION_FROM = `
 
 /** Columnas ordenables (`sort=columna:asc|desc`) sobre todos los registros. */
 const SORTS_REUNIONES: Record<string, string> = {
+  reciente: "r.updated_at",
   codigo: ordenTexto("coalesce(r.codigo_reunion, '')"),
   titulo: ordenTexto("coalesce(r.titulo, '')"),
   fecha: "r.fecha",

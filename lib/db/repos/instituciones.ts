@@ -52,6 +52,7 @@ export type InstitucionListResult = {
 };
 
 const SORTS_INSTITUCIONES: Record<string, string> = {
+  reciente: "i.creado_en",
   siglas: ordenTexto("i.siglas"),
   nombre: ordenTexto("i.nombre"),
   tipo: ordenTexto("i.tipo"),

@@ -1026,6 +1026,7 @@ function mapItem(row: CommitmentRow): CommitmentListItem {
 }
 
 const SORTS_COMPROMISOS: Record<string, string> = {
+  reciente: "cmp.fecha_ultima_actualizacion",
   codigo: ordenTexto("cmp.codigo_compromiso"),
   region: ordenTexto("coalesce(reg.nombre, rp.nombre, '')"),
   compromiso: ordenTexto("cmp.accion_compromiso"),

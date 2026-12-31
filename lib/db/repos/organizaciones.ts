@@ -109,6 +109,7 @@ export type OrganizacionListResult = {
 };
 
 const SORTS_ORGANIZACIONES: Record<string, string> = {
+  reciente: "a.updated_at",
   nombre: ordenTexto("a.nombre_actual"),
   priorizado: "a.priorizado",
   tipo: ordenTexto("coalesce(t.nombre, '')"),

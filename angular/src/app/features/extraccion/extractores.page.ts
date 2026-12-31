@@ -452,7 +452,7 @@ function leerProgreso(payload: Record<string, unknown>): ProgresoExtraccion | nu
       flex-direction: column;
       gap: 2px;
       min-width: 0;
-      max-width: 100%;
+      max-width: 420px;
     }
 
     /* Límites de columna y ajuste de texto en la tabla de resultados. */
@@ -475,15 +475,19 @@ function leerProgreso(payload: Record<string, unknown>): ProgresoExtraccion | nu
     }
 
     :host ::ng-deep .extractor-propuestas-tabla .tabla thead th:nth-child(2) {
-      width: 150px;
+      width: 140px;
+    }
+
+    :host ::ng-deep .extractor-propuestas-tabla .tabla thead th:nth-child(3) {
+      width: 420px;
     }
 
     :host ::ng-deep .extractor-propuestas-tabla .tabla thead th:nth-child(4) {
-      width: 110px;
+      width: 100px;
     }
 
     :host ::ng-deep .extractor-propuestas-tabla .tabla thead th:nth-child(5) {
-      width: 300px;
+      width: auto;
     }
 
     .extractor-dato strong {
@@ -924,7 +928,7 @@ function leerProgreso(payload: Record<string, unknown>): ProgresoExtraccion | nu
 
     .extractor-acciones-fila {
       display: flex;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       align-items: center;
       gap: 6px;
     }

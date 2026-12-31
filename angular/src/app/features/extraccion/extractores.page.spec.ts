@@ -364,8 +364,8 @@ describe('ExtractoresPage', () => {
     expect(host.textContent).toContain('core.alertas_tempranas');
     expect(host.textContent).toContain('Pendiente');
     expect(host.textContent).toContain('Revisar');
-    expect(host.textContent).toContain('Aplicar');
-    expect(host.textContent).toContain('Descartar');
+    expect(host.textContent).toContain('Copiar texto');
+    expect(host.textContent).toContain('Eliminar');
   });
 
   it('usa el mes actual como rango de fechas por defecto', async () => {
@@ -558,46 +558,30 @@ describe('ExtractoresPage', () => {
     expect(host.querySelector('[role="progressbar"]')).toBeNull();
   });
 
-  it('aplica una propuesta y llama a los endpoints', async () => {
+  it('descarta una propuesta con el botón Eliminar de la fila', async () => {
     const { fixture, http } = await montar();
     const host = fixture.nativeElement as HTMLElement;
 
-    const aplicar = textoBoton(host, 'Aplicar');
-    expect(aplicar).toBeTruthy();
-    aplicar?.click();
+    const propuestasTabla = host.querySelectorAll('app-tabla')[1];
+    const eliminar = Array.from(propuestasTabla?.querySelectorAll('button') ?? []).find(
+      (boton) => boton.textContent?.trim() === 'Eliminar',
+    );
+    expect(eliminar).toBeTruthy();
+    eliminar?.click();
 
-    const reqAplicar = http.expectOne('/api/v1/etl/propuestas/aplicar');
-    expect(reqAplicar.request.method).toBe('POST');
-    expect(reqAplicar.request.body).toEqual({ ids: ['p1'] });
-    reqAplicar.flush({
-      aplicadas: 1,
-      errores: 0,
-      resultados: [
-        {
-          id: 'p1',
-          punto: 'alertas_tempranas',
-          tablaDestino: 'core.alertas_tempranas',
-          ok: true,
-          estado: 'aplicada',
-          codigo: null,
-          resultado: 'Alerta creada',
-          registroId: 'r1',
-        },
-      ],
-      corridaId: null,
-    });
+    const reqPatch = http.expectOne('/api/v1/etl/propuestas/p1');
+    expect(reqPatch.request.method).toBe('PATCH');
+    expect(reqPatch.request.body).toEqual({ estado: 'descartada' });
+    reqPatch.flush({ propuesta: { ...PROPUESTAS.items[0], estado: 'descartada' } });
     await new Promise((resolve) => setTimeout(resolve, 0));
 
-    http
-      .expectOne((peticion) => peticion.url === '/api/v1/etl/propuestas')
-      .flush({ ...PROPUESTAS, items: [], total: 0 });
     http
       .expectOne((peticion) => peticion.url === '/api/v1/extraccion/corridas')
       .flush(CORRIDAS);
     await asentar(fixture);
 
-    expect(host.textContent).toContain('Resultado de la aplicación');
-    expect(host.textContent).toContain('1 aplicada(s)');
+    const avisos = TestBed.inject(AvisosService);
+    expect(avisos.avisos().some((aviso) => aviso.titulo === 'Propuesta descartada')).toBe(true);
   });
 
   it('bloquea aplicar una alerta sin título y muestra el aviso antes de llamar a la API', async () => {
@@ -617,7 +601,13 @@ describe('ExtractoresPage', () => {
     const host = fixture.nativeElement as HTMLElement;
 
     expect(host.textContent).toContain('Falta título para aplicar la propuesta');
-    const aplicar = textoBoton(host, 'Aplicar');
+    const propuestasTabla = host.querySelectorAll('app-tabla')[1];
+    const checkbox = propuestasTabla?.querySelector<HTMLInputElement>(
+      'tbody input[type="checkbox"]',
+    );
+    checkbox?.click();
+    await asentar(fixture);
+    const aplicar = textoBoton(host, 'Aplicar seleccionadas');
     expect(aplicar?.disabled).toBe(true);
     expect(aplicar?.getAttribute('title')).toContain('Falta título');
     http.expectNone('/api/v1/etl/propuestas/aplicar');
@@ -639,7 +629,13 @@ describe('ExtractoresPage', () => {
     const { fixture } = await montar('administrador', { propuestas: sinCaso });
     const host = fixture.nativeElement as HTMLElement;
 
-    const aplicar = textoBoton(host, 'Aplicar');
+    const propuestasTabla = host.querySelectorAll('app-tabla')[1];
+    const checkbox = propuestasTabla?.querySelector<HTMLInputElement>(
+      'tbody input[type="checkbox"]',
+    );
+    checkbox?.click();
+    await asentar(fixture);
+    const aplicar = textoBoton(host, 'Aplicar seleccionadas');
     expect(aplicar?.disabled).toBe(false);
   });
 
@@ -764,10 +760,6 @@ describe('ExtractoresPage', () => {
     );
     expect(host.querySelector('form.extractor-form')).toBeNull();
     expect(host.querySelectorAll('app-tabla')).toHaveLength(2);
-
-    const aplicarFila = textoBoton(host, 'Aplicar');
-    expect(aplicarFila?.disabled).toBe(true);
-    expect(aplicarFila?.getAttribute('title')).toContain('Su rol no permite aplicar propuestas.');
 
     const aplicar = textoBoton(host, 'Aplicar seleccionadas');
     expect(aplicar?.disabled).toBe(true);

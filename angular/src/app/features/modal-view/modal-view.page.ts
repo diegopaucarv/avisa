@@ -297,6 +297,7 @@ export class ModalViewPage {
     if (!datos) return null;
     return {
       titulo: textoDe(datos, 'titulo'),
+      fechaReporte: textoDe(datos, 'fechaReporte'),
       riesgo: textoDe(datos, 'riesgo'),
       prioridad: textoDe(datos, 'prioridad'),
       alcance: textoDe(datos, 'alcance'),
