@@ -146,6 +146,23 @@ type BorradorAlta = {
   accionesSugeridas: Linea[];
 };
 
+/** Datos iniciales para prellenar el alta (p. ej. desde una propuesta ETL). */
+export type BorradorAlertaInicial = {
+  titulo?: string;
+  riesgo?: string;
+  prioridad?: string;
+  alcance?: string;
+  region?: string;
+  provincia?: string;
+  casoCode?: string;
+  situacionActual?: string;
+  hechosRecientes?: string;
+  descripcionRiesgo?: string;
+  actoresClave?: readonly string[];
+  demandasInmediatas?: readonly string[];
+  accionesSugeridas?: readonly string[];
+};
+
 /**
  * Borrador vacío del alta.
  *
@@ -1148,6 +1165,8 @@ export class AlertaPanelComponent {
   readonly errorGuardado = input<string | null>(null);
   readonly aviso = input<string | null>(null);
   readonly modoInicial = input<ModoPanelAlerta>('ver');
+  /** Prellena el alta con datos externos (propuesta ETL). */
+  readonly borradorInicial = input<BorradorAlertaInicial | null>(null);
   /** Código del caso con el que se presiembra el alta. */
   readonly casoInicial = input('');
   /** Casos disponibles para el combobox «Caso vinculado». */
@@ -1640,7 +1659,27 @@ export class AlertaPanelComponent {
     // pisa el formulario de una alerta existente que se está modificando.
     effect(() => {
       if (!this.esAlta()) return;
-      this.borradorAlta.set({ ...borradorAltaVacio(), casoCode: this.casoInicial().trim() });
+      const inicial = this.borradorInicial();
+      if (inicial) {
+        this.borradorAlta.set({
+          ...borradorAltaVacio(),
+          titulo: inicial.titulo ?? '',
+          riesgo: (inicial.riesgo as Riesgo) ?? '',
+          prioridad: (inicial.prioridad as PrioridadAlerta) ?? '',
+          alcance: (inicial.alcance as AlcanceAlerta) ?? '',
+          region: inicial.region ?? '',
+          provincia: inicial.provincia ?? '',
+          casoCode: inicial.casoCode ?? this.casoInicial().trim(),
+          situacionActual: this.lineasDesdeTexto(inicial.situacionActual ?? ''),
+          hechosRecientes: this.lineasDesdeTexto(inicial.hechosRecientes ?? ''),
+          descripcionRiesgo: this.lineasDesdeTexto(inicial.descripcionRiesgo ?? ''),
+          actoresClave: this.lineasDesdeArray(inicial.actoresClave ?? []),
+          demandasInmediatas: this.demandasDesdeArray(inicial.demandasInmediatas ?? []),
+          accionesSugeridas: this.lineasDesdeArray(inicial.accionesSugeridas ?? []),
+        });
+      } else {
+        this.borradorAlta.set({ ...borradorAltaVacio(), casoCode: this.casoInicial().trim() });
+      }
       this.distritoAlta.set(null);
       this.mensajeLocal.set(null);
       this.limpiarDuplicados();

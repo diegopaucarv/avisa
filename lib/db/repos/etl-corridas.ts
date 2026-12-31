@@ -514,6 +514,21 @@ async function leerPropuesta(
   return result.rows[0] ?? null;
 }
 
+/** Lee una propuesta por id; `null` si no existe. */
+export async function obtenerPropuesta(
+  client: PoolClient,
+  id: string,
+): Promise<EtlPropuesta | null> {
+  let propuestaId: string;
+  try {
+    propuestaId = validarUuid(id, "La propuesta");
+  } catch (error) {
+    convertirRegla(error);
+  }
+  const row = await leerPropuesta(client, propuestaId);
+  return row ? mapPropuesta(row) : null;
+}
+
 async function actualizarPropuestaRow(
   client: PoolClient,
   session: { usuarioId: string; rolCodigo: string },

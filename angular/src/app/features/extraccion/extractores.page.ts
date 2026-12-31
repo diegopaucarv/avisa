@@ -40,6 +40,8 @@ import {
 import { ExtractoresService } from './extractores.service';
 import {
   TIPOS_EXTRACCION,
+  type CategoriaExtraccion,
+  type CategoriasExtraccion,
   type ConfigAutomatica,
   type CorridaEtl,
   type FuenteAutorizada,
@@ -67,6 +69,62 @@ const TIPOS_OPCIONES: readonly { valor: TipoExtraccion; etiqueta: string }[] = [
   { valor: 'normativas', etiqueta: 'Normativas' },
 ];
 
+const TABLAS_DESTINO = [
+  'core.alertas_tempranas',
+  'core.documentos',
+  'core.compromisos',
+  'core.reuniones_dialogo',
+  'core.actores',
+] as const;
+
+const CATEGORIAS_POR_DEFECTO: CategoriasExtraccion = {
+  alertas_tempranas: {
+    nombre: 'Alertas tempranas',
+    tablaDestino: 'core.alertas_tempranas',
+    traduccion: {
+      titulo: 'titulo',
+      resumen: 'situacionActual',
+      hechos: 'hechosRecientes',
+      riesgo: 'riesgo',
+      prioridad: 'prioridad',
+      alcance: 'alcance',
+      region: 'region',
+    },
+  },
+  climas_sociales: {
+    nombre: 'Climas sociales',
+    tablaDestino: 'core.documentos',
+    traduccion: {
+      titulo: 'titulo',
+      fecha: 'fecha',
+      resumen: 'resumen',
+      region: 'region',
+      ambito: 'ambito',
+      riesgo: 'nivelRiesgo',
+    },
+  },
+  compromisos: {
+    nombre: 'Compromisos',
+    tablaDestino: 'core.compromisos',
+    traduccion: { resumen: 'accion' },
+  },
+  actas: {
+    nombre: 'Actas',
+    tablaDestino: 'core.reuniones_dialogo',
+    traduccion: { titulo: 'titulo', fecha: 'fechaInicio' },
+  },
+  listas_asistencia: {
+    nombre: 'Listas de asistencia',
+    tablaDestino: 'core.actores',
+    traduccion: { titulo: 'nombre' },
+  },
+  normativas: {
+    nombre: 'Normativas',
+    tablaDestino: 'core.documentos',
+    traduccion: { titulo: 'titulo', fecha: 'fecha', resumen: 'resumen' },
+  },
+};
+
 
 
 const PUNTOS_ETL = new Set([
@@ -83,11 +141,11 @@ const PUNTOS_ETL = new Set([
 ]);
 
 const RUTA_POR_TIPO: Record<TipoExtraccion, string> = {
-  alertas_tempranas: '/productos/alertas',
+  alertas_tempranas: '/productos/alertas/nueva',
   climas_sociales: '/productos/clima-social/nueva',
   compromisos: RUTA_CREAR_ENTIDAD.compromiso,
   actas: RUTA_CREAR_ENTIDAD.reunion,
-  listas_asistencia: '/entrada/procesar/actor',
+  listas_asistencia: RUTA_CREAR_ENTIDAD.actor,
   normativas: RUTA_CREAR_ENTIDAD.documento,
 };
 
@@ -144,9 +202,7 @@ function palabrasClaveVacias(): Record<TipoExtraccion, readonly string[]> {
 }
 
 function queryParamsRevisarPropuesta(propuesta: PropuestaEtl): Record<string, string> {
-  return tipoDePropuesta(propuesta) === 'alertas_tempranas'
-    ? { registrar: 'alerta' }
-    : {};
+  return { propuesta: propuesta.id };
 }
 
 function resumenDatos(datos: Record<string, unknown>): string {
@@ -548,35 +604,30 @@ function leerProgreso(payload: Record<string, unknown>): ProgresoExtraccion | nu
       background: var(--paper);
     }
 
-    .extractor-tipos-config {
+    .extractor-categorias {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 8px;
     }
 
-    .extractor-tipo-config {
+    .extractor-categoria {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 8px;
     }
 
-    .extractor-tipo-config .extractor-tipo {
-      align-self: flex-start;
+    .extractor-categoria-fila {
+      display: grid;
+      grid-template-columns: minmax(170px, 220px) minmax(0, 1fr) 72px auto;
+      align-items: center;
+      gap: 8px;
     }
 
-    .extractor-palabras {
-      width: 100%;
-      min-height: 52px;
-      padding: 8px 10px;
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      background: var(--paper);
-      color: var(--ink);
-      font: inherit;
-      font-size: 0.85rem;
-      resize: vertical;
+    .extractor-categoria-fila .extractor-tipo {
+      justify-self: start;
     }
 
+    .extractor-palabras,
     .extractor-emojis {
       width: 100%;
       padding: 6px 10px;
@@ -586,6 +637,50 @@ function leerProgreso(payload: Record<string, unknown>): ProgresoExtraccion | nu
       color: var(--ink);
       font: inherit;
       font-size: 0.85rem;
+    }
+
+    .extractor-emojis {
+      text-align: center;
+    }
+
+    .extractor-categoria-avanzado {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 8px;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--canvas);
+    }
+
+    .extractor-avanzado-campo {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .extractor-avanzado-campo input,
+    .extractor-avanzado-campo select,
+    .extractor-avanzado-campo textarea {
+      padding: 6px 8px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--paper);
+      color: var(--ink);
+      font: inherit;
+      font-size: 0.85rem;
+    }
+
+    .extractor-avanzado-json {
+      grid-column: 1 / -1;
+    }
+
+    .extractor-avanzado-json textarea {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.78rem;
+      resize: vertical;
     }
 
     .extractor-acciones {
@@ -799,6 +894,9 @@ export class ExtractoresPage implements OnInit, OnDestroy {
   readonly emojis = signal<Record<TipoExtraccion, readonly string[]>>(
     palabrasClaveVacias(),
   );
+  readonly categorias = signal<CategoriasExtraccion>(CATEGORIAS_POR_DEFECTO);
+  readonly avanzado = signal<ReadonlySet<TipoExtraccion>>(new Set());
+  readonly tablasDestino = TABLAS_DESTINO;
   readonly desde = signal<string | null>(this.desdeDefecto);
   readonly hasta = signal<string | null>(this.hastaDefecto);
 
@@ -1011,18 +1109,11 @@ export class ExtractoresPage implements OnInit, OnDestroy {
       formato: (_valor, fila) =>
         etiquetaPuntoPropuesta(fila as unknown as PropuestaEtl),
     },
-    { clave: 'tablaDestino', titulo: 'Tabla destino' },
     {
       clave: 'datos',
       titulo: 'Datos',
       formato: (_valor, fila) =>
         resumenDatos((fila as unknown as PropuestaEtl).datosJson),
-    },
-    {
-      clave: 'confianza',
-      titulo: 'Confianza',
-      alineacion: 'derecha',
-      formato: (valor) => formatearConfianza(valor),
     },
     { clave: 'estado', titulo: 'Estado' },
     { clave: 'acciones', titulo: 'Acciones' },
@@ -1193,6 +1284,7 @@ export class ExtractoresPage implements OnInit, OnDestroy {
     this.tiposSeleccionados.set([...config.tipos]);
     this.palabrasClave.set({ ...palabrasClaveVacias(), ...config.palabrasClave });
     this.emojis.set({ ...palabrasClaveVacias(), ...config.emojis });
+    this.categorias.set({ ...CATEGORIAS_POR_DEFECTO, ...config.categorias });
     this.desde.set(config.desde ?? this.desdeDefecto);
     this.hasta.set(config.hasta ?? this.hastaDefecto);
   }
@@ -1231,11 +1323,11 @@ export class ExtractoresPage implements OnInit, OnDestroy {
   }
 
   palabrasDeTipo(tipo: TipoExtraccion): string {
-    return (this.palabrasClave()[tipo] ?? []).join('\n');
+    return (this.palabrasClave()[tipo] ?? []).join(', ');
   }
 
   alCambiarPalabras(tipo: TipoExtraccion, evento: Event): void {
-    const valor = (evento.target as HTMLTextAreaElement).value;
+    const valor = (evento.target as HTMLInputElement).value;
     const vistos = new Set<string>();
     const palabras: string[] = [];
     for (const parte of valor.split(/\r?\n|,/)) {
@@ -1247,6 +1339,68 @@ export class ExtractoresPage implements OnInit, OnDestroy {
       palabras.push(limpia);
     }
     this.palabrasClave.update((mapa) => ({ ...mapa, [tipo]: palabras }));
+  }
+
+  nombreCategoria(tipo: TipoExtraccion): string {
+    return this.categorias()[tipo]?.nombre ?? tipo;
+  }
+
+  tablaDeTipo(tipo: TipoExtraccion): string {
+    return this.categorias()[tipo]?.tablaDestino ?? '';
+  }
+
+  traduccionDeTipo(tipo: TipoExtraccion): string {
+    return JSON.stringify(this.categorias()[tipo]?.traduccion ?? {}, null, 2);
+  }
+
+  esAvanzado(tipo: TipoExtraccion): boolean {
+    return this.avanzado().has(tipo);
+  }
+
+  alternarAvanzado(tipo: TipoExtraccion): void {
+    this.avanzado.update((actual) => {
+      const siguiente = new Set(actual);
+      if (siguiente.has(tipo)) siguiente.delete(tipo);
+      else siguiente.add(tipo);
+      return siguiente;
+    });
+  }
+
+  alCambiarNombre(tipo: TipoExtraccion, evento: Event): void {
+    const valor = (evento.target as HTMLInputElement).value.trim();
+    if (!valor) return;
+    this.categorias.update((mapa) => ({
+      ...mapa,
+      [tipo]: { ...mapa[tipo], nombre: valor },
+    }));
+  }
+
+  alCambiarTabla(tipo: TipoExtraccion, evento: Event): void {
+    const valor = (evento.target as HTMLSelectElement).value;
+    this.categorias.update((mapa) => ({
+      ...mapa,
+      [tipo]: { ...mapa[tipo], tablaDestino: valor },
+    }));
+  }
+
+  alCambiarTraduccion(tipo: TipoExtraccion, evento: Event): void {
+    const valor = (evento.target as HTMLTextAreaElement).value;
+    try {
+      const parsed = JSON.parse(valor) as unknown;
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return;
+      const traduccion: Record<string, string> = {};
+      for (const [origen, destino] of Object.entries(parsed)) {
+        if (typeof destino === 'string' && destino.trim()) {
+          traduccion[origen] = destino.trim();
+        }
+      }
+      this.categorias.update((mapa) => ({
+        ...mapa,
+        [tipo]: { ...mapa[tipo], traduccion },
+      }));
+    } catch {
+      // JSON inválido: se conserva la traducción anterior.
+    }
   }
 
   emojisDeTipo(tipo: TipoExtraccion): string {
@@ -1296,6 +1450,7 @@ export class ExtractoresPage implements OnInit, OnDestroy {
         tipos: [...this.tiposSeleccionados()],
         palabrasClave: this.palabrasClave(),
         emojis: this.emojis(),
+        categorias: this.categorias(),
         desde: this.desde(),
         hasta: this.hasta(),
       });
@@ -1441,8 +1596,41 @@ export class ExtractoresPage implements OnInit, OnDestroy {
 
   /* ── Propuestas ────────────────────────────────────────────────────────── */
 
-  async aceptarPropuesta(fila: FilaTabla): Promise<void> {
-    await this.cambiarEstadoPropuesta(fila, 'aceptada');
+  async aplicarPropuesta(fila: FilaTabla): Promise<void> {
+    if (!this.puedeEditar()) return;
+    const propuesta = fila as unknown as PropuestaEtl;
+    if (this.propuestaEnCurso()) return;
+    this.propuestaEnCurso.set(propuesta.id);
+    this.errorPropuestasAccion.set(null);
+    this.resultadoAplicacion.set(null);
+    try {
+      const resultado = await this.servicio.aplicarPropuestas({
+        ids: [propuesta.id],
+      });
+      this.resultadoAplicacion.set(resultado);
+      if (resultado.errores > 0) {
+        this.avisos.error(
+          'Aplicación con errores',
+          resultado.resultados[0]?.resultado ?? 'No se pudo aplicar la propuesta.',
+        );
+      } else {
+        this.avisos.exito(
+          'Propuesta aplicada',
+          resultado.resultados[0]?.resultado ?? 'Propuesta aplicada.',
+        );
+      }
+      await Promise.all([this.cargarPropuestas(), this.cargarCorridas()]);
+    } catch (error) {
+      const api = aErrorApi(error);
+      this.errorPropuestasAccion.set(api.message);
+      this.avisos.error(
+        'No se pudo aplicar la propuesta',
+        api.message,
+        api.codigo,
+      );
+    } finally {
+      this.propuestaEnCurso.set(null);
+    }
   }
 
   async descartarPropuesta(fila: FilaTabla): Promise<void> {

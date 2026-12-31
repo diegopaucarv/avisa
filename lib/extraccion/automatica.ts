@@ -42,6 +42,15 @@ export type GrupoAutomatico = {
   nombre: string;
 };
 
+export type CategoriaExtraccion = {
+  /** Nombre visible de la categoría en la UI. */
+  nombre: string;
+  /** Tabla destino de las propuestas de esta categoría. */
+  tablaDestino: string;
+  /** Mapa `campo del reporte -> atributo de la tabla destino`. */
+  traduccion: Record<string, string>;
+};
+
 export type ConfigAutomatica = {
   activo: boolean;
   cadaHoras: number;
@@ -51,6 +60,8 @@ export type ConfigAutomatica = {
   palabrasClave: Record<TipoExtraccion, string[]>;
   /** Emojis marcadores por tipo (AND con las palabras clave). */
   emojis: Record<TipoExtraccion, string[]>;
+  /** Nombre, tabla destino y traducción por tipo. */
+  categorias: Record<TipoExtraccion, CategoriaExtraccion>;
   desde: string | null;
   hasta: string | null;
   ultimaEjecucion: string | null;
@@ -66,6 +77,7 @@ export type ConfigAutomaticaInput = {
   tipos: TipoExtraccion[];
   palabrasClave: Record<TipoExtraccion, string[]>;
   emojis: Record<TipoExtraccion, string[]>;
+  categorias: Record<TipoExtraccion, CategoriaExtraccion>;
   desde: string | null;
   hasta: string | null;
 };
@@ -110,6 +122,7 @@ export function configAutomaticaPorDefecto(): ConfigAutomatica {
     tipos: [],
     palabrasClave: clonarPalabrasClave(PALABRAS_CLAVE_POR_DEFECTO),
     emojis: clonarPalabrasClave(EMOJIS_POR_DEFECTO),
+    categorias: clonarCategorias(CATEGORIAS_POR_DEFECTO),
     desde: null,
     hasta: null,
     ultimaEjecucion: null,
@@ -336,6 +349,10 @@ export function validarConfigAutomatica(
     input.emojis !== undefined
       ? validarEmojis(input.emojis, actual.emojis)
       : clonarPalabrasClave(actual.emojis);
+  const categorias =
+    input.categorias !== undefined
+      ? validarCategorias(input.categorias, actual.categorias)
+      : clonarCategorias(actual.categorias);
 
   const desde =
     input.desde !== undefined
@@ -350,7 +367,17 @@ export function validarConfigAutomatica(
     invalido("La fecha «desde» no puede ser posterior a «hasta».");
   }
 
-  return { activo, cadaHoras, grupos, tipos, palabrasClave, emojis, desde, hasta };
+  return {
+    activo,
+    cadaHoras,
+    grupos,
+    tipos,
+    palabrasClave,
+    emojis,
+    categorias,
+    desde,
+    hasta,
+  };
 }
 
 export function calcularProximaEjecucion(
@@ -601,6 +628,166 @@ export const EMOJIS_POR_DEFECTO: Record<TipoExtraccion, string[]> = {
   listas_asistencia: [],
   normativas: [],
 };
+
+/**
+ * Categorías por defecto: nombre visible, tabla destino y traducción de los
+ * campos del reporte a los atributos mínimos de la tabla.
+ */
+export const CATEGORIAS_POR_DEFECTO: Record<TipoExtraccion, CategoriaExtraccion> = {
+  alertas_tempranas: {
+    nombre: "Alertas tempranas",
+    tablaDestino: "core.alertas_tempranas",
+    traduccion: {
+      titulo: "titulo",
+      resumen: "situacionActual",
+      hechos: "hechosRecientes",
+      riesgo: "riesgo",
+      prioridad: "prioridad",
+      alcance: "alcance",
+      region: "region",
+    },
+  },
+  climas_sociales: {
+    nombre: "Climas sociales",
+    tablaDestino: "core.documentos",
+    traduccion: {
+      titulo: "titulo",
+      fecha: "fecha",
+      resumen: "resumen",
+      region: "region",
+      ambito: "ambito",
+      riesgo: "nivelRiesgo",
+    },
+  },
+  compromisos: {
+    nombre: "Compromisos",
+    tablaDestino: "core.compromisos",
+    traduccion: {
+      resumen: "accion",
+    },
+  },
+  actas: {
+    nombre: "Actas",
+    tablaDestino: "core.reuniones_dialogo",
+    traduccion: {
+      titulo: "titulo",
+      fecha: "fechaInicio",
+    },
+  },
+  listas_asistencia: {
+    nombre: "Listas de asistencia",
+    tablaDestino: "core.actores",
+    traduccion: {
+      titulo: "nombre",
+    },
+  },
+  normativas: {
+    nombre: "Normativas",
+    tablaDestino: "core.documentos",
+    traduccion: {
+      titulo: "titulo",
+      fecha: "fecha",
+      resumen: "resumen",
+    },
+  },
+};
+
+/** Tablas destino válidas y su punto ETL asociado. */
+export const TABLAS_DESTINO = [
+  "core.alertas_tempranas",
+  "core.documentos",
+  "core.compromisos",
+  "core.reuniones_dialogo",
+  "core.actores",
+] as const;
+
+const PUNTO_POR_TABLA: Record<string, string> = {
+  "core.alertas_tempranas": "alerta",
+  "core.documentos": "documento",
+  "core.compromisos": "compromiso",
+  "core.reuniones_dialogo": "acta",
+  "core.actores": "actor",
+};
+
+/** Copia profunda de las categorías por tipo. */
+export function clonarCategorias(
+  origen: Record<TipoExtraccion, CategoriaExtraccion>,
+): Record<TipoExtraccion, CategoriaExtraccion> {
+  const copia = {} as Record<TipoExtraccion, CategoriaExtraccion>;
+  for (const tipo of TIPOS_EXTRACCION) {
+    const base = origen[tipo] ?? CATEGORIAS_POR_DEFECTO[tipo];
+    copia[tipo] = {
+      nombre: base.nombre,
+      tablaDestino: base.tablaDestino,
+      traduccion: { ...base.traduccion },
+    };
+  }
+  return copia;
+}
+
+/** Valida `categorias`: `{ tipo: { nombre, tablaDestino, traduccion } }`. */
+export function validarCategorias(
+  raw: unknown,
+  actual: Record<TipoExtraccion, CategoriaExtraccion>,
+): Record<TipoExtraccion, CategoriaExtraccion> {
+  if (raw === undefined || raw === null) {
+    return clonarCategorias(actual);
+  }
+  if (!esObjeto(raw)) {
+    invalido("Las categorías deben ser un objeto { tipo: { nombre, tablaDestino, traduccion } }.");
+  }
+  const resultado = clonarCategorias(actual);
+  for (const [clave, valor] of Object.entries(raw)) {
+    if (!(TIPOS_EXTRACCION as readonly string[]).includes(clave)) {
+      invalido(`El tipo «${clave}» no es válido en categorías.`);
+    }
+    if (!esObjeto(valor)) {
+      invalido(`La categoría «${clave}» debe ser un objeto.`);
+    }
+    const tipo = clave as TipoExtraccion;
+    const base = resultado[tipo];
+    const nombreRaw = valor.nombre;
+    if (nombreRaw !== undefined) {
+      if (typeof nombreRaw !== "string" || !nombreRaw.trim()) {
+        invalido(`El nombre de «${clave}» debe ser texto no vacío.`);
+      }
+      if (nombreRaw.trim().length > 80) {
+        invalido(`El nombre de «${clave}» no puede superar 80 caracteres.`);
+      }
+      base.nombre = nombreRaw.trim();
+    }
+    const tablaRaw = valor.tablaDestino;
+    if (tablaRaw !== undefined) {
+      if (
+        typeof tablaRaw !== "string" ||
+        !(TABLAS_DESTINO as readonly string[]).includes(tablaRaw.trim())
+      ) {
+        invalido(
+          `La tabla destino de «${clave}» debe ser una de: ${TABLAS_DESTINO.join(", ")}.`,
+        );
+      }
+      base.tablaDestino = tablaRaw.trim();
+    }
+    const traduccionRaw = valor.traduccion;
+    if (traduccionRaw !== undefined) {
+      if (!esObjeto(traduccionRaw)) {
+        invalido(`La traducción de «${clave}» debe ser un objeto { origen: destino }.`);
+      }
+      const traduccion: Record<string, string> = {};
+      for (const [origen, destino] of Object.entries(traduccionRaw)) {
+        if (typeof destino !== "string" || !destino.trim()) {
+          invalido(`La traducción de «${clave}» debe mapear a textos no vacíos.`);
+        }
+        if (origen.length > 80 || destino.trim().length > 80) {
+          invalido(`La traducción de «${clave}» tiene claves o valores demasiado largos.`);
+        }
+        traduccion[origen] = destino.trim();
+      }
+      base.traduccion = traduccion;
+    }
+  }
+  return resultado;
+}
 
 function normalizarTexto(texto: string): string {
   return texto
@@ -882,11 +1069,31 @@ function tituloDeMensaje(texto: string): string {
   return limpio.length > 120 ? `${limpio.slice(0, 117)}…` : limpio;
 }
 
+function fuenteReporte(
+  reporte: ReporteParseado,
+  mensaje: MensajeImportar,
+): Record<string, unknown> {
+  return {
+    titulo: reporte.titulo ?? tituloDeMensaje(mensaje.texto),
+    fecha: reporte.fecha ?? mensaje.fecha.slice(0, 10),
+    ambito: reporte.ambito ?? "",
+    region: reporte.region ?? "",
+    resumen: reporte.resumen ?? mensaje.texto,
+    actores: reporte.actores ?? "",
+    hechos: reporte.hechos ?? mensaje.texto,
+    demandas: reporte.demandas ?? "",
+    riesgo: reporte.riesgo ?? "Medio",
+    prioridad: reporte.riesgo === "Alto" ? "Crítica inmediata" : "Seguimiento",
+    alcance: reporte.ambito ? "Región" : "Distrito",
+  };
+}
+
 function datosDePropuesta(
   tipo: TipoExtraccion,
   mensaje: MensajeImportar,
   grupo: { id: string; nombre?: string | null },
   reporte: ReporteParseado,
+  categoria: CategoriaExtraccion,
 ): Record<string, unknown> {
   const base = {
     tipoExtraccion: tipo,
@@ -898,58 +1105,32 @@ function datosDePropuesta(
     grupoNombre: grupo.nombre ?? null,
     origen: "whatsapp",
   };
-  const titulo = reporte.titulo ?? tituloDeMensaje(mensaje.texto);
-  const fechaCorta = reporte.fecha ?? mensaje.fecha.slice(0, 10);
+  const fuente = fuenteReporte(reporte, mensaje);
+  const datos: Record<string, unknown> = { ...base };
+  for (const [origen, destino] of Object.entries(categoria.traduccion)) {
+    if (origen in fuente) datos[destino] = fuente[origen];
+  }
+  // Atributos mínimos fijos por tipo (no dependen de la traducción).
   switch (tipo) {
     case "alertas_tempranas":
-      return {
-        ...base,
-        titulo,
-        situacionActual: reporte.resumen ?? mensaje.texto,
-        hechosRecientes: reporte.hechos ?? mensaje.texto,
-        riesgo: reporte.riesgo ?? "Medio",
-        prioridad: reporte.riesgo === "Alto" ? "Crítica inmediata" : "Seguimiento",
-        alcance: reporte.ambito ? "Región" : "Distrito",
-        region: reporte.region ?? "",
-        provincia: "",
-        casoCode: "",
-      };
+      datos.casoCode ??= "";
+      datos.provincia ??= "";
+      break;
     case "climas_sociales":
-      return {
-        ...base,
-        tipo: "clima_social_general",
-        titulo,
-        fecha: fechaCorta,
-        resumen: reporte.resumen ?? mensaje.texto,
-      };
+      datos.tipo ??= "clima_social_general";
+      break;
     case "compromisos":
-      return {
-        ...base,
-        accion: reporte.resumen ?? mensaje.texto,
-        casoCode: "",
-      };
-    case "actas":
-      return {
-        ...base,
-        titulo,
-        fechaInicio: fechaCorta,
-      };
+      datos.casoCode ??= "";
+      break;
     case "listas_asistencia":
-      return {
-        ...base,
-        naturaleza: "persona",
-        nombre: titulo,
-        cargo: "",
-      };
+      datos.naturaleza ??= "persona";
+      datos.cargo ??= "";
+      break;
     case "normativas":
-      return {
-        ...base,
-        tipo: "otro",
-        titulo,
-        fecha: fechaCorta,
-        resumen: reporte.resumen ?? mensaje.texto,
-      };
+      datos.tipo ??= "otro";
+      break;
   }
+  return datos;
 }
 
 /** Propuesta genérica cuando no se marcó ningún tipo: se extrae todo mensaje. */
@@ -994,6 +1175,7 @@ export function propuestasDeMensaje(
   tipos: readonly TipoExtraccion[],
   palabrasClave: Partial<Record<TipoExtraccion, readonly string[]>> = {},
   emojis: Partial<Record<TipoExtraccion, readonly string[]>> = {},
+  categorias: Partial<Record<TipoExtraccion, CategoriaExtraccion>> = {},
 ): PropuestaWhatsapp[] {
   if (tipos.length === 0) {
     return [propuestaGenerica(mensaje, grupo)];
@@ -1007,11 +1189,13 @@ export function propuestasDeMensaje(
       return esCandidatoParaTipo(mensaje, tipo, palabrasClave[tipo], emojis[tipo]);
     })
     .map((tipo) => {
-      const destino = DESTINO_POR_TIPO[tipo];
+      const categoria = categorias[tipo] ?? CATEGORIAS_POR_DEFECTO[tipo];
+      const tablaDestino = categoria.tablaDestino;
+      const punto = PUNTO_POR_TABLA[tablaDestino] ?? DESTINO_POR_TIPO[tipo].punto;
       return {
-        punto: destino.punto,
-        tablaDestino: destino.tablaDestino,
-        datosJson: datosDePropuesta(tipo, mensaje, grupo, reporte),
+        punto,
+        tablaDestino,
+        datosJson: datosDePropuesta(tipo, mensaje, grupo, reporte, categoria),
         confianza: null,
       };
     });
