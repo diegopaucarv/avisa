@@ -146,6 +146,18 @@ const ALIAS_ENTIDAD: Readonly<Record<string, EntidadModal>> = {
   sugerencias: 'sugerencia',
 };
 
+function textoDe(datos: Record<string, unknown>, clave: string): string {
+  const valor = datos[clave];
+  return typeof valor === 'string' ? valor : '';
+}
+
+function listaDe(datos: Record<string, unknown>, clave: string): string[] {
+  const valor = datos[clave];
+  return Array.isArray(valor)
+    ? valor.filter((item): item is string => typeof item === 'string')
+    : [];
+}
+
 function normalizarEntidad(valor: string): EntidadModal | null {
   const clave = valor.trim().toLowerCase();
   if (ENTIDADES_MODAL.includes(clave as EntidadModal)) return clave as EntidadModal;
@@ -276,6 +288,54 @@ export class ModalViewPage {
     return id?.trim() || null;
   });
 
+  /** Propuesta ETL que prellena el formulario (`?propuesta=<id>`). */
+  readonly propuestaId = computed(() => this.query?.get('propuesta')?.trim() || null);
+  readonly datosPropuesta = signal<Record<string, unknown> | null>(null);
+
+  readonly borradorAlerta = computed(() => {
+    const datos = this.datosPropuesta();
+    if (!datos) return null;
+    return {
+      titulo: textoDe(datos, 'titulo'),
+      riesgo: textoDe(datos, 'riesgo'),
+      prioridad: textoDe(datos, 'prioridad'),
+      alcance: textoDe(datos, 'alcance'),
+      region: textoDe(datos, 'region'),
+      provincia: textoDe(datos, 'provincia'),
+      casoCode: textoDe(datos, 'casoCode'),
+      situacionActual: textoDe(datos, 'situacionActual'),
+      hechosRecientes: textoDe(datos, 'hechosRecientes'),
+      descripcionRiesgo: textoDe(datos, 'descripcionRiesgo'),
+      actoresClave: listaDe(datos, 'actoresClave'),
+      demandasInmediatas: listaDe(datos, 'demandasInmediatas'),
+      accionesSugeridas: listaDe(datos, 'accionesSugeridas'),
+    };
+  });
+
+  readonly contenidoClima = computed(() => {
+    const datos = this.datosPropuesta();
+    if (!datos) return null;
+    return {
+      titulo: textoDe(datos, 'titulo'),
+      fecha: textoDe(datos, 'fecha'),
+      resumen: textoDe(datos, 'resumen'),
+      region: textoDe(datos, 'region'),
+      ambito: textoDe(datos, 'ambito'),
+      nivelRiesgo: textoDe(datos, 'nivelRiesgo').toLowerCase(),
+    };
+  });
+
+  readonly borradorDocumento = computed(() => {
+    const datos = this.datosPropuesta();
+    if (!datos) return null;
+    return {
+      titulo: textoDe(datos, 'titulo'),
+      tipo: textoDe(datos, 'tipo'),
+      fecha: textoDe(datos, 'fecha'),
+      resumen: textoDe(datos, 'resumen'),
+    };
+  });
+
   /* --------------------------- Catálogos y estado ------------------------ */
 
   readonly tiposDocumento = signal<readonly OpcionCatalogoDocumento[]>([]);
@@ -306,6 +366,24 @@ export class ModalViewPage {
   private cargarContexto(): void {
     const entidad = this.entidad();
     if (!entidad) return;
+
+    const propuestaId = this.propuestaId();
+    if (propuestaId) {
+      this.http
+        .get<{ propuesta?: { datosJson?: Record<string, unknown> } }>(
+          urlApi(`/v1/etl/propuestas/${encodeURIComponent(propuestaId)}`),
+        )
+        .pipe(takeUntilDestroyed(this.destruccion))
+        .subscribe({
+          next: (bruto) => {
+            const datos = bruto?.propuesta?.datosJson;
+            if (datos && typeof datos === 'object' && !Array.isArray(datos)) {
+              this.datosPropuesta.set(datos);
+            }
+          },
+          error: () => undefined,
+        });
+    }
 
     if (
       entidad === 'documento' ||

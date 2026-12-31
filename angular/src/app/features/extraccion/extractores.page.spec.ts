@@ -37,6 +37,39 @@ const EMOJIS = {
   normativas: [],
 };
 
+const CATEGORIAS = {
+  alertas_tempranas: {
+    nombre: 'Alertas tempranas',
+    tablaDestino: 'core.alertas_tempranas',
+    traduccion: { titulo: 'titulo', resumen: 'situacionActual' },
+  },
+  climas_sociales: {
+    nombre: 'Climas sociales',
+    tablaDestino: 'core.documentos',
+    traduccion: { titulo: 'titulo', resumen: 'resumen' },
+  },
+  compromisos: {
+    nombre: 'Compromisos',
+    tablaDestino: 'core.compromisos',
+    traduccion: { resumen: 'accion' },
+  },
+  actas: {
+    nombre: 'Actas',
+    tablaDestino: 'core.reuniones_dialogo',
+    traduccion: { titulo: 'titulo' },
+  },
+  listas_asistencia: {
+    nombre: 'Listas de asistencia',
+    tablaDestino: 'core.actores',
+    traduccion: { titulo: 'nombre' },
+  },
+  normativas: {
+    nombre: 'Normativas',
+    tablaDestino: 'core.documentos',
+    traduccion: { titulo: 'titulo' },
+  },
+};
+
 const CONFIG: ConfigAutomatica = {
   activo: true,
   cadaHoras: 6,
@@ -44,6 +77,7 @@ const CONFIG: ConfigAutomatica = {
   tipos: ['alertas_tempranas', 'compromisos'],
   palabrasClave: PALABRAS_CLAVE,
   emojis: EMOJIS,
+  categorias: CATEGORIAS,
   desde: null,
   hasta: null,
   ultimaEjecucion: '2026-12-30T15:00:00.000Z',
@@ -118,7 +152,7 @@ function propuesta(
     corridaId: 'c1',
     punto,
     tablaDestino: 'core.alertas_tempranas',
-    datosJson: { titulo: `Propuesta ${id}`, tipo: punto },
+    datosJson: { titulo: `Propuesta ${id}`, tipo: punto, casoCode: 'CS-2026-0001' },
     confianza: 0.85,
     estado: 'pendiente',
     resultado: null,
@@ -328,10 +362,9 @@ describe('ExtractoresPage', () => {
 
     expect(host.textContent).toContain('Alertas tempranas');
     expect(host.textContent).toContain('core.alertas_tempranas');
-    expect(host.textContent).toContain('85%');
     expect(host.textContent).toContain('Pendiente');
     expect(host.textContent).toContain('Revisar');
-    expect(host.textContent).toContain('Aceptar');
+    expect(host.textContent).toContain('Aplicar');
     expect(host.textContent).toContain('Descartar');
   });
 
@@ -395,6 +428,7 @@ describe('ExtractoresPage', () => {
       tipos: ['alertas_tempranas', 'compromisos'],
       palabrasClave: PALABRAS_CLAVE,
       emojis: EMOJIS,
+      categorias: CATEGORIAS,
       desde: primerDiaDelMes(hoy),
       hasta: hoy,
     });
@@ -524,28 +558,75 @@ describe('ExtractoresPage', () => {
     expect(host.querySelector('[role="progressbar"]')).toBeNull();
   });
 
-  it('acepta una propuesta, la aplica y llama a los endpoints', async () => {
+  it('aplica una propuesta y llama a los endpoints', async () => {
     const { fixture, http } = await montar();
     const host = fixture.nativeElement as HTMLElement;
 
-    const aceptar = textoBoton(host, 'Aceptar');
-    expect(aceptar).toBeTruthy();
-    aceptar?.click();
+    const aplicar = textoBoton(host, 'Aplicar');
+    expect(aplicar).toBeTruthy();
+    aplicar?.click();
 
-    const reqPatch = http.expectOne('/api/v1/etl/propuestas/p1');
-    expect(reqPatch.request.method).toBe('PATCH');
-    expect(reqPatch.request.body).toEqual({ estado: 'aceptada' });
-    reqPatch.flush({
-      propuesta: { ...PROPUESTAS.items[0], estado: 'aceptada' },
+    const reqAplicar = http.expectOne('/api/v1/etl/propuestas/aplicar');
+    expect(reqAplicar.request.method).toBe('POST');
+    expect(reqAplicar.request.body).toEqual({ ids: ['p1'] });
+    reqAplicar.flush({
+      aplicadas: 1,
+      errores: 0,
+      resultados: [
+        {
+          id: 'p1',
+          punto: 'alertas_tempranas',
+          tablaDestino: 'core.alertas_tempranas',
+          ok: true,
+          estado: 'aplicada',
+          codigo: null,
+          resultado: 'Alerta creada',
+          registroId: 'r1',
+        },
+      ],
+      corridaId: null,
     });
     await new Promise((resolve) => setTimeout(resolve, 0));
 
+    http
+      .expectOne((peticion) => peticion.url === '/api/v1/etl/propuestas')
+      .flush({ ...PROPUESTAS, items: [], total: 0 });
     http
       .expectOne((peticion) => peticion.url === '/api/v1/extraccion/corridas')
       .flush(CORRIDAS);
     await asentar(fixture);
 
-    expect(host.textContent).toContain('Aceptada');
+    expect(host.textContent).toContain('Resultado de la aplicación');
+    expect(host.textContent).toContain('1 aplicada(s)');
+  });
+
+  it('bloquea aplicar una alerta sin caso y muestra el aviso antes de llamar a la API', async () => {
+    const sinCaso = {
+      items: [
+        propuesta('p1', 'alertas_tempranas', {
+          datosJson: { titulo: 'Alerta sin caso', tipo: 'alertas_tempranas', casoCode: '' },
+        }),
+      ],
+      total: 1,
+      page: 1,
+      pageSize: 25,
+      pagina: 1,
+      tamanoPagina: 25,
+    };
+    const { fixture, http } = await montar('administrador', { propuestas: sinCaso });
+    const host = fixture.nativeElement as HTMLElement;
+
+    expect(host.textContent).toContain('Falta caso para aplicar la propuesta');
+    const aplicar = textoBoton(host, 'Aplicar');
+    expect(aplicar?.disabled).toBe(true);
+    expect(aplicar?.getAttribute('title')).toContain('Falta caso');
+    http.expectNone('/api/v1/etl/propuestas/aplicar');
+  });
+
+  it('aplica las propuestas seleccionadas en lote', async () => {
+    const { fixture, http } = await montar();
+    const host = fixture.nativeElement as HTMLElement;
+
     const propuestasTabla = host.querySelectorAll('app-tabla')[1];
     const checkbox = propuestasTabla?.querySelector<HTMLInputElement>(
       'tbody input[type="checkbox"]',
@@ -615,13 +696,13 @@ describe('ExtractoresPage', () => {
     ).map((enlace) => enlace.getAttribute('href'));
 
     expect(enlaces).toEqual([
-      '/productos/alertas?registrar=alerta',
-      '/productos/clima-social/nueva',
-      '/entrada/compromisos/nuevo',
-      '/repositorios/reuniones/nueva',
-      '/entrada/procesar/actor',
-      '/repositorios/documentos/nuevo',
-      '/entrada/procesar/alerta',
+      '/productos/alertas/nueva?propuesta=p1',
+      '/productos/clima-social/nueva?propuesta=p2',
+      '/entrada/compromisos/nuevo?propuesta=p3',
+      '/repositorios/reuniones/nueva?propuesta=p4',
+      '/repositorios/directorio/actores/nuevo?propuesta=p5',
+      '/repositorios/documentos/nuevo?propuesta=p6',
+      '/entrada/procesar/alerta?propuesta=p7',
     ]);
   });
 
@@ -664,9 +745,9 @@ describe('ExtractoresPage', () => {
     expect(host.querySelector('form.extractor-form')).toBeNull();
     expect(host.querySelectorAll('app-tabla')).toHaveLength(2);
 
-    const aceptar = textoBoton(host, 'Aceptar');
-    expect(aceptar?.disabled).toBe(true);
-    expect(aceptar?.getAttribute('title')).toContain('Su rol no permite aceptar propuestas.');
+    const aplicarFila = textoBoton(host, 'Aplicar');
+    expect(aplicarFila?.disabled).toBe(true);
+    expect(aplicarFila?.getAttribute('title')).toContain('Su rol no permite aplicar propuestas.');
 
     const aplicar = textoBoton(host, 'Aplicar seleccionadas');
     expect(aplicar?.disabled).toBe(true);
@@ -693,7 +774,7 @@ describe('ExtractoresPage', () => {
     const enlaces = Array.from(
       host.querySelectorAll<HTMLAnchorElement>('app-tabla a.extractor-mini'),
     ).map((enlace) => enlace.getAttribute('href'));
-    expect(enlaces).toContain('/repositorios/documentos/nuevo');
+    expect(enlaces).toContain('/repositorios/documentos/nuevo?propuesta=p2');
   });
 
   it('cambia de pestaña y recarga corridas y propuestas del extractor', async () => {

@@ -514,6 +514,21 @@ async function leerPropuesta(
   return result.rows[0] ?? null;
 }
 
+/** Lee una propuesta por id; `null` si no existe. */
+export async function obtenerPropuesta(
+  client: PoolClient,
+  id: string,
+): Promise<EtlPropuesta | null> {
+  let propuestaId: string;
+  try {
+    propuestaId = validarUuid(id, "La propuesta");
+  } catch (error) {
+    convertirRegla(error);
+  }
+  const row = await leerPropuesta(client, propuestaId);
+  return row ? mapPropuesta(row) : null;
+}
+
 async function actualizarPropuestaRow(
   client: PoolClient,
   session: { usuarioId: string; rolCodigo: string },
@@ -887,11 +902,16 @@ async function aplicarPropuesta(
       };
     }
     case "alerta": {
-      const res = await createAlert(client, session, datos);
+      // Aceptar una propuesta de alerta equivale a aprobarla: se registra en el
+      // paso de aprobación definitiva (3) salvo que el borrador indique otro.
+      const res = await createAlert(client, session, {
+        ...datos,
+        pasoActual: datos.pasoActual ?? 3,
+      });
       return {
         tabla: "core.alertas_tempranas",
         registroId: res.alert.id,
-        resumen: `Alerta creada (${res.alert.codigo}).`,
+        resumen: `Alerta creada y aprobada (${res.alert.codigo}).`,
       };
     }
     case "acta": {

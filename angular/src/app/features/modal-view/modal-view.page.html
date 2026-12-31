@@ -12,6 +12,7 @@
         <app-documento-panel
           [documento]="null"
           [tipos]="tiposDocumento()"
+          [borradorInicial]="borradorDocumento()"
           (cerrado)="volver()"
           (creado)="alGuardar()"
         />
@@ -30,6 +31,7 @@
           [alerta]="null"
           [puedeModificar]="true"
           [casoInicial]="caso() ?? ''"
+          [borradorInicial]="borradorAlerta()"
           [guardando]="guardando()"
           [errorGuardado]="errorGuardado()"
           [aviso]="aviso()"
@@ -112,7 +114,7 @@
           <app-clima-social-crear
             [regiones]="regionesClima"
             [documento]="climaCargado()"
-            [contenidoInicial]="climaContenido()"
+            [contenidoInicial]="contenidoClima() ?? climaContenido()"
             (cerrado)="volver()"
           />
         }

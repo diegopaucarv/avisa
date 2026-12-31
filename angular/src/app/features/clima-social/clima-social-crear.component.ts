@@ -465,6 +465,22 @@ export class ClimaSocialCrearComponent {
       );
       this.contenido.set(typeof contenido['c14'] === 'string' ? contenido['c14'] : '');
     });
+
+    // Prellenado del alta desde una propuesta ETL.
+    effect(() => {
+      const documento = this.documento();
+      const contenido = this.contenidoInicial();
+      if (documento || !contenido) return;
+      if (typeof contenido['titulo'] === 'string') this.titulo.set(contenido['titulo']);
+      if (typeof contenido['fecha'] === 'string') this.fecha.set(contenido['fecha']);
+      if (typeof contenido['resumen'] === 'string') this.resumen.set(contenido['resumen']);
+      if (typeof contenido['region'] === 'string') this.region.set(contenido['region']);
+      if (typeof contenido['ambito'] === 'string') this.ambito.set(contenido['ambito']);
+      const nivel = contenido['nivelRiesgo'];
+      if (nivel === 'bajo' || nivel === 'medio' || nivel === 'alto') {
+        this.nivelRiesgo.set(nivel);
+      }
+    });
   }
 
   valorDe(evento: Event): string {

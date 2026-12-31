@@ -93,6 +93,17 @@ type BorradorAlta = {
 
 type CampoAlta = keyof BorradorAlta;
 
+/** Datos iniciales para prellenar el alta (p. ej. desde una propuesta ETL). */
+export type BorradorDocumentoInicial = {
+  titulo?: string;
+  tipo?: string;
+  fecha?: string;
+  resumen?: string;
+  archivo?: string;
+  urlLista?: string;
+  urlFoto?: string;
+};
+
 function borradorAltaVacio(): BorradorAlta {
   return { titulo: '', tipo: '', fecha: '', resumen: '', archivo: '', urlLista: '', urlFoto: '' };
 }
@@ -723,6 +734,8 @@ export class DocumentoPanelComponent {
   readonly documento = input<Documento | null>(null);
   /** Tipos de `GET /api/v1/catalogs`, para el formulario y su «Anexo N° X». */
   readonly tipos = input<readonly OpcionCatalogo[]>([]);
+  /** Prellena el alta con datos externos (propuesta ETL). */
+  readonly borradorInicial = input<BorradorDocumentoInicial | null>(null);
 
   readonly cerrado = output<void>();
   readonly actualizado = output<void>();
@@ -1129,6 +1142,22 @@ export class DocumentoPanelComponent {
         this.focoPrevio?.focus?.();
       });
     }
+
+    // Prellenado del alta desde una propuesta ETL.
+    effect(() => {
+      const inicial = this.borradorInicial();
+      if (!inicial || this.documento() !== null) return;
+      this.borradorAlta.set({
+        ...borradorAltaVacio(),
+        titulo: inicial.titulo ?? '',
+        tipo: inicial.tipo ?? '',
+        fecha: inicial.fecha ?? '',
+        resumen: inicial.resumen ?? '',
+        archivo: inicial.archivo ?? '',
+        urlLista: inicial.urlLista ?? '',
+        urlFoto: inicial.urlFoto ?? '',
+      });
+    });
 
     // Al cambiar de documento abierto, el borrador anterior no se reutiliza.
     effect(() => {

@@ -156,36 +156,77 @@
             <fieldset class="extractor-fieldset">
               <legend class="form-label">Qué extraer</legend>
               <p class="form-hint">
-                Marca los tipos a extraer. Si no marcas ninguno, se extraen todos los mensajes.
-                Las palabras clave separan los mensajes candidatos (una por línea o separadas por coma).
+                Marca las categorías a extraer. Si no marcas ninguna, se extraen todos los mensajes.
+                Las palabras clave (separadas por coma) y el emoji marcador se combinan con AND.
               </p>
-              <div class="extractor-tipos-config">
+              <div class="extractor-categorias">
                 @for (tipo of tiposOpciones; track tipo.valor) {
-                  <div class="extractor-tipo-config">
-                    <label class="extractor-check extractor-tipo">
+                  <div class="extractor-categoria">
+                    <div class="extractor-categoria-fila">
+                      <label class="extractor-check extractor-tipo">
+                        <input
+                          type="checkbox"
+                          [checked]="estaTipoSeleccionado(tipo.valor)"
+                          (change)="alternarTipo(tipo.valor, $event)"
+                        />
+                        <span>{{ nombreCategoria(tipo.valor) }}</span>
+                      </label>
                       <input
-                        type="checkbox"
-                        [checked]="estaTipoSeleccionado(tipo.valor)"
-                        (change)="alternarTipo(tipo.valor, $event)"
+                        type="text"
+                        class="extractor-palabras"
+                        [value]="palabrasDeTipo(tipo.valor)"
+                        (change)="alCambiarPalabras(tipo.valor, $event)"
+                        [attr.aria-label]="'Palabras clave de ' + nombreCategoria(tipo.valor)"
+                        placeholder="Palabras clave separadas por coma"
                       />
-                      <span>{{ tipo.etiqueta }}</span>
-                    </label>
-                    <textarea
-                      class="extractor-palabras"
-                      rows="2"
-                      [value]="palabrasDeTipo(tipo.valor)"
-                      (change)="alCambiarPalabras(tipo.valor, $event)"
-                      [attr.aria-label]="'Palabras clave de ' + tipo.etiqueta"
-                      placeholder="Una palabra clave por línea"
-                    ></textarea>
-                    <input
-                      type="text"
-                      class="extractor-emojis"
-                      [value]="emojisDeTipo(tipo.valor)"
-                      (change)="alCambiarEmojis(tipo.valor, $event)"
-                      [attr.aria-label]="'Emojis marcadores de ' + tipo.etiqueta"
-                      placeholder="Emojis marcadores (AND), p. ej. 🔔"
-                    />
+                      <input
+                        type="text"
+                        class="extractor-emojis"
+                        [value]="emojisDeTipo(tipo.valor)"
+                        (change)="alCambiarEmojis(tipo.valor, $event)"
+                        [attr.aria-label]="'Emojis marcadores de ' + nombreCategoria(tipo.valor)"
+                        placeholder="🔔"
+                      />
+                      <button
+                        type="button"
+                        class="button-secondary extractor-mini"
+                        [attr.aria-expanded]="esAvanzado(tipo.valor)"
+                        (click)="alternarAvanzado(tipo.valor)"
+                      >
+                        {{ esAvanzado(tipo.valor) ? 'Ocultar' : 'Avanzado' }}
+                      </button>
+                    </div>
+                    @if (esAvanzado(tipo.valor)) {
+                      <div class="extractor-categoria-avanzado">
+                        <label class="extractor-avanzado-campo">
+                          <span>Nombre de la categoría</span>
+                          <input
+                            type="text"
+                            [value]="nombreCategoria(tipo.valor)"
+                            (change)="alCambiarNombre(tipo.valor, $event)"
+                          />
+                        </label>
+                        <label class="extractor-avanzado-campo">
+                          <span>Tabla destino</span>
+                          <select
+                            [value]="tablaDeTipo(tipo.valor)"
+                            (change)="alCambiarTabla(tipo.valor, $event)"
+                          >
+                            @for (tabla of tablasDestino; track tabla) {
+                              <option [value]="tabla">{{ tabla }}</option>
+                            }
+                          </select>
+                        </label>
+                        <label class="extractor-avanzado-campo extractor-avanzado-json">
+                          <span>Traducción (JSON: campo del reporte → atributo de la tabla)</span>
+                          <textarea
+                            rows="4"
+                            [value]="traduccionDeTipo(tipo.valor)"
+                            (change)="alCambiarTraduccion(tipo.valor, $event)"
+                          ></textarea>
+                        </label>
+                      </div>
+                    }
                   </div>
                 }
               </div>
@@ -474,8 +515,13 @@
   <section class="surface extractor-tabla" aria-labelledby="titulo-propuestas">
     <div class="extractor-tabla-head">
       <div>
-        <h2 id="titulo-propuestas">Propuestas pendientes</h2>
-        <p>Propuestas generadas por {{ etiquetaExtractor() }} pendientes de revisar.</p>
+        <h2 id="titulo-propuestas">Resultados del parseo</h2>
+        <p>
+          Propuestas generadas por {{ etiquetaExtractor() }} listas para revisar y aplicar.
+          @if (idsSeleccionadas().length > 0) {
+            <strong>{{ idsSeleccionadas().length }} seleccionada(s).</strong>
+          }
+        </p>
       </div>
       <div class="extractor-acciones">
         <button
@@ -549,18 +595,22 @@
       (seleccionCambio)="propuestasSeleccionadas.set($event)"
       vacio="No hay propuestas pendientes para este extractor."
     >
-      <ng-template appCeldaTabla="tablaDestino" let-fila>
-        <code class="extractor-codigo">{{ fila.tablaDestino }}</code>
-      </ng-template>
-
       <ng-template appCeldaTabla="datos" let-fila>
         <div class="extractor-dato">
           <strong>{{ resumenDatos(fila.datosJson) }}</strong>
-          @if (metaDatos(fila.datosJson); as meta) {
-            <span class="extractor-dato-meta">{{ meta }}</span>
-          }
+          <span class="extractor-dato-meta">
+            <code class="extractor-codigo">{{ fila.tablaDestino }}</code>
+            @if (metaDatos(fila.datosJson); as meta) {
+              · {{ meta }}
+            }
+          </span>
           @if (detalleDatos(fila.datosJson); as detalle) {
             <span class="extractor-dato-detalle">{{ detalle }}</span>
+          }
+          @if (!validacionDeFila(fila).ok) {
+            <span class="extractor-dato-aviso" role="alert">
+              {{ validacionDeFila(fila).mensaje }}
+            </span>
           }
         </div>
       </ng-template>
@@ -580,26 +630,16 @@
           >
             Revisar
           </a>
-          @if (estadoDeFila(fila) === 'pendiente') {
+          @if (estadoDeFila(fila) === 'pendiente' || estadoDeFila(fila) === 'aceptada') {
             <button
               type="button"
               class="button-secondary extractor-mini"
-              [disabled]="!puedeEditar() || propuestaEnCurso() === idDeFila(fila)"
-              [attr.title]="!puedeEditar() ? 'Su rol no permite aceptar propuestas.' : null"
-              (click)="aceptarPropuesta(fila)"
+              [disabled]="!puedeEditar() || propuestaEnCurso() === idDeFila(fila) || !validacionDeFila(fila).ok"
+              [attr.title]="tituloAplicarFila(fila)"
+              (click)="aplicarPropuesta(fila)"
             >
-              Aceptar
+              Aplicar
             </button>
-            <button
-              type="button"
-              class="button-secondary extractor-mini"
-              [disabled]="!puedeEditar() || propuestaEnCurso() === idDeFila(fila)"
-              [attr.title]="!puedeEditar() ? 'Su rol no permite descartar propuestas.' : null"
-              (click)="descartarPropuesta(fila)"
-            >
-              Descartar
-            </button>
-          } @else if (estadoDeFila(fila) === 'aceptada') {
             <button
               type="button"
               class="button-secondary extractor-mini"

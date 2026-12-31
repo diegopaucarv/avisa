@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import {
+  CATEGORIAS_POR_DEFECTO,
   ConfigAutomaticaError,
   EMOJIS_POR_DEFECTO,
   PALABRAS_CLAVE_POR_DEFECTO,
@@ -14,6 +15,7 @@ import {
   parsearReporte,
   propuestasDeMensaje,
   resolverRango,
+  validarCategorias,
   validarConfigAutomatica,
   validarEmojis,
   validarPalabrasClave,
@@ -264,6 +266,7 @@ test("propuestasDeMensaje mapea cada tipo a su punto ETL y tabla destino", () =>
   assert.equal(alerta.titulo, "Paro en la caleta");
   assert.equal(alerta.situacionActual, mensaje.texto);
   assert.equal(alerta.grupoNombre, "Mesa Piura");
+  assert.equal(alerta.pasoActual, 3);
   assert.equal(propuestas[1].datosJson.tipo, "clima_social_general");
   assert.equal(propuestas[5].datosJson.tipo, "otro");
 });
@@ -377,6 +380,69 @@ test("validarEmojis conserva lo omitido y deduplica", () => {
   );
   assert.deepEqual(resultado.alertas_tempranas, ["🔔", "🚨"]);
   assert.deepEqual(resultado.climas_sociales, EMOJIS_POR_DEFECTO.climas_sociales);
+});
+
+test("validarCategorias conserva lo omitido y valida tabla y traducción", () => {
+  const resultado = validarCategorias(
+    {
+      alertas_tempranas: {
+        nombre: "Alertas",
+        tablaDestino: "core.documentos",
+        traduccion: { titulo: "titulo", resumen: "resumen" },
+      },
+    },
+    CATEGORIAS_POR_DEFECTO,
+  );
+  assert.equal(resultado.alertas_tempranas.nombre, "Alertas");
+  assert.equal(resultado.alertas_tempranas.tablaDestino, "core.documentos");
+  assert.deepEqual(resultado.alertas_tempranas.traduccion, {
+    titulo: "titulo",
+    resumen: "resumen",
+  });
+  assert.equal(
+    resultado.climas_sociales.tablaDestino,
+    CATEGORIAS_POR_DEFECTO.climas_sociales.tablaDestino,
+  );
+  assert.throws(
+    () =>
+      validarCategorias(
+        { alertas_tempranas: { tablaDestino: "core.invalida" } },
+        CATEGORIAS_POR_DEFECTO,
+      ),
+    ConfigAutomaticaError,
+  );
+});
+
+test("propuestasDeMensaje aplica tabla destino y traducción de la categoría", () => {
+  const grupo = { id: "1203630@g.us", nombre: "Mesa Piura" };
+  const mensaje = {
+    id: "msg-1",
+    fecha: "2026-12-30T12:00:00.000Z",
+    autor: "Ana",
+    texto:
+      "🔔 ALERTA TEMPRANA – OAIPCS | TITULO DE PRUEBA\n\nFecha: 01DIC2026\nÁmbito: Arequipa\n\n1. RESUMEN EJECUTIVO\nResumen de prueba",
+    tieneAdjuntos: false,
+    payload: {},
+  };
+  const propuestas = propuestasDeMensaje(
+    mensaje,
+    grupo,
+    ["alertas_tempranas"],
+    {},
+    {},
+    {
+      alertas_tempranas: {
+        nombre: "Alertas",
+        tablaDestino: "core.documentos",
+        traduccion: { titulo: "titulo", resumen: "resumen" },
+      },
+    },
+  );
+  assert.equal(propuestas.length, 1);
+  assert.equal(propuestas[0].punto, "documento");
+  assert.equal(propuestas[0].tablaDestino, "core.documentos");
+  assert.equal(propuestas[0].datosJson.titulo, "TITULO DE PRUEBA");
+  assert.equal(propuestas[0].datosJson.resumen, "Resumen de prueba");
 });
 
 test("parsearReporte reconoce alerta temprana y clima social", () => {
