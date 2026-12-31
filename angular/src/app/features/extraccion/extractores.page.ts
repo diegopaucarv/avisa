@@ -201,6 +201,23 @@ function rutaRevisarPropuesta(propuesta: PropuestaEtl): string {
   return '/entrada/procesar';
 }
 
+/** Ajusta una región libre a un nombre conocido del catálogo. */
+function regionConocida(valor: string): string {
+  const limpio = valor.replace(/\([^)]*\)/g, '').trim();
+  if (!limpio) return '';
+  const nombres = REGIONES_UBIGEO.map((region) => region.nombre);
+  const normalizar = (texto: string): string =>
+    texto
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase();
+  const buscado = normalizar(limpio);
+  const exacto = nombres.find((nombre) => normalizar(nombre) === buscado);
+  if (exacto) return exacto;
+  const prefijo = nombres.find((nombre) => buscado.startsWith(normalizar(nombre)));
+  return prefijo ?? limpio;
+}
+
 function palabrasClaveVacias(): Record<TipoExtraccion, readonly string[]> {
   return {
     alertas_tempranas: [],
@@ -1091,7 +1108,7 @@ export class ExtractoresPage implements OnInit, OnDestroy {
       riesgo: texto('riesgo'),
       prioridad: texto('prioridad'),
       alcance: texto('alcance'),
-      region: texto('region'),
+      region: regionConocida(texto('region')),
       provincia: texto('provincia'),
       casoCode: texto('casoCode'),
       situacionActual: texto('situacionActual'),
@@ -1116,7 +1133,7 @@ export class ExtractoresPage implements OnInit, OnDestroy {
       titulo: texto('titulo'),
       fecha: texto('fecha'),
       resumen: texto('resumen'),
-      region: texto('region'),
+      region: regionConocida(texto('region')),
       ambito: texto('ambito'),
       nivelRiesgo: texto('nivelRiesgo').toLowerCase(),
     };

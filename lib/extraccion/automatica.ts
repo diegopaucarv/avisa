@@ -931,6 +931,21 @@ function parsearFechaReporte(valor: string): string | null {
   return null;
 }
 
+/**
+ * Normaliza el ámbito a un nombre de región reconocible: quita paréntesis,
+ * prefijos administrativos y reduce «Lima Metropolitana» a «Lima».
+ */
+function limpiarRegion(valor: string): string | null {
+  let limpio = valor
+    .replace(/\([^)]*\)/g, " ")
+    .replace(/^(regi[oó]n|departamento|provincia|distrito)\s+/i, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (/^lima metropolitana\b/i.test(limpio)) limpio = "Lima";
+  if (!limpio || limpio.length > 60) return null;
+  return limpio;
+}
+
 export type ReporteParseado = {
   tipo: "alertas_tempranas" | "climas_sociales" | null;
   titulo: string | null;
@@ -1073,7 +1088,7 @@ export function parsearReporte(texto: string): ReporteParseado {
     // «Local - Lima» o «Nacional — Lima Metropolitana»: la región va tras el guion.
     const trasGuion = sinPrefijo.split(/\s[–—-]\s/).pop()?.trim();
     const primero = (trasGuion || sinPrefijo).split(/,|\sy\s|\//i)[0]?.trim();
-    if (primero && primero.length <= 60) region = primero;
+    if (primero) region = limpiarRegion(primero);
   }
 
   return {

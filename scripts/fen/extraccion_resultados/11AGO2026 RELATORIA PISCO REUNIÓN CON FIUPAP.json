@@ -1,0 +1,2269 @@
+{
+  "archivo": "11AGO2026 RELATORIA PISCO REUNIÓN CON FIUPAP.pdf",
+  "txt": "scripts/fen/relatorias_txt/11AGO2026 RELATORIA PISCO REUNIÓN CON FIUPAP.txt",
+  "fecha_documento": "2026-08-11",
+  "documento": {
+    "titulo": "Relatoría - Reunión de diálogo con organizaciones de pescadores artesanales de la FIUPAP",
+    "fecha_reunion": "2026-08-11",
+    "tipo_documento": "relatoria",
+    "lugar": "Pisco, región Ica",
+    "organizaciones_mencionadas": [
+      "FIUPAP",
+      "Asociación de Bolichitos Pescadores Unidos de San Andrés",
+      "Asociación de Bolichitos de Morro Sama – Tacna",
+      "Asociación Bolichitos Puerto Ilo",
+      "Asociación de Armadores del Puerto de Ilo",
+      "Asociación José Silverio Olaya Balandra – Chorrillos",
+      "Asociación de pescadores maricultores de La Bahía de Paracas",
+      "Asociación de Pescadores Artesanales Rederos – Pesca Pasiva de San Andrés",
+      "ASPARPUC",
+      "ASUPAPS",
+      "Gremio de Pescadores de Pucusana",
+      "Asociación Mutualista de Pescadores de Puerto Nuevo – Paita",
+      "SPAEMIM",
+      "COPMAR",
+      "Asociación Bolichitos Motor Fuera de Borda San Andrés Pisco",
+      "COTSCOPEMAR Maricultores Atenas",
+      "Asociación de Pescadores y Extractores de Mariscos de San Andrés",
+      "Asociación de Extractores de Mariscos de Bahía Independencia",
+      "Gremio de Pescadores de San Andrés",
+      "Asociación Aprovento de Marcona",
+      "Asociación de Armadores Maricultores de la Bahía de Marcona",
+      "FREEMAR",
+      "FIMEPAP",
+      "Asociación de Estibadores y Recolectores de Algas de la Comunidad Laguna Grande",
+      "Sindicato de Pescadores y Extractores de Mariscos de San Andrés",
+      "Sindicato de Pescadores de San Andrés",
+      "Asociación de Pescadores José Silverio Olaya Balandra de Chorrillos"
+    ],
+    "autoridades_mencionadas": [
+      "Juan Carlos Requejo Alemán – Ministro de la Producción",
+      "Jesús Eloy Barrientos Ruiz – Viceministro de Pesca y Acuicultura",
+      "Carlos Alberto Zegarra Sánchez – Diputado de la República por Piura/Ica",
+      "José Montalva de Falla – Jefe FONDEPES",
+      "Alberto Díaz Alfaro – Director General de Pesca Artesanal",
+      "Edith Bautista – Directora OAIPCS"
+    ]
+  },
+  "compromisos": [
+    {
+      "clase": "compromiso",
+      "accion_compromiso": "Abordar la distribución del bonito con los representantes de las distintas modalidades de pesca, considerando el espacio de cuota que se viene trabajando con IMARPE.",
+      "titulo": "Distribución del bonito con las modalidades de pesca",
+      "descripcion_inicial": "Compromiso asumido verbalmente durante la reunión por el Ministro de la Producción y el Viceministro de Pesca y Acuicultura.",
+      "fecha_inicio": "2026-08-11",
+      "fecha_vencimiento": null,
+      "tipo_compromiso": "Articulación y gestión",
+      "cadencia_meses": null,
+      "cadencia_dias": null,
+      "nivel_gobierno": "Nacional",
+      "estado_seguimiento": "sin_informacion",
+      "clasificacion_alcance": "entendimiento_operativo",
+      "formal_verbal": "verbal",
+      "madurez_probatoria": "verbal",
+      "clima_social": "tension_latente",
+      "fuente_tipo": "relatoria",
+      "respaldo_directivo": "alta_direccion",
+      "riesgo_recurrencia": "medio",
+      "expectativa_confianza": "media",
+      "percepcion_actores": "neutra",
+      "legitimidad_territorial": "media",
+      "atiende_brecha_genero": false,
+      "asumido_ministro": true,
+      "priorizado": true,
+      "clima_social_nota": "Reunión convocada ante la paralización y afectación económica del sector; los pescadores exigieron respuestas inmediatas.",
+      "fuente_actualizacion": null,
+      "causa_raiz": "Restricciones para el aprovechamiento del bonito como recurso de oportunidad y falta de criterios de distribución de cuota entre modalidades de pesca.",
+      "medida_preventiva": null,
+      "resultados_intangibles": null,
+      "evidencia_recepcion_social": null,
+      "percepcion_actores_nota": null,
+      "punto_focal_texto": null,
+      "requerimiento_oficio": null,
+      "requerimiento_fecha": null,
+      "requerimiento_destinatario": null,
+      "proxima_revision_recurrencia": null,
+      "evidencia_cumplimiento_uri": null,
+      "criterios_smart": null,
+      "unidad_responsable_texto": "PRODUCE / Viceministerio de Pesca y Acuicultura",
+      "caso_texto": null,
+      "reunion_texto": "Reunión de diálogo con organizaciones de pescadores artesanales de la FIUPAP",
+      "mesa_texto": null,
+      "documento_fuente_texto": "11AGO2026 RELATORIA PISCO REUNIÓN CON FIUPAP.pdf",
+      "cita": "C1: Abordar la distribución del bonito con los representantes de las distintas modalidades de pesca, considerando el espacio de cuota que se viene trabajando con IMARPE. Responsable: PRODUCE / Viceministerio de Pesca y Acuicultura.",
+      "confianza": "alta",
+      "notas": "El Viceministro convocó a los representantes de la pesca de bonito a una reunión el viernes 14 de agosto, al mediodía, en FONDEPES, para abordar la distribución de la cuota disponible.",
+      "faltantes": [
+        {
+          "campo": "caso_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": null
+        },
+        {
+          "campo": "unidad_responsable_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": "PRODUCE / Viceministerio de Pesca y Acuicultura"
+        },
+        {
+          "campo": "cadencia_meses",
+          "nivel": "bloqueante",
+          "motivo": "Campo obligatorio no encontrado en el documento",
+          "sugerencia": null
+        },
+        {
+          "campo": "fuente_actualizacion",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "fecha_vencimiento",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "medida_preventiva",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "resultados_intangibles",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_recepcion_social",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "percepcion_actores_nota",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "punto_focal_texto",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_oficio",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_fecha",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_destinatario",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "proxima_revision_recurrencia",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_cumplimiento_uri",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "criterios_smart",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        }
+      ],
+      "solo_usuario": [
+        "unidad_responsable_id",
+        "caso_id",
+        "reunion_id",
+        "mesa_id",
+        "documento_origen_id",
+        "alcance_id",
+        "tematica_id",
+        "demanda_id",
+        "punto_focal_usuario_id",
+        "documento_fuente_id",
+        "estado_seguimiento_id"
+      ]
+    },
+    {
+      "clase": "compromiso",
+      "accion_compromiso": "Trabajar la declaratoria de emergencia de la pesca artesanal y sustentar el pedido correspondiente.",
+      "titulo": "Declaratoria de emergencia de la pesca artesanal",
+      "descripcion_inicial": "Compromiso asumido verbalmente durante la reunión por el Ministro de la Producción y el Viceministro de Pesca y Acuicultura.",
+      "fecha_inicio": "2026-08-11",
+      "fecha_vencimiento": null,
+      "tipo_compromiso": "Regulación y normativa",
+      "cadencia_meses": null,
+      "cadencia_dias": null,
+      "nivel_gobierno": "Nacional",
+      "estado_seguimiento": "en_proceso",
+      "clasificacion_alcance": "progresivo_parcial",
+      "formal_verbal": "verbal",
+      "madurez_probatoria": "verbal",
+      "clima_social": "tension_latente",
+      "fuente_tipo": "relatoria",
+      "respaldo_directivo": "alta_direccion",
+      "riesgo_recurrencia": "medio",
+      "expectativa_confianza": "media",
+      "percepcion_actores": "neutra",
+      "legitimidad_territorial": "media",
+      "atiende_brecha_genero": false,
+      "asumido_ministro": true,
+      "priorizado": true,
+      "clima_social_nota": "El sector solicitó la declaratoria de emergencia como medida frente a la paralización de la actividad.",
+      "fuente_actualizacion": null,
+      "causa_raiz": "Paralización de la actividad pesquera artesanal y afectación económica por condiciones oceanográficas y climáticas.",
+      "medida_preventiva": null,
+      "resultados_intangibles": null,
+      "evidencia_recepcion_social": null,
+      "percepcion_actores_nota": null,
+      "punto_focal_texto": null,
+      "requerimiento_oficio": null,
+      "requerimiento_fecha": null,
+      "requerimiento_destinatario": null,
+      "proxima_revision_recurrencia": null,
+      "evidencia_cumplimiento_uri": null,
+      "criterios_smart": null,
+      "unidad_responsable_texto": "PRODUCE / Viceministerio de Pesca y Acuicultura",
+      "caso_texto": null,
+      "reunion_texto": "Reunión de diálogo con organizaciones de pescadores artesanales de la FIUPAP",
+      "mesa_texto": null,
+      "documento_fuente_texto": "11AGO2026 RELATORIA PISCO REUNIÓN CON FIUPAP.pdf",
+      "cita": "C2: Trabajar la declaratoria de emergencia de la pesca artesanal y sustentar el pedido correspondiente. Responsable: PRODUCE / Viceministerio de Pesca y Acuicultura.",
+      "confianza": "alta",
+      "notas": "El Viceministro indicó que, por encargo del ministro, el despacho viceministerial sustentará y apoyará la declaratoria de emergencia, trabajando con los representantes del sector durante la siguiente semana. El Ministro estimó contar con ella hacia la mitad de la semana siguiente.",
+      "faltantes": [
+        {
+          "campo": "caso_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": null
+        },
+        {
+          "campo": "unidad_responsable_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": "PRODUCE / Viceministerio de Pesca y Acuicultura"
+        },
+        {
+          "campo": "cadencia_meses",
+          "nivel": "bloqueante",
+          "motivo": "Campo obligatorio no encontrado en el documento",
+          "sugerencia": null
+        },
+        {
+          "campo": "fuente_actualizacion",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "fecha_vencimiento",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "medida_preventiva",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "resultados_intangibles",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_recepcion_social",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "percepcion_actores_nota",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "punto_focal_texto",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_oficio",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_fecha",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_destinatario",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "proxima_revision_recurrencia",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_cumplimiento_uri",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "criterios_smart",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        }
+      ],
+      "solo_usuario": [
+        "unidad_responsable_id",
+        "caso_id",
+        "reunion_id",
+        "mesa_id",
+        "documento_origen_id",
+        "alcance_id",
+        "tematica_id",
+        "demanda_id",
+        "punto_focal_usuario_id",
+        "documento_fuente_id",
+        "estado_seguimiento_id"
+      ]
+    },
+    {
+      "clase": "compromiso",
+      "accion_compromiso": "Continuar trabajando con IMARPE las opciones para el aprovechamiento de los recursos de oportunidad, incluyendo bonito, pota y sardina, considerando que para la sardina todavía se están evaluando las condiciones para su aprovechamiento.",
+      "titulo": "Aprovechamiento de recursos de oportunidad con IMARPE",
+      "descripcion_inicial": "Compromiso asumido verbalmente durante la reunión por el Ministro de la Producción y el Viceministro de Pesca y Acuicultura.",
+      "fecha_inicio": "2026-08-11",
+      "fecha_vencimiento": null,
+      "tipo_compromiso": "Articulación y gestión",
+      "cadencia_meses": null,
+      "cadencia_dias": null,
+      "nivel_gobierno": "Nacional",
+      "estado_seguimiento": "en_proceso",
+      "clasificacion_alcance": "progresivo_parcial",
+      "formal_verbal": "verbal",
+      "madurez_probatoria": "verbal",
+      "clima_social": "tension_latente",
+      "fuente_tipo": "relatoria",
+      "respaldo_directivo": "alta_direccion",
+      "riesgo_recurrencia": "medio",
+      "expectativa_confianza": "media",
+      "percepcion_actores": "neutra",
+      "legitimidad_territorial": "media",
+      "atiende_brecha_genero": false,
+      "asumido_ministro": true,
+      "priorizado": true,
+      "clima_social_nota": "Los pescadores solicitaron un mecanismo de aprovechamiento continuo y ordenado de los recursos de oportunidad.",
+      "fuente_actualizacion": null,
+      "causa_raiz": "Restricciones y vedas sucesivas que impiden el aprovechamiento de recursos disponibles como bonito, pota y sardina.",
+      "medida_preventiva": null,
+      "resultados_intangibles": null,
+      "evidencia_recepcion_social": null,
+      "percepcion_actores_nota": null,
+      "punto_focal_texto": null,
+      "requerimiento_oficio": null,
+      "requerimiento_fecha": null,
+      "requerimiento_destinatario": null,
+      "proxima_revision_recurrencia": null,
+      "evidencia_cumplimiento_uri": null,
+      "criterios_smart": null,
+      "unidad_responsable_texto": "PRODUCE / IMARPE",
+      "caso_texto": null,
+      "reunion_texto": "Reunión de diálogo con organizaciones de pescadores artesanales de la FIUPAP",
+      "mesa_texto": null,
+      "documento_fuente_texto": "11AGO2026 RELATORIA PISCO REUNIÓN CON FIUPAP.pdf",
+      "cita": "C3: Continuar trabajando con IMARPE las opciones para el aprovechamiento de los recursos de oportunidad, incluyendo bonito, pota y sardina, considerando que para la sardina todavía se están evaluando las condiciones para su aprovechamiento. Responsable: PRODUCE / IMARPE.",
+      "confianza": "alta",
+      "notas": "El Ministro precisó que la sardina forma parte del siguiente grupo de recursos de oportunidad y que se viene trabajando para determinar las condiciones de su apertura.",
+      "faltantes": [
+        {
+          "campo": "caso_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": null
+        },
+        {
+          "campo": "unidad_responsable_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": "PRODUCE / IMARPE"
+        },
+        {
+          "campo": "cadencia_meses",
+          "nivel": "bloqueante",
+          "motivo": "Campo obligatorio no encontrado en el documento",
+          "sugerencia": null
+        },
+        {
+          "campo": "fuente_actualizacion",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "fecha_vencimiento",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "medida_preventiva",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "resultados_intangibles",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_recepcion_social",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "percepcion_actores_nota",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "punto_focal_texto",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_oficio",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_fecha",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_destinatario",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "proxima_revision_recurrencia",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_cumplimiento_uri",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "criterios_smart",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        }
+      ],
+      "solo_usuario": [
+        "unidad_responsable_id",
+        "caso_id",
+        "reunion_id",
+        "mesa_id",
+        "documento_origen_id",
+        "alcance_id",
+        "tematica_id",
+        "demanda_id",
+        "punto_focal_usuario_id",
+        "documento_fuente_id",
+        "estado_seguimiento_id"
+      ]
+    },
+    {
+      "clase": "compromiso",
+      "accion_compromiso": "Trabajar medidas vinculadas a las multas, deudas e infracciones del sector pesquero artesanal, incluyendo alternativas frente a las dificultades de pago.",
+      "titulo": "Medidas sobre multas, deudas e infracciones",
+      "descripcion_inicial": "Compromiso asumido verbalmente durante la reunión por el Ministro de la Producción y el Viceministro de Pesca y Acuicultura.",
+      "fecha_inicio": "2026-08-11",
+      "fecha_vencimiento": null,
+      "tipo_compromiso": "Regulación y normativa",
+      "cadencia_meses": null,
+      "cadencia_dias": null,
+      "nivel_gobierno": "Nacional",
+      "estado_seguimiento": "en_proceso",
+      "clasificacion_alcance": "progresivo_parcial",
+      "formal_verbal": "verbal",
+      "madurez_probatoria": "verbal",
+      "clima_social": "tension_latente",
+      "fuente_tipo": "relatoria",
+      "respaldo_directivo": "alta_direccion",
+      "riesgo_recurrencia": "medio",
+      "expectativa_confianza": "media",
+      "percepcion_actores": "neutra",
+      "legitimidad_territorial": "media",
+      "atiende_brecha_genero": false,
+      "asumido_ministro": true,
+      "priorizado": true,
+      "clima_social_nota": "Los pescadores cuestionaron las multas, deudas e infracciones y su capacidad de pago.",
+      "fuente_actualizacion": null,
+      "causa_raiz": "Dificultades de pago del sector pesquero artesanal frente a multas, deudas e infracciones.",
+      "medida_preventiva": null,
+      "resultados_intangibles": null,
+      "evidencia_recepcion_social": null,
+      "percepcion_actores_nota": null,
+      "punto_focal_texto": null,
+      "requerimiento_oficio": null,
+      "requerimiento_fecha": null,
+      "requerimiento_destinatario": null,
+      "proxima_revision_recurrencia": null,
+      "evidencia_cumplimiento_uri": null,
+      "criterios_smart": null,
+      "unidad_responsable_texto": "PRODUCE",
+      "caso_texto": null,
+      "reunion_texto": "Reunión de diálogo con organizaciones de pescadores artesanales de la FIUPAP",
+      "mesa_texto": null,
+      "documento_fuente_texto": "11AGO2026 RELATORIA PISCO REUNIÓN CON FIUPAP.pdf",
+      "cita": "C4: Trabajar medidas vinculadas a las multas, deudas e infracciones del sector pesquero artesanal, incluyendo alternativas frente a las dificultades de pago. Responsable: PRODUCE.",
+      "confianza": "alta",
+      "notas": "El Viceministro señaló que se evalúan medidas para suspender cobros y facilitar el pago de deudas cuando se produzca una recuperación de la actividad.",
+      "faltantes": [
+        {
+          "campo": "caso_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": null
+        },
+        {
+          "campo": "unidad_responsable_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": "PRODUCE"
+        },
+        {
+          "campo": "cadencia_meses",
+          "nivel": "bloqueante",
+          "motivo": "Campo obligatorio no encontrado en el documento",
+          "sugerencia": null
+        },
+        {
+          "campo": "fuente_actualizacion",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "fecha_vencimiento",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "medida_preventiva",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "resultados_intangibles",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_recepcion_social",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "percepcion_actores_nota",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "punto_focal_texto",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_oficio",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_fecha",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_destinatario",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "proxima_revision_recurrencia",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_cumplimiento_uri",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "criterios_smart",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        }
+      ],
+      "solo_usuario": [
+        "unidad_responsable_id",
+        "caso_id",
+        "reunion_id",
+        "mesa_id",
+        "documento_origen_id",
+        "alcance_id",
+        "tematica_id",
+        "demanda_id",
+        "punto_focal_usuario_id",
+        "documento_fuente_id",
+        "estado_seguimiento_id"
+      ]
+    },
+    {
+      "clase": "compromiso",
+      "accion_compromiso": "Convocar a los representantes de la pesca de bonito a una reunión el viernes 14 de agosto, al mediodía, en FONDEPES, para abordar la distribución de la cuota disponible.",
+      "titulo": "Reunión sobre distribución de cuota de bonito",
+      "descripcion_inicial": "Convocatoria realizada por el Viceministro de Pesca y Acuicultura durante la reunión.",
+      "fecha_inicio": "2026-08-11",
+      "fecha_vencimiento": "2026-08-14",
+      "tipo_compromiso": "Articulación y gestión",
+      "cadencia_meses": null,
+      "cadencia_dias": null,
+      "nivel_gobierno": "Nacional",
+      "estado_seguimiento": "sin_informacion",
+      "clasificacion_alcance": "entendimiento_operativo",
+      "formal_verbal": "verbal",
+      "madurez_probatoria": "verbal",
+      "clima_social": "tension_latente",
+      "fuente_tipo": "relatoria",
+      "respaldo_directivo": "direccion",
+      "riesgo_recurrencia": "medio",
+      "expectativa_confianza": "media",
+      "percepcion_actores": "neutra",
+      "legitimidad_territorial": "media",
+      "atiende_brecha_genero": false,
+      "asumido_ministro": false,
+      "priorizado": true,
+      "clima_social_nota": null,
+      "fuente_actualizacion": null,
+      "causa_raiz": "Necesidad de definir la distribución de la cuota disponible de bonito entre las distintas modalidades de pesca.",
+      "medida_preventiva": null,
+      "resultados_intangibles": null,
+      "evidencia_recepcion_social": null,
+      "percepcion_actores_nota": null,
+      "punto_focal_texto": null,
+      "requerimiento_oficio": null,
+      "requerimiento_fecha": null,
+      "requerimiento_destinatario": null,
+      "proxima_revision_recurrencia": null,
+      "evidencia_cumplimiento_uri": null,
+      "criterios_smart": null,
+      "unidad_responsable_texto": "Viceministerio de Pesca y Acuicultura",
+      "caso_texto": null,
+      "reunion_texto": "Reunión de diálogo con organizaciones de pescadores artesanales de la FIUPAP",
+      "mesa_texto": null,
+      "documento_fuente_texto": "11AGO2026 RELATORIA PISCO REUNIÓN CON FIUPAP.pdf",
+      "cita": "Convocó a los representantes de la pesca de bonito a una reunión el viernes 14 de agosto, al mediodía, en FONDEPES, para abordar la distribución de la cuota disponible.",
+      "confianza": "alta",
+      "notas": "El Ministro indicó que el tema del bonito sería definido el viernes en el marco de la reunión convocada en FONDEPES.",
+      "faltantes": [
+        {
+          "campo": "caso_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": null
+        },
+        {
+          "campo": "unidad_responsable_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": "Viceministerio de Pesca y Acuicultura"
+        },
+        {
+          "campo": "cadencia_meses",
+          "nivel": "bloqueante",
+          "motivo": "Campo obligatorio no encontrado en el documento",
+          "sugerencia": null
+        },
+        {
+          "campo": "fuente_actualizacion",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "clima_social_nota",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "medida_preventiva",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "resultados_intangibles",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_recepcion_social",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "percepcion_actores_nota",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "punto_focal_texto",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_oficio",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_fecha",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_destinatario",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "proxima_revision_recurrencia",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_cumplimiento_uri",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "criterios_smart",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        }
+      ],
+      "solo_usuario": [
+        "unidad_responsable_id",
+        "caso_id",
+        "reunion_id",
+        "mesa_id",
+        "documento_origen_id",
+        "alcance_id",
+        "tematica_id",
+        "demanda_id",
+        "punto_focal_usuario_id",
+        "documento_fuente_id",
+        "estado_seguimiento_id"
+      ]
+    },
+    {
+      "clase": "compromiso",
+      "accion_compromiso": "Emitir una resolución ministerial relacionada con el adelanto del inicio de temporada de perico.",
+      "titulo": "Resolución ministerial de adelanto de temporada de perico",
+      "descripcion_inicial": "Anuncio realizado por el Viceministro de Pesca y Acuicultura durante la reunión.",
+      "fecha_inicio": "2026-08-11",
+      "fecha_vencimiento": "2026-08-12",
+      "tipo_compromiso": "Regulación y normativa",
+      "cadencia_meses": null,
+      "cadencia_dias": null,
+      "nivel_gobierno": "Nacional",
+      "estado_seguimiento": "sin_informacion",
+      "clasificacion_alcance": "entendimiento_operativo",
+      "formal_verbal": "verbal",
+      "madurez_probatoria": "verbal",
+      "clima_social": "alineado",
+      "fuente_tipo": "relatoria",
+      "respaldo_directivo": "direccion",
+      "riesgo_recurrencia": "bajo",
+      "expectativa_confianza": "alta",
+      "percepcion_actores": "favorable",
+      "legitimidad_territorial": "media",
+      "atiende_brecha_genero": false,
+      "asumido_ministro": false,
+      "priorizado": true,
+      "clima_social_nota": null,
+      "fuente_actualizacion": null,
+      "causa_raiz": "Necesidad de adelantar el inicio de temporada de perico para el sector pesquero artesanal.",
+      "medida_preventiva": null,
+      "resultados_intangibles": null,
+      "evidencia_recepcion_social": null,
+      "percepcion_actores_nota": null,
+      "punto_focal_texto": null,
+      "requerimiento_oficio": null,
+      "requerimiento_fecha": null,
+      "requerimiento_destinatario": null,
+      "proxima_revision_recurrencia": null,
+      "evidencia_cumplimiento_uri": null,
+      "criterios_smart": null,
+      "unidad_responsable_texto": "Viceministerio de Pesca y Acuicultura",
+      "caso_texto": null,
+      "reunion_texto": "Reunión de diálogo con organizaciones de pescadores artesanales de la FIUPAP",
+      "mesa_texto": null,
+      "documento_fuente_texto": "11AGO2026 RELATORIA PISCO REUNIÓN CON FIUPAP.pdf",
+      "cita": "Informó que al día siguiente se emitiría una resolución ministerial relacionada con el adelanto del inicio de temporada de perico.",
+      "confianza": "alta",
+      "notas": "El Ministro indicó que el inicio de temporada de perico ya estaba previsto.",
+      "faltantes": [
+        {
+          "campo": "caso_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": null
+        },
+        {
+          "campo": "unidad_responsable_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": "Viceministerio de Pesca y Acuicultura"
+        },
+        {
+          "campo": "cadencia_meses",
+          "nivel": "bloqueante",
+          "motivo": "Campo obligatorio no encontrado en el documento",
+          "sugerencia": null
+        },
+        {
+          "campo": "fuente_actualizacion",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "clima_social_nota",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "medida_preventiva",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "resultados_intangibles",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_recepcion_social",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "percepcion_actores_nota",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "punto_focal_texto",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_oficio",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_fecha",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_destinatario",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "proxima_revision_recurrencia",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_cumplimiento_uri",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "criterios_smart",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        }
+      ],
+      "solo_usuario": [
+        "unidad_responsable_id",
+        "caso_id",
+        "reunion_id",
+        "mesa_id",
+        "documento_origen_id",
+        "alcance_id",
+        "tematica_id",
+        "demanda_id",
+        "punto_focal_usuario_id",
+        "documento_fuente_id",
+        "estado_seguimiento_id"
+      ]
+    },
+    {
+      "clase": "compromiso",
+      "accion_compromiso": "Realizar visitas territoriales durante la siguiente semana a Ilo, Tacna, Arequipa, Matarani, Marcona y otras zonas para conocer directamente las problemáticas del sector.",
+      "titulo": "Visitas territoriales a regiones pesqueras",
+      "descripcion_inicial": "Anuncio realizado por el Ministro de la Producción durante la reunión.",
+      "fecha_inicio": "2026-08-11",
+      "fecha_vencimiento": null,
+      "tipo_compromiso": "Articulación y gestión",
+      "cadencia_meses": null,
+      "cadencia_dias": null,
+      "nivel_gobierno": "Nacional",
+      "estado_seguimiento": "sin_informacion",
+      "clasificacion_alcance": "entendimiento_operativo",
+      "formal_verbal": "verbal",
+      "madurez_probatoria": "verbal",
+      "clima_social": "alineado",
+      "fuente_tipo": "relatoria",
+      "respaldo_directivo": "alta_direccion",
+      "riesgo_recurrencia": "bajo",
+      "expectativa_confianza": "media",
+      "percepcion_actores": "favorable",
+      "legitimidad_territorial": "media",
+      "atiende_brecha_genero": false,
+      "asumido_ministro": true,
+      "priorizado": true,
+      "clima_social_nota": null,
+      "fuente_actualizacion": null,
+      "causa_raiz": "Necesidad de conocer directamente las problemáticas de las regiones pesqueras.",
+      "medida_preventiva": null,
+      "resultados_intangibles": null,
+      "evidencia_recepcion_social": null,
+      "percepcion_actores_nota": null,
+      "punto_focal_texto": null,
+      "requerimiento_oficio": null,
+      "requerimiento_fecha": null,
+      "requerimiento_destinatario": null,
+      "proxima_revision_recurrencia": null,
+      "evidencia_cumplimiento_uri": null,
+      "criterios_smart": null,
+      "unidad_responsable_texto": "PRODUCE",
+      "caso_texto": null,
+      "reunion_texto": "Reunión de diálogo con organizaciones de pescadores artesanales de la FIUPAP",
+      "mesa_texto": null,
+      "documento_fuente_texto": "11AGO2026 RELATORIA PISCO REUNIÓN CON FIUPAP.pdf",
+      "cita": "Informó que realizaría visitas territoriales durante la siguiente semana a Ilo, Tacna, Arequipa y Matarani, entre otras zonas, para conocer directamente las problemáticas.",
+      "confianza": "alta",
+      "notas": "El Ministro reiteró que continuará realizando visitas territoriales a Ilo, Tacna, Matarani, Marcona y otras zonas.",
+      "faltantes": [
+        {
+          "campo": "caso_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": null
+        },
+        {
+          "campo": "unidad_responsable_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": "PRODUCE"
+        },
+        {
+          "campo": "cadencia_meses",
+          "nivel": "bloqueante",
+          "motivo": "Campo obligatorio no encontrado en el documento",
+          "sugerencia": null
+        },
+        {
+          "campo": "fuente_actualizacion",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "fecha_vencimiento",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "clima_social_nota",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "medida_preventiva",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "resultados_intangibles",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_recepcion_social",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "percepcion_actores_nota",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "punto_focal_texto",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_oficio",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_fecha",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_destinatario",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "proxima_revision_recurrencia",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_cumplimiento_uri",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "criterios_smart",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        }
+      ],
+      "solo_usuario": [
+        "unidad_responsable_id",
+        "caso_id",
+        "reunion_id",
+        "mesa_id",
+        "documento_origen_id",
+        "alcance_id",
+        "tematica_id",
+        "demanda_id",
+        "punto_focal_usuario_id",
+        "documento_fuente_id",
+        "estado_seguimiento_id"
+      ]
+    },
+    {
+      "clase": "compromiso",
+      "accion_compromiso": "Trabajar en un plan de contingencia para la pesca artesanal frente a las condiciones oceanográficas y climáticas.",
+      "titulo": "Plan de contingencia para la pesca artesanal",
+      "descripcion_inicial": "Anuncio realizado por el Ministro de la Producción durante la reunión.",
+      "fecha_inicio": "2026-08-11",
+      "fecha_vencimiento": null,
+      "tipo_compromiso": "Articulación y gestión",
+      "cadencia_meses": null,
+      "cadencia_dias": null,
+      "nivel_gobierno": "Nacional",
+      "estado_seguimiento": "sin_informacion",
+      "clasificacion_alcance": "progresivo_parcial",
+      "formal_verbal": "verbal",
+      "madurez_probatoria": "verbal",
+      "clima_social": "tension_latente",
+      "fuente_tipo": "relatoria",
+      "respaldo_directivo": "alta_direccion",
+      "riesgo_recurrencia": "medio",
+      "expectativa_confianza": "media",
+      "percepcion_actores": "neutra",
+      "legitimidad_territorial": "media",
+      "atiende_brecha_genero": false,
+      "asumido_ministro": true,
+      "priorizado": true,
+      "clima_social_nota": "Los pescadores cuestionaron la ausencia de un plan de contingencia pese a los documentos enviados.",
+      "fuente_actualizacion": null,
+      "causa_raiz": "Ausencia de un plan de contingencia para la pesca artesanal frente a las condiciones oceanográficas y climáticas.",
+      "medida_preventiva": null,
+      "resultados_intangibles": null,
+      "evidencia_recepcion_social": null,
+      "percepcion_actores_nota": null,
+      "punto_focal_texto": null,
+      "requerimiento_oficio": null,
+      "requerimiento_fecha": null,
+      "requerimiento_destinatario": null,
+      "proxima_revision_recurrencia": null,
+      "evidencia_cumplimiento_uri": null,
+      "criterios_smart": null,
+      "unidad_responsable_texto": "PRODUCE",
+      "caso_texto": null,
+      "reunion_texto": "Reunión de diálogo con organizaciones de pescadores artesanales de la FIUPAP",
+      "mesa_texto": null,
+      "documento_fuente_texto": "11AGO2026 RELATORIA PISCO REUNIÓN CON FIUPAP.pdf",
+      "cita": "También señaló que se trabajará en un plan de contingencia.",
+      "confianza": "media",
+      "notas": "El compromiso se menciona de forma general en la intervención del Ministro.",
+      "faltantes": [
+        {
+          "campo": "caso_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": null
+        },
+        {
+          "campo": "unidad_responsable_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": "PRODUCE"
+        },
+        {
+          "campo": "cadencia_meses",
+          "nivel": "bloqueante",
+          "motivo": "Campo obligatorio no encontrado en el documento",
+          "sugerencia": null
+        },
+        {
+          "campo": "fuente_actualizacion",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "fecha_vencimiento",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "medida_preventiva",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "resultados_intangibles",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_recepcion_social",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "percepcion_actores_nota",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "punto_focal_texto",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_oficio",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_fecha",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_destinatario",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "proxima_revision_recurrencia",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_cumplimiento_uri",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "criterios_smart",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        }
+      ],
+      "solo_usuario": [
+        "unidad_responsable_id",
+        "caso_id",
+        "reunion_id",
+        "mesa_id",
+        "documento_origen_id",
+        "alcance_id",
+        "tematica_id",
+        "demanda_id",
+        "punto_focal_usuario_id",
+        "documento_fuente_id",
+        "estado_seguimiento_id"
+      ]
+    },
+    {
+      "clase": "compromiso",
+      "accion_compromiso": "Gestionar recursos para fortalecer FONDEPES y atender las necesidades de los desembarcaderos pesqueros artesanales (DPA), mediante recursos públicos, obras por impuestos y otros mecanismos.",
+      "titulo": "Fortalecimiento de FONDEPES y atención de DPAs",
+      "descripcion_inicial": "Anuncio realizado por el Ministro de la Producción durante la reunión.",
+      "fecha_inicio": "2026-08-11",
+      "fecha_vencimiento": null,
+      "tipo_compromiso": "Proyectos e intervenciones",
+      "cadencia_meses": null,
+      "cadencia_dias": null,
+      "nivel_gobierno": "Nacional",
+      "estado_seguimiento": "sin_informacion",
+      "clasificacion_alcance": "progresivo_parcial",
+      "formal_verbal": "verbal",
+      "madurez_probatoria": "verbal",
+      "clima_social": "tension_latente",
+      "fuente_tipo": "relatoria",
+      "respaldo_directivo": "alta_direccion",
+      "riesgo_recurrencia": "medio",
+      "expectativa_confianza": "media",
+      "percepcion_actores": "neutra",
+      "legitimidad_territorial": "media",
+      "atiende_brecha_genero": false,
+      "asumido_ministro": true,
+      "priorizado": true,
+      "clima_social_nota": "Los pescadores plantearon el déficit de infraestructura pesquera en Laguna Grande, San Andrés, Tambo de Mora y Chorrillos.",
+      "fuente_actualizacion": null,
+      "causa_raiz": "Déficit de infraestructura pesquera y limitaciones para su gestión.",
+      "medida_preventiva": null,
+      "resultados_intangibles": null,
+      "evidencia_recepcion_social": null,
+      "percepcion_actores_nota": null,
+      "punto_focal_texto": null,
+      "requerimiento_oficio": null,
+      "requerimiento_fecha": null,
+      "requerimiento_destinatario": null,
+      "proxima_revision_recurrencia": null,
+      "evidencia_cumplimiento_uri": null,
+      "criterios_smart": null,
+      "unidad_responsable_texto": "PRODUCE / FONDEPES",
+      "caso_texto": null,
+      "reunion_texto": "Reunión de diálogo con organizaciones de pescadores artesanales de la FIUPAP",
+      "mesa_texto": null,
+      "documento_fuente_texto": "11AGO2026 RELATORIA PISCO REUNIÓN CON FIUPAP.pdf",
+      "cita": "Informó que se vienen gestionando recursos para fortalecer FONDEPES y atender las necesidades de los DPAs. Señaló que existen posibilidades de trabajar mediante recursos públicos, obras por impuestos y otros mecanismos, según la situación de cada DPA.",
+      "confianza": "media",
+      "notas": "El compromiso se menciona de forma general en la intervención del Ministro.",
+      "faltantes": [
+        {
+          "campo": "caso_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": null
+        },
+        {
+          "campo": "unidad_responsable_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": "PRODUCE / FONDEPES"
+        },
+        {
+          "campo": "cadencia_meses",
+          "nivel": "bloqueante",
+          "motivo": "Campo obligatorio no encontrado en el documento",
+          "sugerencia": null
+        },
+        {
+          "campo": "fuente_actualizacion",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "fecha_vencimiento",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "medida_preventiva",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "resultados_intangibles",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_recepcion_social",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "percepcion_actores_nota",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "punto_focal_texto",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_oficio",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_fecha",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_destinatario",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "proxima_revision_recurrencia",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_cumplimiento_uri",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "criterios_smart",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        }
+      ],
+      "solo_usuario": [
+        "unidad_responsable_id",
+        "caso_id",
+        "reunion_id",
+        "mesa_id",
+        "documento_origen_id",
+        "alcance_id",
+        "tematica_id",
+        "demanda_id",
+        "punto_focal_usuario_id",
+        "documento_fuente_id",
+        "estado_seguimiento_id"
+      ]
+    },
+    {
+      "clase": "compromiso",
+      "accion_compromiso": "Revisar los temas de concesiones y las demás demandas planteadas durante la reunión.",
+      "titulo": "Revisión de concesiones y demandas planteadas",
+      "descripcion_inicial": "Anuncio realizado por el Ministro de la Producción durante la reunión.",
+      "fecha_inicio": "2026-08-11",
+      "fecha_vencimiento": null,
+      "tipo_compromiso": "Articulación y gestión",
+      "cadencia_meses": null,
+      "cadencia_dias": null,
+      "nivel_gobierno": "Nacional",
+      "estado_seguimiento": "sin_informacion",
+      "clasificacion_alcance": "progresivo_parcial",
+      "formal_verbal": "verbal",
+      "madurez_probatoria": "verbal",
+      "clima_social": "tension_latente",
+      "fuente_tipo": "relatoria",
+      "respaldo_directivo": "alta_direccion",
+      "riesgo_recurrencia": "medio",
+      "expectativa_confianza": "media",
+      "percepcion_actores": "neutra",
+      "legitimidad_territorial": "media",
+      "atiende_brecha_genero": false,
+      "asumido_ministro": true,
+      "priorizado": false,
+      "clima_social_nota": null,
+      "fuente_actualizacion": null,
+      "causa_raiz": "Demandas vinculadas con concesiones acuícolas, bancos naturales y catastro acuícola.",
+      "medida_preventiva": null,
+      "resultados_intangibles": null,
+      "evidencia_recepcion_social": null,
+      "percepcion_actores_nota": null,
+      "punto_focal_texto": null,
+      "requerimiento_oficio": null,
+      "requerimiento_fecha": null,
+      "requerimiento_destinatario": null,
+      "proxima_revision_recurrencia": null,
+      "evidencia_cumplimiento_uri": null,
+      "criterios_smart": null,
+      "unidad_responsable_texto": "PRODUCE",
+      "caso_texto": null,
+      "reunion_texto": "Reunión de diálogo con organizaciones de pescadores artesanales de la FIUPAP",
+      "mesa_texto": null,
+      "documento_fuente_texto": "11AGO2026 RELATORIA PISCO REUNIÓN CON FIUPAP.pdf",
+      "cita": "Señaló que los temas de concesiones y las demás demandas planteadas serán revisados.",
+      "confianza": "media",
+      "notas": "El Ministro indicó que las distintas demandas planteadas —incluidas las relacionadas con macroalgas y concesiones— forman parte de la agenda de trabajo.",
+      "faltantes": [
+        {
+          "campo": "caso_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": null
+        },
+        {
+          "campo": "unidad_responsable_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": "PRODUCE"
+        },
+        {
+          "campo": "cadencia_meses",
+          "nivel": "bloqueante",
+          "motivo": "Campo obligatorio no encontrado en el documento",
+          "sugerencia": null
+        },
+        {
+          "campo": "fuente_actualizacion",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "fecha_vencimiento",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "clima_social_nota",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "medida_preventiva",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "resultados_intangibles",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_recepcion_social",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "percepcion_actores_nota",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "punto_focal_texto",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_oficio",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_fecha",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_destinatario",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "proxima_revision_recurrencia",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_cumplimiento_uri",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "criterios_smart",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        }
+      ],
+      "solo_usuario": [
+        "unidad_responsable_id",
+        "caso_id",
+        "reunion_id",
+        "mesa_id",
+        "documento_origen_id",
+        "alcance_id",
+        "tematica_id",
+        "demanda_id",
+        "punto_focal_usuario_id",
+        "documento_fuente_id",
+        "estado_seguimiento_id"
+      ]
+    },
+    {
+      "clase": "compromiso",
+      "accion_compromiso": "Exhortar al gobernador regional de Ica, con carácter urgente, para atender el problema de infraestructura de San Andrés y otros temas vinculados con la región.",
+      "titulo": "Exhortación al gobernador regional de Ica",
+      "descripcion_inicial": "Compromiso asumido por el diputado de la República por Ica durante la reunión.",
+      "fecha_inicio": "2026-08-11",
+      "fecha_vencimiento": "2026-08-12",
+      "tipo_compromiso": "Articulación y gestión",
+      "cadencia_meses": null,
+      "cadencia_dias": null,
+      "nivel_gobierno": "Regional",
+      "estado_seguimiento": "sin_informacion",
+      "clasificacion_alcance": "entendimiento_operativo",
+      "formal_verbal": "verbal",
+      "madurez_probatoria": "verbal",
+      "clima_social": "tension_latente",
+      "fuente_tipo": "relatoria",
+      "respaldo_directivo": "ninguno",
+      "riesgo_recurrencia": "medio",
+      "expectativa_confianza": "media",
+      "percepcion_actores": "favorable",
+      "legitimidad_territorial": "media",
+      "atiende_brecha_genero": false,
+      "asumido_ministro": false,
+      "priorizado": true,
+      "clima_social_nota": null,
+      "fuente_actualizacion": null,
+      "causa_raiz": "Problema de infraestructura del desembarcadero de San Andrés y otros temas vinculados con la región Ica.",
+      "medida_preventiva": null,
+      "resultados_intangibles": null,
+      "evidencia_recepcion_social": null,
+      "percepcion_actores_nota": null,
+      "punto_focal_texto": null,
+      "requerimiento_oficio": null,
+      "requerimiento_fecha": null,
+      "requerimiento_destinatario": null,
+      "proxima_revision_recurrencia": null,
+      "evidencia_cumplimiento_uri": null,
+      "criterios_smart": null,
+      "unidad_responsable_texto": "Congreso de la República",
+      "caso_texto": null,
+      "reunion_texto": "Reunión de diálogo con organizaciones de pescadores artesanales de la FIUPAP",
+      "mesa_texto": null,
+      "documento_fuente_texto": "11AGO2026 RELATORIA PISCO REUNIÓN CON FIUPAP.pdf",
+      "cita": "Se comprometió a exhortar al gobernador regional de Ica, con carácter urgente, para atender el problema de infraestructura de San Andrés y otros temas vinculados con la región. Señaló que al día siguiente realizaría dicha exhortación.",
+      "confianza": "alta",
+      "notas": "El diputado señaló que ya existía un expediente que había sido ubicado y reactivado.",
+      "faltantes": [
+        {
+          "campo": "caso_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": null
+        },
+        {
+          "campo": "unidad_responsable_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": "Congreso de la República"
+        },
+        {
+          "campo": "cadencia_meses",
+          "nivel": "bloqueante",
+          "motivo": "Campo obligatorio no encontrado en el documento",
+          "sugerencia": null
+        },
+        {
+          "campo": "fuente_actualizacion",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "clima_social_nota",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "medida_preventiva",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "resultados_intangibles",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_recepcion_social",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "percepcion_actores_nota",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "punto_focal_texto",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_oficio",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_fecha",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_destinatario",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "proxima_revision_recurrencia",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_cumplimiento_uri",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "criterios_smart",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        }
+      ],
+      "solo_usuario": [
+        "unidad_responsable_id",
+        "caso_id",
+        "reunion_id",
+        "mesa_id",
+        "documento_origen_id",
+        "alcance_id",
+        "tematica_id",
+        "demanda_id",
+        "punto_focal_usuario_id",
+        "documento_fuente_id",
+        "estado_seguimiento_id"
+      ]
+    },
+    {
+      "clase": "compromiso",
+      "accion_compromiso": "Impulsar desde el Congreso la derogación de la norma considerada perjudicial para la pesca artesanal y obtener respaldo de las distintas bancadas.",
+      "titulo": "Impulso a la derogación de norma perjudicial",
+      "descripcion_inicial": "Compromiso asumido por el diputado de la República por Ica durante la reunión.",
+      "fecha_inicio": "2026-08-11",
+      "fecha_vencimiento": null,
+      "tipo_compromiso": "Regulación y normativa",
+      "cadencia_meses": null,
+      "cadencia_dias": null,
+      "nivel_gobierno": "Nacional",
+      "estado_seguimiento": "sin_informacion",
+      "clasificacion_alcance": "progresivo_parcial",
+      "formal_verbal": "verbal",
+      "madurez_probatoria": "verbal",
+      "clima_social": "tension_latente",
+      "fuente_tipo": "relatoria",
+      "respaldo_directivo": "ninguno",
+      "riesgo_recurrencia": "medio",
+      "expectativa_confianza": "media",
+      "percepcion_actores": "favorable",
+      "legitimidad_territorial": "media",
+      "atiende_brecha_genero": false,
+      "asumido_ministro": false,
+      "priorizado": true,
+      "clima_social_nota": null,
+      "fuente_actualizacion": null,
+      "causa_raiz": "Normativa considerada perjudicial para la pesca artesanal.",
+      "medida_preventiva": null,
+      "resultados_intangibles": null,
+      "evidencia_recepcion_social": null,
+      "percepcion_actores_nota": null,
+      "punto_focal_texto": null,
+      "requerimiento_oficio": null,
+      "requerimiento_fecha": null,
+      "requerimiento_destinatario": null,
+      "proxima_revision_recurrencia": null,
+      "evidencia_cumplimiento_uri": null,
+      "criterios_smart": null,
+      "unidad_responsable_texto": "Congreso de la República",
+      "caso_texto": null,
+      "reunion_texto": "Reunión de diálogo con organizaciones de pescadores artesanales de la FIUPAP",
+      "mesa_texto": null,
+      "documento_fuente_texto": "11AGO2026 RELATORIA PISCO REUNIÓN CON FIUPAP.pdf",
+      "cita": "Indicó que desde el Congreso se buscará impulsar su derogación y obtener respaldo de las distintas bancadas. Señaló que existe un compromiso de buscar los votos necesarios para impulsar la derogación de la norma cuestionada.",
+      "confianza": "alta",
+      "notas": "El diputado señaló que se ha tomado nota de las demandas planteadas, particularmente respecto de la normativa considerada perjudicial para la pesca artesanal.",
+      "faltantes": [
+        {
+          "campo": "caso_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": null
+        },
+        {
+          "campo": "unidad_responsable_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": "Congreso de la República"
+        },
+        {
+          "campo": "cadencia_meses",
+          "nivel": "bloqueante",
+          "motivo": "Campo obligatorio no encontrado en el documento",
+          "sugerencia": null
+        },
+        {
+          "campo": "fuente_actualizacion",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "fecha_vencimiento",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "clima_social_nota",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "medida_preventiva",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "resultados_intangibles",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_recepcion_social",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "percepcion_actores_nota",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "punto_focal_texto",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_oficio",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_fecha",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_destinatario",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "proxima_revision_recurrencia",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_cumplimiento_uri",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "criterios_smart",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        }
+      ],
+      "solo_usuario": [
+        "unidad_responsable_id",
+        "caso_id",
+        "reunion_id",
+        "mesa_id",
+        "documento_origen_id",
+        "alcance_id",
+        "tematica_id",
+        "demanda_id",
+        "punto_focal_usuario_id",
+        "documento_fuente_id",
+        "estado_seguimiento_id"
+      ]
+    }
+  ],
+  "campos_no_parseados": [
+    {
+      "texto": "El proyecto promovido por FONDEPES tendría un costo de aproximadamente S/ 34 millones.",
+      "campo_sugerido": null,
+      "motivo": "Monto mencionado en la narrativa sin compromiso asociado."
+    },
+    {
+      "texto": "Se señaló como referencia una inversión de aproximadamente S/ 200 millones para una infraestructura moderna y con protección adecuada.",
+      "campo_sugerido": null,
+      "motivo": "Monto referencial mencionado en la narrativa sin compromiso asociado."
+    },
+    {
+      "texto": "El aporte asciende a S/ 4,5 millones.",
+      "campo_sugerido": null,
+      "motivo": "Monto del aporte de Pluspetrol para el hatchery, sin compromiso asociado."
+    },
+    {
+      "texto": "El estudio de línea base llegó a tener un presupuesto de S/ 91 000. La organización habría aportado S/ 20 000.",
+      "campo_sugerido": null,
+      "motivo": "Montos mencionados en la narrativa sin compromiso asociado."
+    },
+    {
+      "texto": "Se habría destinado S/ 500 000 para el mejoramiento del muelle artesanal.",
+      "campo_sugerido": null,
+      "motivo": "Monto mencionado en la narrativa sin compromiso asociado."
+    },
+    {
+      "texto": "El equipo tendría un costo de aproximadamente S/ 2 800 y una mensualidad de S/ 140.",
+      "campo_sugerido": null,
+      "motivo": "Costos del equipo SISESAT mencionados en la narrativa sin compromiso asociado."
+    },
+    {
+      "texto": "El precio del petróleo superaría los S/ 27.",
+      "campo_sugerido": null,
+      "motivo": "Precio mencionado en la narrativa sin compromiso asociado."
+    },
+    {
+      "texto": "El bonito se comercializa aproximadamente a S/ 4 por kilogramo, pero que, si ingresan todas las modalidades a pescar, podría caer a S/ 1 o S/ 2.",
+      "campo_sugerido": null,
+      "motivo": "Precios mencionados en la narrativa sin compromiso asociado."
+    },
+    {
+      "texto": "El precio podría caer incluso por debajo de S/ 2, llegando a aproximadamente S/ 0,80.",
+      "campo_sugerido": null,
+      "motivo": "Precio mencionado en la narrativa sin compromiso asociado."
+    },
+    {
+      "texto": "El costo de un bote de vigilancia sería aproximadamente S/ 5 000 mensuales.",
+      "campo_sugerido": null,
+      "motivo": "Costo mencionado en la narrativa sin compromiso asociado."
+    },
+    {
+      "texto": "Según el D.S. N.° 097-2026, Ica no estaría comprendida dentro de los lineamientos de emergencia.",
+      "campo_sugerido": null,
+      "motivo": "Referencia normativa mencionada en la narrativa sin compromiso asociado."
+    },
+    {
+      "texto": "Pescadores de Matarani llevan más de 45 días sin poder pescar.",
+      "campo_sugerido": null,
+      "motivo": "Plazo mencionado en la narrativa sin compromiso asociado."
+    },
+    {
+      "texto": "El puerto de Lomas llevaba 43 días paralizado.",
+      "campo_sugerido": null,
+      "motivo": "Plazo mencionado en la narrativa sin compromiso asociado."
+    },
+    {
+      "texto": "La cuota de cortina se agotó aproximadamente en ocho días.",
+      "campo_sugerido": null,
+      "motivo": "Plazo mencionado en la narrativa sin compromiso asociado."
+    },
+    {
+      "texto": "El proyecto de la nueva infraestructura presenta un avance aproximado de 75 %.",
+      "campo_sugerido": null,
+      "motivo": "Avance mencionado en la narrativa sin compromiso asociado."
+    },
+    {
+      "texto": "El actual desembarcadero tiene aproximadamente 37 años de construcción.",
+      "campo_sugerido": null,
+      "motivo": "Antigüedad mencionada en la narrativa sin compromiso asociado."
+    },
+    {
+      "texto": "La discusión sobre la ubicación del hatchery lleva más de 10 años.",
+      "campo_sugerido": null,
+      "motivo": "Plazo mencionado en la narrativa sin compromiso asociado."
+    },
+    {
+      "texto": "Llevan aproximadamente tres años esperando autorización para retirar dichos recursos del banco.",
+      "campo_sugerido": null,
+      "motivo": "Plazo mencionado en la narrativa sin compromiso asociado."
+    },
+    {
+      "texto": "Llevan más de 15 años gestionando un desembarcadero artesanal.",
+      "campo_sugerido": null,
+      "motivo": "Plazo mencionado en la narrativa sin compromiso asociado."
+    },
+    {
+      "texto": "El sindicato fue fundado en 1941 y reconocido por el Ministerio de Trabajo en 1942.",
+      "campo_sugerido": null,
+      "motivo": "Antecedentes históricos mencionados en la narrativa sin compromiso asociado."
+    },
+    {
+      "texto": "En enero de 2023 se produjo un forado en la zona norte del área de atraque.",
+      "campo_sugerido": null,
+      "motivo": "Fecha mencionada en la narrativa sin compromiso asociado."
+    },
+    {
+      "texto": "En febrero de 2026 se remitió nuevamente el expediente completo para proceder con la reconstrucción.",
+      "campo_sugerido": null,
+      "motivo": "Fecha mencionada en la narrativa sin compromiso asociado."
+    },
+    {
+      "texto": "El expediente técnico fue presentado ante el GORE Ica y observado aproximadamente hace año y medio.",
+      "campo_sugerido": null,
+      "motivo": "Plazo mencionado en la narrativa sin compromiso asociado."
+    },
+    {
+      "texto": "La cooperativa recibió una concesión en 2017.",
+      "campo_sugerido": null,
+      "motivo": "Fecha mencionada en la narrativa sin compromiso asociado."
+    },
+    {
+      "texto": "La embarcación fue adquirida/documentada en 2017 y la matrícula fue anulada hace aproximadamente 3 o 4 años.",
+      "campo_sugerido": null,
+      "motivo": "Fechas mencionadas en la narrativa sin compromiso asociado."
+    },
+    {
+      "texto": "Los monitoreos disponibles se remontarían hasta 2004.",
+      "campo_sugerido": null,
+      "motivo": "Fecha mencionada en la narrativa sin compromiso asociado."
+    },
+    {
+      "texto": "Desde 2012 se habría reducido significativamente la pesca en la zona.",
+      "campo_sugerido": null,
+      "motivo": "Fecha mencionada en la narrativa sin compromiso asociado."
+    },
+    {
+      "texto": "Existen más de 59 ONG en Madre de Dios.",
+      "campo_sugerido": null,
+      "motivo": "Dato mencionado en la narrativa sin compromiso asociado."
+    },
+    {
+      "texto": "Más del 90 % de los trabajadores de San Andrés se dedica a la pesca artesanal.",
+      "campo_sugerido": null,
+      "motivo": "Dato mencionado en la narrativa sin compromiso asociado."
+    },
+    {
+      "texto": "Se habría pescado más de 95 mil toneladas.",
+      "campo_sugerido": null,
+      "motivo": "Dato mencionado en la narrativa sin compromiso asociado."
+    },
+    {
+      "texto": "Los pescadores de pesca pasiva trabajan volúmenes reducidos, de aproximadamente 10 a 20 cajas o hasta 500 kg.",
+      "campo_sugerido": null,
+      "motivo": "Dato mencionado en la narrativa sin compromiso asociado."
+    },
+    {
+      "texto": "La flota industrial puede tener hasta 10 % de pesca incidental y algunas embarcaciones llegarían a extraer 60 a 70 ejemplares de bonito por embarcación.",
+      "campo_sugerido": null,
+      "motivo": "Dato mencionado en la narrativa sin compromiso asociado."
+    },
+    {
+      "texto": "Se han emitido medidas para ampliar en 8 mil o 10 mil toneladas las posibilidades de captura.",
+      "campo_sugerido": null,
+      "motivo": "Dato mencionado en la narrativa sin compromiso asociado."
+    },
+    {
+      "texto": "Se propuso un tope de 6 toneladas, más media tonelada de tolerancia, por embarcadero y región.",
+      "campo_sugerido": null,
+      "motivo": "Propuesta mencionada en la narrativa sin compromiso asociado."
+    },
+    {
+      "texto": "Se planteó 5 toneladas para embarcaciones pequeñas y 10 toneladas para las grandes.",
+      "campo_sugerido": null,
+      "motivo": "Propuesta mencionada en la narrativa sin compromiso asociado."
+    },
+    {
+      "texto": "Las embarcaciones de San Juan de Marcona tendrían capacidades máximas de aproximadamente 13 a 14 toneladas, mientras que embarcaciones provenientes del norte llegarían con 20 o 30 toneladas.",
+      "campo_sugerido": null,
+      "motivo": "Dato mencionado en la narrativa sin compromiso asociado."
+    },
+    {
+      "texto": "Anteriormente podían recoger entre 15 y 20 toneladas por turno y actualmente recogen alrededor de 5 toneladas.",
+      "campo_sugerido": null,
+      "motivo": "Dato mencionado en la narrativa sin compromiso asociado."
+    },
+    {
+      "texto": "Algunos pescadores deben asumir multas de una o dos UIT.",
+      "campo_sugerido": null,
+      "motivo": "Dato mencionado en la narrativa sin compromiso asociado."
+    },
+    {
+      "texto": "El precio del combustible superaría los S/ 27.",
+      "campo_sugerido": null,
+      "motivo": "Dato mencionado en la narrativa sin compromiso asociado."
+    },
+    {
+      "texto": "El precio de la pota podría recibir S/ 2 o S/ 1,50 según el momento del desembarque.",
+      "campo_sugerido": null,
+      "motivo": "Dato mencionado en la narrativa sin compromiso asociado."
+    },
+    {
+      "texto": "Se mencionan empresas compradoras: Esmeralda, PSP, KSL y Nova Perú.",
+      "campo_sugerido": null,
+      "motivo": "Nombres de empresas mencionados en la narrativa sin compromiso asociado."
+    },
+    {
+      "texto": "Se mencionan funcionarios y autoridades: Juan Carlos Requejo Alemán, Jesús Eloy Barrientos Ruiz, Carlos Alberto Zegarra Sánchez, José Montalva de Falla, Alberto Díaz Alfaro, Edith Bautista.",
+      "campo_sugerido": null,
+      "motivo": "Nombres de autoridades mencionados en la narrativa sin compromiso asociado."
+    },
+    {
+      "texto": "Se mencionan dirigentes y representantes: Selene Mundini, Mario Reinoso, Roxana Alanoca, Eloy Campos Aliaga, Carlos Ramírez, Miguel Arones, Freddy Quispe Salazar, Rosa Ayala, Timoteo Querevalu, Erko Ruiz, Juan Cherre, Dimas Ramos, Washington Espinoza, Verónica Uchuya Correa, Hilton Guerrero, Juan Carlos Reyes, Pedro Donayre Pérez, Carlos de la Cruz, Fernando Elías Paredes, Luis Felipe Benito, Santos López Ruiz, José Enrique Cachique Díaz, Luis Díaz, Mackenzie Contreras, César More, Javier Alarcón Carlos, Edith Ramos Márquez, Ruth Vasconzuelos, Marco Salazar, Jenny Pizarro, Rosa Cavero, Héctor Manuel Ramírez, Manuel Barrientos Valenzuela.",
+      "campo_sugerido": null,
+      "motivo": "Nombres de dirigentes mencionados en la narrativa sin compromiso asociado."
+    },
+    {
+      "texto": "Se menciona el D.S. N.° 097-2026.",
+      "campo_sugerido": null,
+      "motivo": "Referencia normativa mencionada en la narrativa sin compromiso asociado."
+    },
+    {
+      "texto": "Se menciona el Anexo 1 con lista de asistentes (117 personas) y el Anexo 2 con panel fotográfico.",
+      "campo_sugerido": null,
+      "motivo": "Anexos mencionados en la narrativa sin compromiso asociado."
+    }
+  ],
+  "advertencias": [
+    "La relatoría indica que los compromisos C1 a C4 fueron asumidos verbalmente durante la reunión por el Señor Ministro de la Producción y el Viceministro de Pesca y Acuicultura.",
+    "La sección analítica (VI) consolida 36 demandas registradas; no todas ellas constituyen compromisos asumidos por las autoridades, por lo que no se incluyeron como compromisos.",
+    "Algunos compromisos adicionales fueron identificados en la narrativa de las intervenciones del Ministro, el Viceministro y el diputado, y se incluyeron con confianza media cuando no estaban en la tabla IV.",
+    "No se identificaron cadencias periódicas explícitas (mensual/diaria) en el documento; los plazos únicos se registraron como fecha_vencimiento cuando correspondía.",
+    "El documento no especifica fechas de inicio para los compromisos.",
+    "El documento no especifica montos ni plazos para la mayoría de los compromisos de la tabla IV."
+  ],
+  "errores_validacion": [],
+  "meta": {
+    "modelo": "deepseek/deepseek-v4.1-flash-1214",
+    "provider": "PrimaLabs",
+    "usage": {
+      "prompt_tokens": 21006,
+      "completion_tokens": 12907,
+      "total_tokens": 33913,
+      "cost": 0.002314298,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 20992,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.002314298,
+        "upstream_inference_prompt_cost": 0.000378248,
+        "upstream_inference_completions_cost": 0.00193605
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    },
+    "id": "gen-1798685423-jL2iZtUXBnOfLcNcTavs"
+  },
+  "campos_solo_usuario": [
+    "unidad_responsable_id",
+    "caso_id",
+    "reunion_id",
+    "mesa_id",
+    "documento_origen_id",
+    "alcance_id",
+    "tematica_id",
+    "demanda_id",
+    "punto_focal_usuario_id",
+    "documento_fuente_id",
+    "estado_seguimiento_id"
+  ],
+  "campos_no_llenar": [
+    "id",
+    "codigo_compromiso",
+    "estado_id",
+    "creado_en",
+    "actualizado_en",
+    "creado_por",
+    "version",
+    "es_legado",
+    "anulado_en",
+    "region_id",
+    "priorizado_origen",
+    "ia_extraccion_id",
+    "ia_campos_aprobados"
+  ],
+  "generado_en": "2026-12-30T21:51:00"
+}

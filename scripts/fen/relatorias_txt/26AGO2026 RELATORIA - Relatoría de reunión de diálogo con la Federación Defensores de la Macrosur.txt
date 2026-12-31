@@ -1,0 +1,549 @@
+# Fuente: 26AGO2026 RELATORIA - Relatoría de reunión de diálogo con la Federación Defensores de la Macrosur.pdf
+# Fecha: 2026-08-26
+# Páginas: 16
+# Caracteres: 34987
+
+--- página 1 ---
+OFICINA DE ARTICULACIÓN INTERGUBERNAMENTAL Y
+PREVENCIÓN DE CONFLICTOS SOCIALES
+RELATORÍA
+REUNIÓN DE DIÁLOGO CON LA FEDERACIÓN DEFENSORES DE LA MACROSUR
+I. DATOS GENERALES
+Fecha: 26 de agosto de 2026
+Lugar: distrito de Mollendo, Provincia de Islay, Arequipa.
+Espacio / marco de reunión: Mesa de trabajo.
+Convocante: Ministerio de la Producción.
+I. CONSIDERACIONES METODOLÓGICAS
+La presente relatoría se elaboró a partir de la transcripción del audio de la reunión, organizados
+en bloques secuenciales, complementada con notas in situ tomadas durante la sesión. La
+información se estructuró siguiendo el orden cronológico de las intervenciones, identificando a
+los participantes por nombre y cargo cuando fue posible. Las ideas registradas en formato de
+viñetas reflejan las posiciones expresadas por los propios actores, siguiendo el enfoque de
+fidelidad discursiva; algunas atribuciones pueden contener imprecisiones menores propias de
+la dinámica oral de la reunión. Se recomienda que el presente documento sea empleado como
+insumo de uso interno.
+II. OBJETIVO DE LA REUNIÓN
+Sesión de diálogo convocada por el Ministerio de la Producción (PRODUCE), encabezada por el Ministro,
+con la Federación de Defensores de la MACROSUR y dirigentes de la pesca artesanal, en continuidad de
+las visitas a las caletas de la región sur. El propósito principal fue recoger directamente las demandas
+del sector y presentar el balance y la hoja de ruta de la gestión, abordando: (i) gestión, recursos e
+investigación del IMARPE; (ii) ordenamiento pesquero y resoluciones de cuotas; (iii) artes selectivos y
+competencia entre flotas; (iv) fiscalización y control; (v) protección frente a la flota extranjera; (vi)
+infraestructura de desembarcaderos; y (vii) medidas frente al fenómeno del niño.
+III. PARTICIPANTES
+Por el Ministerio de la Producción y entidades técnicas
+# Nombre completo Cargo Dirección / Institución
+1 Juan Carlos Requejo Ministro de la Producción PRODUCE
+2 Eloy Barrientos Viceministro de Pesca y Acuicultura PRODUCE
+3 Alberto Díaz Alfaro Director General DGPA - PRODUCE
+4 Guillermo Fustamante Director General DGSFS-PA - PRODUCE
+5 Edith Bautista Directora OAIPCS – PRODUCE
+Por gremios, organizaciones y otros actores: Se adjunta lista de asistentes en el Anexo 1.
+IV. COMPROMISOS
+A continuación, los compromisos asumidos verbalmente durante la reunión, por el Señor Ministro de la
+Producción y el Viceministro de Pesca y Acuicultura. Cada uno se identifica con código C# para referencia
+cruzada.
+1
+
+--- página 2 ---
+OFICINA DE ARTICULACIÓN INTERGUBERNAMENTAL Y
+PREVENCIÓN DE CONFLICTOS SOCIALES
+N° Compromiso Responsable
+C1 Trabajar en la fórmula de la cuota diferenciada para la flota artesanal DGPARPA / DGPA
+del sur, como mecanismo de ordenamiento pesquero orientado a
+superar la carrera olímpica y avanzar hacia cuotas individuales.
+C2 Evaluar y definir con el equipo técnico el complemento reglamentario DGPARPA / DGPA
+pendiente de la Ley N° 31749 —incluida la separación entre la flota
+artesanal y las flotas cuasi industriales—, informando oportunamente
+cualquier impedimento legal para su implementación.
+C3 Gestionar las partidas de inversión para la mejora y modernización de PRODUCE/
+los desembarcaderos pesqueros artesanales (DPA). FONDEPES
+C4 Impulsar acciones de mitigación frente al fenómeno del niño, incluyendo PRODUCE
+el subsidio de combustibles, el seguro paramétrico cofinanciado
+gestionados ante el MEF, y la canalización de alternativas de empleo
+temporal en articulación con el sector Trabajo y los gremios
+agroindustriales.
+C5 Revisar los expedientes que documenten los impactos de las ventanas PRODUCE/
+de penetración de la flota industrial, respetando el marco DVPA
+correspondiente ante nuevos ingresos.
+C6 Implementar una fiscalización estratégica y transparente que acompañe DGSFS
+al pescador formal y actúe con firmeza frente a la pesca ilegal y las
+prácticas fraudulentas.
+C7 Evaluar, en coordinación con el IMARPE y el equipo de pesca artesanal, DGPARPA / DGPA
+el tratamiento diferenciado de los artes de pesca selectivos (cortina, / IMARPE
+pirulo).
+C8 Evaluar la ampliación de la lista de especies habilitadas bajo el régimen DGPARPA
+de pesca de oportunidad, incorporando las presentes en la zona sur.
+C9 Trabajar alternativas de menor costo que sustituyan el actual sistema de DGSFS-PA /
+seguimiento satelital. DGPARPA
+C10 Convocar una mesa técnica interinstitucional, con el sector privado, el PRODUCE
+MINAM y el MINEM, para la sostenibilidad de la pesca del camarón.
+C11 Retornar en un plazo de 45 días para rendir cuentas sobre avances. PRODUCE
+V. DESARROLLO DE LA REUNIÓN
+APERTURA Y BALANCE DE LA GESTIÓN
+Edith Bautista León | Directora de la OAIPCS – PRODUCE
+• Enmarcó la jornada dentro de la ruta de reactivación pesquera y de la serie de visitas del Ministro
+a los puertos, y estableció las reglas de la sesión: intervenciones ordenadas por lista de oradores,
+con identificación de nombre y organización, en clave de diálogo y sin personalizar, precisando
+que tras la palabra de los presidentes se abordaría la agenda de diez puntos.
+Juan Carlos Requejo | Ministro de la Producción – PRODUCE
+• Presentó el balance de sus primeros 28 días de gestión, señalando que su prioridad fue recorrer
+los puertos (Pucusana, Pisco, Tumbes, Paita, norte de Piura, Ilo y Matarani) para constatar in situ
+2
+
+--- página 3 ---
+OFICINA DE ARTICULACIÓN INTERGUBERNAMENTAL Y
+PREVENCIÓN DE CONFLICTOS SOCIALES
+la situación del sector, y precisó que la visita a Mollendo estaba prevista una semana antes y se
+postergó por la interrupción de vuelos.
+• Indicó haber encontrado el sector detenido por disposiciones administrativas de cumplimiento
+de cuotas y reportó las medidas ya adoptadas: adelanto de la temporada del perico, resolución
+del bonito, resolución de pesca de oportunidad, cierre de la temporada de anchoveta norte-
+centro por desove y conclusión de la exploración del calamar gigante.
+• Informó la declaratoria de emergencia del sector pesca y acuicultura, con activación de
+tratamientos diferenciados ante el sistema financiero (SBS), tributario (SUNAT) y FONDEPES, y
+suspensión temporal de cobros y multas.
+• Sobre infraestructura, constató el estado deficitario generalizado de los DPA, refirió la gestión de
+recursos para mantenimiento —con el caso del Faro Matarani, cuya entrega proyectó hacia
+marzo— y descartó prometer nuevos desembarcaderos en el corto plazo.
+• Anunció el relevo de la conducción de FONDEPES y del IMARPE, con recursos adicionales ya
+aprobados para este último, y planteó la diversificación productiva (turismo, biofertilizantes,
+empleo agroindustrial) como estrategia complementaria frente a la recurrencia del fenómeno
+del niño.
+Alberto Díaz Alfaro | Director General – DGPA, PRODUCE
+• Se presentó ante el auditorio como Director General de Pesca Artesanal.
+Guillermo Fustamante | Director General – DGSFS-PA, PRODUCE
+• Se presentó ante el auditorio como Director General de Supervisión y Fiscalización.
+INTERVENCIONES INICIALES DE LA DIRIGENCIA
+Edgar Jiménez Caipa | Presidente de la Federación de Pescadores Artesanales de la Macrosur
+• Expuso el malestar del sector por la carta de nueve puntos remitida sin respuesta y sostuvo que
+la flota artesanal del sur se ha autorregulado (tope de 6 toneladas de pota por embarcación)
+para cuidar el recurso y los precios, sin respaldo estatal equivalente.
+• Manifestó la reducción progresiva de la cuota del perico para el sur (de un 32% recomendado
+por IMARPE a 26%, luego 21% y este año una cuota global norte-centro-sur) y cuestionó que el
+excedente no declarado del norte se derive a harina.
+• Solicitó una renovación de autoridades en el sector y expresó desconfianza hacia la conducción
+del subsector pesca.
+• Anunció la presencia de los camaroneros del valle de Tambo como pescadores no embarcados
+afectados por una problemática particular.
+Marcos Belisario Luque | Representante de las asociaciones camaroneras del río Tambo
+• Denunció la contaminación del río Tambo por relaves de la actividad minera en la parte alta
+(mina Aruntani) y la consecuente mortandad del camarón, que impide la extracción desde hace
+cuatro o cinco años y afecta a cerca de 800 familias de seis asociaciones.
+• Solicitó la instalación de una mesa técnica en el distrito de Cocachacra, con el equipo del
+Ministerio, para atender la problemática y evitar la desaparición del recurso.
+Marcela Montoya | Presidenta de Pescadores Artesanales Pinteros de Puerto de Morro Sama (Tacna)
+• Trasladó el malestar de la pesca selectiva de la región Tacna y solicitó que el sector cuente con
+funcionarios idóneos para la pesca artesanal.
+Antonio Enrique Torres Álvarez | Representante de la asociación de embarcaciones de motor fuera de
+borda (Ilo)
+• Manifestó desacuerdo con la exigencia del seguimiento satelital para las embarcaciones
+pequeñas (de cero a diez toneladas) y reclamó un trato equitativo frente a la flota del norte.
+Juan Miguel Cervantes Nolasco | Coordinador macrorregional de la Macrosur / Presidente de APERPAR
+• Sostuvo que la falta de reglamentación de la Ley N° 31749 mantiene sin efecto la separación
+entre pesca artesanal y de menor escala, y solicitó una renovación de autoridades en el
+Ministerio.
+3
+
+--- página 4 ---
+OFICINA DE ARTICULACIÓN INTERGUBERNAMENTAL Y
+PREVENCIÓN DE CONFLICTOS SOCIALES
+• Cuestionó la asignación de cuotas de jurel a la flota industrial destinadas a harina y reclamó que
+las embarcaciones de 32,6 m³, por su capacidad, no deberían mantener permiso de pesca
+artesanal.
+PRIMER PUNTO: DECLARATORIA DE LA PESCA ARTESANAL COMO POLÍTICA DE ESTADO Y RESTITUCIÓN
+DEL MINISTERIO DE PESQUERÍA
+Edgar Jiménez Caipa | Presidente de la Federación de la Macrosur (continuación)
+• Solicitó declarar la pesca artesanal como prioridad del Estado para garantizar presupuesto e
+infraestructura, sosteniendo que la ausencia de presencia estatal ha dejado los muelles del sur
+obsoletos y las cuotas inciertas.
+• Pidió, además, evaluar el restablecimiento del Ministerio de Pesquería como entidad
+especializada, ante la percepción de que las normas favorecen al empresariado y a la flota del
+norte.
+• Aclaró, a repregunta del Ministro, que las malas prácticas asociadas a la cortina (blanqueo de
+pescado, transbordo con el cerco) fueron erradicadas por acuerdo de los muelles del sur y ya no
+se realizan.
+José Antonio Díaz | Representante de la pesca selectiva (Tacna)
+• Precisó que la pesca de cortina y pinta del sur ha sido indebidamente asociada a la de cerco, y
+solicitó un tratamiento y espacios de reunión diferenciados para la pesca selectiva.
+Elvis Manuel Tapia Escalante | Presidente de la Asociación Almirante Miguel Grau de Morro Sama
+• Reclamó que el sector cuente con ingenieros pesqueros y no solo con abogados en la conducción
+del Ministerio.
+Juan Miguel Cervantes Nolasco | Coordinador macrorregional de la Macrosur (continuación)
+• Fundamentó la declaratoria como política de Estado en la necesidad de asegurar presupuesto y
+superar la discriminación frente a la flota de mayor escala en el acceso a créditos y equipamiento
+de FONDEPES
+SEGUNDO PUNTO: REGLAMENTACIÓN E IMPLEMENTACIÓN DE LA LEY N° 31749
+Juan Moina Lerma | Presidente de la Federación de Pescadores Artesanales Embarcados y No
+Embarcados Región Tacna
+• Recordó que la Ley N° 31749 fue aprobada por el Congreso hace tres años con un plazo de 60
+días para su reglamentación, incumplido a la fecha, y atribuyó la demora a presiones de distintas
+pesquerías.
+• Denunció el ingreso de la flota "vikinga" (embarcaciones de 40 a más toneladas) que descarga
+corvina y cojinova en el DPA Morro Sama sin control efectivo, pese a las denuncias remitidas con
+evidencia a la Dirección de fiscalización.
+• Sostuvo que la exigencia del control satelital (SISESAT) a embarcaciones pequeñas, con plazo al
+31 de diciembre, es desproporcionada, y planteó que el seguimiento debería exigirse a la flota
+que ingresa al borde costero.
+Elvis Manuel Tapia Escalante | Presidente de la Asociación Almirante Miguel Grau de Morro Sama
+(segunda intervención)
+• Reivindicó las cinco millas como zona reservada a la pesca artesanal selectiva por su rol en la
+reproducción de las especies, y planteó que la pesca selectiva no debería estar sujeta a vedas
+por sus bajos volúmenes destinados al consumo directo.
+• Solicitó la reglamentación y el respeto de las cinco millas.
+Edwin Villajuán | Asociación APARMACEI del Puerto de Quilca
+• Subrayó que la Ley N° 31749 fue aprobada por mayoría en el Congreso y que su reglamentación
+sigue pendiente por presuntas trabas internas, solicitando su promulgación a la brevedad como
+base para ordenar la actividad.
+4
+
+--- página 5 ---
+OFICINA DE ARTICULACIÓN INTERGUBERNAMENTAL Y
+PREVENCIÓN DE CONFLICTOS SOCIALES
+TERCER PUNTO: DISTRIBUCIÓN DIFERENCIADA DE CUOTAS POR ZONA (REGIONALES Y
+MACRORREGIONALES)
+Edgar Jiménez Caipa | Presidente de la Federación de la Macrosur (continuación)
+• Solicitó una cuota del 28% de pota para el sur, administrada regionalmente, y el restablecimiento
+de una cuota diferenciada de perico para el sur.
+• Pidió que el bonito y la pinta de jurel de la pesca selectiva queden fuera de las cuotas de cerco
+y de menor escala, con topes por embarcación fijados mediante Resolución Ministerial (700 a
+800 kg de pirulo y 1,5 toneladas de cortina por salida), como mecanismo de control frente a la
+pesca negra.
+Milward Rodríguez | Secretario de Organización de la Macrosur / Presidente de la Organización de
+Pescadores y Armadores de muelle privado
+• Sostuvo que la autorregulación del sur (topes de 5 a 6 toneladas) buscaba precios justos, y que
+la intervención estatal, al no fijar topes uniformes, permitió a la flota del norte capturas de 30 a
+40 toneladas y el desplome de precios.
+• Reportó que el sur solo capturó cerca del 12-14% de la cuota de pota por su autorregulación y
+demandó una decisión inmediata sobre la cuota diferenciada del 28%, advirtiendo que la
+ausencia de respuesta podría derivar en medidas de fuerza.
+• Indicó, respecto del bonito, la imposibilidad de competir con la flota de mayor escala bajo el
+esquema de carrera olímpica.
+Hunter Arias Linares | Directivo de la Asociación de Pescadores Artesanales Buzos Civiles de Puerto
+Bravo, Morro Sama
+• Solicitó dividir la cuota anual de choro entre las embarcaciones empadronadas para permitir la
+autorregulación por salida.
+• Advirtió el impacto del fenómeno del niño sobre el sector marisquero y pidió que el IMARPE
+realice la transferencia tecnológica al hatchery de FONDEPES en Morro Sama para producir
+semilla y repoblar la zona tras el evento del fenómeno del niño
+Ana Robles | Presidenta de asociación del Puerto de Lomas
+• Reclamó una solución para el hatchery de Lomas —destinado a macroalgas y erizo rojo,
+financiado por el gobierno regional y hoy inoperativo— y su activación con apoyo del IMARPE o la
+universidad ante la inminencia del fenómeno del niño.
+Edwin Aguilar | Asociación de Buzos y Tripulantes de Islay
+• Relató el origen de la autorregulación macrorregional y el quiebre generado por el ingreso de la
+flota "vikinga" del norte, y sostuvo que el sur mantiene su documentación al día a diferencia de
+otras zonas.
+• Cuestionó la modificación de la resolución del bonito, que ubicó a la pesca selectiva después de
+la flota de mayor escala, con perjuicio comercial para el sur.
+Cecilio Zea Calapuja | Representante de la Asociación ASARMAT (muelle privado de Matarani)
+• Solicitó fiscalizar a exportadores e intermediarios por la brecha entre el precio internacional de
+la pota y el pagado al pescador, y un control equivalente al aplicado a la flota artesanal frente a
+otras zonas.
+Orador no identificado | Alturero de pota y tiburón
+• Reiteró que el compromiso del Ministerio, discutido el día previo en Ilo, era pronunciarse a la
+brevedad sobre el seguimiento satelital, y propuso un aplicativo por celular.
+• Solicitó que a las embarcaciones de 10 a 20 toneladas se les considere al menos tres salidas
+mensuales de pota, y advirtió que el seguimiento satelital y el reglamento del tiburón se estarían
+incorporando a todos los ROP (pota, perico, tiburón).
+• Pidió que el subsidio de combustible reconozca el mayor consumo de los altureros (hasta 800-
+1000 galones por salida) frente al esquema del transporte terrestre.
+5
+
+--- página 6 ---
+OFICINA DE ARTICULACIÓN INTERGUBERNAMENTAL Y
+PREVENCIÓN DE CONFLICTOS SOCIALES
+Orador no identificado | Representante de la Macrosur
+• Advirtió que el inicio de la temporada del perico (1 de septiembre) exponía a los pescadores a la
+fiscalización antes de una respuesta del Ministerio, y solicitó congelar la exigencia durante la
+emergencia.
+Orador no identificado | Representante de cortineros
+• Reiteró el pedido de que no haya veda para artes pasivas cortina o pirulo, y solicitó al Ministro
+aclarar sus declaraciones sobre una eventual asignación de especies túnidas a la flota industrial.
+• El Ministro precisó que descartaba el acceso de la flota industrial al bonito o a pesquerías
+artesanales, y que su referencia aludía únicamente a cuotas de atún preexistentes de un número
+reducido de embarcaciones industriales.
+CUARTO PUNTO: FRENO A LA FORMALIZACIÓN INDISCRIMINADA DE EMBARCACIONES
+Edgar Jiménez Caipa | Presidente de la Federación de la Macrosur (continuación)
+• Solicitó que no se autorice ninguna nueva formalización, invocando los informes del IMARPE
+sobre la ausencia de espacio para más esfuerzo pesquero, y alertó sobre la proliferación de
+embarcaciones nuevas amparadas en una norma que solo contemplaba las existentes.
+• Pidió un pronunciamiento claro del Ministro descartando nuevas formalizaciones a nivel nacional
+y el control de las embarcaciones ya construidas al margen de la norma.
+QUINTO PUNTO: MODERNIZACIÓN DE INFRAESTRUCTURA Y TRAZABILIDAD PESQUERA
+Daniel Géldrez | Dirigente de la Asociación La Perla / FECOMAR
+• Reportó el estado deficitario del DPA de Lomas (más de 50 años, sin cámara de refrigeración) y
+la falta de respuesta a los expedientes de demolición y al CUI ante FONDEPES y el gobierno
+regional.
+• Alertó sobre multas impuestas "por costumbre" y detenciones de pescadores fuera de zonas de
+veda por parte de fiscalizadores, con casos documentados con GPS, y cuestionó la actuación
+conjunta de fiscalización en zonas de Arequipa (Tres Hermanas, Marcona).
+Jaime Daniel Castillo Neira | Representante del PRIMA de Pescadoras Artesanales Extractores de
+Mariscos de Puerto de Lomas
+• Alertó que el proyecto de nuevo desembarcadero de Lomas (CUI 2749-6), transferido al gobierno
+regional, corre riesgo de perder vigencia a fin de diciembre por la falta de pago de 9.000 soles
+comprometidos por el gobierno regional, y solicitó la intervención del Ministerio.
+Carlos Quispe Fraquita | Presidente de la Asociación de Organizaciones Nacionales de Morro Sama y
+Vila Vila
+• Sostuvo que la administración de los DPA de Morro Sama y Vila Vila por el gobierno regional ha
+derivado en abandono y ejecución deficiente, y que la reparación en curso proviene de un IOARR
+y no de los ingresos del propio DPA.
+• Denunció un trato desigual de fiscalización (SISESAT) frente a la flota de cerco y solicitó la
+rotación de los fiscalizadores para evitar represalias contra los dirigentes.
+José Antonio León Loza | Representante del DPA de Morro Sama
+• Sostuvo que el DPA de Morro Sama recibió más de 23 millones de soles bajo administración del
+gobierno regional con escasa inversión efectiva, y refirió denuncias por presunta malversación e
+infraestructura deteriorada (techos y pilotes).
+• Planteó que la administración de los DPA vuelva a manos de las organizaciones de pescadores,
+con acompañamiento de FONDEPES.
+Edgar Jiménez Caipa | Presidente de la Federación de la Macrosur (continuación)
+• Solicitó una investigación a la gestión de FONDEPES por el estado de los desembarcaderos del
+sur y el cumplimiento de la norma que reserva la administración de los DPA a las organizaciones
+de pescadores mediante concurso, y no a los gobiernos regionales.
+6
+
+--- página 7 ---
+OFICINA DE ARTICULACIÓN INTERGUBERNAMENTAL Y
+PREVENCIÓN DE CONFLICTOS SOCIALES
+SEXTO PUNTO: RECHAZO AL INGRESO DE LA FLOTA INDUSTRIAL DENTRO DE LAS 5 MILLAS
+Juan Moina Lerma | Presidente de la Federación de Pescadores de la Región Tacna (segunda
+intervención)
+• Rechazó el interés de la industria por ingresar al borde costero y recordó el daño de las ventanas
+de penetración en Tacna (2003) y su cierre logrado en 2013, así como el respaldo del Tribunal
+Constitucional que priorizó la vida humana sobre el comercio.
+• Solicitó proteger las 200 millas y rechazar la Convemar, y precisó que la Macrosur se constituyó
+ante la falta de representación de la FIUPAP.
+Juan Miguel Cervantes Nolasco | Coordinador macrorregional de la Macrosur (continuación)
+• Alertó que un decreto legislativo podría dejar sin efecto la Ley N° 31749 y reabrir la ventana de
+penetración, por lo que insistió en la promulgación de su reglamento.
+• Fundamentó la defensa de las cinco millas en su rol de reproducción de especies marinas y
+planteó, frente a la flota extranjera, la creación de una zona yacente a las 200 millas (referida a
+la dorsal de Nazca).
+SÉPTIMO PUNTO: FORTALECIMIENTO DE LA INVESTIGACIÓN CIENTÍFICA DEL IMARPE
+Edgar Jiménez Caipa | Presidente de la Federación de la Macrosur (continuación)
+• Solicitó que el IMARPE se independice presupuestalmente para garantizar investigación real y
+evitar su dependencia de la empresa privada, y anunció que trasladaría el pedido también al
+Congreso.
+Orador no identificado | Representante del sector acuícola
+• Pidió que la transferencia tecnológica del IMARPE (semilla, larvas, alevines) alcance no solo a
+las concesiones acuícolas, sino a todo el litoral, mediante convenios con FONDEPES y
+universidades.
+OCTAVO PUNTO: PROGRAMA DE EMPLEO TEMPORAL FRENTE AL FENÓMENO DEL NIÑO
+Edgar Jiménez Caipa | Presidente de la Federación de la Macrosur (continuación)
+• Solicitó que, más allá de la declaratoria de emergencia y el apoyo económico, el gobierno central
+canalice, mediante gobiernos regionales y municipalidades, trabajos de mitigación y empleo para
+los pescadores damnificados, dado que el impacto del fenómeno del niño se prolongará.
+Milward Rodríguez | Secretario de Organización de la Macrosur (segunda intervención)
+• Reclamó que la declaratoria de emergencia no contempla subsidio y que las medidas habituales
+(Reactiva) no alcanzan al sector artesanal, y solicitó un plan de contingencia específico frente al
+fenómeno del niño.
+NOVENO PUNTO: PROTECCIÓN FRENTE A LA FLOTA EXTRANJERA
+Ana Doris | Presidenta de asociación (FECOMAR)
+• Observó que la resolución sobre multas por el fenómeno del niño no precisa el periodo
+comprendido y que no existe un plan de contingencia, solicitando una reunión en Lima y una
+respuesta con plazos establecidos.
+• Cuestionó la ausencia del gobierno regional y del IMARPE en la mesa, y protestó sobre la
+actuación de fiscalizadores de Ica en zonas de Arequipa (Lomas) desde 2011, solicitando la
+revisión del expediente 372 y la derogación de la resolución cuestionada.
+Juan Miguel Cervantes Nolasco | Coordinador macrorregional de la Macrosur (continuación)
+• Solicitó que ningún DPA continúe desembarcando pesca destinada a harina y denunció la
+presencia de más de 300 embarcaciones de la flota extranjera (aparentemente china) en el
+límite de las 200 millas, con afectación de los recursos migratorios (pota, perico).
+7
+
+--- página 8 ---
+OFICINA DE ARTICULACIÓN INTERGUBERNAMENTAL Y
+PREVENCIÓN DE CONFLICTOS SOCIALES
+• Reiteró la propuesta de una ley que establezca una zona yacente de 100 millas adicionales para
+proteger el mar territorial y el ciclo reproductivo de las especies.
+Luis Hernando Miranda Corbacho | Pescador cortinero de la región Tacna
+• Planteó la revisión de la veda del recurso Merlín, vigente por más de doce años sin sustento
+técnico, que obliga a descartar volúmenes significativos pese a ser un recurso de consumo
+aprovechado por Ecuador y Chile.
+RESPUESTAS Y CIERRE DEL MINISTRO
+Juan Carlos Requejo | Ministro de la Producción – PRODUCE
+• Reiteró que la gestión llegaba con avances y recapituló las medidas adoptadas, asimismo se
+pronuncio sobre los puntos:
+PRIMER PUNTO: GESTIÓN, RECURSOS E INVESTIGACIÓN DEL IMARPE
+• Explicó que, antes de emitir resoluciones, se priorizó designar una nueva conducción del IMARPE
+con personal de experiencia (presidencia encargada y dirección científica), como condición para
+sustentar técnicamente las decisiones y evitar actos sin respaldo científico.
+• Indicó que el IMARPE no cuenta con los recursos necesarios, dado que los ingresos por derechos
+de pesca dejaron de asignársele, y se comprometió a plantear su restitución a partir de marzo.
+• Informó que se gestionaron y autorizaron recursos para el IMARPE, así como partidas para los
+DPA, y que continuaría insistiendo por el presupuesto de investigación pese a la restricción fiscal
+(caja corta, fenómeno del niño y pensiones no previstas).
+SEGUNDO PUNTO: ORDENAMIENTO PESQUERO Y RECONOCIMIENTO DE LA PESCA ARTESANAL
+ORDENADA
+• Detalló las medidas de ordenamiento adoptadas: el adelanto de la temporada del perico, la
+resolución de pesca de oportunidad para más de cuarenta especies —cuya lista se mantendría
+abierta a ampliación para incorporar las presentes en la zona sur— y la próxima resolución del
+calamar gigante.
+• Tomó nota de los argumentos sobre el aprovechamiento desigual del perico entre las flotas del
+norte y del sur, considerando como un tema válido a tomar en cuenta.
+• Indicó que la resolución del bonito registró el reclamo sobre la falta de una cuota y de un
+ordenamiento adecuado, precisando que las normas emitidas podían seguir optimizándose.
+• Sobre el ordenamiento y la autorregulación de la flota artesanal del sur —que habría capturado
+solo el 13% de su cuota—, indicó que verificará dicho dato y a mejorar la gestión del calamar.
+• Informó que, verificado el desove, se cerró de inmediato la temporada de anchoveta,
+reafirmando que la principal obligación del IMARPE es la observación permanente del recurso.
+TERCER PUNTO: REGLAMENTACIÓN DE LA LEY N° 31749 Y SEPARACIÓN DE FLOTAS
+• Afirmó que corresponde reglamentar la Ley N° 31749 y que, existiendo una norma preliminar,
+definiría con el equipo el complemento pendiente en el corto plazo, informando oportunamente
+cualquier impedimento legal.
+• Coincidió con el espíritu de la norma respecto a la separación de flotas, señalando que las
+embarcaciones cuasi industriales deben recibir un tratamiento diferenciado de menor escala.
+CUARTO PUNTO: ARTES DE PESCA SELECTIVOS Y TRATAMIENTO DIFERENCIADO
+• Sostuvo que los artes realmente selectivos —como la cortina o pirulo— deben tener un
+tratamiento diferenciado, condicionando cualquier definición a una coordinación previa con el
+IMARPE y el equipo de pesca artesanal.
+• Advirtió que dicho tratamiento no podía servir para prácticas fraudulentas, como la asociación
+de la cortina con el cerco para realizar transbordos, por lo que debía definirse la estrategia de
+implementación.
+8
+
+--- página 9 ---
+OFICINA DE ARTICULACIÓN INTERGUBERNAMENTAL Y
+PREVENCIÓN DE CONFLICTOS SOCIALES
+QUINTO PUNTO: DISTRIBUCIÓN DE CUOTAS Y CUOTA DIFERENCIADA
+• Manifestó su rechazo a las carreras olímpicas por el daño que generan y respaldó el
+establecimiento de cuotas, señalando su intención de avanzar aceleradamente hacia cuotas
+individuales.
+• Señaló la necesidad de una cuota diferenciada y de un trato distinto para la flota que acredite
+buenas prácticas.
+SEXTO PUNTO: FORMALIZACIÓN Y ORDENAMIENTO DEL ESFUERZO PESQUERO
+• Coincidió con frenar la formalización indiscriminada, sustentado en informes del IMARPE que
+advierten que la pesca artesanal no admite mayor esfuerzo, precisando que no habría espacio
+para formalizaciones no debidamente sustentadas.
+SÉPTIMO PUNTO: INFRAESTRUCTURA DE DESEMBARCADEROS (DPA Y FONDEPES)
+• Sobre el estado de los DPA descartó prometer su reconstrucción en el corto plazo; informó que
+se solicitaron partidas de inversión para evitar su mayor deterioro.
+• Vinculó la modernización de los desembarcaderos con un encargo prioritario de la Presidencia y
+atribuyó parte del déficit a la gestión de FONDEPES —recientemente relevada— y a la
+administración de gobiernos regionales y asociaciones.
+OCTAVO PUNTO: VENTANAS DE PENETRACIÓN DE LA FLOTA INDUSTRIAL
+• Señaló que, de existir expedientes que documenten el daño ocasionado por la penetración de la
+flota industrial, se respetaría el marco correspondiente y no se habilitaría dicho ingreso.
+NOVENO PUNTO: PROTECCIÓN FRENTE A LA FLOTA EXTRANJERA Y COSTO DEL CONTROL SATELITAL
+• Informó sobre el funcionamiento del centro de control satelital, con monitoreo permanente
+(24x7) y una zona de amortiguamiento de 20 millas adyacentes a las 200 millas, así como sobre
+la articulación regional con Chile y Ecuador —con apoyo de Estados Unidos— para establecer una
+cuota de pesca de calamar en el Pacífico.
+• Sobre el SISESAT planteó como tarea sustituirlo por una alternativa más económica antes del
+plazo previsto.
+DÉCIMO PUNTO: FISCALIZACIÓN
+• Presentó al nuevo responsable de la dirección de fiscalización, Guillermo Fustamante, y planteó
+un enfoque de fiscalización estratégica, transparente y razonable, orientado a acompañar al
+pescador formal antes que a privilegiar la sanción.
+• Precisó firmeza para las embarcaciones que incurren en prácticas fraudulentas, y ofreció un
+canal directo con la dirección general para reportar cualquier posible arbitrariedad, bajo un
+principio de confianza recíproca.
+UNDÉCIMO PUNTO: MEDIDAS FRENTE AL FENÓMENO DEL NIÑO
+• Informó que se tramita ante el MEF un expediente de subsidio de combustibles para las flotas
+afectadas por el fenómeno del niño, así como un seguro paramétrico cofinanciado por el Estado
+de activación automática ante determinados criterios.
+• Señaló que se buscan alternativas de empleo temporal, con reuniones avanzadas con el sector
+Trabajo y demanda de personal de los gremios agroindustriales, para canalizar oportunidades
+hacia el sector según convenga regionalmente.
+DUODÉCIMO PUNTO: PESCA DE CAMARÓN Y OTROS RECURSOS
+• Recogió el pedido de una mesa técnica para la pesca del camarón y se comprometió a convocar
+a los actores pertinentes para asegurar su sostenibilidad, señalando estar al lado de los
+pescadores frente a los agentes contaminantes.
+• Mencionó, además, reuniones pendientes con el subsector de macroalgas por su problemática
+particular.
+9
+
+--- página 10 ---
+OFICINA DE ARTICULACIÓN INTERGUBERNAMENTAL Y
+PREVENCIÓN DE CONFLICTOS SOCIALES
+Jesús Eloy Barrientos | Viceministro de Pesca y Acuicultura – PRODUCE
+• Señaló como primera meta la reactivación de la pota, con la exploración del calamar gigante
+concluida ese día y el objetivo de emitir la resolución hacia el viernes para reiniciar la actividad,
+y anunció una primera reunión con plantas de congelado del norte para atender el problema de
+precios.
+• Indicó que las primeras medidas de las siguientes dos semanas se orientarían a ver las cuotas
+de pota y bonito, y luego el perico, y explicó los ajustes previos en el ordenamiento del bonito
+para evitar el agotamiento acelerado por la flota de cerco.
+VI. SECCIÓN ANALÍTICA
+Demandas registradas durante la sesión
+A continuación, se consolidan las demandas planteadas por los oradores y participantes durante la
+reunión del 26 de agosto de 2026, derivadas directamente de sus intervenciones.
+N° Demanda
+D1 Asignación de una cuota diferenciada de pota del 28% para la macrorregión sur, de
+administración regional
+D2 Cuota diferenciada de perico para el sur (Arequipa, Moquegua y Tacna)
+D3 Exclusión del bonito y la pinta de jurel (artes selectivos) de las cuotas de cerco y de menor
+escala, con topes por embarcación fijados por RM (700–800 kg de pirulo y 1,5 t de cortina
+por salida)
+D4 Consideración de al menos tres salidas mensuales de pota para la flota alturera (10–20 t)
+D5 Ampliación de la lista de especies habilitadas para la pesca de oportunidad en la zona sur
+D6 Revisión de la veda del recurso Merlín por falta de sustento técnico actualizado
+D7 División de la cuota anual de choro entre las embarcaciones empadronadas
+D8 Reglamentación e implementación de la Ley N° 31749 (separación de flotas)
+D9 Freno a la formalización indiscriminada de embarcaciones (SIFORPA)
+D10 Restablecimiento del Ministerio de Pesquería
+D11 Reconocimiento de la pesca artesanal como política de Estado
+D12 Sustitución del sistema de seguimiento satelital (SISESAT) por una alternativa de menor
+costo (p. ej., aplicativo móvil)
+D13 No exigencia del seguimiento satelital a la flota de menor escala, con su aplicación a la flota
+que ingresa al borde costero, y suspensión durante la emergencia
+D14 Rechazo al ingreso de la flota industrial (ventanas de penetración) dentro de las cinco
+millas, por su afectación a los procesos reproductivos del borde costero
+D15 Protección frente a la flota extranjera, con creación de una zona yacente adicional a las 200
+millas
+D16 Prohibición de que los DPA continúen desembarcando pesca destinada a harina
+D17 Modernización y mantenimiento de los DPA e infraestructura pesquera del sur
+D18 Revisión de la gestión de los DPA y retorno de su administración a las organizaciones de
+pescadores
+D19 Exigencia al gobierno regional de Arequipa del pago pendiente de 9.000 soles que preserva
+la vigencia del proyecto de nuevo desembarcadero de Lomas (CUI 2749-6)
+D20 Cese de multas y detenciones fuera de zonas de veda y rotación de los fiscalizadores
+D21 Revisión de los expedientes sancionadores y procesos abiertos contra pescadores
+artesanales
+D22 Fiscalización efectiva a la flota de mayor escala y a la pesca negra
+D23 Fiscalización a exportadores e intermediarios por la brecha entre el precio internacional y el
+pagado al pescador por la pota
+D24 Programas de empleo temporal para afectados por el fenómeno del niño, canalizados vía
+gobiernos regionales y municipalidades
+D25 Subsidio de combustible diferenciado según el mayor consumo de la flota alturera.
+10
+
+--- página 11 ---
+OFICINA DE ARTICULACIÓN INTERGUBERNAMENTAL Y
+PREVENCIÓN DE CONFLICTOS SOCIALES
+N° Demanda
+D26 Plan de contingencia específico para el sector marisquero
+D27 Transferencia tecnológica del IMARPE a los hatcheries de FONDEPES (Morro Sama) y
+activación del hatchery de Lomas para repoblamiento
+D28 Fortalecimiento e independencia presupuestal del IMARPE
+D29 Mesa técnica en Cocachacra para atender la contaminación del río Tambo y la
+sostenibilidad de la pesca de camarón
+VII. ANEXOS
+Anexo 1. Lista de asistentes
+11
+
+--- página 12 ---
+OFICINA DE ARTICULACIÓN INTERGUBERNAMENTAL Y
+PREVENCIÓN DE CONFLICTOS SOCIALES
+12
+
+--- página 13 ---
+OFICINA DE ARTICULACIÓN INTERGUBERNAMENTAL Y
+PREVENCIÓN DE CONFLICTOS SOCIALES
+13
+
+--- página 14 ---
+OFICINA DE ARTICULACIÓN INTERGUBERNAMENTAL Y
+PREVENCIÓN DE CONFLICTOS SOCIALES
+14
+
+--- página 15 ---
+OFICINA DE ARTICULACIÓN INTERGUBERNAMENTAL Y
+PREVENCIÓN DE CONFLICTOS SOCIALES
+15
+
+--- página 16 ---
+OFICINA DE ARTICULACIÓN INTERGUBERNAMENTAL Y
+PREVENCIÓN DE CONFLICTOS SOCIALES
+Anexo 2. Panel fotográfico
+16

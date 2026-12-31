@@ -1,0 +1,184 @@
+[
+  {
+    "archivo": "01ABR2026 AM REUNIÓN FIUPAP 1 DE ABRIL.pdf",
+    "fecha": "2026-04-01",
+    "incluido": false,
+    "motivo": "anterior_a_2026-08-01"
+  },
+  {
+    "archivo": "04SET2026 RELATORIA - Relatoría de reunión con la Federación Macrosur.pdf",
+    "fecha": "2026-09-04",
+    "incluido": true,
+    "paginas": 33,
+    "caracteres": 102551,
+    "txt": "scripts/fen/relatorias_txt/04SET2026 RELATORIA - Relatoría de reunión con la Federación Macrosur.txt"
+  },
+  {
+    "archivo": "06AGO2026 RELATORIA OSPAS PUCUSANA .pdf",
+    "fecha": "2026-08-06",
+    "incluido": true,
+    "paginas": 17,
+    "caracteres": 40046,
+    "txt": "scripts/fen/relatorias_txt/06AGO2026 RELATORIA OSPAS PUCUSANA .txt"
+  },
+  {
+    "archivo": "07MAY2026 RELATORIA_LOS ORGANOS.pdf",
+    "fecha": "2026-05-07",
+    "incluido": false,
+    "motivo": "anterior_a_2026-08-01"
+  },
+  {
+    "archivo": "09JUL2026 AM REUNIÓN RECURSO POTA MOLLENDO.pdf",
+    "fecha": "2026-07-09",
+    "incluido": false,
+    "motivo": "anterior_a_2026-08-01"
+  },
+  {
+    "archivo": "10JUN2026 AAHH 15 DE ENERO Y COMUNIDAD CAMPESINA DE CHILCA_RVEBL.docx.pdf",
+    "fecha": "2026-06-10",
+    "incluido": false,
+    "motivo": "anterior_a_2026-08-01"
+  },
+  {
+    "archivo": "10JUN2026 AM REUNIÓN RECURSO BONITO _RVEBL.pdf",
+    "fecha": "2026-06-10",
+    "incluido": false,
+    "motivo": "anterior_a_2026-08-01"
+  },
+  {
+    "archivo": "11AGO2026 RELATORIA PISCO REUNIÓN CON FIUPAP.pdf",
+    "fecha": "2026-08-11",
+    "incluido": true,
+    "paginas": 20,
+    "caracteres": 61484,
+    "txt": "scripts/fen/relatorias_txt/11AGO2026 RELATORIA PISCO REUNIÓN CON FIUPAP.txt"
+  },
+  {
+    "archivo": "11MAY2026 RELATORIA_REUNIÓN TIBURON.pdf",
+    "fecha": "2026-05-11",
+    "incluido": false,
+    "motivo": "anterior_a_2026-08-01"
+  },
+  {
+    "archivo": "12MAY2026 RELATORIA MOBULA_v2.docx.pdf",
+    "fecha": "2026-05-12",
+    "incluido": false,
+    "motivo": "anterior_a_2026-08-01"
+  },
+  {
+    "archivo": "14JUN2026 AM REUNIÓN MACROSUR CON MINISTRO Y COONGRESISTA LIMACHI.pdf",
+    "fecha": "2026-06-14",
+    "incluido": false,
+    "motivo": "anterior_a_2026-08-01"
+  },
+  {
+    "archivo": "15AGO2026 RELATORIA PIURA.pdf",
+    "fecha": "2026-08-15",
+    "incluido": true,
+    "paginas": 23,
+    "caracteres": 57477,
+    "txt": "scripts/fen/relatorias_txt/15AGO2026 RELATORIA PIURA.txt"
+  },
+  {
+    "archivo": "16OCT2026 RELATORIA INSTALACIÓN GT CERCO.pdf",
+    "fecha": "2026-10-16",
+    "incluido": false,
+    "motivo": "grupo_de_trabajo"
+  },
+  {
+    "archivo": "17SET2026 RELATORIA - Relatoría de reunión Artes Selectivas y Cerco del Sur..pdf",
+    "fecha": "2026-09-17",
+    "incluido": true,
+    "paginas": 27,
+    "caracteres": 46279,
+    "txt": "scripts/fen/relatorias_txt/17SET2026 RELATORIA - Relatoría de reunión Artes Selectivas y Cerco del Sur..txt"
+  },
+  {
+    "archivo": "18JUN2026 AM X PLENARIA PATAZ.pdf",
+    "fecha": "2026-06-18",
+    "incluido": false,
+    "motivo": "anterior_a_2026-08-01"
+  },
+  {
+    "archivo": "21SET2026 RELATORIA REUNIÓN POTA PIURA.pdf",
+    "fecha": "2026-09-21",
+    "incluido": true,
+    "paginas": 17,
+    "caracteres": 56601,
+    "txt": "scripts/fen/relatorias_txt/21SET2026 RELATORIA REUNIÓN POTA PIURA.txt"
+  },
+  {
+    "archivo": "22JUL2026 RELATORIA REUNIÓN FENOMENO DEL NIÑO Y OSPAS.pdf",
+    "fecha": "2026-07-22",
+    "incluido": false,
+    "motivo": "anterior_a_2026-08-01"
+  },
+  {
+    "archivo": "24SET2026 AM REUNION CON ASOC. CAMARONEROS COCACHACRA .pdf",
+    "fecha": "2026-09-24",
+    "incluido": true,
+    "paginas": 12,
+    "caracteres": 6583,
+    "txt": "scripts/fen/relatorias_txt/24SET2026 AM REUNION CON ASOC. CAMARONEROS COCACHACRA .txt"
+  },
+  {
+    "archivo": "25AGO2026 RELATORIA - Relatoría de reunión de diálogo con organizaciones de pescadores artesanales de Arequipa, Moquegua y Tacna.pdf",
+    "fecha": "2026-08-25",
+    "incluido": true,
+    "paginas": 22,
+    "caracteres": 68870,
+    "txt": "scripts/fen/relatorias_txt/25AGO2026 RELATORIA - Relatoría de reunión de diálogo con organizaciones de pescadores artesanales de Arequipa, Moquegua y Tacna.txt"
+  },
+  {
+    "archivo": "25SET2026 SISTEMATIZACIÓN HUMBOLDT II.pdf",
+    "fecha": "2026-09-25",
+    "incluido": true,
+    "paginas": 25,
+    "caracteres": 80861,
+    "txt": "scripts/fen/relatorias_txt/25SET2026 SISTEMATIZACIÓN HUMBOLDT II.txt"
+  },
+  {
+    "archivo": "26AGO2026 RELATORIA - Relatoría de reunión de diálogo con la Federación Defensores de la Macrosur.pdf",
+    "fecha": "2026-08-26",
+    "incluido": true,
+    "paginas": 16,
+    "caracteres": 34987,
+    "txt": "scripts/fen/relatorias_txt/26AGO2026 RELATORIA - Relatoría de reunión de diálogo con la Federación Defensores de la Macrosur.txt"
+  },
+  {
+    "archivo": "27MAY2026 AM REUNIÓN RECURSO BONITO_RVEBL (1).pdf",
+    "fecha": "2026-05-27",
+    "incluido": false,
+    "motivo": "anterior_a_2026-08-01"
+  },
+  {
+    "archivo": "27MAY2026 AM Reunión con FIUPAP.pdf",
+    "fecha": "2026-05-27",
+    "incluido": false,
+    "motivo": "anterior_a_2026-08-01"
+  },
+  {
+    "archivo": "28ABR2026 RELATORIA REUNIÓN ANCHOVETA.pdf",
+    "fecha": "2026-04-28",
+    "incluido": false,
+    "motivo": "anterior_a_2026-08-01"
+  },
+  {
+    "archivo": "28MAY2026 - AM reunión con pescadores por tema Bonito.docx.pdf",
+    "fecha": "2026-05-28",
+    "incluido": false,
+    "motivo": "anterior_a_2026-08-01"
+  },
+  {
+    "archivo": "29OCT2026 AM III SESION GRUPO DE TRABAJO POTA .pdf",
+    "fecha": "2026-10-29",
+    "incluido": false,
+    "motivo": "grupo_de_trabajo"
+  },
+  {
+    "archivo": "30ABRIL2026 AM REUNIÓN MATARANI MACROSUR.pdf",
+    "fecha": null,
+    "incluido": false,
+    "motivo": "sin_fecha_en_nombre"
+  }
+]

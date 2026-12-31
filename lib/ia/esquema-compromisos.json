@@ -1,0 +1,270 @@
+{
+  "name": "extraccion_compromisos_relatoria",
+  "strict": true,
+  "schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["documento", "compromisos", "campos_no_parseados", "advertencias"],
+    "properties": {
+      "documento": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "titulo",
+          "fecha_reunion",
+          "tipo_documento",
+          "lugar",
+          "organizaciones_mencionadas",
+          "autoridades_mencionadas"
+        ],
+        "properties": {
+          "titulo": { "type": ["string", "null"] },
+          "fecha_reunion": { "type": ["string", "null"] },
+          "tipo_documento": {
+            "type": ["string", "null"],
+            "enum": ["relatoria", "ayuda_memoria", "oficio", "acta", "otro", null]
+          },
+          "lugar": { "type": ["string", "null"] },
+          "organizaciones_mencionadas": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "autoridades_mencionadas": {
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        }
+      },
+      "compromisos": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "clase",
+            "accion_compromiso",
+            "titulo",
+            "descripcion_inicial",
+            "fecha_inicio",
+            "fecha_vencimiento",
+            "tipo_compromiso",
+            "cadencia_meses",
+            "cadencia_dias",
+            "nivel_gobierno",
+            "estado_seguimiento",
+            "clasificacion_alcance",
+            "formal_verbal",
+            "madurez_probatoria",
+            "clima_social",
+            "fuente_tipo",
+            "respaldo_directivo",
+            "riesgo_recurrencia",
+            "expectativa_confianza",
+            "percepcion_actores",
+            "legitimidad_territorial",
+            "atiende_brecha_genero",
+            "asumido_ministro",
+            "priorizado",
+            "clima_social_nota",
+            "fuente_actualizacion",
+            "causa_raiz",
+            "medida_preventiva",
+            "resultados_intangibles",
+            "evidencia_recepcion_social",
+            "percepcion_actores_nota",
+            "punto_focal_texto",
+            "requerimiento_oficio",
+            "requerimiento_fecha",
+            "requerimiento_destinatario",
+            "proxima_revision_recurrencia",
+            "evidencia_cumplimiento_uri",
+            "criterios_smart",
+            "unidad_responsable_texto",
+            "caso_texto",
+            "reunion_texto",
+            "mesa_texto",
+            "documento_fuente_texto",
+            "origen",
+            "campos_inferidos",
+            "cita",
+            "confianza",
+            "notas"
+          ],
+          "properties": {
+            "clase": {
+              "type": "string",
+              "enum": ["compromiso", "accion_sensible", "multisectorial"]
+            },
+            "accion_compromiso": { "type": "string" },
+            "titulo": { "type": ["string", "null"] },
+            "descripcion_inicial": { "type": ["string", "null"] },
+            "fecha_inicio": { "type": ["string", "null"] },
+            "fecha_vencimiento": { "type": ["string", "null"] },
+            "tipo_compromiso": {
+              "type": ["string", "null"],
+              "enum": [
+                "Articulación y gestión",
+                "Regulación y normativa",
+                "Proyectos e intervenciones",
+                null
+              ]
+            },
+            "cadencia_meses": {
+              "type": ["integer", "null"],
+              "minimum": 1,
+              "maximum": 10
+            },
+            "cadencia_dias": {
+              "type": ["integer", "null"],
+              "minimum": 1,
+              "maximum": 21
+            },
+            "nivel_gobierno": {
+              "type": ["string", "null"],
+              "enum": [
+                "Nacional",
+                "Regional",
+                "Local",
+                "Empresa",
+                "Sociedad_Civil",
+                null
+              ]
+            },
+            "estado_seguimiento": {
+              "type": ["string", "null"],
+              "enum": [
+                "sin_informacion",
+                "en_proceso",
+                "incumplido",
+                "cumplido",
+                "desestimado",
+                null
+              ]
+            },
+            "clasificacion_alcance": {
+              "type": ["string", "null"],
+              "enum": [
+                "progresivo_parcial",
+                "entendimiento_operativo",
+                "condicionado",
+                null
+              ]
+            },
+            "formal_verbal": {
+              "type": ["string", "null"],
+              "enum": ["formal", "verbal", null]
+            },
+            "madurez_probatoria": {
+              "type": ["string", "null"],
+              "enum": ["verbal", "borrador", "con_evidencia", null]
+            },
+            "clima_social": {
+              "type": ["string", "null"],
+              "enum": ["alineado", "tension_latente", "cuestionado", null]
+            },
+            "fuente_tipo": {
+              "type": ["string", "null"],
+              "enum": ["relatoria", "ayuda_memoria", "oficio", "acta", "otro", null]
+            },
+            "respaldo_directivo": {
+              "type": ["string", "null"],
+              "enum": ["ninguno", "sectorista", "direccion", "alta_direccion", null]
+            },
+            "riesgo_recurrencia": {
+              "type": ["string", "null"],
+              "enum": ["bajo", "medio", "alto", null]
+            },
+            "expectativa_confianza": {
+              "type": ["string", "null"],
+              "enum": ["alta", "media", "baja", null]
+            },
+            "percepcion_actores": {
+              "type": ["string", "null"],
+              "enum": ["favorable", "neutra", "desfavorable", null]
+            },
+            "legitimidad_territorial": {
+              "type": ["string", "null"],
+              "enum": ["alta", "media", "baja", null]
+            },
+            "atiende_brecha_genero": { "type": "boolean" },
+            "asumido_ministro": { "type": "boolean" },
+            "priorizado": { "type": "boolean" },
+            "clima_social_nota": { "type": ["string", "null"] },
+            "fuente_actualizacion": { "type": ["string", "null"] },
+            "causa_raiz": { "type": ["string", "null"] },
+            "medida_preventiva": { "type": ["string", "null"] },
+            "resultados_intangibles": { "type": ["string", "null"] },
+            "evidencia_recepcion_social": { "type": ["string", "null"] },
+            "percepcion_actores_nota": { "type": ["string", "null"] },
+            "punto_focal_texto": { "type": ["string", "null"] },
+            "requerimiento_oficio": { "type": ["string", "null"] },
+            "requerimiento_fecha": { "type": ["string", "null"] },
+            "requerimiento_destinatario": { "type": ["string", "null"] },
+            "proxima_revision_recurrencia": { "type": ["string", "null"] },
+            "evidencia_cumplimiento_uri": { "type": ["string", "null"] },
+            "criterios_smart": {
+              "type": ["object", "null"],
+              "additionalProperties": false,
+              "required": [
+                "especifico",
+                "medible",
+                "alcanzable",
+                "relevante",
+                "temporal"
+              ],
+              "properties": {
+                "especifico": { "type": ["string", "null"] },
+                "medible": { "type": ["string", "null"] },
+                "alcanzable": { "type": ["string", "null"] },
+                "relevante": { "type": ["string", "null"] },
+                "temporal": { "type": ["string", "null"] }
+              }
+            },
+            "unidad_responsable_texto": { "type": ["string", "null"] },
+            "caso_texto": { "type": ["string", "null"] },
+            "reunion_texto": { "type": ["string", "null"] },
+            "mesa_texto": { "type": ["string", "null"] },
+            "documento_fuente_texto": { "type": ["string", "null"] },
+            "origen": {
+              "type": "string",
+              "enum": [
+                "tabla_compromisos",
+                "tabla_conclusiones",
+                "narrativa",
+                "recomendacion",
+                "otro"
+              ]
+            },
+            "campos_inferidos": {
+              "type": "array",
+              "items": { "type": "string" }
+            },
+            "cita": { "type": "string" },
+            "confianza": {
+              "type": "string",
+              "enum": ["alta", "media", "baja"]
+            },
+            "notas": { "type": ["string", "null"] }
+          }
+        }
+      },
+      "campos_no_parseados": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["texto", "campo_sugerido", "motivo"],
+          "properties": {
+            "texto": { "type": "string" },
+            "campo_sugerido": { "type": ["string", "null"] },
+            "motivo": { "type": "string" }
+          }
+        }
+      },
+      "advertencias": {
+        "type": "array",
+        "items": { "type": "string" }
+      }
+    }
+  }
+}

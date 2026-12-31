@@ -634,6 +634,22 @@ test("la propuesta de alerta separa situación, hechos, actores, demandas y acci
   assert.equal(datos.pasoActual, 3);
 });
 
+test("parsearReporte limpia la región del ámbito", () => {
+  const casos: [string, string][] = [
+    ["Nacional — Lima Metropolitana (frontis del Congreso de la República)", "Lima"],
+    ["Local - Lima", "Lima"],
+    ["Huaraz – Región Áncash", "Áncash"],
+    ["Arequipa, Moquegua y Tacna.", "Arequipa"],
+    ["Región Puno", "Puno"],
+  ];
+  for (const [ambito, esperado] of casos) {
+    const reporte = parsearReporte(
+      `🔔 REPORTE DE ALERTA TEMPRANA\nTITULO\n📅 Fecha: 01DIC2026\n🌍 Ámbito: ${ambito}`,
+    );
+    assert.equal(reporte.region, esperado, ambito);
+  }
+});
+
 test("un reporte de clima social no se propone como alerta temprana", () => {
   const grupo = { id: "1203630@g.us", nombre: "Mesa Piura" };
   const mensaje = {
