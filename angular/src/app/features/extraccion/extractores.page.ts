@@ -463,15 +463,19 @@ function leerProgreso(payload: Record<string, unknown>): ProgresoExtraccion | nu
 
     :host ::ng-deep .extractor-propuestas-tabla .tabla thead th,
     :host ::ng-deep .extractor-propuestas-tabla .tabla tbody td {
-      border-right: 1px solid var(--line);
-      white-space: normal;
-      overflow-wrap: anywhere;
-      vertical-align: top;
+      border-right: 1px solid var(--line) !important;
+      white-space: normal !important;
+      overflow-wrap: anywhere !important;
+      vertical-align: top !important;
+    }
+
+    :host ::ng-deep .extractor-propuestas-tabla .tabla tbody td.celda-principal {
+      min-width: 0 !important;
     }
 
     :host ::ng-deep .extractor-propuestas-tabla .tabla thead th:last-child,
     :host ::ng-deep .extractor-propuestas-tabla .tabla tbody td:last-child {
-      border-right: 0;
+      border-right: 0 !important;
     }
 
     :host ::ng-deep .extractor-propuestas-tabla .tabla thead th:nth-child(2) {
@@ -488,6 +492,14 @@ function leerProgreso(payload: Record<string, unknown>): ProgresoExtraccion | nu
 
     :host ::ng-deep .extractor-propuestas-tabla .tabla thead th:nth-child(5) {
       width: auto;
+    }
+
+    .extractor-dato strong,
+    .extractor-dato-meta,
+    .extractor-dato-detalle,
+    .extractor-dato-aviso {
+      min-width: 0;
+      overflow-wrap: anywhere;
     }
 
     .extractor-dato strong {
