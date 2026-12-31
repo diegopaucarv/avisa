@@ -443,3 +443,47 @@ test("parsearReporte reconoce alerta temprana y clima social", () => {
   assert.match(clima.resumen ?? "", /riesgo social BAJO/);
   assert.match(clima.demandas ?? "", /Acuicultores afectados/);
 });
+
+test("parsearReporte toma el título de la línea siguiente si el encabezado es solo la etiqueta", () => {
+  const reporte = parsearReporte(
+    [
+      "🔔 *REPORTE DE ALERTA TEMPRANA*",
+      "Convocatoria a plantón nacional en rechazo al Acuerdo de Alta Mar",
+      "",
+      "📅 *Fecha:* 01DIC2026",
+      "🌍 *Ámbito:* Nacional — Lima Metropolitana",
+    ].join("\n"),
+  );
+  assert.equal(reporte.tipo, "alertas_tempranas");
+  assert.equal(
+    reporte.titulo,
+    "Convocatoria a plantón nacional en rechazo al Acuerdo de Alta Mar",
+  );
+  assert.equal(reporte.fecha, "2026-12-01");
+  assert.equal(reporte.ambito, "Nacional — Lima Metropolitana");
+});
+
+test("un reporte de clima social no se propone como alerta temprana", () => {
+  const grupo = { id: "1203630@g.us", nombre: "Mesa Piura" };
+  const mensaje = {
+    id: "msg-clima",
+    fecha: "2026-12-01T18:10:23.000Z",
+    autor: "Ana",
+    texto: [
+      "🔔 REPORTE DE CLIMA SOCIAL – VISITA MINISTERIAL A HUARAZ | OAIPCS",
+      "📅 Fecha: 01DIC2026 | Ámbito: Huaraz – Región Áncash",
+      "",
+      "🔍 1. RESUMEN EJECUTIVO",
+      "Se advierte un riesgo social BAJO, sin conflicto social relevante.",
+    ].join("\n"),
+    tieneAdjuntos: false,
+    payload: {},
+  };
+  const comoAlerta = propuestasDeMensaje(mensaje, grupo, ["alertas_tempranas"]);
+  assert.equal(comoAlerta.length, 0);
+  const comoClima = propuestasDeMensaje(mensaje, grupo, ["climas_sociales"]);
+  assert.equal(comoClima.length, 1);
+  assert.equal(comoClima[0].punto, "documento");
+  assert.equal(comoClima[0].datosJson.tipo, "clima_social_general");
+  assert.equal(comoClima[0].datosJson.titulo, "VISITA MINISTERIAL A HUARAZ");
+});

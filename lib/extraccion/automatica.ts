@@ -697,6 +697,24 @@ function limpiarLineaReporte(linea: string): string {
     .trim();
 }
 
+/** `true` si el texto es solo la etiqueta del reporte, sin título propio. */
+function esTituloGenerico(titulo: string): boolean {
+  const norm = normalizarTexto(titulo)
+    .replace(/[^a-z0-9 ]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  return (
+    !norm ||
+    norm === "reporte" ||
+    norm === "reporte de" ||
+    norm === "reporte de alerta temprana" ||
+    norm === "reporte de clima social" ||
+    norm === "alerta temprana" ||
+    norm === "clima social" ||
+    norm === "oaipcs"
+  );
+}
+
 function parsearFechaReporte(valor: string): string | null {
   const limpio = valor.trim();
   const m1 = limpio.match(/(\d{1,2})\s*([A-Za-zÁÉÍÓÚáéíóú]{3,})\s*(\d{4})/);
@@ -757,6 +775,19 @@ export function parsearReporte(texto: string): ReporteParseado {
       .filter((segmento) => segmento.length > 0 && normalizarTexto(segmento) !== "oaipcs");
     if (segmentos.length > 0) {
       titulo = segmentos.reduce((a, b) => (b.length > a.length ? b : a));
+    }
+  }
+
+  // Si el encabezado es solo la etiqueta del tipo («REPORTE DE ALERTA
+  // TEMPRANA»), el título real está en la siguiente línea no vacía.
+  if (!titulo || esTituloGenerico(titulo)) {
+    const siguiente = noVacias.slice(1).find((linea) => {
+      const limpia = limpiarLineaReporte(linea);
+      return limpia.length > 0 && !/^(fecha|[aá]mbito)\s*:/i.test(limpia);
+    });
+    if (siguiente) {
+      const limpia = limpiarLineaReporte(siguiente);
+      if (!esTituloGenerico(limpia)) titulo = limpia;
     }
   }
 
@@ -855,6 +886,7 @@ function datosDePropuesta(
   tipo: TipoExtraccion,
   mensaje: MensajeImportar,
   grupo: { id: string; nombre?: string | null },
+  reporte: ReporteParseado,
 ): Record<string, unknown> {
   const base = {
     tipoExtraccion: tipo,
@@ -866,7 +898,6 @@ function datosDePropuesta(
     grupoNombre: grupo.nombre ?? null,
     origen: "whatsapp",
   };
-  const reporte = parsearReporte(mensaje.texto);
   const titulo = reporte.titulo ?? tituloDeMensaje(mensaje.texto);
   const fechaCorta = reporte.fecha ?? mensaje.fecha.slice(0, 10);
   switch (tipo) {
@@ -967,16 +998,20 @@ export function propuestasDeMensaje(
   if (tipos.length === 0) {
     return [propuestaGenerica(mensaje, grupo)];
   }
+  const reporte = parsearReporte(mensaje.texto);
   return tipos
-    .filter((tipo) =>
-      esCandidatoParaTipo(mensaje, tipo, palabrasClave[tipo], emojis[tipo]),
-    )
+    .filter((tipo) => {
+      // Un reporte estructurado reconocido solo se propone para su tipo real:
+      // un «REPORTE DE CLIMA SOCIAL» no debe salir como alerta temprana.
+      if (reporte.tipo && reporte.tipo !== tipo) return false;
+      return esCandidatoParaTipo(mensaje, tipo, palabrasClave[tipo], emojis[tipo]);
+    })
     .map((tipo) => {
       const destino = DESTINO_POR_TIPO[tipo];
       return {
         punto: destino.punto,
         tablaDestino: destino.tablaDestino,
-        datosJson: datosDePropuesta(tipo, mensaje, grupo),
+        datosJson: datosDePropuesta(tipo, mensaje, grupo, reporte),
         confianza: null,
       };
     });
