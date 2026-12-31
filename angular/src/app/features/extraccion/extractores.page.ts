@@ -177,6 +177,33 @@ function resumenDatos(datos: Record<string, unknown>): string {
   }
 }
 
+/** Línea de metadatos de la entidad parseada (riesgo, prioridad, región, fecha). */
+function metaDatos(datos: Record<string, unknown>): string {
+  const partes: string[] = [];
+  const riesgo = datos['riesgo'];
+  if (typeof riesgo === 'string' && riesgo) partes.push(`Riesgo: ${riesgo}`);
+  const prioridad = datos['prioridad'];
+  if (typeof prioridad === 'string' && prioridad) partes.push(`Prioridad: ${prioridad}`);
+  const region = datos['region'];
+  if (typeof region === 'string' && region) partes.push(`Región: ${region}`);
+  const fecha = datos['fecha'];
+  if (typeof fecha === 'string' && fecha) partes.push(`Fecha: ${fecha.slice(0, 10)}`);
+  return partes.join(' · ');
+}
+
+/** Extracto del cuerpo parseado (situación actual o resumen). */
+function detalleDatos(datos: Record<string, unknown>): string {
+  const claves = ['situacionActual', 'resumen', 'accion', 'texto'];
+  for (const clave of claves) {
+    const valor = datos[clave];
+    if (typeof valor === 'string' && valor.trim()) {
+      const texto = valor.trim().replace(/\s+/g, ' ');
+      return texto.length > 160 ? `${texto.slice(0, 157)}…` : texto;
+    }
+  }
+  return '';
+}
+
 function etiquetaOrigen(origen: unknown): string {
   switch (origen) {
     case 'manual':
@@ -308,6 +335,29 @@ function leerProgreso(payload: Record<string, unknown>): ProgresoExtraccion | nu
       color: var(--muted);
       font-size: 12.5px;
       line-height: 1.55;
+    }
+
+    .extractor-dato {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      max-width: 520px;
+    }
+
+    .extractor-dato strong {
+      font-size: 0.88rem;
+      line-height: 1.25;
+    }
+
+    .extractor-dato-meta {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .extractor-dato-detalle {
+      font-size: 0.78rem;
+      color: var(--muted);
+      line-height: 1.3;
     }
 
     .extractor-card-sub code,
@@ -724,6 +774,9 @@ export class ExtractoresPage implements OnInit, OnDestroy {
   readonly tiposOpciones = TIPOS_OPCIONES;
   readonly formatearFecha = formatearFecha;
   readonly formatearFechaHora = formatearFechaHora;
+  readonly resumenDatos = resumenDatos;
+  readonly metaDatos = metaDatos;
+  readonly detalleDatos = detalleDatos;
 
   /* ── Configuración de WhatsApp ─────────────────────────────────────────── */
 

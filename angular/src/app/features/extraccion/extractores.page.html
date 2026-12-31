@@ -553,6 +553,18 @@
         <code class="extractor-codigo">{{ fila.tablaDestino }}</code>
       </ng-template>
 
+      <ng-template appCeldaTabla="datos" let-fila>
+        <div class="extractor-dato">
+          <strong>{{ resumenDatos(fila.datosJson) }}</strong>
+          @if (metaDatos(fila.datosJson); as meta) {
+            <span class="extractor-dato-meta">{{ meta }}</span>
+          }
+          @if (detalleDatos(fila.datosJson); as detalle) {
+            <span class="extractor-dato-detalle">{{ detalle }}</span>
+          }
+        </div>
+      </ng-template>
+
       <ng-template appCeldaTabla="estado" let-fila>
         <span [class]="'extractor-badge ' + claseEstadoPropuesta(fila.estado)">
           {{ etiquetaEstadoPropuesta(fila.estado) }}
