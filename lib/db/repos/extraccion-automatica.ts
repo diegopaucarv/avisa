@@ -459,7 +459,7 @@ export async function importarExtraccionWhatsapp(
       cancelada = true;
       break;
     }
-    await registrarProgresoCorrida(session, corrida.id, {
+    await actualizarProgresoCorrida(client, corrida.id, {
       fase: "importando",
       actual: indice,
       total: totalGrupos,
@@ -534,7 +534,7 @@ export async function importarExtraccionWhatsapp(
         duplicados: duplicadas,
         truncado: item.truncado,
       });
-      await registrarProgresoCorrida(session, corrida.id, {
+      await actualizarProgresoCorrida(client, corrida.id, {
         fase: "importando",
         actual: indice + 1,
         total: totalGrupos,
@@ -589,7 +589,7 @@ export async function importarExtraccionWhatsapp(
           .map((item) => item.grupoNombre)
           .join(", ")}`
       : null;
-  await registrarProgresoCorrida(session, corrida.id, {
+  await actualizarProgresoCorrida(client, corrida.id, {
     fase: "cerrando",
     actual: totalGrupos,
     total: totalGrupos,
