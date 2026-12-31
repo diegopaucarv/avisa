@@ -5,7 +5,7 @@
     </div>
     <div class="view-actions">
       @if (puedeEditar()) {
-        <button type="button" class="button-primary" (click)="abrirAltaLocal()">
+        <button type="button" class="button-primary" (click)="activarBuscarOCrear()">
           <app-icono nombre="documentos" [tamano]="14" />
           Nuevo local
         </button>
@@ -34,14 +34,20 @@
   }
 
   <div class="filter-bar filter-bar-wrap">
-    <label class="search-field">
+    <label class="search-field" [class.search-field--crear]="modoCrear()">
       <app-icono nombre="buscar" [tamano]="14" />
       <input
+        #buscarLocal
         type="search"
-        placeholder="Buscar por nombre, código, distrito o dirección"
+        [placeholder]="
+          modoCrear()
+            ? 'Escriba para buscar un local o pulse Enter para crear uno nuevo…'
+            : 'Buscar por nombre, código, distrito o dirección'
+        "
         [value]="filtros().q"
         aria-label="Buscar locales"
         (input)="buscar($event)"
+        (keydown.enter)="alEnterBuscar($event)"
       />
     </label>
 
@@ -733,9 +739,16 @@
   }
 </section>
 
+@if (modoCrear()) {
+  <p class="form-hint modo-crear-hint" role="status">
+    Escriba para buscar un local existente o pulse Enter para crear uno nuevo con ese nombre.
+  </p>
+}
+
 @if (localModalAbierta()) {
   <app-local-modal
     [local]="localEdicion()"
+    [nombreInicial]="tituloInicial()"
     (cerrar)="cerrarModalLocal()"
     (guardado)="alGuardarLocal($event)"
   />

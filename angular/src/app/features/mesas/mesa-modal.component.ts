@@ -144,6 +144,8 @@ export class MesaModalComponent {
   readonly caso = input<string | null>(null);
   readonly reunion = input<string | null>(null);
   readonly organizacion = input<string | null>(null);
+  /** Título con el que se abre el alta desde el buscador «buscar o crear». */
+  readonly tituloInicial = input('');
 
   readonly cerrar = output<void>();
   readonly guardado = output<Mesa>();
@@ -214,6 +216,14 @@ export class MesaModalComponent {
   constructor() {
     this.destruccion.onDestroy(() => {
       if (this.timerCaso) clearTimeout(this.timerCaso);
+    });
+
+    effect(() => {
+      const inicial = this.tituloInicial().trim();
+      if (!inicial) return;
+      untracked(() => {
+        if (!this.titulo()) this.titulo.set(inicial);
+      });
     });
 
     effect(() => {

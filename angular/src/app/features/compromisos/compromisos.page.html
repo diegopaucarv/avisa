@@ -5,7 +5,7 @@
     </div>
     <div class="view-actions">
       @if (puedeRegistrar()) {
-      <button type="button" class="button-primary" (click)="abrirAlta()">
+      <button type="button" class="button-primary" (click)="activarBuscarOCrear()">
         Nuevo compromiso
       </button>
       }
@@ -84,14 +84,20 @@
   <p class="form-hint aviso-ok" role="status">{{ aviso }}</p>
   } @if (!vistaEstadisticas()) {
   <div class="filter-bar" #filtrosBarra>
-    <label class="search-field">
+    <label class="search-field" [class.search-field--crear]="modoCrear()">
       <app-icono nombre="buscar" [tamano]="14" />
       <input
+        #buscarCompromiso
         type="search"
-        placeholder="Buscar compromiso"
+        [placeholder]="
+          modoCrear()
+            ? 'Escriba para buscar un compromiso o pulse Enter para crear uno nuevo…'
+            : 'Buscar compromiso'
+        "
         [value]="filtros().q"
         aria-label="Buscar compromiso"
         (input)="buscar($event)"
+        (keydown.enter)="alEnterBuscar($event)"
       />
     </label>
 
@@ -748,8 +754,18 @@
   } } }
 </section>
 
+@if (modoCrear()) {
+<p class="form-hint modo-crear-hint" role="status">
+  Escriba para buscar un compromiso existente o pulse Enter para crear uno nuevo con ese título.
+</p>
+}
+
 @if (altaAbierta()) {
-<app-compromiso-panel (cerrado)="cerrarAlta()" (creado)="alCrear()" />
+<app-compromiso-panel
+  [accionInicial]="tituloInicial()"
+  (cerrado)="cerrarAlta()"
+  (creado)="alCrear()"
+/>
 } @if (seleccionado(); as compromisoSel) {
 <app-compromiso-panel
   [compromiso]="compromisoSel"

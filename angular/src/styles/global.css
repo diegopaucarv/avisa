@@ -1427,6 +1427,19 @@ select:focus-visible {
   border-color: #96acd0;
   box-shadow: 0 0 0 3px #cfdff5;
 }
+/*
+ * Modo «buscar o crear»: el buscador queda enfocado y listo para escribir;
+ * si el texto no existe, Enter abre el alta con ese título.
+ */
+.search-field--crear {
+  border-color: var(--blue, #1f5597);
+  box-shadow: 0 0 0 3px var(--blue-pale);
+}
+.modo-crear-hint {
+  margin: 0 0 10px;
+  color: var(--blue, #1f5597);
+  font-size: 12.5px;
+}
 .search-field input {
   width: 100%;
   min-width: 0;

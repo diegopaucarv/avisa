@@ -227,13 +227,8 @@ export const routes: Routes = [
       },
       {
         path: 'repositorios/alertas/nueva',
-        data: {
-          titulo: 'Nueva alerta temprana',
-          entidad: 'alerta',
-          volver: '/repositorios/alertas',
-        },
-        loadComponent: () =>
-          import('./features/modal-view/modal-view.page').then((m) => m.ModalViewPage),
+        redirectTo: redirigir('productos/alertas/nueva'),
+        pathMatch: 'full',
       },
       {
         path: 'repositorios/reuniones',
@@ -489,8 +484,13 @@ export const routes: Routes = [
       },
       {
         path: 'productos/alertas/nueva',
-        redirectTo: redirigir('repositorios/alertas/nueva'),
-        pathMatch: 'full',
+        data: {
+          titulo: 'Nueva alerta temprana',
+          entidad: 'alerta',
+          volver: '/repositorios/alertas',
+        },
+        loadComponent: () =>
+          import('./features/modal-view/modal-view.page').then((m) => m.ModalViewPage),
       },
       {
         path: 'productos/reportes',

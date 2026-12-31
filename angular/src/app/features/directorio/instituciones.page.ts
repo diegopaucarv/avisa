@@ -2,9 +2,11 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  ElementRef,
   computed,
   inject,
   signal,
+  viewChild,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -356,6 +358,7 @@ export class InstitucionesPage {
 
   buscar(evento: Event): void {
     const valor = (evento.target as HTMLInputElement).value;
+    this.modoCrear.set(valor.trim().length > 0);
     void this.actualizar({ q: valor, pagina: 1 });
   }
 
@@ -384,10 +387,44 @@ export class InstitucionesPage {
     });
   }
 
-  abrirAlta(): void {
+  /** Modo «buscar o crear»: el buscador queda enfocado y listo para escribir. */
+  readonly modoCrear = signal(false);
+  readonly tituloInicial = signal('');
+  readonly buscarInput = viewChild<ElementRef<HTMLInputElement>>('buscarInstitucion');
+
+  activarBuscarOCrear(): void {
     if (!this.puedeEditar()) return;
+    this.modoCrear.set(true);
+    this.tituloInicial.set('');
+    void this.actualizar({ q: '', pagina: 1 });
+    setTimeout(() => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      this.buscarInput()?.nativeElement.focus();
+    }, 0);
+  }
+
+  abrirAlta(nombre = ''): void {
+    if (!this.puedeEditar()) return;
+    this.tituloInicial.set(nombre.trim());
     this.institucionEdicion.set(null);
     this.modalAbierto.set(true);
+  }
+
+  /** Enter en el buscador: abre la coincidencia exacta o crea con el texto. */
+  alEnterBuscar(evento: Event): void {
+    const texto = (evento.target as HTMLInputElement).value.trim();
+    if (!texto) return;
+    const norm = texto.toLowerCase();
+    const exacta = this.instituciones().find(
+      (institucion) =>
+        (institucion.nombre ?? '').toLowerCase() === norm ||
+        (institucion.siglas ?? '').toLowerCase() === norm,
+    );
+    if (exacta) {
+      this.abrirEdicion(exacta);
+      return;
+    }
+    this.abrirAlta(texto);
   }
 
   abrirEdicion(institucion: Institucion): void {

@@ -204,6 +204,8 @@ export class ReunionModalComponent {
   readonly casoInicial = input<string | null>(null);
   /** Nombre de local sugerido al abrir una reunión nueva. */
   readonly localInicial = input<string | null>(null);
+  /** Título con el que se abre el alta desde el buscador «buscar o crear». */
+  readonly tituloInicial = input('');
 
   readonly cerrado = output<void>();
   readonly actualizado = output<void>();
@@ -441,6 +443,14 @@ export class ReunionModalComponent {
         this.ultimaCarga = '';
         untracked(() => this.iniciarNueva());
       }
+    });
+
+    effect(() => {
+      const inicial = this.tituloInicial().trim();
+      if (!inicial) return;
+      untracked(() => {
+        if (!this.titulo()) this.titulo.set(inicial);
+      });
     });
 
     this.cargarLocales();

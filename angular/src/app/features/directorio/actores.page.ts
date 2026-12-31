@@ -2,11 +2,13 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  ElementRef,
   computed,
   effect,
   inject,
   input,
   signal,
+  viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -409,7 +411,9 @@ export class ActoresPage {
   );
 
   /** `persona` siempre: la naturaleza ya no se elige ni viaja por la URL. */
-  private readonly naturalezaActiva = computed(() => this.naturalezaFija().trim() || 'persona');
+  private readonly naturalezaActiva = computed<NaturalezaAlta>(() =>
+    this.naturalezaFija().trim() === 'organizacion' ? 'organizacion' : 'persona',
+  );
 
   readonly filtros = computed<FiltrosActores>(() => ({
     ...this.parametros(),
@@ -743,10 +747,43 @@ export class ActoresPage {
     this.membresiasPagina.recargar();
   }
 
-  /** Abre el alta con la naturaleza elegida (acción del encabezado del shell). */
-  abrirAlta(naturaleza: NaturalezaAlta): void {
+  /** Modo «buscar o crear»: el buscador queda enfocado y listo para escribir. */
+  readonly modoCrear = signal(false);
+  readonly tituloInicial = signal('');
+  readonly buscarInput = viewChild<ElementRef<HTMLInputElement>>('buscarActor');
+
+  /** Botón «Nuevo actor»: lleva arriba y enfoca el buscador en modo crear. */
+  activarBuscarOCrear(): void {
     if (!this.capacidades.puedeEditar()) return;
+    this.modoCrear.set(true);
+    this.tituloInicial.set('');
+    void this.actualizar({ q: '', pagina: 1 });
+    setTimeout(() => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      this.buscarInput()?.nativeElement.focus();
+    }, 0);
+  }
+
+  /** Abre el alta con la naturaleza elegida (acción del encabezado del shell). */
+  abrirAlta(naturaleza: NaturalezaAlta, nombre = ''): void {
+    if (!this.capacidades.puedeEditar()) return;
+    this.tituloInicial.set(nombre.trim());
     this.altaNaturaleza.set(naturaleza);
+  }
+
+  /** Enter en el buscador: abre la coincidencia exacta o crea con el texto. */
+  alEnterBuscar(evento: Event): void {
+    const texto = (evento.target as HTMLInputElement).value.trim();
+    if (!texto) return;
+    const norm = texto.toLowerCase();
+    const exacto = this.actores().find(
+      (actor) => (actor.nombre ?? '').toLowerCase() === norm,
+    );
+    if (exacto) {
+      this.abrir(exacto);
+      return;
+    }
+    this.abrirAlta(this.naturalezaActiva(), texto);
   }
 
   cerrarAlta(): void {
@@ -827,6 +864,7 @@ export class ActoresPage {
 
   buscar(evento: Event): void {
     const valor = (evento.target as HTMLInputElement).value;
+    this.modoCrear.set(valor.trim().length > 0);
     clearTimeout(this.temporizadorBusqueda);
     this.temporizadorBusqueda = setTimeout(() => {
       void this.actualizar({ q: valor, pagina: 1 });

@@ -111,6 +111,8 @@ export class InstitucionModalComponent {
   readonly caso = input<string | null>(null);
   readonly reunion = input<string | null>(null);
   readonly organizacion = input<string | null>(null);
+  /** Nombre con el que se abre el alta desde el buscador «buscar o crear». */
+  readonly nombreInicial = input('');
 
   readonly cerrar = output<void>();
   readonly guardado = output<InstitucionEditable>();
@@ -141,6 +143,14 @@ export class InstitucionModalComponent {
   private ultimoId: string | null = null;
 
   constructor() {
+    effect(() => {
+      const inicial = this.nombreInicial().trim();
+      if (!inicial) return;
+      untracked(() => {
+        if (!this.nombre()) this.nombre.set(inicial);
+      });
+    });
+
     effect(() => {
       const institucion = this.institucion();
       const id = institucion?.id ?? null;

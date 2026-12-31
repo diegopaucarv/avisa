@@ -205,3 +205,6 @@
   campos inferidos (`inferido · revisar`) y campos no parseados presentes en el
   documento. Aplica a `app-ia-alta` y a la extracción masiva
   `app-compromisos-pdf`.
+- **Buscar o crear** (`docs/09_patrones/PATRONES_BUSCAR_O_CREAR.md`): los
+  botones de alta llevan al listado, enfocan el buscador y permiten buscar una
+  entidad existente o pulsar Enter para abrir el alta prellenada con el texto.

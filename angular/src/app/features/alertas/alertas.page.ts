@@ -70,6 +70,7 @@ import { aDuplicadosAlerta, type CandidatoDuplicadoAlerta } from './alerta-dupli
 import { AlertaModificacionComponent } from './alerta-modificacion.component';
 import {
   AlertaPanelComponent,
+  type BorradorAlertaInicial,
   type CasoOpcion,
   type ModoPanelAlerta,
 } from './alerta-panel.component';
@@ -515,6 +516,17 @@ function sortEfectivo(filtros: FiltrosAlertas): string {
       font-size: 13.5px;
     }
 
+    .search-field--crear {
+      border-color: var(--blue, #1f5597);
+      box-shadow: 0 0 0 2px var(--blue-pale);
+    }
+
+    .modo-crear-hint {
+      margin: 0 0 8px;
+      color: var(--blue, #1f5597);
+      font-size: 12.5px;
+    }
+
     @media (max-width: 720px) {
       .view-body {
         padding: 18px 16px 40px;
@@ -713,6 +725,10 @@ export class AlertasPage {
 
   /** `true` mientras el panel muestra el formulario de alta. */
   readonly altaAbierta = signal(false);
+  /** Modo «buscar o crear»: el buscador queda enfocado y listo para escribir. */
+  readonly modoCrear = signal(false);
+  readonly borradorAlta = signal<BorradorAlertaInicial | null>(null);
+  readonly buscarInput = viewChild<ElementRef<HTMLInputElement>>('buscarAlerta');
 
   /** Modo con el que el panel abre la alerta. */
   readonly modoPanel = signal<ModoPanelAlerta>('ver');
@@ -996,7 +1012,15 @@ export class AlertasPage {
 
     effect(() => {
       if (this.registroSolicitado() !== 'alerta') return;
-      this.abrirAlta();
+      // «Crear» no abre el modal de golpe: lleva arriba, enfoca el buscador y
+      // deja escribir para buscar una alerta existente o crear una nueva.
+      this.modoCrear.set(true);
+      this.borradorAlta.set(null);
+      void this.actualizar({ q: '', pagina: 1 });
+      setTimeout(() => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        this.buscarInput()?.nativeElement.focus();
+      }, 0);
       void this.router.navigate([], {
         relativeTo: this.ruta,
         queryParams: { registrar: null },
@@ -1269,8 +1293,20 @@ export class AlertasPage {
     this.seleccionadaId.set(alerta.id);
   }
 
+  /** Botón «Nueva alerta»: lleva arriba y enfoca el buscador en modo crear. */
+  activarBuscarOCrear(): void {
+    if (!this.capacidades.puedeEditar()) return;
+    this.modoCrear.set(true);
+    this.borradorAlta.set(null);
+    void this.actualizar({ q: '', pagina: 1 });
+    setTimeout(() => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      this.buscarInput()?.nativeElement.focus();
+    }, 0);
+  }
+
   /** Abre el alta (panel con `alerta === null`). */
-  abrirAlta(): void {
+  abrirAlta(titulo?: string): void {
     if (!this.capacidades.puedeEditar()) return;
     this.errorGuardado.set(null);
     this.aviso.set(null);
@@ -1282,7 +1318,25 @@ export class AlertasPage {
     this.modoPanel.set('ver');
     this.alertaAbierta.set(null);
     this.seleccionadaId.set(null);
+    this.borradorAlta.set(titulo ? { titulo } : null);
     this.altaAbierta.set(true);
+  }
+
+  /** Enter en el buscador: abre la coincidencia exacta o crea con el texto. */
+  alEnterBuscar(evento: Event): void {
+    const texto = (evento.target as HTMLInputElement).value.trim();
+    if (!texto) return;
+    const norm = texto.toLowerCase();
+    const exacta = this.alertas().find(
+      (alerta) =>
+        (alerta.codigo ?? '').toLowerCase() === norm ||
+        (alerta.titulo ?? '').toLowerCase() === norm,
+    );
+    if (exacta) {
+      this.abrir(exacta);
+      return;
+    }
+    this.abrirAlta(texto);
   }
 
   /** Restaurar una alerta anulada exige el privilegio de anulación y su clasificación. */
@@ -2040,6 +2094,7 @@ export class AlertasPage {
 
   buscar(evento: Event): void {
     const valor = (evento.target as HTMLInputElement).value;
+    this.modoCrear.set(valor.trim().length > 0);
     clearTimeout(this.temporizador);
     this.temporizador = setTimeout(() => {
       void this.actualizar({ q: valor, pagina: 1 });

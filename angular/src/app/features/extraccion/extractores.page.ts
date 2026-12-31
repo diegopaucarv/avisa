@@ -152,7 +152,7 @@ const PUNTOS_ETL = new Set([
 ]);
 
 const RUTA_POR_TIPO: Record<TipoExtraccion, string> = {
-  alertas_tempranas: '/repositorios/alertas/nueva',
+  alertas_tempranas: '/productos/alertas/nueva',
   climas_sociales: '/productos/clima-social/nueva',
   compromisos: RUTA_CREAR_ENTIDAD.compromiso,
   actas: RUTA_CREAR_ENTIDAD.reunion,

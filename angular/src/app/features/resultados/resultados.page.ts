@@ -2,9 +2,11 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  ElementRef,
   computed,
   inject,
   signal,
+  viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -108,7 +110,7 @@ const PESTANAS: readonly { codigo: Pestana; etiqueta: string; descripcion: strin
             <button
               type="button"
               class="button-primary"
-              (click)="abrirAltaProducto()"
+              (click)="activarBuscarOCrear()"
             >
               <app-icono nombre="documentos" [tamano]="14" />
               Nuevo producto
@@ -135,14 +137,20 @@ const PESTANAS: readonly { codigo: Pestana; etiqueta: string; descripcion: strin
       </header>
 
       <div class="filter-bar filter-bar-wrap">
-        <label class="search-field">
+        <label class="search-field" [class.search-field--crear]="modoCrear()">
           <app-icono nombre="buscar" [tamano]="14" />
           <input
+            #buscarResultado
             type="search"
-            placeholder="Buscar por código, título o resumen"
+            [placeholder]="
+              modoCrear()
+                ? 'Escriba para buscar un producto o pulse Enter para crear uno nuevo…'
+                : 'Buscar por código, título o resumen'
+            "
             aria-label="Buscar resultados"
             [value]="q()"
             (input)="buscar($event)"
+            (keydown.enter)="alEnterBuscar($event)"
           />
         </label>
 
@@ -368,10 +376,16 @@ const PESTANAS: readonly { codigo: Pestana; etiqueta: string; descripcion: strin
       }
     </section>
 
+    @if (modoCrear()) {
+      <p class="form-hint modo-crear-hint" role="status">
+        Escriba para buscar un producto existente o pulse Enter para crear uno nuevo con ese título.
+      </p>
+    }
     @if (productoModalAbierto()) {
       <app-producto-modal
         [producto]="productoEdicion()"
         [tipoInicial]="tipoInicialProducto()"
+        [tituloInicial]="tituloInicial()"
         [regionCaso]="region() ?? ''"
         (cerrar)="cerrarModalProducto()"
         (guardado)="alGuardarProducto($event)"
@@ -698,7 +712,9 @@ export class ResultadosPage {
   }
 
   buscar(evento: Event): void {
-    this.q.set((evento.target as HTMLInputElement).value);
+    const valor = (evento.target as HTMLInputElement).value;
+    this.modoCrear.set(valor.trim().length > 0);
+    this.q.set(valor);
     this.pagina.set(1);
   }
 
@@ -825,12 +841,47 @@ export class ResultadosPage {
   readonly productoModalAbierto = signal(false);
   readonly productoEdicion = signal<Documento | null>(null);
   readonly tipoInicialProducto = signal<string>('acta');
+  /** Modo «buscar o crear»: el buscador queda enfocado y listo para escribir. */
+  readonly modoCrear = signal(false);
+  readonly tituloInicial = signal('');
+  readonly buscarInput = viewChild<ElementRef<HTMLInputElement>>('buscarResultado');
 
-  abrirAltaProducto(): void {
+  /** Botón «Nuevo producto»: lleva arriba y enfoca el buscador en modo crear. */
+  activarBuscarOCrear(): void {
+    if (!this.puedeEditar()) return;
+    this.modoCrear.set(true);
+    this.tituloInicial.set('');
+    this.q.set('');
+    this.pagina.set(1);
+    setTimeout(() => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      this.buscarInput()?.nativeElement.focus();
+    }, 0);
+  }
+
+  abrirAltaProducto(titulo = ''): void {
     if (!this.puedeEditar()) return;
     this.productoEdicion.set(null);
     this.tipoInicialProducto.set(this.activa());
+    this.tituloInicial.set(titulo.trim());
     this.productoModalAbierto.set(true);
+  }
+
+  /** Enter en el buscador: abre la coincidencia exacta o crea con el texto. */
+  alEnterBuscar(evento: Event): void {
+    const texto = (evento.target as HTMLInputElement).value.trim();
+    if (!texto) return;
+    const norm = texto.toLowerCase();
+    const exacto = this.documentos().find(
+      (documento) =>
+        (documento.codigo ?? '').toLowerCase() === norm ||
+        (documento.titulo ?? '').toLowerCase() === norm,
+    );
+    if (exacto) {
+      this.abrirProducto(exacto);
+      return;
+    }
+    this.abrirAltaProducto(texto);
   }
 
   abrirEdicionProducto(): void {

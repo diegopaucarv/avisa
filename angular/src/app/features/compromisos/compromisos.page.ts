@@ -1153,6 +1153,10 @@ export class CompromisosPage {
 
   /** Alta abierta en el panel; el panel sin compromiso es el modo alta. */
   readonly altaAbierta = signal(false);
+  /** Modo «buscar o crear»: el buscador queda enfocado y listo para escribir. */
+  readonly modoCrear = signal(false);
+  readonly tituloInicial = signal('');
+  readonly buscarInput = viewChild<ElementRef<HTMLInputElement>>('buscarCompromiso');
 
   /** Panel de filtros adicionales de la barra de búsqueda. */
   readonly busquedaAvanzadaAbierta = signal(false);
@@ -1848,6 +1852,7 @@ export class CompromisosPage {
 
   buscar(evento: Event): void {
     const valor = (evento.target as HTMLInputElement).value;
+    this.modoCrear.set(valor.trim().length > 0);
     clearTimeout(this.temporizador);
     this.temporizador = setTimeout(() => {
       void this.actualizar({ q: valor, pagina: 1 });
@@ -2280,7 +2285,15 @@ export class CompromisosPage {
 
     effect(() => {
       if (this.registroSolicitado() !== 'compromiso') return;
-      this.abrirAlta();
+      // «Crear» no abre el modal de golpe: lleva arriba, enfoca el buscador y
+      // deja escribir para buscar un compromiso existente o crear uno nuevo.
+      this.modoCrear.set(true);
+      this.tituloInicial.set('');
+      void this.actualizar({ q: '', pagina: 1 });
+      setTimeout(() => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        this.buscarInput()?.nativeElement.focus();
+      }, 0);
       void this.router.navigate([], {
         relativeTo: this.ruta,
         queryParams: { registrar: null },
@@ -2339,12 +2352,42 @@ export class CompromisosPage {
     this.abrirPorReferencia(referencia);
   }
 
-  abrirAlta(): void {
+  /** Botón «Nuevo compromiso»: lleva arriba y enfoca el buscador en modo crear. */
+  activarBuscarOCrear(): void {
+    if (!this.puedeRegistrar()) return;
+    this.modoCrear.set(true);
+    this.tituloInicial.set('');
+    void this.actualizar({ q: '', pagina: 1 });
+    setTimeout(() => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      this.buscarInput()?.nativeElement.focus();
+    }, 0);
+  }
+
+  abrirAlta(titulo = ''): void {
     if (!this.puedeRegistrar()) return;
     this.cerrarPanel();
     this.cerrarAnulacion();
     this.avisoCreacion.set(null);
+    this.tituloInicial.set(titulo.trim());
     this.altaAbierta.set(true);
+  }
+
+  /** Enter en el buscador: abre la coincidencia exacta o crea con el texto. */
+  alEnterBuscar(evento: Event): void {
+    const texto = (evento.target as HTMLInputElement).value.trim();
+    if (!texto) return;
+    const norm = texto.toLowerCase();
+    const exacto = this.compromisos().find(
+      (compromiso) =>
+        (compromiso.codigo ?? '').toLowerCase() === norm ||
+        (compromiso.titulo ?? compromiso.accion ?? '').toLowerCase() === norm,
+    );
+    if (exacto) {
+      this.seleccionado.set(exacto);
+      return;
+    }
+    this.abrirAlta(texto);
   }
 
   cerrarAlta(): void {

@@ -5,6 +5,7 @@ import {
   ElementRef,
   afterNextRender,
   computed,
+  effect,
   inject,
   input,
   output,
@@ -346,6 +347,8 @@ export class CasoPanelComponent {
   readonly errorGuardado = input<string | null>(null);
   /** Variante del alta pedida por el launcher (`?modo=minimo|prioridad`). */
   readonly modo = input<'minimo' | 'prioridad' | null>(null);
+  /** Título con el que se abre el alta desde el buscador «buscar o crear». */
+  readonly tituloInicial = input('');
 
   readonly esMinimo = computed(() => this.modo() === 'minimo');
   readonly tituloPanel = computed(() => {
@@ -428,6 +431,14 @@ export class CasoPanelComponent {
 
   constructor() {
     afterNextRender(() => this.panel()?.nativeElement.focus({ preventScroll: true }));
+
+    effect(() => {
+      const inicial = this.tituloInicial().trim();
+      if (!inicial) return;
+      this.borrador.update((actual) =>
+        actual.titulo ? actual : { ...actual, titulo: inicial },
+      );
+    });
 
     // El panel se cierra con Escape, con el clic fuera o con la ✕: ya no hay
     // guarda por cambios escritos, que dejaría el alta sin salida rápida.
