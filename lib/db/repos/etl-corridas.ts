@@ -902,11 +902,16 @@ async function aplicarPropuesta(
       };
     }
     case "alerta": {
-      const res = await createAlert(client, session, datos);
+      // Aceptar una propuesta de alerta equivale a aprobarla: se registra en el
+      // paso de aprobación definitiva (3) salvo que el borrador indique otro.
+      const res = await createAlert(client, session, {
+        ...datos,
+        pasoActual: datos.pasoActual ?? 3,
+      });
       return {
         tabla: "core.alertas_tempranas",
         registroId: res.alert.id,
-        resumen: `Alerta creada (${res.alert.codigo}).`,
+        resumen: `Alerta creada y aprobada (${res.alert.codigo}).`,
       };
     }
     case "acta": {

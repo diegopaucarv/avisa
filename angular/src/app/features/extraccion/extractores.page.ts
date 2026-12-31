@@ -233,6 +233,60 @@ function resumenDatos(datos: Record<string, unknown>): string {
   }
 }
 
+export type ValidacionPropuesta = {
+  ok: boolean;
+  faltantes: string[];
+  mensaje: string | null;
+};
+
+/**
+ * Valida los atributos mínimos de la tabla destino antes de aplicar una
+ * propuesta. Evita que el error aparezca recién al llamar a la API.
+ */
+export function validarPropuesta(
+  tablaDestino: string,
+  datos: Record<string, unknown>,
+): ValidacionPropuesta {
+  const texto = (clave: string): string => {
+    const valor = datos[clave];
+    return typeof valor === 'string' ? valor.trim() : '';
+  };
+  const faltantes: string[] = [];
+  switch (tablaDestino) {
+    case 'core.alertas_tempranas':
+      if (!texto('titulo')) faltantes.push('titulo');
+      if (!texto('casoCode')) faltantes.push('casoCode');
+      break;
+    case 'core.documentos':
+      if (!texto('titulo')) faltantes.push('titulo');
+      if (!texto('tipo')) faltantes.push('tipo');
+      break;
+    case 'core.compromisos':
+      if (!texto('accion')) faltantes.push('accion');
+      if (!texto('casoCode') && !texto('reunionId') && !texto('mesaId')) {
+        faltantes.push('casoCode');
+      }
+      break;
+    case 'core.actores':
+      if (!texto('nombre')) faltantes.push('nombre');
+      break;
+  }
+  if (faltantes.length === 0) return { ok: true, faltantes: [], mensaje: null };
+  const etiquetas: Record<string, string> = {
+    titulo: 'título',
+    casoCode: 'caso',
+    tipo: 'tipo',
+    accion: 'acción',
+    nombre: 'nombre',
+  };
+  const lista = faltantes.map((campo) => etiquetas[campo] ?? campo).join(', ');
+  return {
+    ok: false,
+    faltantes,
+    mensaje: `Falta ${lista} para aplicar la propuesta. Edítala o ábrela en Revisar.`,
+  };
+}
+
 /** Línea de metadatos de la entidad parseada (riesgo, prioridad, región, fecha). */
 function metaDatos(datos: Record<string, unknown>): string {
   const partes: string[] = [];
@@ -413,6 +467,13 @@ function leerProgreso(payload: Record<string, unknown>): ProgresoExtraccion | nu
     .extractor-dato-detalle {
       font-size: 0.78rem;
       color: var(--muted);
+      line-height: 1.3;
+    }
+
+    .extractor-dato-aviso {
+      font-size: 0.78rem;
+      color: var(--amber);
+      font-weight: 600;
       line-height: 1.3;
     }
 
@@ -872,6 +933,7 @@ export class ExtractoresPage implements OnInit, OnDestroy {
   readonly resumenDatos = resumenDatos;
   readonly metaDatos = metaDatos;
   readonly detalleDatos = detalleDatos;
+  readonly validarPropuesta = validarPropuesta;
 
   /* ── Configuración de WhatsApp ─────────────────────────────────────────── */
 
@@ -1071,15 +1133,35 @@ export class ExtractoresPage implements OnInit, OnDestroy {
 
   readonly idsSeleccionadas = computed(() => [...this.propuestasSeleccionadas()]);
 
-  readonly puedeAplicar = computed(
-    () => this.puedeEditar() && !this.aplicando() && this.idsSeleccionadas().length > 0,
-  );
+  readonly puedeAplicar = computed(() => {
+    if (!this.puedeEditar() || this.aplicando()) return false;
+    const ids = this.idsSeleccionadas();
+    if (ids.length === 0) return false;
+    return this.propuestas()
+      .filter((propuesta) => ids.includes(propuesta.id))
+      .every(
+        (propuesta) =>
+          validarPropuesta(propuesta.tablaDestino, propuesta.datosJson).ok,
+      );
+  });
 
   readonly tituloAplicar = computed(() => {
     if (!this.puedeEditar()) return 'Su rol no permite aplicar propuestas.';
     if (this.aplicando()) return 'Aplicando…';
-    if (this.idsSeleccionadas().length === 0) {
-      return 'Seleccione al menos una propuesta para aplicarla.';
+    const ids = this.idsSeleccionadas();
+    if (ids.length === 0) {
+      return 'Seleccione al menos una propuesta para aplicar.';
+    }
+    const invalida = this.propuestas().find(
+      (propuesta) =>
+        ids.includes(propuesta.id) &&
+        !validarPropuesta(propuesta.tablaDestino, propuesta.datosJson).ok,
+    );
+    if (invalida) {
+      return (
+        validarPropuesta(invalida.tablaDestino, invalida.datosJson).mensaje ??
+        'Hay propuestas incompletas.'
+      );
     }
     return null;
   });
@@ -1596,10 +1678,26 @@ export class ExtractoresPage implements OnInit, OnDestroy {
 
   /* ── Propuestas ────────────────────────────────────────────────────────── */
 
+  validacionDeFila(fila: FilaTabla): ValidacionPropuesta {
+    const propuesta = fila as unknown as PropuestaEtl;
+    return validarPropuesta(propuesta.tablaDestino, propuesta.datosJson);
+  }
+
+  tituloAplicarFila(fila: FilaTabla): string | null {
+    if (!this.puedeEditar()) return 'Su rol no permite aplicar propuestas.';
+    const validacion = this.validacionDeFila(fila);
+    return validacion.ok ? null : validacion.mensaje;
+  }
+
   async aplicarPropuesta(fila: FilaTabla): Promise<void> {
     if (!this.puedeEditar()) return;
     const propuesta = fila as unknown as PropuestaEtl;
     if (this.propuestaEnCurso()) return;
+    const validacion = validarPropuesta(propuesta.tablaDestino, propuesta.datosJson);
+    if (!validacion.ok) {
+      this.errorPropuestasAccion.set(validacion.mensaje);
+      return;
+    }
     this.propuestaEnCurso.set(propuesta.id);
     this.errorPropuestasAccion.set(null);
     this.resultadoAplicacion.set(null);

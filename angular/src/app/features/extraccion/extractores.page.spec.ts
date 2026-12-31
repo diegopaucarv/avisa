@@ -152,7 +152,7 @@ function propuesta(
     corridaId: 'c1',
     punto,
     tablaDestino: 'core.alertas_tempranas',
-    datosJson: { titulo: `Propuesta ${id}`, tipo: punto },
+    datosJson: { titulo: `Propuesta ${id}`, tipo: punto, casoCode: 'CS-2026-0001' },
     confianza: 0.85,
     estado: 'pendiente',
     resultado: null,
@@ -598,6 +598,29 @@ describe('ExtractoresPage', () => {
 
     expect(host.textContent).toContain('Resultado de la aplicación');
     expect(host.textContent).toContain('1 aplicada(s)');
+  });
+
+  it('bloquea aplicar una alerta sin caso y muestra el aviso antes de llamar a la API', async () => {
+    const sinCaso = {
+      items: [
+        propuesta('p1', 'alertas_tempranas', {
+          datosJson: { titulo: 'Alerta sin caso', tipo: 'alertas_tempranas', casoCode: '' },
+        }),
+      ],
+      total: 1,
+      page: 1,
+      pageSize: 25,
+      pagina: 1,
+      tamanoPagina: 25,
+    };
+    const { fixture, http } = await montar('administrador', { propuestas: sinCaso });
+    const host = fixture.nativeElement as HTMLElement;
+
+    expect(host.textContent).toContain('Falta caso para aplicar la propuesta');
+    const aplicar = textoBoton(host, 'Aplicar');
+    expect(aplicar?.disabled).toBe(true);
+    expect(aplicar?.getAttribute('title')).toContain('Falta caso');
+    http.expectNone('/api/v1/etl/propuestas/aplicar');
   });
 
   it('aplica las propuestas seleccionadas en lote', async () => {

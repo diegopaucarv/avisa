@@ -607,6 +607,11 @@
           @if (detalleDatos(fila.datosJson); as detalle) {
             <span class="extractor-dato-detalle">{{ detalle }}</span>
           }
+          @if (!validacionDeFila(fila).ok) {
+            <span class="extractor-dato-aviso" role="alert">
+              {{ validacionDeFila(fila).mensaje }}
+            </span>
+          }
         </div>
       </ng-template>
 
@@ -629,8 +634,8 @@
             <button
               type="button"
               class="button-secondary extractor-mini"
-              [disabled]="!puedeEditar() || propuestaEnCurso() === idDeFila(fila)"
-              [attr.title]="!puedeEditar() ? 'Su rol no permite aplicar propuestas.' : null"
+              [disabled]="!puedeEditar() || propuestaEnCurso() === idDeFila(fila) || !validacionDeFila(fila).ok"
+              [attr.title]="tituloAplicarFila(fila)"
               (click)="aplicarPropuesta(fila)"
             >
               Aplicar

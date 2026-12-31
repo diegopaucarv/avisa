@@ -266,6 +266,7 @@ test("propuestasDeMensaje mapea cada tipo a su punto ETL y tabla destino", () =>
   assert.equal(alerta.titulo, "Paro en la caleta");
   assert.equal(alerta.situacionActual, mensaje.texto);
   assert.equal(alerta.grupoNombre, "Mesa Piura");
+  assert.equal(alerta.pasoActual, 3);
   assert.equal(propuestas[1].datosJson.tipo, "clima_social_general");
   assert.equal(propuestas[5].datosJson.tipo, "otro");
 });

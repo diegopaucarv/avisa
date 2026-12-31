@@ -1115,6 +1115,8 @@ function datosDePropuesta(
     case "alertas_tempranas":
       datos.casoCode ??= "";
       datos.provincia ??= "";
+      // Aceptar la propuesta la deja aprobada (paso 3 del flujo de alertas).
+      datos.pasoActual ??= 3;
       break;
     case "climas_sociales":
       datos.tipo ??= "clima_social_general";
