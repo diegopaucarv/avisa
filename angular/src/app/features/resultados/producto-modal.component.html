@@ -90,6 +90,23 @@
       </label>
     </div>
 
+    <div class="producto-ia">
+      <div>
+        <strong>¿Necesita redactar el producto?</strong>
+        <small>
+          Genere un borrador de acta, ayuda memoria, relatoría o reporte con IA y luego
+          guárdelo aquí.
+        </small>
+      </div>
+      <button
+        type="button"
+        class="button-secondary"
+        (click)="irARedaccion()"
+      >
+        Redactar con IA
+      </button>
+    </div>
+
     <div class="producto-archivo">
       <input
         type="file"
@@ -98,14 +115,18 @@
         (change)="elegirArchivo($event)"
       />
       <strong>{{ archivoNombre() || 'Sin archivo seleccionado' }}</strong>
-      <small>PDF, DOCX o TXT. La extracción con IA todavía no está disponible.</small>
+      <small>
+        PDF, DOCX o TXT. La extracción automática desde archivo todavía no está disponible;
+        use Redacción con IA para generar un borrador.
+      </small>
       <button
         type="button"
         class="button-secondary"
-        [disabled]="!archivoNombre() || procesandoIa()"
-        (click)="procesarConIa()"
+        disabled
+        title="Próximamente"
+        aria-disabled="true"
       >
-        {{ procesandoIa() ? 'Procesando…' : 'Procesar con IA' }}
+        Procesar con IA (próximamente)
       </button>
       <button
         type="button"

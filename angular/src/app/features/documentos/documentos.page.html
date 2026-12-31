@@ -4,22 +4,47 @@
       <h1 id="titulo-documentos">Documentos</h1>
     </div>
     <div class="view-actions">
-      @if (puedeRegistrar()) {
-      <button type="button" class="button-primary" (click)="abrirAlta()">
-        Nuevo documento
-      </button>
-      } @if (!verPapelera()) {
-      <app-barra-seleccion
-        entidad="documentos"
-        anulable="documentos"
-        [cantidad]="seleccion.cantidad()"
-        [idsSeleccionados]="seleccion.lista()"
-        (anulado)="alAnularLote($event)"
-        (fallo)="alFallarExportacion($event)"
-      />
+      @if (seccion() === 'documentos') {
+        @if (puedeRegistrar()) {
+        <button type="button" class="button-primary" (click)="abrirAlta()">
+          Nuevo documento
+        </button>
+        } @if (!verPapelera()) {
+        <app-barra-seleccion
+          entidad="documentos"
+          anulable="documentos"
+          [cantidad]="seleccion.cantidad()"
+          [idsSeleccionados]="seleccion.lista()"
+          (anulado)="alAnularLote($event)"
+          (fallo)="alFallarExportacion($event)"
+        />
+        }
+      } @else if (puedeGestionarFuentes()) {
+        <button type="button" class="button-primary" (click)="abrirAltaFuente()">
+          Nueva fuente
+        </button>
       }
     </div>
   </header>
+
+  <div class="segmented" role="group" aria-label="Documentos o repositorio de fuentes">
+    <button
+      type="button"
+      [attr.aria-pressed]="seccion() === 'documentos'"
+      (click)="cambiarSeccion('documentos')"
+    >
+      Documentos
+    </button>
+    <button
+      type="button"
+      [attr.aria-pressed]="seccion() === 'fuentes'"
+      (click)="cambiarSeccion('fuentes')"
+    >
+      Fuentes autorizadas
+    </button>
+  </div>
+
+  @if (seccion() === 'documentos') {
 
   @if (exportarError(); as mensaje) {
   <p class="exportar-error" role="alert">{{ mensaje }}</p>
@@ -384,8 +409,246 @@
     (tamanoCambia)="cambiarTamano($event)"
   />
   }
+  } @else {
+  <div class="filter-bar filter-bar-wrap">
+    <label class="search-field">
+      <app-icono nombre="buscar" [tamano]="14" />
+      <input
+        type="search"
+        placeholder="Buscar fuente por origen"
+        [value]="busquedaFuente()"
+        aria-label="Buscar fuentes autorizadas"
+        (input)="alBuscarFuente($event)"
+      />
+    </label>
+
+    <app-orden-listado [valor]="ordenFuenteListado()" (cambio)="cambiarOrdenFuente($event)" />
+
+    <button
+      type="button"
+      class="button-secondary"
+      [attr.aria-expanded]="avanzadaFuentes()"
+      aria-controls="filtros-avanzados-fuentes"
+      (click)="alternarAvanzadaFuentes()"
+    >
+      Búsqueda avanzada
+      @if (filtrosFuenteActivos() > 0) {
+        <strong>· {{ filtrosFuenteActivos() }}</strong>
+      }
+    </button>
+  </div>
+
+  @if (avanzadaFuentes()) {
+  <div
+    class="filter-bar filter-bar-wrap panel-avanzado"
+    id="filtros-avanzados-fuentes"
+    role="group"
+    aria-label="Búsqueda avanzada de fuentes autorizadas"
+  >
+    <label class="select-filter">
+      Tipo
+      <select aria-label="Filtrar fuentes por tipo" (change)="cambiarTipoFuente($event)">
+        <option value="" [selected]="tipoFuente() === ''">Todos</option>
+        @for (tipo of tiposFuente; track tipo) {
+          <option [value]="tipo" [selected]="tipoFuente() === tipo">{{ tipo }}</option>
+        }
+      </select>
+    </label>
+
+    <label class="select-filter">
+      Estado
+      <select aria-label="Filtrar fuentes por estado" (change)="cambiarEstadoFuente($event)">
+        <option value="" [selected]="estadoFuente() === ''">Todos</option>
+        @for (estado of estadosFuente; track estado) {
+          <option [value]="estado" [selected]="estadoFuente() === estado">{{ estado }}</option>
+        }
+      </select>
+    </label>
+
+    <button type="button" class="button-secondary" (click)="limpiarFiltrosFuente()">
+      Limpiar filtros
+    </button>
+  </div>
+  }
+
+  <div class="fuentes-buscador">
+    <app-fuente-buscador
+      etiqueta="Buscar y vincular una fuente autorizada"
+      placeholder="Escriba el origen de la fuente…"
+      [seleccionada]="fuenteBuscadorSeleccionada()"
+      (fuenteElegida)="alElegirFuenteBuscador($event)"
+      (fuenteQuitada)="alQuitarFuenteBuscador()"
+    />
+  </div>
+
+  @if (avisoFuente(); as aviso) {
+  <p class="form-hint aviso-ok" role="status">{{ aviso }}</p>
+  } @if (errorFuentes(); as error) {
+  <div class="empty-state" role="alert">
+    <strong>No se pudieron cargar las fuentes autorizadas</strong>
+    <p>{{ error }}</p>
+    <button type="button" class="button-secondary" (click)="cargarFuentes()">Reintentar</button>
+  </div>
+  } @else if (cargandoFuentes()) {
+  <div class="empty-state" role="status">Cargando fuentes autorizadas…</div>
+  } @else if (fuentesVisibles().length === 0) {
+  <div class="empty-state">
+    <strong>No hay fuentes autorizadas con estos filtros</strong>
+    <p>Las fuentes se registran en <code>core.fuente_autorizada</code> vía el repositorio de fuentes.</p>
+  </div>
+  } @else {
+  <app-tabla
+    [columnas]="columnasFuentes"
+    [filas]="fuentesVisibles()"
+    vacio="No hay fuentes con estos filtros."
+  >
+    <ng-template appCeldaTabla="origen" let-fila>
+      <div class="celda-titulo">{{ fila.origen }}</div>
+    </ng-template>
+
+    <ng-template appCeldaTabla="tipo" let-fila>
+      <div class="celda-tipo">{{ fila.tipo }}</div>
+    </ng-template>
+
+    <ng-template appCeldaTabla="formatos" let-fila>
+      {{ fila.formatos.length ? fila.formatos.join(', ') : '—' }}
+    </ng-template>
+
+    <ng-template appCeldaTabla="estado" let-fila>
+      <span [class]="'status-badge ' + (fila.estado === 'activa' ? 'ok' : 'warn')">
+        <span class="status-dot"></span>
+        {{ fila.estado }}
+      </span>
+    </ng-template>
+
+    <ng-template appCeldaTabla="ultimaEjecucion" let-fila>
+      {{ fila.ultimaEjecucion ? fechaHoraTexto(fila.ultimaEjecucion) : 'Sin ejecución' }}
+    </ng-template>
+
+    <ng-template appCeldaTabla="acciones" let-fila>
+      @if (puedeGestionarFuentes()) {
+      <button type="button" class="button-secondary" (click)="abrirEdicionFuente(fila)">Editar</button>
+      <button type="button" class="button-secondary" (click)="pedirEliminarFuente(fila)">Eliminar</button>
+      } @else {
+      <span class="sin-dato">Solo lectura</span>
+      }
+    </ng-template>
+  </app-tabla>
+
+  @if (totalFuentesFiltradas() > 0) {
+  <app-paginacion
+    [pagina]="paginaFuentes()"
+    [tamano]="tamanoFuentes()"
+    [total]="totalFuentesFiltradas()"
+    (paginaCambia)="cambiarPaginaFuentes($event)"
+    (tamanoCambia)="cambiarTamanoFuentes($event)"
+  />
+  }
+  }
+}
 </section>
 
+@if (fuenteForm(); as form) {
+<app-modal-panel
+  [titulo]="form.id ? 'Editar fuente autorizada' : 'Nueva fuente autorizada'"
+  subtitulo="Se guarda en core.fuente_autorizada vía /api/v1/etl/fuentes."
+  variante="centrado"
+  tamano="compacto"
+  (cerrar)="cerrarFormFuente()"
+>
+  <form (submit)="guardarFuente($event)" class="fuente-form">
+    <div class="form-field">
+      <label class="form-label campo-obligatorio" for="fuente-origen">Origen</label>
+      <input
+        id="fuente-origen"
+        class="form-input"
+        type="text"
+        maxlength="255"
+        required
+        [value]="form.origen"
+        (input)="alEditarCampoFuente('origen', $event)"
+      />
+    </div>
+    <div class="form-field">
+      <label class="form-label campo-obligatorio" for="fuente-tipo">Tipo</label>
+      <select
+        id="fuente-tipo"
+        class="form-select"
+        (change)="alEditarCampoFuente('tipo', $event)"
+      >
+        @for (tipo of tiposFuente; track tipo) {
+          <option [value]="tipo" [selected]="form.tipo === tipo">{{ tipo }}</option>
+        }
+      </select>
+    </div>
+    <div class="form-field">
+      <label class="form-label" for="fuente-formatos">Formatos (separados por coma)</label>
+      <input
+        id="fuente-formatos"
+        class="form-input"
+        type="text"
+        placeholder="html, pdf, rss"
+        [value]="form.formatos"
+        (input)="alEditarCampoFuente('formatos', $event)"
+      />
+    </div>
+    <div class="form-field">
+      <label class="form-label" for="fuente-estado">Estado</label>
+      <select
+        id="fuente-estado"
+        class="form-select"
+        (change)="alEditarCampoFuente('estado', $event)"
+      >
+        @for (estado of estadosFuente; track estado) {
+          <option [value]="estado" [selected]="form.estado === estado">{{ estado }}</option>
+        }
+      </select>
+    </div>
+    @if (errorFuenteForm(); as error) {
+    <p class="form-error" role="alert">{{ error }}</p>
+    }
+    <div class="fuente-form-acciones">
+      <button type="button" class="button-secondary" (click)="cerrarFormFuente()">
+        Cancelar
+      </button>
+      <button type="submit" class="button-primary" [disabled]="guardandoFuente()">
+        {{ guardandoFuente() ? 'Guardando…' : form.id ? 'Guardar cambios' : 'Registrar fuente' }}
+      </button>
+    </div>
+  </form>
+</app-modal-panel>
+}
+
+@if (fuenteEliminando(); as fuenteEliminar) {
+<app-modal-panel
+  titulo="Eliminar fuente autorizada"
+  [subtitulo]="fuenteEliminar.origen"
+  variante="centrado"
+  tamano="compacto"
+  (cerrar)="cerrarEliminarFuente()"
+>
+  <p>
+    ¿Eliminar la fuente autorizada <strong>{{ fuenteEliminar.origen }}</strong> ({{ fuenteEliminar.tipo }})?
+    Esta acción no se puede deshacer.
+  </p>
+  @if (errorEliminarFuente(); as error) {
+  <p class="form-error" role="alert">{{ error }}</p>
+  }
+  <div modal-pie class="fuente-form-acciones">
+    <button type="button" class="button-secondary" (click)="cerrarEliminarFuente()">
+      Cancelar
+    </button>
+    <button
+      type="button"
+      class="button-primary"
+      [disabled]="eliminandoFuente()"
+      (click)="confirmarEliminarFuente()"
+    >
+      {{ eliminandoFuente() ? 'Eliminando…' : 'Eliminar fuente' }}
+    </button>
+  </div>
+</app-modal-panel>
+}
 
 @if (altaAbierta()) {
 <app-documento-panel

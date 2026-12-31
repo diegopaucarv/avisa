@@ -95,15 +95,7 @@
                 (accion)="solicitarRestaurar.emit()"
               />
             }
-            <button
-              type="button"
-              class="button-secondary"
-              title="Procesar una lista de asistencia o padrón como actores"
-              (click)="abrirProcesar('actor')"
-            >
-              <app-icono nombre="actores" [tamano]="14" />
-              Procesar lista
-            </button>
+
           }
           <button
             type="button"
@@ -888,14 +880,6 @@
   </aside>
 </div>
 
-@if (procesarPunto(); as punto) {
-  <app-etl-procesar-modal
-    [abierto]="true"
-    [punto]="punto"
-    [contexto]="{ actor: actor()?.id ?? undefined }"
-    (cerrar)="cerrarProcesar()"
-  />
-}
 
 @if (aliasModalAbierto()) {
   <app-modal-panel

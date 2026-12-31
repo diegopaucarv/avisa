@@ -59,11 +59,11 @@ type PiiPadron = { dni: string | null; telefono: string | null };
       [class.lista-asistencia-fab-vacia]="total() === 0"
       [attr.aria-expanded]="abierto()"
       aria-controls="lista-asistencia-cajon"
-      [attr.aria-label]="'Abrir la lista de asistencia (' + total() + ')'"
+      [attr.aria-label]="'Abrir las listas de asistencia (' + total() + ')'"
       (click)="abrir()"
     >
       <app-icono nombre="reloj-mas" [tamano]="18" />
-      <span class="lista-asistencia-fab-texto">Lista de asistencia</span>
+      <span class="lista-asistencia-fab-texto">Listas de asistencia</span>
       <span class="lista-asistencia-contador">{{ total() }}</span>
     </button>
 
@@ -83,13 +83,13 @@ type PiiPadron = { dni: string | null; telefono: string | null };
         >
           <header class="drawer-head">
             <div>
-              <h2 id="titulo-lista-asistencia">Generar lista de asistencia</h2>
+              <h2 id="titulo-lista-asistencia">Generar listas de asistencia</h2>
               <p>Selección de la sesión; se conserva al cambiar entre actores y organizaciones.</p>
             </div>
             <button
               type="button"
               class="icon-button"
-              aria-label="Cerrar la lista de asistencia"
+              aria-label="Cerrar las listas de asistencia"
               (click)="cerrar()"
             >
               <app-icono nombre="cerrar" [tamano]="18" />
@@ -130,7 +130,7 @@ type PiiPadron = { dni: string | null; telefono: string | null };
             @if (entradas().length === 0) {
               <p class="lista-asistencia-vacia">
                 Aún no agregaste entradas. Marca el checkbox de una fila en el directorio de
-                personas o de organizaciones para sumarla a la lista de asistencia.
+                personas o de organizaciones para sumarla a las listas de asistencia.
               </p>
             } @else {
               <div class="lista-asistencia-acciones">
@@ -175,7 +175,7 @@ type PiiPadron = { dni: string | null; telefono: string | null };
                       type="button"
                       class="lista-asistencia-quitar"
                       [attr.aria-label]="
-                        'Quitar ' + entrada.actor.nombre + ' de la lista de asistencia'
+                        'Quitar ' + entrada.actor.nombre + ' de las listas de asistencia'
                       "
                       (click)="lista.quitarPorIndice($index)"
                     >

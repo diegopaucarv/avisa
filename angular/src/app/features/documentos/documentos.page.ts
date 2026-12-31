@@ -44,6 +44,13 @@ import {
   sortDeOrdenListado,
 } from '../../shared/ui/orden-listado.component';
 import { crearOrdenServidorUrl } from '../../shared/ui/orden-tabla';
+import { ModalPanelComponent } from '../../shared/ui/modal-panel.component';
+import {
+  FuenteBuscadorComponent,
+  type FuenteBuscadorOpcion,
+} from '../../shared/ui/fuente-buscador.component';
+import { ExtractoresService } from '../extraccion/extractores.service';
+import type { FuenteAutorizada } from '../extraccion/extractores.tipos';
 import { resolverLista, usarPreferenciasLista } from '../../shared/ui/preferencias-lista';
 import { PaginacionComponent } from '../../shared/ui/paginacion.component';
 import { crearSenalRecienCreado } from '../../shared/ui/recien-creado';
@@ -156,6 +163,8 @@ function esBolsaOtros(opcion: OpcionCatalogo): boolean {
     BarraSeleccionComponent,
     TablaComponent,
     CeldaTablaDirectiva,
+    ModalPanelComponent,
+    FuenteBuscadorComponent,
   ],
   templateUrl: './documentos.page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -201,6 +210,22 @@ function esBolsaOtros(opcion: OpcionCatalogo): boolean {
       margin: 0;
       color: var(--green);
       font-size: 13.5px;
+    }
+
+    .fuentes-buscador {
+      max-width: 520px;
+    }
+
+    .fuente-form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .fuente-form-acciones {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
     }
 
     .table-link {
@@ -380,6 +405,85 @@ export class DocumentosPage {
   private readonly http = inject(HttpClient);
   private readonly capacidades = inject(CapacidadesService);
   private readonly sector = inject(SectorService);
+  private readonly fuentesServicio = inject(ExtractoresService);
+
+  /* ── Repositorio de fuentes autorizadas (`core.fuente_autorizada`) ─────── */
+
+  /** Sección activa: documentos o repositorio de fuentes autorizadas. */
+  readonly seccion = signal<'documentos' | 'fuentes'>('documentos');
+  readonly fuentes = signal<readonly FuenteAutorizada[]>([]);
+  readonly cargandoFuentes = signal(false);
+  readonly errorFuentes = signal<string | null>(null);
+  readonly avisoFuente = signal<string | null>(null);
+  readonly busquedaFuente = signal('');
+  readonly ordenFuente = signal<'recent' | 'alfabetico'>('recent');
+  readonly tipoFuente = signal('');
+  readonly estadoFuente = signal('');
+  readonly avanzadaFuentes = signal(false);
+  readonly paginaFuentes = signal(1);
+  readonly tamanoFuentes = signal(10);
+  private fuentesCargadas = false;
+  readonly tiposFuente = ['rss', 'whatsapp', 'correo', 'repositorio', 'manual'];
+  readonly estadosFuente = ['activa', 'suspendida'];
+  readonly puedeGestionarFuentes = this.capacidades.esAdmin;
+  readonly fuenteBuscadorSeleccionada = signal<FuenteAutorizada | null>(null);
+
+  readonly fuentesFiltradas = computed<readonly FuenteAutorizada[]>(() => {
+    const q = this.busquedaFuente().trim().toLowerCase();
+    const tipo = this.tipoFuente();
+    const estado = this.estadoFuente();
+    const lista = this.fuentes().filter((fuente) => {
+      if (tipo && fuente.tipo !== tipo) return false;
+      if (estado && fuente.estado !== estado) return false;
+      if (q && !fuente.origen.toLowerCase().includes(q)) return false;
+      return true;
+    });
+    return [...lista].sort((a, b) =>
+      this.ordenFuente() === 'alfabetico'
+        ? a.origen.localeCompare(b.origen, 'es')
+        : new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime(),
+    );
+  });
+
+  readonly fuentesVisibles = computed<readonly FuenteAutorizada[]>(() => {
+    const inicio = (this.paginaFuentes() - 1) * this.tamanoFuentes();
+    return this.fuentesFiltradas().slice(inicio, inicio + this.tamanoFuentes());
+  });
+
+  readonly totalFuentesFiltradas = computed(() => this.fuentesFiltradas().length);
+  readonly filtrosFuenteActivos = computed(() => {
+    let activos = 0;
+    if (this.tipoFuente()) activos += 1;
+    if (this.estadoFuente()) activos += 1;
+    if (this.busquedaFuente().trim()) activos += 1;
+    return activos;
+  });
+
+  readonly ordenFuenteListado = computed(() =>
+    this.ordenFuente() === 'alfabetico' ? 'alfabetico' : 'recent',
+  );
+
+  readonly fuenteForm = signal<{
+    id: string | null;
+    origen: string;
+    tipo: string;
+    formatos: string;
+    estado: string;
+  } | null>(null);
+  readonly guardandoFuente = signal(false);
+  readonly errorFuenteForm = signal<string | null>(null);
+  readonly fuenteEliminando = signal<FuenteAutorizada | null>(null);
+  readonly eliminandoFuente = signal(false);
+  readonly errorEliminarFuente = signal<string | null>(null);
+
+  readonly columnasFuentes: readonly ColumnaTabla[] = [
+    { clave: 'origen', titulo: 'Origen' },
+    { clave: 'tipo', titulo: 'Tipo' },
+    { clave: 'formatos', titulo: 'Formatos' },
+    { clave: 'estado', titulo: 'Estado' },
+    { clave: 'ultimaEjecucion', titulo: 'Última ejecución' },
+    { clave: 'acciones', titulo: 'Acciones' },
+  ];
 
   /** Regiones del catálogo INEI para el filtro. */
   readonly regiones = REGIONES_UBIGEO.map((region) => region.nombre);
@@ -861,6 +965,203 @@ export class DocumentosPage {
 
   etapa(documento: Documento): string {
     return etapaFlujo(documento);
+  }
+
+  cambiarSeccion(seccion: 'documentos' | 'fuentes'): void {
+    this.seccion.set(seccion);
+    if (seccion === 'fuentes' && !this.fuentesCargadas) {
+      this.fuentesCargadas = true;
+      void this.cargarFuentes();
+    }
+  }
+
+  async cargarFuentes(): Promise<void> {
+    this.cargandoFuentes.set(true);
+    this.errorFuentes.set(null);
+    try {
+      const respuesta = await this.fuentesServicio.listarFuentes();
+      this.fuentes.set(respuesta.items);
+    } catch (error) {
+      const api = aErrorApi(error, 'No se pudieron cargar las fuentes autorizadas.');
+      this.errorFuentes.set(api.message);
+      this.fuentesCargadas = false;
+    } finally {
+      this.cargandoFuentes.set(false);
+    }
+  }
+
+  alBuscarFuente(evento: Event): void {
+    this.busquedaFuente.set((evento.target as HTMLInputElement).value);
+    this.paginaFuentes.set(1);
+  }
+
+  cambiarOrdenFuente(valor: string): void {
+    this.ordenFuente.set(valor === 'alfabetico' ? 'alfabetico' : 'recent');
+  }
+
+  cambiarTipoFuente(evento: Event): void {
+    this.tipoFuente.set((evento.target as HTMLSelectElement).value);
+    this.paginaFuentes.set(1);
+  }
+
+  cambiarEstadoFuente(evento: Event): void {
+    this.estadoFuente.set((evento.target as HTMLSelectElement).value);
+    this.paginaFuentes.set(1);
+  }
+
+  alternarAvanzadaFuentes(): void {
+    this.avanzadaFuentes.update((valor) => !valor);
+  }
+
+  limpiarFiltrosFuente(): void {
+    this.busquedaFuente.set('');
+    this.tipoFuente.set('');
+    this.estadoFuente.set('');
+    this.fuenteBuscadorSeleccionada.set(null);
+    this.paginaFuentes.set(1);
+  }
+
+  alElegirFuenteBuscador(opcion: FuenteBuscadorOpcion): void {
+    this.busquedaFuente.set(opcion.origen);
+    this.fuenteBuscadorSeleccionada.set(
+      this.fuentes().find((fuente) => fuente.id === opcion.id) ?? null,
+    );
+    this.paginaFuentes.set(1);
+  }
+
+  alQuitarFuenteBuscador(): void {
+    this.fuenteBuscadorSeleccionada.set(null);
+    this.busquedaFuente.set('');
+    this.paginaFuentes.set(1);
+  }
+
+  cambiarPaginaFuentes(pagina: number): void {
+    this.paginaFuentes.set(pagina);
+  }
+
+  cambiarTamanoFuentes(tamano: number): void {
+    this.tamanoFuentes.set(tamano);
+    this.paginaFuentes.set(1);
+  }
+
+  abrirAltaFuente(): void {
+    if (!this.puedeGestionarFuentes()) return;
+    this.errorFuenteForm.set(null);
+    this.fuenteForm.set({
+      id: null,
+      origen: '',
+      tipo: 'rss',
+      formatos: '',
+      estado: 'activa',
+    });
+  }
+
+  abrirEdicionFuente(fuente: FuenteAutorizada): void {
+    if (!this.puedeGestionarFuentes()) return;
+    this.errorFuenteForm.set(null);
+    this.fuenteForm.set({
+      id: fuente.id,
+      origen: fuente.origen,
+      tipo: fuente.tipo,
+      formatos: fuente.formatos.join(', '),
+      estado: fuente.estado,
+    });
+  }
+
+  cerrarFormFuente(): void {
+    if (this.guardandoFuente()) return;
+    this.fuenteForm.set(null);
+    this.errorFuenteForm.set(null);
+  }
+
+  alEditarCampoFuente(
+    campo: 'origen' | 'tipo' | 'formatos' | 'estado',
+    evento: Event,
+  ): void {
+    const valor = (evento.target as HTMLInputElement | HTMLSelectElement).value;
+    this.fuenteForm.update((form) => (form ? { ...form, [campo]: valor } : form));
+  }
+
+  async guardarFuente(evento: Event): Promise<void> {
+    evento.preventDefault();
+    const form = this.fuenteForm();
+    if (!form || this.guardandoFuente()) return;
+    const origen = form.origen.trim();
+    if (!origen) {
+      this.errorFuenteForm.set('El origen es obligatorio.');
+      return;
+    }
+    if (origen.length > 255) {
+      this.errorFuenteForm.set('El origen no puede superar 255 caracteres.');
+      return;
+    }
+    const formatos = form.formatos
+      .split(',')
+      .map((item) => item.trim().toLowerCase())
+      .filter(Boolean);
+    this.guardandoFuente.set(true);
+    this.errorFuenteForm.set(null);
+    try {
+      const guardada = form.id
+        ? await this.fuentesServicio.actualizarFuente(form.id, {
+            origen,
+            tipo: form.tipo,
+            formatos,
+            estado: form.estado,
+          })
+        : await this.fuentesServicio.crearFuente({
+            origen,
+            tipo: form.tipo,
+            formatos,
+            estado: form.estado,
+          });
+      const fuente = guardada.fuente;
+      this.fuentes.update((lista) => {
+        const existe = lista.some((item) => item.id === fuente.id);
+        return existe
+          ? lista.map((item) => (item.id === fuente.id ? fuente : item))
+          : [fuente, ...lista];
+      });
+      this.avisoFuente.set(
+        form.id ? `Fuente ${fuente.origen} actualizada.` : `Fuente ${fuente.origen} registrada.`,
+      );
+      this.fuenteForm.set(null);
+    } catch (error) {
+      const api = aErrorApi(error, 'No se pudo guardar la fuente autorizada.');
+      this.errorFuenteForm.set(api.message);
+    } finally {
+      this.guardandoFuente.set(false);
+    }
+  }
+
+  pedirEliminarFuente(fuente: FuenteAutorizada): void {
+    if (!this.puedeGestionarFuentes()) return;
+    this.errorEliminarFuente.set(null);
+    this.fuenteEliminando.set(fuente);
+  }
+
+  cerrarEliminarFuente(): void {
+    if (this.eliminandoFuente()) return;
+    this.fuenteEliminando.set(null);
+    this.errorEliminarFuente.set(null);
+  }
+
+  async confirmarEliminarFuente(): Promise<void> {
+    const fuente = this.fuenteEliminando();
+    if (!fuente || this.eliminandoFuente()) return;
+    this.eliminandoFuente.set(true);
+    this.errorEliminarFuente.set(null);
+    try {
+      await this.fuentesServicio.eliminarFuente(fuente.id);
+      this.fuentes.update((lista) => lista.filter((item) => item.id !== fuente.id));
+      this.avisoFuente.set(`Fuente ${fuente.origen} eliminada.`);
+      this.fuenteEliminando.set(null);
+    } catch (error) {
+      const api = aErrorApi(error, 'No se pudo eliminar la fuente autorizada.');
+      this.errorEliminarFuente.set(api.message);
+    } finally {
+      this.eliminandoFuente.set(false);
+    }
   }
 
   cambiarVista(vista: 'arbol' | 'tabla'): void {

@@ -12,6 +12,7 @@ import {
   untracked,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Router } from '@angular/router';
 
 import { urlApi } from '../../core/config/entorno';
 import { aErrorApi } from '../../core/http/errores';
@@ -51,8 +52,10 @@ const ESTADOS_PRODUCTO = [
  * `acta`, `ayuda_memoria`, `relatoria` o `reporte_actividad`; el alta usa
  * `POST /api/v1/documents` y la edición `PATCH /api/v1/documents/{id}`.
  *
- * La extracción con IA sigue siendo un hueco declarado: el selector de archivo
- * se conserva como preparación y el botón «Procesar con IA» no sube nada.
+ * La generación con IA vive en `RedaccionPage` (`/productos/redaccion`): este
+ * modal ofrece el acceso directo y conserva el alta/edición canónica. El botón
+ * de extracción desde archivo queda deshabilitado («Próximamente») para no
+ * simular una capacidad que no existe.
  */
 @Component({
   selector: 'app-producto-modal',
@@ -125,6 +128,32 @@ const ESTADOS_PRODUCTO = [
       color: var(--muted, #5d6d7c);
       font-size: 11.5px;
     }
+    .producto-ia {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--line, #dbe3ea);
+      border-radius: 8px;
+      background: var(--blue-pale, #eef4fb);
+    }
+    .producto-ia div {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .producto-ia strong {
+      color: var(--ink, #17283a);
+      font-size: 12.5px;
+    }
+    .producto-ia small {
+      color: var(--muted, #5d6d7c);
+      font-size: 11.5px;
+      line-height: 1.4;
+    }
     .producto-error {
       margin: 0;
       padding: 8px 10px;
@@ -158,6 +187,7 @@ export class ProductoModalComponent {
 
   private readonly http = inject(HttpClient);
   private readonly destruccion = inject(DestroyRef);
+  private readonly router = inject(Router, { optional: true });
 
   readonly estados = ESTADOS_PRODUCTO;
 
@@ -177,7 +207,6 @@ export class ProductoModalComponent {
   readonly estado = signal<string>('Cargado');
 
   readonly archivoNombre = signal<string | null>(null);
-  readonly procesandoIa = signal(false);
 
   readonly enviando = signal(false);
   readonly error = signal<string | null>(null);
@@ -250,11 +279,10 @@ export class ProductoModalComponent {
     this.archivoNombre.set(null);
   }
 
-  procesarConIa(): void {
-    if (!this.archivoNombre() || this.procesandoIa()) return;
-    // Pendiente: subir el archivo y llamar al servicio de extracción.
-    this.procesandoIa.set(true);
-    setTimeout(() => this.procesandoIa.set(false), 700);
+  irARedaccion(): void {
+    void this.router?.navigate(['/productos/redaccion'], {
+      queryParams: { tipo: this.tipo() },
+    });
   }
 
   guardar(evento: Event): void {

@@ -1,4 +1,20 @@
 # pipeline.py
+#
+# Mapeo del pipeline al repositorio de fuentes de AVISA
+# (ver docs/09_patrones/PATRONES_FUENTES.md):
+#
+# - Fuentes registradas en `core.fuente_autorizada` (El Peruano API/Playwright,
+#   Gob.pe PCM y los RSS): se crean con `POST /api/v1/etl/fuentes`.
+# - Cada ejecución se registra como `core.etl_corrida` con `punto = 'normativas'`
+#   (`POST /api/v1/etl/fuentes/ejecutar`).
+# - Cada normativa extraída se guarda como propuesta en `core.etl_propuesta`
+#   (`tablaDestino = 'core.documentos'`); el control de calidad
+#   (`requiere_revision`, `motivo_revision`, cuarentena) y la reconciliación
+#   (`reconcile_excel.py`) viajan en `datos_json` de la propuesta.
+# - La aplicación a `core.documentos` sigue siendo humana (`POST /api/v1/etl/propuestas/aplicar`).
+#
+# El script sigue funcionando de forma autónoma con SQLite/CSV; esta cabecera
+# describe cómo se sincroniza con la API sin cambiar su comportamiento.
 import csv
 import logging
 import sqlite3
@@ -177,6 +193,11 @@ def run_pipeline(lookback_days: int = 90) -> None:
     """
     Ventana recomendada: 90 días hacia atrás (cubre holgadamente vigencias de 60 días
     más márgenes de prórrogas recién vencidas o en transición).
+
+    Equivalencia con AVISA: la cascada `acquire_documents` corresponde a las fuentes
+    autorizadas; cada `norma` + `distritos` es una propuesta (`core.etl_propuesta`,
+    `tablaDestino = 'core.documentos'`) y el bloque de `issues` es el mismo control de
+    calidad que `lib/extraccion/normativas.ts` (`evaluarCalidadNormativa`).
     """
     today = date.today()
     from_date = today - timedelta(days=lookback_days)

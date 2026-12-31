@@ -1,3 +1,4 @@
+import { HttpClient } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -12,6 +13,7 @@ import {
   viewChild,
 } from '@angular/core';
 
+import { urlApi } from '../../core/config/entorno';
 import { MAX_ADJUNTO_BYTES, AdjuntosService, type Adjunto } from '../../core/http/adjuntos.service';
 import { aErrorApi } from '../../core/http/errores';
 import { IconoComponent } from '../../shared/ui/icono.component';
@@ -19,9 +21,15 @@ import { AdjuntosPanelComponent } from '../../shared/ui/adjuntos-panel.component
 import { ModalPanelComponent } from '../../shared/ui/modal-panel.component';
 import { ActorPanelAltaComponent } from '../directorio/actor-panel-alta.component';
 import { type ActorDirectorio } from '../directorio/directorio.mapeo';
+import {
+  mejorMatch,
+  similitudNombre,
+  type EstadoMatchNombre,
+} from '../directorio/match-nombre';
 import { formatearFecha } from '../documentos/documento.mapeo';
 import {
   type ActorOpcion,
+  type AsistentePropuesto,
   type Extraccion,
   type ParticipanteReunion,
   type ReunionResumen,
@@ -34,6 +42,12 @@ type Paso = 'captura' | 'revision';
 type EstadoFila = 'pendiente' | 'vinculado' | 'creado' | 'omitido' | 'error';
 
 type OrigenFila = 'manual' | 'extraido' | 'directorio' | 'alta';
+
+type SesionAsistencia = {
+  etiqueta: string;
+  fecha: string | null;
+  asistio: boolean;
+};
 
 type Fila = {
   id: number;
@@ -50,7 +64,127 @@ type Fila = {
   buscado: boolean;
   resultados: ActorOpcion[];
   mostrandoBusqueda: boolean;
+  asistencia: boolean;
+  sesiones: SesionAsistencia[];
+  estadoMatch?: EstadoMatchNombre | null;
+  puntajeMatch?: number | null;
 };
+
+type AsistentePropuestoExt = AsistentePropuesto & {
+  organizacion?: string | null;
+  dni?: string | null;
+  telefono?: string | null;
+  correo?: string | null;
+  asistencia?: boolean;
+  sesiones?: SesionAsistencia[];
+};
+
+type ExtraccionExt = Omit<Extraccion, 'asistentes'> & {
+  asistentes: AsistentePropuestoExt[];
+  sesiones?: { etiqueta: string; fecha: string | null }[];
+};
+
+type AsistenteEnvioExt = AsistenteEnvio & {
+  sesiones?: SesionAsistencia[];
+};
+
+function textoDe(valor: unknown): string | null {
+  if (typeof valor !== 'string') return null;
+  const limpio = valor.trim();
+  return limpio ? limpio : null;
+}
+
+function sesionesDe(valor: unknown): SesionAsistencia[] {
+  if (!Array.isArray(valor)) return [];
+  const sesiones: SesionAsistencia[] = [];
+  for (const item of valor) {
+    if (typeof item === 'string') {
+      const etiqueta = item.trim();
+      if (etiqueta) sesiones.push({ etiqueta, fecha: null, asistio: true });
+      continue;
+    }
+    if (!item || typeof item !== 'object' || Array.isArray(item)) continue;
+    const registro = item as Record<string, unknown>;
+    const etiqueta =
+      textoDe(registro['etiqueta']) ??
+      textoDe(registro['nombre']) ??
+      textoDe(registro['sesion']) ??
+      textoDe(registro['dia']) ??
+      'Sesión';
+    sesiones.push({
+      etiqueta,
+      fecha: textoDe(registro['fecha']),
+      asistio:
+        registro['asistio'] === true ||
+        registro['asistencia'] === true ||
+        registro['presente'] === true,
+    });
+  }
+  return sesiones;
+}
+
+function aExtraccionExt(bruto: unknown): ExtraccionExt {
+  const registro =
+    bruto && typeof bruto === 'object' && !Array.isArray(bruto)
+      ? (bruto as Record<string, unknown>)
+      : {};
+  const lista = Array.isArray(registro['asistentes']) ? registro['asistentes'] : [];
+  const asistentes: AsistentePropuestoExt[] = [];
+  for (const fila of lista) {
+    if (!fila || typeof fila !== 'object' || Array.isArray(fila)) continue;
+    const item = fila as Record<string, unknown>;
+    const nombre = textoDe(item['nombre']);
+    if (!nombre) continue;
+    const sesiones = sesionesDe(
+      item['sesiones'] ??
+        item['presencias'] ??
+        item['dias'] ??
+        (Array.isArray(item['asistencia']) ? item['asistencia'] : undefined),
+    );
+    const asistencia =
+      typeof item['asistencia'] === 'boolean'
+        ? item['asistencia']
+        : typeof item['asistio'] === 'boolean'
+          ? item['asistio']
+          : sesiones.length > 0
+            ? sesiones.some((sesion) => sesion.asistio)
+            : true;
+    asistentes.push({
+      nombre,
+      cargo: textoDe(item['cargo']),
+      organizacion: textoDe(item['organizacion']),
+      dni: textoDe(item['dni']),
+      telefono: textoDe(item['telefono'] ?? item['celular']),
+      correo: textoDe(item['correo'] ?? item['email']),
+      asistencia,
+      sesiones,
+    });
+  }
+  const cabeceraBruta = registro['cabecera'] ?? registro['reunion'] ?? registro['datos'];
+  let cabecera: Extraccion['cabecera'] = null;
+  if (cabeceraBruta && typeof cabeceraBruta === 'object' && !Array.isArray(cabeceraBruta)) {
+    const item = cabeceraBruta as Record<string, unknown>;
+    const valores = {
+      titulo: textoDe(item['titulo']),
+      fecha: textoDe(item['fecha']),
+      lugar: textoDe(item['lugar']),
+      region: textoDe(item['region'] ?? item['regionTexto']),
+      casoCodigo: textoDe(item['casoCodigo'] ?? item['caso']),
+    };
+    if (Object.values(valores).some((valor) => valor !== null)) cabecera = valores;
+  }
+  return {
+    disponible: registro['disponible'] === true,
+    motor: textoDe(registro['motor']),
+    asistentes,
+    nota: textoDe(registro['nota']),
+    cabecera,
+    sesiones: sesionesDe(registro['sesiones']).map((sesion) => ({
+      etiqueta: sesion.etiqueta,
+      fecha: sesion.fecha,
+    })),
+  };
+}
 
 /**
  * Ventana flotante centrada con la lista de asistencia y las fichas.
@@ -75,7 +209,7 @@ type Fila = {
   template: `
     <app-modal-panel
       #panel
-      titulo="Lista de asistencia"
+      titulo="Listas de asistencia"
       variante="centrado"
       etiquetaCerrar="Cerrar ventana"
       [mostrarCuerpo]="!plegado()"
@@ -186,7 +320,7 @@ type Fila = {
             />
             @if (previewUrl(); as url) {
               <figure class="la-preview">
-                <img [src]="url" alt="Vista previa de la foto de la lista de asistencia" />
+                <img [src]="url" alt="Vista previa de la foto de las listas de asistencia" />
               </figure>
               <p class="la-preview-meta">{{ nombreFoto() }} · {{ tamanoFoto() }}</p>
               <div class="la-acciones-foto">
@@ -205,7 +339,7 @@ type Fila = {
             } @else {
               <button type="button" class="la-camara" (click)="abrirCamara()">
                 <app-icono nombre="documentos" [tamano]="26" />
-                <strong>Tomar foto de la lista de asistencia</strong>
+                <strong>Tomar foto de las listas de asistencia</strong>
                 <small>En computadora, este botón abre el selector de archivos.</small>
                 <small>Máximo 20 MB · JPG, PNG o WEBP</small>
               </button>
@@ -260,6 +394,18 @@ type Fila = {
             />
           }
 
+          <label class="la-bloque">
+            <span class="form-label">Sesiones / días de la lista</span>
+            <input
+              class="form-input"
+              type="text"
+              placeholder="Día 1, Día 2, Sesión ordinaria…"
+              aria-label="Sesiones o días de las listas de asistencia"
+              [value]="sesiones().join(', ')"
+              (input)="actualizarSesiones($event)"
+            />
+          </label>
+
           <div class="la-lista">
             <div class="la-lista-head">
               <span>N.º</span>
@@ -306,6 +452,34 @@ type Fila = {
                 </div>
                 <div class="la-estado-col">
                   <span [class]="'la-estado ' + claseEstado(fila)">{{ etiquetaEstado(fila) }}</span>
+                  @if ((fila.sesiones.length ?? 0) > 0) {
+                    <div class="la-sesiones">
+                      @for (sesion of fila.sesiones; track sesion.etiqueta) {
+                        <label class="la-sesion">
+                          <input
+                            type="checkbox"
+                            [checked]="sesion.asistio"
+                            (change)="alternarSesion(fila.id, sesion.etiqueta, $event)"
+                          />
+                          <span>{{ sesion.etiqueta }}</span>
+                        </label>
+                      }
+                    </div>
+                  } @else {
+                    <label class="la-sesion">
+                      <input
+                        type="checkbox"
+                        [checked]="fila.asistencia"
+                        (change)="alternarAsistencia(fila.id, $event)"
+                      />
+                      <span>{{ fila.asistencia ? 'Asistió' : 'Invitado' }}</span>
+                    </label>
+                  }
+                  @if (fila.estadoMatch) {
+                    <span class="la-estado la-estado--info">
+                      {{ fila.estadoMatch === 'total' ? 'Coincidencia total' : fila.estadoMatch === 'parcial' ? 'Coincidencia parcial' : 'Sin coincidencia' }}
+                    </span>
+                  }
                 </div>
                 <div class="la-fila-acciones">
                   <button
@@ -316,6 +490,16 @@ type Fila = {
                   >
                     <app-icono nombre="buscar" [tamano]="15" />
                   </button>
+                  @if (fila.actorId) {
+                    <button
+                      type="button"
+                      class="la-mini"
+                      title="Editar actor en el directorio"
+                      (click)="abrirEdicionActor(fila.id)"
+                    >
+                      Editar
+                    </button>
+                  }
                   <button
                     type="button"
                     class="la-mini"
@@ -342,6 +526,67 @@ type Fila = {
                   </button>
                 </div>
 
+                @if (actorEditando() === fila.id && actorEditForm(); as form) {
+                  <div class="la-subpanel">
+                    <input
+                      class="form-input"
+                      type="text"
+                      placeholder="Nombre"
+                      aria-label="Nombre del actor"
+                      [value]="form.nombre"
+                      (input)="actualizarCampoActor('nombre', $event)"
+                    />
+                    <input
+                      class="form-input"
+                      type="text"
+                      placeholder="Cargo"
+                      aria-label="Cargo del actor"
+                      [value]="form.cargo"
+                      (input)="actualizarCampoActor('cargo', $event)"
+                    />
+                    <input
+                      class="form-input"
+                      type="text"
+                      placeholder="Organización"
+                      aria-label="Organización del actor"
+                      [value]="form.organizacion"
+                      (input)="actualizarCampoActor('organizacion', $event)"
+                    />
+                    <input
+                      class="form-input"
+                      type="text"
+                      placeholder="Teléfono"
+                      aria-label="Teléfono del actor"
+                      [value]="form.telefono"
+                      (input)="actualizarCampoActor('telefono', $event)"
+                    />
+                    <input
+                      class="form-input"
+                      type="email"
+                      placeholder="Correo"
+                      aria-label="Correo del actor"
+                      [value]="form.correo"
+                      (input)="actualizarCampoActor('correo', $event)"
+                    />
+                    @if (errorActor(); as mensaje) {
+                      <p class="form-error" role="alert">{{ mensaje }}</p>
+                    }
+                    <div class="la-acciones-foto">
+                      <button
+                        type="button"
+                        class="button-primary"
+                        [disabled]="guardandoActor()"
+                        (click)="guardarEdicionActor(fila.id)"
+                      >
+                        {{ guardandoActor() ? 'Guardando…' : 'Guardar actor' }}
+                      </button>
+                      <button type="button" class="button-secondary" (click)="cancelarEdicionActor()">
+                        Cancelar
+                      </button>
+                    </div>
+                  </div>
+                }
+
                 @if (fila.mostrandoBusqueda) {
                   <div class="la-subpanel">
                     <input
@@ -354,7 +599,12 @@ type Fila = {
                     />
                     @if (fila.buscando) {
                       <span class="form-hint">Buscando…</span>
-                    } @else if (fila.resultados.length) {
+                    } @else if (fila.estadoMatch) {
+                      <span class="form-hint">
+                        {{ fila.estadoMatch === 'total' ? 'Coincidencia total' : fila.estadoMatch === 'parcial' ? 'Posible coincidencia' : 'Sin coincidencia' }}
+                      </span>
+                    }
+                    @if (fila.resultados.length) {
                       <ul class="la-opciones">
                         @for (actor of fila.resultados; track actor.id) {
                           <li>
@@ -789,6 +1039,23 @@ type Fila = {
 
     .la-estado-col {
       padding-top: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .la-sesiones {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .la-sesion {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11.5px;
+      color: var(--ink-2, #33475b);
     }
 
     .la-estado {
@@ -939,6 +1206,7 @@ type Fila = {
 export class ListaAsistenciaComponent implements OnInit {
   private readonly adjuntos = inject(AdjuntosService);
   private readonly servicio = inject(ResultadosService);
+  private readonly http = inject(HttpClient);
   private readonly destruir = inject(DestroyRef);
 
   readonly cerrar = output<void>();
@@ -963,6 +1231,17 @@ export class ListaAsistenciaComponent implements OnInit {
   readonly errorReunion = signal<string | null>(null);
 
   readonly filas = signal<Fila[]>([]);
+  readonly sesiones = signal<string[]>([]);
+  readonly actorEditando = signal<number | null>(null);
+  readonly actorEditForm = signal<{
+    nombre: string;
+    cargo: string;
+    organizacion: string;
+    telefono: string;
+    correo: string;
+  } | null>(null);
+  readonly guardandoActor = signal(false);
+  readonly errorActor = signal<string | null>(null);
   readonly foto = signal<File | null>(null);
   readonly previewUrl = signal<string | null>(null);
   readonly errorFoto = signal<string | null>(null);
@@ -1084,6 +1363,10 @@ export class ListaAsistenciaComponent implements OnInit {
       buscado: false,
       resultados: [],
       mostrandoBusqueda: false,
+      asistencia: participante.asistencia,
+      sesiones: [],
+      estadoMatch: null,
+      puntajeMatch: null,
     };
   }
 
@@ -1220,31 +1503,56 @@ export class ListaAsistenciaComponent implements OnInit {
     if (!reunion) return;
 
     this.extrayendo.set(true);
-    this.servicio.extraer(reunion.id, adjuntoId).subscribe({
-      next: (extraccion) => {
-        this.extrayendo.set(false);
-        this.aplicarExtraccion(extraccion);
-      },
-      error: (fallo: unknown) => {
-        this.extrayendo.set(false);
-        this.extraccion.set({
-          disponible: false,
-          motor: null,
-          asistentes: [],
-          nota: aErrorApi(fallo).message,
-        });
-        this.paso.set('revision');
-      },
-    });
+    this.http
+      .post<unknown>(urlApi('/v1/resultados/extraccion'), {
+        reunionId: reunion.id,
+        adjuntoId,
+      })
+      .subscribe({
+        next: (bruto) => {
+          this.extrayendo.set(false);
+          this.aplicarExtraccion(aExtraccionExt(bruto));
+        },
+        error: (fallo: unknown) => {
+          this.extrayendo.set(false);
+          this.extraccion.set({
+            disponible: false,
+            motor: null,
+            asistentes: [],
+            nota: aErrorApi(fallo).message,
+          });
+          this.paso.set('revision');
+        },
+      });
   }
 
-  private aplicarExtraccion(extraccion: Extraccion): void {
+  private aplicarExtraccion(extraccion: ExtraccionExt): void {
     this.extraccion.set(extraccion);
+    const etiquetas = new Set<string>(this.sesiones());
+    for (const sesion of extraccion.sesiones ?? []) {
+      if (sesion.etiqueta.trim()) etiquetas.add(sesion.etiqueta.trim());
+    }
+    for (const propuesto of extraccion.asistentes) {
+      for (const sesion of propuesto.sesiones ?? []) {
+        if (sesion.etiqueta.trim()) etiquetas.add(sesion.etiqueta.trim());
+      }
+    }
+    if (etiquetas.size > 0) this.sesiones.set([...etiquetas]);
     if (extraccion.asistentes.length > 0) {
-      const nuevas = extraccion.asistentes.map((propuesto) =>
-        this.crearFila(propuesto.nombre, propuesto.cargo, 'extraido'),
-      );
+      const nuevas = extraccion.asistentes.map((propuesto) => {
+        const fila = this.crearFila(propuesto.nombre, propuesto.cargo, 'extraido');
+        return {
+          ...fila,
+          asistencia: propuesto.asistencia ?? true,
+          sesiones: propuesto.sesiones ?? [],
+        };
+      });
       this.filas.update((actuales) => [...actuales, ...nuevas]);
+      // Verificación contra el Directorio con el patrón de coincidencia.
+      for (const fila of nuevas.slice(0, 30)) {
+        const termino = fila.nombre.trim();
+        if (termino.length >= 2) this.buscarActor(fila.id, termino);
+      }
     }
     this.paso.set('revision');
   }
@@ -1282,6 +1590,10 @@ export class ListaAsistenciaComponent implements OnInit {
       buscado: false,
       resultados: [],
       mostrandoBusqueda: false,
+      asistencia: true,
+      sesiones: [],
+      estadoMatch: null,
+      puntajeMatch: null,
     };
   }
 
@@ -1309,6 +1621,117 @@ export class ListaAsistenciaComponent implements OnInit {
     this.parchear(id, { cargo: valor });
   }
 
+  alternarAsistencia(id: number, evento: Event): void {
+    const asistencia = (evento.target as HTMLInputElement).checked;
+    const fila = this.fila(id);
+    const sesiones = (fila?.sesiones ?? []).map((sesion) => ({
+      ...sesion,
+      asistio: asistencia,
+    }));
+    this.parchear(id, { asistencia, sesiones });
+  }
+
+  alternarSesion(id: number, etiqueta: string, evento: Event): void {
+    const asistio = (evento.target as HTMLInputElement).checked;
+    const fila = this.fila(id);
+    if (!fila) return;
+    const sesiones = fila.sesiones.map((sesion) =>
+      sesion.etiqueta === etiqueta ? { ...sesion, asistio } : sesion,
+    );
+    this.parchear(id, {
+      sesiones,
+      asistencia: sesiones.some((sesion) => sesion.asistio),
+    });
+  }
+
+  actualizarSesiones(evento: Event): void {
+    const valor = (evento.target as HTMLInputElement).value;
+    const etiquetas = valor
+      .split(',')
+      .map((etiqueta) => etiqueta.trim())
+      .filter(Boolean);
+    this.sesiones.set(etiquetas);
+    this.filas.update((actuales) =>
+      actuales.map((fila) => {
+        const previas = fila.sesiones;
+        const sesiones = etiquetas.map((etiqueta) => {
+          const existente = previas.find((sesion) => sesion.etiqueta === etiqueta);
+          return existente ?? { etiqueta, fecha: null, asistio: fila.asistencia };
+        });
+        return {
+          ...fila,
+          sesiones,
+          asistencia:
+            sesiones.length > 0
+              ? sesiones.some((sesion) => sesion.asistio)
+              : fila.asistencia,
+        };
+      }),
+    );
+  }
+
+  abrirEdicionActor(id: number): void {
+    const fila = this.fila(id);
+    if (!fila?.actorId) return;
+    this.errorActor.set(null);
+    this.actorEditando.set(id);
+    this.actorEditForm.set({
+      nombre: fila.nombre,
+      cargo: fila.cargo,
+      organizacion: '',
+      telefono: '',
+      correo: '',
+    });
+  }
+
+  actualizarCampoActor(
+    campo: 'nombre' | 'cargo' | 'organizacion' | 'telefono' | 'correo',
+    evento: Event,
+  ): void {
+    const valor = (evento.target as HTMLInputElement).value;
+    this.actorEditForm.update((form) => (form ? { ...form, [campo]: valor } : form));
+  }
+
+  cancelarEdicionActor(): void {
+    this.actorEditando.set(null);
+    this.actorEditForm.set(null);
+    this.errorActor.set(null);
+  }
+
+  guardarEdicionActor(id: number): void {
+    const fila = this.fila(id);
+    const form = this.actorEditForm();
+    if (!fila?.actorId || !form || this.guardandoActor()) return;
+    const payload: Record<string, unknown> = {
+      nombre: form.nombre.trim(),
+      cargo: form.cargo.trim() || null,
+    };
+    if (form.organizacion.trim()) payload['organizacion'] = form.organizacion.trim();
+    if (form.telefono.trim()) payload['telefono'] = form.telefono.trim();
+    if (form.correo.trim()) payload['email'] = form.correo.trim();
+    this.guardandoActor.set(true);
+    this.errorActor.set(null);
+    this.http
+      .patch<unknown>(urlApi(`/v1/actors/${encodeURIComponent(fila.actorId)}`), payload)
+      .subscribe({
+        next: () => {
+          this.guardandoActor.set(false);
+          this.parchear(id, {
+            nombre: form.nombre.trim(),
+            cargo: form.cargo.trim(),
+            actorEtiqueta: form.nombre.trim(),
+          });
+          this.cancelarEdicionActor();
+        },
+        error: (fallo: unknown) => {
+          this.guardandoActor.set(false);
+          this.errorActor.set(
+            aErrorApi(fallo, 'No se pudo actualizar el actor.').message,
+          );
+        },
+      });
+  }
+
   abrirBusqueda(id: number): void {
     const actual = this.fila(id);
     const consulta = actual?.nombre ?? '';
@@ -1318,6 +1741,8 @@ export class ListaAsistenciaComponent implements OnInit {
       resultados: [],
       buscado: false,
       mensaje: null,
+      estadoMatch: null,
+      puntajeMatch: null,
     });
     if (consulta.trim().length >= 2) {
       this.buscarActor(id, consulta.trim());
@@ -1349,13 +1774,28 @@ export class ListaAsistenciaComponent implements OnInit {
     if (!this.fila(id)) return;
     this.servicio.buscarActores(q).subscribe({
       next: (actores) => {
-        this.parchear(id, { resultados: actores, buscando: false, buscado: true });
+        const match =
+          actores.length > 0
+            ? mejorMatch(q, actores, (actor) => actor.nombre)
+            : { estado: 'ninguno' as const, candidato: null, puntaje: 0 };
+        const ordenados = [...actores].sort(
+          (a, b) => similitudNombre(q, b.nombre) - similitudNombre(q, a.nombre),
+        );
+        this.parchear(id, {
+          resultados: ordenados,
+          buscando: false,
+          buscado: true,
+          estadoMatch: match.estado,
+          puntajeMatch: match.puntaje,
+        });
       },
       error: () => {
         this.parchear(id, {
           resultados: [],
           buscando: false,
           buscado: true,
+          estadoMatch: null,
+          puntajeMatch: null,
           mensaje: 'No se pudo consultar el directorio.',
         });
       },
@@ -1375,6 +1815,8 @@ export class ListaAsistenciaComponent implements OnInit {
       resultados: [],
       buscado: false,
       mensaje: null,
+      estadoMatch: 'total',
+      puntajeMatch: 1,
     });
   }
 
@@ -1401,6 +1843,8 @@ export class ListaAsistenciaComponent implements OnInit {
       estado: 'creado',
       origen: 'alta',
       mensaje: null,
+      estadoMatch: 'total',
+      puntajeMatch: 1,
     });
   }
 
@@ -1457,11 +1901,13 @@ export class ListaAsistenciaComponent implements OnInit {
       return;
     }
 
-    const envio: AsistenteEnvio[] = filas.map((fila) => ({
+    const envio: AsistenteEnvioExt[] = filas.map((fila) => ({
       nombre: fila.actorEtiqueta ?? fila.nombre,
       cargo: fila.cargo.trim() || null,
       actorId: fila.omitido ? null : fila.actorId,
       omitido: fila.omitido || !fila.actorId,
+      asistio: fila.asistencia,
+      sesiones: fila.sesiones,
     }));
 
     this.confirmando.set(true);

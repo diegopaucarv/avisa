@@ -14,8 +14,11 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import { urlApi } from '../../core/config/entorno';
+import { normalizarColeccion, urlConParametros } from '../../core/http/coleccion';
 import { aErrorApi } from '../../core/http/errores';
+import { IconoComponent } from '../../shared/ui/icono.component';
 import { ModalPanelComponent } from '../../shared/ui/modal-panel.component';
+import { mejorMatch, type MatchNombre } from './match-nombre';
 
 /** Campos editables de una institución pública o unidad orgánica. */
 export type InstitucionEditable = {
@@ -27,6 +30,24 @@ export type InstitucionEditable = {
   padreId: string | null;
   estado: string | null;
 };
+
+function aInstitucionEditable(bruto: unknown): InstitucionEditable | null {
+  if (typeof bruto !== 'object' || bruto === null) return null;
+  const r = bruto as Record<string, unknown>;
+  const id = typeof r['id'] === 'string' ? r['id'] : '';
+  const siglas = typeof r['siglas'] === 'string' ? r['siglas'] : '';
+  const nombre = typeof r['nombre'] === 'string' ? r['nombre'] : '';
+  if (!id || !siglas) return null;
+  return {
+    id,
+    clave: typeof r['clave'] === 'string' ? r['clave'] : '',
+    siglas,
+    nombre,
+    tipo: r['tipo'] === 'unidad' ? 'unidad' : 'entidad',
+    padreId: typeof r['padreId'] === 'string' ? r['padreId'] : null,
+    estado: typeof r['estado'] === 'string' ? r['estado'] : null,
+  };
+}
 
 /**
  * Alta y edición canónica de una institución pública.
@@ -41,7 +62,7 @@ export type InstitucionEditable = {
  */
 @Component({
   selector: 'app-institucion-modal',
-  imports: [ModalPanelComponent],
+  imports: [IconoComponent, ModalPanelComponent],
   templateUrl: './institucion-modal.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
@@ -96,6 +117,83 @@ export type InstitucionEditable = {
       color: #a3402f;
       font-size: 12.5px;
     }
+    .institucion-match {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .institucion-match-cabecera {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted, #5d6d7c);
+      font-size: 12px;
+    }
+    .institucion-match-icono {
+      display: inline-grid;
+      place-items: center;
+      width: 24px;
+      height: 24px;
+      flex: none;
+      border-radius: 50%;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .institucion-match-icono--total {
+      background: #e6f4ea;
+      color: #1e7e34;
+    }
+    .institucion-match-icono--parcial {
+      background: #fff4e5;
+      color: #b26a00;
+    }
+    .institucion-match-icono--ninguno {
+      background: #fdecea;
+      color: #c0392b;
+    }
+    .institucion-match-icono--buscando {
+      background: var(--blue-pale);
+      color: var(--blue);
+    }
+    .institucion-match-texto {
+      flex: 1;
+      min-width: 0;
+    }
+    .institucion-resultados {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-height: 200px;
+      overflow-y: auto;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .institucion-opcion {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      width: 100%;
+      padding: 7px 9px;
+      border: 1px solid #e8edf1;
+      border-radius: 7px;
+      background: var(--paper, #fff);
+      text-align: left;
+      font: inherit;
+      cursor: pointer;
+    }
+    .institucion-opcion:hover {
+      border-color: #1f5597;
+    }
+    .institucion-opcion-nombre {
+      color: #17283a;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .institucion-opcion-meta {
+      color: #8b97a1;
+      font-size: 11.5px;
+    }
     @media (max-width: 640px) {
       .institucion-grid {
         grid-template-columns: 1fr;
@@ -130,7 +228,12 @@ export class InstitucionModalComponent {
   readonly enviando = signal(false);
   readonly error = signal<string | null>(null);
 
-  readonly esEdicion = computed(() => this.institucion() !== null);
+  /** Institución existente cargada desde el buscador (pasa la ficha a edición). */
+  readonly institucionCargada = signal<InstitucionEditable | null>(null);
+  readonly institucionActual = computed(
+    () => this.institucion() ?? this.institucionCargada(),
+  );
+  readonly esEdicion = computed(() => this.institucionActual() !== null);
   readonly tituloModal = computed(() =>
     this.esEdicion() ? 'Editar institución' : 'Nueva institución',
   );
@@ -140,14 +243,27 @@ export class InstitucionModalComponent {
       : 'Registre una entidad pública o una de sus unidades orgánicas.',
   );
 
+  /** Búsqueda de instituciones existentes (patrón de actores: debounce + similitud). */
+  readonly matchInstitucion = signal<MatchNombre<InstitucionEditable> | null>(null);
+  readonly sugerenciasInstitucion = signal<readonly InstitucionEditable[]>([]);
+  readonly errorBusquedaInstitucion = signal<string | null>(null);
+  readonly busquedaIgnorada = signal(false);
+  private temporizadorInstitucion?: ReturnType<typeof setTimeout>;
+  private turnoInstitucion = 0;
+
   private ultimoId: string | null = null;
 
   constructor() {
+    this.destruccion.onDestroy(() => clearTimeout(this.temporizadorInstitucion));
+
     effect(() => {
       const inicial = this.nombreInicial().trim();
       if (!inicial) return;
       untracked(() => {
-        if (!this.nombre()) this.nombre.set(inicial);
+        if (!this.nombre()) {
+          this.nombre.set(inicial);
+          this.programarBusqueda(inicial);
+        }
       });
     });
 
@@ -160,6 +276,7 @@ export class InstitucionModalComponent {
 
       untracked(() => {
         if (institucion) {
+          this.institucionCargada.set(null);
           this.clave.set(institucion.clave);
           this.siglas.set(institucion.siglas);
           this.nombre.set(institucion.nombre);
@@ -173,6 +290,97 @@ export class InstitucionModalComponent {
         if (organizacion && !this.nombre()) this.nombre.set(organizacion);
       });
     });
+  }
+
+  alEscribirNombre(evento: Event): void {
+    const valor = (evento.target as HTMLInputElement).value;
+    this.nombre.set(valor);
+    this.busquedaIgnorada.set(false);
+    this.programarBusqueda(valor);
+  }
+
+  alEscribirSiglas(evento: Event): void {
+    const valor = (evento.target as HTMLInputElement).value;
+    this.siglas.set(valor);
+    this.busquedaIgnorada.set(false);
+    this.programarBusqueda(this.nombre().trim() || valor);
+  }
+
+  private programarBusqueda(termino: string): void {
+    if (this.esEdicion()) return;
+    clearTimeout(this.temporizadorInstitucion);
+    const q = termino.trim();
+    if (q.length < 2) {
+      this.limpiarBusquedaInstitucion();
+      return;
+    }
+    this.limpiarBusquedaInstitucion();
+    this.matchInstitucion.set({ estado: 'buscando', candidato: null, puntaje: 0 });
+    this.temporizadorInstitucion = setTimeout(() => {
+      this.temporizadorInstitucion = undefined;
+      this.buscarInstitucion(q);
+    }, 300);
+  }
+
+  private buscarInstitucion(termino: string): void {
+    const turno = (this.turnoInstitucion += 1);
+    const url = urlConParametros(urlApi('/v1/instituciones'), {
+      q: termino,
+      tamano: '10',
+      pagina: '1',
+    });
+    this.http
+      .get<unknown>(url)
+      .pipe(takeUntilDestroyed(this.destruccion))
+      .subscribe({
+        next: (bruto) => {
+          if (this.turnoInstitucion !== turno) return;
+          const candidatos = normalizarColeccion<unknown>(bruto)
+            .elementos.map(aInstitucionEditable)
+            .filter((item): item is InstitucionEditable => item !== null);
+          const porNombre = mejorMatch(termino, candidatos, (c) => c.nombre);
+          const porSiglas = mejorMatch(termino, candidatos, (c) => c.siglas);
+          this.matchInstitucion.set(
+            porSiglas.puntaje > porNombre.puntaje ? porSiglas : porNombre,
+          );
+          this.sugerenciasInstitucion.set(candidatos);
+          this.errorBusquedaInstitucion.set(null);
+        },
+        error: (fallo: unknown) => {
+          if (this.turnoInstitucion !== turno) return;
+          this.matchInstitucion.set({ estado: 'ninguno', candidato: null, puntaje: 0 });
+          this.sugerenciasInstitucion.set([]);
+          this.errorBusquedaInstitucion.set(
+            aErrorApi(fallo, 'No se pudo buscar instituciones.').message,
+          );
+        },
+      });
+  }
+
+  private limpiarBusquedaInstitucion(): void {
+    clearTimeout(this.temporizadorInstitucion);
+    this.temporizadorInstitucion = undefined;
+    this.turnoInstitucion += 1;
+    this.matchInstitucion.set(null);
+    this.sugerenciasInstitucion.set([]);
+    this.errorBusquedaInstitucion.set(null);
+  }
+
+  elegirInstitucion(institucion: InstitucionEditable): void {
+    this.institucionCargada.set(institucion);
+    this.clave.set(institucion.clave);
+    this.siglas.set(institucion.siglas);
+    this.nombre.set(institucion.nombre);
+    this.tipo.set(institucion.tipo);
+    this.padreId.set(institucion.padreId ?? '');
+    this.estado.set(institucion.estado ?? 'Activo');
+    this.busquedaIgnorada.set(true);
+    this.limpiarBusquedaInstitucion();
+  }
+
+  ignorarSugerencias(): void {
+    this.busquedaIgnorada.set(true);
+    this.limpiarBusquedaInstitucion();
   }
 
   guardar(evento: Event): void {
@@ -194,7 +402,7 @@ export class InstitucionModalComponent {
       estado: this.estado() || null,
     };
 
-    const actual = this.institucion();
+    const actual = this.institucionActual();
     const peticion = actual
       ? this.http.patch<unknown>(
           urlApi(`/v1/instituciones/${encodeURIComponent(actual.id)}`),

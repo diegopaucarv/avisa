@@ -184,11 +184,21 @@ function valoresDescripcion(
             días.
           </p>
         </div>
-        @if (puedeEscribir()) {
-          <button type="button" class="button-primary" (click)="abrirAlta()">
-            Nueva acción sensible
+        <div class="view-actions">
+          <button
+            type="button"
+            class="button-secondary"
+            (click)="abrirExtraccionPdf()"
+          >
+            <app-icono nombre="documentos" [tamano]="14" />
+            Extraer desde PDFs
           </button>
-        }
+          @if (puedeEscribir()) {
+            <button type="button" class="button-primary" (click)="abrirAlta()">
+              Nueva acción sensible
+            </button>
+          }
+        </div>
       </header>
 
       <div class="filter-bar filter-bar-wrap">
@@ -2451,6 +2461,12 @@ export class AccionesSensiblesPage {
 
   alAlternarIa(evento: Event): void {
     this.iaAbierto.set((evento.target as HTMLDetailsElement).open);
+  }
+
+  abrirExtraccionPdf(): void {
+    void this.router.navigate(['/entrada/extraccion'], {
+      queryParams: { tipo: 'acciones-sensibles' },
+    });
   }
 
   abrirAlta(titulo = ''): void {

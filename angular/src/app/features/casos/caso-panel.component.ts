@@ -29,6 +29,10 @@ import {
   etiquetaCriterio as etiquetaDeCriterio,
   type DuplicadoCandidatoFila,
 } from './duplicados.mapeo';
+import {
+  ExtraccionIaComponent,
+  type SeccionesCasoAplicadas,
+} from './extraccion-ia.component';
 
 /** Cuerpo de `POST /api/v1/cases`. El código lo emite el servidor. */
 export type CuerpoCasoAlta = {
@@ -45,6 +49,11 @@ export type CuerpoCasoAlta = {
   distritoPrincipalId?: number;
   /** `territorio.lugares.id`: puerto, caleta o desembarcadero, no un distrito. */
   lugarId?: string;
+  /** Secciones revisadas del procesador de documento con IA. */
+  actoresIa?: { actorId: string; posicion?: string; rol?: string; institucion?: string; cargo?: string }[];
+  cronologiaIa?: { descripcion: string; fecha?: string }[];
+  demandasIa?: { descripcion: string; tematica?: string }[];
+  compromisosIa?: { accion: string; fechaVencimiento?: string; responsable?: string }[];
 };
 
 /** Opción de un catálogo simple (`codigo` = valor que valida la API). */
@@ -118,7 +127,7 @@ const CATALOGOS_VACIOS: CatalogosAlta = {
  */
 @Component({
   selector: 'app-caso-panel',
-  imports: [RouterLink, IconoComponent, TerritorioBuscadorComponent],
+  imports: [RouterLink, IconoComponent, TerritorioBuscadorComponent, ExtraccionIaComponent],
   templateUrl: './caso-panel.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
@@ -340,6 +349,34 @@ const CATALOGOS_VACIOS: CatalogosAlta = {
     .duplicado-item .button-secondary {
       margin-top: 7px;
     }
+
+    .caso-ia-bloque {
+      margin: 0 0 12px;
+      padding: 10px 12px;
+      border: 1px solid var(--line, #dce4ea);
+      border-radius: 8px;
+      background: var(--canvas, #f7f9fb);
+    }
+
+    .caso-ia-cabecera {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .caso-ia-cabecera h3 {
+      margin: 0 0 2px;
+      font-size: 13px;
+      color: var(--ink, #17283a);
+    }
+
+    .caso-ia-resumen {
+      margin-top: 8px;
+      font-size: 12.5px;
+      color: var(--ink-2, #33475b);
+    }
   `,
 })
 export class CasoPanelComponent {
@@ -394,6 +431,39 @@ export class CasoPanelComponent {
   });
   readonly mensajeLocal = signal<string | null>(null);
 
+  /** Procesador de documento con IA (aplica secciones al borrador). */
+  readonly panelIaAbierto = signal(false);
+  readonly propuestasIa = signal<SeccionesCasoAplicadas | null>(null);
+
+  abrirProcesadorIa(): void {
+    this.panelIaAbierto.set(true);
+  }
+
+  cerrarProcesadorIa(): void {
+    this.panelIaAbierto.set(false);
+  }
+
+  /** Aplica sólo las secciones revisadas por el usuario al borrador del alta. */
+  aplicarSeccionesIa(secciones: SeccionesCasoAplicadas): void {
+    this.propuestasIa.set(secciones);
+    this.borrador.update((actual) => {
+      const siguiente = { ...actual };
+      if (secciones.documento) {
+        const titulo = secciones.documento.titulo?.trim();
+        if (titulo) siguiente.titulo = titulo;
+        if (secciones.documento.fecha) siguiente.fechaInicio = secciones.documento.fecha;
+      }
+      if (secciones.riesgo) {
+        if (secciones.riesgo.resumen) siguiente.resumen = secciones.riesgo.resumen;
+        const descripcion = secciones.riesgo.descripcionRiesgo ?? secciones.riesgo.resumen;
+        if (descripcion) siguiente.descripcionRiesgo = descripcion;
+        if (secciones.riesgo.nivel) siguiente.riesgo = secciones.riesgo.nivel;
+      }
+      return siguiente;
+    });
+    this.mensajeLocal.set(null);
+  }
+
   /**
    * Cobertura nacional: la API exige al menos una región y deriva el alcance de
    * ellas, así que «Nacional» se representa enviando todo el catálogo de
@@ -444,6 +514,11 @@ export class CasoPanelComponent {
     // guarda por cambios escritos, que dejaría el alta sin salida rápida.
     const alEscape = (evento: KeyboardEvent): void => {
       if (evento.key !== 'Escape') return;
+      if (this.panelIaAbierto()) {
+        evento.preventDefault();
+        this.panelIaAbierto.set(false);
+        return;
+      }
       evento.preventDefault();
       this.cerrarConSalida();
     };
@@ -561,6 +636,41 @@ export class CasoPanelComponent {
     const territorio = this.territorio();
     if (territorio?.tipo === 'distrito') cuerpo.distritoPrincipalId = territorio.id;
     if (territorio?.tipo === 'lugar') cuerpo.lugarId = territorio.id;
+
+    const aplicadas = this.propuestasIa();
+    if (aplicadas) {
+      const actores = aplicadas.actores
+        .filter((actor) => Boolean(actor.actorId))
+        .map((actor) => ({
+          actorId: actor.actorId as string,
+          posicion: actor.posicion,
+          ...(actor.rol ? { rol: actor.rol } : {}),
+          ...(actor.organizacion ? { institucion: actor.organizacion } : {}),
+          ...(actor.cargo ? { cargo: actor.cargo } : {}),
+        }));
+      if (actores.length > 0) cuerpo.actoresIa = actores;
+      if (aplicadas.cronologia.length > 0) {
+        cuerpo.cronologiaIa = aplicadas.cronologia.map((hecho) => ({
+          descripcion: hecho.descripcion,
+          ...(hecho.fecha ? { fecha: hecho.fecha } : {}),
+        }));
+      }
+      if (aplicadas.demandas.length > 0) {
+        cuerpo.demandasIa = aplicadas.demandas.map((demanda) => ({
+          descripcion: demanda.descripcion,
+          ...(demanda.tematica ? { tematica: demanda.tematica } : {}),
+        }));
+      }
+      if (aplicadas.compromisos.length > 0) {
+        cuerpo.compromisosIa = aplicadas.compromisos.map((compromiso) => ({
+          accion: compromiso.accion,
+          ...(compromiso.fechaVencimiento
+            ? { fechaVencimiento: compromiso.fechaVencimiento }
+            : {}),
+          ...(compromiso.responsable ? { responsable: compromiso.responsable } : {}),
+        }));
+      }
+    }
 
     this.mensajeLocal.set(null);
     this.guardar.emit(cuerpo);

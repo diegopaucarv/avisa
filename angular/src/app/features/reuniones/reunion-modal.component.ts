@@ -57,12 +57,18 @@ import {
   type ReunionOpcion,
 } from '../compromisos/compromiso-panel.component';
 import { aCompromiso, type Compromiso } from '../compromisos/compromiso.mapeo';
-import { EtlProcesarModalComponent } from '../etl/etl-procesar-modal.component';
-import type { PuntoProcesar } from '../etl/etl.procesar';
+
 import type { ActorDirectorio } from '../directorio/directorio.mapeo';
 import type { LocalDirectorio } from '../directorio/local.mapeo';
 import {
+  mejorMatch,
+  similitudNombre,
+  type EstadoMatchNombre,
+  type MatchNombre,
+} from '../directorio/match-nombre';
+import {
   type ActorOpcion,
+  type AsistentePropuesto,
   type Extraccion,
   type ParticipanteReunion,
   type ReunionDetalle,
@@ -86,7 +92,126 @@ import {
 type OrigenParticipante = 'existente' | 'directorio' | 'extraido' | 'manual';
 type DecisionActor = 'sin_verificar' | 'existente' | 'nuevo' | 'duplicado';
 
-type FilaParticipante = ParticipanteBorrador;
+type SesionAsistencia = {
+  etiqueta: string;
+  fecha: string | null;
+  asistio: boolean;
+};
+
+type FilaParticipante = ParticipanteBorrador & {
+  sesiones?: SesionAsistencia[];
+  estadoMatch?: EstadoMatchNombre | null;
+  puntajeMatch?: number | null;
+};
+
+type AsistentePropuestoExt = AsistentePropuesto & {
+  organizacion?: string | null;
+  dni?: string | null;
+  telefono?: string | null;
+  correo?: string | null;
+  asistencia?: boolean;
+  sesiones?: SesionAsistencia[];
+};
+
+type ExtraccionExt = Omit<Extraccion, 'asistentes'> & {
+  asistentes: AsistentePropuestoExt[];
+  sesiones?: { etiqueta: string; fecha: string | null }[];
+};
+
+type PropuestaCampoActa = {
+  campo: string;
+  etiqueta: string;
+  valorPropuesto: string | null;
+  nivel: 'bloqueante' | 'recomendado' | 'opcional';
+  confianza: 'alta' | 'media' | 'baja';
+  citas: { texto: string; fuente: string; documentoId: string | null; offset: number | null }[];
+  inferido: boolean;
+};
+
+type PropuestaFaltante = {
+  campo: string;
+  nivel: 'bloqueante' | 'recomendado' | 'opcional';
+  motivo: string;
+  sugerencia: string | null;
+};
+
+type PropuestaReunionActa = {
+  titulo: string | null;
+  fecha: string | null;
+  lugar: string | null;
+  region: string | null;
+  casoCodigo: string | null;
+  tipoReunion: string | null;
+  objetivo: string | null;
+  campos: PropuestaCampoActa[];
+  faltantes: PropuestaFaltante[];
+  camposInferidos: string[];
+  confianza: 'alta' | 'media' | 'baja';
+  citas: { texto: string; fuente: string; documentoId: string | null; offset: number | null }[];
+};
+
+type PropuestaParticipanteActa = {
+  nombre: string;
+  cargo: string | null;
+  organizacion: string | null;
+  dni: string | null;
+  telefono: string | null;
+  correo: string | null;
+  asistencia: boolean;
+  sesiones: SesionAsistencia[];
+  campos: PropuestaCampoActa[];
+  faltantes: PropuestaFaltante[];
+  camposInferidos: string[];
+  confianza: 'alta' | 'media' | 'baja';
+  citas: { texto: string; fuente: string; documentoId: string | null; offset: number | null }[];
+};
+
+type PropuestaCompromisoActa = {
+  orden: number;
+  compromiso: Record<string, unknown>;
+  faltantes: PropuestaFaltante[];
+  camposInferidos: string[];
+  camposNoParseados: { texto: string; campo_sugerido: string | null; motivo: string }[];
+  advertencias: string[];
+  confianza: 'alta' | 'media' | 'baja';
+  origen: string;
+  citas: { texto: string; fuente: string; documentoId: string | null; offset: number | null }[];
+};
+
+type PropuestaActa = {
+  reunionId: string | null;
+  documento: {
+    documentoId: string | null;
+    titulo: string | null;
+    fecha_reunion: string | null;
+    tipo_documento: string | null;
+    lugar: string | null;
+    organizaciones_mencionadas: string[];
+    autoridades_mencionadas: string[];
+  };
+  reunion: PropuestaReunionActa;
+  participantes: PropuestaParticipanteActa[];
+  compromisos: PropuestaCompromisoActa[];
+  camposNoParseados: { texto: string; campo_sugerido: string | null; motivo: string }[];
+  advertencias: string[];
+  modelo: string;
+  versionModelo: string | null;
+  proveedor: string | null;
+  extraccionId?: string | null;
+};
+
+type ParticipanteEnvioExt = {
+  actorId?: string | null;
+  nombre: string;
+  cargo?: string | null;
+  institucionUid?: string | null;
+  asistencia?: boolean;
+  sesiones?: SesionAsistencia[];
+};
+
+type AsistenteEnvioExt = AsistenteEnvio & {
+  sesiones?: SesionAsistencia[];
+};
 
 type SnapshotFicha = {
   localId: string;
@@ -144,6 +269,216 @@ function archivoDesdeCache(cache: ArchivoListaCache): File {
   return new File([bytes], cache.nombre, { type: cache.mime || 'application/octet-stream' });
 }
 
+function textoDe(valor: unknown): string | null {
+  if (typeof valor !== 'string') return null;
+  const limpio = valor.trim();
+  return limpio ? limpio : null;
+}
+
+function sesionesDe(valor: unknown): SesionAsistencia[] {
+  if (!Array.isArray(valor)) return [];
+  const sesiones: SesionAsistencia[] = [];
+  for (const item of valor) {
+    if (typeof item === 'string') {
+      const etiqueta = item.trim();
+      if (etiqueta) sesiones.push({ etiqueta, fecha: null, asistio: true });
+      continue;
+    }
+    if (!item || typeof item !== 'object' || Array.isArray(item)) continue;
+    const registro = item as Record<string, unknown>;
+    const etiqueta =
+      textoDe(registro['etiqueta']) ??
+      textoDe(registro['nombre']) ??
+      textoDe(registro['sesion']) ??
+      textoDe(registro['dia']) ??
+      'Sesión';
+    sesiones.push({
+      etiqueta,
+      fecha: textoDe(registro['fecha']),
+      asistio:
+        registro['asistio'] === true ||
+        registro['asistencia'] === true ||
+        registro['presente'] === true,
+    });
+  }
+  return sesiones;
+}
+
+function aPropuestaActa(bruto: unknown): PropuestaActa | null {
+  if (!bruto || typeof bruto !== 'object' || Array.isArray(bruto)) return null;
+  const r = bruto as Record<string, unknown>;
+  const reunionRaw =
+    r['reunion'] && typeof r['reunion'] === 'object' && !Array.isArray(r['reunion'])
+      ? (r['reunion'] as Record<string, unknown>)
+      : {};
+  const confianza = (valor: unknown): 'alta' | 'media' | 'baja' =>
+    valor === 'alta' || valor === 'baja' ? valor : 'media';
+  const citas = (valor: unknown): PropuestaCampoActa['citas'] =>
+    Array.isArray(valor) ? (valor as PropuestaCampoActa['citas']) : [];
+  const reunion: PropuestaReunionActa = {
+    titulo: textoDe(reunionRaw['titulo']),
+    fecha: textoDe(reunionRaw['fecha']),
+    lugar: textoDe(reunionRaw['lugar']),
+    region: textoDe(reunionRaw['region']),
+    casoCodigo: textoDe(reunionRaw['caso_codigo'] ?? reunionRaw['casoCodigo']),
+    tipoReunion: textoDe(reunionRaw['tipo_reunion'] ?? reunionRaw['tipoReunion']),
+    objetivo: textoDe(reunionRaw['objetivo']),
+    campos: Array.isArray(reunionRaw['campos'])
+      ? (reunionRaw['campos'] as PropuestaCampoActa[])
+      : [],
+    faltantes: Array.isArray(reunionRaw['faltantes'])
+      ? (reunionRaw['faltantes'] as PropuestaFaltante[])
+      : [],
+    camposInferidos: Array.isArray(reunionRaw['camposInferidos'])
+      ? (reunionRaw['camposInferidos'] as string[])
+      : [],
+    confianza: confianza(reunionRaw['confianza']),
+    citas: citas(reunionRaw['citas']),
+  };
+  const participantes: PropuestaParticipanteActa[] = Array.isArray(r['participantes'])
+    ? (r['participantes'] as unknown[])
+        .filter(
+          (item): item is Record<string, unknown> =>
+            !!item && typeof item === 'object' && !Array.isArray(item),
+        )
+        .map((item) => ({
+        nombre: textoDe(item['nombre']) ?? '',
+        cargo: textoDe(item['cargo']),
+        organizacion: textoDe(item['organizacion']),
+        dni: textoDe(item['dni']),
+        telefono: textoDe(item['telefono']),
+        correo: textoDe(item['correo']),
+        asistencia: item['asistencia'] === true,
+        sesiones: sesionesDe(item['sesiones']),
+        campos: Array.isArray(item['campos']) ? (item['campos'] as PropuestaCampoActa[]) : [],
+        faltantes: Array.isArray(item['faltantes'])
+          ? (item['faltantes'] as PropuestaFaltante[])
+          : [],
+        camposInferidos: Array.isArray(item['camposInferidos'])
+          ? (item['camposInferidos'] as string[])
+          : [],
+        confianza: confianza(item['confianza']),
+        citas: citas(item['citas']),
+      }))
+    : [];
+  const compromisos: PropuestaCompromisoActa[] = Array.isArray(r['compromisos'])
+    ? (r['compromisos'] as unknown[])
+        .filter(
+          (item): item is Record<string, unknown> =>
+            !!item && typeof item === 'object' && !Array.isArray(item),
+        )
+        .map((item, indice) => ({
+        orden: typeof item['orden'] === 'number' ? item['orden'] : indice + 1,
+        compromiso:
+          item['compromiso'] && typeof item['compromiso'] === 'object'
+            ? (item['compromiso'] as Record<string, unknown>)
+            : {},
+        faltantes: Array.isArray(item['faltantes'])
+          ? (item['faltantes'] as PropuestaFaltante[])
+          : [],
+        camposInferidos: Array.isArray(item['camposInferidos'])
+          ? (item['camposInferidos'] as string[])
+          : [],
+        camposNoParseados: Array.isArray(item['camposNoParseados'])
+          ? (item['camposNoParseados'] as PropuestaCompromisoActa['camposNoParseados'])
+          : [],
+        advertencias: Array.isArray(item['advertencias'])
+          ? (item['advertencias'] as string[])
+          : [],
+        confianza: confianza(item['confianza']),
+        origen: textoDe(item['origen']) ?? 'otro',
+        citas: citas(item['citas']),
+      }))
+    : [];
+  return {
+    reunionId: textoDe(r['reunionId']),
+    documento: {
+      documentoId: null,
+      titulo: null,
+      fecha_reunion: null,
+      tipo_documento: null,
+      lugar: null,
+      organizaciones_mencionadas: [],
+      autoridades_mencionadas: [],
+    },
+    reunion,
+    participantes,
+    compromisos,
+    camposNoParseados: Array.isArray(r['camposNoParseados'])
+      ? (r['camposNoParseados'] as PropuestaActa['camposNoParseados'])
+      : [],
+    advertencias: Array.isArray(r['advertencias']) ? (r['advertencias'] as string[]) : [],
+    modelo: textoDe(r['modelo']) ?? '—',
+    versionModelo: textoDe(r['versionModelo']),
+    proveedor: textoDe(r['proveedor']),
+    extraccionId: textoDe(r['extraccionId']),
+  };
+}
+
+function aExtraccionExt(bruto: unknown): ExtraccionExt {
+  const registro =
+    bruto && typeof bruto === 'object' && !Array.isArray(bruto)
+      ? (bruto as Record<string, unknown>)
+      : {};
+  const lista = Array.isArray(registro['asistentes']) ? registro['asistentes'] : [];
+  const asistentes: AsistentePropuestoExt[] = [];
+  for (const fila of lista) {
+    if (!fila || typeof fila !== 'object' || Array.isArray(fila)) continue;
+    const item = fila as Record<string, unknown>;
+    const nombre = textoDe(item['nombre']);
+    if (!nombre) continue;
+    const sesiones = sesionesDe(
+      item['sesiones'] ??
+        item['presencias'] ??
+        item['dias'] ??
+        (Array.isArray(item['asistencia']) ? item['asistencia'] : undefined),
+    );
+    const asistencia =
+      typeof item['asistencia'] === 'boolean'
+        ? item['asistencia']
+        : typeof item['asistio'] === 'boolean'
+          ? item['asistio']
+          : sesiones.length > 0
+            ? sesiones.some((sesion) => sesion.asistio)
+            : true;
+    asistentes.push({
+      nombre,
+      cargo: textoDe(item['cargo']),
+      organizacion: textoDe(item['organizacion']),
+      dni: textoDe(item['dni']),
+      telefono: textoDe(item['telefono'] ?? item['celular']),
+      correo: textoDe(item['correo'] ?? item['email']),
+      asistencia,
+      sesiones,
+    });
+  }
+  const cabeceraBruta = registro['cabecera'] ?? registro['reunion'] ?? registro['datos'];
+  let cabecera: Extraccion['cabecera'] = null;
+  if (cabeceraBruta && typeof cabeceraBruta === 'object' && !Array.isArray(cabeceraBruta)) {
+    const item = cabeceraBruta as Record<string, unknown>;
+    const valores = {
+      titulo: textoDe(item['titulo']),
+      fecha: textoDe(item['fecha']),
+      lugar: textoDe(item['lugar']),
+      region: textoDe(item['region'] ?? item['regionTexto']),
+      casoCodigo: textoDe(item['casoCodigo'] ?? item['caso']),
+    };
+    if (Object.values(valores).some((valor) => valor !== null)) cabecera = valores;
+  }
+  const sesionesCabecera = sesionesDe(registro['sesiones']).map((sesion) => ({
+    etiqueta: sesion.etiqueta,
+    fecha: sesion.fecha,
+  }));
+  return {
+    disponible: registro['disponible'] === true,
+    motor: textoDe(registro['motor']),
+    asistentes,
+    nota: textoDe(registro['nota']),
+    cabecera,
+    sesiones: sesionesCabecera,
+  };
+}
+
 /**
  * Modal único de reunión de diálogo (crear, ver y editar).
  *
@@ -174,10 +509,20 @@ function archivoDesdeCache(cache: ArchivoListaCache): File {
     ProgramarReunionComponent,
     SeccionVinculosComponent,
     BuscadorEntidadComponent,
-    EtlProcesarModalComponent,
   ],
   templateUrl: './reunion-modal.component.html',
   styleUrl: './reunion-modal.component.css',
+  styles: `
+    .reunion-sesiones {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .reunion-fila-edicion td {
+      background: var(--canvas, #f5f7f8);
+    }
+  `,
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: {
     '(document:keydown.escape)': 'alEscape()',
@@ -222,7 +567,32 @@ export class ReunionModalComponent {
   readonly resultadosActor = signal<ActorOpcion[]>([]);
   readonly buscandoActor = signal(false);
   readonly errorBusquedaActor = signal<string | null>(null);
+  readonly matchActor = signal<MatchNombre<ActorOpcion> | null>(null);
   readonly mensajeParticipantes = signal<string | null>(null);
+
+  /* Sesiones / días de la lista de asistencia (multi-día). */
+  readonly sesionesReunion = signal<string[]>([]);
+
+  /* Edición inline de un actor existente. */
+  readonly actorEditando = signal<number | null>(null);
+  readonly actorEditForm = signal<{
+    nombre: string;
+    cargo: string;
+    organizacion: string;
+    telefono: string;
+    correo: string;
+  } | null>(null);
+  readonly guardandoActor = signal(false);
+  readonly errorActor = signal<string | null>(null);
+
+  /* Exportación de listas de asistencia. */
+  readonly descargandoLista = signal<'pdf' | 'xlsx' | null>(null);
+  readonly errorDescarga = signal<string | null>(null);
+
+  /* Propuestas de acta extraídas con IA (nunca se guardan solas). */
+  readonly procesandoActa = signal(false);
+  readonly propuestaActa = signal<PropuestaActa | null>(null);
+  readonly errorActa = signal<string | null>(null);
 
   readonly guardando = signal(false);
   readonly hayCambios = signal(false);
@@ -237,6 +607,8 @@ export class ReunionModalComponent {
   readonly mostrandoAltaActor = signal(false);
   readonly actorFilaObjetivo = signal<number | null>(null);
   readonly naturalezaAlta = signal<NaturalezaAlta>('persona');
+  readonly nombreInicialAlta = signal('');
+  readonly cargoInicialAlta = signal('');
 
   readonly mostrandoProgramar = signal(false);
   readonly programando = signal(false);
@@ -517,6 +889,11 @@ export class ReunionModalComponent {
     this.enlaceMeet.set(null);
     this.archivoAdjunto.set(null);
     this.extraccion.set(null);
+    this.sesionesReunion.set([]);
+    this.propuestaActa.set(null);
+    this.errorActa.set(null);
+    this.actorEditando.set(null);
+    this.actorEditForm.set(null);
 
     const borrador = this.borradorServicio.leer();
     if (borrador && borrador.actualizadoEn > 0) {
@@ -562,6 +939,11 @@ export class ReunionModalComponent {
     this.archivoAdjunto.set(null);
     this.extraccion.set(null);
     this.archivoLista.set(null);
+    this.sesionesReunion.set([]);
+    this.propuestaActa.set(null);
+    this.errorActa.set(null);
+    this.actorEditando.set(null);
+    this.actorEditForm.set(null);
 
     if (resumen) this.aplicarFichaResumen(resumen);
     void this.cargarCompromisos(id);
@@ -679,6 +1061,9 @@ export class ReunionModalComponent {
       decision: 'existente',
       coincidencias: [],
       correo: participante.correo ?? null,
+      sesiones: [],
+      estadoMatch: null,
+      puntajeMatch: null,
     };
   }
 
@@ -694,8 +1079,15 @@ export class ReunionModalComponent {
     decision?: DecisionActor;
     coincidencias?: ActorOpcion[];
     correo?: string | null;
+    sesiones?: SesionAsistencia[];
+    estadoMatch?: EstadoMatchNombre | null;
+    puntajeMatch?: number | null;
   }): FilaParticipante {
     this.secuencia += 1;
+    const sesiones = datos.sesiones ?? [];
+    const asistencia =
+      datos.asistencia ??
+      (sesiones.length > 0 ? sesiones.some((sesion) => sesion.asistio) : true);
     return {
       id: this.secuencia,
       actorId: datos.actorId ?? null,
@@ -703,13 +1095,16 @@ export class ReunionModalComponent {
       cargo: datos.cargo ?? '',
       organizacion: datos.organizacion ?? null,
       institucionUid: datos.institucionUid ?? null,
-      asistencia: datos.asistencia ?? true,
+      asistencia,
       tieneTelefono: datos.tieneTelefono ?? false,
       omitido: false,
       origen: datos.origen ?? 'manual',
       decision: datos.decision ?? (datos.actorId ? 'existente' : 'sin_verificar'),
       coincidencias: datos.coincidencias ?? [],
       correo: datos.correo ?? null,
+      sesiones,
+      estadoMatch: datos.estadoMatch ?? null,
+      puntajeMatch: datos.puntajeMatch ?? null,
     };
   }
 
@@ -922,28 +1317,34 @@ export class ReunionModalComponent {
       // y se subirá como adjunto cuando la reunión se cree.
       this.extrayendo.set(true);
       this.avisoArchivo.set(null);
-      this.servicio.extraerBorrador(archivo.dataUrl, archivo.mime, archivo.nombre).subscribe({
-        next: (extraccion) => {
-          this.extrayendo.set(false);
-          this.aplicarExtraccion(extraccion);
-        },
-        error: (fallo: unknown) => {
-          this.extrayendo.set(false);
-          this.extraccion.set({
-            disponible: false,
-            motor: null,
-            asistentes: [],
-            nota: aErrorApi(fallo, 'No se pudo leer la lista de asistencia.').message,
-          });
-        },
-      });
+      this.http
+        .post<unknown>(urlApi('/v1/resultados/extraccion'), {
+          contenidoBase64: archivo.dataUrl,
+          mime: archivo.mime,
+          nombre: archivo.nombre,
+        })
+        .subscribe({
+          next: (bruto) => {
+            this.extrayendo.set(false);
+            this.aplicarExtraccion(aExtraccionExt(bruto));
+          },
+          error: (fallo: unknown) => {
+            this.extrayendo.set(false);
+            this.extraccion.set({
+              disponible: false,
+              motor: null,
+              asistentes: [],
+              nota: aErrorApi(fallo, 'No se pudo leer la lista de asistencia.').message,
+            });
+          },
+        });
       return;
     }
 
     this.subiendoArchivo.set(true);
     this.avisoArchivo.set(null);
     this.adjuntos
-      .subir('reunion', reunion.id, archivoDesdeCache(archivo), 'Lista de asistencia')
+      .subir('reunion', reunion.id, archivoDesdeCache(archivo), 'Listas de asistencia')
       .subscribe({
         next: (adjunto) => {
           this.subiendoArchivo.set(false);
@@ -975,24 +1376,26 @@ export class ReunionModalComponent {
 
   private extraerArchivo(reunionId: string, adjuntoId: string): void {
     this.extrayendo.set(true);
-    this.servicio.extraer(reunionId, adjuntoId).subscribe({
-      next: (extraccion) => {
-        this.extrayendo.set(false);
-        this.aplicarExtraccion(extraccion);
-      },
-      error: (fallo: unknown) => {
-        this.extrayendo.set(false);
-        this.extraccion.set({
-          disponible: false,
-          motor: null,
-          asistentes: [],
-          nota: aErrorApi(fallo, 'No se pudo leer la lista de asistencia.').message,
-        });
-      },
-    });
+    this.http
+      .post<unknown>(urlApi('/v1/resultados/extraccion'), { reunionId, adjuntoId })
+      .subscribe({
+        next: (bruto) => {
+          this.extrayendo.set(false);
+          this.aplicarExtraccion(aExtraccionExt(bruto));
+        },
+        error: (fallo: unknown) => {
+          this.extrayendo.set(false);
+          this.extraccion.set({
+            disponible: false,
+            motor: null,
+            asistentes: [],
+            nota: aErrorApi(fallo, 'No se pudo leer la lista de asistencia.').message,
+          });
+        },
+      });
   }
 
-  private aplicarExtraccion(extraccion: Extraccion): void {
+  private aplicarExtraccion(extraccion: ExtraccionExt): void {
     this.extraccion.set(extraccion);
 
     const cabecera = extraccion.cabecera;
@@ -1014,6 +1417,17 @@ export class ReunionModalComponent {
       if (cabecera.casoCodigo) this.casoCodigo.set(cabecera.casoCodigo);
     }
 
+    const etiquetas = new Set<string>(this.sesionesReunion());
+    for (const sesion of extraccion.sesiones ?? []) {
+      if (sesion.etiqueta.trim()) etiquetas.add(sesion.etiqueta.trim());
+    }
+    for (const propuesto of extraccion.asistentes) {
+      for (const sesion of propuesto.sesiones ?? []) {
+        if (sesion.etiqueta.trim()) etiquetas.add(sesion.etiqueta.trim());
+      }
+    }
+    if (etiquetas.size > 0) this.sesionesReunion.set([...etiquetas]);
+
     if (extraccion.asistentes.length > 0) {
       const actuales = [...this.participantes()];
       for (const propuesto of extraccion.asistentes) {
@@ -1021,12 +1435,24 @@ export class ReunionModalComponent {
         const existente = actuales.find((fila) => normalizarTexto(fila.nombre) === clave);
         if (existente) {
           if (!existente.cargo && propuesto.cargo) existente.cargo = propuesto.cargo;
+          if (!existente.organizacion && propuesto.organizacion) {
+            existente.organizacion = propuesto.organizacion;
+          }
+          if (!existente.correo && propuesto.correo) existente.correo = propuesto.correo;
+          if ((propuesto.sesiones?.length ?? 0) > 0) {
+            existente.sesiones = propuesto.sesiones;
+            existente.asistencia = propuesto.sesiones!.some((sesion) => sesion.asistio);
+          }
           continue;
         }
         actuales.push(
           this.crearFila({
             nombre: propuesto.nombre,
             cargo: propuesto.cargo ?? '',
+            organizacion: propuesto.organizacion ?? null,
+            correo: propuesto.correo ?? null,
+            asistencia: propuesto.asistencia,
+            sesiones: propuesto.sesiones ?? [],
             origen: 'extraido',
             decision: 'sin_verificar',
           }),
@@ -1059,20 +1485,33 @@ export class ReunionModalComponent {
       try {
         const candidatos = await firstValueFrom(this.servicio.buscarActores(termino, 5));
         if (token !== this.tokenVerificacion) return;
-        const clave = normalizarTexto(fila.nombre);
-        const exactos = candidatos.filter((c) => normalizarTexto(c.nombre) === clave);
-        const decision: DecisionActor = exactos.length
-          ? 'existente'
-          : candidatos.length > 0
-            ? 'duplicado'
-            : 'nuevo';
+        const mejor = mejorMatch(termino, candidatos, (actor) => actor.nombre);
+        const ordenados = [...candidatos].sort(
+          (a, b) =>
+            similitudNombre(termino, b.nombre) - similitudNombre(termino, a.nombre),
+        );
+        const decision: DecisionActor =
+          mejor.estado === 'total'
+            ? 'existente'
+            : mejor.estado === 'parcial'
+              ? 'duplicado'
+              : 'nuevo';
         this.parchearFila(fila.id, {
           decision,
-          coincidencias: exactos.length ? exactos : candidatos.slice(0, 3),
+          estadoMatch: mejor.estado,
+          puntajeMatch: mejor.puntaje,
+          coincidencias:
+            mejor.estado === 'total'
+              ? [mejor.candidato].filter((actor): actor is ActorOpcion => actor !== null)
+              : ordenados.slice(0, 3),
         });
       } catch {
         if (token !== this.tokenVerificacion) return;
-        this.parchearFila(fila.id, { decision: 'sin_verificar' });
+        this.parchearFila(fila.id, {
+          decision: 'sin_verificar',
+          estadoMatch: null,
+          puntajeMatch: null,
+        });
       }
     }
   }
@@ -1105,8 +1544,130 @@ export class ReunionModalComponent {
   }
 
   alternarAsistencia(id: number, evento: Event): void {
-    this.parchearFila(id, { asistencia: (evento.target as HTMLInputElement).checked });
+    const asistencia = (evento.target as HTMLInputElement).checked;
+    const fila = this.participantes().find((item) => item.id === id);
+    const sesiones = (fila?.sesiones ?? []).map((sesion) => ({
+      ...sesion,
+      asistio: asistencia,
+    }));
+    this.parchearFila(id, { asistencia, sesiones });
     this.hayCambios.set(true);
+  }
+
+  alternarSesion(id: number, etiqueta: string, evento: Event): void {
+    const asistio = (evento.target as HTMLInputElement).checked;
+    const fila = this.participantes().find((item) => item.id === id);
+    if (!fila) return;
+    const sesiones = (fila.sesiones ?? []).map((sesion) =>
+      sesion.etiqueta === etiqueta ? { ...sesion, asistio } : sesion,
+    );
+    this.parchearFila(id, {
+      sesiones,
+      asistencia: sesiones.some((sesion) => sesion.asistio),
+    });
+    this.hayCambios.set(true);
+  }
+
+  actualizarSesionesReunion(evento: Event): void {
+    const valor = (evento.target as HTMLInputElement).value;
+    const etiquetas = valor
+      .split(',')
+      .map((etiqueta) => etiqueta.trim())
+      .filter(Boolean);
+    this.sesionesReunion.set(etiquetas);
+    this.participantes.update((lista) =>
+      lista.map((fila) => {
+        const previas = fila.sesiones ?? [];
+        const sesiones = etiquetas.map((etiqueta) => {
+          const existente = previas.find((sesion) => sesion.etiqueta === etiqueta);
+          return (
+            existente ?? {
+              etiqueta,
+              fecha: null,
+              asistio: fila.asistencia,
+            }
+          );
+        });
+        return {
+          ...fila,
+          sesiones,
+          asistencia:
+            sesiones.length > 0
+              ? sesiones.some((sesion) => sesion.asistio)
+              : fila.asistencia,
+        };
+      }),
+    );
+    this.hayCambios.set(true);
+  }
+
+  /* ---------------------- Edición de actor existente ------------------ */
+
+  abrirEdicionActor(filaId: number): void {
+    const fila = this.participantes().find((item) => item.id === filaId);
+    if (!fila?.actorId) return;
+    this.errorActor.set(null);
+    this.actorEditando.set(filaId);
+    this.actorEditForm.set({
+      nombre: fila.nombre,
+      cargo: fila.cargo,
+      organizacion: fila.organizacion ?? '',
+      telefono: '',
+      correo: fila.correo ?? '',
+    });
+  }
+
+  actualizarCampoActor(
+    campo: 'nombre' | 'cargo' | 'organizacion' | 'telefono' | 'correo',
+    evento: Event,
+  ): void {
+    const valor = (evento.target as HTMLInputElement).value;
+    this.actorEditForm.update((form) => (form ? { ...form, [campo]: valor } : form));
+  }
+
+  cancelarEdicionActor(): void {
+    this.actorEditando.set(null);
+    this.actorEditForm.set(null);
+    this.errorActor.set(null);
+  }
+
+  guardarEdicionActor(filaId: number): void {
+    const fila = this.participantes().find((item) => item.id === filaId);
+    const form = this.actorEditForm();
+    if (!fila?.actorId || !form || this.guardandoActor()) return;
+    const payload: Record<string, unknown> = {
+      nombre: form.nombre.trim(),
+      cargo: form.cargo.trim() || null,
+    };
+    if (form.organizacion.trim()) payload['organizacion'] = form.organizacion.trim();
+    if (form.telefono.trim()) payload['telefono'] = form.telefono.trim();
+    if (form.correo.trim()) payload['email'] = form.correo.trim();
+    this.guardandoActor.set(true);
+    this.errorActor.set(null);
+    this.http
+      .patch<unknown>(urlApi(`/v1/actors/${encodeURIComponent(fila.actorId)}`), payload)
+      .subscribe({
+        next: () => {
+          this.guardandoActor.set(false);
+          this.parchearFila(filaId, {
+            nombre: form.nombre.trim(),
+            cargo: form.cargo.trim(),
+            organizacion: form.organizacion.trim() || null,
+            correo: form.correo.trim() || null,
+          });
+          this.hayCambios.set(true);
+          this.cancelarEdicionActor();
+          this.avisoTipo.set('ok');
+          this.aviso.set('Actor actualizado en el directorio.');
+          this.guardarBorrador();
+        },
+        error: (fallo: unknown) => {
+          this.guardandoActor.set(false);
+          this.errorActor.set(
+            aErrorApi(fallo, 'No se pudo actualizar el actor.').message,
+          );
+        },
+      });
   }
 
   quitarParticipante(id: number): void {
@@ -1134,20 +1695,28 @@ export class ReunionModalComponent {
     if (termino.length < MIN_BUSQUEDA) {
       this.resultadosActor.set([]);
       this.buscandoActor.set(false);
+      this.matchActor.set(null);
       return;
     }
 
     this.buscandoActor.set(true);
+    this.matchActor.set({ estado: 'buscando', candidato: null, puntaje: 0 });
     this.servicio.buscarActores(termino, TAMANO_BUSQUEDA).subscribe({
       next: (actores) => {
         if (token !== this.tokenBusqueda) return;
         this.resultadosActor.set(actores);
         this.buscandoActor.set(false);
+        this.matchActor.set(
+          actores.length > 0
+            ? mejorMatch(termino, actores, (actor) => actor.nombre)
+            : { estado: 'ninguno', candidato: null, puntaje: 0 },
+        );
       },
       error: (fallo: unknown) => {
         if (token !== this.tokenBusqueda) return;
         this.resultadosActor.set([]);
         this.buscandoActor.set(false);
+        this.matchActor.set(null);
         this.errorBusquedaActor.set(aErrorApi(fallo, 'No se pudo buscar participantes.').message);
       },
     });
@@ -1168,6 +1737,11 @@ export class ReunionModalComponent {
         organizacion: candidato.institucion,
         origen: 'directorio',
         decision: 'existente',
+        sesiones: this.sesionesReunion().map((etiqueta) => ({
+          etiqueta,
+          fecha: null,
+          asistio: true,
+        })),
       }),
     ]);
     this.hayCambios.set(true);
@@ -1197,6 +1771,8 @@ export class ReunionModalComponent {
       decision: 'existente',
       coincidencias: [],
       origen: 'directorio',
+      estadoMatch: 'total',
+      puntajeMatch: 1,
     });
     this.hayCambios.set(true);
     this.guardarBorrador();
@@ -1207,6 +1783,12 @@ export class ReunionModalComponent {
   abrirAltaActor(filaId?: number): void {
     this.actorFilaObjetivo.set(filaId ?? null);
     this.naturalezaAlta.set('persona');
+    const fila =
+      filaId !== undefined
+        ? this.participantes().find((item) => item.id === filaId)
+        : undefined;
+    this.nombreInicialAlta.set(fila?.nombre ?? this.busquedaActor().trim());
+    this.cargoInicialAlta.set(fila?.cargo ?? '');
     this.guardarBorrador();
     this.mostrandoAltaActor.set(true);
   }
@@ -1228,6 +1810,8 @@ export class ReunionModalComponent {
         coincidencias: [],
         origen: 'directorio',
         correo: actor.email ?? null,
+        estadoMatch: 'total',
+        puntajeMatch: 1,
       });
     } else {
       this.participantes.update((lista) => [
@@ -1240,6 +1824,8 @@ export class ReunionModalComponent {
           origen: 'directorio',
           decision: 'existente',
           correo: actor.email ?? null,
+          estadoMatch: 'total',
+          puntajeMatch: 1,
         }),
       ]);
     }
@@ -1248,6 +1834,168 @@ export class ReunionModalComponent {
     this.avisoTipo.set('ok');
     this.aviso.set(`${actor.nombre} se creó en el directorio y quedó vinculado a la reunión.`);
     this.guardarBorrador();
+  }
+
+  /* ---------------------- Exportar listas de asistencia -------------- */
+
+  descargarLista(formato: 'pdf' | 'xlsx'): void {
+    const reunion = this.reunionActual();
+    if (!reunion?.id || this.descargandoLista()) return;
+    this.descargandoLista.set(formato);
+    this.errorDescarga.set(null);
+    const url = urlConParametros(
+      urlApi(`/v1/reuniones/${encodeURIComponent(reunion.id)}/lista-asistencia/pdf`),
+      { formato },
+    );
+    this.http
+      .get(url, { observe: 'response', responseType: 'blob' })
+      .subscribe({
+        next: (respuesta) => {
+          this.descargandoLista.set(null);
+          const blob = respuesta.body;
+          if (!blob) {
+            this.errorDescarga.set('La API no devolvió el archivo.');
+            return;
+          }
+          const pii = respuesta.headers.get('X-Avisa-Pii');
+          if (pii === 'omitida') {
+            this.avisoArchivo.set(
+              'La lista se descargó sin DNI ni contacto: tu rol no tiene permiso PII.',
+            );
+          }
+          const nombre = `listas-asistencia-${reunion.codigo || reunion.id}.${formato}`;
+          const enlace = document.createElement('a');
+          const objectUrl = URL.createObjectURL(blob);
+          enlace.href = objectUrl;
+          enlace.download = nombre;
+          enlace.click();
+          window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+        },
+        error: (fallo: unknown) => {
+          this.descargandoLista.set(null);
+          this.errorDescarga.set(
+            aErrorApi(fallo, 'No se pudo descargar la lista de asistencia.').message,
+          );
+        },
+      });
+  }
+
+  /* ---------------------- Acta con IA (propuestas) -------------------- */
+
+  procesarActaConIa(): void {
+    const reunion = this.reunionActual();
+    if (!reunion?.id) {
+      this.errorActa.set('Guarda la reunión antes de procesar el acta con IA.');
+      return;
+    }
+    if (this.procesandoActa()) return;
+    this.procesandoActa.set(true);
+    this.errorActa.set(null);
+    this.http
+      .post<unknown>(urlApi('/v1/reuniones/ia/extraer-acta'), {
+        reunionId: reunion.id,
+      })
+      .subscribe({
+        next: (bruto) => {
+          this.procesandoActa.set(false);
+          const propuesta = aPropuestaActa(bruto);
+          if (!propuesta) {
+            this.errorActa.set('La API no devolvió una propuesta de acta válida.');
+            return;
+          }
+          this.propuestaActa.set(propuesta);
+          this.aplicarPropuestaActa();
+          this.avisoTipo.set('info');
+          this.aviso.set(
+            'Propuesta de acta lista para revisar. Nada se guardó: confirma la ficha, participantes y compromisos.',
+          );
+        },
+        error: (fallo: unknown) => {
+          this.procesandoActa.set(false);
+          this.errorActa.set(
+            aErrorApi(fallo, 'No se pudo procesar el acta con IA.').message,
+          );
+        },
+      });
+  }
+
+  aplicarPropuestaActa(): void {
+    const propuesta = this.propuestaActa();
+    if (!propuesta) return;
+    const reunion = propuesta.reunion;
+    if (reunion.titulo) this.titulo.set(reunion.titulo);
+    if (reunion.fecha) this.fechaInicio.set(diaIso(reunion.fecha) ?? reunion.fecha);
+    if (reunion.lugar) {
+      this.localNombre.set(reunion.lugar);
+      const local = this.locales().find(
+        (item) => normalizarTexto(item.nombre) === normalizarTexto(reunion.lugar ?? ''),
+      );
+      if (local) {
+        this.localId.set(local.id);
+        this.localNombre.set(local.nombre);
+        this.region.set(local.region ?? '');
+      }
+    }
+    if (reunion.region) this.region.set(reunion.region);
+    if (reunion.casoCodigo) this.casoCodigo.set(reunion.casoCodigo);
+
+    const etiquetas = new Set<string>(this.sesionesReunion());
+    for (const participante of propuesta.participantes) {
+      for (const sesion of participante.sesiones) {
+        if (sesion.etiqueta.trim()) etiquetas.add(sesion.etiqueta.trim());
+      }
+    }
+    if (etiquetas.size > 0) this.sesionesReunion.set([...etiquetas]);
+
+    if (propuesta.participantes.length > 0) {
+      const actuales = [...this.participantes()];
+      for (const propuesto of propuesta.participantes) {
+        const clave = normalizarTexto(propuesto.nombre);
+        const existente = actuales.find((fila) => normalizarTexto(fila.nombre) === clave);
+        if (existente) {
+          if (!existente.cargo && propuesto.cargo) existente.cargo = propuesto.cargo;
+          if (!existente.organizacion && propuesto.organizacion) {
+            existente.organizacion = propuesto.organizacion;
+          }
+          if (!existente.correo && propuesto.correo) existente.correo = propuesto.correo;
+          if (propuesto.sesiones.length > 0) {
+            existente.sesiones = propuesto.sesiones;
+            existente.asistencia = propuesto.sesiones.some((sesion) => sesion.asistio);
+          }
+          continue;
+        }
+        actuales.push(
+          this.crearFila({
+            nombre: propuesto.nombre,
+            cargo: propuesto.cargo ?? '',
+            organizacion: propuesto.organizacion,
+            correo: propuesto.correo,
+            asistencia: propuesto.asistencia,
+            sesiones: propuesto.sesiones,
+            origen: 'extraido',
+            decision: 'sin_verificar',
+          }),
+        );
+      }
+      this.participantes.set(actuales);
+      this.hayCambios.set(true);
+      void this.verificarPropuestas();
+    }
+    this.guardarBorrador();
+  }
+
+  cerrarPropuestaActa(): void {
+    this.propuestaActa.set(null);
+    this.errorActa.set(null);
+  }
+
+  abrirCompromisoDesdePropuesta(): void {
+    this.abrirCompromisoNuevo();
+  }
+
+  textoCompromisoPropuesto(compromiso: Record<string, unknown>, campo: string): string {
+    const valor = compromiso[campo];
+    return typeof valor === 'string' && valor.trim() ? valor : '—';
   }
 
   /* ------------------------------ Guardar ---------------------------- */
@@ -1262,13 +2010,17 @@ export class ReunionModalComponent {
       fechaInicio: this.fechaInicio() || null,
       casoCodigo: this.casoCodigo() || null,
       origenDato: this.archivoLista() ? 'WORKFLOW' : 'MANUAL',
-      participantes: activos.map((participante) => ({
-        actorId: participante.actorId,
-        nombre: participante.nombre.trim() || '(sin nombre)',
-        cargo: participante.cargo.trim() || null,
-        institucionUid: participante.institucionUid ?? null,
-        asistencia: participante.asistencia,
-      })),
+      participantes: activos.map((participante) => {
+        const fila: ParticipanteEnvioExt = {
+          actorId: participante.actorId,
+          nombre: participante.nombre.trim() || '(sin nombre)',
+          cargo: participante.cargo.trim() || null,
+          institucionUid: participante.institucionUid ?? null,
+          asistencia: participante.asistencia,
+          sesiones: participante.sesiones ?? [],
+        };
+        return fila;
+      }),
     };
   }
 
@@ -1311,7 +2063,7 @@ export class ReunionModalComponent {
     this.subiendoArchivo.set(true);
     try {
       const adjunto = await firstValueFrom(
-        this.adjuntos.subir('reunion', reunionId, archivoDesdeCache(archivo), 'Lista de asistencia'),
+        this.adjuntos.subir('reunion', reunionId, archivoDesdeCache(archivo), 'Listas de asistencia'),
       );
       this.archivoAdjunto.set(adjunto);
       this.registrarDocumentoLista(reunionId, archivo);
@@ -1383,13 +2135,14 @@ export class ReunionModalComponent {
       return;
     }
 
-    const envio: AsistenteEnvio[] = activos.map((participante) => ({
+    const envio: AsistenteEnvioExt[] = activos.map((participante) => ({
       nombre: participante.nombre.trim() || '(sin nombre)',
       cargo: participante.cargo.trim() || null,
       actorId: participante.actorId,
       institucionUid: participante.institucionUid ?? null,
       asistio: participante.asistencia,
       omitido: false,
+      sesiones: participante.sesiones ?? [],
     }));
 
     try {
@@ -1671,15 +2424,4 @@ export class ReunionModalComponent {
     salirModal(this.panel()?.nativeElement, () => this.cerrado.emit());
   }
 
-  /** Procesamiento ETL del acta o ayuda memoria de la reunión. */
-  readonly procesarPunto = signal<PuntoProcesar | null>(null);
-
-  abrirProcesar(punto: PuntoProcesar): void {
-    if (!this.puedeEditar() || !this.esEdicion()) return;
-    this.procesarPunto.set(punto);
-  }
-
-  cerrarProcesar(): void {
-    this.procesarPunto.set(null);
-  }
 }

@@ -201,6 +201,17 @@ export type RespuestaFuentes = {
   readonly total: number;
 };
 
+export type CuerpoFuente = {
+  origen: string;
+  tipo: string;
+  formatos?: readonly string[];
+  estado?: string;
+};
+
+export type RespuestaFuente = {
+  readonly fuente: FuenteAutorizada;
+};
+
 export type RespuestaPaginada<T> = {
   readonly items: readonly T[];
   readonly total: number;

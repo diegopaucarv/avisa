@@ -5,13 +5,11 @@ import {
 } from '@angular/common/http/testing';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { By } from '@angular/platform-browser';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { SesionStore } from '../../core/auth/sesion.store';
-import { EtlProcesarModalComponent } from '../etl/etl-procesar-modal.component';
 import {
   ACCIONES_HITO,
   ESTADOS_HITO_FICHA,
@@ -476,10 +474,10 @@ async function flushCaso(http: HttpTestingController): Promise<void> {
   }
 }
 
-describe('CasoDetallePage: procesar cronología y riesgo', () => {
+describe('CasoDetallePage: procesar documento con IA', () => {
   afterEach(() => TestBed.resetTestingModule());
 
-  it('abre el modal ETL con el punto cronologia y el código del caso', async () => {
+  it('ofrece Procesar documento con IA y abre el panel de extracción', async () => {
     const fixture = montarCaso();
     const http = TestBed.inject(HttpTestingController);
     await flushCaso(http);
@@ -487,43 +485,13 @@ describe('CasoDetallePage: procesar cronología y riesgo', () => {
 
     const host = fixture.nativeElement as HTMLElement;
     const boton = Array.from(host.querySelectorAll('button')).find((item) =>
-      item.textContent?.includes('Procesar cronología'),
+      item.textContent?.includes('Procesar documento con IA'),
     ) as HTMLButtonElement | undefined;
     expect(boton).toBeTruthy();
 
     boton?.click();
     fixture.detectChanges();
 
-    expect(fixture.componentInstance.procesarPunto()).toBe('cronologia');
-    const modal = fixture.debugElement.query(By.directive(EtlProcesarModalComponent));
-    expect(modal).not.toBeNull();
-    expect(modal.componentInstance.contexto()).toEqual({ caso: 'CASO-001' });
-
-    const resumen = http.expectOne((req) => req.url.includes('/v1/etl/resumen'));
-    resumen.flush({});
-    fixture.detectChanges();
-
-    expect(host.textContent).toContain('No hay motor conectado');
-  });
-
-  it('ofrece Procesar riesgo con el punto riesgo', async () => {
-    const fixture = montarCaso();
-    const http = TestBed.inject(HttpTestingController);
-    await flushCaso(http);
-    fixture.detectChanges();
-
-    const host = fixture.nativeElement as HTMLElement;
-    const boton = Array.from(host.querySelectorAll('button')).find((item) =>
-      item.textContent?.includes('Procesar riesgo'),
-    ) as HTMLButtonElement | undefined;
-    expect(boton).toBeTruthy();
-
-    boton?.click();
-    fixture.detectChanges();
-
-    expect(fixture.componentInstance.procesarPunto()).toBe('riesgo');
-    const resumen = http.expectOne((req) => req.url.includes('/v1/etl/resumen'));
-    resumen.flush({});
-    fixture.detectChanges();
+    expect(host.querySelector('app-extraccion-ia')).not.toBeNull();
   });
 });

@@ -1,5 +1,4 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { RouterLink } from '@angular/router';
 
 import { IconoComponent } from '../../shared/ui/icono.component';
 import {
@@ -12,7 +11,6 @@ import { EtlEstadoComponent } from './etl-estado.component';
 import {
   DESTINOS,
   estadoDestino,
-  rutaProcesar,
   type ConteoIndexado,
   type EstadoDato,
   type TokenDestino,
@@ -24,12 +22,13 @@ const SIN_DATO: EstadoDato = { tono: 'nodata', etiqueta: 'sin dato', detalle: nu
  * Inventario «3 · Dónde aplica en AVISA».
  *
  * Reutiliza `DESTINOS` y `estadoDestino` de `etl.mapeo.ts`: la tabla no tiene
- * datos propios, sólo pinta los conteos reales que recibe. Cada fila enlaza a
- * la vista de procesamiento del punto.
+ * datos propios, sólo pinta los conteos reales que recibe. El inventario
+ * conserva el contrato de cada punto y su destino; los enlaces legados a
+ * `/entrada/procesar` se retiraron de la interfaz.
  */
 @Component({
   selector: 'app-etl-inventario',
-  imports: [RouterLink, IconoComponent, TablaComponent, CeldaTablaDirectiva, EtlEstadoComponent],
+  imports: [IconoComponent, TablaComponent, CeldaTablaDirectiva, EtlEstadoComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <app-tabla
@@ -57,12 +56,7 @@ const SIN_DATO: EstadoDato = { tono: 'nodata', etiqueta: 'sin dato', detalle: nu
         <app-etl-estado [estado]="estadoDe(fila)" />
       </ng-template>
 
-      <ng-template appCeldaTabla="accion" let-fila>
-        <a class="button-secondary etl-inventario-accion" [routerLink]="rutaDe(fila)">
-          Procesar
-          <app-icono nombre="chevron-derecha" [tamano]="13" />
-        </a>
-      </ng-template>
+
     </app-tabla>
   `,
   styles: `
@@ -107,7 +101,6 @@ export class EtlInventarioComponent {
     { clave: 'produce', titulo: 'Qué produce', ancho: '20%' },
     { clave: 'destino', titulo: 'Tabla y campos destino' },
     { clave: 'estado', titulo: 'Estado del dato' },
-    { clave: 'accion', titulo: 'Acción', ancho: '110px' },
   ];
 
   readonly filas = computed<FilaTabla[]>(() =>
@@ -130,8 +123,4 @@ export class EtlInventarioComponent {
     return valor && typeof valor === 'object' ? (valor as EstadoDato) : SIN_DATO;
   }
 
-  rutaDe(fila: FilaTabla): string {
-    const valor = fila['clave'];
-    return rutaProcesar(typeof valor === 'string' ? valor : '');
-  }
 }

@@ -48,15 +48,7 @@
             titulo="Modificar el contenido de la alerta"
             (accion)="iniciarEdicion()"
           />
-          <button
-            type="button"
-            class="button-secondary"
-            title="Procesar el reporte rápido como alerta temprana"
-            (click)="abrirProcesar('alerta')"
-          >
-            <app-icono nombre="alertas" [tamano]="14" />
-            Procesar reporte
-          </button>
+
         }
         <button
           type="button"
@@ -100,49 +92,82 @@
         <p class="form-hint" role="status">{{ avisoRegion }}</p>
       }
 
-      <app-seccion-vinculos
-        titulo="Vínculos"
-        [vinculos]="vinculos()"
-        [editable]="editableVinculos()"
-        (vincular)="alVincular($event)"
-        (quitar)="alQuitarVinculo($event)"
-        (abrir)="alAbrirVinculo($event)"
-      />
+      <section class="vinculos-form" aria-label="Vínculos de la alerta">
+        <app-seccion-vinculos
+          titulo="Vínculos"
+          [vinculos]="vinculos()"
+          [editable]="editableVinculos()"
+          (vincular)="alVincular($event)"
+          (quitar)="alQuitarVinculo($event)"
+          (abrir)="alAbrirVinculo($event)"
+        />
 
-      @if (buscadorVinculo(); as tipoBuscador) {
-        <div class="vinculos-buscador">
-          @if (tipoBuscador === 'caso') {
-            <app-buscador-entidad
-              tipo="caso"
-              etiqueta="Buscar caso"
-              placeholder="Buscar caso por código o título…"
-              [resultados]="resultadosCaso()"
-              [cargando]="false"
-              [error]="null"
-              (buscar)="alBuscarCasoVinculo($event)"
-              (elegir)="elegirCasoVinculo($event)"
-              (cerrar)="cerrarBuscadorVinculo()"
-              (crear)="crearEntidad($event)"
-            />
-          } @else if (tipoBuscador === 'mesa') {
-            <app-buscador-entidad
-              tipo="mesa"
-              etiqueta="Buscar mesa de diálogo"
-              placeholder="Buscar mesa por código o título…"
-              [resultados]="resultadosMesa()"
-              [cargando]="buscandoMesa()"
-              [error]="errorMesa()"
-              (buscar)="alBuscarMesa($event)"
-              (elegir)="elegirMesaVinculo($event)"
-              (cerrar)="cerrarBuscadorVinculo()"
-              (crear)="crearEntidad($event)"
-            />
-          }
-          <button type="button" class="button-secondary" (click)="cerrarBuscadorVinculo()">
-            Cerrar
-          </button>
+        @if (buscadorVinculo(); as tipoBuscador) {
+          <div class="vinculos-buscador">
+            @if (tipoBuscador === 'caso') {
+              <app-buscador-entidad
+                tipo="caso"
+                etiqueta="Buscar caso"
+                placeholder="Buscar caso por código o título…"
+                [resultados]="resultadosCaso()"
+                [cargando]="false"
+                [error]="null"
+                (buscar)="alBuscarCasoVinculo($event)"
+                (elegir)="elegirCasoVinculo($event)"
+                (cerrar)="cerrarBuscadorVinculo()"
+                (crear)="crearEntidad($event)"
+              />
+            } @else if (tipoBuscador === 'mesa') {
+              <app-buscador-entidad
+                tipo="mesa"
+                etiqueta="Buscar mesa de diálogo"
+                placeholder="Buscar mesa por código o título…"
+                [resultados]="resultadosMesa()"
+                [cargando]="buscandoMesa()"
+                [error]="errorMesa()"
+                (buscar)="alBuscarMesa($event)"
+                (elegir)="elegirMesaVinculo($event)"
+                (cerrar)="cerrarBuscadorVinculo()"
+                (crear)="crearEntidad($event)"
+              />
+            }
+            <button type="button" class="button-secondary" (click)="cerrarBuscadorVinculo()">
+              Cerrar
+            </button>
+          </div>
+        }
+
+        <div class="cadena-pertenencia">
+          <span class="cadena-etiqueta">Cadena de pertenencia</span>
+          <ol>
+            <li>
+              <span>Alerta</span>
+              <strong>
+                @if (esFormulario()) {
+                  {{ borradorAlta().titulo || 'Nueva alerta' }}
+                } @else {
+                  {{ alerta()?.codigo || 'Sin código' }}
+                }
+              </strong>
+            </li>
+            @if (vinculoCaso(); as caso) {
+              <li>
+                <span>Caso</span>
+                <strong>{{ caso.codigo || caso.id }}</strong>
+                @if (caso.titulo) {
+                  <em>{{ caso.titulo }}</em>
+                }
+              </li>
+            }
+            @if (mesaVinculada(); as mesa) {
+              <li>
+                <span>Mesa</span>
+                <strong>{{ mesa.codigo || mesa.titulo || 'Mesa de diálogo' }}</strong>
+              </li>
+            }
+          </ol>
         </div>
-      }
+      </section>
 
       @if (esFormulario()) {
         <form class="alerta-form" (submit)="alEnviarAlta($event)">
@@ -158,10 +183,24 @@
                 (input)="editarReporte($event)"
               ></textarea>
             </div>
+            @if (procesandoIa()) {
+              <p class="form-hint" role="status">Procesando el reporte con IA…</p>
+            }
+            @if (errorIa(); as falloIa) {
+              <p class="form-error" role="alert">{{ falloIa }}</p>
+            }
             @if (reporteAviso(); as avisoReporte) {
               <p class="form-hint" role="status">{{ avisoReporte }}</p>
             }
             <div class="reporte-acciones">
+              <button
+                type="button"
+                class="alerta-agregar"
+                [disabled]="procesandoIa()"
+                (click)="procesarConIa()"
+              >
+                {{ procesandoIa() ? 'Procesando con IA…' : 'Procesar con IA' }}
+              </button>
               <button type="button" class="alerta-agregar" (click)="aplicarReporte()">
                 Aplicar al formulario
               </button>
@@ -170,6 +209,67 @@
               </button>
             </div>
           </details>
+
+          @if (propuestaIa(); as propuesta) {
+            <section class="ia-propuesta" aria-label="Propuesta de IA para revisión">
+              <header class="ia-propuesta-cabecera">
+                <strong>Propuesta de IA</strong>
+                <span class="ia-chip" [class]="'ia-chip--' + propuesta.confianza">
+                  Confianza {{ propuesta.confianza }}
+                </span>
+                @if (propuesta.modelo) {
+                  <span class="form-hint">{{ propuesta.modelo }}</span>
+                }
+              </header>
+              <p class="form-hint">
+                Los campos se prellenaron como propuesta. Revise, complete y confirme antes de
+                guardar; nada se guarda automáticamente.
+              </p>
+              @if (propuesta.persistenciaAviso) {
+                <p class="form-hint" role="status">{{ propuesta.persistenciaAviso }}</p>
+              }
+              <app-campos-faltantes
+                [faltantes]="propuesta.faltantes"
+                [camposInferidos]="propuesta.camposInferidos"
+                titulo="Para completar antes de guardar"
+              />
+              <app-campos-no-parseados
+                [campos]="propuesta.camposNoParseados"
+                [advertencias]="propuesta.advertencias"
+              />
+              @if (propuesta.fuentes.length) {
+                <details class="ia-fuentes">
+                  <summary>Fuentes y citas ({{ propuesta.fuentes.length }})</summary>
+                  <ul>
+                    @for (fuente of propuesta.fuentes; track $index) {
+                      <li>
+                        <q>{{ fuente.texto }}</q>
+                        <span class="ia-fuente-meta">
+                          {{ fuente.fuente }} · {{ etiquetaCampoIa(fuente.campo) }}
+                        </span>
+                      </li>
+                    }
+                  </ul>
+                </details>
+              }
+              <div class="ia-acciones">
+                <button
+                  type="button"
+                  class="alerta-agregar"
+                  (click)="aplicarPropuestaPendiente()"
+                >
+                  Aplicar propuesta al formulario
+                </button>
+                <button
+                  type="button"
+                  class="button-secondary"
+                  (click)="descartarPropuestaIa()"
+                >
+                  Descartar propuesta
+                </button>
+              </div>
+            </section>
+          }
 
           <h3>{{ esAlta() ? 'Datos de la alerta' : 'Modificar alerta' }}</h3>
 
@@ -399,6 +499,7 @@
                           <button
                             type="button"
                             class="actor-opcion"
+                            (mousedown)="$event.preventDefault()"
                             (click)="elegirActorLinea(linea.id, actor)"
                           >
                             <span class="actor-nombre">{{ actor.nombre }}</span>
@@ -495,6 +596,7 @@
                           <button
                             type="button"
                             class="actor-opcion"
+                            (mousedown)="$event.preventDefault()"
                             (click)="elegirActorDemanda(fila.id, actor)"
                           >
                             <span class="actor-nombre">{{ actor.nombre }}</span>
@@ -1335,14 +1437,6 @@
   </aside>
 </div>
 
-@if (procesarPunto(); as punto) {
-  <app-etl-procesar-modal
-    [abierto]="true"
-    [punto]="punto"
-    [contexto]="{ caso: alerta()?.casoCodigo ?? undefined }"
-    (cerrar)="cerrarProcesar()"
-  />
-}
 
 @if (altaActorAbierta()) {
   <app-actor-panel-alta

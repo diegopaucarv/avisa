@@ -841,10 +841,10 @@ describe('CompromisoPanelComponent: modo edición y secciones movidas', () => {
   });
 });
 
-describe('CompromisoPanelComponent: procesar compromiso', () => {
+describe('CompromisoPanelComponent: extraer con IA', () => {
   afterEach(() => TestBed.resetTestingModule());
 
-  it('abre el modal ETL con el punto compromiso', async () => {
+  it('abre la extracción con IA desde la cabecera', async () => {
     const fixture = montar([], ['administrador']);
     const http = TestBed.inject(HttpTestingController);
     await flushPendientes(http);
@@ -852,20 +852,14 @@ describe('CompromisoPanelComponent: procesar compromiso', () => {
 
     const host = fixture.nativeElement as HTMLElement;
     const boton = Array.from(host.querySelectorAll('button')).find((item) =>
-      item.textContent?.includes('Procesar compromiso'),
+      item.textContent?.includes('Extraer con IA'),
     ) as HTMLButtonElement | undefined;
     expect(boton).toBeTruthy();
 
     boton?.click();
     fixture.detectChanges();
 
-    expect(fixture.componentInstance.procesarPunto()).toBe('compromiso');
-    expect(host.querySelector('app-etl-procesar-modal')).not.toBeNull();
-
-    const resumen = http.expectOne((req) => req.url.includes('/v1/etl/resumen'));
-    resumen.flush({});
-    fixture.detectChanges();
-
-    expect(host.textContent).toContain('No hay motor conectado');
+    expect(host.querySelector('app-ia-documento')).not.toBeNull();
+    await flushPendientes(http);
   });
 });

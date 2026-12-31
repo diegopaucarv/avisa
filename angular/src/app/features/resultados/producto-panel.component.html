@@ -152,6 +152,20 @@
           </dl>
         </section>
 
+        <section class="producto-seccion" aria-labelledby="producto-ia">
+          <h3 id="producto-ia">Redacción asistida</h3>
+          <p class="producto-texto">
+            Genere un borrador de este tipo de producto con IA a partir de una transcripción.
+          </p>
+          <a
+            class="button-secondary"
+            routerLink="/productos/redaccion"
+            [queryParams]="{ tipo: p.tipo || 'acta' }"
+          >
+            Redactar con IA
+          </a>
+        </section>
+
         <section class="producto-seccion" aria-labelledby="producto-contenido">
           <h3 id="producto-contenido">Contenido</h3>
           @if (p.resumen) {

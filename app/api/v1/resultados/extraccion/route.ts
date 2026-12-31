@@ -6,9 +6,23 @@ import { withSession } from "@/lib/db/tenant";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
+export type SesionAsistencia = {
+  etiqueta: string;
+  fecha: string | null;
+  asistio: boolean;
+};
+
 export type AsistentePropuesto = {
   nombre: string;
   cargo: string | null;
+  /** Campos opcionales que el motor puede reconocer en la lista. */
+  organizacion?: string | null;
+  dni?: string | null;
+  telefono?: string | null;
+  correo?: string | null;
+  asistencia?: boolean;
+  /** Presencia por día/sesión; si viene vacío se usa `asistencia`. */
+  sesiones?: SesionAsistencia[];
 };
 
 export type ExtraccionCabecera = {
@@ -17,6 +31,8 @@ export type ExtraccionCabecera = {
   lugar: string | null;
   region: string | null;
   casoCodigo: string | null;
+  /** Sesiones/días detectados en la cabecera de la lista. */
+  sesiones?: { etiqueta: string; fecha: string | null }[];
 };
 
 export type ExtraccionResultado = {
@@ -26,6 +42,8 @@ export type ExtraccionResultado = {
   asistentes: AsistentePropuesto[];
   /** Datos de cabecera leídos por el pipeline (título, fecha, lugar, región, caso). */
   cabecera: ExtraccionCabecera | null;
+  /** Sesiones/días detectados en la lista (multi-día). */
+  sesiones?: { etiqueta: string; fecha: string | null }[];
   nota: string | null;
 };
 
@@ -137,11 +155,13 @@ export async function POST(request: Request) {
       return jsonOk(sinRespuesta);
     }
 
+    const sesiones = extraido.sesiones ?? extraido.cabecera?.sesiones ?? [];
     const resultado: ExtraccionResultado = {
       disponible: true,
       motor: "configurado",
       asistentes: extraido.asistentes,
       cabecera: extraido.cabecera,
+      sesiones,
       nota:
         extraido.asistentes.length === 0
           ? "El motor no reconoció nombres legibles. Revisa el archivo y escribe la lista a mano."
@@ -194,9 +214,68 @@ function leerCabecera(bruto: unknown): ExtraccionCabecera | null {
     region: textoOpcional(item["region"] ?? item["regionTexto"]),
     casoCodigo: textoOpcional(item["casoCodigo"] ?? item["caso"]),
   };
+  const sesiones = leerSesionesCabecera(item["sesiones"] ?? item["dias"]);
+  if (sesiones.length > 0) cabecera.sesiones = sesiones;
   return Object.values(cabecera).some((valor) => valor !== null)
     ? cabecera
     : null;
+}
+
+function leerSesionesCabecera(
+  valor: unknown,
+): { etiqueta: string; fecha: string | null }[] {
+  if (!Array.isArray(valor)) return [];
+  const sesiones: { etiqueta: string; fecha: string | null }[] = [];
+  for (const item of valor) {
+    if (typeof item === "string") {
+      const etiqueta = item.trim();
+      if (etiqueta) sesiones.push({ etiqueta, fecha: null });
+      continue;
+    }
+    if (!item || typeof item !== "object" || Array.isArray(item)) continue;
+    const registro = item as Record<string, unknown>;
+    const etiqueta =
+      textoOpcional(registro["etiqueta"]) ??
+      textoOpcional(registro["nombre"]) ??
+      textoOpcional(registro["sesion"]) ??
+      textoOpcional(registro["dia"]);
+    if (!etiqueta) continue;
+    sesiones.push({
+      etiqueta,
+      fecha: textoOpcional(registro["fecha"]),
+    });
+  }
+  return sesiones;
+}
+
+function leerSesionesAsistente(valor: unknown): SesionAsistencia[] {
+  if (!Array.isArray(valor)) return [];
+  const sesiones: SesionAsistencia[] = [];
+  for (const item of valor) {
+    if (typeof item === "string") {
+      const etiqueta = item.trim();
+      if (etiqueta) sesiones.push({ etiqueta, fecha: null, asistio: true });
+      continue;
+    }
+    if (!item || typeof item !== "object" || Array.isArray(item)) continue;
+    const registro = item as Record<string, unknown>;
+    const etiqueta =
+      textoOpcional(registro["etiqueta"]) ??
+      textoOpcional(registro["nombre"]) ??
+      textoOpcional(registro["sesion"]) ??
+      textoOpcional(registro["dia"]) ??
+      "Sesión";
+    const asistio =
+      registro["asistio"] === true ||
+      registro["asistencia"] === true ||
+      registro["presente"] === true;
+    sesiones.push({
+      etiqueta,
+      fecha: textoOpcional(registro["fecha"]),
+      asistio,
+    });
+  }
+  return sesiones;
 }
 
 /**
@@ -211,6 +290,7 @@ async function llamarMotor(
 ): Promise<{
   asistentes: AsistentePropuesto[];
   cabecera: ExtraccionCabecera | null;
+  sesiones: { etiqueta: string; fecha: string | null }[];
 } | null> {
   const control = new AbortController();
   const temporizador = setTimeout(() => control.abort(), TIMEOUT_MS);
@@ -238,7 +318,13 @@ async function llamarMotor(
           )
         : null;
 
-    if (!Array.isArray(lista)) return { asistentes: [], cabecera };
+    const sesiones = leerSesionesCabecera(
+      bruto && typeof bruto === "object" && !Array.isArray(bruto)
+        ? ((bruto as Record<string, unknown>)["sesiones"] ??
+            (bruto as Record<string, unknown>)["dias"])
+        : undefined,
+    );
+    if (!Array.isArray(lista)) return { asistentes: [], cabecera, sesiones };
 
     const asistentes: AsistentePropuesto[] = [];
     for (const fila of lista) {
@@ -251,10 +337,33 @@ async function llamarMotor(
         typeof item["cargo"] === "string" && item["cargo"].trim()
           ? item["cargo"].trim()
           : null;
-      asistentes.push({ nombre: nombre.slice(0, 255), cargo });
+      const sesiones = leerSesionesAsistente(
+        item["sesiones"] ??
+          item["presencias"] ??
+          item["dias"] ??
+          (Array.isArray(item["asistencia"]) ? item["asistencia"] : undefined),
+      );
+      const asistencia =
+        typeof item["asistencia"] === "boolean"
+          ? item["asistencia"]
+          : typeof item["asistio"] === "boolean"
+            ? item["asistio"]
+            : sesiones.length > 0
+              ? sesiones.some((sesion) => sesion.asistio)
+              : true;
+      asistentes.push({
+        nombre: nombre.slice(0, 255),
+        cargo,
+        organizacion: textoOpcional(item["organizacion"]),
+        dni: textoOpcional(item["dni"]),
+        telefono: textoOpcional(item["telefono"] ?? item["celular"]),
+        correo: textoOpcional(item["correo"] ?? item["email"]),
+        asistencia,
+        sesiones,
+      });
       if (asistentes.length >= 300) break;
     }
-    return { asistentes, cabecera };
+    return { asistentes, cabecera, sesiones };
   } catch {
     return null;
   } finally {

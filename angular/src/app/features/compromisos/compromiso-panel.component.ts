@@ -47,8 +47,7 @@ import {
   type DemandaCaso,
 } from '../../dominio/mapeo';
 import { aReuniones } from '../resultados/resultados.mapeo';
-import { EtlProcesarModalComponent } from '../etl/etl-procesar-modal.component';
-import type { PuntoProcesar } from '../etl/etl.procesar';
+
 import type { Caso } from '../../dominio/modelos';
 import { BotonAccionComponent } from '../../shared/ui/boton-accion.component';
 import {
@@ -104,6 +103,7 @@ import {
   etiquetaMadurez,
   requiereFuente,
   type ClimaSocial,
+  type ClaseCompromiso,
   type EstadoSeguimiento,
   type FuenteTipo,
   type HitoSeguimiento,
@@ -111,6 +111,7 @@ import {
 import {
   SeguimientoService,
   type CuerpoActualizacion,
+  type CuerpoCompromisoCanonico,
 } from '../seguimiento/seguimiento.service';
 import {
   HistorialPuntosComponent,
@@ -124,6 +125,10 @@ import type {
   CampoNoParseado,
 } from '../seguimiento/seguimiento.mapeo';
 import { PanelEstadoService } from './panel-estado.service';
+import {
+  IaDocumentoComponent,
+  type AplicadoAltaDocumentoIa,
+} from './ia-documento.component';
 import { VinculosPanelComponent } from '../seguimiento/vinculos-panel.component';
 import {
   ALCANCES,
@@ -194,6 +199,13 @@ type FormularioCompromiso = {
   atiendeGenero: boolean;
   criteriosSmart: string;
   evidenciaUri: string;
+  /** Estado de seguimiento (mismo campo que la ficha de detalle). */
+  estadoSeguimiento: string;
+  /** Madurez probatoria (acciones sensibles). */
+  madurezProbatoria: string;
+  /** Clima social y su nota (mismo campo que la ficha de detalle). */
+  climaSocial: string;
+  climaSocialNota: string;
   /** Fuente verificable del compromiso (relatoría, ayuda memoria, oficio, acta). */
   fuenteTipo: string;
   fuenteActualizacion: string;
@@ -372,6 +384,10 @@ function formularioVacio(): FormularioCompromiso {
     atiendeGenero: false,
     criteriosSmart: '',
     evidenciaUri: '',
+    estadoSeguimiento: 'sin_informacion',
+    madurezProbatoria: '',
+    climaSocial: '',
+    climaSocialNota: '',
     fuenteTipo: '',
     fuenteActualizacion: '',
     documentoFuenteId: '',
@@ -417,8 +433,8 @@ const COMPROMISO_VACIO: Compromiso = aCompromiso({});
     SesionMediacionComponent,
     VinculoActoresComponent,
     VinculosPanelComponent,
+    IaDocumentoComponent,
     HistorialPuntosComponent,
-    EtlProcesarModalComponent,
   ],
   templateUrl: './compromiso-panel.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -1117,6 +1133,7 @@ export class CompromisoPanelComponent {
   readonly extIa = computed(() => this.flags.activo(FEATURE_FLAGS_COMPROMISOS.ia));
   readonly camposIaAlta = [
     'accion',
+    'titulo',
     'descripcionInicial',
     'unidad',
     'tipo',
@@ -1134,6 +1151,10 @@ export class CompromisoPanelComponent {
     'puntoFocalTexto',
     'fuenteTipo',
     'fuenteActualizacion',
+    'estadoSeguimiento',
+    'madurezProbatoria',
+    'climaSocial',
+    'climaSocialNota',
     'priorizado',
   ] as const;
 
@@ -1166,6 +1187,8 @@ export class CompromisoPanelComponent {
 
   readonly hitoIaId = signal<string | null>(null);
   readonly iaAbierto = signal(false);
+  /** Extracción de un solo documento/texto en el modal (alta y edición). */
+  readonly extraccionIaAbierta = signal(false);
 
   /** Búsqueda del caso en el alta; se confirma con `casoElegido`. */
   readonly busquedaCaso = signal('');
@@ -1504,6 +1527,38 @@ export class CompromisoPanelComponent {
       {
         tipo: 'demanda',
         vinculo: this.demandaVinculadaAlta(),
+      },
+    ];
+  });
+
+  /** Vínculos de la ficha (caso, reunión y mesa) para la sección de chips. */
+  readonly vinculosDetalle = computed<readonly ItemVinculoSeccion[]>(() => {
+    const caso = this.casoPertenencia();
+    const reunion = this.reunionVinculada();
+    const mesa = this.mesaPertenencia();
+    return [
+      {
+        tipo: 'caso',
+        vinculo: caso
+          ? { tipo: 'caso', id: caso.id, codigo: caso.codigo, titulo: caso.titulo }
+          : null,
+      },
+      {
+        tipo: 'reunion',
+        vinculo: reunion
+          ? {
+              tipo: 'reunion',
+              id: reunion.id || null,
+              codigo: reunion.codigo,
+              titulo: reunion.titulo,
+            }
+          : null,
+      },
+      {
+        tipo: 'mesa',
+        vinculo: mesa
+          ? { tipo: 'mesa', id: mesa.id, codigo: mesa.codigo, titulo: mesa.titulo }
+          : null,
       },
     ];
   });
@@ -2122,6 +2177,16 @@ export class CompromisoPanelComponent {
         if (texto('fuente_actualizacion')) {
           siguiente.fuenteActualizacion = texto('fuente_actualizacion');
         }
+        if (texto('estado_seguimiento')) {
+          siguiente.estadoSeguimiento = texto('estado_seguimiento');
+        }
+        if (texto('madurez_probatoria')) {
+          siguiente.madurezProbatoria = texto('madurez_probatoria');
+        }
+        if (texto('clima_social')) siguiente.climaSocial = texto('clima_social');
+        if (texto('clima_social_nota')) {
+          siguiente.climaSocialNota = texto('clima_social_nota');
+        }
         if (borrador.documentoId) {
           siguiente.documentoFuenteId = borrador.documentoId;
         }
@@ -2223,16 +2288,193 @@ export class CompromisoPanelComponent {
     this.cerrar();
   }
 
-  /** Procesamiento ETL del compromiso en prosa. */
-  readonly procesarPunto = signal<PuntoProcesar | null>(null);
 
-  abrirProcesar(punto: PuntoProcesar): void {
-    if (!this.puedeModificar() || this.modoAlta()) return;
-    this.procesarPunto.set(punto);
+  /* ------------------------------------------------------------------ */
+  /* Extracción de un solo documento/texto en el modal (HITL)            */
+  /* ------------------------------------------------------------------ */
+
+  /** Abre o cierra la zona de extracción de un solo documento o texto. */
+  alternarExtraccionIa(): void {
+    this.extraccionIaAbierta.update((abierta) => !abierta);
   }
 
-  cerrarProcesar(): void {
-    this.procesarPunto.set(null);
+  cerrarExtraccionIa(): void {
+    this.extraccionIaAbierta.set(false);
+  }
+
+  /** Clase con la que se pide la extracción de un solo documento. */
+  readonly claseExtraccionIa = computed<ClaseCompromiso>(() =>
+    this.modoAlta() ? 'compromiso' : this.clase(),
+  );
+
+  /** Aplica la propuesta de IA al borrador del alta o a los campos del registro. */
+  async aplicarExtraccionDocumentoIa(evento: AplicadoAltaDocumentoIa): Promise<void> {
+    if (this.modoAlta()) {
+      this.aplicarIaAltaBorrador(0, evento);
+      return;
+    }
+    await this.aplicarValoresIaEdicion(evento.valores);
+  }
+
+  /** Pista «usar como nota» de los campos no parseados. */
+  async agregarNotaExtraccionIa(texto: string): Promise<void> {
+    const nota = texto.trim();
+    if (!nota) return;
+    if (this.modoAlta()) {
+      this.agregarNotaIaBorrador(0, nota);
+      return;
+    }
+    const id = this.cabecera().id;
+    if (!id) return;
+    const actual = this.cabecera().descripcionInicial ?? '';
+    const descripcionInicial = [actual, nota]
+      .filter((parte) => parte.trim().length > 0)
+      .join('\n');
+    await this.aplicarValoresIaEdicion({ descripcionInicial });
+  }
+
+  /** Pista «mapear a campo» de los campos no parseados. */
+  async mapearCampoExtraccionIa(evento: { campo: string; texto: string }): Promise<void> {
+    const texto = evento.texto.trim();
+    if (!texto) return;
+    if (this.modoAlta()) {
+      this.mapearCampoIaBorrador(0, evento);
+      return;
+    }
+    const mapa: Record<string, string> = {
+      accion_compromiso: 'accion',
+      titulo: 'titulo',
+      descripcion_inicial: 'descripcionInicial',
+      fecha_inicio: 'fechaInicio',
+      fecha_vencimiento: 'fechaVencimiento',
+      nivel_gobierno: 'nivelGobierno',
+      clasificacion_alcance: 'clasificacionAlcance',
+      formal_verbal: 'formalVerbal',
+      tipo_compromiso: 'tipo',
+      unidad_responsable_texto: 'unidad',
+      clima_social_nota: 'climaSocialNota',
+    };
+    const campo = mapa[evento.campo];
+    if (!campo) {
+      await this.agregarNotaExtraccionIa(texto);
+      return;
+    }
+    await this.aplicarValoresIaEdicion({ [campo]: texto });
+  }
+
+  /**
+   * Aplica valores propuestos por IA a un compromiso existente usando los
+   * endpoints canónicos controlados. Sólo se llama tras «Aplicar aprobados».
+   */
+  private async aplicarValoresIaEdicion(valores: Record<string, string>): Promise<void> {
+    const c = this.cabecera();
+    const id = c.id;
+    if (!id) return;
+    const canonical: Record<string, unknown> = {};
+    const update: Partial<CuerpoActualizacion> = {};
+    const texto = (clave: string): string | null => {
+      const valor = valores[clave];
+      if (typeof valor !== 'string') return null;
+      const limpio = valor.trim();
+      return limpio === '' ? null : limpio;
+    };
+    const numero = (clave: string): number | null => {
+      const valor = texto(clave);
+      if (valor === null) return null;
+      const n = Number(valor);
+      return Number.isFinite(n) ? Math.trunc(n) : null;
+    };
+    const accion = texto('accion');
+    if (accion) canonical['accion'] = accion;
+    const titulo = texto('titulo');
+    if (titulo) canonical['titulo'] = titulo;
+    const tipo = texto('tipo');
+    if (tipo && (TIPOS_COMPROMISO as readonly string[]).includes(tipo)) {
+      canonical['tipo'] = tipo;
+    }
+    const unidad = texto('unidad');
+    if (unidad) canonical['unidad'] = unidad;
+    const clasificacion = texto('clasificacionAlcance');
+    if (clasificacion) canonical['clasificacionAlcance'] = clasificacion;
+    const formal = texto('formalVerbal');
+    if (formal) canonical['formalVerbal'] = formal;
+    const nivel = texto('nivelGobierno');
+    if (nivel) {
+      canonical['nivelGobierno'] = nivel === 'Sociedad_Civil' ? 'Sociedad Civil' : nivel;
+    }
+    if (valores['asumidoMinistro'] === 'true') canonical['asumidoMinistro'] = true;
+    const puntoFocal = texto('puntoFocalTexto');
+    if (puntoFocal) canonical['puntoFocalTexto'] = puntoFocal;
+    const evidencia = texto('evidenciaUri');
+    if (evidencia) canonical['evidenciaUri'] = evidencia;
+    if (valores['priorizado'] === 'true' && this.puedePriorizar()) {
+      canonical['priorizado'] = true;
+    }
+
+    const descripcionInicial = valores['descripcionInicial'];
+    if (typeof descripcionInicial === 'string') {
+      update.descripcionInicial = descripcionInicial.trim() || null;
+    }
+    const estado = texto('estadoSeguimiento');
+    if (estado && ESTADOS_SEGUIMIENTO.some((opcion) => opcion.valor === estado)) {
+      update.estadoSeguimiento = estado;
+    }
+    const fuenteTipo = texto('fuenteTipo');
+    if (fuenteTipo) update.fuenteTipo = fuenteTipo;
+    const fuenteTexto = texto('fuenteActualizacion');
+    if (fuenteTexto) update.fuenteActualizacion = fuenteTexto;
+    const meses = numero('cadenciaMeses');
+    if (meses !== null) update.cadenciaMeses = meses;
+    const dias = numero('cadenciaDias');
+    if (dias !== null) update.cadenciaDias = dias;
+    const madurez = texto('madurezProbatoria');
+    if (madurez) update.madurezProbatoria = madurez;
+    const clima = texto('climaSocial');
+    if (clima) update.climaSocial = clima;
+    const climaNota = texto('climaSocialNota');
+    if (climaNota) update.climaSocialNota = climaNota;
+
+    if (Object.keys(canonical).length === 0 && Object.keys(update).length === 0) {
+      this.editError.set('No hay campos aplicables en la propuesta.');
+      return;
+    }
+
+    this.guardando.set(true);
+    this.editError.set(null);
+    try {
+      if (Object.keys(canonical).length > 0) {
+        await this.seguimiento.actualizarCanonico(id, {
+          version: c.version,
+          ...(canonical as CuerpoCompromisoCanonico),
+        });
+      }
+      if (Object.keys(update).length > 0) {
+        await this.seguimiento.actualizar(id, this.cuerpoActualizacion(update));
+      }
+      this.extraccionIaAbierta.set(false);
+      this.recargarTodo();
+      this.actualizado.emit();
+    } catch (fallo) {
+      this.editError.set(
+        aErrorApi(fallo, 'No se pudieron aplicar los campos propuestos.').message,
+      );
+    } finally {
+      this.guardando.set(false);
+    }
+  }
+
+  /* Vínculos de la ficha: abrir editor contextual según el chip. */
+  alVincularDetalle(tipo: TipoEntidadVinculo): void {
+    if (tipo === 'caso') this.iniciarEdicionCaso();
+    else if (tipo === 'reunion') this.iniciarEdicionReunion();
+  }
+
+  alAbrirVinculoDetalle(item: ItemVinculoSeccion): void {
+    this.alVincularDetalle(item.tipo);
+  }
+
+  alQuitarVinculoDetalle(item: ItemVinculoSeccion): void {
+    this.alVincularDetalle(item.tipo);
   }
 
   /* ------------------------------------------------------------------ */
@@ -3441,7 +3683,11 @@ export class CompromisoPanelComponent {
       | 'puntoFocalTexto'
       | 'fuenteTipo'
       | 'fuenteActualizacion'
-      | 'documentoFuenteId',
+      | 'documentoFuenteId'
+      | 'estadoSeguimiento'
+      | 'madurezProbatoria'
+      | 'climaSocial'
+      | 'climaSocialNota',
     valor: string,
   ): void {
     this.compromisosBorrador.update((lista) =>
@@ -3530,6 +3776,16 @@ export class CompromisoPanelComponent {
         if (valores['fuenteActualizacion']) {
           siguiente.fuenteActualizacion = valores['fuenteActualizacion'];
         }
+        if (valores['estadoSeguimiento']) {
+          siguiente.estadoSeguimiento = valores['estadoSeguimiento'];
+        }
+        if (valores['madurezProbatoria']) {
+          siguiente.madurezProbatoria = valores['madurezProbatoria'];
+        }
+        if (valores['climaSocial']) siguiente.climaSocial = valores['climaSocial'];
+        if (valores['climaSocialNota']) {
+          siguiente.climaSocialNota = valores['climaSocialNota'];
+        }
         if (valores['priorizado'] === 'true' && this.puedePriorizar()) {
           siguiente.priorizado = true;
         }
@@ -3610,6 +3866,10 @@ export class CompromisoPanelComponent {
       clasificacion_alcance: 'clasificacionAlcance',
       formal_verbal: 'formalVerbal',
       tipo_compromiso: 'tipo',
+      estado_seguimiento: 'estadoSeguimiento',
+      madurez_probatoria: 'madurezProbatoria',
+      clima_social: 'climaSocial',
+      clima_social_nota: 'climaSocialNota',
     };
     const campo = mapa[evento.campo];
     if (!campo) {
@@ -3995,6 +4255,16 @@ export class CompromisoPanelComponent {
         if (borrador.fuenteTipo) cuerpo['fuenteTipo'] = borrador.fuenteTipo;
         if (borrador.fuenteActualizacion.trim()) {
           cuerpo['fuenteActualizacion'] = borrador.fuenteActualizacion.trim();
+        }
+        if (borrador.estadoSeguimiento) {
+          cuerpo['estadoSeguimiento'] = borrador.estadoSeguimiento;
+        }
+        if (borrador.madurezProbatoria) {
+          cuerpo['madurezProbatoria'] = borrador.madurezProbatoria;
+        }
+        if (borrador.climaSocial) cuerpo['climaSocial'] = borrador.climaSocial;
+        if (borrador.climaSocialNota.trim()) {
+          cuerpo['climaSocialNota'] = borrador.climaSocialNota.trim();
         }
         if (borrador.documentoFuenteId.trim()) {
           cuerpo['documentoFuenteId'] = borrador.documentoFuenteId.trim();

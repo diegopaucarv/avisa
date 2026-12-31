@@ -10,7 +10,7 @@ import {
 } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { catchError, forkJoin, map, of } from 'rxjs';
+import { catchError, forkJoin, map, of, type Observable } from 'rxjs';
 
 import { urlApi } from '../../core/config/entorno';
 import {
@@ -1329,11 +1329,28 @@ export class CasosPage {
           this.recargar();
           return;
         }
-        if (descartes.length === 0) {
+        const peticiones = [
+          ...this.peticionesDescartes(codigo, descartes),
+          ...this.peticionesSeccionesIa(codigo, cuerpo),
+        ];
+        if (peticiones.length === 0) {
           void this.router.navigate(['/casos', codigo]);
           return;
         }
-        this.registrarDescartes(codigo, descartes);
+        forkJoin(peticiones).subscribe((resultados) => {
+          const fallo = resultados.find(
+            (resultado): resultado is string => resultado !== null,
+          );
+          if (fallo) {
+            this.aviso.set(
+              `Caso ${codigo} registrado, pero no se guardó todo el procesamiento posterior: ${fallo}`,
+            );
+            this.senalRecienCreado.marcar();
+            this.recargar();
+            return;
+          }
+          void this.router.navigate(['/casos', codigo]);
+        });
       },
       error: (fallo: unknown) => {
         this.guardando.set(false);
@@ -1342,33 +1359,90 @@ export class CasosPage {
     });
   }
 
-  private registrarDescartes(codigo: string, descartes: readonly string[]): void {
+  private peticionesDescartes(
+    codigo: string,
+    descartes: readonly string[],
+  ): Observable<string | null>[] {
     const motivo = 'Descartado en el alta: el usuario indicó que no es duplicado.';
-    const peticiones = descartes.map((candidato) =>
-      this.http
-        .post<unknown>(urlApi('/v1/cases/duplicados'), {
+    return descartes.map((candidato) =>
+      this.capturarPeticion(
+        this.http.post<unknown>(urlApi('/v1/cases/duplicados'), {
           casoA: codigo,
           casoB: candidato,
           motivo,
-        })
-        .pipe(
-          map(() => null),
-          catchError((fallo: unknown) => of(aErrorApi(fallo).message)),
-        ),
+        }),
+      ),
     );
+  }
 
-    forkJoin(peticiones).subscribe((resultados) => {
-      const fallo = resultados.find((resultado): resultado is string => resultado !== null);
-      if (fallo) {
-        this.aviso.set(
-          `Caso ${codigo} registrado, pero no se guardó el descarte de duplicado: ${fallo}`,
-        );
-        this.senalRecienCreado.marcar();
-        this.recargar();
-        return;
+  /**
+   * Persiste, tras crear el caso, las secciones revisadas del procesador de
+   * documento con IA (actores, cronología, demandas y compromisos). Es
+   * best-effort: un fallo se informa sin deshacer el alta del caso.
+   */
+  private peticionesSeccionesIa(
+    codigo: string,
+    cuerpo: CuerpoCasoAlta,
+  ): Observable<string | null>[] {
+    const peticiones: Observable<string | null>[] = [];
+    for (const actor of cuerpo.actoresIa ?? []) {
+      const body: Record<string, unknown> = { actorId: actor.actorId };
+      if (actor.posicion) body['posicion'] = actor.posicion;
+      if (actor.rol) body['rolEnCaso'] = actor.rol;
+      if (actor.institucion) body['institucion'] = actor.institucion;
+      if (actor.cargo) body['cargo'] = actor.cargo;
+      peticiones.push(
+        this.capturarPeticion(
+          this.http.post<unknown>(
+            urlApi(`/v1/cases/${encodeURIComponent(codigo)}/actores`),
+            body,
+          ),
+        ),
+      );
+    }
+    for (const hecho of cuerpo.cronologiaIa ?? []) {
+      const body: Record<string, unknown> = { descripcion: hecho.descripcion };
+      if (hecho.fecha) body['fecha'] = hecho.fecha;
+      peticiones.push(
+        this.capturarPeticion(
+          this.http.post<unknown>(
+            urlApi(`/v1/cases/${encodeURIComponent(codigo)}/events`),
+            body,
+          ),
+        ),
+      );
+    }
+    for (const demanda of cuerpo.demandasIa ?? []) {
+      const body: Record<string, unknown> = {
+        casoCode: codigo,
+        descripcion: demanda.descripcion,
+      };
+      if (demanda.tematica) body['tematica'] = demanda.tematica;
+      peticiones.push(
+        this.capturarPeticion(this.http.post<unknown>(urlApi('/v1/demandas'), body)),
+      );
+    }
+    for (const compromiso of cuerpo.compromisosIa ?? []) {
+      const body: Record<string, unknown> = {
+        casoCode: codigo,
+        accion: compromiso.accion,
+        tipo: 'Actividad',
+      };
+      if (compromiso.fechaVencimiento) {
+        body['fechaVencimiento'] = compromiso.fechaVencimiento;
       }
-      void this.router.navigate(['/casos', codigo]);
-    });
+      peticiones.push(
+        this.capturarPeticion(this.http.post<unknown>(urlApi('/v1/commitments'), body)),
+      );
+    }
+    return peticiones;
+  }
+
+  private capturarPeticion(peticion: Observable<unknown>): Observable<string | null> {
+    return peticion.pipe(
+      map(() => null),
+      catchError((fallo: unknown) => of(aErrorApi(fallo).message)),
+    );
   }
 
   private limpiarDuplicados(): void {

@@ -89,6 +89,43 @@
         </section>
       }
 
+      <section class="caso-ia-bloque" aria-labelledby="caso-ia-titulo">
+        <div class="caso-ia-cabecera">
+          <div>
+            <h3 id="caso-ia-titulo">Procesar documento con IA</h3>
+            <p class="form-hint">
+              Extraiga del informe, oficio, acta, ayuda memoria o relatoría la cronología, riesgo,
+              documento, actores, demandas y compromisos. Usted revisa y confirma qué secciones
+              aplicar al borrador.
+            </p>
+          </div>
+          <button type="button" class="button-secondary" (click)="abrirProcesadorIa()">
+            Procesar documento con IA
+          </button>
+        </div>
+
+        @if (propuestasIa(); as aplicadas) {
+          <div class="caso-ia-resumen" role="status">
+            <strong>Secciones aplicadas al borrador:</strong>
+            <span>{{ aplicadas.secciones.join(', ') }}</span>
+            @if (aplicadas.actores.length > 0) {
+              <p class="form-hint">
+                Actores para vincular al crear el caso: {{ aplicadas.actores.length }}
+              </p>
+            }
+            @if (aplicadas.cronologia.length > 0) {
+              <p class="form-hint">Hechos de cronología: {{ aplicadas.cronologia.length }}</p>
+            }
+            @if (aplicadas.demandas.length > 0) {
+              <p class="form-hint">Demandas: {{ aplicadas.demandas.length }}</p>
+            }
+            @if (aplicadas.compromisos.length > 0) {
+              <p class="form-hint">Compromisos: {{ aplicadas.compromisos.length }}</p>
+            }
+          </div>
+        }
+      </section>
+
       <form class="caso-formulario" (submit)="alEnviarFormulario($event)">
         <label class="form-campo">
           <span class="campo-obligatorio">Título</span>
@@ -240,5 +277,15 @@
         </div>
       </form>
     </div>
+
+    @if (panelIaAbierto()) {
+      <app-extraccion-ia
+        [documentos]="[]"
+        [codigoCaso]="''"
+        [regionCaso]="borrador().regiones[0] ?? ''"
+        (cerrar)="cerrarProcesadorIa()"
+        (aplicarSecciones)="aplicarSeccionesIa($event)"
+      />
+    }
   </aside>
 </div>

@@ -125,11 +125,11 @@ describe('EtlPage: Configuración ETL', () => {
       boton.textContent?.trim(),
     );
     expect(pestanas).toEqual(['Fuentes', 'Catálogos', 'Diagnóstico', 'Aplicaciones']);
-    expect(host.querySelector('a[href="/entrada/procesar"]')).not.toBeNull();
+    expect(host.querySelector('a[href="/entrada/procesar"]')).toBeNull();
     expect(host.textContent).not.toContain('Lo que esta pestaña no puede hacer todavía');
   });
 
-  it('oculta «Procesar documentos» si el rol no puede editar', () => {
+  it('no muestra el enlace legado «Procesar documentos»', () => {
     const { fixture } = montar('consulta_lectura');
     const host = fixture.nativeElement as HTMLElement;
 
@@ -141,7 +141,7 @@ describe('EtlPage: Configuración ETL', () => {
     const host = fixture.nativeElement as HTMLElement;
 
     expect(host.textContent).toContain('Orígenes de integración registrados');
-    expect(host.textContent).toContain('No existe tabla de fuentes autorizadas');
+    expect(host.textContent).toContain('Las fuentes autorizadas viven en');
     expect(host.textContent).toContain('pide');
     expect(host.querySelector('a[href="/entrada/extraccion"]')).not.toBeNull();
 
@@ -183,31 +183,26 @@ describe('EtlPage: Configuración ETL', () => {
     expect(host.textContent).not.toContain('Detalle de la migración');
   });
 
-  it('en Aplicaciones pinta el inventario con un enlace por punto de procesamiento', () => {
+  it('en Aplicaciones pinta el inventario de los diez puntos sin enlaces legados', () => {
     const { fixture } = montar();
     const host = fixture.nativeElement as HTMLElement;
     abrirPestana(host, 'aplicaciones', fixture);
 
     expect(host.textContent).toContain('3 · Dónde aplica en AVISA');
-
-    const enlaces = Array.from(
-      host.querySelectorAll<HTMLAnchorElement>('a[href^="/entrada/procesar/"]'),
-    ).map((enlace) => enlace.getAttribute('href'));
-
-    expect(enlaces).toHaveLength(10);
-    for (const clave of [
-      'cronologia',
-      'riesgo',
-      'documento',
-      'alerta',
-      'acta',
-      'compromiso',
-      'actor',
-      'matriz',
-      'fragmento',
-      'plantilla',
+    expect(host.querySelectorAll('a[href^="/entrada/procesar/"]')).toHaveLength(0);
+    for (const etiqueta of [
+      'Narración cronológica del caso',
+      'Descripción del riesgo y resumen del caso',
+      'Informe u oficio en PDF',
+      'Reporte rápido o insumo de alerta',
+      'Acta, ayuda memoria o relatoría',
+      'Compromiso redactado en prosa',
+      'Lista de asistencia o padrón de un oficio',
+      'Matriz del equipo en Excel',
+      'Documento largo que hay que trocear',
+      'Plantillas de redacción institucional',
     ]) {
-      expect(enlaces).toContain(`/entrada/procesar/${clave}`);
+      expect(host.textContent).toContain(etiqueta);
     }
 
     expect(host.textContent).toContain('existe');

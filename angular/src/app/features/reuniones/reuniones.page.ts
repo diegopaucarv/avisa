@@ -269,6 +269,9 @@ export class ReunionesPage {
   readonly total = computed(() => this.listado.valor()?.total ?? 0);
 
   /** Modal de reunión compartido: abierto con o sin reunión preseleccionada. */
+  readonly descargandoLista = signal<string | null>(null);
+  readonly errorDescarga = signal<string | null>(null);
+
   readonly modalReunionAbierto = signal(false);
   readonly tituloInicial = signal('');
   readonly reunionSeleccionada = signal<ReunionFila | null>(null);
@@ -378,6 +381,48 @@ export class ReunionesPage {
 
   recargar(): void {
     this.listado.recargar();
+  }
+
+  /** Descarga las listas de asistencia de una reunión en Excel o PDF. */
+  descargarLista(
+    reunion: ReunionFila,
+    formato: 'pdf' | 'xlsx',
+    evento?: Event,
+  ): void {
+    evento?.stopPropagation();
+    if (this.descargandoLista()) return;
+    const clave = `${reunion.id}:${formato}`;
+    this.descargandoLista.set(clave);
+    this.errorDescarga.set(null);
+    const url = urlConParametros(
+      urlApi(`/v1/reuniones/${encodeURIComponent(reunion.id)}/lista-asistencia/pdf`),
+      { formato },
+    );
+    this.http
+      .get(url, { observe: 'response', responseType: 'blob' })
+      .subscribe({
+        next: (respuesta) => {
+          this.descargandoLista.set(null);
+          const blob = respuesta.body;
+          if (!blob) {
+            this.errorDescarga.set('La API no devolvió el archivo.');
+            return;
+          }
+          const nombre = `listas-asistencia-${reunion.codigo || reunion.id}.${formato}`;
+          const enlace = document.createElement('a');
+          const objectUrl = URL.createObjectURL(blob);
+          enlace.href = objectUrl;
+          enlace.download = nombre;
+          enlace.click();
+          window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
+        },
+        error: (fallo: unknown) => {
+          this.descargandoLista.set(null);
+          this.errorDescarga.set(
+            aErrorApi(fallo, 'No se pudo descargar la lista de asistencia.').message,
+          );
+        },
+      });
   }
 
   abrir(reunion: ReunionFila): void {

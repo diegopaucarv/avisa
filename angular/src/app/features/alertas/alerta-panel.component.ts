@@ -55,13 +55,13 @@ import { aOpciones } from '../casos/vincular-actor.component';
 import type { ActorOpcion } from '../casos/vincular-actor.component';
 import { ActorPanelAltaComponent } from '../directorio/actor-panel-alta.component';
 import type { ActorDirectorio } from '../directorio/directorio.mapeo';
-import { EtlProcesarModalComponent } from '../etl/etl-procesar-modal.component';
-import type { PuntoProcesar } from '../etl/etl.procesar';
+
 import {
   ALCANCES_ALERTA,
   REGIONES_PERU,
   RIESGOS_ESCALAMIENTO,
   aJsonLineas,
+  aRespuestaExtraccionAlertaIa,
   claveRiesgo,
   etiquetaEstado,
   etiquetaTriaje,
@@ -76,8 +76,11 @@ import {
   type HechoLinea,
   type PatchAlerta,
   type PrioridadAlerta,
+  type RespuestaExtraccionAlertaIa,
   type TerritorioAlerta,
 } from './alerta.mapeo';
+import { CamposFaltantesComponent } from '../seguimiento/campos-faltantes.component';
+import { CamposNoParseadosComponent } from '../seguimiento/campos-no-parseados.component';
 import {
   aDuplicadosAlerta,
   etiquetaCriterioAlerta,
@@ -699,8 +702,9 @@ function claveProvincia(nombre: string): number {
     AdjuntosPanelComponent,
     SeccionVinculosComponent,
     BuscadorEntidadComponent,
-    EtlProcesarModalComponent,
     ActorPanelAltaComponent,
+    CamposFaltantesComponent,
+    CamposNoParseadosComponent,
   ],
   templateUrl: './alerta-panel.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -820,6 +824,12 @@ function claveProvincia(nombre: string): number {
       background: var(--paper);
     }
 
+    .vinculos-form {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
     .vinculos-buscador {
       display: flex;
       flex-direction: column;
@@ -828,6 +838,68 @@ function claveProvincia(nombre: string): number {
       border: 1px solid var(--line);
       border-radius: 10px;
       background: var(--paper);
+    }
+
+    .cadena-pertenencia {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 10px;
+      padding: 8px 12px;
+      border: 1px dashed var(--line);
+      border-radius: 10px;
+      background: var(--canvas);
+      font-size: 12px;
+    }
+
+    .cadena-etiqueta {
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .cadena-pertenencia ol {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .cadena-pertenencia li {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 5px;
+      padding: 3px 8px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--paper);
+    }
+
+    .cadena-pertenencia li span {
+      color: var(--muted);
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .cadena-pertenencia li strong {
+      color: var(--ink);
+      font-size: 12px;
+    }
+
+    .cadena-pertenencia li em {
+      color: var(--muted);
+      font-size: 11px;
+      font-style: normal;
+      max-width: 220px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .caso-buscador {
@@ -1152,6 +1224,99 @@ function claveProvincia(nombre: string): number {
       flex-wrap: wrap;
       gap: 8px;
       margin-top: 8px;
+    }
+
+    .ia-propuesta {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 10px 0 4px;
+      padding: 12px;
+      border: 1px solid var(--blue, #1f5597);
+      border-radius: 11px;
+      background: var(--blue-pale, #eef4fb);
+    }
+
+    .ia-propuesta-cabecera {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 10px;
+      font-size: 13px;
+    }
+
+    .ia-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--paper);
+      color: var(--ink-2);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: capitalize;
+    }
+
+    .ia-chip--alta {
+      background: var(--green-pale);
+      color: #1f6b3a;
+    }
+
+    .ia-chip--media {
+      background: var(--amber-pale);
+      color: #8a5a00;
+    }
+
+    .ia-chip--baja {
+      background: var(--red-pale);
+      color: #a3402f;
+    }
+
+    .ia-fuentes {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--paper);
+      padding: 8px 12px;
+    }
+
+    .ia-fuentes summary {
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-2);
+    }
+
+    .ia-fuentes ul {
+      margin: 8px 0 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .ia-fuentes li {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .ia-fuentes q {
+      color: var(--ink);
+      font-style: italic;
+    }
+
+    .ia-fuente-meta {
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .ia-acciones {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
     }
 
     .actor-acciones {
@@ -1492,17 +1657,6 @@ export class AlertaPanelComponent {
     salirModal(this.panel()?.nativeElement, () => this.cerrar.emit());
   }
 
-  /** Procesamiento ETL del reporte rápido como alerta temprana. */
-  readonly procesarPunto = signal<PuntoProcesar | null>(null);
-
-  abrirProcesar(punto: PuntoProcesar): void {
-    if (!this.puedeModificar() || this.soloLectura() || this.esAlta()) return;
-    this.procesarPunto.set(punto);
-  }
-
-  cerrarProcesar(): void {
-    this.procesarPunto.set(null);
-  }
   readonly reintentar = output<void>();
   readonly guardar = output<PatchAlerta>();
   readonly registrar = output<AltaAlerta>();
@@ -1561,6 +1715,10 @@ export class AlertaPanelComponent {
   readonly reportePegado = signal('');
   /** Aviso del bloque «Pegar reporte completo» (éxito o «no se reconoció»). */
   readonly reporteAviso = signal<string | null>(null);
+  /** Propuesta de IA en curso y su resultado para revisión humana. */
+  readonly procesandoIa = signal(false);
+  readonly errorIa = signal<string | null>(null);
+  readonly propuestaIa = signal<RespuestaExtraccionAlertaIa | null>(null);
 
   /**
    * «Situación actual» es un solo campo de texto: se muestra el borrador unido
@@ -2602,6 +2760,214 @@ export class AlertaPanelComponent {
         ? 'Plantilla copiada al portapapeles.'
         : 'No se pudo copiar la plantilla; copie el texto manualmente.',
     );
+  }
+
+  /**
+   * Envía el reporte pegado a `POST /v1/alerts/ia/extraer` y muestra la
+   * propuesta para revisión humana. Nunca guarda la alerta.
+   */
+  procesarConIa(): void {
+    if (this.procesandoIa()) return;
+    const texto = this.reportePegado().trim();
+    if (!texto) {
+      this.errorIa.set('Pegue el reporte de alerta antes de procesar con IA.');
+      return;
+    }
+    this.procesandoIa.set(true);
+    this.errorIa.set(null);
+    this.reporteAviso.set(null);
+
+    const cuerpo: { texto: string; alertaId?: string } = { texto };
+    const alerta = this.alerta();
+    if (alerta?.id) cuerpo.alertaId = alerta.id;
+
+    this.http
+      .post<unknown>(urlApi('/v1/alerts/ia/extraer'), cuerpo)
+      .pipe(takeUntilDestroyed(this.destruccion))
+      .subscribe({
+        next: (bruto) => {
+          this.procesandoIa.set(false);
+          const respuesta = aRespuestaExtraccionAlertaIa(bruto);
+          if (!respuesta) {
+            this.errorIa.set(
+              'La IA no devolvió una propuesta reconocible. Revise el reporte e intente de nuevo.',
+            );
+            return;
+          }
+          this.propuestaIa.set(respuesta);
+          this.aplicarPropuestaIa(respuesta);
+          this.reporteAviso.set(
+            'Propuesta de IA aplicada al formulario. Revise y confirme antes de guardar.',
+          );
+        },
+        error: (fallo: unknown) => {
+          this.procesandoIa.set(false);
+          this.errorIa.set(
+            aErrorApi(fallo, 'No se pudo procesar el reporte con IA.').message,
+          );
+        },
+      });
+  }
+
+  /** Reaplica la propuesta de IA al formulario (sin guardar). */
+  aplicarPropuestaPendiente(): void {
+    const propuesta = this.propuestaIa();
+    if (!propuesta) return;
+    this.aplicarPropuestaIa(propuesta);
+    this.reporteAviso.set(
+      'Propuesta de IA aplicada al formulario. Revise y confirme antes de guardar.',
+    );
+  }
+
+  /** Oculta la propuesta; los campos prellenados quedan para revisión manual. */
+  descartarPropuestaIa(): void {
+    this.propuestaIa.set(null);
+    this.errorIa.set(null);
+    this.reporteAviso.set(
+      'Propuesta de IA descartada. Revise los campos del formulario antes de guardar.',
+    );
+  }
+
+  /**
+   * Vuelca la propuesta de IA en el borrador. Es el mismo reparto que
+   * `aplicarReporte`, pero con los campos que devuelve el LLM (riesgo,
+   * prioridad, alcance, territorios, caso y listas). No guarda nada.
+   */
+  private aplicarPropuestaIa(respuesta: RespuestaExtraccionAlertaIa): void {
+    const p = respuesta.propuesta;
+    const enAlta = this.esAlta();
+    const riesgo =
+      p.riesgo === 'Bajo' || p.riesgo === 'Medio' || p.riesgo === 'Alto'
+        ? p.riesgo
+        : null;
+    const prioridad =
+      p.prioridad === 'Crítica inmediata' ||
+      p.prioridad === 'Urgente' ||
+      p.prioridad === 'Temprana' ||
+      p.prioridad === 'Seguimiento'
+        ? p.prioridad
+        : null;
+    const alcance =
+      p.alcance === 'Distrito' || p.alcance === 'Región' || p.alcance === 'Nacional'
+        ? p.alcance
+        : null;
+
+    const territorios: TerritorioAlerta[] = [];
+    if (p.region) {
+      territorios.push({ nivel: 'region', id: 0, nombre: p.region });
+    }
+    if (p.provincia) {
+      territorios.push({
+        nivel: 'provincia',
+        id: 0,
+        nombre: p.provincia,
+        region: p.region ?? undefined,
+      });
+    }
+    if (p.distrito) {
+      territorios.push({
+        nivel: 'distrito',
+        id: 0,
+        nombre: p.distrito,
+        provincia: p.provincia ?? undefined,
+        region: p.region ?? undefined,
+        ubigeo: null,
+      });
+    }
+
+    const principal = territorioPrincipal(territorios);
+    const alcanceFinal =
+      alcance ?? (territorios.length ? principal.alcance : null);
+
+    this.borradorAlta.update((actual) => ({
+      ...actual,
+      titulo: p.titulo ?? actual.titulo,
+      riesgo: riesgo ?? actual.riesgo,
+      prioridad: prioridad ?? actual.prioridad,
+      alcance: alcanceFinal ?? actual.alcance,
+      region: p.region ?? (principal.region || actual.region),
+      provincia: p.provincia ?? (principal.provincia || actual.provincia),
+      territorios: territorios.length ? territorios : actual.territorios,
+      casoCode: p.casoCode ?? actual.casoCode,
+      situacionActual: p.situacionActual
+        ? this.lineasDesdeTexto(p.situacionActual)
+        : actual.situacionActual,
+      hechosRecientes: enAlta
+        ? p.hechosRecientes.length
+          ? p.hechosRecientes.map((hecho) =>
+              this.nuevaLinea(
+                hecho.fecha
+                  ? `${formatearFechaCorta(hecho.fecha)} — ${hecho.descripcion}`
+                  : hecho.descripcion,
+              ),
+            )
+          : actual.hechosRecientes
+        : actual.hechosRecientes,
+      descripcionRiesgo: p.descripcionRiesgo
+        ? this.lineasDesdeTexto(p.descripcionRiesgo)
+        : actual.descripcionRiesgo,
+      actoresClave: p.actoresClave.length
+        ? this.lineasDesdeArray(p.actoresClave)
+        : actual.actoresClave,
+      demandasInmediatas: p.demandasInmediatas.length
+        ? p.demandasInmediatas.map((fila) => {
+            this.secuenciaLinea += 1;
+            return {
+              id: this.secuenciaLinea,
+              organizacion: fila.organizacion ?? '',
+              demanda: fila.demanda,
+            };
+          })
+        : actual.demandasInmediatas,
+      accionesSugeridas: p.accionesSugeridas.length
+        ? this.lineasDesdeArray(p.accionesSugeridas)
+        : actual.accionesSugeridas,
+    }));
+
+    if (territorios.length) this.distritoAlta.set(null);
+
+    if (!enAlta && p.hechosRecientes.length) {
+      this.hechosBorrador.set(
+        p.hechosRecientes.map((hecho) => {
+          this.secuenciaHecho += 1;
+          return {
+            clave: this.secuenciaHecho,
+            id: null,
+            fecha: hecho.fecha ?? '',
+            descripcion: hecho.descripcion,
+            fechaOriginal: '',
+            descripcionOriginal: '',
+          };
+        }),
+      );
+      this.hechosTocados.set(true);
+    }
+
+    this.mensajeLocal.set(null);
+    this.programarDuplicados();
+  }
+
+  /** Etiqueta legible de un campo de la propuesta de alerta. */
+  etiquetaCampoIa(campo: string | null): string {
+    if (!campo) return 'General';
+    const mapa: Record<string, string> = {
+      titulo: 'Título',
+      fechaReporte: 'Fecha de reporte',
+      riesgo: 'Riesgo de escalamiento',
+      prioridad: 'Prioridad',
+      alcance: 'Alcance',
+      region: 'Región',
+      provincia: 'Provincia',
+      distrito: 'Distrito',
+      casoCode: 'Caso vinculado',
+      situacionActual: 'Situación actual',
+      hechosRecientes: 'Hechos recientes',
+      descripcionRiesgo: 'Descripción del riesgo',
+      actoresClave: 'Actores clave',
+      demandasInmediatas: 'Demandas inmediatas',
+      accionesSugeridas: 'Acciones sugeridas',
+    };
+    return mapa[campo] ?? campo;
   }
 
   /**

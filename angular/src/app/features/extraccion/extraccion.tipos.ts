@@ -197,6 +197,102 @@ export type RespuestaImportar = {
   readonly duplicados: number;
 };
 
+/* ── Normativas: propuesta y ejecución de parsers ───────────────────────── */
+
+export type EstrategiaParserNormativa = 'api' | 'html' | 'playwright' | 'pdf' | 'fallback';
+
+export type ParserNormativa = {
+  readonly id: string;
+  readonly nombre: string;
+  readonly estrategia: EstrategiaParserNormativa;
+  readonly url: string;
+  readonly confianza: number;
+  readonly descripcion: string;
+  readonly selectores: Readonly<Record<string, string>>;
+  readonly campos: readonly string[];
+};
+
+export type PropuestaParsers = {
+  readonly url: string;
+  readonly origen: 'determinista' | 'ia';
+  readonly parsers: readonly ParserNormativa[];
+  readonly notas: readonly string[];
+};
+
+export type RespuestaPropuestaParsers = {
+  readonly propuesta: PropuestaParsers;
+};
+
+export type CuerpoEjecutarParser = {
+  fuenteId?: string | null;
+  url?: string;
+  parser?: { id: string; estrategia: EstrategiaParserNormativa };
+  html?: string;
+  ventanaDias?: number;
+};
+
+export type ResultadoEjecucionNormativa = {
+  readonly corrida: {
+    readonly id: string;
+    readonly estado: string;
+    readonly propuestas: number;
+  };
+  readonly propuestas: readonly {
+    readonly id: string;
+    readonly estado: string;
+  }[];
+  readonly resultado: {
+    readonly encontrada: boolean;
+    readonly mensaje: string;
+    readonly requiereRevision: boolean;
+    readonly motivoRevision: string | null;
+    readonly distritos: number;
+  };
+};
+
+/* ── Clasificación de mensajes de WhatsApp ───────────────────────────────── */
+
+export type CategoriaFuenteWhatsapp =
+  | 'noticias'
+  | 'enlaces'
+  | 'alertas'
+  | 'convocatorias'
+  | 'otro';
+
+export type MensajeClasificar = {
+  readonly id: string;
+  readonly fecha?: string | null;
+  readonly autor?: string | null;
+  readonly texto: string;
+};
+
+export type ClasificacionMensaje = {
+  readonly id: string;
+  readonly categoria: CategoriaFuenteWhatsapp;
+  readonly confianza: number;
+  readonly motivos: readonly string[];
+  readonly enlaces: readonly string[];
+};
+
+export type CuerpoClasificarWhatsapp = {
+  grupo?: { id?: string | null; nombre: string };
+  mensajes: readonly MensajeClasificar[];
+  registrar?: boolean;
+  registrarCategorias?: readonly CategoriaFuenteWhatsapp[];
+};
+
+export type RespuestaClasificarWhatsapp = {
+  readonly grupo: { id: string | null; nombre: string };
+  readonly clasificaciones: readonly ClasificacionMensaje[];
+  readonly grupos: Readonly<Record<CategoriaFuenteWhatsapp, readonly string[]>>;
+  readonly fuentesRegistradas: readonly {
+    readonly id: string;
+    readonly origen: string;
+    readonly categoria: string;
+  }[];
+  readonly fuentesExistentes: readonly string[];
+};
+
 /** Forma del cuerpo de error de la API (`lib/db/errors.ts`). */
 export type RespuestaErrorApi = {
   readonly detail?: string;

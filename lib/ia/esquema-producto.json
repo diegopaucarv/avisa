@@ -1,0 +1,93 @@
+{
+  "name": "borrador_producto_dialogo",
+  "strict": true,
+  "schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "tipo",
+      "titulo",
+      "fecha",
+      "lugar",
+      "resumen",
+      "asistentes",
+      "agenda",
+      "desarrollo",
+      "acuerdos",
+      "compromisos",
+      "conclusiones",
+      "recomendaciones",
+      "observaciones",
+      "campos_inferidos",
+      "advertencias",
+      "confianza"
+    ],
+    "properties": {
+      "tipo": {
+        "type": "string",
+        "enum": ["acta", "ayuda_memoria", "relatoria", "reporte_actividad"]
+      },
+      "titulo": { "type": ["string", "null"] },
+      "fecha": { "type": ["string", "null"] },
+      "lugar": { "type": ["string", "null"] },
+      "resumen": { "type": ["string", "null"] },
+      "asistentes": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["nombre", "cargo", "institucion"],
+          "properties": {
+            "nombre": { "type": "string" },
+            "cargo": { "type": ["string", "null"] },
+            "institucion": { "type": ["string", "null"] }
+          }
+        }
+      },
+      "agenda": {
+        "type": "array",
+        "items": { "type": "string" }
+      },
+      "desarrollo": { "type": ["string", "null"] },
+      "acuerdos": {
+        "type": "array",
+        "items": { "type": "string" }
+      },
+      "compromisos": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["accion", "responsable", "plazo", "cita"],
+          "properties": {
+            "accion": { "type": "string" },
+            "responsable": { "type": ["string", "null"] },
+            "plazo": { "type": ["string", "null"] },
+            "cita": { "type": ["string", "null"] }
+          }
+        }
+      },
+      "conclusiones": {
+        "type": "array",
+        "items": { "type": "string" }
+      },
+      "recomendaciones": {
+        "type": "array",
+        "items": { "type": "string" }
+      },
+      "observaciones": { "type": ["string", "null"] },
+      "campos_inferidos": {
+        "type": "array",
+        "items": { "type": "string" }
+      },
+      "advertencias": {
+        "type": "array",
+        "items": { "type": "string" }
+      },
+      "confianza": {
+        "type": "string",
+        "enum": ["alta", "media", "baja"]
+      }
+    }
+  }
+}

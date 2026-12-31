@@ -16,18 +16,20 @@
         <h2 id="titulo-reunion-panel">
           {{ reunionActual()?.codigo || (esEdicion() ? 'Reunión' : 'Nueva reunión') }}
         </h2>
-        <p>{{ reunionActual()?.titulo || titulo() || 'Completa la ficha y la lista de asistencia' }}</p>
+        <p>{{ reunionActual()?.titulo || titulo() || 'Completa la ficha y las listas de asistencia' }}</p>
       </div>
       <div class="reunion-acciones-fila">
         @if (esEdicion() && puedeEditar()) {
+
           <button
             type="button"
             class="button-secondary"
-            title="Procesar el acta o ayuda memoria de la reunión"
-            (click)="abrirProcesar('acta')"
+            title="Extraer propuestas de la ficha, participantes y compromisos desde el acta con IA"
+            [disabled]="procesandoActa()"
+            (click)="procesarActaConIa()"
           >
             <app-icono nombre="compromisos" [tamano]="14" />
-            Procesar acta
+            {{ procesandoActa() ? 'Procesando acta…' : 'Procesar acta con IA' }}
           </button>
         }
         <button
@@ -93,10 +95,10 @@
           }
         </section>
 
-        <!-- a) Carga y vista previa de la lista de asistencia -->
+        <!-- a) Carga y vista previa de las listas de asistencia -->
         <section class="reunion-bloque reunion-lista-bloque" aria-labelledby="titulo-lista">
           <div class="reunion-bloque-cabecera">
-            <h3 id="titulo-lista">Lista de asistencia</h3>
+            <h3 id="titulo-lista">Listas de asistencia</h3>
             @if (archivoLista(); as archivo) {
               <span class="reunion-contador">{{ archivo.esImagen ? 'Imagen' : 'PDF' }}</span>
             }
@@ -107,7 +109,7 @@
             class="reunion-archivo-input"
             type="file"
             accept="image/*,application/pdf"
-            aria-label="Cargar lista de asistencia en PDF o imagen"
+            aria-label="Cargar listas de asistencia en PDF o imagen"
             (change)="alElegirArchivo($event)"
           />
 
@@ -120,14 +122,40 @@
             <app-icono nombre="documentos" [tamano]="15" />
             {{
               archivoLista()
-                ? 'Cambiar lista (PDF o imagen)'
-                : 'Cargar lista de asistencia (PDF o imagen)'
+                ? 'Cambiar listas (PDF o imagen)'
+                : 'Cargar listas de asistencia (PDF o imagen)'
             }}
           </button>
           <p class="reunion-nota">
-            Solo PDF o imagen, máximo 20 MB. Sin prompt: el pipeline lee la lista y rellena los
+            Solo PDF o imagen, máximo 20 MB. Sin prompt: el pipeline lee las listas y rellena los
             campos del modal; todo queda editable a mano.
           </p>
+
+          @if (reunionActual()?.id) {
+            <div class="reunion-acciones-fila">
+              <button
+                type="button"
+                class="button-secondary"
+                [disabled]="descargandoLista() !== null"
+                (click)="descargarLista('xlsx')"
+              >
+                <app-icono nombre="documentos" [tamano]="14" />
+                {{ descargandoLista() === 'xlsx' ? 'Generando…' : 'Descargar Excel' }}
+              </button>
+              <button
+                type="button"
+                class="button-secondary"
+                [disabled]="descargandoLista() !== null"
+                (click)="descargarLista('pdf')"
+              >
+                <app-icono nombre="documentos" [tamano]="14" />
+                {{ descargandoLista() === 'pdf' ? 'Generando…' : 'Descargar PDF' }}
+              </button>
+            </div>
+            @if (errorDescarga(); as mensaje) {
+              <p class="form-error" role="alert">{{ mensaje }}</p>
+            }
+          }
 
           @if (errorArchivo(); as mensaje) {
             <p class="form-error" role="alert">{{ mensaje }}</p>
@@ -136,7 +164,7 @@
           @if (archivoLista(); as archivo) {
             <div class="reunion-archivo-preview">
               @if (previewImagen(); as url) {
-                <img [src]="url" alt="Vista previa de la lista de asistencia" />
+                <img [src]="url" alt="Vista previa de las listas de asistencia" />
               } @else {
                 <div class="reunion-archivo-pdf">
                   <app-icono nombre="documentos" [tamano]="26" />
@@ -213,6 +241,74 @@
             </div>
           }
 
+          @if (errorActa(); as mensaje) {
+            <p class="form-error" role="alert">{{ mensaje }}</p>
+          }
+
+          @if (propuestaActa(); as propuesta) {
+            <div class="reunion-preview-datos" role="status">
+              <p class="reunion-estado">
+                <strong>Propuesta de acta con IA</strong>
+                · {{ propuesta.reunion.confianza }} confianza
+                · {{ propuesta.participantes.length }} participante(s)
+                · {{ propuesta.compromisos.length }} compromiso(s)
+                · {{ propuesta.modelo }}
+              </p>
+              <p class="reunion-nota">
+                Nada se guardó todavía. Revisa la ficha y los participantes; los compromisos quedan
+                como propuestas para que los confirmes en el alta canónica.
+              </p>
+              @if (propuesta.reunion.faltantes.length > 0) {
+                <p class="reunion-nota reunion-nota--amber">
+                  Faltan en la ficha:
+                  @for (faltante of propuesta.reunion.faltantes; track faltante.campo) {
+                    <span class="reunion-badge">{{ faltante.campo }} · {{ faltante.nivel }}</span>
+                  }
+                </p>
+              }
+              @if (propuesta.reunion.citas.length > 0) {
+                <p class="reunion-nota">
+                  Cita: «{{ propuesta.reunion.citas[0].texto }}»
+                  <small>· {{ propuesta.reunion.citas[0].fuente }}</small>
+                </p>
+              }
+              @if (propuesta.compromisos.length > 0) {
+                <ul class="reunion-compromisos-lista">
+                  @for (item of propuesta.compromisos; track item.orden) {
+                    <li>
+                      <strong>{{ textoCompromisoPropuesto(item.compromiso, 'accion_compromiso') }}</strong>
+                      <small>
+                        {{ item.confianza }} · {{ item.origen }} ·
+                        {{ item.faltantes.length }} campo(s) por completar
+                      </small>
+                      @if (item.citas.length > 0) {
+                        <small>«{{ item.citas[0].texto }}»</small>
+                      }
+                      @if (item.faltantes.length > 0) {
+                        <small>
+                          @for (faltante of item.faltantes; track faltante.campo) {
+                            <span class="reunion-badge">{{ faltante.campo }} · {{ faltante.nivel }}</span>
+                          }
+                        </small>
+                      }
+                    </li>
+                  }
+                </ul>
+              }
+              <div class="reunion-acciones-fila">
+                <button type="button" class="button-secondary" (click)="aplicarPropuestaActa()">
+                  Aplicar a la ficha
+                </button>
+                <button type="button" class="button-secondary" (click)="abrirCompromisoDesdePropuesta()">
+                  Abrir alta de compromiso
+                </button>
+                <button type="button" class="link-button" (click)="cerrarPropuestaActa()">
+                  Descartar propuesta
+                </button>
+              </div>
+            </div>
+          }
+
           @if (participantesNuevos().length > 0 || participantesDuplicados().length > 0) {
             <div class="reunion-decisiones" role="status">
               @if (participantesNuevos().length > 0) {
@@ -280,8 +376,39 @@
           @if (buscandoActor()) {
             <p class="reunion-nota" role="status">Buscando…</p>
           }
+          @if (matchActor(); as match) {
+            <p
+              class="reunion-nota"
+              role="status"
+              aria-live="polite"
+              [attr.title]="
+                match.estado === 'total'
+                  ? 'Coincidencia total con ' + (match.candidato?.nombre ?? '')
+                  : match.estado === 'parcial'
+                    ? 'Posible coincidencia con ' + (match.candidato?.nombre ?? '')
+                    : match.estado === 'ninguno'
+                      ? 'No se halló un actor parecido en el Directorio'
+                      : 'Buscando en el Directorio…'
+              "
+            >
+              @if (match.estado === 'total') {
+                Coincidencia total: <strong>{{ match.candidato?.nombre }}</strong>
+              } @else if (match.estado === 'parcial') {
+                Posible coincidencia: <strong>{{ match.candidato?.nombre }}</strong>
+              } @else if (match.estado === 'ninguno') {
+                No se halló un actor parecido.
+              } @else {
+                Buscando en el Directorio…
+              }
+            </p>
+          }
           @if (errorBusquedaActor(); as mensaje) {
             <p class="form-error" role="alert">{{ mensaje }}</p>
+          }
+          @if (matchActor()?.estado === 'ninguno' && busquedaActor().trim().length >= 2) {
+            <button type="button" class="button-secondary" (click)="abrirAltaActor()">
+              ＋ Crear actor «{{ busquedaActor().trim() }}»
+            </button>
           }
           @if (resultadosActor().length > 0) {
             <ul class="reunion-candidatos">
@@ -314,9 +441,21 @@
             <p class="reunion-estado" role="status">{{ mensaje }}</p>
           }
 
+          <label class="form-field">
+            <span class="form-label">Sesiones / días de la lista</span>
+            <input
+              class="form-input"
+              type="text"
+              placeholder="Día 1, Día 2, Sesión ordinaria…"
+              aria-label="Sesiones o días de las listas de asistencia"
+              [value]="sesionesReunion().join(', ')"
+              (input)="actualizarSesionesReunion($event)"
+            />
+          </label>
+
           @if (participantes().length === 0) {
             <p class="reunion-nota">
-              Aún no hay participantes. Carga la lista de asistencia o búscalos en el directorio.
+              Aún no hay participantes. Carga las listas de asistencia o búscalos en el directorio.
             </p>
           } @else {
             <div class="table-wrap reunion-participantes-wrap">
@@ -364,14 +503,29 @@
                         </div>
                       </td>
                       <td class="reunion-estado-col">
-                        <label class="reunion-asistio">
-                          <input
-                            type="checkbox"
-                            [checked]="participante.asistencia"
-                            (change)="alternarAsistencia(participante.id, $event)"
-                          />
-                          <span>{{ participante.asistencia ? 'Asistió' : 'Invitado' }}</span>
-                        </label>
+                        @if ((participante.sesiones?.length ?? 0) > 0) {
+                          <div class="reunion-sesiones">
+                            @for (sesion of participante.sesiones ?? []; track sesion.etiqueta) {
+                              <label class="reunion-asistio">
+                                <input
+                                  type="checkbox"
+                                  [checked]="sesion.asistio"
+                                  (change)="alternarSesion(participante.id, sesion.etiqueta, $event)"
+                                />
+                                <span>{{ sesion.etiqueta }}</span>
+                              </label>
+                            }
+                          </div>
+                        } @else {
+                          <label class="reunion-asistio">
+                            <input
+                              type="checkbox"
+                              [checked]="participante.asistencia"
+                              (change)="alternarAsistencia(participante.id, $event)"
+                            />
+                            <span>{{ participante.asistencia ? 'Asistió' : 'Invitado' }}</span>
+                          </label>
+                        }
                         @if (participante.actorId) {
                           <span class="reunion-badge">Vinculado</span>
                         } @else if (participante.decision === 'nuevo') {
@@ -380,6 +534,11 @@
                           <span class="reunion-badge reunion-badge--dup">Posible duplicado</span>
                         } @else {
                           <span class="reunion-contacto sin-telefono">Sin vincular</span>
+                        }
+                        @if (participante.estadoMatch) {
+                          <span class="reunion-badge">
+                            {{ participante.estadoMatch === 'total' ? 'Coincidencia total' : participante.estadoMatch === 'parcial' ? 'Coincidencia parcial' : 'Sin coincidencia' }}
+                          </span>
                         }
                         @if (participante.coincidencias.length > 0 && !participante.actorId) {
                           <div class="reunion-coincidencias">
@@ -396,6 +555,15 @@
                         }
                       </td>
                       <td class="reunion-participante-acciones">
+                        @if (participante.actorId) {
+                          <button
+                            type="button"
+                            class="button-secondary"
+                            (click)="abrirEdicionActor(participante.id)"
+                          >
+                            Editar actor
+                          </button>
+                        }
                         @if (
                           !participante.actorId &&
                           (participante.decision === 'nuevo' ||
@@ -421,6 +589,79 @@
                         </button>
                       </td>
                     </tr>
+                    @if (actorEditando() === participante.id && actorEditForm(); as form) {
+                      <tr class="reunion-fila-edicion">
+                        <td colspan="4">
+                          <div class="reunion-form-grid">
+                            <label class="form-field">
+                              <span class="form-label">Nombre</span>
+                              <input
+                                class="form-input"
+                                type="text"
+                                [value]="form.nombre"
+                                (input)="actualizarCampoActor('nombre', $event)"
+                              />
+                            </label>
+                            <label class="form-field">
+                              <span class="form-label">Cargo</span>
+                              <input
+                                class="form-input"
+                                type="text"
+                                [value]="form.cargo"
+                                (input)="actualizarCampoActor('cargo', $event)"
+                              />
+                            </label>
+                            <label class="form-field">
+                              <span class="form-label">Organización</span>
+                              <input
+                                class="form-input"
+                                type="text"
+                                [value]="form.organizacion"
+                                (input)="actualizarCampoActor('organizacion', $event)"
+                              />
+                            </label>
+                            <label class="form-field">
+                              <span class="form-label">Teléfono</span>
+                              <input
+                                class="form-input"
+                                type="text"
+                                [value]="form.telefono"
+                                (input)="actualizarCampoActor('telefono', $event)"
+                              />
+                            </label>
+                            <label class="form-field">
+                              <span class="form-label">Correo</span>
+                              <input
+                                class="form-input"
+                                type="email"
+                                [value]="form.correo"
+                                (input)="actualizarCampoActor('correo', $event)"
+                              />
+                            </label>
+                          </div>
+                          @if (errorActor(); as mensaje) {
+                            <p class="form-error" role="alert">{{ mensaje }}</p>
+                          }
+                          <div class="reunion-acciones-fila">
+                            <button
+                              type="button"
+                              class="button-primary"
+                              [disabled]="guardandoActor()"
+                              (click)="guardarEdicionActor(participante.id)"
+                            >
+                              {{ guardandoActor() ? 'Guardando…' : 'Guardar actor' }}
+                            </button>
+                            <button
+                              type="button"
+                              class="button-secondary"
+                              (click)="cancelarEdicionActor()"
+                            >
+                              Cancelar
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    }
                   }
                 </tbody>
               </table>
@@ -561,17 +802,6 @@
   </aside>
 </div>
 
-@if (procesarPunto(); as punto) {
-  <app-etl-procesar-modal
-    [abierto]="true"
-    [punto]="punto"
-    [contexto]="{
-      reunion: reunionActual()?.codigo ?? reunionActual()?.id ?? reunionId() ?? undefined,
-      caso: casoCodigo() || reunionActual()?.casoCodigo || undefined,
-    }"
-    (cerrar)="cerrarProcesar()"
-  />
-}
 
 @if (compromisoAbierto()) {
   <app-compromiso-panel
@@ -600,6 +830,8 @@
   <app-actor-panel-alta
     [naturalezaInicial]="naturalezaAlta()"
     [regionCaso]="regionVisible()"
+    [nombreInicial]="nombreInicialAlta()"
+    [cargoInicial]="cargoInicialAlta()"
     (cerrar)="cerrarAltaActor()"
     (creado)="alCrearActor($event)"
   />

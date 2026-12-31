@@ -17,19 +17,143 @@
         (quitar)="alQuitarVinculo($event)"
         (abrir)="alAbrirVinculo($event)"
       />
-      @if (vinculoBuscando(); as tipoBuscando) {
+      @if (vinculoBuscando()) {
         <div class="alta-buscador-vinculo" (keydown)="alTeclaBuscadorVinculo($event)">
-          <app-buscador-entidad
-            [tipo]="tipoBuscando"
-            placeholder="Buscar por nombre o abreviatura…"
-            [resultados]="resultadosOrganizacion()"
-            [cargando]="cargandoOrganizaciones()"
-            [error]="errorOrganizaciones()"
-            (buscar)="alBuscarOrganizacionVinculo($event)"
-            (elegir)="alElegirOrganizacionVinculo($event)"
-            (cerrar)="cerrarBuscadorVinculo()"
-            (crear)="crearEntidad($event)"
-          />
+          <div class="org-buscador">
+            <label class="org-buscador-campo">
+              <span>Buscar organización</span>
+              <input
+                type="search"
+                autocomplete="off"
+                placeholder="Nombre o siglas de la organización…"
+                aria-label="Buscar organización para vincular"
+                [value]="busquedaOrganizacion()"
+                (input)="alBuscarOrganizacionVinculo($any($event.target).value)"
+                (keydown.escape)="cerrarBuscadorVinculo()"
+              />
+            </label>
+            @if (matchOrganizacion(); as match) {
+              <span
+                class="org-match"
+                role="status"
+                aria-live="polite"
+                [class.org-match--total]="match.estado === 'total'"
+                [class.org-match--parcial]="match.estado === 'parcial'"
+                [class.org-match--ninguno]="match.estado === 'ninguno'"
+                [class.org-match--buscando]="match.estado === 'buscando'"
+                [attr.title]="
+                  match.estado === 'total'
+                    ? 'Hallada en el Directorio: ' + (match.candidato?.nombre ?? '')
+                    : match.estado === 'parcial'
+                      ? 'Posible coincidencia: ' + (match.candidato?.nombre ?? '')
+                      : match.estado === 'ninguno'
+                        ? 'No hallada en el Directorio'
+                        : 'Buscando en el Directorio…'
+                "
+              >
+                @if (match.estado === 'total') {
+                  <app-icono nombre="check" [tamano]="13" />
+                } @else if (match.estado === 'parcial') {
+                  <app-icono nombre="alerta" [tamano]="13" />
+                } @else if (match.estado === 'ninguno') {
+                  <app-icono nombre="cerrar" [tamano]="13" />
+                } @else {
+                  <span aria-hidden="true">…</span>
+                }
+              </span>
+            }
+          </div>
+
+          @if (errorOrganizacion(); as mensaje) {
+            <p class="alta-error" role="alert">{{ mensaje }}</p>
+          }
+
+          @if (sugerenciasOrganizacion().length > 0) {
+            <ul class="org-resultados" role="listbox" aria-label="Organizaciones encontradas">
+              @for (org of sugerenciasOrganizacion(); track org.id) {
+                <li>
+                  <button
+                    type="button"
+                    class="org-opcion"
+                    role="option"
+                    (click)="alElegirOrganizacionVinculo(org)"
+                  >
+                    <span class="org-nombre">{{ org.nombre }}</span>
+                    <span class="org-meta">
+                      @if (org.abreviatura) {
+                        {{ org.abreviatura }}
+                      }
+                      @if (org.abreviatura && org.tipo) {
+                        ·
+                      }
+                      @if (org.tipo) {
+                        {{ org.tipo }}
+                      }
+                    </span>
+                  </button>
+                </li>
+              }
+            </ul>
+          }
+
+          @if (matchOrganizacion()?.estado === 'ninguno' && busquedaOrganizacion().trim()) {
+            <button
+              type="button"
+              class="button-secondary org-crear-btn"
+              (click)="abrirAltaOrganizacionInline()"
+            >
+              ＋ Crear organización «{{ busquedaOrganizacion().trim() }}»
+            </button>
+          }
+
+          @if (altaOrganizacionInline()) {
+            <div class="org-alta-inline">
+              <p class="org-alta-titulo">Alta rápida de organización</p>
+              <label>
+                Nombre
+                <input
+                  type="text"
+                  maxlength="255"
+                  autocomplete="off"
+                  [value]="nombreNuevaOrganizacion()"
+                  (input)="alEscribirNombreNuevaOrganizacion($event)"
+                />
+              </label>
+              <label>
+                Tipo
+                <select
+                  [value]="tipoNuevaOrganizacion()"
+                  (change)="tipoNuevaOrganizacion.set($any($event.target).value)"
+                >
+                  @for (opcion of tiposActor; track opcion) {
+                    <option [value]="opcion">{{ opcion }}</option>
+                  }
+                </select>
+              </label>
+              @if (errorNuevaOrganizacion(); as mensaje) {
+                <p class="alta-error" role="alert">{{ mensaje }}</p>
+              }
+              <div class="org-alta-inline-acciones">
+                <button
+                  type="button"
+                  class="button-secondary"
+                  [disabled]="creandoOrganizacion()"
+                  (click)="altaOrganizacionInline.set(false)"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="button"
+                  class="button-primary"
+                  [disabled]="creandoOrganizacion() || !nombreNuevaOrganizacion().trim()"
+                  (click)="crearOrganizacionInline()"
+                >
+                  {{ creandoOrganizacion() ? 'Creando…' : 'Crear y vincular' }}
+                </button>
+              </div>
+            </div>
+          }
+
           <div class="alta-buscador-vinculo-acciones">
             <button type="button" class="button-secondary" (click)="cerrarBuscadorVinculo()">
               Cancelar

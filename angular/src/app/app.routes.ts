@@ -9,11 +9,19 @@ import { CapacidadesService } from './core/permisos/capacidades.service';
  * históricos los usan (`?registrar=`, `?abrir=`, `?q=`, `?crear=1`…), así que
  * un redirect a secas los perdería.
  */
-function redirigir(destino: string): RedirectFunction {
+function redirigir(
+  destino: string,
+  extraQueryParams?: Record<string, string>,
+): RedirectFunction {
   return ({ params, queryParams, fragment }) => {
     const router = inject(Router);
     const ruta = destino.replace(/:([A-Za-z0-9_]+)/g, (_, nombre: string) => params[nombre] ?? '');
-    return router.createUrlTree(['/' + ruta], { queryParams, fragment: fragment ?? undefined });
+    return router.createUrlTree(['/' + ruta], {
+      queryParams: extraQueryParams
+        ? { ...(queryParams ?? {}), ...extraQueryParams }
+        : queryParams,
+      fragment: fragment ?? undefined,
+    });
   };
 }
 
@@ -119,9 +127,8 @@ export const routes: Routes = [
       },
       {
         path: 'entrada/extraccion',
-        data: { titulo: 'Extracción de mensajes' },
-        loadComponent: () =>
-          import('./features/extraccion/extraccion.page').then((m) => m.ExtraccionPage),
+        redirectTo: redirigir('entrada/extractores'),
+        pathMatch: 'full',
       },
       {
         path: 'entrada/extractores',
@@ -131,15 +138,63 @@ export const routes: Routes = [
       },
       {
         path: 'entrada/procesar',
-        data: { titulo: 'Procesar documentos' },
-        loadComponent: () =>
-          import('./features/etl/procesar-documentos.page').then((m) => m.ProcesarDocumentosPage),
+        redirectTo: redirigir('entrada'),
+        pathMatch: 'full',
+      },
+      {
+        path: 'entrada/procesar/cronologia',
+        redirectTo: redirigir('repositorios/casos'),
+        pathMatch: 'full',
+      },
+      {
+        path: 'entrada/procesar/riesgo',
+        redirectTo: redirigir('repositorios/casos'),
+        pathMatch: 'full',
+      },
+      {
+        path: 'entrada/procesar/documento',
+        redirectTo: redirigir('repositorios/casos'),
+        pathMatch: 'full',
+      },
+      {
+        path: 'entrada/procesar/alerta',
+        redirectTo: redirigir('repositorios/alertas'),
+        pathMatch: 'full',
+      },
+      {
+        path: 'entrada/procesar/acta',
+        redirectTo: redirigir('repositorios/reuniones'),
+        pathMatch: 'full',
+      },
+      {
+        path: 'entrada/procesar/compromiso',
+        redirectTo: redirigir('entrada/compromisos', { registrar: 'compromiso' }),
+        pathMatch: 'full',
+      },
+      {
+        path: 'entrada/procesar/actor',
+        redirectTo: redirigir('repositorios/reuniones'),
+        pathMatch: 'full',
+      },
+      {
+        path: 'entrada/procesar/matriz',
+        redirectTo: redirigir('repositorios/casos', { importar: 'matriz-prioridad' }),
+        pathMatch: 'full',
+      },
+      {
+        path: 'entrada/procesar/fragmento',
+        redirectTo: redirigir('repositorios/documentos'),
+        pathMatch: 'full',
+      },
+      {
+        path: 'entrada/procesar/plantilla',
+        redirectTo: redirigir('productos/redaccion'),
+        pathMatch: 'full',
       },
       {
         path: 'entrada/procesar/:punto',
-        data: { titulo: 'Procesar documento' },
-        loadComponent: () =>
-          import('./features/etl/procesar-documento.page').then((m) => m.ProcesarDocumentoPage),
+        redirectTo: redirigir('entrada'),
+        pathMatch: 'full',
       },
       {
         path: 'entrada/acciones-sensibles',
@@ -511,6 +566,12 @@ export const routes: Routes = [
         data: { titulo: 'Exportaciones' },
         loadComponent: () =>
           import('./features/exportaciones/exportaciones.page').then((m) => m.ExportacionesPage),
+      },
+      {
+        path: 'productos/redaccion',
+        data: { titulo: 'Redacción con IA' },
+        loadComponent: () =>
+          import('./features/resultados/redaccion.page').then((m) => m.RedaccionPage),
       },
 
       /* ------------------------------------------------------------------ */

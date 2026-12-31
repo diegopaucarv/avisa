@@ -13,12 +13,7 @@
         <app-icono nombre="reloj-mas" [tamano]="14" />
         Recargar
       </button>
-      @if (capacidades.puedeEditar()) {
-      <a class="button-primary etl-enlace-boton" routerLink="/entrada/procesar">
-        <app-icono nombre="documentos" [tamano]="14" />
-        Procesar documentos
-      </a>
-      }
+
     </div>
   </header>
 
@@ -58,9 +53,11 @@
     <div class="etl-banner">
       <span class="mk" aria-hidden="true">▲</span>
       <div>
-        <b>No existe tabla de fuentes autorizadas para la extracción.</b> Lo que sigue son los
-        enlaces de integración declarados en <code>core.integraciones</code>. Ningún enlace
-        registra una sincronización ejecutada.
+        <b>Las fuentes autorizadas viven en <code>core.fuente_autorizada</code>.</b> Su alta,
+        edición y borrado (sólo administración) se gestiona en el repositorio de fuentes de
+        Documentos (<code>/repositorios/documentos</code> → Fuentes autorizadas) mediante
+        <code>/api/v1/etl/fuentes</code>. Lo que sigue son los enlaces de integración declarados
+        en <code>core.integraciones</code>; ningún enlace registra una sincronización ejecutada.
       </div>
     </div>
 
@@ -157,7 +154,7 @@
           type="button"
           class="button-secondary"
           disabled
-          title="Falta la tabla de fuentes autorizadas y el endpoint para darlas de alta."
+          title="Las fuentes autorizadas se gestionan en el repositorio de fuentes de Documentos."
         >
           Agregar fuente
         </button>
@@ -478,8 +475,8 @@
           <h2 class="etl-card-title" id="etl-destinos">3 · Dónde aplica en AVISA</h2>
           <p class="etl-card-sub">
             Los puntos del aplicativo donde hoy entra un texto largo y debería salir una o varias
-            filas. La columna de estado se calcula con los conteos reales de la base y cada fila
-            enlaza a su vista de procesamiento.
+            filas. La columna de estado se calcula con los conteos reales de la base; el inventario
+            conserva el contrato de cada punto y su destino.
           </p>
         </div>
         <span class="etl-tag">Inventario</span>
