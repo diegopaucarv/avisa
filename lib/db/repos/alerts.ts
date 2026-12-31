@@ -1310,22 +1310,19 @@ export async function createAlert(
     },
   );
 
-  // `caso_id` es NOT NULL tras la migración 122: toda alerta debe colgar de un
-  // caso. Un `null`/vacío o la ausencia del campo se rechazan con 422.
+  // El caso es opcional: una alerta temprana puede registrarse sin caso
+  // vinculado (migración 132). Si llega un `casoCode` no vacío, se resuelve y
+  // se guarda; si falta o viene vacío, `caso_id` queda NULL.
   const caso = readField(body, ["casoCode", "caso", "caso_codigo"]);
+  let casoId: string | null = null;
   if (
-    !caso.present ||
-    caso.value === null ||
-    (typeof caso.value === "string" && !caso.value.trim())
+    caso.present &&
+    caso.value !== null &&
+    !(typeof caso.value === "string" && !caso.value.trim())
   ) {
-    throw new ApiError(
-      422,
-      "El caso es obligatorio para registrar la alerta.",
-      "CASO_REQUERIDO",
-    );
+    casoId = await resolveCaseId(client, caso.value);
+    fields.push({ column: "caso_id", value: casoId });
   }
-  const casoId = await resolveCaseId(client, caso.value);
-  fields.push({ column: "caso_id", value: casoId });
 
   const nivel = readField(body, ["nivel", "nivelAlerta"]);
   if (nivel.present && nivel.value !== null) {

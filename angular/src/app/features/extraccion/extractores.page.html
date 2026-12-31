@@ -585,6 +585,7 @@
       </p>
     }
 
+    <div class="extractor-propuestas-tabla">
     <app-tabla
       [columnas]="columnasPropuestas"
       [filas]="propuestas()"
@@ -653,6 +654,14 @@
           <button
             type="button"
             class="button-secondary extractor-mini"
+            (click)="copiarTextoPropuesta(fila)"
+          >
+            <app-icono nombre="copiar" [tamano]="14" />
+            Copiar texto
+          </button>
+          <button
+            type="button"
+            class="button-secondary extractor-mini"
             [disabled]="!puedeEditar()"
             [attr.title]="!puedeEditar() ? 'Su rol no permite editar propuestas.' : null"
             (click)="abrirEdicionPropuesta(fila)"
@@ -671,6 +680,7 @@
         </div>
       </ng-template>
     </app-tabla>
+    </div>
 
     @if (totalPropuestas() > 0) {
       <app-paginacion

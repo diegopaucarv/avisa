@@ -22,6 +22,7 @@ import {
 import { aErrorApi, type ErrorApi } from '../../core/http/errores';
 import { CapacidadesService } from '../../core/permisos/capacidades.service';
 import { AvisosService } from '../../shared/ui/avisos.service';
+import { copiarAlPortapapeles } from '../alertas/portapapeles';
 import { RUTA_CREAR_ENTIDAD } from '../../shared/ui/entidad-emojis';
 import { IconoComponent } from '../../shared/ui/icono.component';
 import { PaginacionComponent } from '../../shared/ui/paginacion.component';
@@ -255,7 +256,6 @@ export function validarPropuesta(
   switch (tablaDestino) {
     case 'core.alertas_tempranas':
       if (!texto('titulo')) faltantes.push('titulo');
-      if (!texto('casoCode')) faltantes.push('casoCode');
       break;
     case 'core.documentos':
       if (!texto('titulo')) faltantes.push('titulo');
@@ -451,7 +451,39 @@ function leerProgreso(payload: Record<string, unknown>): ProgresoExtraccion | nu
       display: flex;
       flex-direction: column;
       gap: 2px;
-      max-width: 520px;
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    /* Límites de columna y ajuste de texto en la tabla de resultados. */
+    :host ::ng-deep .extractor-propuestas-tabla .tabla {
+      table-layout: fixed;
+      width: 100%;
+    }
+
+    :host ::ng-deep .extractor-propuestas-tabla .tabla thead th,
+    :host ::ng-deep .extractor-propuestas-tabla .tabla tbody td {
+      border-right: 1px solid var(--line);
+      white-space: normal;
+      overflow-wrap: anywhere;
+      vertical-align: top;
+    }
+
+    :host ::ng-deep .extractor-propuestas-tabla .tabla thead th:last-child,
+    :host ::ng-deep .extractor-propuestas-tabla .tabla tbody td:last-child {
+      border-right: 0;
+    }
+
+    :host ::ng-deep .extractor-propuestas-tabla .tabla thead th:nth-child(2) {
+      width: 150px;
+    }
+
+    :host ::ng-deep .extractor-propuestas-tabla .tabla thead th:nth-child(4) {
+      width: 110px;
+    }
+
+    :host ::ng-deep .extractor-propuestas-tabla .tabla thead th:nth-child(5) {
+      width: 300px;
     }
 
     .extractor-dato strong {
@@ -1681,6 +1713,26 @@ export class ExtractoresPage implements OnInit, OnDestroy {
   validacionDeFila(fila: FilaTabla): ValidacionPropuesta {
     const propuesta = fila as unknown as PropuestaEtl;
     return validarPropuesta(propuesta.tablaDestino, propuesta.datosJson);
+  }
+
+  async copiarTextoPropuesta(fila: FilaTabla): Promise<void> {
+    const propuesta = fila as unknown as PropuestaEtl;
+    const datos = propuesta.datosJson;
+    const texto =
+      (typeof datos['texto'] === 'string' && datos['texto']) ||
+      (typeof datos['situacionActual'] === 'string' && datos['situacionActual']) ||
+      (typeof datos['resumen'] === 'string' && datos['resumen']) ||
+      '';
+    if (!texto) {
+      this.avisos.info('Sin texto', 'La propuesta no tiene texto para copiar.');
+      return;
+    }
+    const ok = await copiarAlPortapapeles(texto);
+    if (ok) {
+      this.avisos.exito('Texto copiado', 'El texto de la propuesta se copió al portapapeles.');
+    } else {
+      this.avisos.error('No se pudo copiar', 'Seleccione el texto y use Ctrl + C.');
+    }
   }
 
   tituloAplicarFila(fila: FilaTabla): string | null {
