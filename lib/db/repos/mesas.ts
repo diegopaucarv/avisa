@@ -96,7 +96,8 @@ export type MesaListQuery = {
 
 /** Columnas ordenables (`sort=columna:asc|desc`) sobre todos los registros. */
 const SORTS_MESAS: Record<string, string> = {
-  mesa: ordenTexto("m.codigo"),
+  reciente: "m.updated_at",
+  mesa: ordenTexto("m.nombre"),
   vigencia: ordenTexto("coalesce(m.estado_vigencia, '')"),
   ambito: ordenTexto("coalesce(m.ambito_departamento, '')"),
   miembros:

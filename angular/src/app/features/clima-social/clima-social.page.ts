@@ -23,6 +23,7 @@ import { IconoComponent } from '../../shared/ui/icono.component';
 import { EMOJI_SECCION } from '../../shared/ui/entidad-emojis';
 import {
   ORDEN_ALFABETICO,
+  ORDEN_ALFABETICO_DESC,
   OrdenListadoComponent,
   ordenListadoDeSort,
   sortDeOrdenListado,
@@ -932,12 +933,16 @@ export class ClimaSocialPage {
           (documento.codigo ?? '').toLowerCase().includes(termino) ||
           (documento.titulo ?? '').toLowerCase().includes(termino),
       );
-    if (this.ordenListado() !== ORDEN_ALFABETICO) return filas;
-    return [...filas].sort((a, b) =>
-      (a.titulo ?? '').localeCompare(b.titulo ?? '', 'es', {
-        numeric: true,
-        sensitivity: 'base',
-      }),
+    const orden = this.ordenListado();
+    if (orden !== ORDEN_ALFABETICO && orden !== ORDEN_ALFABETICO_DESC) return filas;
+    const factor = orden === ORDEN_ALFABETICO_DESC ? -1 : 1;
+    return [...filas].sort(
+      (a, b) =>
+        factor *
+        (a.titulo ?? '').localeCompare(b.titulo ?? '', 'es', {
+          numeric: true,
+          sensitivity: 'base',
+        }),
     );
   });
 

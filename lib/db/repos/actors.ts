@@ -175,6 +175,7 @@ export type ActorListResult = {
 };
 
 const SORTS_ACTORES: Record<string, string> = {
+  reciente: "a.updated_at",
   nombre: ordenTexto("a.nombre_actual"),
   tipo: ordenTexto("coalesce(ta.nombre, '')"),
   region: ordenTexto("coalesce(rg.nombre, '')"),

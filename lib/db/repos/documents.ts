@@ -223,6 +223,7 @@ const SORTS: Record<string, string> = {
 
 /** Columnas ordenables (`sort=columna:asc|desc`) sobre todos los registros. */
 const SORTS_DOCUMENTOS: Record<string, string> = {
+  reciente: "d.updated_at",
   codigo: ordenTexto("coalesce(d.codigo, '')"),
   titulo: ordenTexto("coalesce(d.titulo, '')"),
   tipo: ordenTexto("coalesce(td.nombre, td.codigo, '')"),

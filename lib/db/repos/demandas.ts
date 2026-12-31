@@ -137,6 +137,7 @@ const SORTS: Record<string, string> = {
 
 /** Columnas ordenables (`sort=columna:asc|desc`) sobre todos los registros. */
 const SORTS_DEMANDAS: Record<string, string> = {
+  reciente: "d.updated_at",
   descripcion: ordenTexto("coalesce(d.descripcion_demanda, d.problema_3p, '')"),
   problema: ordenTexto("coalesce(d.problema_3p, '')"),
   estado: ordenTexto("coalesce(d.estado_atencion, '')"),

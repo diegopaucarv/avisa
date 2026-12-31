@@ -529,6 +529,88 @@ test("parsearReporte toma el título de la línea siguiente si el encabezado es 
   assert.equal(reporte.ambito, "Nacional — Lima Metropolitana");
 });
 
+test("parsearReporte reconoce el formato con SITUACIÓN ACTUAL, fecha con puntos y riesgo con dos puntos", () => {
+  const reporte = parsearReporte(
+    [
+      "🔔 REPORTE DE ALERTA TEMPRANA",
+      "AMENAZA DE ENCADENAMIENTO CON BALÓN DE GAS EN LA SEDE DE PRODUCE – LIMA",
+      "📅 Fecha de emisión: 18.DIC.2026",
+      "🌍 Ámbito: Local - Lima",
+      "🔍 1. SITUACIÓN ACTUAL",
+      "El Sr. José Paiva Bayona ha anunciado que se encadenará en las puertas de PRODUCE.",
+      "🏗️ 2. ANTECEDENTES, HECHOS RECIENTES Y ACCIONES EN CURSO",
+      "•\t23MAY2019: En Bahía de Tumbes se decomisa la red de cerco.",
+      "👥 3. ACTORES CLAVE",
+      "•\tJosé Paiva Bayona - Administrado sancionado.",
+      "📌 4. DEMANDAS INMEDIATAS",
+      "•\tAtención directa del caso por la Alta Dirección de PRODUCE.",
+      "⚠️ RIESGO: ALTO",
+      "•\tEncadenamiento con balón de gas en la vía pública.",
+      "🧭 ACCIONES SUGERIDAS",
+      "De considerarlo pertinente, se sugiere:",
+      "•\tInformar a la Oficina de Seguridad de PRODUCE.",
+      "📡 OAIPCS: continúa monitoreando.",
+    ].join("\n"),
+  );
+  assert.equal(reporte.tipo, "alertas_tempranas");
+  assert.equal(
+    reporte.titulo,
+    "AMENAZA DE ENCADENAMIENTO CON BALÓN DE GAS EN LA SEDE DE PRODUCE – LIMA",
+  );
+  assert.equal(reporte.fecha, "2026-12-18");
+  assert.equal(reporte.ambito, "Local - Lima");
+  assert.equal(reporte.region, "Lima");
+  assert.equal(reporte.riesgo, "Alto");
+  assert.match(reporte.situacion ?? "", /se encadenará/);
+  assert.match(reporte.hechos ?? "", /23MAY2019/);
+  assert.match(reporte.actores ?? "", /José Paiva/);
+  assert.match(reporte.demandas ?? "", /Atención directa/);
+  assert.match(reporte.acciones ?? "", /Informar a la Oficina/);
+  assert.match(reporte.riesgoTexto ?? "", /Encadenamiento con balón/);
+});
+
+test("la propuesta de alerta separa situación, hechos, actores, demandas y acciones", () => {
+  const grupo = { id: "1203630@g.us", nombre: "Mesa Piura" };
+  const mensaje = {
+    id: "msg-1",
+    fecha: "2026-12-18T12:00:00.000Z",
+    autor: "Ana",
+    texto: [
+      "🔔 REPORTE DE ALERTA TEMPRANA",
+      "AMENAZA DE ENCADENAMIENTO – LIMA",
+      "📅 Fecha de emisión: 18.DIC.2026",
+      "🌍 Ámbito: Local - Lima",
+      "🔍 1. SITUACIÓN ACTUAL",
+      "Situación de prueba.",
+      "🏗️ 2. ANTECEDENTES, HECHOS RECIENTES Y ACCIONES EN CURSO",
+      "•\t23MAY2019: Hecho de prueba.",
+      "👥 3. ACTORES CLAVE",
+      "•\tActor de prueba.",
+      "📌 4. DEMANDAS INMEDIATAS",
+      "•\tDemanda de prueba.",
+      "⚠️ RIESGO: ALTO",
+      "•\tRiesgo de prueba.",
+      "🧭 ACCIONES SUGERIDAS",
+      "•\tAcción de prueba.",
+    ].join("\n"),
+    tieneAdjuntos: false,
+    payload: {},
+  };
+  const propuestas = propuestasDeMensaje(mensaje, grupo, ["alertas_tempranas"]);
+  assert.equal(propuestas.length, 1);
+  const datos = propuestas[0].datosJson;
+  assert.equal(datos.titulo, "AMENAZA DE ENCADENAMIENTO – LIMA");
+  assert.equal(datos.fechaReporte, "2026-12-18");
+  assert.equal(datos.situacionActual, "Situación de prueba.");
+  assert.match(String(datos.hechosRecientes), /Hecho de prueba/);
+  assert.deepEqual(datos.actoresClave, ["Actor de prueba."]);
+  assert.deepEqual(datos.demandasInmediatas, ["Demanda de prueba."]);
+  assert.deepEqual(datos.accionesSugeridas, ["Acción de prueba."]);
+  assert.match(String(datos.descripcionRiesgo), /Riesgo de prueba/);
+  assert.equal(datos.riesgo, "Alto");
+  assert.equal(datos.pasoActual, 3);
+});
+
 test("un reporte de clima social no se propone como alerta temprana", () => {
   const grupo = { id: "1203630@g.us", nombre: "Mesa Piura" };
   const mensaje = {

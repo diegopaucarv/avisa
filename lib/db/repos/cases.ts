@@ -232,6 +232,7 @@ export type CaseListResult = {
 };
 
 const SORTS_CASOS: Record<string, string> = {
+  reciente: "c.fecha_ultima_actualizacion",
   codigo: ordenTexto("c.codigo_caso"),
   titulo: ordenTexto("c.nombre_caso"),
   region: ordenTexto("coalesce(reg.nombre, rp.nombre, '')"),

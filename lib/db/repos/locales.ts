@@ -65,6 +65,7 @@ export type LocalListQuery = {
 
 /** Columnas ordenables (`sort=columna:asc|desc`) sobre todos los registros. */
 const SORTS_LOCALES: Record<string, string> = {
+  reciente: "l.updated_at",
   nombre: ordenTexto("l.nombre"),
   actualizado: "l.updated_at",
   region: ordenTexto("coalesce(rg.nombre, '')"),

@@ -400,6 +400,7 @@ export type AlertDetail = {
 };
 
 const SORTS_ALERTAS: Record<string, string> = {
+  reciente: "a.updated_at",
   codigo: ordenTexto("a.codigo_alerta"),
   titulo: ordenTexto("a.titulo"),
   caso: ordenTexto("coalesce(c.codigo_caso, '')"),

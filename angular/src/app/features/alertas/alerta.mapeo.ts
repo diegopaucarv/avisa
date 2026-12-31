@@ -368,6 +368,7 @@ export type PatchAlerta = {
  */
 export type AltaAlerta = {
   titulo: string;
+  fechaReporte?: string;
   riesgo: Riesgo;
   alcance: AlcanceAlerta;
   distritoId?: number;

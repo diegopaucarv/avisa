@@ -215,6 +215,7 @@ export type AutoridadListQuery = {
 
 /** Columnas ordenables (`sort=columna:asc|desc`) sobre todos los registros. */
 const SORTS_AUTORIDADES: Record<string, string> = {
+  reciente: "c.actualizado_en",
   nombre: ordenTexto("c.nombre"),
   contacto: ordenTexto("coalesce(c.email, '')"),
   institucion: ordenTexto("coalesce(c.institucion, '')"),

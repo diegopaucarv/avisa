@@ -631,26 +631,6 @@
           >
             Revisar
           </a>
-          @if (estadoDeFila(fila) === 'pendiente' || estadoDeFila(fila) === 'aceptada') {
-            <button
-              type="button"
-              class="button-secondary extractor-mini"
-              [disabled]="!puedeEditar() || propuestaEnCurso() === idDeFila(fila) || !validacionDeFila(fila).ok"
-              [attr.title]="tituloAplicarFila(fila)"
-              (click)="aplicarPropuesta(fila)"
-            >
-              Aplicar
-            </button>
-            <button
-              type="button"
-              class="button-secondary extractor-mini"
-              [disabled]="!puedeEditar() || propuestaEnCurso() === idDeFila(fila)"
-              [attr.title]="!puedeEditar() ? 'Su rol no permite descartar propuestas.' : null"
-              (click)="descartarPropuesta(fila)"
-            >
-              Descartar
-            </button>
-          }
           <button
             type="button"
             class="button-secondary extractor-mini"
@@ -662,18 +642,9 @@
           <button
             type="button"
             class="button-secondary extractor-mini"
-            [disabled]="!puedeEditar()"
-            [attr.title]="!puedeEditar() ? 'Su rol no permite editar propuestas.' : null"
-            (click)="abrirEdicionPropuesta(fila)"
-          >
-            Editar
-          </button>
-          <button
-            type="button"
-            class="button-secondary extractor-mini"
-            [disabled]="!puedeEditar()"
-            [attr.title]="!puedeEditar() ? 'Su rol no permite eliminar propuestas.' : null"
-            (click)="eliminarPropuesta(fila)"
+            [disabled]="!puedeEditar() || propuestaEnCurso() === idDeFila(fila)"
+            [attr.title]="!puedeEditar() ? 'Su rol no permite descartar propuestas.' : null"
+            (click)="descartarPropuesta(fila)"
           >
             Eliminar
           </button>

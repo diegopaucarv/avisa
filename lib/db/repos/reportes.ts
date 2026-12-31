@@ -37,6 +37,7 @@ export type ReporteListQuery = {
 
 /** Columnas ordenables (`sort=columna:asc|desc`) sobre todos los registros. */
 const SORTS_REPORTES: Record<string, string> = {
+  reciente: "r.fecha",
   tipo: ordenTexto("coalesce(r.tipo, '')"),
   codigo: ordenTexto("coalesce(r.codigo_reporte, '')"),
   caso: ordenTexto("coalesce(r.codigo_caso, '')"),

@@ -149,6 +149,7 @@ type BorradorAlta = {
 /** Datos iniciales para prellenar el alta (p. ej. desde una propuesta ETL). */
 export type BorradorAlertaInicial = {
   titulo?: string;
+  fechaReporte?: string;
   riesgo?: string;
   prioridad?: string;
   alcance?: string;
@@ -852,6 +853,22 @@ function claveProvincia(nombre: string): number {
       min-width: 0;
       min-height: 38px;
       resize: vertical;
+    }
+
+    /* Campos de texto del formulario: respetan el tema claro/oscuro. */
+    .form-field textarea,
+    .form-field input,
+    .linea-fila textarea,
+    .hecho-fila textarea,
+    .hecho-fila input,
+    .demanda-fila textarea,
+    .demanda-fila input {
+      background: var(--paper);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 8px 10px;
+      font: inherit;
     }
 
     /* Demandas: organización arriba, demanda debajo y quitar a la derecha. */
@@ -2461,6 +2478,9 @@ export class AlertaPanelComponent {
         riesgo: borrador.riesgo,
         alcance: borrador.alcance,
       };
+
+      const fechaReporte = this.borradorInicial()?.fechaReporte?.trim();
+      if (fechaReporte) cuerpo.fechaReporte = fechaReporte;
 
 
       const distrito = this.distritoAlta();
