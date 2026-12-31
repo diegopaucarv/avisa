@@ -11,7 +11,10 @@ import type { PoolClient } from "pg";
 
 import {
   ConfigAutomaticaError,
+  EMOJIS_POR_DEFECTO,
+  PALABRAS_CLAVE_POR_DEFECTO,
   calcularProximaEjecucion,
+  clonarPalabrasClave,
   configAutomaticaPorDefecto,
   dividirLotes,
   mapearMensajesWaha,
@@ -19,6 +22,8 @@ import {
   propuestasDeMensaje,
   resolverRango,
   validarConfigAutomatica,
+  validarEmojis,
+  validarPalabrasClave,
   validarTipos,
   type ConfigAutomatica,
   type GrupoAutomatico,
@@ -50,6 +55,8 @@ type ConfigRow = {
   cada_horas: number;
   grupos: unknown;
   tipos: unknown;
+  palabras_clave: unknown;
+  emojis: unknown;
   desde: string | null;
   hasta: string | null;
   ultima_ejecucion: Date | string | null;
@@ -87,6 +94,24 @@ function tiposDeBd(valor: unknown): TipoExtraccion[] {
   }
 }
 
+function palabrasClaveDeBd(
+  valor: unknown,
+): Record<TipoExtraccion, string[]> {
+  try {
+    return validarPalabrasClave(valor, PALABRAS_CLAVE_POR_DEFECTO);
+  } catch {
+    return clonarPalabrasClave(PALABRAS_CLAVE_POR_DEFECTO);
+  }
+}
+
+function emojisDeBd(valor: unknown): Record<TipoExtraccion, string[]> {
+  try {
+    return validarEmojis(valor, EMOJIS_POR_DEFECTO);
+  } catch {
+    return clonarPalabrasClave(EMOJIS_POR_DEFECTO);
+  }
+}
+
 function convertirRegla(error: unknown): never {
   if (error instanceof ConfigAutomaticaError) {
     throw new ApiError(error.status, error.message, error.code);
@@ -102,6 +127,8 @@ export async function leerConfigAutomatica(
             cada_horas,
             grupos,
             tipos,
+            palabras_clave,
+            emojis,
             to_char(desde, 'YYYY-MM-DD') as desde,
             to_char(hasta, 'YYYY-MM-DD') as hasta,
             ultima_ejecucion,
@@ -122,6 +149,8 @@ export async function leerConfigAutomatica(
     cadaHoras,
     grupos: gruposDeBd(row.grupos),
     tipos: tiposDeBd(row.tipos),
+    palabrasClave: palabrasClaveDeBd(row.palabras_clave),
+    emojis: emojisDeBd(row.emojis),
     desde: fechaDeBd(row.desde),
     hasta: fechaDeBd(row.hasta),
     ultimaEjecucion,
@@ -147,15 +176,17 @@ export async function guardarConfigAutomatica(
 
   await client.query(
     `insert into avisa.extraccion_automatica
-       (id, activo, cada_horas, grupos, tipos, desde, hasta,
+       (id, activo, cada_horas, grupos, tipos, palabras_clave, emojis, desde, hasta,
         actualizado_por, actualizado_en)
-     values (1, $1, $2, $3::jsonb, $4::jsonb, $5::date, $6::date,
-             $7::uuid, now())
+     values (1, $1, $2, $3::jsonb, $4::jsonb, $5::jsonb, $6::jsonb, $7::date, $8::date,
+             $9::uuid, now())
      on conflict (id) do update
        set activo = excluded.activo,
            cada_horas = excluded.cada_horas,
            grupos = excluded.grupos,
            tipos = excluded.tipos,
+           palabras_clave = excluded.palabras_clave,
+           emojis = excluded.emojis,
            desde = excluded.desde,
            hasta = excluded.hasta,
            actualizado_por = excluded.actualizado_por,
@@ -165,6 +196,8 @@ export async function guardarConfigAutomatica(
       datos.cadaHoras,
       JSON.stringify(datos.grupos),
       JSON.stringify(datos.tipos),
+      JSON.stringify(datos.palabrasClave),
+      JSON.stringify(datos.emojis),
       datos.desde,
       datos.hasta,
       session.usuarioId,
@@ -491,7 +524,13 @@ export async function importarExtraccionWhatsapp(
       const propuestasGrupo: PropuestaWhatsapp[] = [];
       let filtrados = 0;
       for (const mensaje of item.mensajes) {
-        const delMensaje = propuestasDeMensaje(mensaje, item.grupo, config.tipos);
+        const delMensaje = propuestasDeMensaje(
+          mensaje,
+          item.grupo,
+          config.tipos,
+          config.palabrasClave,
+          config.emojis,
+        );
         if (delMensaje.length === 0) filtrados += 1;
         propuestasGrupo.push(...delMensaje);
       }

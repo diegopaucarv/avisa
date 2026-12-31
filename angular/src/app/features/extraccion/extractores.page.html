@@ -155,16 +155,38 @@
 
             <fieldset class="extractor-fieldset">
               <legend class="form-label">Qué extraer</legend>
-              <div class="extractor-tipos">
+              <p class="form-hint">
+                Marca los tipos a extraer. Si no marcas ninguno, se extraen todos los mensajes.
+                Las palabras clave separan los mensajes candidatos (una por línea o separadas por coma).
+              </p>
+              <div class="extractor-tipos-config">
                 @for (tipo of tiposOpciones; track tipo.valor) {
-                  <label class="extractor-check extractor-tipo">
+                  <div class="extractor-tipo-config">
+                    <label class="extractor-check extractor-tipo">
+                      <input
+                        type="checkbox"
+                        [checked]="estaTipoSeleccionado(tipo.valor)"
+                        (change)="alternarTipo(tipo.valor, $event)"
+                      />
+                      <span>{{ tipo.etiqueta }}</span>
+                    </label>
+                    <textarea
+                      class="extractor-palabras"
+                      rows="2"
+                      [value]="palabrasDeTipo(tipo.valor)"
+                      (change)="alCambiarPalabras(tipo.valor, $event)"
+                      [attr.aria-label]="'Palabras clave de ' + tipo.etiqueta"
+                      placeholder="Una palabra clave por línea"
+                    ></textarea>
                     <input
-                      type="checkbox"
-                      [checked]="estaTipoSeleccionado(tipo.valor)"
-                      (change)="alternarTipo(tipo.valor, $event)"
+                      type="text"
+                      class="extractor-emojis"
+                      [value]="emojisDeTipo(tipo.valor)"
+                      (change)="alCambiarEmojis(tipo.valor, $event)"
+                      [attr.aria-label]="'Emojis marcadores de ' + tipo.etiqueta"
+                      placeholder="Emojis marcadores (AND), p. ej. 🔔"
                     />
-                    <span>{{ tipo.etiqueta }}</span>
-                  </label>
+                  </div>
                 }
               </div>
             </fieldset>

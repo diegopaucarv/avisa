@@ -45,6 +45,7 @@ import {
   type FuenteAutorizada,
   type GrupoAutomatico,
   type GrupoWhatsapp,
+  type PalabrasClave,
   type ProgresoExtraccion,
   type PropuestaEtl,
   type RespuestaAplicar,
@@ -101,6 +102,10 @@ function etiquetaTipo(tipo: TipoExtraccion): string {
   return TIPOS_OPCIONES.find((opcion) => opcion.valor === tipo)?.etiqueta ?? tipo;
 }
 
+function esPropuestaMensaje(propuesta: PropuestaEtl): boolean {
+  return propuesta.datosJson['tipoExtraccion'] === 'mensajes';
+}
+
 function tipoDePropuesta(propuesta: PropuestaEtl): TipoExtraccion | null {
   if (esTipoExtraccion(propuesta.punto)) return propuesta.punto;
   const tipoExtraccion = propuesta.datosJson['tipoExtraccion'];
@@ -111,18 +116,31 @@ function tipoDePropuesta(propuesta: PropuestaEtl): TipoExtraccion | null {
 }
 
 function etiquetaPuntoPropuesta(propuesta: PropuestaEtl): string {
+  if (esPropuestaMensaje(propuesta)) return 'Mensajes';
   const tipo = tipoDePropuesta(propuesta);
   if (tipo) return etiquetaTipo(tipo);
   return propuesta.punto || '—';
 }
 
 function rutaRevisarPropuesta(propuesta: PropuestaEtl): string {
+  if (esPropuestaMensaje(propuesta)) return RUTA_CREAR_ENTIDAD.documento;
   const tipo = tipoDePropuesta(propuesta);
   if (tipo) return RUTA_POR_TIPO[tipo];
   if (typeof propuesta.punto === 'string' && PUNTOS_ETL.has(propuesta.punto)) {
     return `/entrada/procesar/${propuesta.punto}`;
   }
   return '/entrada/procesar';
+}
+
+function palabrasClaveVacias(): Record<TipoExtraccion, readonly string[]> {
+  return {
+    alertas_tempranas: [],
+    climas_sociales: [],
+    compromisos: [],
+    actas: [],
+    listas_asistencia: [],
+    normativas: [],
+  };
 }
 
 function queryParamsRevisarPropuesta(propuesta: PropuestaEtl): Record<string, string> {
@@ -480,6 +498,46 @@ function leerProgreso(payload: Record<string, unknown>): ProgresoExtraccion | nu
       background: var(--paper);
     }
 
+    .extractor-tipos-config {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .extractor-tipo-config {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .extractor-tipo-config .extractor-tipo {
+      align-self: flex-start;
+    }
+
+    .extractor-palabras {
+      width: 100%;
+      min-height: 52px;
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--paper);
+      color: var(--ink);
+      font: inherit;
+      font-size: 0.85rem;
+      resize: vertical;
+    }
+
+    .extractor-emojis {
+      width: 100%;
+      padding: 6px 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--paper);
+      color: var(--ink);
+      font: inherit;
+      font-size: 0.85rem;
+    }
+
     .extractor-acciones {
       display: flex;
       flex-wrap: wrap;
@@ -682,6 +740,12 @@ export class ExtractoresPage implements OnInit, OnDestroy {
   readonly cadaHoras = signal(24);
   readonly gruposSeleccionados = signal<readonly string[]>([]);
   readonly tiposSeleccionados = signal<readonly TipoExtraccion[]>([]);
+  readonly palabrasClave = signal<Record<TipoExtraccion, readonly string[]>>(
+    palabrasClaveVacias(),
+  );
+  readonly emojis = signal<Record<TipoExtraccion, readonly string[]>>(
+    palabrasClaveVacias(),
+  );
   readonly desde = signal<string | null>(this.desdeDefecto);
   readonly hasta = signal<string | null>(this.hastaDefecto);
 
@@ -1074,6 +1138,8 @@ export class ExtractoresPage implements OnInit, OnDestroy {
     this.cadaHoras.set(config.cadaHoras);
     this.gruposSeleccionados.set(config.grupos.map((grupo) => grupo.id));
     this.tiposSeleccionados.set([...config.tipos]);
+    this.palabrasClave.set({ ...palabrasClaveVacias(), ...config.palabrasClave });
+    this.emojis.set({ ...palabrasClaveVacias(), ...config.emojis });
     this.desde.set(config.desde ?? this.desdeDefecto);
     this.hasta.set(config.hasta ?? this.hastaDefecto);
   }
@@ -1111,6 +1177,42 @@ export class ExtractoresPage implements OnInit, OnDestroy {
     );
   }
 
+  palabrasDeTipo(tipo: TipoExtraccion): string {
+    return (this.palabrasClave()[tipo] ?? []).join('\n');
+  }
+
+  alCambiarPalabras(tipo: TipoExtraccion, evento: Event): void {
+    const valor = (evento.target as HTMLTextAreaElement).value;
+    const vistos = new Set<string>();
+    const palabras: string[] = [];
+    for (const parte of valor.split(/\r?\n|,/)) {
+      const limpia = parte.trim();
+      if (!limpia) continue;
+      const clave = limpia.toLowerCase();
+      if (vistos.has(clave)) continue;
+      vistos.add(clave);
+      palabras.push(limpia);
+    }
+    this.palabrasClave.update((mapa) => ({ ...mapa, [tipo]: palabras }));
+  }
+
+  emojisDeTipo(tipo: TipoExtraccion): string {
+    return (this.emojis()[tipo] ?? []).join(' ');
+  }
+
+  alCambiarEmojis(tipo: TipoExtraccion, evento: Event): void {
+    const valor = (evento.target as HTMLInputElement).value;
+    const vistos = new Set<string>();
+    const emojis: string[] = [];
+    for (const parte of valor.split(/\s+/)) {
+      const limpio = parte.trim();
+      if (!limpio || vistos.has(limpio)) continue;
+      vistos.add(limpio);
+      emojis.push(limpio);
+    }
+    this.emojis.update((mapa) => ({ ...mapa, [tipo]: emojis }));
+  }
+
   cambiarRango(rango: RangoFechas): void {
     this.desde.set(rango.desde);
     this.hasta.set(rango.hasta);
@@ -1139,6 +1241,8 @@ export class ExtractoresPage implements OnInit, OnDestroy {
         cadaHoras: this.cadaHoras(),
         grupos,
         tipos: [...this.tiposSeleccionados()],
+        palabrasClave: this.palabrasClave(),
+        emojis: this.emojis(),
         desde: this.desde(),
         hasta: this.hasta(),
       });

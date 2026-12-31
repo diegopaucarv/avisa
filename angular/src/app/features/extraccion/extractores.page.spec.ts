@@ -19,11 +19,31 @@ import type {
   RespuestaGruposWhatsapp,
 } from './extractores.tipos';
 
+const PALABRAS_CLAVE = {
+  alertas_tempranas: ['alerta temprana', 'paro'],
+  climas_sociales: ['clima social'],
+  compromisos: ['compromiso'],
+  actas: ['acta'],
+  listas_asistencia: ['lista de asistencia'],
+  normativas: ['decreto'],
+};
+
+const EMOJIS = {
+  alertas_tempranas: ['🔔'],
+  climas_sociales: ['🔔'],
+  compromisos: [],
+  actas: [],
+  listas_asistencia: [],
+  normativas: [],
+};
+
 const CONFIG: ConfigAutomatica = {
   activo: true,
   cadaHoras: 6,
   grupos: [{ id: '1203630@g.us', nombre: 'Mesa de diálogo' }],
   tipos: ['alertas_tempranas', 'compromisos'],
+  palabrasClave: PALABRAS_CLAVE,
+  emojis: EMOJIS,
   desde: null,
   hasta: null,
   ultimaEjecucion: '2026-12-30T15:00:00.000Z',
@@ -373,6 +393,8 @@ describe('ExtractoresPage', () => {
       cadaHoras: 6,
       grupos: [{ id: '1203630@g.us', nombre: 'Mesa de diálogo' }],
       tipos: ['alertas_tempranas', 'compromisos'],
+      palabrasClave: PALABRAS_CLAVE,
+      emojis: EMOJIS,
       desde: primerDiaDelMes(hoy),
       hasta: hoy,
     });
