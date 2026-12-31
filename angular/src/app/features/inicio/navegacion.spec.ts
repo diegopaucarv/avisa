@@ -97,49 +97,68 @@ describe('navegación por intención', () => {
     ]);
   });
 
-  it('organiza Entrada por filas de acciones', () => {
+  it('organiza Entrada por filas de entidades con acciones y carga masiva', () => {
     const entrada = seccionDeModo('entrada');
     expect(entrada?.filas.map((fila) => fila.etiqueta)).toEqual([
-      'Procesar documentos',
-      'Extractores automáticos',
-      'Seguimiento de acuerdos',
       'Casos',
+      'Alertas tempranas',
+      'Compromisos / Seguimiento',
       'Reuniones',
+      'Actores / Directorio',
+      'Fuentes / Documentos',
     ]);
-    const procesar = entrada?.filas.find((fila) => fila.etiqueta === 'Procesar documentos');
-    expect(procesar?.acciones.map((accion) => accion.ruta)).toContain('/entrada/procesar');
-    expect(procesar?.acciones.length).toBe(10);
-    const extractores = entrada?.filas.find((fila) => fila.etiqueta === 'Extractores automáticos');
-    expect(extractores?.acciones.map((accion) => accion.etiqueta)).toEqual([
-      'Extractores automáticos',
-      'WhatsApp',
-      'Extraer alertas tempranas de WhatsApp',
-      'Normativas (FEN)',
+
+    const casos = entrada?.filas.find((fila) => fila.etiqueta === 'Casos');
+    expect(casos?.acciones.map((accion) => accion.etiqueta)).toEqual([
+      'Caso mínimo',
+      'Caso prioridad',
+      'Casos (tabla)',
     ]);
-    expect(extractores?.acciones.map((accion) => accion.ruta)).toEqual([
-      '/entrada/extractores',
-      '/entrada/extractores',
-      '/entrada/extractores',
-      '/entrada/extractores',
+    expect(casos?.bulk?.map((accion) => accion.etiqueta)).toEqual(['Matriz de casos prioridad']);
+    expect(casos?.bulk?.[0]?.queryParams).toEqual({ importar: 'matriz-prioridad' });
+
+    const alertas = entrada?.filas.find((fila) => fila.etiqueta === 'Alertas tempranas');
+    expect(alertas?.acciones.map((accion) => accion.ruta)).toEqual([
+      '/repositorios/alertas',
+      '/repositorios/alertas',
     ]);
-    expect(extractores?.acciones.map((accion) => accion.queryParams)).toEqual([
-      undefined,
-      { extractor: 'whatsapp' },
-      { extractor: 'whatsapp', tipo: 'alertas_tempranas' },
-      { extractor: 'normativas' },
+    expect(alertas?.bulk?.[0]?.queryParams).toEqual({
+      extractor: 'whatsapp',
+      tipo: 'alertas_tempranas',
+    });
+
+    const seguimiento = entrada?.filas.find(
+      (fila) => fila.etiqueta === 'Compromisos / Seguimiento',
+    );
+    expect(seguimiento?.acciones.map((accion) => accion.etiqueta)).toEqual([
+      'Compromiso rápido',
+      'Acción sensible',
+      'Compromiso multisectorial',
+      'Compromisos PRODUCE',
     ]);
-    expect(extractores?.acciones.map((accion) => accion.tipo)).toEqual([
-      'ver',
-      'procesar',
-      'procesar',
-      'procesar',
-    ]);
-    const seguimiento = entrada?.filas.find((fila) => fila.etiqueta === 'Seguimiento de acuerdos');
     expect(seguimiento?.bulk?.map((accion) => accion.etiqueta)).toEqual([
-      'Extracción masiva · Acciones sensibles',
       'Extracción masiva · Compromisos PRODUCE',
+      'Extracción masiva · Acciones sensibles',
       'Extracción masiva · Compromisos multisectoriales',
     ]);
+
+    const reuniones = entrada?.filas.find((fila) => fila.etiqueta === 'Reuniones');
+    expect(reuniones?.bulk?.map((accion) => accion.ruta)).toEqual([
+      '/repositorios/reuniones',
+      '/repositorios/reuniones',
+    ]);
+
+    const fuentes = entrada?.filas.find((fila) => fila.etiqueta === 'Fuentes / Documentos');
+    expect(fuentes?.bulk?.map((accion) => accion.ruta)).toEqual([
+      '/entrada/extractores',
+      '/entrada/extractores',
+    ]);
+
+    const rutas = entrada?.filas.flatMap((fila) => [
+      ...fila.acciones.map((accion) => accion.ruta),
+      ...(fila.bulk ?? []).map((accion) => accion.ruta),
+    ]);
+    expect(rutas).not.toContain('/entrada/procesar');
   });
 
   it('organiza Repositorios por filas con su botón de análisis', () => {
@@ -148,6 +167,7 @@ describe('navegación por intención', () => {
       'Casos',
       'Alertas tempranas',
       'Reuniones',
+      'Seguimiento',
       'Directorios',
       'Documentos',
     ]);
@@ -155,9 +175,40 @@ describe('navegación por intención', () => {
       'Analizar casos',
       undefined,
       'Analizar reuniones',
+      undefined,
       'Analizar actores',
       'Analizar documentos',
     ]);
+    const seguimiento = repositorios?.filas.find((fila) => fila.etiqueta === 'Seguimiento');
+    expect(seguimiento?.acciones.map((accion) => accion.ruta)).toEqual([
+      '/entrada/acciones-sensibles',
+      '/entrada/compromisos',
+      '/entrada/compromisos-multisectoriales',
+    ]);
+  });
+
+  it('marca las acciones próximas y enlaza Redacción con IA en Productos', () => {
+    const productos = seccionDeModo('productos');
+    const alertas = productos?.filas.find((fila) => fila.etiqueta === 'Alertas tempranas');
+    expect(alertas?.acciones.map((accion) => accion.etiqueta)).toEqual([
+      'Nueva alerta',
+      'Nueva alerta desde reporte (IA)',
+    ]);
+    expect(alertas?.acciones[1]?.proximamente).toBe(true);
+
+    const salidas = productos?.filas.find((fila) => fila.etiqueta === 'Salidas');
+    expect(salidas?.acciones.map((accion) => accion.ruta)).toContain('/productos/redaccion');
+  });
+
+  it('no repite claves de acción dentro de una fila', () => {
+    for (const seccion of SECCIONES_LAUNCHER) {
+      for (const fila of seccion.filas) {
+        const claves = [...fila.acciones, ...(fila.bulk ?? [])].map(
+          (accion) => accion.ruta + accion.etiqueta,
+        );
+        expect(new Set(claves).size).toBe(claves.length);
+      }
+    }
   });
 
   it('deriva los enlaces de las secciones hacia MODOS', () => {
@@ -190,6 +241,15 @@ describe('navegación por intención', () => {
       tipo: 'nuevo',
     });
     expect(reunion).toMatchObject({ tipo: null, etiqueta: 'Reunión' });
+
+    const actor = filtroDeAccion({
+      etiqueta: 'Actor',
+      ruta: '/repositorios/directorio/actores',
+      queryParams: { registrar: 'actor-alta' },
+      icono: 'actores',
+      tipo: 'nuevo',
+    });
+    expect(actor).toMatchObject({ tipo: 'actor', etiqueta: 'Actor' });
 
     expect(
       filtroDeAccion({

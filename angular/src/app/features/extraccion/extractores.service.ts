@@ -8,6 +8,7 @@ import type {
   ConfigAutomatica,
   CorridaEtl,
   CuerpoAplicar,
+  CuerpoFuente,
   CuerpoConfigAutomatica,
   CuerpoPropuestaPatch,
   FuenteAutorizada,
@@ -15,6 +16,7 @@ import type {
   ParametrosPropuestas,
   PropuestaEtl,
   RespuestaAplicar,
+  RespuestaFuente,
   RespuestaFuentes,
   RespuestaGruposWhatsapp,
   RespuestaPaginada,
@@ -169,12 +171,38 @@ export class ExtractoresService {
     );
   }
 
-  listarFuentes(tipo?: string): Promise<RespuestaFuentes> {
+  listarFuentes(tipo?: string, q?: string, estado?: string): Promise<RespuestaFuentes> {
     let httpParams = new HttpParams();
     if (tipo) httpParams = httpParams.set('tipo', tipo);
+    if (q) httpParams = httpParams.set('q', q);
+    if (estado) httpParams = httpParams.set('estado', estado);
     return this.pedir(
       this.http.get<RespuestaFuentes>(urlApi('/v1/etl/fuentes'), { params: httpParams }),
       'No se pudieron cargar las fuentes autorizadas.',
+    );
+  }
+
+  crearFuente(cuerpo: CuerpoFuente): Promise<RespuestaFuente> {
+    return this.pedir(
+      this.http.post<RespuestaFuente>(urlApi('/v1/etl/fuentes'), cuerpo),
+      'No se pudo crear la fuente autorizada.',
+    );
+  }
+
+  actualizarFuente(id: string, cuerpo: Partial<CuerpoFuente>): Promise<RespuestaFuente> {
+    return this.pedir(
+      this.http.patch<RespuestaFuente>(
+        urlApi(`/v1/etl/fuentes/${encodeURIComponent(id)}`),
+        cuerpo,
+      ),
+      'No se pudo actualizar la fuente autorizada.',
+    );
+  }
+
+  eliminarFuente(id: string): Promise<void> {
+    return this.pedir(
+      this.http.delete<void>(urlApi(`/v1/etl/fuentes/${encodeURIComponent(id)}`)),
+      'No se pudo eliminar la fuente autorizada.',
     );
   }
 

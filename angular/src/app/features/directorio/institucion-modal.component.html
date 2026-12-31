@@ -37,7 +37,7 @@
           autocomplete="off"
           placeholder="PRODUCE"
           [value]="siglas()"
-          (input)="siglas.set($any($event.target).value)"
+          (input)="alEscribirSiglas($event)"
         />
       </label>
       <label>
@@ -60,9 +60,95 @@
           autocomplete="off"
           placeholder="Ministerio de la Producción"
           [value]="nombre()"
-          (input)="nombre.set($any($event.target).value)"
+          (input)="alEscribirNombre($event)"
         />
       </label>
+
+      @if (!esEdicion()) {
+        <div class="institucion-ancho institucion-match" aria-live="polite">
+          @if (matchInstitucion(); as match) {
+            <div class="institucion-match-cabecera">
+              <span
+                class="institucion-match-icono"
+                role="status"
+                [class.institucion-match-icono--total]="match.estado === 'total'"
+                [class.institucion-match-icono--parcial]="match.estado === 'parcial'"
+                [class.institucion-match-icono--ninguno]="match.estado === 'ninguno'"
+                [class.institucion-match-icono--buscando]="match.estado === 'buscando'"
+                [attr.title]="
+                  match.estado === 'total'
+                    ? 'Hallada en el catálogo: ' + (match.candidato?.nombre ?? '')
+                    : match.estado === 'parcial'
+                      ? 'Posible coincidencia: ' + (match.candidato?.nombre ?? '')
+                      : match.estado === 'ninguno'
+                        ? 'No hallada en el catálogo'
+                        : 'Buscando en el catálogo…'
+                "
+              >
+                @if (match.estado === 'total') {
+                  <app-icono nombre="check" [tamano]="13" />
+                } @else if (match.estado === 'parcial') {
+                  <app-icono nombre="alerta" [tamano]="13" />
+                } @else if (match.estado === 'ninguno') {
+                  <app-icono nombre="cerrar" [tamano]="13" />
+                } @else {
+                  <span aria-hidden="true">…</span>
+                }
+              </span>
+              <span class="institucion-match-texto">
+                @if (match.estado === 'total') {
+                  Ya existe una institución con ese nombre o siglas.
+                } @else if (match.estado === 'parcial') {
+                  Hay posibles coincidencias en el catálogo.
+                } @else if (match.estado === 'ninguno') {
+                  No se halló una institución igual; puede crear una nueva.
+                } @else {
+                  Buscando en el catálogo…
+                }
+              </span>
+              @if (match.estado !== 'buscando' && !busquedaIgnorada()) {
+                <button type="button" class="link-button" (click)="ignorarSugerencias()">
+                  Ignorar
+                </button>
+              }
+            </div>
+          }
+
+          @if (errorBusquedaInstitucion(); as mensaje) {
+            <p class="institucion-error" role="alert">{{ mensaje }}</p>
+          }
+
+          @if (!busquedaIgnorada() && sugerenciasInstitucion().length > 0) {
+            <ul
+              class="institucion-resultados"
+              role="listbox"
+              aria-label="Instituciones encontradas"
+            >
+              @for (institucion of sugerenciasInstitucion(); track institucion.id) {
+                <li>
+                  <button
+                    type="button"
+                    class="institucion-opcion"
+                    role="option"
+                    (click)="elegirInstitucion(institucion)"
+                  >
+                    <span class="institucion-opcion-nombre">{{ institucion.nombre }}</span>
+                    <span class="institucion-opcion-meta">
+                      {{ institucion.siglas }}
+                      @if (institucion.clave) {
+                        · {{ institucion.clave }}
+                      }
+                      @if (institucion.tipo === 'unidad') {
+                        · Unidad orgánica
+                      }
+                    </span>
+                  </button>
+                </li>
+              }
+            </ul>
+          }
+        </div>
+      }
 
       <label>
         Tipo

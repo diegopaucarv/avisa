@@ -140,6 +140,59 @@ async function leerFuente(
   return result.rows[0] ?? null;
 }
 
+export async function obtenerFuente(
+  client: PoolClient,
+  id: string,
+): Promise<FuenteAutorizada | null> {
+  let fuenteId: string;
+  try {
+    fuenteId = validarUuid(id, "El identificador");
+  } catch (error) {
+    convertirRegla(error);
+  }
+  const row = await leerFuente(client, fuenteId);
+  return row ? mapFuente(row) : null;
+}
+
+/**
+ * Registra `ultima_ejecucion = now()` en la fuente. Devuelve `null` si la
+ * fuente no existe (el llamador decide si es un error o un aviso).
+ */
+export async function marcarUltimaEjecucion(
+  client: PoolClient,
+  session: { usuarioId: string; rolCodigo: string },
+  id: string,
+): Promise<FuenteAutorizada | null> {
+  let fuenteId: string;
+  try {
+    fuenteId = validarUuid(id, "El identificador");
+  } catch (error) {
+    convertirRegla(error);
+  }
+  const actual = await leerFuente(client, fuenteId);
+  if (!actual) return null;
+  const result = await client.query<FuenteRow>(
+    `update core.fuente_autorizada
+        set ultima_ejecucion = now(), updated_at = now()
+      where id = $1::uuid
+      returning ${FUENTE_SELECT}`,
+    [fuenteId],
+  );
+  const row = result.rows[0];
+  if (!row) return null;
+  const fuente = mapFuente(row);
+  await auditChange(client, {
+    tabla: "core.fuente_autorizada",
+    registroId: fuente.id,
+    accion: "UPDATE",
+    usuarioId: session.usuarioId,
+    rolCodigo: session.rolCodigo,
+    antes: mapFuente(actual) as unknown as Record<string, unknown>,
+    despues: fuente as unknown as Record<string, unknown>,
+  });
+  return fuente;
+}
+
 export async function crearFuente(
   client: PoolClient,
   session: { usuarioId: string; rolCodigo: string },

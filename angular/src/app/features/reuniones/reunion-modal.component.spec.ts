@@ -2,12 +2,10 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { SesionStore } from '../../core/auth/sesion.store';
-import { EtlProcesarModalComponent } from '../etl/etl-procesar-modal.component';
 import { aReunionResumen } from '../resultados/resultados.mapeo';
 import { ReunionModalComponent } from './reunion-modal.component';
 
@@ -51,10 +49,10 @@ async function flushPendientes(http: HttpTestingController): Promise<void> {
   }
 }
 
-describe('ReunionModalComponent: procesar acta', () => {
+describe('ReunionModalComponent: procesar acta con IA', () => {
   afterEach(() => TestBed.resetTestingModule());
 
-  it('abre el modal ETL con el punto acta y el contexto de la reunión', async () => {
+  it('ofrece Procesar acta con IA en la cabecera', async () => {
     const fixture = montar();
     const http = TestBed.inject(HttpTestingController);
     await flushPendientes(http);
@@ -62,26 +60,9 @@ describe('ReunionModalComponent: procesar acta', () => {
 
     const host = fixture.nativeElement as HTMLElement;
     const boton = Array.from(host.querySelectorAll('button')).find((item) =>
-      item.textContent?.includes('Procesar acta'),
+      item.textContent?.includes('Procesar acta con IA'),
     ) as HTMLButtonElement | undefined;
     expect(boton).toBeTruthy();
-
-    boton?.click();
-    fixture.detectChanges();
-
-    expect(fixture.componentInstance.procesarPunto()).toBe('acta');
-    const modal = fixture.debugElement.query(By.directive(EtlProcesarModalComponent));
-    expect(modal).not.toBeNull();
-    expect(modal.componentInstance.punto()).toBe('acta');
-    expect(modal.componentInstance.contexto()).toEqual({
-      reunion: 'REU-001',
-      caso: 'CASO-001',
-    });
-
-    const resumen = http.expectOne((req) => req.url.includes('/v1/etl/resumen'));
-    resumen.flush({});
-    fixture.detectChanges();
-
-    expect(host.textContent).toContain('No hay motor conectado');
+    expect(boton?.disabled).toBe(false);
   });
 });

@@ -1,7 +1,6 @@
 import type { PoolClient } from "pg";
 import { auditChange } from "../audit";
 import { filtroTexto } from "../busqueda";
-import { nextSequentialCode } from "../codes";
 import { ApiError } from "../errors";
 import { ordenTexto, parsearOrden } from "../orden";
 import { anularRegistro, restaurarRegistro } from "./anulacion";
@@ -1227,18 +1226,17 @@ async function insertAlertRow(
   client: PoolClient,
   build: (codigo: string) => SqlField[],
 ): Promise<Record<string, any>> {
-  const year = new Date().getFullYear();
   let retried = false;
   for (;;) {
     await client.query("savepoint alerta_insert");
     try {
-      const codigo = await nextSequentialCode(
-        client,
-        "core.alertas_tempranas",
-        "codigo_alerta",
-        `AT-${year}-`,
-        2,
+      const codigoResult = await client.query<{ codigo: string }>(
+        "select core.siguiente_codigo_alerta() as codigo",
       );
+      const codigo = codigoResult.rows[0]?.codigo;
+      if (!codigo) {
+        throw new Error("No se pudo generar el código de la alerta.");
+      }
       const { sql, params } = insertSql(
         "core.alertas_tempranas",
         build(codigo),

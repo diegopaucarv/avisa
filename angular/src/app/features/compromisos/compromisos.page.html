@@ -9,6 +9,14 @@
         Nuevo compromiso
       </button>
       }
+      <a
+        class="button-secondary"
+        routerLink="/entrada/extraccion"
+        [queryParams]="{ tipo: 'compromisos' }"
+      >
+        <app-icono nombre="documentos" [tamano]="14" />
+        Extraer desde PDFs
+      </a>
       <a class="button-secondary" routerLink="/entrada/compromisos/propuestas">
         <app-icono nombre="documentos" [tamano]="14" />
         Propuestas

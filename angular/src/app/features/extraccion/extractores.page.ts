@@ -42,7 +42,28 @@ import {
   type ColumnaTabla,
   type FilaTabla,
 } from '../../shared/ui/tabla.component';
+import {
+  FuenteBuscadorComponent,
+  type FuenteBuscadorOpcion,
+} from '../../shared/ui/fuente-buscador.component';
 import { ExtractoresService } from './extractores.service';
+import { CompromisosPdfComponent } from './compromisos-pdf.component';
+import { ExtraccionConfigModalComponent } from './extraccion-config-modal.component';
+import { ExtraccionImportarModalComponent } from './extraccion-importar-modal.component';
+import { normalizarTermino } from './extraccion.palabras';
+import { ExtraccionService } from './extraccion.service';
+import type {
+  AmbitoExtraccion,
+  CategoriaFuenteWhatsapp,
+  ClasificacionMensaje,
+  Keyword,
+  MensajeWhatsapp,
+  ParserNormativa,
+  PropuestaParsers,
+  RespuestaClasificarWhatsapp,
+  RespuestaConfig,
+  ResultadoEjecucionNormativa,
+} from './extraccion.tipos';
 import {
   TIPOS_EXTRACCION,
   type CategoriaExtraccion,
@@ -160,6 +181,20 @@ const RUTA_POR_TIPO: Record<TipoExtraccion, string> = {
   normativas: RUTA_CREAR_ENTIDAD.documento,
 };
 
+/** Destinos nuevos de los puntos legados de «Procesar documentos». */
+const RUTA_PUNTO_LEGADO: Record<string, string> = {
+  cronologia: '/repositorios/casos',
+  riesgo: '/repositorios/casos',
+  documento: '/repositorios/documentos',
+  alerta: '/repositorios/alertas',
+  acta: '/repositorios/reuniones',
+  compromiso: '/entrada/compromisos',
+  actor: '/repositorios/reuniones',
+  matriz: '/repositorios/casos?importar=matriz-prioridad',
+  fragmento: '/repositorios/documentos',
+  plantilla: '/productos/redaccion',
+};
+
 function esTipoExtraccion(valor: unknown): valor is TipoExtraccion {
   return (
     typeof valor === 'string' &&
@@ -196,9 +231,9 @@ function rutaRevisarPropuesta(propuesta: PropuestaEtl): string {
   const tipo = tipoDePropuesta(propuesta);
   if (tipo) return RUTA_POR_TIPO[tipo];
   if (typeof propuesta.punto === 'string' && PUNTOS_ETL.has(propuesta.punto)) {
-    return `/entrada/procesar/${propuesta.punto}`;
+    return RUTA_PUNTO_LEGADO[propuesta.punto] ?? '/entrada/extractores';
   }
-  return '/entrada/procesar';
+  return '/entrada/extractores';
 }
 
 /** Ajusta una región libre a un nombre conocido del catálogo. */
@@ -421,6 +456,10 @@ function leerProgreso(payload: Record<string, unknown>): ProgresoExtraccion | nu
     ModalPanelComponent,
     AlertaPanelComponent,
     ClimaSocialCrearComponent,
+    FuenteBuscadorComponent,
+    CompromisosPdfComponent,
+    ExtraccionConfigModalComponent,
+    ExtraccionImportarModalComponent,
   ],
   templateUrl: './extractores.page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -431,6 +470,68 @@ function leerProgreso(payload: Record<string, unknown>): ProgresoExtraccion | nu
 
     .extractor-tabs {
       align-self: flex-start;
+    }
+
+    .extractor-merge-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .extractor-subcard {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--canvas);
+    }
+
+    .extractor-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .extractor-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 9px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--paper);
+      color: var(--ink-2);
+      font-size: 12px;
+    }
+
+    .extractor-chip-quitar {
+      border: 0;
+      background: none;
+      color: inherit;
+      cursor: pointer;
+      font-size: 14px;
+      line-height: 1;
+      padding: 0 2px;
+    }
+
+    .extractor-parser {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .extractor-parser:last-child {
+      border-bottom: 0;
+    }
+
+    @media (max-width: 860px) {
+      .extractor-merge-grid {
+        grid-template-columns: 1fr;
+      }
     }
 
     .extractor-panel {
@@ -981,11 +1082,120 @@ export class ExtractoresPage implements OnInit, OnDestroy {
   private readonly ruta = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly servicio = inject(ExtractoresService);
+  private readonly extraccionServicio = inject(ExtraccionService);
   private readonly avisos = inject(AvisosService);
   readonly capacidades = inject(CapacidadesService);
 
   readonly esAdmin = this.capacidades.esAdmin;
   readonly puedeEditar = this.capacidades.puedeEditar;
+  readonly puedeExtraer = this.capacidades.puedeExtraer;
+  readonly puedeGenerarIa = this.capacidades.puedeGenerarPropuestaIA;
+  readonly puedeAplicarIa = this.capacidades.puedeAplicarPropuestaIA;
+
+  /* ── Extracción de mensajes (correo/WhatsApp) y PDFs (vista unificada) ── */
+
+  readonly mensajesAbierto = signal(false);
+  readonly pdfAbierto = signal(false);
+  readonly extraccionConfig = signal<RespuestaConfig | null>(null);
+  readonly cargandoExtraccionConfig = signal(false);
+  readonly errorExtraccionConfig = signal<string | null>(null);
+  readonly keywordsWhatsapp = signal<readonly Keyword[]>([]);
+  readonly keywordsCorreo = signal<readonly Keyword[]>([]);
+  readonly cargandoKeywords = signal(false);
+  readonly errorKeywords = signal<string | null>(null);
+  readonly nuevoTerminoWhatsapp = signal('');
+  readonly nuevoTerminoCorreo = signal('');
+  readonly agregandoWhatsapp = signal(false);
+  readonly agregandoCorreo = signal(false);
+  readonly eliminandoKeywordId = signal<string | null>(null);
+  readonly modalExtraccion = signal<'whatsapp' | 'correo' | 'config' | null>(null);
+  private extraccionCargada = false;
+
+  readonly whatsappConfiguradoExtraccion = computed(
+    () => this.extraccionConfig()?.whatsapp.configurado ?? false,
+  );
+  readonly correoConfiguradoExtraccion = computed(
+    () => this.extraccionConfig()?.correo.configurado ?? false,
+  );
+  readonly origenWhatsappExtraccion = computed(() =>
+    this.etiquetaOrigenConfig(this.extraccionConfig()?.whatsapp.origen),
+  );
+  readonly origenCorreoExtraccion = computed(() =>
+    this.etiquetaOrigenConfig(this.extraccionConfig()?.correo.origen),
+  );
+  readonly faltantesWhatsappExtraccion = computed(() => {
+    const faltantes = this.extraccionConfig()?.whatsapp.faltantes;
+    if (!faltantes) return '—';
+    return faltantes.length ? faltantes.join(', ') : 'Ninguno';
+  });
+  readonly faltantesCorreoExtraccion = computed(() => {
+    const faltantes = this.extraccionConfig()?.correo.faltantes;
+    if (!faltantes) return '—';
+    return faltantes.length ? faltantes.join(', ') : 'Ninguno';
+  });
+  readonly ambitoModalExtraccion = computed<'whatsapp' | 'correo' | null>(() => {
+    const actual = this.modalExtraccion();
+    return actual === 'whatsapp' || actual === 'correo' ? actual : null;
+  });
+  readonly puedeAgregarWhatsapp = computed(
+    () =>
+      this.terminoValido(this.nuevoTerminoWhatsapp()) && !this.agregandoWhatsapp(),
+  );
+  readonly puedeAgregarCorreo = computed(
+    () => this.terminoValido(this.nuevoTerminoCorreo()) && !this.agregandoCorreo(),
+  );
+
+  /* ── Clasificación de mensajes de WhatsApp en fuentes ──────────────────── */
+
+  readonly clasificacionAbierta = signal(false);
+  readonly grupoClasificar = signal('');
+  readonly mensajesGrupo = signal<readonly MensajeWhatsapp[]>([]);
+  readonly cargandoMensajesGrupo = signal(false);
+  readonly clasificando = signal(false);
+  readonly errorClasificar = signal<string | null>(null);
+  readonly resultadoClasificar = signal<RespuestaClasificarWhatsapp | null>(null);
+  readonly categoriasRegistrar = signal<readonly CategoriaFuenteWhatsapp[]>([]);
+  readonly registrandoFuentes = signal(false);
+  readonly categoriasWhatsapp: readonly {
+    valor: CategoriaFuenteWhatsapp;
+    etiqueta: string;
+  }[] = [
+    { valor: 'noticias', etiqueta: 'Noticias' },
+    { valor: 'enlaces', etiqueta: 'Enlaces' },
+    { valor: 'alertas', etiqueta: 'Alertas' },
+    { valor: 'convocatorias', etiqueta: 'Convocatorias' },
+    { valor: 'otro', etiqueta: 'Otro' },
+  ];
+  readonly clasificacionesPorId = computed<ReadonlyMap<string, ClasificacionMensaje>>(
+    () =>
+      new Map(
+        (this.resultadoClasificar()?.clasificaciones ?? []).map(
+          (item) => [item.id, item] as const,
+        ),
+      ),
+  );
+  readonly conteoPorCategoria = computed<Readonly<Record<CategoriaFuenteWhatsapp, number>>>(() => {
+    const grupos = this.resultadoClasificar()?.grupos;
+    return {
+      noticias: grupos?.noticias?.length ?? 0,
+      enlaces: grupos?.enlaces?.length ?? 0,
+      alertas: grupos?.alertas?.length ?? 0,
+      convocatorias: grupos?.convocatorias?.length ?? 0,
+      otro: grupos?.otro?.length ?? 0,
+    };
+  });
+
+  /* ── Normativas: propuesta y ejecución de parsers ──────────────────────── */
+
+  readonly parserUrl = signal('');
+  readonly htmlPrueba = signal('');
+  readonly proponiendoParsers = signal(false);
+  readonly errorParsers = signal<string | null>(null);
+  readonly propuestaParsers = signal<PropuestaParsers | null>(null);
+  readonly parserEjecutandoId = signal<string | null>(null);
+  readonly errorEjecutarParser = signal<string | null>(null);
+  readonly resultadoEjecutarParser = signal<ResultadoEjecucionNormativa | null>(null);
+  readonly fuenteBuscadorNormativas = signal<FuenteAutorizada | null>(null);
 
   readonly hoy = hoyIso();
   private readonly desdeDefecto = primerDiaDelMes(this.hoy);
@@ -2233,6 +2443,373 @@ export class ExtractoresPage implements OnInit, OnDestroy {
         return 'Error';
       default:
         return 'Sin dato';
+    }
+  }
+
+  /* ── Extracción de mensajes (correo/WhatsApp) y PDFs ───────────────────── */
+
+  private etiquetaOrigenConfig(origen: unknown): string {
+    switch (origen) {
+      case 'bd':
+        return 'BD';
+      case 'entorno':
+        return 'Entorno';
+      case 'mixto':
+        return 'Mixto';
+      case 'ninguno':
+        return 'Ninguno';
+      default:
+        return 'Sin dato';
+    }
+  }
+
+  private terminoValido(valor: string): boolean {
+    const termino = valor.trim();
+    return (
+      termino.length > 0 && termino.length <= 80 && normalizarTermino(termino).length > 0
+    );
+  }
+
+  alternarMensajes(): void {
+    this.mensajesAbierto.update((valor) => !valor);
+    if (this.mensajesAbierto() && !this.extraccionCargada && this.puedeExtraer()) {
+      this.extraccionCargada = true;
+      void this.cargarExtraccion();
+    }
+  }
+
+  async cargarExtraccion(): Promise<void> {
+    await Promise.all([this.cargarConfigExtraccion(), this.cargarKeywordsExtraccion()]);
+  }
+
+  async cargarConfigExtraccion(): Promise<void> {
+    this.cargandoExtraccionConfig.set(true);
+    this.errorExtraccionConfig.set(null);
+    try {
+      this.extraccionConfig.set(await this.extraccionServicio.obtenerConfig());
+    } catch (error) {
+      const api = aErrorApi(error, 'No se pudo cargar la configuración de extracción.');
+      this.errorExtraccionConfig.set(api.message);
+    } finally {
+      this.cargandoExtraccionConfig.set(false);
+    }
+  }
+
+  async cargarKeywordsExtraccion(): Promise<void> {
+    this.cargandoKeywords.set(true);
+    this.errorKeywords.set(null);
+    try {
+      const respuesta = await this.extraccionServicio.listarKeywords();
+      this.keywordsWhatsapp.set(
+        respuesta.keywords.filter((keyword) => keyword.ambito === 'whatsapp'),
+      );
+      this.keywordsCorreo.set(
+        respuesta.keywords.filter((keyword) => keyword.ambito === 'correo'),
+      );
+    } catch (error) {
+      const api = aErrorApi(error, 'No se pudieron cargar las keywords.');
+      this.errorKeywords.set(api.message);
+    } finally {
+      this.cargandoKeywords.set(false);
+    }
+  }
+
+  abrirImportarExtraccion(ambito: AmbitoExtraccion): void {
+    this.modalExtraccion.set(ambito);
+  }
+
+  abrirConfigExtraccion(): void {
+    this.modalExtraccion.set('config');
+  }
+
+  cerrarModalExtraccion(): void {
+    const actual = this.modalExtraccion();
+    this.modalExtraccion.set(null);
+    if (actual === 'whatsapp' || actual === 'correo') void this.cargarKeywordsExtraccion();
+  }
+
+  alGuardarConfigExtraccion(config: RespuestaConfig): void {
+    this.extraccionConfig.set(config);
+  }
+
+  alPedirConfigDesdeImportar(): void {
+    this.modalExtraccion.set('config');
+  }
+
+  alEscribirTerminoExtraccion(ambito: AmbitoExtraccion, evento: Event): void {
+    const valor = (evento.target as HTMLInputElement).value;
+    if (ambito === 'whatsapp') this.nuevoTerminoWhatsapp.set(valor);
+    else this.nuevoTerminoCorreo.set(valor);
+  }
+
+  alEnviarKeywordExtraccion(ambito: AmbitoExtraccion, evento: Event): void {
+    evento.preventDefault();
+    void this.agregarKeywordExtraccion(ambito);
+  }
+
+  async agregarKeywordExtraccion(ambito: AmbitoExtraccion): Promise<void> {
+    const termino = (
+      ambito === 'whatsapp' ? this.nuevoTerminoWhatsapp() : this.nuevoTerminoCorreo()
+    ).trim();
+    if (!termino) return;
+    if (termino.length > 80) {
+      this.avisos.error('Término demasiado largo', 'El término debe tener entre 1 y 80 caracteres.');
+      return;
+    }
+    if (!normalizarTermino(termino)) {
+      this.avisos.error('Término inválido', 'El término debe contener al menos una letra o número.');
+      return;
+    }
+    if (ambito === 'whatsapp') this.agregandoWhatsapp.set(true);
+    else this.agregandoCorreo.set(true);
+    try {
+      const { keyword } = await this.extraccionServicio.agregarKeyword(ambito, termino);
+      if (ambito === 'whatsapp') {
+        this.keywordsWhatsapp.update((lista) => [...lista, keyword]);
+        this.nuevoTerminoWhatsapp.set('');
+      } else {
+        this.keywordsCorreo.update((lista) => [...lista, keyword]);
+        this.nuevoTerminoCorreo.set('');
+      }
+    } catch (error) {
+      const api = aErrorApi(error, 'No se pudo agregar la keyword.');
+      this.avisos.error('No se pudo agregar la keyword', api.message, api.codigo);
+    } finally {
+      if (ambito === 'whatsapp') this.agregandoWhatsapp.set(false);
+      else this.agregandoCorreo.set(false);
+    }
+  }
+
+  async eliminarKeywordExtraccion(ambito: AmbitoExtraccion, keyword: Keyword): Promise<void> {
+    if (this.eliminandoKeywordId()) return;
+    this.eliminandoKeywordId.set(keyword.id);
+    try {
+      await this.extraccionServicio.eliminarKeyword(keyword.id);
+      if (ambito === 'whatsapp') {
+        this.keywordsWhatsapp.update((lista) => lista.filter((item) => item.id !== keyword.id));
+      } else {
+        this.keywordsCorreo.update((lista) => lista.filter((item) => item.id !== keyword.id));
+      }
+    } catch (error) {
+      const api = aErrorApi(error, 'No se pudo eliminar la keyword.');
+      this.avisos.error('No se pudo eliminar la keyword', api.message, api.codigo);
+    } finally {
+      this.eliminandoKeywordId.set(null);
+    }
+  }
+
+  alternarPdf(): void {
+    this.pdfAbierto.update((valor) => !valor);
+  }
+
+  /* ── Clasificación de mensajes de WhatsApp ─────────────────────────────── */
+
+  alternarClasificacion(): void {
+    this.clasificacionAbierta.update((valor) => !valor);
+  }
+
+  alCambiarGrupoClasificar(evento: Event): void {
+    this.grupoClasificar.set((evento.target as HTMLSelectElement).value);
+    this.resultadoClasificar.set(null);
+    this.mensajesGrupo.set([]);
+  }
+
+  async cargarMensajesGrupo(): Promise<void> {
+    const grupoId = this.grupoClasificar();
+    if (!grupoId) return;
+    this.cargandoMensajesGrupo.set(true);
+    this.errorClasificar.set(null);
+    try {
+      const respuesta = await this.extraccionServicio.listarMensajesWhatsapp({
+        grupoId,
+        limite: 100,
+        orden: 'desc',
+      });
+      this.mensajesGrupo.set(respuesta.mensajes);
+      this.resultadoClasificar.set(null);
+    } catch (error) {
+      const api = aErrorApi(error, 'No se pudieron cargar los mensajes del grupo.');
+      this.errorClasificar.set(api.message);
+    } finally {
+      this.cargandoMensajesGrupo.set(false);
+    }
+  }
+
+  async clasificarGrupo(): Promise<void> {
+    const mensajes = this.mensajesGrupo();
+    if (mensajes.length === 0 || this.clasificando()) return;
+    this.clasificando.set(true);
+    this.errorClasificar.set(null);
+    try {
+      const grupo = this.gruposDisponibles().find((g) => g.id === this.grupoClasificar());
+      const resultado = await this.extraccionServicio.clasificarMensajesWhatsapp({
+        grupo: { id: this.grupoClasificar(), nombre: grupo?.nombre ?? 'WhatsApp' },
+        mensajes: mensajes.map((mensaje) => ({
+          id: mensaje.id,
+          fecha: mensaje.fecha,
+          autor: mensaje.autor,
+          texto: mensaje.texto,
+        })),
+      });
+      this.resultadoClasificar.set(resultado);
+      this.categoriasRegistrar.set([]);
+    } catch (error) {
+      const api = aErrorApi(error, 'No se pudieron clasificar los mensajes.');
+      this.errorClasificar.set(api.message);
+    } finally {
+      this.clasificando.set(false);
+    }
+  }
+
+  estaCategoriaSeleccionada(categoria: CategoriaFuenteWhatsapp): boolean {
+    return this.categoriasRegistrar().includes(categoria);
+  }
+
+  alternarCategoriaRegistrar(categoria: CategoriaFuenteWhatsapp, evento: Event): void {
+    const marcado = (evento.target as HTMLInputElement).checked;
+    this.categoriasRegistrar.update((lista) =>
+      marcado
+        ? lista.includes(categoria)
+          ? lista
+          : [...lista, categoria]
+        : lista.filter((item) => item !== categoria),
+    );
+  }
+
+  async registrarCategoriasWhatsapp(): Promise<void> {
+    const categorias = this.categoriasRegistrar();
+    const mensajes = this.mensajesGrupo();
+    if (categorias.length === 0 || mensajes.length === 0 || this.registrandoFuentes()) return;
+    this.registrandoFuentes.set(true);
+    this.errorClasificar.set(null);
+    try {
+      const grupo = this.gruposDisponibles().find((g) => g.id === this.grupoClasificar());
+      const resultado = await this.extraccionServicio.clasificarMensajesWhatsapp({
+        grupo: { id: this.grupoClasificar(), nombre: grupo?.nombre ?? 'WhatsApp' },
+        mensajes: mensajes.map((mensaje) => ({
+          id: mensaje.id,
+          fecha: mensaje.fecha,
+          autor: mensaje.autor,
+          texto: mensaje.texto,
+        })),
+        registrarCategorias: categorias,
+      });
+      this.resultadoClasificar.set(resultado);
+      this.categoriasRegistrar.set([]);
+      const registradas = resultado.fuentesRegistradas.length;
+      const existentes = resultado.fuentesExistentes.length;
+      this.avisos.exito(
+        'Fuentes de WhatsApp registradas',
+        `${registradas} fuente(s) nueva(s)${existentes ? `, ${existentes} ya existente(s)` : ''}.`,
+      );
+    } catch (error) {
+      const api = aErrorApi(error, 'No se pudieron registrar las fuentes de WhatsApp.');
+      this.errorClasificar.set(api.message);
+    } finally {
+      this.registrandoFuentes.set(false);
+    }
+  }
+
+  /* ── Normativas: propuesta y ejecución de parsers ──────────────────────── */
+
+  alEscribirParserUrl(evento: Event): void {
+    this.parserUrl.set((evento.target as HTMLInputElement).value);
+  }
+
+  alEscribirHtmlPrueba(evento: Event): void {
+    this.htmlPrueba.set((evento.target as HTMLTextAreaElement).value);
+  }
+
+  alElegirFuenteNormativa(opcion: FuenteBuscadorOpcion): void {
+    const fuente = this.fuentes().find((item) => item.id === opcion.id) ?? null;
+    this.fuenteBuscadorNormativas.set(fuente);
+    if (/^https?:\/\//i.test(opcion.origen)) {
+      this.parserUrl.set(opcion.origen);
+    }
+  }
+
+  alQuitarFuenteNormativa(): void {
+    this.fuenteBuscadorNormativas.set(null);
+  }
+
+  porcentajeConfianza(valor: number): string {
+    return `${Math.round(valor * 100)}%`;
+  }
+
+  recortarTexto(valor: string | null | undefined, maximo: number): string {
+    const texto = (valor ?? '').trim();
+    return texto.length > maximo ? `${texto.slice(0, maximo)}…` : texto;
+  }
+
+  async proponerParsers(): Promise<void> {
+    const url = this.parserUrl().trim();
+    if (!url) {
+      this.errorParsers.set('Indique la URL de la fuente para proponer parsers.');
+      return;
+    }
+    if (this.proponiendoParsers()) return;
+    this.proponiendoParsers.set(true);
+    this.errorParsers.set(null);
+    try {
+      const { propuesta } = await this.extraccionServicio.proponerParsersNormativas(url, true);
+      this.propuestaParsers.set(propuesta);
+    } catch (error) {
+      const api = aErrorApi(error, 'No se pudieron proponer los parsers.');
+      this.errorParsers.set(api.message);
+    } finally {
+      this.proponiendoParsers.set(false);
+    }
+  }
+
+  async ejecutarParser(parser: ParserNormativa): Promise<void> {
+    if (!this.esAdmin()) {
+      this.avisos.error('Sin permiso', 'Sólo administración puede ejecutar los parsers.');
+      return;
+    }
+    if (this.parserEjecutandoId()) return;
+    this.parserEjecutandoId.set(parser.id);
+    this.errorEjecutarParser.set(null);
+    try {
+      const resultado = await this.extraccionServicio.ejecutarParserNormativas({
+        fuenteId: this.fuenteBuscadorNormativas()?.id ?? null,
+        url: parser.url || this.parserUrl().trim(),
+        parser: { id: parser.id, estrategia: parser.estrategia },
+        html: this.htmlPrueba().trim() || undefined,
+      });
+      this.resultadoEjecutarParser.set(resultado);
+      this.avisos.exito('Parser ejecutado', resultado.resultado.mensaje);
+      void this.cargarDatosExtractor();
+      void this.cargarFuentes();
+    } catch (error) {
+      const api = aErrorApi(error, 'No se pudo ejecutar el parser.');
+      this.errorEjecutarParser.set(api.message);
+    } finally {
+      this.parserEjecutandoId.set(null);
+    }
+  }
+
+  async registrarParserComoFuente(parser: ParserNormativa): Promise<void> {
+    if (!this.esAdmin()) {
+      this.avisos.error('Sin permiso', 'Sólo administración puede registrar fuentes.');
+      return;
+    }
+    const url = (parser.url || this.parserUrl().trim()).trim();
+    if (!url) {
+      this.errorEjecutarParser.set('Indique la URL de la fuente.');
+      return;
+    }
+    try {
+      const { fuente } = await this.servicio.crearFuente({
+        origen: url,
+        tipo: 'repositorio',
+        formatos: parser.estrategia === 'pdf' ? ['pdf'] : ['html', 'pdf'],
+        estado: 'activa',
+      });
+      this.fuentes.update((lista) => [...lista, fuente]);
+      this.avisos.exito('Fuente registrada', `${fuente.origen} · ${parser.nombre}`);
+    } catch (error) {
+      const api = aErrorApi(error, 'No se pudo registrar la fuente.');
+      this.errorEjecutarParser.set(api.message);
     }
   }
 }

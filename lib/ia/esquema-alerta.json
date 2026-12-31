@@ -1,0 +1,127 @@
+{
+  "name": "extraccion_alerta_temprana",
+  "strict": true,
+  "schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "titulo",
+      "fechaReporte",
+      "riesgo",
+      "prioridad",
+      "alcance",
+      "region",
+      "provincia",
+      "distrito",
+      "casoCode",
+      "situacionActual",
+      "hechosRecientes",
+      "descripcionRiesgo",
+      "actoresClave",
+      "demandasInmediatas",
+      "accionesSugeridas",
+      "camposInferidos",
+      "camposNoParseados",
+      "advertencias",
+      "confianza",
+      "fuentes"
+    ],
+    "properties": {
+      "titulo": { "type": ["string", "null"] },
+      "fechaReporte": { "type": ["string", "null"] },
+      "riesgo": {
+        "type": ["string", "null"],
+        "enum": ["Bajo", "Medio", "Alto", null]
+      },
+      "prioridad": {
+        "type": ["string", "null"],
+        "enum": [
+          "Crítica inmediata",
+          "Urgente",
+          "Temprana",
+          "Seguimiento",
+          null
+        ]
+      },
+      "alcance": {
+        "type": ["string", "null"],
+        "enum": ["Distrito", "Región", "Nacional", null]
+      },
+      "region": { "type": ["string", "null"] },
+      "provincia": { "type": ["string", "null"] },
+      "distrito": { "type": ["string", "null"] },
+      "casoCode": { "type": ["string", "null"] },
+      "situacionActual": { "type": ["string", "null"] },
+      "hechosRecientes": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["fecha", "descripcion"],
+          "properties": {
+            "fecha": { "type": ["string", "null"] },
+            "descripcion": { "type": "string" }
+          }
+        }
+      },
+      "descripcionRiesgo": { "type": ["string", "null"] },
+      "actoresClave": {
+        "type": "array",
+        "items": { "type": "string" }
+      },
+      "demandasInmediatas": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["organizacion", "demanda"],
+          "properties": {
+            "organizacion": { "type": ["string", "null"] },
+            "demanda": { "type": "string" }
+          }
+        }
+      },
+      "accionesSugeridas": {
+        "type": "array",
+        "items": { "type": "string" }
+      },
+      "camposInferidos": {
+        "type": "array",
+        "items": { "type": "string" }
+      },
+      "camposNoParseados": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["texto", "campo_sugerido", "motivo"],
+          "properties": {
+            "texto": { "type": "string" },
+            "campo_sugerido": { "type": ["string", "null"] },
+            "motivo": { "type": "string" }
+          }
+        }
+      },
+      "advertencias": {
+        "type": "array",
+        "items": { "type": "string" }
+      },
+      "confianza": {
+        "type": "string",
+        "enum": ["alta", "media", "baja"]
+      },
+      "fuentes": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["texto", "campo"],
+          "properties": {
+            "texto": { "type": "string" },
+            "campo": { "type": ["string", "null"] }
+          }
+        }
+      }
+    }
+  }
+}

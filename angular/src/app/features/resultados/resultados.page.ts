@@ -53,25 +53,34 @@ import { ResultadosService } from './resultados.service';
 
 type Pestana = 'ayuda_memoria' | 'relatoria' | 'reporte_actividad' | 'acta';
 
-const PESTANAS: readonly { codigo: Pestana; etiqueta: string; descripcion: string }[] = [
+const PESTANAS: readonly {
+  codigo: Pestana;
+  etiqueta: string;
+  uso: string;
+  descripcion: string;
+}[] = [
   {
     codigo: 'ayuda_memoria',
     etiqueta: 'Ayudas memoria',
+    uso: 'Resumen ejecutivo',
     descripcion: 'Ayudas memoria organizadas por caso, con la fecha de la reunión.',
   },
   {
     codigo: 'relatoria',
     etiqueta: 'Relatorías',
+    uso: 'Registro de intervenciones',
     descripcion: 'Relatoría de la reunión con el registro de intervenciones.',
   },
   {
     codigo: 'reporte_actividad',
     etiqueta: 'Reportes de Actividad',
+    uso: 'Seguimiento rápido',
     descripcion: 'Reporte rápido después de una reunión',
   },
   {
     codigo: 'acta',
     etiqueta: 'Actas',
+    uso: 'Reuniones de diálogo',
     descripcion:
       'Actas de acuerdo de las reuniones de diálogo, incluidas las que elaboran otras oficinas.',
   },
@@ -113,7 +122,25 @@ const PESTANAS: readonly { codigo: Pestana; etiqueta: string; descripcion: strin
               <app-icono nombre="documentos" [tamano]="14" />
               Nuevo producto
             </button>
+            <button
+              type="button"
+              class="button-secondary"
+              disabled
+              title="Próximamente"
+              aria-disabled="true"
+            >
+              <app-icono nombre="documentos" [tamano]="14" />
+              Transcribir audio (IA)
+            </button>
           }
+          <a
+            class="button-secondary"
+            routerLink="/productos/redaccion"
+            title="Generar un borrador con IA a partir de una transcripción"
+          >
+            <app-icono nombre="documentos" [tamano]="14" />
+            Redactar con IA
+          </a>
           <button
             type="button"
             class="button-secondary"
@@ -133,6 +160,42 @@ const PESTANAS: readonly { codigo: Pestana; etiqueta: string; descripcion: strin
           <a class="button-secondary" routerLink="/documentos">Ver todos los documentos</a>
         </div>
       </header>
+
+      <section class="salidas-usos" aria-labelledby="salidas-usos-titulo">
+        <div class="salidas-usos-cabecera">
+          <h2 id="salidas-usos-titulo">Salidas por caso de uso</h2>
+          <p class="salidas-usos-ayuda">
+            Elija el tipo de producto para ver sus registros o redactar un borrador con IA.
+          </p>
+        </div>
+        <div class="salidas-usos-grid">
+          @for (pestana of pestanas; track pestana.codigo) {
+            <article
+              class="salida-uso"
+              [class.salida-uso--activa]="activa() === pestana.codigo"
+            >
+              <button
+                type="button"
+                class="salida-uso-cuerpo"
+                [attr.aria-pressed]="activa() === pestana.codigo"
+                (click)="cambiar(pestana.codigo)"
+              >
+                <span class="salida-uso-uso">{{ pestana.uso }}</span>
+                <span class="salida-uso-etiqueta">{{ pestana.etiqueta }}</span>
+                <small>{{ pestana.descripcion }}</small>
+              </button>
+              <a
+                class="salida-uso-ia"
+                routerLink="/productos/redaccion"
+                [queryParams]="{ tipo: pestana.codigo }"
+                title="Redactar un borrador con IA"
+              >
+                Redactar con IA
+              </a>
+            </article>
+          }
+        </div>
+      </section>
 
       <div class="filter-bar filter-bar-wrap">
         <label class="search-field">
@@ -388,6 +451,100 @@ const PESTANAS: readonly { codigo: Pestana; etiqueta: string; descripcion: strin
 
     .surface.panel {
       padding: 17px;
+    }
+
+    .salidas-usos {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .salidas-usos-cabecera {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 8px 14px;
+    }
+
+    .salidas-usos-cabecera h2 {
+      margin: 0;
+      color: var(--ink-2);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .salidas-usos-ayuda {
+      margin: 0;
+      color: var(--muted);
+      font-size: 12.5px;
+    }
+
+    .salidas-usos-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+
+    .salida-uso {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--paper);
+    }
+
+    .salida-uso--activa {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 1px var(--blue);
+    }
+
+    .salida-uso-cuerpo {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+      padding: 0;
+      border: 0;
+      background: none;
+      color: var(--ink);
+      text-align: left;
+      cursor: pointer;
+      font: inherit;
+    }
+
+    .salida-uso-uso {
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .salida-uso-etiqueta {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .salida-uso-cuerpo small {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .salida-uso-ia {
+      align-self: flex-start;
+      color: var(--blue);
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .salida-uso-ia:hover {
+      text-decoration: underline;
     }
 
     /* Leyenda del flujo: mismo recorrido que la ficha, visible también arriba. */

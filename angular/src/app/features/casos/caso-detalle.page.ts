@@ -56,8 +56,7 @@ import {
   type HitoCasoConResponsable,
 } from '../compromisos/compromiso.mapeo';
 import { CompromisoPanelComponent } from '../compromisos/compromiso-panel.component';
-import { EtlProcesarModalComponent } from '../etl/etl-procesar-modal.component';
-import type { PuntoProcesar } from '../etl/etl.procesar';
+
 import {
   claseVigencia,
   fechaTexto as fechaTextoMesa,
@@ -98,7 +97,10 @@ import {
   OpcionTipoHecho,
   aTiposHecho,
 } from './evento-panel.component';
-import { ExtraccionIaComponent } from './extraccion-ia.component';
+import {
+  ExtraccionIaComponent,
+  type SeccionesCasoAplicadas,
+} from './extraccion-ia.component';
 import {
   type CasoActorFila,
   type CasoActoresCaso,
@@ -994,7 +996,6 @@ function borradorAccionPlanVacio(): BorradorAccionPlan {
     BotonAccionComponent,
     ExtraccionIaComponent,
     CompromisoPanelComponent,
-    EtlProcesarModalComponent,
   ],
   templateUrl: './caso-detalle.page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -3558,7 +3559,6 @@ export class CasoDetallePage {
   }
 
   abrirExtraccion(): void {
-    if ((this.ficha()?.documentos.length ?? 0) === 0) return;
     this.panelExtraccionAbierto.set(true);
   }
 
@@ -3566,16 +3566,96 @@ export class CasoDetallePage {
     this.panelExtraccionAbierto.set(false);
   }
 
-  /** Procesamiento ETL desde la ficha del caso (cronología o riesgo). */
-  readonly procesarPunto = signal<PuntoProcesar | null>(null);
 
-  abrirProcesar(punto: PuntoProcesar): void {
-    if (!this.puedeModificar()) return;
-    this.procesarPunto.set(punto);
-  }
+  /**
+   * Aplica a la ficha las secciones revisadas del procesador de documento con
+   * IA. Los actores ya se vincularon en el componente (alta o vínculo directo);
+   * aquí se actualizan los campos del caso y se crean cronología, demandas y
+   * compromisos. Es best-effort: informa los fallos sin perder lo aplicado.
+   */
+  async aplicarSeccionesIa(secciones: SeccionesCasoAplicadas): Promise<void> {
+    const codigo = this.codigo();
+    if (!codigo) return;
+    this.errorCampo.set(null);
+    this.avisoCampo.set(null);
 
-  cerrarProcesar(): void {
-    this.procesarPunto.set(null);
+    const tareas: Promise<unknown>[] = [];
+    const cuerpoCaso: Record<string, unknown> = {};
+    if (secciones.documento?.titulo) cuerpoCaso['titulo'] = secciones.documento.titulo;
+    if (secciones.documento?.fecha) cuerpoCaso['fechaInicio'] = secciones.documento.fecha;
+    if (secciones.riesgo?.resumen) cuerpoCaso['resumen'] = secciones.riesgo.resumen;
+    const descripcion = secciones.riesgo?.descripcionRiesgo ?? secciones.riesgo?.resumen;
+    if (descripcion) cuerpoCaso['descripcionRiesgo'] = descripcion;
+    if (secciones.riesgo?.nivel) cuerpoCaso['riesgo'] = secciones.riesgo.nivel;
+
+    if (Object.keys(cuerpoCaso).length > 0) {
+      tareas.push(
+        firstValueFrom(
+          this.http.patch<unknown>(
+            urlApi(`/v1/cases/${encodeURIComponent(codigo)}`),
+            cuerpoCaso,
+          ),
+        ),
+      );
+    }
+
+    for (const hecho of secciones.cronologia) {
+      const body: Record<string, unknown> = { descripcion: hecho.descripcion };
+      if (hecho.fecha) body['fecha'] = hecho.fecha;
+      tareas.push(
+        firstValueFrom(
+          this.http.post<unknown>(
+            urlApi(`/v1/cases/${encodeURIComponent(codigo)}/events`),
+            body,
+          ),
+        ),
+      );
+    }
+
+    for (const demanda of secciones.demandas) {
+      const body: Record<string, unknown> = {
+        casoCode: codigo,
+        descripcion: demanda.descripcion,
+      };
+      if (demanda.tematica) body['tematica'] = demanda.tematica;
+      tareas.push(
+        firstValueFrom(this.http.post<unknown>(urlApi('/v1/demandas'), body)),
+      );
+    }
+
+    for (const compromiso of secciones.compromisos) {
+      const body: Record<string, unknown> = {
+        casoCode: codigo,
+        accion: compromiso.accion,
+        tipo: 'Actividad',
+      };
+      if (compromiso.fechaVencimiento) {
+        body['fechaVencimiento'] = compromiso.fechaVencimiento;
+      }
+      tareas.push(
+        firstValueFrom(this.http.post<unknown>(urlApi('/v1/commitments'), body)),
+      );
+    }
+
+    if (tareas.length === 0) {
+      this.avisoCampo.set('No había secciones para aplicar.');
+      return;
+    }
+
+    const resultados = await Promise.allSettled(tareas);
+    const fallos = resultados.filter(
+      (resultado): resultado is PromiseRejectedResult => resultado.status === 'rejected',
+    );
+    if (fallos.length > 0) {
+      const primero = fallos[0]?.reason;
+      this.errorCampo.set(
+        `Algunas secciones no se pudieron guardar (${fallos.length}): ${aErrorApi(primero).message}`,
+      );
+    } else {
+      this.avisoCampo.set('Secciones del procesamiento IA aplicadas a la ficha.');
+    }
+    this.panelExtraccionAbierto.set(false);
+    this.recargar();
   }
 
   readonly actorADesvincular = signal<string | null>(null);

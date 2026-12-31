@@ -14,10 +14,7 @@
           Configuración ETL
         </a>
       }
-      <a class="button-secondary" routerLink="/entrada/procesar">
-        <app-icono nombre="documentos" [tamano]="14" />
-        Procesar documentos
-      </a>
+
     </div>
   </header>
 
@@ -342,6 +339,416 @@
           </div>
         }
       </article>
+
+      <article class="surface extractor-card" aria-labelledby="titulo-mensajes-extraccion">
+        <div class="extractor-card-head">
+          <div>
+            <h2 id="titulo-mensajes-extraccion" class="extractor-card-title">
+              <app-icono nombre="bandeja" [tamano]="16" />
+              Mensajes, correo y accesos
+            </h2>
+            <p class="extractor-card-sub">
+              Importe mensajes de WhatsApp y correos de Gmail, gestione las keywords por ámbito y
+              configure los accesos de WAHA y Gmail. Los correos son la fuente de las normativas.
+            </p>
+          </div>
+          <button
+            type="button"
+            class="button-secondary"
+            [attr.aria-expanded]="mensajesAbierto()"
+            (click)="alternarMensajes()"
+          >
+            {{ mensajesAbierto() ? 'Ocultar' : 'Abrir mensajes y accesos' }}
+          </button>
+        </div>
+
+        @if (mensajesAbierto()) {
+          @if (!puedeExtraer()) {
+            <div class="empty-state">
+              <strong>Sin permiso para la extracción de mensajes</strong>
+              <p>Su rol no permite importar mensajes ni gestionar keywords.</p>
+            </div>
+          } @else {
+            @if (errorExtraccionConfig(); as error) {
+              <div class="extractor-acciones-fila">
+                <p class="form-error" role="alert">{{ error }}</p>
+                <button type="button" class="button-secondary" (click)="cargarExtraccion()">
+                  Reintentar
+                </button>
+              </div>
+            }
+
+            <div class="extractor-merge-grid">
+              <article class="extractor-subcard" aria-labelledby="extraccion-whatsapp-titulo">
+                <div class="extractor-card-head">
+                  <h3 id="extraccion-whatsapp-titulo" class="extractor-subtitle">
+                    <app-icono nombre="whatsapp" [tamano]="15" />
+                    WhatsApp
+                  </h3>
+                  @if (cargandoExtraccionConfig()) {
+                    <span class="extractor-badge">Cargando…</span>
+                  } @else {
+                    <span
+                      [class]="
+                        whatsappConfiguradoExtraccion()
+                          ? 'extractor-badge ok'
+                          : 'extractor-badge bad'
+                      "
+                    >
+                      {{ whatsappConfiguradoExtraccion() ? 'Configurado' : 'No configurado' }}
+                    </span>
+                  }
+                </div>
+                <dl class="extractor-datos">
+                  <dt>Origen</dt>
+                  <dd>{{ origenWhatsappExtraccion() }}</dd>
+                  <dt>Faltantes</dt>
+                  <dd>{{ faltantesWhatsappExtraccion() }}</dd>
+                </dl>
+                <div class="extractor-acciones-fila">
+                  @if (esAdmin()) {
+                    <button
+                      type="button"
+                      class="button-secondary"
+                      (click)="abrirConfigExtraccion()"
+                    >
+                      <app-icono nombre="ajustes" [tamano]="14" />
+                      Configurar accesos
+                    </button>
+                  }
+                  <button
+                    type="button"
+                    class="button-secondary"
+                    (click)="abrirImportarExtraccion('whatsapp')"
+                  >
+                    <app-icono nombre="whatsapp" [tamano]="14" />
+                    Importar WhatsApp
+                  </button>
+                </div>
+              </article>
+
+              <article class="extractor-subcard" aria-labelledby="extraccion-correo-titulo">
+                <div class="extractor-card-head">
+                  <h3 id="extraccion-correo-titulo" class="extractor-subtitle">
+                    <app-icono nombre="correo" [tamano]="15" />
+                    Correo
+                  </h3>
+                  @if (cargandoExtraccionConfig()) {
+                    <span class="extractor-badge">Cargando…</span>
+                  } @else {
+                    <span
+                      [class]="
+                        correoConfiguradoExtraccion()
+                          ? 'extractor-badge ok'
+                          : 'extractor-badge bad'
+                      "
+                    >
+                      {{ correoConfiguradoExtraccion() ? 'Configurado' : 'No configurado' }}
+                    </span>
+                  }
+                </div>
+                <dl class="extractor-datos">
+                  <dt>Origen</dt>
+                  <dd>{{ origenCorreoExtraccion() }}</dd>
+                  <dt>Faltantes</dt>
+                  <dd>{{ faltantesCorreoExtraccion() }}</dd>
+                </dl>
+                <p class="extractor-dato-detalle">
+                  Las normativas llegan por correo (etiquetas de Gmail) y se revisan en el panel
+                  de propuestas.
+                </p>
+                <div class="extractor-acciones-fila">
+                  @if (esAdmin()) {
+                    <button
+                      type="button"
+                      class="button-secondary"
+                      (click)="abrirConfigExtraccion()"
+                    >
+                      <app-icono nombre="ajustes" [tamano]="14" />
+                      Configurar accesos
+                    </button>
+                  }
+                  <button
+                    type="button"
+                    class="button-secondary"
+                    (click)="abrirImportarExtraccion('correo')"
+                  >
+                    <app-icono nombre="correo" [tamano]="14" />
+                    Importar correos
+                  </button>
+                </div>
+              </article>
+            </div>
+
+            @if (errorKeywords(); as error) {
+              <p class="form-error" role="alert">{{ error }}</p>
+            }
+
+            <div class="extractor-merge-grid">
+              <div class="extractor-subcard">
+                <h3 class="extractor-subtitle">Keywords de WhatsApp</h3>
+                <form
+                  class="extractor-acciones-fila"
+                  (submit)="alEnviarKeywordExtraccion('whatsapp', $event)"
+                >
+                  <input
+                    class="form-input"
+                    type="text"
+                    maxlength="80"
+                    placeholder="Ej. sequía"
+                    aria-label="Agregar keyword de WhatsApp"
+                    [value]="nuevoTerminoWhatsapp()"
+                    (input)="alEscribirTerminoExtraccion('whatsapp', $event)"
+                  />
+                  <button
+                    type="submit"
+                    class="button-primary"
+                    [disabled]="!puedeAgregarWhatsapp()"
+                  >
+                    {{ agregandoWhatsapp() ? 'Agregando…' : 'Agregar' }}
+                  </button>
+                </form>
+                @if (cargandoKeywords()) {
+                  <p class="extractor-vacio" role="status">Cargando keywords…</p>
+                } @else if (keywordsWhatsapp().length === 0) {
+                  <p class="extractor-vacio">Aún no hay keywords guardadas para WhatsApp.</p>
+                } @else {
+                  <div class="extractor-chips">
+                    @for (keyword of keywordsWhatsapp(); track keyword.id) {
+                      <span class="extractor-chip">
+                        {{ keyword.termino }}
+                        <button
+                          type="button"
+                          class="extractor-chip-quitar"
+                          [disabled]="eliminandoKeywordId() === keyword.id"
+                          [attr.aria-label]="'Eliminar keyword ' + keyword.termino"
+                          (click)="eliminarKeywordExtraccion('whatsapp', keyword)"
+                        >
+                          ×
+                        </button>
+                      </span>
+                    }
+                  </div>
+                }
+              </div>
+
+              <div class="extractor-subcard">
+                <h3 class="extractor-subtitle">Keywords de correo</h3>
+                <form
+                  class="extractor-acciones-fila"
+                  (submit)="alEnviarKeywordExtraccion('correo', $event)"
+                >
+                  <input
+                    class="form-input"
+                    type="text"
+                    maxlength="80"
+                    placeholder="Ej. sequía"
+                    aria-label="Agregar keyword de correo"
+                    [value]="nuevoTerminoCorreo()"
+                    (input)="alEscribirTerminoExtraccion('correo', $event)"
+                  />
+                  <button
+                    type="submit"
+                    class="button-primary"
+                    [disabled]="!puedeAgregarCorreo()"
+                  >
+                    {{ agregandoCorreo() ? 'Agregando…' : 'Agregar' }}
+                  </button>
+                </form>
+                @if (cargandoKeywords()) {
+                  <p class="extractor-vacio" role="status">Cargando keywords…</p>
+                } @else if (keywordsCorreo().length === 0) {
+                  <p class="extractor-vacio">Aún no hay keywords guardadas para correo.</p>
+                } @else {
+                  <div class="extractor-chips">
+                    @for (keyword of keywordsCorreo(); track keyword.id) {
+                      <span class="extractor-chip">
+                        {{ keyword.termino }}
+                        <button
+                          type="button"
+                          class="extractor-chip-quitar"
+                          [disabled]="eliminandoKeywordId() === keyword.id"
+                          [attr.aria-label]="'Eliminar keyword ' + keyword.termino"
+                          (click)="eliminarKeywordExtraccion('correo', keyword)"
+                        >
+                          ×
+                        </button>
+                      </span>
+                    }
+                  </div>
+                }
+              </div>
+            </div>
+          }
+        }
+      </article>
+
+      <article class="surface extractor-card" aria-labelledby="titulo-clasificar-whatsapp">
+        <div class="extractor-card-head">
+          <div>
+            <h2 id="titulo-clasificar-whatsapp" class="extractor-card-title">
+              <app-icono nombre="whatsapp" [tamano]="16" />
+              Clasificar mensajes en fuentes
+            </h2>
+            <p class="extractor-card-sub">
+              Clasifique los mensajes de un grupo en categorías de fuente (noticias, enlaces,
+              alertas, convocatorias) y regístrelas en <code>core.fuente_autorizada</code>.
+            </p>
+          </div>
+          <button
+            type="button"
+            class="button-secondary"
+            [attr.aria-expanded]="clasificacionAbierta()"
+            (click)="alternarClasificacion()"
+          >
+            {{ clasificacionAbierta() ? 'Ocultar' : 'Abrir clasificación' }}
+          </button>
+        </div>
+
+        @if (clasificacionAbierta()) {
+          @if (!puedeEditar()) {
+            <p class="extractor-vacio">Su rol no permite clasificar mensajes.</p>
+          } @else {
+            <div class="extractor-acciones-fila">
+              <label class="extractor-avanzado-campo">
+                Grupo de WhatsApp
+                <select
+                  class="form-select"
+                  aria-label="Grupo de WhatsApp a clasificar"
+                  [value]="grupoClasificar()"
+                  (change)="alCambiarGrupoClasificar($event)"
+                >
+                  <option value="">Elija un grupo</option>
+                  @for (grupo of gruposDisponibles(); track grupo.id) {
+                    <option [value]="grupo.id">{{ grupo.nombre }}</option>
+                  }
+                </select>
+              </label>
+              <button
+                type="button"
+                class="button-secondary"
+                [disabled]="!grupoClasificar() || cargandoMensajesGrupo()"
+                (click)="cargarMensajesGrupo()"
+              >
+                {{ cargandoMensajesGrupo() ? 'Cargando…' : 'Cargar mensajes' }}
+              </button>
+              <button
+                type="button"
+                class="button-primary"
+                [disabled]="mensajesGrupo().length === 0 || clasificando()"
+                (click)="clasificarGrupo()"
+              >
+                {{ clasificando() ? 'Clasificando…' : 'Clasificar mensajes' }}
+              </button>
+            </div>
+
+            @if (errorClasificar(); as error) {
+              <p class="form-error" role="alert">{{ error }}</p>
+            }
+
+            @if (resultadoClasificar(); as resultado) {
+              <div class="extractor-subcard">
+                <h3 class="extractor-subtitle">Categorías de fuente</h3>
+                <div class="extractor-chips">
+                  @for (categoria of categoriasWhatsapp; track categoria.valor) {
+                    <label class="extractor-check">
+                      <input
+                        type="checkbox"
+                        [checked]="estaCategoriaSeleccionada(categoria.valor)"
+                        [disabled]="!esAdmin() || conteoPorCategoria()[categoria.valor] === 0"
+                        (change)="alternarCategoriaRegistrar(categoria.valor, $event)"
+                      />
+                      {{ categoria.etiqueta }} ({{ conteoPorCategoria()[categoria.valor] }})
+                    </label>
+                  }
+                </div>
+                <div class="extractor-acciones-fila">
+                  <button
+                    type="button"
+                    class="button-primary"
+                    [disabled]="
+                      !esAdmin() ||
+                      categoriasRegistrar().length === 0 ||
+                      registrandoFuentes()
+                    "
+                    (click)="registrarCategoriasWhatsapp()"
+                  >
+                    {{ registrandoFuentes() ? 'Registrando…' : 'Registrar en fuentes' }}
+                  </button>
+                  @if (!esAdmin()) {
+                    <span class="extractor-dato-meta">Sólo administración registra fuentes.</span>
+                  }
+                </div>
+                @if (resultado.fuentesRegistradas.length > 0 || resultado.fuentesExistentes.length > 0) {
+                  <ul class="extractor-fuentes-lista">
+                    @for (fuente of resultado.fuentesRegistradas; track fuente.id) {
+                      <li>
+                        <strong>{{ fuente.origen }}</strong>
+                        <span class="extractor-badge ok">Registrada</span>
+                      </li>
+                    }
+                    @for (existente of resultado.fuentesExistentes; track existente) {
+                      <li>
+                        <strong>{{ existente }}</strong>
+                        <span class="extractor-badge nodata">Ya existía</span>
+                      </li>
+                    }
+                  </ul>
+                }
+              </div>
+
+              <div class="extractor-subcard">
+                <h3 class="extractor-subtitle">Mensajes clasificados</h3>
+                <ul class="extractor-fuentes-lista">
+                  @for (mensaje of mensajesGrupo(); track mensaje.id) {
+                    @if (clasificacionesPorId().get(mensaje.id); as clasificacion) {
+                      <li>
+                        <strong>{{ clasificacion.categoria }}</strong>
+                        <span class="extractor-badge nodata">
+                          {{ porcentajeConfianza(clasificacion.confianza) }}
+                        </span>
+                        <span>{{ mensaje.autor || 'Anónimo' }} · {{ formatearFechaHora(mensaje.fecha) }}</span>
+                        <span class="extractor-dato-detalle">{{ recortarTexto(mensaje.texto, 180) }}</span>
+                      </li>
+                    }
+                  }
+                </ul>
+              </div>
+            }
+          }
+        }
+      </article>
+
+      <article class="surface extractor-card" aria-labelledby="titulo-compromisos-pdf">
+        <div class="extractor-card-head">
+          <div>
+            <h2 id="titulo-compromisos-pdf" class="extractor-card-title">
+              <app-icono nombre="documentos" [tamano]="16" />
+              Compromisos desde PDFs
+            </h2>
+            <p class="extractor-card-sub">
+              Extracción masiva con IA de compromisos, acciones sensibles y multisectoriales
+              desde PDFs o texto pegado.
+            </p>
+          </div>
+          <button
+            type="button"
+            class="button-secondary"
+            [attr.aria-expanded]="pdfAbierto()"
+            (click)="alternarPdf()"
+          >
+            {{ pdfAbierto() ? 'Ocultar' : 'Abrir extracción de PDFs' }}
+          </button>
+        </div>
+
+        @if (pdfAbierto()) {
+          <app-compromisos-pdf
+            claseInicial="compromiso"
+            [puedeGenerar]="puedeGenerarIa()"
+            [puedeAplicar]="puedeAplicarIa()"
+          />
+        }
+      </article>
     </section>
   } @else {
     <section
@@ -402,10 +809,7 @@
             <app-icono nombre="reloj-mas" [tamano]="14" />
             Ejecutar ahora
           </button>
-          <a class="button-secondary" routerLink="/entrada/procesar">
-            <app-icono nombre="documentos" [tamano]="14" />
-            Procesar documentos
-          </a>
+
         </div>
 
         <section class="extractor-fuentes" aria-labelledby="titulo-fuentes-rss">
@@ -432,6 +836,137 @@
                 </li>
               }
             </ul>
+          }
+        </section>
+
+        <section class="extractor-fuentes" aria-labelledby="titulo-parsers-normativas">
+          <h3 id="titulo-parsers-normativas" class="extractor-subtitle">
+            Parsers por URL y registro de fuentes
+          </h3>
+          <p class="extractor-dato-detalle">
+            Pida a la IA (si está configurada) o aplique reglas deterministas para proponer
+            distintos parsers para una URL. Cada parser se puede probar y registrar como fuente
+            autorizada; el control de calidad (0 distritos, discrepancia de conteo, OCR) y la
+            reconciliación se conservan en la propuesta.
+          </p>
+
+          <div class="extractor-form-grid">
+            <label class="extractor-avanzado-campo">
+              URL de la fuente
+              <input
+                class="form-input"
+                type="url"
+                placeholder="https://www.elperuano.pe/…"
+                [value]="parserUrl()"
+                (input)="alEscribirParserUrl($event)"
+              />
+            </label>
+            <label class="extractor-avanzado-campo">
+              HTML de prueba (opcional)
+              <textarea
+                class="form-textarea"
+                rows="2"
+                placeholder="Pegue el HTML para probar el parser sin descargar la URL"
+                [value]="htmlPrueba()"
+                (input)="alEscribirHtmlPrueba($event)"
+              ></textarea>
+            </label>
+          </div>
+
+          <app-fuente-buscador
+            etiqueta="Fuente autorizada para ejecutar"
+            placeholder="Buscar fuente registrada…"
+            [seleccionada]="fuenteBuscadorNormativas()"
+            (fuenteElegida)="alElegirFuenteNormativa($event)"
+            (fuenteQuitada)="alQuitarFuenteNormativa()"
+          />
+
+          <div class="extractor-acciones">
+            <button
+              type="button"
+              class="button-primary"
+              [disabled]="proponiendoParsers() || !parserUrl().trim()"
+              (click)="proponerParsers()"
+            >
+              <app-icono nombre="reloj-mas" [tamano]="14" />
+              {{ proponiendoParsers() ? 'Proponiendo…' : 'Probar parsers con IA' }}
+            </button>
+          </div>
+
+          @if (errorParsers(); as error) {
+            <p class="form-error" role="alert">{{ error }}</p>
+          }
+
+          @if (propuestaParsers(); as propuesta) {
+            <p class="extractor-dato-meta">
+              Propuesta {{ propuesta.origen === 'ia' ? 'de IA' : 'determinista' }} para
+              <code>{{ propuesta.url }}</code>
+            </p>
+            @if (propuesta.notas.length > 0) {
+              <ul class="extractor-fuentes-lista">
+                @for (nota of propuesta.notas; track nota) {
+                  <li>{{ nota }}</li>
+                }
+              </ul>
+            }
+            <ul class="extractor-fuentes-lista">
+              @for (parser of propuesta.parsers; track parser.id) {
+                <li class="extractor-parser">
+                  <strong>{{ parser.nombre }}</strong>
+                  <span class="extractor-badge nodata">{{ parser.estrategia }}</span>
+                  <span class="extractor-badge">
+                    confianza {{ porcentajeConfianza(parser.confianza) }}
+                  </span>
+                  <span class="extractor-dato-detalle">{{ parser.descripcion }}</span>
+                  <div class="extractor-acciones-fila">
+                    <button
+                      type="button"
+                      class="button-secondary"
+                      [disabled]="!esAdmin() || parserEjecutandoId() === parser.id"
+                      [attr.title]="
+                        !esAdmin()
+                          ? 'Sólo administración puede ejecutar los parsers.'
+                          : null
+                      "
+                      (click)="ejecutarParser(parser)"
+                    >
+                      {{ parserEjecutandoId() === parser.id ? 'Ejecutando…' : 'Probar parser' }}
+                    </button>
+                    <button
+                      type="button"
+                      class="button-secondary"
+                      [disabled]="!esAdmin()"
+                      [attr.title]="
+                        !esAdmin()
+                          ? 'Sólo administración puede registrar fuentes.'
+                          : null
+                      "
+                      (click)="registrarParserComoFuente(parser)"
+                    >
+                      Registrar fuente
+                    </button>
+                  </div>
+                </li>
+              }
+            </ul>
+          }
+
+          @if (errorEjecutarParser(); as error) {
+            <p class="form-error" role="alert">{{ error }}</p>
+          }
+
+          @if (resultadoEjecutarParser(); as resultado) {
+            <div class="extractor-resultado" role="status">
+              <strong>Resultado del parser</strong>
+              <p>{{ resultado.resultado.mensaje }}</p>
+              <p class="extractor-dato-meta">
+                Corrida {{ resultado.corrida.id }} · {{ resultado.corrida.propuestas }}
+                propuesta(s) · {{ resultado.resultado.distritos }} distrito(s)
+                @if (resultado.resultado.requiereRevision) {
+                  · requiere revisión
+                }
+              </p>
+            </div>
           }
         </section>
       </article>
@@ -740,5 +1275,23 @@
         (cerrado)="cerrarRevision()"
       />
     }
+  }
+
+  @if (ambitoModalExtraccion(); as ambito) {
+    <app-extraccion-importar-modal
+      [ambito]="ambito"
+      [configurado]="ambito === 'whatsapp' ? whatsappConfiguradoExtraccion() : correoConfiguradoExtraccion()"
+      [esAdmin]="esAdmin()"
+      (cerrar)="cerrarModalExtraccion()"
+      (abrirConfig)="alPedirConfigDesdeImportar()"
+    />
+  }
+
+  @if (modalExtraccion() === 'config') {
+    <app-extraccion-config-modal
+      [config]="extraccionConfig()"
+      (cerrar)="cerrarModalExtraccion()"
+      (guardado)="alGuardarConfigExtraccion($event)"
+    />
   }
 </section>

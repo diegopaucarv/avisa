@@ -27,7 +27,19 @@ export async function GET(request: Request) {
       (client) => listarAsistenciaActor(client, actor),
     );
 
-    return jsonOk({ eventos, total: eventos.length });
+    const asistidas = eventos.filter((evento) => evento.asistio).length;
+    return jsonOk({
+      eventos,
+      sesiones: eventos,
+      total: eventos.length,
+      asistidas,
+      noAsistidas: eventos.length - asistidas,
+      resumen: {
+        total: eventos.length,
+        asistidas,
+        noAsistidas: eventos.length - asistidas,
+      },
+    });
   } catch (error) {
     return jsonError(error);
   }

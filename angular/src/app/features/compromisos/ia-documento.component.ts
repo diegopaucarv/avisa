@@ -23,11 +23,16 @@ import {
   type Documento,
   type ExtraccionDocumento,
 } from '../documentos/documento.mapeo';
+import { CamposFaltantesComponent } from '../seguimiento/campos-faltantes.component';
+import { CamposNoParseadosComponent } from '../seguimiento/campos-no-parseados.component';
 import { DiffViewComponent } from '../seguimiento/diff-view.component';
 import {
   climaSocialDe,
   etiquetaCampo as etiquetaCampoDe,
   madurezProbatoriaDe,
+  type CampoFaltante,
+  type CampoNoParseado,
+  type IaExtraccionAlta,
   politicaFuenteDe,
   claseDe,
   type ClaseCompromiso,
@@ -62,6 +67,12 @@ type EstadoCampo = 'pendiente' | 'aceptado' | 'editado' | 'rechazado';
 
 type ModoZona = 'inicial' | 'buscar' | 'pegar' | 'documento' | 'texto';
 
+export type AplicadoAltaDocumentoIa = {
+  extraccionId: string;
+  camposAprobados: string[];
+  valores: Record<string, string>;
+};
+
 /**
  * Zona de IA con documento o texto, previa a la sección «Detalle».
  *
@@ -74,7 +85,12 @@ type ModoZona = 'inicial' | 'buscar' | 'pegar' | 'documento' | 'texto';
  */
 @Component({
   selector: 'app-ia-documento',
-  imports: [RouterLink, DiffViewComponent],
+  imports: [
+    RouterLink,
+    DiffViewComponent,
+    CamposFaltantesComponent,
+    CamposNoParseadosComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div
@@ -264,7 +280,9 @@ type ModoZona = 'inicial' | 'buscar' | 'pegar' | 'documento' | 'texto';
           <div class="ia-doc-cambios">
             <header class="ia-doc-cambios-cabecera">
               <div>
-                <strong>Cambios propuestos</strong>
+                <strong>
+                  {{ modoIa() === 'alta' ? 'Propuestas para el alta' : 'Cambios propuestos' }}
+                </strong>
                 <span class="ia-doc-modelo">{{ actual.modelo || 'determinista' }}</span>
               </div>
               <div class="ia-doc-cambios-acciones">
@@ -363,6 +381,19 @@ type ModoZona = 'inicial' | 'buscar' | 'pegar' | 'documento' | 'texto';
               </article>
             }
 
+            @if (modoIa() === 'alta') {
+              <app-campos-faltantes
+                [faltantes]="faltantes()"
+                [camposInferidos]="camposInferidos()"
+              />
+              <app-campos-no-parseados
+                [campos]="camposNoParseados()"
+                [advertencias]="advertencias()"
+                (usarComoNota)="notaAgregada.emit($event)"
+                (mapearCampo)="campoMapeado.emit($event)"
+              />
+            }
+
             <div class="ia-doc-aplicar">
               <button
                 type="button"
@@ -370,7 +401,13 @@ type ModoZona = 'inicial' | 'buscar' | 'pegar' | 'documento' | 'texto';
                 [disabled]="aplicando() || soloLectura() || !puedeAplicar() || !hayAprobados()"
                 (click)="aplicar()"
               >
-                {{ aplicando() ? 'Aplicando…' : 'Aplicar cambios aprobados' }}
+                {{
+                  aplicando()
+                    ? 'Aplicando…'
+                    : modoIa() === 'alta'
+                      ? 'Aplicar al borrador'
+                      : 'Aplicar cambios aprobados'
+                }}
               </button>
               @if (!puedeAplicar()) {
                 <span class="ia-doc-aviso">
@@ -816,6 +853,13 @@ export class IaDocumentoComponent {
 
   readonly compromisoId = input.required<string>();
   readonly clase = input.required<ClaseCompromiso | string>();
+  /**
+   * `actualizacion`: propone cambios sobre un compromiso existente y los
+   * aplica con el endpoint de actualizaciones. `alta`: extrae campos para el
+   * alta (`extraer-alta`) y los emite al borrador del formulario; nunca escribe
+   * el canónico por sí solo (ver `PATRONES_PROPUESTAS.md`).
+   */
+  readonly modoIa = input<'actualizacion' | 'alta'>('actualizacion');
   readonly documento = input<DocumentoCompromiso | null>(null);
   readonly casoCode = input<string | null>(null);
   readonly politicaFuente = input<PoliticaFuente | null>(null);
@@ -826,6 +870,9 @@ export class IaDocumentoComponent {
   readonly tipoDocumento = input('otro');
 
   readonly aplicado = output<RespuestaActualizacion>();
+  readonly aplicadoAlta = output<AplicadoAltaDocumentoIa>();
+  readonly notaAgregada = output<string>();
+  readonly campoMapeado = output<{ campo: string; texto: string }>();
 
   readonly modo = signal<ModoZona>('inicial');
   readonly documentoElegido = signal<FuenteDocumento | null>(null);
@@ -846,6 +893,10 @@ export class IaDocumentoComponent {
   readonly error = signal<string | null>(null);
   readonly aviso = signal<string | null>(null);
   readonly avisoFuente = signal<string | null>(null);
+  readonly faltantes = signal<readonly CampoFaltante[]>([]);
+  readonly camposInferidos = signal<readonly string[]>([]);
+  readonly camposNoParseados = signal<readonly CampoNoParseado[]>([]);
+  readonly advertencias = signal<readonly string[]>([]);
 
   readonly etiquetaCampo = etiquetaCampoDe;
 
@@ -1020,6 +1071,10 @@ export class IaDocumentoComponent {
     this.propuesta.set(null);
     this.estados.set({});
     this.valores.set({});
+    this.faltantes.set([]);
+    this.camposInferidos.set([]);
+    this.camposNoParseados.set([]);
+    this.advertencias.set([]);
     this.instruccion.set('');
     this.error.set(null);
     this.aviso.set(null);
@@ -1170,13 +1225,39 @@ export class IaDocumentoComponent {
     this.propuesta.set(null);
     this.estados.set({});
     this.valores.set({});
+    this.faltantes.set([]);
+    this.camposInferidos.set([]);
+    this.camposNoParseados.set([]);
+    this.advertencias.set([]);
 
     try {
-      const resultado = await this.servicio.generarPropuestasIa(this.compromisoId(), {
-        tipo: 'actualizacion',
-        instruccion,
-        fuentes: [{ ...fuente }],
-      });
+      let resultado: IaPropuesta;
+      if (this.modoIa() === 'alta') {
+        const extraccion: IaExtraccionAlta =
+          await this.servicio.generarExtraccionAltaIa({
+            clase: claseDe(this.clase()),
+            instruccion,
+            fuentes: [{ ...fuente }],
+          });
+        resultado = {
+          propuestaId: extraccion.extraccionId,
+          tipo: 'alta',
+          politicaFuente: extraccion.politicaFuente,
+          propuestas: extraccion.propuestas,
+          modelo: extraccion.modelo,
+          generadoEn: extraccion.generadoEn,
+        };
+        this.faltantes.set(extraccion.faltantes);
+        this.camposInferidos.set(extraccion.camposInferidos);
+        this.camposNoParseados.set(extraccion.camposNoParseados);
+        this.advertencias.set(extraccion.advertencias);
+      } else {
+        resultado = await this.servicio.generarPropuestasIa(this.compromisoId(), {
+          tipo: 'actualizacion',
+          instruccion,
+          fuentes: [{ ...fuente }],
+        });
+      }
       this.propuesta.set(resultado);
       const estados: Record<string, EstadoCampo> = {};
       const valores: Record<string, string> = {};
@@ -1188,7 +1269,9 @@ export class IaDocumentoComponent {
       this.valores.set(valores);
       this.aviso.set(
         resultado.propuestas.length > 0
-          ? `La IA propuso ${resultado.propuestas.length} cambio(s). Revísalos y acepta, edita o rechaza antes de aplicar.`
+          ? this.modoIa() === 'alta'
+            ? `La IA propuso ${resultado.propuestas.length} campo(s). Revíselos, complete lo faltante y aplique al borrador.`
+            : `La IA propuso ${resultado.propuestas.length} cambio(s). Revísalos y acepta, edita o rechaza antes de aplicar.`
           : 'La IA no encontró cambios que proponer.',
       );
     } catch (fallo) {
@@ -1325,6 +1408,28 @@ export class IaDocumentoComponent {
       return;
     }
 
+    // Modo alta: la propuesta sólo se aplica al borrador del formulario.
+    // No se llama a ningún endpoint canónico; lo guarda quien confirma el alta.
+    if (this.modoIa() === 'alta') {
+      const camposAprobados = aprobados.map((campo) => campo.campo);
+      const valores: Record<string, string> = {};
+      for (const campo of aprobados) {
+        valores[campo.campo] = this.valorDe(campo);
+      }
+      this.aplicadoAlta.emit({
+        extraccionId: actual.propuestaId,
+        camposAprobados,
+        valores,
+      });
+      this.aviso.set(
+        'Campos aprobados aplicados al borrador. Complete lo faltante y guarde el alta.',
+      );
+      this.propuesta.set(null);
+      this.estados.set({});
+      this.valores.set({});
+      return;
+    }
+
     const cuerpo: CuerpoAplicarIa = {
       camposAprobados: aprobados.map((campo) => campo.campo),
     };
@@ -1414,6 +1519,10 @@ export class IaDocumentoComponent {
     this.error.set(null);
     this.aviso.set(null);
     this.avisoFuente.set(null);
+    this.faltantes.set([]);
+    this.camposInferidos.set([]);
+    this.camposNoParseados.set([]);
+    this.advertencias.set([]);
   }
 }
 

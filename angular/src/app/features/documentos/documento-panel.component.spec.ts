@@ -48,54 +48,16 @@ async function flushPendientes(http: HttpTestingController): Promise<void> {
   }
 }
 
-describe('DocumentoPanelComponent: procesar documento', () => {
+describe('DocumentoPanelComponent', () => {
   afterEach(() => TestBed.resetTestingModule());
 
-  it('abre el modal ETL con el punto documento', async () => {
+  it('muestra el código del documento', async () => {
     const fixture = montar();
     const http = TestBed.inject(HttpTestingController);
     await flushPendientes(http);
     fixture.detectChanges();
 
     const host = fixture.nativeElement as HTMLElement;
-    const boton = Array.from(host.querySelectorAll('button')).find((item) =>
-      item.textContent?.includes('Procesar documento'),
-    ) as HTMLButtonElement | undefined;
-    expect(boton).toBeTruthy();
-
-    boton?.click();
-    fixture.detectChanges();
-
-    expect(fixture.componentInstance.procesarPunto()).toBe('documento');
-    expect(host.querySelector('app-etl-procesar-modal')).not.toBeNull();
-
-    const resumen = http.expectOne((req) => req.url.includes('/v1/etl/resumen'));
-    resumen.flush({});
-    fixture.detectChanges();
-
-    expect(host.textContent).toContain('No hay motor conectado');
-  });
-
-  it('ofrece Trocear con el punto fragmento', async () => {
-    const fixture = montar();
-    const http = TestBed.inject(HttpTestingController);
-    await flushPendientes(http);
-    fixture.detectChanges();
-
-    const host = fixture.nativeElement as HTMLElement;
-    const boton = Array.from(host.querySelectorAll('button')).find((item) =>
-      item.textContent?.includes('Trocear'),
-    ) as HTMLButtonElement | undefined;
-    expect(boton).toBeTruthy();
-
-    boton?.click();
-    fixture.detectChanges();
-
-    expect(fixture.componentInstance.procesarPunto()).toBe('fragmento');
-    expect(host.querySelector('app-etl-procesar-modal')).not.toBeNull();
-
-    const resumen = http.expectOne((req) => req.url.includes('/v1/etl/resumen'));
-    resumen.flush({});
-    fixture.detectChanges();
+    expect(host.textContent).toContain('DOC-001');
   });
 });

@@ -196,11 +196,21 @@ function valoresDescripcion(
             Compromisos originados en espacios de diálogo. Las áreas proponen; OAIPCS consolida.
           </p>
         </div>
-        @if (puedeEscribir()) {
-          <button type="button" class="button-primary" (click)="abrirAlta()">
-            Nuevo compromiso multisectorial
+        <div class="view-actions">
+          <button
+            type="button"
+            class="button-secondary"
+            (click)="abrirExtraccionPdf()"
+          >
+            <app-icono nombre="documentos" [tamano]="14" />
+            Extraer desde PDFs
           </button>
-        }
+          @if (puedeEscribir()) {
+            <button type="button" class="button-primary" (click)="abrirAlta()">
+              Nuevo compromiso multisectorial
+            </button>
+          }
+        </div>
       </header>
 
       <div class="filter-bar filter-bar-wrap">
@@ -2523,6 +2533,12 @@ export class MultisectorialesPage {
     this.recurso.recargar();
   }
 
+
+  abrirExtraccionPdf(): void {
+    void this.router.navigate(['/entrada/extraccion'], {
+      queryParams: { tipo: 'compromisos-multisectoriales' },
+    });
+  }
 
   abrirAlta(titulo = ''): void {
     this.borradorIa.set(null);

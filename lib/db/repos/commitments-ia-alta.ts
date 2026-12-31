@@ -63,8 +63,29 @@ export async function crearExtraccionAltaIa(
       );
     }
 
-    const fuentesRaw = input.fuentes;
-    if (!Array.isArray(fuentesRaw) || fuentesRaw.length === 0) {
+    // Acepta el contrato canónico `fuentes: [...]` y el atajo de documento
+    // único (`documentoId` y/o `texto`), para que el modal de compromiso pueda
+    // pedir una extracción de un solo documento sin construir el arreglo.
+    const fuentesDeclaradas = input.fuentes;
+    const fuentesRaw: unknown[] = Array.isArray(fuentesDeclaradas)
+      ? [...fuentesDeclaradas]
+      : [];
+    if (fuentesRaw.length === 0) {
+      const documentoId = optionalText(input, "documentoId");
+      const texto = optionalText(input, "texto");
+      if (documentoId) {
+        fuentesRaw.push({ tipo: "documento", documentoId });
+      }
+      if (texto) {
+        fuentesRaw.push({
+          tipo: "texto",
+          texto,
+          titulo: optionalText(input, "titulo") ?? "Texto",
+          fecha: optionalText(input, "fecha") ?? null,
+        });
+      }
+    }
+    if (fuentesRaw.length === 0) {
       throw new ApiError(
         422,
         "Debe indicar al menos una fuente.",

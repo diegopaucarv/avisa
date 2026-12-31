@@ -18,10 +18,8 @@ import { urlApi } from '../../core/config/entorno';
 import { normalizarColeccion, urlConParametros } from '../../core/http/coleccion';
 import { consulta } from '../../core/http/consulta';
 import { aErrorApi } from '../../core/http/errores';
-import {
-  BuscadorEntidadComponent,
-  type OpcionEntidadVinculo,
-} from '../../shared/ui/buscador-entidad.component';
+import type { OpcionEntidadVinculo } from '../../shared/ui/buscador-entidad.component';
+import { IconoComponent } from '../../shared/ui/icono.component';
 import { ModalPanelComponent } from '../../shared/ui/modal-panel.component';
 import { rutaCrearEntidad } from '../../shared/ui/entidad-emojis';
 import {
@@ -36,6 +34,7 @@ import {
   type TipoEntidadVinculo,
   type VinculoEntidad,
 } from '../../shared/ui/vinculo-entidad.component';
+import { mejorMatch, type MatchNombre } from './match-nombre';
 import {
   aActorDirectorio,
   aCatalogosDirectorio,
@@ -84,7 +83,7 @@ const MOTIVO_DUPLICADOS = 5;
 @Component({
   selector: 'app-actor-panel-alta',
   imports: [
-    BuscadorEntidadComponent,
+    IconoComponent,
     ModalPanelComponent,
     SeccionVinculosComponent,
     TerritorioBuscadorComponent,
@@ -258,6 +257,161 @@ const MOTIVO_DUPLICADOS = 5;
       gap: 8px;
     }
 
+    .org-buscador {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+    }
+
+    .org-buscador-campo {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+      color: #33475b;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .org-buscador-campo input {
+      height: 36px;
+      padding: 0 10px;
+      border: 1px solid #dbe3ea;
+      border-radius: 8px;
+      background: var(--canvas);
+      color: #1c2a38;
+      font: 400 13.5px/1 var(--font-body, inherit);
+      box-sizing: border-box;
+    }
+
+    .org-buscador-campo input:focus-visible {
+      outline: 2px solid #2455a2;
+      outline-offset: 1px;
+    }
+
+    .org-match {
+      display: inline-grid;
+      place-items: center;
+      width: 24px;
+      height: 24px;
+      flex: none;
+      margin-bottom: 6px;
+      border-radius: 50%;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .org-match--total {
+      background: #e6f4ea;
+      color: #1e7e34;
+    }
+
+    .org-match--parcial {
+      background: #fff4e5;
+      color: #b26a00;
+    }
+
+    .org-match--ninguno {
+      background: #fdecea;
+      color: #c0392b;
+    }
+
+    .org-match--buscando {
+      background: var(--blue-pale);
+      color: var(--blue);
+    }
+
+    .org-resultados {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-height: 200px;
+      overflow-y: auto;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .org-opcion {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      width: 100%;
+      padding: 7px 9px;
+      border: 1px solid #e8edf1;
+      border-radius: 7px;
+      background: var(--paper);
+      text-align: left;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .org-opcion:hover {
+      border-color: #1f5597;
+    }
+
+    .org-nombre {
+      color: #17283a;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .org-meta {
+      color: #8b97a1;
+      font-size: 11.5px;
+    }
+
+    .org-crear-btn {
+      align-self: flex-start;
+      padding: 4px 8px;
+      font-size: 12px;
+    }
+
+    .org-alta-inline {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px;
+      border: 1px dashed #c9d6e2;
+      border-radius: 8px;
+      background: var(--canvas);
+    }
+
+    .org-alta-titulo {
+      margin: 0;
+      color: #33475b;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .org-alta-inline label {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      color: #33475b;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .org-alta-inline input,
+    .org-alta-inline select {
+      height: 36px;
+      padding: 0 10px;
+      border: 1px solid #dbe3ea;
+      border-radius: 8px;
+      background: var(--paper);
+      color: #1c2a38;
+      font: 400 13.5px/1 var(--font-body, inherit);
+      box-sizing: border-box;
+    }
+
+    .org-alta-inline-acciones {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
     @media (max-width: 640px) {
       .alta-grid {
         grid-template-columns: 1fr;
@@ -380,37 +534,59 @@ export class ActorPanelAltaComponent {
     esquema: (bruto) => normalizarColeccion<unknown>(bruto).elementos.map(aActorDirectorio),
   });
 
-  readonly opcionesOrganizacion = computed(() => this.organizaciones.valor() ?? []);
+  /** Organizaciones creadas en línea desde el vínculo (aún no están en el catálogo). */
+  private readonly organizacionesCreadas = signal<readonly ActorDirectorio[]>([]);
+
+  readonly opcionesOrganizacion = computed(() => {
+    const vistos = new Set<string>();
+    const lista: ActorDirectorio[] = [];
+    for (const org of [...this.organizacionesCreadas(), ...(this.organizaciones.valor() ?? [])]) {
+      if (vistos.has(org.id)) continue;
+      vistos.add(org.id);
+      lista.push(org);
+    }
+    return lista;
+  });
 
   readonly cargandoOrganizaciones = computed(() => this.organizaciones.estado() === 'cargando');
   readonly errorOrganizaciones = computed(() => this.organizaciones.error()?.message ?? null);
 
-  /** Búsqueda local del buscador de organizaciones del vínculo. */
+  /** Búsqueda de organizaciones del vínculo (patrón de actores: debounce + similitud). */
   readonly busquedaOrganizacion = signal('');
   readonly vinculoBuscando = signal<TipoEntidadVinculo | null>(null);
+  readonly matchOrganizacion = signal<MatchNombre<ActorDirectorio> | null>(null);
+  readonly sugerenciasOrganizacion = signal<readonly ActorDirectorio[]>([]);
+  readonly errorOrganizacion = signal<string | null>(null);
+  private readonly organizacionElegida = signal<ActorDirectorio | null>(null);
+  private temporizadorOrganizacion?: ReturnType<typeof setTimeout>;
+  private turnoOrganizacion = 0;
+
+  /** Alta rápida de organización desde el buscador de vínculo. */
+  readonly altaOrganizacionInline = signal(false);
+  readonly nombreNuevaOrganizacion = signal('');
+  readonly tipoNuevaOrganizacion = signal('Actor social');
+  readonly creandoOrganizacion = signal(false);
+  readonly errorNuevaOrganizacion = signal<string | null>(null);
 
   readonly resultadosOrganizacion = computed<OpcionEntidadVinculo[]>(() => {
-    const termino = this.busquedaOrganizacion().trim().toLowerCase();
-    return this.opcionesOrganizacion()
-      .filter((org) => {
-        if (!termino) return true;
-        return (
-          org.nombre.toLowerCase().includes(termino) ||
-          (org.abreviatura ?? '').toLowerCase().includes(termino)
-        );
-      })
-      .map((org) => ({
-        id: org.id,
-        codigo: org.abreviatura,
-        titulo: org.nombre,
-        etiqueta: org.nombre,
-      }));
+    const termino = this.busquedaOrganizacion().trim();
+    const fuente = termino ? this.sugerenciasOrganizacion() : this.opcionesOrganizacion();
+    return fuente.map((org) => ({
+      id: org.id,
+      codigo: org.abreviatura,
+      titulo: org.nombre,
+      etiqueta: org.nombre,
+    }));
   });
 
   readonly vinculoOrganizacion = computed<VinculoEntidad | null>(() => {
     const uid = this.organizacionUid();
     if (!uid) return null;
-    const org = this.opcionesOrganizacion().find((opcion) => opcion.id === uid);
+    const elegida = this.organizacionElegida();
+    const org =
+      elegida?.id === uid
+        ? elegida
+        : (this.opcionesOrganizacion().find((opcion) => opcion.id === uid) ?? null);
     return {
       tipo: 'organizacion',
       id: uid,
@@ -474,6 +650,7 @@ export class ActorPanelAltaComponent {
     this.destruccion.onDestroy(() => {
       clearTimeout(this.temporizadorDuplicados);
       clearTimeout(this.temporizadorRegion);
+      clearTimeout(this.temporizadorOrganizacion);
     });
   }
 
@@ -493,6 +670,8 @@ export class ActorPanelAltaComponent {
     if (valor === 'organizacion') {
       this.vinculoBuscando.set(null);
       this.busquedaOrganizacion.set('');
+      this.limpiarBusquedaOrganizacion();
+      this.altaOrganizacionInline.set(false);
     }
     if (this.nombre().trim().length >= 3) this.buscarDuplicados(this.nombre());
   }
@@ -500,11 +679,64 @@ export class ActorPanelAltaComponent {
   alVincular(tipo: TipoEntidadVinculo): void {
     if (tipo !== 'organizacion' || this.esOrganizacion()) return;
     this.busquedaOrganizacion.set('');
+    this.limpiarBusquedaOrganizacion();
+    this.altaOrganizacionInline.set(false);
     this.vinculoBuscando.set(tipo);
   }
 
   alBuscarOrganizacionVinculo(termino: string): void {
     this.busquedaOrganizacion.set(termino);
+    this.altaOrganizacionInline.set(false);
+    const q = termino.trim();
+    if (q.length < 2) {
+      this.limpiarBusquedaOrganizacion();
+      return;
+    }
+    this.limpiarBusquedaOrganizacion();
+    this.matchOrganizacion.set({ estado: 'buscando', candidato: null, puntaje: 0 });
+    this.temporizadorOrganizacion = setTimeout(() => {
+      this.temporizadorOrganizacion = undefined;
+      this.buscarOrganizacion(q);
+    }, 300);
+  }
+
+  private buscarOrganizacion(termino: string): void {
+    const turno = (this.turnoOrganizacion += 1);
+    const url = urlConParametros(urlApi('/v1/actors'), {
+      q: termino,
+      naturaleza: 'organizacion',
+      tamano: '10',
+      pagina: '1',
+    });
+    this.http
+      .get<unknown>(url)
+      .pipe(takeUntilDestroyed(this.destruccion))
+      .subscribe({
+        next: (bruto) => {
+          if (this.turnoOrganizacion !== turno) return;
+          const candidatos = normalizarColeccion<unknown>(bruto).elementos.map(aActorDirectorio);
+          this.matchOrganizacion.set(mejorMatch(termino, candidatos, (c) => c.nombre));
+          this.sugerenciasOrganizacion.set(candidatos);
+          this.errorOrganizacion.set(null);
+        },
+        error: (fallo: unknown) => {
+          if (this.turnoOrganizacion !== turno) return;
+          this.matchOrganizacion.set({ estado: 'ninguno', candidato: null, puntaje: 0 });
+          this.sugerenciasOrganizacion.set([]);
+          this.errorOrganizacion.set(
+            aErrorApi(fallo, 'No se pudo buscar organizaciones.').message,
+          );
+        },
+      });
+  }
+
+  private limpiarBusquedaOrganizacion(): void {
+    clearTimeout(this.temporizadorOrganizacion);
+    this.temporizadorOrganizacion = undefined;
+    this.turnoOrganizacion += 1;
+    this.matchOrganizacion.set(null);
+    this.sugerenciasOrganizacion.set([]);
+    this.errorOrganizacion.set(null);
   }
 
   alTeclaBuscadorVinculo(evento: KeyboardEvent): void {
@@ -514,13 +746,24 @@ export class ActorPanelAltaComponent {
     }
   }
 
-  alElegirOrganizacionVinculo(opcion: OpcionEntidadVinculo): void {
-    this.organizacionUid.set(opcion.id);
+  alElegirOrganizacionVinculo(opcion: OpcionEntidadVinculo | ActorDirectorio): void {
+    const id = opcion.id;
+    this.organizacionUid.set(id);
+    const actor =
+      'nombre' in opcion
+        ? opcion
+        : (this.sugerenciasOrganizacion().find((item) => item.id === id) ??
+          this.opcionesOrganizacion().find((item) => item.id === id) ??
+          null);
+    this.organizacionElegida.set(actor);
     this.cerrarBuscadorVinculo();
   }
 
   alQuitarVinculo(item: ItemVinculoSeccion): void {
-    if (item.tipo === 'organizacion') this.organizacionUid.set('');
+    if (item.tipo === 'organizacion') {
+      this.organizacionUid.set('');
+      this.organizacionElegida.set(null);
+    }
   }
 
   alAbrirVinculo(item: ItemVinculoSeccion): void {
@@ -530,11 +773,65 @@ export class ActorPanelAltaComponent {
   cerrarBuscadorVinculo(): void {
     this.vinculoBuscando.set(null);
     this.busquedaOrganizacion.set('');
+    this.limpiarBusquedaOrganizacion();
+    this.altaOrganizacionInline.set(false);
+    this.errorNuevaOrganizacion.set(null);
+  }
+
+  abrirAltaOrganizacionInline(): void {
+    this.nombreNuevaOrganizacion.set(this.busquedaOrganizacion().trim());
+    this.tipoNuevaOrganizacion.set('Actor social');
+    this.errorNuevaOrganizacion.set(null);
+    this.altaOrganizacionInline.set(true);
+  }
+
+  alEscribirNombreNuevaOrganizacion(evento: Event): void {
+    this.nombreNuevaOrganizacion.set((evento.target as HTMLInputElement).value);
+  }
+
+  crearOrganizacionInline(): void {
+    if (this.creandoOrganizacion()) return;
+    const nombre = this.nombreNuevaOrganizacion().trim();
+    if (!nombre) {
+      this.errorNuevaOrganizacion.set('El nombre de la organización es obligatorio.');
+      return;
+    }
+    const region = this.region().trim();
+    const payload: Record<string, unknown> = {
+      naturaleza: 'organizacion',
+      nombre,
+      tipo: this.tipoNuevaOrganizacion() || undefined,
+      nivelIdentificacion: 'IDENTIFICADO_OTRO_DOC',
+      region: region && region.toLowerCase() !== 'nacional' ? region : undefined,
+      baseLegal: BASE_LEGAL,
+    };
+    this.creandoOrganizacion.set(true);
+    this.errorNuevaOrganizacion.set(null);
+    this.http
+      .post<unknown>(urlApi('/v1/actors'), payload)
+      .pipe(takeUntilDestroyed(this.destruccion))
+      .subscribe({
+        next: (respuesta) => {
+          this.creandoOrganizacion.set(false);
+          const actor = aActorDirectorio(respuesta);
+          this.organizacionesCreadas.update((lista) => [actor, ...lista]);
+          this.altaOrganizacionInline.set(false);
+          this.alElegirOrganizacionVinculo(actor);
+        },
+        error: (fallo: unknown) => {
+          this.creandoOrganizacion.set(false);
+          this.errorNuevaOrganizacion.set(
+            aErrorApi(fallo, 'No se pudo crear la organización.').message,
+          );
+        },
+      });
   }
 
   crearEntidad(tipo: TipoEntidadVinculo): void {
+    const nombre = this.busquedaOrganizacion().trim();
     this.cerrarBuscadorVinculo();
-    void this.router.navigateByUrl(rutaCrearEntidad(tipo));
+    const ruta = rutaCrearEntidad(tipo);
+    void this.router.navigateByUrl(nombre ? `${ruta}?nombre=${encodeURIComponent(nombre)}` : ruta);
   }
 
   cambiarRegion(evento: Event): void {

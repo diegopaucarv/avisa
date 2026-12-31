@@ -65,6 +65,26 @@
         }
       </div>
       <div class="panel-cabecera-acciones">
+        @if (puedeModificar()) {
+          <button
+            type="button"
+            class="button-secondary"
+            title="Extraer campos desde un documento o texto con IA"
+            [attr.aria-expanded]="extraccionIaAbierta()"
+            (click)="alternarExtraccionIa()"
+          >
+            <app-icono nombre="documentos" [tamano]="14" />
+            {{ extraccionIaAbierta() ? 'Ocultar IA' : 'Extraer con IA' }}
+          </button>
+          <button
+            type="button"
+            class="button-secondary"
+            title="Procesar un texto en prosa y proponer un compromiso"
+            (click)="alternarExtraccionIa()"
+          >
+            Procesar texto en prosa
+          </button>
+        }
         @if (!formularioVisible()) {
           @if (puedeAnular()) {
             <app-boton-accion
@@ -83,17 +103,7 @@
             [titulo]="'Compartir el compromiso ' + cabecera().codigo"
             (accion)="compartir.emit()"
           />
-          @if (puedeModificar()) {
-            <button
-              type="button"
-              class="button-secondary"
-              title="Procesar el compromiso en prosa y sus hitos"
-              (click)="abrirProcesar('compromiso')"
-            >
-              <app-icono nombre="compromisos" [tamano]="14" />
-              Procesar compromiso
-            </button>
-          }
+
         }
         <button
           type="button"
@@ -107,6 +117,35 @@
     </header>
 
     <div class="drawer-body">
+      @if (extraccionIaAbierta()) {
+        <section class="detail-section panel-extraccion-ia" aria-labelledby="extraccion-ia-modal">
+          <div class="detail-section-title">
+            <div>
+              <h3 id="extraccion-ia-modal">Extracción con IA</h3>
+              <p>
+                Extraiga campos de un solo documento o texto. La IA propone; usted
+                acepta, edita o rechaza cada campo antes de aplicar al borrador.
+              </p>
+            </div>
+            <button type="button" class="button-secondary" (click)="cerrarExtraccionIa()">
+              Cerrar
+            </button>
+          </div>
+          <app-ia-documento
+            modoIa="alta"
+            [compromisoId]="modoAlta() ? 'nuevo' : cabecera().id"
+            [clase]="claseExtraccionIa()"
+            [documento]="detalle()?.documento ?? null"
+            [casoCode]="casoPertenencia()?.codigo ?? null"
+            [soloLectura]="!puedeModificar()"
+            [puedeGenerar]="puedeGenerarIa()"
+            [puedeAplicar]="puedeModificar()"
+            (aplicadoAlta)="aplicarExtraccionDocumentoIa($event)"
+            (notaAgregada)="agregarNotaExtraccionIa($event)"
+            (campoMapeado)="mapearCampoExtraccionIa($event)"
+          />
+        </section>
+      }
       @if (!modoAlta()) {
         @if (estadoCarga() === 'cargando' || estadoCarga() === 'inactivo') {
           <p class="form-hint" role="status">Cargando el detalle del compromiso…</p>
@@ -623,6 +662,17 @@
               titulo="Descripciones"
             />
           </div>
+        </section>
+
+        <section class="detail-section" aria-label="Vínculos del compromiso">
+          <app-seccion-vinculos
+            titulo="Vínculos"
+            [vinculos]="vinculosDetalle()"
+            [editable]="puedeEscribirSeguimiento()"
+            (vincular)="alVincularDetalle($event)"
+            (quitar)="alQuitarVinculoDetalle($event)"
+            (abrir)="alAbrirVinculoDetalle($event)"
+          />
         </section>
 
         <section class="detail-section" aria-label="Cadena de pertenencia">
@@ -1185,6 +1235,31 @@
           (quitar)="quitarVinculo($event)"
           (abrir)="abrirVinculo($event)"
         />
+        @if (reunionElegida() || casoElegido() || espacioElegido()) {
+          <section class="detail-section" aria-label="Cadena de pertenencia">
+            <h3>Cadena de pertenencia</h3>
+            <ol class="cadena-pertenencia">
+              @if (reunionElegida(); as reunion) {
+                <li>
+                  <span>Reunión</span>
+                  <strong>{{ reunion.codigo || reunion.titulo || 'Reunión' }}</strong>
+                </li>
+              }
+              @if (casoElegido(); as caso) {
+                <li>
+                  <span>Caso</span>
+                  <strong>{{ caso.codigo || caso.titulo || 'Caso' }}</strong>
+                </li>
+              }
+              @if (espacioElegido(); as espacio) {
+                <li>
+                  <span>Mesa</span>
+                  <strong>{{ espacio.codigo || espacio.titulo || 'Espacio' }}</strong>
+                </li>
+              }
+            </ol>
+          </section>
+        }
         @if (buscadorVinculo(); as buscador) {
           <div class="panel-vinculo-buscador">
             <app-buscador-entidad
@@ -1219,8 +1294,8 @@
         <section class="detail-section form-alta" aria-labelledby="registrar-compromiso">
           <div class="detail-section-title">
             <div>
-              <h3 id="registrar-compromiso">Registrar compromiso / espacio de diálogo</h3>
-              <p>Complete los tres bloques: espacio de diálogo, actores participantes y compromisos asumidos.</p>
+              <h3 id="registrar-compromiso">Registrar compromiso</h3>
+              <p>Complete las secciones: general, seguimiento, clima, hitos, vínculos, actores e IA.</p>
             </div>
           </div>
 
@@ -1228,6 +1303,7 @@
             <p class="form-error" role="alert">{{ errorEdicion }}</p>
           }
 
+          <h3>General</h3>
           <div class="panel-bloque">
             <h4>{{ tituloBloque1() }}</h4>
             @if (destino() === 'reunion') {
@@ -1391,6 +1467,7 @@
             }
           </div>
 
+          <h3>Actores</h3>
           @if (destino() === 'mesa') {
           <div class="panel-bloque">
             <h4>Bloque 2 · Actores participantes</h4>
@@ -1527,6 +1604,8 @@
           </div>
           }
 
+          <h3>Seguimiento</h3>
+          <h3>IA</h3>
           <div class="panel-bloque">
             <h4>Bloque 3 · Compromisos asumidos</h4>
             @for (borrador of compromisosBorrador(); track $index) {
@@ -1722,6 +1801,77 @@
                     />
                   </div>
                   <div class="form-field form-campo">
+                    <label class="form-label" [attr.for]="'comp-borrador-estado-seguimiento-' + $index">
+                      Estado de seguimiento
+                    </label>
+                    <select
+                      [id]="'comp-borrador-estado-seguimiento-' + $index"
+                      class="form-input"
+                      (change)="actualizarCompromisoBorradorTexto($index, 'estadoSeguimiento', valorEvento($event))"
+                    >
+                      @for (opcion of estadosSeguimiento; track opcion.valor) {
+                        <option
+                          [value]="opcion.valor"
+                          [selected]="opcion.valor === borrador.estadoSeguimiento"
+                        >
+                          {{ opcion.etiqueta }}
+                        </option>
+                      }
+                    </select>
+                  </div>
+                  <div class="form-field form-campo">
+                    <label class="form-label" [attr.for]="'comp-borrador-madurez-' + $index">
+                      Madurez probatoria
+                    </label>
+                    <select
+                      [id]="'comp-borrador-madurez-' + $index"
+                      class="form-input"
+                      (change)="actualizarCompromisoBorradorTexto($index, 'madurezProbatoria', valorEvento($event))"
+                    >
+                      <option value="" [selected]="!borrador.madurezProbatoria">Sin especificar</option>
+                      @for (opcion of madureces; track opcion.valor) {
+                        <option
+                          [value]="opcion.valor"
+                          [selected]="opcion.valor === borrador.madurezProbatoria"
+                        >
+                          {{ opcion.etiqueta }}
+                        </option>
+                      }
+                    </select>
+                  </div>
+                  <div class="form-field form-campo">
+                    <label class="form-label" [attr.for]="'comp-borrador-clima-' + $index">
+                      Clima social
+                    </label>
+                    <select
+                      [id]="'comp-borrador-clima-' + $index"
+                      class="form-input"
+                      (change)="actualizarCompromisoBorradorTexto($index, 'climaSocial', valorEvento($event))"
+                    >
+                      <option value="" [selected]="!borrador.climaSocial">Sin especificar</option>
+                      @for (opcion of climasSociales; track opcion.valor) {
+                        <option
+                          [value]="opcion.valor"
+                          [selected]="opcion.valor === borrador.climaSocial"
+                        >
+                          {{ opcion.etiqueta }}
+                        </option>
+                      }
+                    </select>
+                  </div>
+                  <div class="form-field form-campo">
+                    <label class="form-label" [attr.for]="'comp-borrador-clima-nota-' + $index">
+                      Nota de clima social
+                    </label>
+                    <textarea
+                      [id]="'comp-borrador-clima-nota-' + $index"
+                      class="form-textarea"
+                      rows="2"
+                      [value]="borrador.climaSocialNota"
+                      (input)="actualizarCompromisoBorradorTexto($index, 'climaSocialNota', valorEvento($event))"
+                    ></textarea>
+                  </div>
+                  <div class="form-field form-campo">
                     <label class="form-label" [attr.for]="'comp-borrador-fuente-tipo-' + $index">
                       Tipo de fuente
                     </label>
@@ -1791,6 +1941,16 @@
               + Agregar compromiso
             </button>
           </div>
+
+          <h3>Clima</h3>
+          <p class="form-hint">
+            El clima social y su nota se registran por compromiso en la sección Seguimiento.
+          </p>
+
+          <h3>Hitos</h3>
+          <p class="form-hint">
+            Los hitos se agregan después de registrar el compromiso, desde su ficha.
+          </p>
         </section>
       }
 
@@ -1822,14 +1982,6 @@
   </aside>
 </div>
 
-@if (procesarPunto(); as punto) {
-  <app-etl-procesar-modal
-    [abierto]="true"
-    [punto]="punto"
-    [contexto]="{ caso: casoPertenencia()?.codigo ?? undefined }"
-    (cerrar)="cerrarProcesar()"
-  />
-}
 
 @if (nuevoActorAbierto()) {
   <app-actor-panel-alta

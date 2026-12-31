@@ -11,6 +11,7 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { RouterLink } from '@angular/router';
 
 import { CapacidadesService } from '../../core/permisos/capacidades.service';
 import { IconoComponent } from '../../shared/ui/icono.component';
@@ -44,7 +45,7 @@ import {
  */
 @Component({
   selector: 'app-producto-panel',
-  imports: [IconoComponent],
+  imports: [IconoComponent, RouterLink],
   templateUrl: './producto-panel.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `

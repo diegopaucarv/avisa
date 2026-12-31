@@ -25,10 +25,13 @@ import { filtroDeAccion, type AccesoNav } from './navegacion';
       [class.destacada]="destacada()"
       [class.compacta]="compacta()"
       [class.tipo-analizar]="acceso().tipo === 'analizar'"
-      [routerLink]="esNuevo() ? null : acceso().ruta"
-      [queryParams]="esNuevo() ? {} : (acceso().queryParams ?? {})"
-      [attr.role]="esNuevo() ? 'button' : null"
-      [attr.tabindex]="esNuevo() ? 0 : null"
+      [class.deshabilitada]="proximamente()"
+      [routerLink]="esNuevo() || proximamente() ? null : acceso().ruta"
+      [queryParams]="esNuevo() || proximamente() ? {} : (acceso().queryParams ?? {})"
+      [attr.role]="esNuevo() || proximamente() ? 'button' : null"
+      [attr.tabindex]="proximamente() ? -1 : esNuevo() ? 0 : null"
+      [attr.aria-disabled]="proximamente() ? 'true' : null"
+      [attr.title]="proximamente() ? 'Próximamente' : null"
       [attr.aria-label]="textoBoton() + ' ' + acceso().etiqueta"
       (click)="alHacerClic($event)"
       (keydown.enter)="alHacerClic($event)"
@@ -91,6 +94,22 @@ import { filtroDeAccion, type AccesoNav } from './navegacion';
 
     .acceso-card.tipo-analizar {
       border-style: dashed;
+    }
+
+    .acceso-card.deshabilitada {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .acceso-card.deshabilitada:hover,
+    .acceso-card.deshabilitada:focus-visible {
+      border-color: var(--line);
+      box-shadow: none;
+      transform: none;
+    }
+
+    .acceso-card.deshabilitada .acceso-boton {
+      color: var(--muted);
     }
 
     .acceso-card.tipo-analizar .acceso-icono {
@@ -171,12 +190,18 @@ export class TarjetaAccesoComponent {
     () => this.acceso().tipo === 'nuevo' && !this.acceso().sinBuscador,
   );
 
+  readonly proximamente = computed(() => this.acceso().proximamente === true);
+
   /**
    * «Buscar o crear» no cambia de vista: activa la barra de búsqueda global de
    * la vista actual con el filtro de la entidad. Si no hay buscador montado,
    * conserva la navegación de siempre.
    */
   alHacerClic(evento: Event): void {
+    if (this.proximamente()) {
+      evento.preventDefault();
+      return;
+    }
     if (!this.esNuevo()) return;
     evento.preventDefault();
     const filtro = filtroDeAccion(this.acceso());
@@ -187,6 +212,7 @@ export class TarjetaAccesoComponent {
   }
 
   readonly textoBoton = computed(() => {
+    if (this.proximamente()) return 'Próximamente';
     switch (this.acceso().tipo) {
       case 'nuevo':
         return 'Buscar o crear';

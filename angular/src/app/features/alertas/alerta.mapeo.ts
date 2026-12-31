@@ -1338,3 +1338,192 @@ export function aristaPermitida(roles: readonly string[], desde: number, hasta: 
       : roles.includes(exigido),
   );
 }
+
+/* ------------------------------------------------------------------------- *
+ * Propuesta de IA para alerta temprana (`POST /v1/alerts/ia/extraer`)
+ * ------------------------------------------------------------------------- */
+
+export type NivelFaltanteAlerta = 'bloqueante' | 'recomendado' | 'opcional';
+
+export type CampoFaltanteAlerta = {
+  campo: string;
+  nivel: NivelFaltanteAlerta;
+  motivo: string;
+  sugerencia: string | null;
+};
+
+export type CampoNoParseadoAlerta = {
+  texto: string;
+  campo_sugerido: string | null;
+  motivo: string;
+};
+
+export type FuenteAlertaIa = {
+  texto: string;
+  fuente: string;
+  documentoId: string | null;
+  offset: number | null;
+  campo: string | null;
+};
+
+export type HechoPropuestoAlerta = {
+  fecha: string | null;
+  descripcion: string;
+};
+
+export type DemandaPropuestaAlerta = {
+  organizacion: string | null;
+  demanda: string;
+};
+
+export type PropuestaAlertaIa = {
+  titulo: string | null;
+  fechaReporte: string | null;
+  riesgo: string | null;
+  prioridad: string | null;
+  alcance: string | null;
+  region: string | null;
+  provincia: string | null;
+  distrito: string | null;
+  casoCode: string | null;
+  situacionActual: string | null;
+  hechosRecientes: HechoPropuestoAlerta[];
+  descripcionRiesgo: string | null;
+  actoresClave: string[];
+  demandasInmediatas: DemandaPropuestaAlerta[];
+  accionesSugeridas: string[];
+};
+
+export type RespuestaExtraccionAlertaIa = {
+  propuesta: PropuestaAlertaIa;
+  faltantes: CampoFaltanteAlerta[];
+  camposInferidos: string[];
+  camposNoParseados: CampoNoParseadoAlerta[];
+  advertencias: string[];
+  confianza: string;
+  fuentes: FuenteAlertaIa[];
+  modelo: string | null;
+  generadoEn: string | null;
+  extraccionId: string | null;
+  persistida: boolean;
+  persistenciaAviso: string | null;
+};
+
+function aCampoFaltanteAlerta(bruto: unknown): CampoFaltanteAlerta {
+  const registro = esRegistro(bruto) ? bruto : {};
+  const nivelRaw = texto(registro, ['nivel']);
+  const nivel: NivelFaltanteAlerta =
+    nivelRaw === 'bloqueante' || nivelRaw === 'recomendado' || nivelRaw === 'opcional'
+      ? nivelRaw
+      : 'opcional';
+  return {
+    campo: texto(registro, ['campo']) ?? '',
+    nivel,
+    motivo: texto(registro, ['motivo']) ?? '',
+    sugerencia: texto(registro, ['sugerencia']),
+  };
+}
+
+function aCampoNoParseadoAlerta(bruto: unknown): CampoNoParseadoAlerta {
+  const registro = esRegistro(bruto) ? bruto : {};
+  return {
+    texto: texto(registro, ['texto']) ?? '',
+    campo_sugerido: texto(registro, ['campo_sugerido', 'campoSugerido']),
+    motivo: texto(registro, ['motivo']) ?? '',
+  };
+}
+
+function aFuenteAlertaIa(bruto: unknown): FuenteAlertaIa {
+  const registro = esRegistro(bruto) ? bruto : {};
+  return {
+    texto: texto(registro, ['texto']) ?? '',
+    fuente: texto(registro, ['fuente']) ?? 'Reporte pegado',
+    documentoId: texto(registro, ['documentoId', 'documento_id']),
+    offset: numero(registro, ['offset']),
+    campo: texto(registro, ['campo']),
+  };
+}
+
+function aPropuestaAlertaIa(bruto: unknown): PropuestaAlertaIa {
+  const registro = esRegistro(bruto) ? bruto : {};
+  const hechos = lista(registro, ['hechosRecientes', 'hechos_recientes'])
+    .map((item) => {
+      const fila = esRegistro(item) ? item : {};
+      const descripcion = texto(fila, ['descripcion']) ?? '';
+      if (!descripcion) return null;
+      return { fecha: texto(fila, ['fecha']), descripcion };
+    })
+    .filter((item): item is HechoPropuestoAlerta => item !== null);
+  const demandas = lista(registro, ['demandasInmediatas', 'demandas_inmediatas'])
+    .map((item) => {
+      const fila = esRegistro(item) ? item : {};
+      const demanda = texto(fila, ['demanda']) ?? '';
+      if (!demanda) return null;
+      return { organizacion: texto(fila, ['organizacion']), demanda };
+    })
+    .filter((item): item is DemandaPropuestaAlerta => item !== null);
+  const textos = (claves: readonly string[]): string[] =>
+    lista(registro, claves)
+      .map((item) => (typeof item === 'string' ? item.trim() : ''))
+      .filter((item) => item.length > 0);
+
+  return {
+    titulo: texto(registro, ['titulo']),
+    fechaReporte: texto(registro, ['fechaReporte', 'fecha_reporte']),
+    riesgo: texto(registro, ['riesgo']),
+    prioridad: texto(registro, ['prioridad']),
+    alcance: texto(registro, ['alcance']),
+    region: texto(registro, ['region']),
+    provincia: texto(registro, ['provincia']),
+    distrito: texto(registro, ['distrito']),
+    casoCode: texto(registro, ['casoCode', 'caso_code']),
+    situacionActual: texto(registro, ['situacionActual', 'situacion_actual']),
+    hechosRecientes: hechos,
+    descripcionRiesgo: texto(registro, ['descripcionRiesgo', 'descripcion_riesgo']),
+    actoresClave: textos(['actoresClave', 'actores_clave']),
+    demandasInmediatas: demandas,
+    accionesSugeridas: textos(['accionesSugeridas', 'acciones_sugeridas']),
+  };
+}
+
+/**
+ * Traduce la respuesta de `POST /v1/alerts/ia/extraer` al contrato de la SPA.
+ * Devuelve `null` si la respuesta no trae una propuesta reconocible.
+ */
+export function aRespuestaExtraccionAlertaIa(
+  bruto: unknown,
+): RespuestaExtraccionAlertaIa | null {
+  if (!esRegistro(bruto)) return null;
+  const propuestaCruda = esRegistro(bruto['propuesta']) ? bruto['propuesta'] : bruto;
+  const propuesta = aPropuestaAlertaIa(propuestaCruda);
+  const tieneAlgo =
+    propuesta.titulo ||
+    propuesta.situacionActual ||
+    propuesta.descripcionRiesgo ||
+    propuesta.hechosRecientes.length > 0 ||
+    propuesta.actoresClave.length > 0 ||
+    propuesta.demandasInmediatas.length > 0 ||
+    propuesta.accionesSugeridas.length > 0;
+  if (!tieneAlgo) return null;
+
+  return {
+    propuesta,
+    faltantes: lista(bruto, ['faltantes']).map(aCampoFaltanteAlerta),
+    camposInferidos: lista(bruto, ['camposInferidos', 'campos_inferidos'])
+      .map((item) => (typeof item === 'string' ? item.trim() : ''))
+      .filter((item) => item.length > 0),
+    camposNoParseados: lista(bruto, ['camposNoParseados', 'campos_no_parseados']).map(
+      aCampoNoParseadoAlerta,
+    ),
+    advertencias: lista(bruto, ['advertencias'])
+      .map((item) => (typeof item === 'string' ? item.trim() : ''))
+      .filter((item) => item.length > 0),
+    confianza: texto(bruto, ['confianza']) ?? 'media',
+    fuentes: lista(bruto, ['fuentes']).map(aFuenteAlertaIa),
+    modelo: texto(bruto, ['modelo']),
+    generadoEn: texto(bruto, ['generadoEn', 'generado_en']),
+    extraccionId: texto(bruto, ['extraccionId', 'extraccion_id']),
+    persistida: booleano(bruto, ['persistida']),
+    persistenciaAviso: texto(bruto, ['persistenciaAviso', 'persistencia_aviso']),
+  };
+}

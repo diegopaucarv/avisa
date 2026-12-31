@@ -2369,16 +2369,20 @@ export class CompromisosPage {
 
     effect(() => {
       if (this.registroSolicitado() !== 'compromiso') return;
-      // «Crear» no abre el modal de golpe: lleva arriba, enfoca el buscador y
-      // deja escribir para buscar un compromiso existente o crear uno nuevo.
+      // Alta rápida: abre el modal de compromiso con la acción ya prellenada
+      // (`accionInicial`). Si el rol no puede registrar, cae al buscador.
       const titulo = this.tituloSolicitado()?.trim() ?? '';
       this.modoCrear.set(true);
       this.tituloInicial.set(titulo);
-      void this.actualizar({ q: titulo, pagina: 1 });
-      setTimeout(() => {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-        this.buscarInput()?.nativeElement.focus();
-      }, 0);
+      if (this.puedeRegistrar()) {
+        this.abrirAlta(titulo);
+      } else {
+        void this.actualizar({ q: titulo, pagina: 1 });
+        setTimeout(() => {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          this.buscarInput()?.nativeElement.focus();
+        }, 0);
+      }
       void this.router.navigate([], {
         relativeTo: this.ruta,
         queryParams: { registrar: null, titulo: null },

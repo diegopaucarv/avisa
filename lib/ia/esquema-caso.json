@@ -1,0 +1,186 @@
+{
+  "name": "extraccion_caso_documento",
+  "strict": true,
+  "schema": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "documento",
+      "cronologia",
+      "riesgo",
+      "actores",
+      "demandas",
+      "compromisos",
+      "campos_inferidos",
+      "campos_no_parseados",
+      "advertencias"
+    ],
+    "properties": {
+      "documento": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "titulo",
+          "tipo_documento",
+          "fecha",
+          "lugar",
+          "organizaciones_mencionadas",
+          "autoridades_mencionadas"
+        ],
+        "properties": {
+          "titulo": { "type": ["string", "null"] },
+          "tipo_documento": {
+            "type": ["string", "null"],
+            "enum": [
+              "informe",
+              "oficio",
+              "acta",
+              "ayuda_memoria",
+              "relatoria",
+              "otro",
+              null
+            ]
+          },
+          "fecha": { "type": ["string", "null"] },
+          "lugar": { "type": ["string", "null"] },
+          "organizaciones_mencionadas": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "autoridades_mencionadas": {
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        }
+      },
+      "cronologia": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["fecha", "descripcion", "tipo", "cita", "confianza"],
+          "properties": {
+            "fecha": { "type": ["string", "null"] },
+            "descripcion": { "type": "string" },
+            "tipo": { "type": ["string", "null"] },
+            "cita": { "type": ["string", "null"] },
+            "confianza": {
+              "type": "string",
+              "enum": ["alta", "media", "baja"]
+            }
+          }
+        }
+      },
+      "riesgo": {
+        "type": ["object", "null"],
+        "additionalProperties": false,
+        "required": ["resumen", "nivel", "descripcion_riesgo", "factores"],
+        "properties": {
+          "resumen": { "type": ["string", "null"] },
+          "nivel": {
+            "type": ["string", "null"],
+            "enum": ["Alto", "Medio", "Bajo", null]
+          },
+          "descripcion_riesgo": { "type": ["string", "null"] },
+          "factores": {
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        }
+      },
+      "actores": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "nombre",
+            "naturaleza",
+            "rol",
+            "organizacion",
+            "cargo",
+            "cita",
+            "confianza"
+          ],
+          "properties": {
+            "nombre": { "type": "string" },
+            "naturaleza": {
+              "type": "string",
+              "enum": ["persona", "organizacion"]
+            },
+            "rol": { "type": ["string", "null"] },
+            "organizacion": { "type": ["string", "null"] },
+            "cargo": { "type": ["string", "null"] },
+            "cita": { "type": ["string", "null"] },
+            "confianza": {
+              "type": "string",
+              "enum": ["alta", "media", "baja"]
+            }
+          }
+        }
+      },
+      "demandas": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["descripcion", "tematica", "cita", "confianza"],
+          "properties": {
+            "descripcion": { "type": "string" },
+            "tematica": { "type": ["string", "null"] },
+            "cita": { "type": ["string", "null"] },
+            "confianza": {
+              "type": "string",
+              "enum": ["alta", "media", "baja"]
+            }
+          }
+        }
+      },
+      "compromisos": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "accion",
+            "fecha_vencimiento",
+            "responsable",
+            "cita",
+            "confianza"
+          ],
+          "properties": {
+            "accion": { "type": "string" },
+            "fecha_vencimiento": { "type": ["string", "null"] },
+            "responsable": { "type": ["string", "null"] },
+            "cita": { "type": ["string", "null"] },
+            "confianza": {
+              "type": "string",
+              "enum": ["alta", "media", "baja"]
+            }
+          }
+        }
+      },
+      "campos_inferidos": {
+        "type": "array",
+        "items": { "type": "string" }
+      },
+      "campos_no_parseados": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["texto", "campo_sugerido", "motivo"],
+          "properties": {
+            "texto": { "type": "string" },
+            "campo_sugerido": { "type": ["string", "null"] },
+            "motivo": { "type": "string" }
+          }
+        }
+      },
+      "advertencias": {
+        "type": "array",
+        "items": { "type": "string" }
+      }
+    }
+  }
+}

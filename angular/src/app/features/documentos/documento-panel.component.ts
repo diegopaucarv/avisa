@@ -21,8 +21,7 @@ import { normalizarColeccion, paramsDePagina, urlConParametros } from '../../cor
 import { consulta } from '../../core/http/consulta';
 import { aErrorApi } from '../../core/http/errores';
 import { CapacidadesService } from '../../core/permisos/capacidades.service';
-import { EtlProcesarModalComponent } from '../etl/etl-procesar-modal.component';
-import type { PuntoProcesar } from '../etl/etl.procesar';
+
 import { BotonAccionComponent } from '../../shared/ui/boton-accion.component';
 import {
   BuscadorEntidadComponent,
@@ -206,7 +205,6 @@ function diferenciaId(
     AdjuntosPanelComponent,
     SeccionVinculosComponent,
     BuscadorEntidadComponent,
-    EtlProcesarModalComponent,
   ],
   templateUrl: './documento-panel.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -1770,17 +1768,6 @@ export class DocumentoPanelComponent {
     salirModal(this.panel()?.nativeElement, () => this.cerrado.emit());
   }
 
-  /** Procesamiento ETL del documento (informe u oficio PDF) o su troceado. */
-  readonly procesarPunto = signal<PuntoProcesar | null>(null);
-
-  abrirProcesar(punto: PuntoProcesar): void {
-    if (!this.puedeModificar() || this.modoAlta()) return;
-    this.procesarPunto.set(punto);
-  }
-
-  cerrarProcesar(): void {
-    this.procesarPunto.set(null);
-  }
 
   alTecla(evento: KeyboardEvent): void {
     if (evento.key === 'Tab') this.atraparFoco(evento);

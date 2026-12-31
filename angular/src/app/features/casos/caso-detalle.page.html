@@ -170,36 +170,16 @@
         <button
           type="button"
           class="button-secondary"
-          [disabled]="d.documentos.length === 0"
           [title]="
             d.documentos.length === 0
-              ? 'Requiere al menos un documento adjunto para extraer con IA'
-              : 'Abrir la extracción asistida con IA (modelo visual de referencia)'
+              ? 'Procesar un documento con IA (elija uno del expediente o pegue su texto)'
+              : 'Procesar un documento con IA: cronología, riesgo, actores, demandas y compromisos'
           "
           (click)="abrirExtraccion()"
         >
-          Extraer con IA
+          Procesar documento con IA
         </button>
-        @if (puedeModificar()) {
-          <button
-            type="button"
-            class="button-secondary"
-            title="Procesar la narración cronológica del caso"
-            (click)="abrirProcesar('cronologia')"
-          >
-            <app-icono nombre="reloj" [tamano]="14" />
-            Procesar cronología
-          </button>
-          <button
-            type="button"
-            class="button-secondary"
-            title="Procesar el riesgo y el resumen del caso"
-            (click)="abrirProcesar('riesgo')"
-          >
-            <app-icono nombre="alertas" [tamano]="14" />
-            Procesar riesgo
-          </button>
-        }
+
         <button
           type="button"
           class="button-secondary"
@@ -2166,7 +2146,9 @@
       <app-extraccion-ia
         [documentos]="d.documentos"
         [codigoCaso]="d.caso.codigo"
+        [regionCaso]="d.caso.region || ''"
         (cerrar)="cerrarExtraccion()"
+        (aplicarSecciones)="aplicarSeccionesIa($event)"
       />
     }
     @if (panelCompromisoAbierto()) {
@@ -2176,13 +2158,6 @@
         (creado)="alCrearCompromiso()"
       />
     }
-    @if (procesarPunto(); as punto) {
-      <app-etl-procesar-modal
-        [abierto]="true"
-        [punto]="punto"
-        [contexto]="{ caso: d.caso.codigo }"
-        (cerrar)="cerrarProcesar()"
-      />
-    }
+
   }
 </section>

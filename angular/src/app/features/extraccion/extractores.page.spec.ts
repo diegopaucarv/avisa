@@ -334,7 +334,7 @@ describe('ExtractoresPage', () => {
 
     expect(host.querySelector('h1')?.textContent).toContain('Extractores automáticos');
     expect(host.querySelector('a[href="/administracion/etl"]')).not.toBeNull();
-    expect(host.querySelector('a[href="/entrada/procesar"]')).not.toBeNull();
+    expect(host.querySelector('a[href="/entrada/procesar"]')).toBeNull();
 
     const pestanas = Array.from(host.querySelectorAll('[role="tab"]')).map((boton) =>
       boton.textContent?.trim(),
@@ -723,7 +723,7 @@ describe('ExtractoresPage', () => {
     const host = fixture.nativeElement as HTMLElement;
 
     expect(host.querySelector('a[href="/administracion/etl"]')).toBeNull();
-    expect(host.querySelector('a[href="/entrada/procesar"]')).not.toBeNull();
+    expect(host.querySelector('a[href="/entrada/procesar"]')).toBeNull();
 
     const guardar = textoBoton(host, 'Guardar configuración');
     expect(guardar?.disabled).toBe(true);

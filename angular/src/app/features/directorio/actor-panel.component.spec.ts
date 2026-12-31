@@ -47,59 +47,16 @@ async function flushPendientes(http: HttpTestingController): Promise<void> {
   }
 }
 
-describe('ActorPanelComponent: procesar lista', () => {
+describe('ActorPanelComponent', () => {
   afterEach(() => TestBed.resetTestingModule());
 
-  it('abre el modal ETL con el punto actor', async () => {
+  it('muestra el nombre del actor', async () => {
     const fixture = montar();
     const http = TestBed.inject(HttpTestingController);
     await flushPendientes(http);
     fixture.detectChanges();
 
     const host = fixture.nativeElement as HTMLElement;
-    const boton = Array.from(host.querySelectorAll('button')).find((item) =>
-      item.textContent?.includes('Procesar lista'),
-    ) as HTMLButtonElement | undefined;
-    expect(boton).toBeTruthy();
-
-    boton?.click();
-    fixture.detectChanges();
-
-    expect(fixture.componentInstance.procesarPunto()).toBe('actor');
-    expect(host.querySelector('app-etl-procesar-modal')).not.toBeNull();
-
-    const resumen = http.expectOne((req) => req.url.includes('/v1/etl/resumen'));
-    resumen.flush({});
-    fixture.detectChanges();
-
-    expect(host.textContent).toContain('No hay motor conectado');
-  });
-
-  it('oculta la acción cuando el rol no puede editar el actor', async () => {
-    TestBed.configureTestingModule({
-      providers: [
-        provideHttpClient(),
-        provideHttpClientTesting(),
-        provideRouter([]),
-        {
-          provide: SesionStore,
-          useValue: {
-            roles: signal(['consulta_lectura']),
-            rolCodigo: signal('consulta_lectura'),
-          },
-        },
-      ],
-    });
-
-    const fixture = TestBed.createComponent(ActorPanelComponent);
-    fixture.componentRef.setInput('actor', ACTOR);
-    fixture.detectChanges();
-
-    const http = TestBed.inject(HttpTestingController);
-    await flushPendientes(http);
-    fixture.detectChanges();
-
-    const host = fixture.nativeElement as HTMLElement;
-    expect(host.textContent).not.toContain('Procesar lista');
+    expect(host.textContent).toContain('Ana Pérez');
   });
 });

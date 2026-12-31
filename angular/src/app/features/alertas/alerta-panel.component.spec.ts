@@ -55,30 +55,6 @@ async function flushPendientes(http: HttpTestingController): Promise<void> {
 describe('AlertaPanelComponent: procesar reporte', () => {
   afterEach(() => TestBed.resetTestingModule());
 
-  it('abre el modal ETL con el punto alerta y el caso vinculado', async () => {
-    const fixture = montar();
-    const http = TestBed.inject(HttpTestingController);
-    await flushPendientes(http);
-    fixture.detectChanges();
-
-    const host = fixture.nativeElement as HTMLElement;
-    const boton = Array.from(host.querySelectorAll('button')).find((item) =>
-      item.textContent?.includes('Procesar reporte'),
-    ) as HTMLButtonElement | undefined;
-    expect(boton).toBeTruthy();
-
-    boton?.click();
-    fixture.detectChanges();
-
-    expect(fixture.componentInstance.procesarPunto()).toBe('alerta');
-    expect(host.querySelector('app-etl-procesar-modal')).not.toBeNull();
-
-    const resumen = http.expectOne((req) => req.url.includes('/v1/etl/resumen'));
-    resumen.flush({});
-    fixture.detectChanges();
-
-    expect(host.textContent).toContain('No hay motor conectado');
-  });
 
   it('prellena el alta con el borrador inicial de una propuesta', async () => {
     TestBed.configureTestingModule({
@@ -132,16 +108,4 @@ describe('AlertaPanelComponent: procesar reporte', () => {
     expect(valores('textarea[aria-label="Acción sugerida"]')).toContain('Acción de prueba');
   });
 
-  it('oculta la acción cuando el rol no puede modificar la alerta', async () => {
-    const fixture = montar();
-    fixture.componentRef.setInput('puedeModificar', false);
-    fixture.detectChanges();
-
-    const http = TestBed.inject(HttpTestingController);
-    await flushPendientes(http);
-    fixture.detectChanges();
-
-    const host = fixture.nativeElement as HTMLElement;
-    expect(host.textContent).not.toContain('Procesar reporte');
-  });
 });

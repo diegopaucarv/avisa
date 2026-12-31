@@ -6,7 +6,9 @@ import { urlApi } from '../../core/config/entorno';
 import { aErrorApi } from '../../core/http/errores';
 import type {
   AmbitoExtraccion,
+  CuerpoClasificarWhatsapp,
   CuerpoConfig,
+  CuerpoEjecutarParser,
   CuerpoImportar,
   ParametrosMensajesCorreo,
   ParametrosMensajesWhatsapp,
@@ -17,7 +19,10 @@ import type {
   RespuestaKeyword,
   RespuestaKeywords,
   RespuestaMensajesCorreo,
+  RespuestaClasificarWhatsapp,
   RespuestaMensajesWhatsapp,
+  RespuestaPropuestaParsers,
+  ResultadoEjecucionNormativa,
 } from './extraccion.tipos';
 
 /**
@@ -119,6 +124,47 @@ export class ExtraccionService {
     return this.pedir(
       this.http.post<RespuestaImportar>(urlApi('/v1/extraccion/importar'), cuerpo),
       'No se pudieron importar los mensajes.',
+    );
+  }
+
+  /** Propone parsers (deterministas + IA si está configurada) para una URL. */
+  proponerParsersNormativas(
+    url: string,
+    usarIa = true,
+    contexto = '',
+  ): Promise<RespuestaPropuestaParsers> {
+    return this.pedir(
+      this.http.post<RespuestaPropuestaParsers>(
+        urlApi('/v1/etl/fuentes/propuesta-parser'),
+        { url, usarIa, contexto },
+      ),
+      'No se pudieron proponer los parsers de normativas.',
+    );
+  }
+
+  /** Ejecuta un parser registrado/probado y crea corrida + propuestas. */
+  ejecutarParserNormativas(
+    cuerpo: CuerpoEjecutarParser,
+  ): Promise<ResultadoEjecucionNormativa> {
+    return this.pedir(
+      this.http.post<ResultadoEjecucionNormativa>(
+        urlApi('/v1/etl/fuentes/ejecutar'),
+        cuerpo,
+      ),
+      'No se pudo ejecutar el parser de normativas.',
+    );
+  }
+
+  /** Clasifica mensajes de WhatsApp en categorías de fuente (y las registra). */
+  clasificarMensajesWhatsapp(
+    cuerpo: CuerpoClasificarWhatsapp,
+  ): Promise<RespuestaClasificarWhatsapp> {
+    return this.pedir(
+      this.http.post<RespuestaClasificarWhatsapp>(
+        urlApi('/v1/extraccion/whatsapp/clasificar'),
+        cuerpo,
+      ),
+      'No se pudieron clasificar los mensajes de WhatsApp.',
     );
   }
 
