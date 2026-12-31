@@ -56,7 +56,7 @@ function responderPendientes(http: HttpTestingController): void {
 describe('CasosPage: orden y búsqueda avanzada', () => {
   afterEach(() => TestBed.resetTestingModule());
 
-  it('abre por última modificación y muestra el orden en la barra', () => {
+  it('abre por fecha del caso y muestra el orden en la barra', () => {
     const { fixture } = montar();
     const http = TestBed.inject(HttpTestingController);
     responderPendientes(http);

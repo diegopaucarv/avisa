@@ -159,7 +159,7 @@ const FILTROS_INICIALES: FiltrosCasos = {
 
 const ORDENES = [
   { valor: 'risk', etiqueta: 'Riesgo (Alto → Bajo)' },
-  { valor: 'recent', etiqueta: 'Última modificación' },
+  { valor: 'recent', etiqueta: 'Más recientes' },
   { valor: 'priority', etiqueta: 'Prioridad (Urgente → Bajo)' },
 ] as const;
 

@@ -232,7 +232,7 @@ export type CaseListResult = {
 };
 
 const SORTS_CASOS: Record<string, string> = {
-  reciente: "c.fecha_ultima_actualizacion",
+  reciente: "c.fecha_inicio",
   codigo: ordenTexto("c.codigo_caso"),
   titulo: ordenTexto("c.nombre_caso"),
   region: ordenTexto("coalesce(reg.nombre, rp.nombre, '')"),
@@ -248,12 +248,12 @@ const SORTS_CASOS: Record<string, string> = {
 
 function ordenCasos(sort: string | undefined): string {
   const valor = (sort ?? "").trim();
-  if (!valor) return "c.fecha_ultima_actualizacion desc nulls last, c.codigo_caso asc";
-  if (valor === "recent") return "c.fecha_ultima_actualizacion desc nulls last, c.codigo_caso asc";
+  if (!valor) return "c.fecha_inicio desc nulls last, c.codigo_caso asc";
+  if (valor === "recent") return "c.fecha_inicio desc nulls last, c.codigo_caso asc";
   if (valor === "risk") return "nr.orden desc nulls last, c.codigo_caso asc";
   if (valor === "priority") return "pa.orden asc nulls last, c.codigo_caso asc";
   if (valor === "code") return "c.codigo_caso asc";
-  return parsearOrden(valor, SORTS_CASOS, "c.fecha_ultima_actualizacion desc nulls last, c.codigo_caso asc", {
+  return parsearOrden(valor, SORTS_CASOS, "c.fecha_inicio desc nulls last, c.codigo_caso asc", {
     desempate: "c.codigo_caso asc",
   });
 }

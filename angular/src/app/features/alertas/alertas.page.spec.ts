@@ -48,7 +48,7 @@ function responderPendientes(http: HttpTestingController): void {
 describe('AlertasPage: orden y búsqueda avanzada', () => {
   afterEach(() => TestBed.resetTestingModule());
 
-  it('abre por última modificación y deja solo búsqueda, orden y búsqueda avanzada en la barra', () => {
+  it('abre por fecha de la alerta y deja solo búsqueda, orden y búsqueda avanzada en la barra', () => {
     const { fixture } = montar();
     const http = TestBed.inject(HttpTestingController);
     responderPendientes(http);
@@ -60,7 +60,7 @@ describe('AlertasPage: orden y búsqueda avanzada', () => {
     expect(barra.querySelector('.panel-avanzado')).toBeNull();
     expect(barra.textContent).not.toContain('Riesgo de escalamiento');
     expect(fixture.componentInstance.ordenListado()).toBe('recent');
-    expect(fixture.componentInstance.ordenes[0]?.etiqueta).toBe('Última modificación');
+    expect(fixture.componentInstance.ordenes[0]?.etiqueta).toBe('Más recientes');
     expect(fixture.componentInstance.filtrosAvanzadosActivos()).toBe(0);
   });
 

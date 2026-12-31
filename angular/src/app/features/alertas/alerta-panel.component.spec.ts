@@ -80,6 +80,58 @@ describe('AlertaPanelComponent: procesar reporte', () => {
     expect(host.textContent).toContain('No hay motor conectado');
   });
 
+  it('prellena el alta con el borrador inicial de una propuesta', async () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([]),
+        {
+          provide: SesionStore,
+          useValue: {
+            roles: signal(['administrador']),
+            rolCodigo: signal('administrador'),
+          },
+        },
+      ],
+    });
+    const fixture = TestBed.createComponent(AlertaPanelComponent);
+    fixture.componentRef.setInput('alerta', null);
+    fixture.componentRef.setInput('puedeModificar', true);
+    fixture.detectChanges();
+    // El borrador llega después de montar el panel (cuando responde la API).
+    fixture.componentRef.setInput('borradorInicial', {
+      titulo: 'Título de prueba',
+      riesgo: 'Alto',
+      alcance: 'Región',
+      situacionActual: 'Situación de prueba',
+      hechosRecientes: 'Hecho de prueba',
+      descripcionRiesgo: 'Riesgo de prueba',
+      actoresClave: ['Actor de prueba'],
+      demandasInmediatas: ['Demanda de prueba'],
+      accionesSugeridas: ['Acción de prueba'],
+    });
+    fixture.detectChanges();
+    const http = TestBed.inject(HttpTestingController);
+    await flushPendientes(http);
+    fixture.detectChanges();
+
+    const host = fixture.nativeElement as HTMLElement;
+    expect(host.querySelector<HTMLInputElement>('#alta-titulo')?.value).toBe('Título de prueba');
+    expect(host.querySelector<HTMLTextAreaElement>('#alta-situacion')?.value).toBe(
+      'Situación de prueba',
+    );
+    const valores = (selector: string): string[] =>
+      Array.from(host.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(selector)).map(
+        (campo) => campo.value,
+      );
+    expect(valores('textarea[aria-label="Hecho reciente"]')).toContain('Hecho de prueba');
+    expect(valores('textarea[aria-label="Actor clave"]')).toContain('Actor de prueba');
+    expect(valores('textarea[aria-label="Demanda"]')).toContain('Demanda de prueba');
+    expect(valores('textarea[aria-label="Descripción del riesgo"]')).toContain('Riesgo de prueba');
+    expect(valores('textarea[aria-label="Acción sugerida"]')).toContain('Acción de prueba');
+  });
+
   it('oculta la acción cuando el rol no puede modificar la alerta', async () => {
     const fixture = montar();
     fixture.componentRef.setInput('puedeModificar', false);

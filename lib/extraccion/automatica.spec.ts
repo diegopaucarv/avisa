@@ -360,6 +360,29 @@ test("propuestasDeMensaje usa las palabras clave configuradas", () => {
   assert.equal(conOtroEmoji.length, 1);
 });
 
+test("un emoji dentro de las palabras clave se combina con AND", () => {
+  const grupo = { id: "1203630@g.us", nombre: "Mesa Piura" };
+  const mensaje = {
+    id: "msg-1",
+    fecha: "2026-12-30T12:00:00.000Z",
+    autor: "Ana",
+    texto: "Se registró una movilización en la plaza principal de la ciudad",
+    tieneAdjuntos: false,
+    payload: {},
+  };
+  const sinEmoji = propuestasDeMensaje(mensaje, grupo, ["alertas_tempranas"], {
+    alertas_tempranas: ["🔔", "movilización"],
+  });
+  assert.equal(sinEmoji.length, 0);
+  const conEmoji = propuestasDeMensaje(
+    { ...mensaje, texto: "🔔 Se registró una movilización en la plaza" },
+    grupo,
+    ["alertas_tempranas"],
+    { alertas_tempranas: ["🔔", "movilización"] },
+  );
+  assert.equal(conEmoji.length, 1);
+});
+
 test("validarPalabrasClave conserva lo omitido y normaliza listas", () => {
   const resultado = validarPalabrasClave(
     { alertas_tempranas: ["  Alerta Temprana ", "alerta temprana", "", "Paro"] },

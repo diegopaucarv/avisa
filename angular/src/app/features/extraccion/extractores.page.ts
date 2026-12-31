@@ -10,7 +10,7 @@ import {
   signal,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { map, timer, type Subscription } from 'rxjs';
 
 import {
@@ -21,8 +21,12 @@ import {
 } from '../../core/fecha/zona-horaria';
 import { aErrorApi, type ErrorApi } from '../../core/http/errores';
 import { CapacidadesService } from '../../core/permisos/capacidades.service';
+import { REGIONES_UBIGEO } from '../../core/territorio/ubigeo';
 import { AvisosService } from '../../shared/ui/avisos.service';
+import { AlertaPanelComponent, type BorradorAlertaInicial } from '../alertas/alerta-panel.component';
+import type { AltaAlerta } from '../alertas/alerta.mapeo';
 import { copiarAlPortapapeles } from '../alertas/portapapeles';
+import { ClimaSocialCrearComponent } from '../clima-social/clima-social-crear.component';
 import { RUTA_CREAR_ENTIDAD } from '../../shared/ui/entidad-emojis';
 import { IconoComponent } from '../../shared/ui/icono.component';
 import { PaginacionComponent } from '../../shared/ui/paginacion.component';
@@ -61,14 +65,20 @@ import {
 type ExtractorId = 'whatsapp' | 'normativas';
 type EstadoWhatsapp = 'cargando' | 'configurado' | 'no_configurado' | 'error' | 'sin_permiso';
 
-const TIPOS_OPCIONES: readonly { valor: TipoExtraccion; etiqueta: string }[] = [
-  { valor: 'alertas_tempranas', etiqueta: 'Alertas tempranas' },
-  { valor: 'climas_sociales', etiqueta: 'Climas sociales' },
-  { valor: 'compromisos', etiqueta: 'Compromisos' },
-  { valor: 'actas', etiqueta: 'Actas' },
-  { valor: 'listas_asistencia', etiqueta: 'Listas de asistencia' },
-  { valor: 'normativas', etiqueta: 'Normativas' },
-];
+const ETIQUETAS_TIPO: Record<TipoExtraccion, string> = {
+  alertas_tempranas: 'Alertas tempranas',
+  climas_sociales: 'Climas sociales',
+  compromisos: 'Compromisos',
+  actas: 'Actas',
+  listas_asistencia: 'Listas de asistencia',
+  normativas: 'Normativas',
+};
+
+/** Sólo estas categorías se ofrecen en la UI de extracción. */
+const TIPOS_VISIBLES: readonly TipoExtraccion[] = ['alertas_tempranas', 'climas_sociales'];
+
+const TIPOS_OPCIONES: readonly { valor: TipoExtraccion; etiqueta: string }[] =
+  TIPOS_VISIBLES.map((valor) => ({ valor, etiqueta: ETIQUETAS_TIPO[valor] }));
 
 const TABLAS_DESTINO = [
   'core.alertas_tempranas',
@@ -158,7 +168,7 @@ function esTipoExtraccion(valor: unknown): valor is TipoExtraccion {
 }
 
 function etiquetaTipo(tipo: TipoExtraccion): string {
-  return TIPOS_OPCIONES.find((opcion) => opcion.valor === tipo)?.etiqueta ?? tipo;
+  return ETIQUETAS_TIPO[tipo] ?? tipo;
 }
 
 function esPropuestaMensaje(propuesta: PropuestaEtl): boolean {
@@ -392,6 +402,8 @@ function leerProgreso(payload: Record<string, unknown>): ProgresoExtraccion | nu
     TablaComponent,
     CeldaTablaDirectiva,
     ModalPanelComponent,
+    AlertaPanelComponent,
+    ClimaSocialCrearComponent,
   ],
   templateUrl: './extractores.page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -727,7 +739,7 @@ function leerProgreso(payload: Record<string, unknown>): ProgresoExtraccion | nu
 
     .extractor-categoria-fila {
       display: grid;
-      grid-template-columns: minmax(170px, 220px) minmax(0, 1fr) 72px auto;
+      grid-template-columns: minmax(170px, 220px) minmax(0, 1fr) auto auto;
       align-items: center;
       gap: 8px;
     }
@@ -736,8 +748,7 @@ function leerProgreso(payload: Record<string, unknown>): ProgresoExtraccion | nu
       justify-self: start;
     }
 
-    .extractor-palabras,
-    .extractor-emojis {
+    .extractor-palabras {
       width: 100%;
       padding: 6px 10px;
       border: 1px solid var(--line);
@@ -746,10 +757,6 @@ function leerProgreso(payload: Record<string, unknown>): ProgresoExtraccion | nu
       color: var(--ink);
       font: inherit;
       font-size: 0.85rem;
-    }
-
-    .extractor-emojis {
-      text-align: center;
     }
 
     .extractor-categoria-avanzado {
@@ -955,6 +962,7 @@ function leerProgreso(payload: Record<string, unknown>): ProgresoExtraccion | nu
 })
 export class ExtractoresPage implements OnInit, OnDestroy {
   private readonly ruta = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   private readonly servicio = inject(ExtractoresService);
   private readonly avisos = inject(AvisosService);
   readonly capacidades = inject(CapacidadesService);
@@ -976,12 +984,14 @@ export class ExtractoresPage implements OnInit, OnDestroy {
   );
 
   readonly tiposOpciones = TIPOS_OPCIONES;
+  readonly regionesClima = REGIONES_UBIGEO.map((region) => region.nombre);
   readonly formatearFecha = formatearFecha;
   readonly formatearFechaHora = formatearFechaHora;
   readonly resumenDatos = resumenDatos;
   readonly metaDatos = metaDatos;
   readonly detalleDatos = detalleDatos;
   readonly validarPropuesta = validarPropuesta;
+  readonly tipoDePropuesta = tipoDePropuesta;
 
   /* ── Configuración de WhatsApp ─────────────────────────────────────────── */
 
@@ -1054,6 +1064,64 @@ export class ExtractoresPage implements OnInit, OnDestroy {
   readonly corridaSeleccionada = signal<CorridaEtl | null>(null);
   /** Corrida pendiente de confirmar eliminación (confirmación en línea). */
   readonly corridaAEliminar = signal<string | null>(null);
+  /** Propuesta abierta en el panel lateral de revisión. */
+  readonly propuestaRevisando = signal<PropuestaEtl | null>(null);
+  readonly guardandoRevision = signal(false);
+  readonly errorRevision = signal<string | null>(null);
+  readonly avisoRevision = signal<string | null>(null);
+
+  /** Borrador de alerta derivado de la propuesta en revisión. */
+  readonly borradorRevision = computed<BorradorAlertaInicial | null>(() => {
+    const propuesta = this.propuestaRevisando();
+    if (!propuesta) return null;
+    const datos = propuesta.datosJson;
+    const texto = (clave: string): string => {
+      const valor = datos[clave];
+      return typeof valor === 'string' ? valor : '';
+    };
+    const lista = (clave: string): string[] => {
+      const valor = datos[clave];
+      return Array.isArray(valor)
+        ? valor.filter((item): item is string => typeof item === 'string')
+        : [];
+    };
+    return {
+      titulo: texto('titulo'),
+      fechaReporte: texto('fechaReporte'),
+      riesgo: texto('riesgo'),
+      prioridad: texto('prioridad'),
+      alcance: texto('alcance'),
+      region: texto('region'),
+      provincia: texto('provincia'),
+      casoCode: texto('casoCode'),
+      situacionActual: texto('situacionActual'),
+      hechosRecientes: texto('hechosRecientes'),
+      descripcionRiesgo: texto('descripcionRiesgo'),
+      actoresClave: lista('actoresClave'),
+      demandasInmediatas: lista('demandasInmediatas'),
+      accionesSugeridas: lista('accionesSugeridas'),
+    };
+  });
+
+  /** Contenido inicial del reporte de clima social derivado de la propuesta. */
+  readonly contenidoRevision = computed<Record<string, unknown> | null>(() => {
+    const propuesta = this.propuestaRevisando();
+    if (!propuesta) return null;
+    const datos = propuesta.datosJson;
+    const texto = (clave: string): string => {
+      const valor = datos[clave];
+      return typeof valor === 'string' ? valor : '';
+    };
+    return {
+      titulo: texto('titulo'),
+      fecha: texto('fecha'),
+      resumen: texto('resumen'),
+      region: texto('region'),
+      ambito: texto('ambito'),
+      nivelRiesgo: texto('nivelRiesgo').toLowerCase(),
+    };
+  });
+
   /** Propuesta en edición y su JSON en texto. */
   readonly propuestaEditando = signal<PropuestaEtl | null>(null);
   readonly datosEditando = signal('');
@@ -1411,7 +1479,9 @@ export class ExtractoresPage implements OnInit, OnDestroy {
     this.activo.set(config.activo);
     this.cadaHoras.set(config.cadaHoras);
     this.gruposSeleccionados.set(config.grupos.map((grupo) => grupo.id));
-    this.tiposSeleccionados.set([...config.tipos]);
+    this.tiposSeleccionados.set(
+      config.tipos.filter((tipo) => TIPOS_VISIBLES.includes(tipo)),
+    );
     this.palabrasClave.set({ ...palabrasClaveVacias(), ...config.palabrasClave });
     this.emojis.set({ ...palabrasClaveVacias(), ...config.emojis });
     this.categorias.set({ ...CATEGORIAS_POR_DEFECTO, ...config.categorias });
@@ -1453,22 +1523,39 @@ export class ExtractoresPage implements OnInit, OnDestroy {
   }
 
   palabrasDeTipo(tipo: TipoExtraccion): string {
-    return (this.palabrasClave()[tipo] ?? []).join(', ');
+    return [
+      ...(this.palabrasClave()[tipo] ?? []),
+      ...(this.emojis()[tipo] ?? []),
+    ].join(', ');
   }
 
   alCambiarPalabras(tipo: TipoExtraccion, evento: Event): void {
     const valor = (evento.target as HTMLInputElement).value;
     const vistos = new Set<string>();
     const palabras: string[] = [];
+    const emojis: string[] = [];
     for (const parte of valor.split(/\r?\n|,/)) {
       const limpia = parte.trim();
       if (!limpia) continue;
-      const clave = limpia.toLowerCase();
+      const clave = limpia
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase();
       if (vistos.has(clave)) continue;
       vistos.add(clave);
-      palabras.push(limpia);
+      // Un emoji (sin letras ni dígitos) se guarda como marcador AND.
+      if (!/[a-z0-9]/.test(clave)) emojis.push(limpia);
+      else palabras.push(limpia);
     }
     this.palabrasClave.update((mapa) => ({ ...mapa, [tipo]: palabras }));
+    this.emojis.update((mapa) => ({ ...mapa, [tipo]: emojis }));
+  }
+
+  /** Borra las palabras clave de la categoría y las persiste vacías en BD. */
+  async eliminarPalabrasCategoria(tipo: TipoExtraccion): Promise<void> {
+    this.palabrasClave.update((mapa) => ({ ...mapa, [tipo]: [] }));
+    this.emojis.update((mapa) => ({ ...mapa, [tipo]: [] }));
+    await this.guardarConfiguracion();
   }
 
   nombreCategoria(tipo: TipoExtraccion): string {
@@ -1533,22 +1620,7 @@ export class ExtractoresPage implements OnInit, OnDestroy {
     }
   }
 
-  emojisDeTipo(tipo: TipoExtraccion): string {
-    return (this.emojis()[tipo] ?? []).join(' ');
-  }
 
-  alCambiarEmojis(tipo: TipoExtraccion, evento: Event): void {
-    const valor = (evento.target as HTMLInputElement).value;
-    const vistos = new Set<string>();
-    const emojis: string[] = [];
-    for (const parte of valor.split(/\s+/)) {
-      const limpio = parte.trim();
-      if (!limpio || vistos.has(limpio)) continue;
-      vistos.add(limpio);
-      emojis.push(limpio);
-    }
-    this.emojis.update((mapa) => ({ ...mapa, [tipo]: emojis }));
-  }
 
   cambiarRango(rango: RangoFechas): void {
     this.desde.set(rango.desde);
@@ -1577,7 +1649,7 @@ export class ExtractoresPage implements OnInit, OnDestroy {
         activo: false,
         cadaHoras: this.cadaHoras(),
         grupos,
-        tipos: [...this.tiposSeleccionados()],
+        tipos: this.tiposSeleccionados().filter((tipo) => TIPOS_VISIBLES.includes(tipo)),
         palabrasClave: this.palabrasClave(),
         emojis: this.emojis(),
         categorias: this.categorias(),
@@ -2026,6 +2098,49 @@ export class ExtractoresPage implements OnInit, OnDestroy {
 
   queryParamsRevisar(fila: FilaTabla): Record<string, string> {
     return queryParamsRevisarPropuesta(fila as unknown as PropuestaEtl);
+  }
+
+  /**
+   * Abre la propuesta en el panel lateral (drawer) sin cambiar la vista de
+   * fondo. Alertas y clima social usan su panel; el resto navega a su vista.
+   */
+  revisarPropuesta(fila: FilaTabla): void {
+    const propuesta = fila as unknown as PropuestaEtl;
+    const tipo = tipoDePropuesta(propuesta);
+    if (tipo === 'alertas_tempranas' || tipo === 'climas_sociales') {
+      this.errorRevision.set(null);
+      this.avisoRevision.set(null);
+      this.propuestaRevisando.set(propuesta);
+      return;
+    }
+    void this.router.navigate([rutaRevisarPropuesta(propuesta)], {
+      queryParams: queryParamsRevisarPropuesta(propuesta),
+    });
+  }
+
+  cerrarRevision(): void {
+    this.propuestaRevisando.set(null);
+    this.errorRevision.set(null);
+    this.avisoRevision.set(null);
+  }
+
+  async registrarAlertaDesdePropuesta(cuerpo: AltaAlerta): Promise<void> {
+    if (this.guardandoRevision()) return;
+    this.guardandoRevision.set(true);
+    this.errorRevision.set(null);
+    this.avisoRevision.set(null);
+    try {
+      await this.servicio.registrarAlerta(cuerpo);
+      this.cerrarRevision();
+      this.avisos.exito('Alerta registrada', 'La alerta se creó desde la propuesta.');
+      await Promise.all([this.cargarPropuestas(), this.cargarCorridas()]);
+    } catch (error) {
+      const api = aErrorApi(error);
+      this.errorRevision.set(api.message);
+      this.avisos.error('No se pudo registrar la alerta', api.message, api.codigo);
+    } finally {
+      this.guardandoRevision.set(false);
+    }
   }
 
   idDeFila(fila: FilaTabla): string {
