@@ -10,18 +10,18 @@
     "organizaciones_mencionadas": [
       "FIUPAP",
       "Asociación de Bolichitos Pescadores Unidos de San Andrés",
-      "Asociación de Bolichitos de Morro Sama – Tacna",
+      "Asociación de Bolichitos de Morro Sama - Tacna",
       "Asociación Bolichitos Puerto Ilo",
       "Asociación de Armadores del Puerto de Ilo",
-      "Asociación José Silverio Olaya Balandra – Chorrillos",
+      "Asociación José Silverio Olaya Balandra - Chorrillos",
       "Asociación de pescadores maricultores de La Bahía de Paracas",
-      "Asociación de Pescadores Artesanales Rederos – Pesca Pasiva de San Andrés",
+      "Asociación de Pescadores Artesanales Rederos - Pesca Pasiva de San Andrés",
       "ASPARPUC",
-      "ASUPAPS",
+      "Asociación Unificada de Pescadores de la Provincia de Sechura - ASUPAPS",
       "Gremio de Pescadores de Pucusana",
-      "Asociación Mutualista de Pescadores de Puerto Nuevo – Paita",
+      "Asociación Mutualista de Pescadores de Puerto Nuevo - Paita",
       "SPAEMIM",
-      "COPMAR",
+      "COPMAR San Juan de Marcona",
       "Asociación Bolichitos Motor Fuera de Borda San Andrés Pisco",
       "COTSCOPEMAR Maricultores Atenas",
       "Asociación de Pescadores y Extractores de Mariscos de San Andrés",
@@ -29,7 +29,7 @@
       "Gremio de Pescadores de San Andrés",
       "Asociación Aprovento de Marcona",
       "Asociación de Armadores Maricultores de la Bahía de Marcona",
-      "FREEMAR",
+      "FREEMAR - Paracas - Ica",
       "FIMEPAP",
       "Asociación de Estibadores y Recolectores de Algas de la Comunidad Laguna Grande",
       "Sindicato de Pescadores y Extractores de Mariscos de San Andrés",
@@ -37,20 +37,20 @@
       "Asociación de Pescadores José Silverio Olaya Balandra de Chorrillos"
     ],
     "autoridades_mencionadas": [
-      "Juan Carlos Requejo Alemán – Ministro de la Producción",
-      "Jesús Eloy Barrientos Ruiz – Viceministro de Pesca y Acuicultura",
-      "Carlos Alberto Zegarra Sánchez – Diputado de la República por Piura/Ica",
-      "José Montalva de Falla – Jefe FONDEPES",
-      "Alberto Díaz Alfaro – Director General de Pesca Artesanal",
-      "Edith Bautista – Directora OAIPCS"
+      "Juan Carlos Requejo Alemán - Ministro de la Producción",
+      "Jesús Eloy Barrientos Ruiz - Viceministro de Pesca y Acuicultura",
+      "Carlos Alberto Zegarra Sánchez - Diputado de la República por Piura/Ica",
+      "José Montalva de Falla - Jefe FONDEPES",
+      "Alberto Díaz Alfaro - Director General de Pesca Artesanal",
+      "Edith Bautista - Directora OAIPCS"
     ]
   },
   "compromisos": [
     {
       "clase": "compromiso",
       "accion_compromiso": "Abordar la distribución del bonito con los representantes de las distintas modalidades de pesca, considerando el espacio de cuota que se viene trabajando con IMARPE.",
-      "titulo": "Distribución del bonito con las modalidades de pesca",
-      "descripcion_inicial": "Compromiso asumido verbalmente durante la reunión por el Ministro de la Producción y el Viceministro de Pesca y Acuicultura.",
+      "titulo": "Distribución del bonito entre modalidades de pesca",
+      "descripcion_inicial": "Compromiso asumido verbalmente por el Ministro de la Producción y el Viceministro de Pesca y Acuicultura.",
       "fecha_inicio": "2026-08-11",
       "fecha_vencimiento": null,
       "tipo_compromiso": "Articulación y gestión",
@@ -58,22 +58,22 @@
       "cadencia_dias": null,
       "nivel_gobierno": "Nacional",
       "estado_seguimiento": "sin_informacion",
-      "clasificacion_alcance": "entendimiento_operativo",
+      "clasificacion_alcance": "progresivo_parcial",
       "formal_verbal": "verbal",
       "madurez_probatoria": "verbal",
       "clima_social": "tension_latente",
       "fuente_tipo": "relatoria",
       "respaldo_directivo": "alta_direccion",
-      "riesgo_recurrencia": "medio",
+      "riesgo_recurrencia": "alto",
       "expectativa_confianza": "media",
       "percepcion_actores": "neutra",
       "legitimidad_territorial": "media",
       "atiende_brecha_genero": false,
       "asumido_ministro": true,
       "priorizado": true,
-      "clima_social_nota": "Reunión convocada ante la paralización y afectación económica del sector; los pescadores exigieron respuestas inmediatas.",
-      "fuente_actualizacion": null,
-      "causa_raiz": "Restricciones para el aprovechamiento del bonito como recurso de oportunidad y falta de criterios de distribución de cuota entre modalidades de pesca.",
+      "clima_social_nota": "Sector en paralización y con expectativa de respuesta inmediata.",
+      "fuente_actualizacion": "Relatoría - Reunión de diálogo con organizaciones de pescadores artesanales de la FIUPAP (2026-08-11)",
+      "causa_raiz": "Restricciones de acceso a recursos de oportunidad y distribución de cuota de bonito entre modalidades.",
       "medida_preventiva": null,
       "resultados_intangibles": null,
       "evidencia_recepcion_social": null,
@@ -90,9 +90,20 @@
       "reunion_texto": "Reunión de diálogo con organizaciones de pescadores artesanales de la FIUPAP",
       "mesa_texto": null,
       "documento_fuente_texto": "11AGO2026 RELATORIA PISCO REUNIÓN CON FIUPAP.pdf",
+      "origen": "tabla_compromisos",
+      "campos_inferidos": [
+        "nivel_gobierno",
+        "clima_social",
+        "riesgo_recurrencia",
+        "expectativa_confianza",
+        "percepcion_actores",
+        "legitimidad_territorial",
+        "clasificacion_alcance",
+        "priorizado"
+      ],
       "cita": "C1: Abordar la distribución del bonito con los representantes de las distintas modalidades de pesca, considerando el espacio de cuota que se viene trabajando con IMARPE. Responsable: PRODUCE / Viceministerio de Pesca y Acuicultura.",
       "confianza": "alta",
-      "notas": "El Viceministro convocó a los representantes de la pesca de bonito a una reunión el viernes 14 de agosto, al mediodía, en FONDEPES, para abordar la distribución de la cuota disponible.",
+      "notas": null,
       "faltantes": [
         {
           "campo": "caso_id",
@@ -110,12 +121,6 @@
           "campo": "cadencia_meses",
           "nivel": "bloqueante",
           "motivo": "Campo obligatorio no encontrado en el documento",
-          "sugerencia": null
-        },
-        {
-          "campo": "fuente_actualizacion",
-          "nivel": "recomendado",
-          "motivo": "Campo recomendado no encontrado",
           "sugerencia": null
         },
         {
@@ -209,7 +214,7 @@
       "clase": "compromiso",
       "accion_compromiso": "Trabajar la declaratoria de emergencia de la pesca artesanal y sustentar el pedido correspondiente.",
       "titulo": "Declaratoria de emergencia de la pesca artesanal",
-      "descripcion_inicial": "Compromiso asumido verbalmente durante la reunión por el Ministro de la Producción y el Viceministro de Pesca y Acuicultura.",
+      "descripcion_inicial": "Compromiso asumido verbalmente por el Ministro de la Producción y el Viceministro de Pesca y Acuicultura.",
       "fecha_inicio": "2026-08-11",
       "fecha_vencimiento": null,
       "tipo_compromiso": "Regulación y normativa",
@@ -223,15 +228,15 @@
       "clima_social": "tension_latente",
       "fuente_tipo": "relatoria",
       "respaldo_directivo": "alta_direccion",
-      "riesgo_recurrencia": "medio",
+      "riesgo_recurrencia": "alto",
       "expectativa_confianza": "media",
       "percepcion_actores": "neutra",
       "legitimidad_territorial": "media",
       "atiende_brecha_genero": false,
       "asumido_ministro": true,
       "priorizado": true,
-      "clima_social_nota": "El sector solicitó la declaratoria de emergencia como medida frente a la paralización de la actividad.",
-      "fuente_actualizacion": null,
+      "clima_social_nota": "Demanda reiterada del sector; el Ministro estimó contar con la declaratoria hacia la mitad de la semana siguiente.",
+      "fuente_actualizacion": "Relatoría - Reunión de diálogo con organizaciones de pescadores artesanales de la FIUPAP (2026-08-11)",
       "causa_raiz": "Paralización de la actividad pesquera artesanal y afectación económica por condiciones oceanográficas y climáticas.",
       "medida_preventiva": null,
       "resultados_intangibles": null,
@@ -249,9 +254,21 @@
       "reunion_texto": "Reunión de diálogo con organizaciones de pescadores artesanales de la FIUPAP",
       "mesa_texto": null,
       "documento_fuente_texto": "11AGO2026 RELATORIA PISCO REUNIÓN CON FIUPAP.pdf",
+      "origen": "tabla_compromisos",
+      "campos_inferidos": [
+        "nivel_gobierno",
+        "clima_social",
+        "riesgo_recurrencia",
+        "expectativa_confianza",
+        "percepcion_actores",
+        "legitimidad_territorial",
+        "clasificacion_alcance",
+        "priorizado",
+        "estado_seguimiento"
+      ],
       "cita": "C2: Trabajar la declaratoria de emergencia de la pesca artesanal y sustentar el pedido correspondiente. Responsable: PRODUCE / Viceministerio de Pesca y Acuicultura.",
       "confianza": "alta",
-      "notas": "El Viceministro indicó que, por encargo del ministro, el despacho viceministerial sustentará y apoyará la declaratoria de emergencia, trabajando con los representantes del sector durante la siguiente semana. El Ministro estimó contar con ella hacia la mitad de la semana siguiente.",
+      "notas": "El Viceministro indicó que, por encargo del ministro, el despacho viceministerial sustentará y apoyará la declaratoria de emergencia trabajando con los representantes del sector durante la siguiente semana.",
       "faltantes": [
         {
           "campo": "caso_id",
@@ -269,12 +286,6 @@
           "campo": "cadencia_meses",
           "nivel": "bloqueante",
           "motivo": "Campo obligatorio no encontrado en el documento",
-          "sugerencia": null
-        },
-        {
-          "campo": "fuente_actualizacion",
-          "nivel": "recomendado",
-          "motivo": "Campo recomendado no encontrado",
           "sugerencia": null
         },
         {
@@ -368,7 +379,7 @@
       "clase": "compromiso",
       "accion_compromiso": "Continuar trabajando con IMARPE las opciones para el aprovechamiento de los recursos de oportunidad, incluyendo bonito, pota y sardina, considerando que para la sardina todavía se están evaluando las condiciones para su aprovechamiento.",
       "titulo": "Aprovechamiento de recursos de oportunidad con IMARPE",
-      "descripcion_inicial": "Compromiso asumido verbalmente durante la reunión por el Ministro de la Producción y el Viceministro de Pesca y Acuicultura.",
+      "descripcion_inicial": "Compromiso asumido verbalmente por el Ministro de la Producción y el Viceministro de Pesca y Acuicultura.",
       "fecha_inicio": "2026-08-11",
       "fecha_vencimiento": null,
       "tipo_compromiso": "Articulación y gestión",
@@ -382,16 +393,16 @@
       "clima_social": "tension_latente",
       "fuente_tipo": "relatoria",
       "respaldo_directivo": "alta_direccion",
-      "riesgo_recurrencia": "medio",
+      "riesgo_recurrencia": "alto",
       "expectativa_confianza": "media",
       "percepcion_actores": "neutra",
       "legitimidad_territorial": "media",
       "atiende_brecha_genero": false,
       "asumido_ministro": true,
       "priorizado": true,
-      "clima_social_nota": "Los pescadores solicitaron un mecanismo de aprovechamiento continuo y ordenado de los recursos de oportunidad.",
-      "fuente_actualizacion": null,
-      "causa_raiz": "Restricciones y vedas sucesivas que impiden el aprovechamiento de recursos disponibles como bonito, pota y sardina.",
+      "clima_social_nota": "El sector exige respuestas inmediatas y un aprovechamiento continuo y ordenado.",
+      "fuente_actualizacion": "Relatoría - Reunión de diálogo con organizaciones de pescadores artesanales de la FIUPAP (2026-08-11)",
+      "causa_raiz": "Restricciones para el aprovechamiento de recursos de oportunidad (bonito, pota y sardina).",
       "medida_preventiva": null,
       "resultados_intangibles": null,
       "evidencia_recepcion_social": null,
@@ -408,9 +419,21 @@
       "reunion_texto": "Reunión de diálogo con organizaciones de pescadores artesanales de la FIUPAP",
       "mesa_texto": null,
       "documento_fuente_texto": "11AGO2026 RELATORIA PISCO REUNIÓN CON FIUPAP.pdf",
+      "origen": "tabla_compromisos",
+      "campos_inferidos": [
+        "nivel_gobierno",
+        "clima_social",
+        "riesgo_recurrencia",
+        "expectativa_confianza",
+        "percepcion_actores",
+        "legitimidad_territorial",
+        "clasificacion_alcance",
+        "priorizado",
+        "estado_seguimiento"
+      ],
       "cita": "C3: Continuar trabajando con IMARPE las opciones para el aprovechamiento de los recursos de oportunidad, incluyendo bonito, pota y sardina, considerando que para la sardina todavía se están evaluando las condiciones para su aprovechamiento. Responsable: PRODUCE / IMARPE.",
       "confianza": "alta",
-      "notas": "El Ministro precisó que la sardina forma parte del siguiente grupo de recursos de oportunidad y que se viene trabajando para determinar las condiciones de su apertura.",
+      "notas": null,
       "faltantes": [
         {
           "campo": "caso_id",
@@ -428,12 +451,6 @@
           "campo": "cadencia_meses",
           "nivel": "bloqueante",
           "motivo": "Campo obligatorio no encontrado en el documento",
-          "sugerencia": null
-        },
-        {
-          "campo": "fuente_actualizacion",
-          "nivel": "recomendado",
-          "motivo": "Campo recomendado no encontrado",
           "sugerencia": null
         },
         {
@@ -526,8 +543,8 @@
     {
       "clase": "compromiso",
       "accion_compromiso": "Trabajar medidas vinculadas a las multas, deudas e infracciones del sector pesquero artesanal, incluyendo alternativas frente a las dificultades de pago.",
-      "titulo": "Medidas sobre multas, deudas e infracciones",
-      "descripcion_inicial": "Compromiso asumido verbalmente durante la reunión por el Ministro de la Producción y el Viceministro de Pesca y Acuicultura.",
+      "titulo": "Medidas sobre multas, deudas e infracciones del sector pesquero artesanal",
+      "descripcion_inicial": "Compromiso asumido verbalmente por el Ministro de la Producción y el Viceministro de Pesca y Acuicultura.",
       "fecha_inicio": "2026-08-11",
       "fecha_vencimiento": null,
       "tipo_compromiso": "Regulación y normativa",
@@ -548,9 +565,9 @@
       "atiende_brecha_genero": false,
       "asumido_ministro": true,
       "priorizado": true,
-      "clima_social_nota": "Los pescadores cuestionaron las multas, deudas e infracciones y su capacidad de pago.",
-      "fuente_actualizacion": null,
-      "causa_raiz": "Dificultades de pago del sector pesquero artesanal frente a multas, deudas e infracciones.",
+      "clima_social_nota": "El sector cuestiona las multas y la falta de capacidad de pago.",
+      "fuente_actualizacion": "Relatoría - Reunión de diálogo con organizaciones de pescadores artesanales de la FIUPAP (2026-08-11)",
+      "causa_raiz": "Dificultades de pago de multas, deudas e infracciones del sector pesquero artesanal.",
       "medida_preventiva": null,
       "resultados_intangibles": null,
       "evidencia_recepcion_social": null,
@@ -567,6 +584,18 @@
       "reunion_texto": "Reunión de diálogo con organizaciones de pescadores artesanales de la FIUPAP",
       "mesa_texto": null,
       "documento_fuente_texto": "11AGO2026 RELATORIA PISCO REUNIÓN CON FIUPAP.pdf",
+      "origen": "tabla_compromisos",
+      "campos_inferidos": [
+        "nivel_gobierno",
+        "clima_social",
+        "riesgo_recurrencia",
+        "expectativa_confianza",
+        "percepcion_actores",
+        "legitimidad_territorial",
+        "clasificacion_alcance",
+        "priorizado",
+        "estado_seguimiento"
+      ],
       "cita": "C4: Trabajar medidas vinculadas a las multas, deudas e infracciones del sector pesquero artesanal, incluyendo alternativas frente a las dificultades de pago. Responsable: PRODUCE.",
       "confianza": "alta",
       "notas": "El Viceministro señaló que se evalúan medidas para suspender cobros y facilitar el pago de deudas cuando se produzca una recuperación de la actividad.",
@@ -587,12 +616,6 @@
           "campo": "cadencia_meses",
           "nivel": "bloqueante",
           "motivo": "Campo obligatorio no encontrado en el documento",
-          "sugerencia": null
-        },
-        {
-          "campo": "fuente_actualizacion",
-          "nivel": "recomendado",
-          "motivo": "Campo recomendado no encontrado",
           "sugerencia": null
         },
         {
@@ -685,8 +708,8 @@
     {
       "clase": "compromiso",
       "accion_compromiso": "Convocar a los representantes de la pesca de bonito a una reunión el viernes 14 de agosto, al mediodía, en FONDEPES, para abordar la distribución de la cuota disponible.",
-      "titulo": "Reunión sobre distribución de cuota de bonito",
-      "descripcion_inicial": "Convocatoria realizada por el Viceministro de Pesca y Acuicultura durante la reunión.",
+      "titulo": "Reunión sobre distribución de cuota de bonito en FONDEPES",
+      "descripcion_inicial": "Convocatoria realizada por el Viceministro de Pesca y Acuicultura.",
       "fecha_inicio": "2026-08-11",
       "fecha_vencimiento": "2026-08-14",
       "tipo_compromiso": "Articulación y gestión",
@@ -699,7 +722,7 @@
       "madurez_probatoria": "verbal",
       "clima_social": "tension_latente",
       "fuente_tipo": "relatoria",
-      "respaldo_directivo": "direccion",
+      "respaldo_directivo": "alta_direccion",
       "riesgo_recurrencia": "medio",
       "expectativa_confianza": "media",
       "percepcion_actores": "neutra",
@@ -708,8 +731,8 @@
       "asumido_ministro": false,
       "priorizado": true,
       "clima_social_nota": null,
-      "fuente_actualizacion": null,
-      "causa_raiz": "Necesidad de definir la distribución de la cuota disponible de bonito entre las distintas modalidades de pesca.",
+      "fuente_actualizacion": "Relatoría - Reunión de diálogo con organizaciones de pescadores artesanales de la FIUPAP (2026-08-11)",
+      "causa_raiz": "Necesidad de definir la distribución de la cuota de bonito entre modalidades de pesca.",
       "medida_preventiva": null,
       "resultados_intangibles": null,
       "evidencia_recepcion_social": null,
@@ -726,9 +749,20 @@
       "reunion_texto": "Reunión de diálogo con organizaciones de pescadores artesanales de la FIUPAP",
       "mesa_texto": null,
       "documento_fuente_texto": "11AGO2026 RELATORIA PISCO REUNIÓN CON FIUPAP.pdf",
+      "origen": "narrativa",
+      "campos_inferidos": [
+        "nivel_gobierno",
+        "clima_social",
+        "riesgo_recurrencia",
+        "expectativa_confianza",
+        "percepcion_actores",
+        "legitimidad_territorial",
+        "clasificacion_alcance",
+        "priorizado"
+      ],
       "cita": "Convocó a los representantes de la pesca de bonito a una reunión el viernes 14 de agosto, al mediodía, en FONDEPES, para abordar la distribución de la cuota disponible.",
       "confianza": "alta",
-      "notas": "El Ministro indicó que el tema del bonito sería definido el viernes en el marco de la reunión convocada en FONDEPES.",
+      "notas": "El Ministro precisó que el tema del bonito sería definido el viernes en la reunión convocada en FONDEPES.",
       "faltantes": [
         {
           "campo": "caso_id",
@@ -746,12 +780,6 @@
           "campo": "cadencia_meses",
           "nivel": "bloqueante",
           "motivo": "Campo obligatorio no encontrado en el documento",
-          "sugerencia": null
-        },
-        {
-          "campo": "fuente_actualizacion",
-          "nivel": "recomendado",
-          "motivo": "Campo recomendado no encontrado",
           "sugerencia": null
         },
         {
@@ -845,7 +873,7 @@
       "clase": "compromiso",
       "accion_compromiso": "Emitir una resolución ministerial relacionada con el adelanto del inicio de temporada de perico.",
       "titulo": "Resolución ministerial de adelanto de temporada de perico",
-      "descripcion_inicial": "Anuncio realizado por el Viceministro de Pesca y Acuicultura durante la reunión.",
+      "descripcion_inicial": "Anuncio del Viceministro de Pesca y Acuicultura.",
       "fecha_inicio": "2026-08-11",
       "fecha_vencimiento": "2026-08-12",
       "tipo_compromiso": "Regulación y normativa",
@@ -858,7 +886,7 @@
       "madurez_probatoria": "verbal",
       "clima_social": "alineado",
       "fuente_tipo": "relatoria",
-      "respaldo_directivo": "direccion",
+      "respaldo_directivo": "alta_direccion",
       "riesgo_recurrencia": "bajo",
       "expectativa_confianza": "alta",
       "percepcion_actores": "favorable",
@@ -867,8 +895,8 @@
       "asumido_ministro": false,
       "priorizado": true,
       "clima_social_nota": null,
-      "fuente_actualizacion": null,
-      "causa_raiz": "Necesidad de adelantar el inicio de temporada de perico para el sector pesquero artesanal.",
+      "fuente_actualizacion": "Relatoría - Reunión de diálogo con organizaciones de pescadores artesanales de la FIUPAP (2026-08-11)",
+      "causa_raiz": "Necesidad de habilitar el aprovechamiento del perico como recurso de oportunidad.",
       "medida_preventiva": null,
       "resultados_intangibles": null,
       "evidencia_recepcion_social": null,
@@ -885,9 +913,20 @@
       "reunion_texto": "Reunión de diálogo con organizaciones de pescadores artesanales de la FIUPAP",
       "mesa_texto": null,
       "documento_fuente_texto": "11AGO2026 RELATORIA PISCO REUNIÓN CON FIUPAP.pdf",
+      "origen": "narrativa",
+      "campos_inferidos": [
+        "nivel_gobierno",
+        "clima_social",
+        "riesgo_recurrencia",
+        "expectativa_confianza",
+        "percepcion_actores",
+        "legitimidad_territorial",
+        "clasificacion_alcance",
+        "priorizado"
+      ],
       "cita": "Informó que al día siguiente se emitiría una resolución ministerial relacionada con el adelanto del inicio de temporada de perico.",
       "confianza": "alta",
-      "notas": "El Ministro indicó que el inicio de temporada de perico ya estaba previsto.",
+      "notas": "Fecha de vencimiento inferida como el día siguiente a la reunión (12 de agosto de 2026).",
       "faltantes": [
         {
           "campo": "caso_id",
@@ -905,12 +944,6 @@
           "campo": "cadencia_meses",
           "nivel": "bloqueante",
           "motivo": "Campo obligatorio no encontrado en el documento",
-          "sugerencia": null
-        },
-        {
-          "campo": "fuente_actualizacion",
-          "nivel": "recomendado",
-          "motivo": "Campo recomendado no encontrado",
           "sugerencia": null
         },
         {
@@ -1003,8 +1036,8 @@
     {
       "clase": "compromiso",
       "accion_compromiso": "Realizar visitas territoriales durante la siguiente semana a Ilo, Tacna, Arequipa, Matarani, Marcona y otras zonas para conocer directamente las problemáticas del sector.",
-      "titulo": "Visitas territoriales a regiones pesqueras",
-      "descripcion_inicial": "Anuncio realizado por el Ministro de la Producción durante la reunión.",
+      "titulo": "Visitas territoriales a Ilo, Tacna, Arequipa, Matarani y Marcona",
+      "descripcion_inicial": "Anuncio del Ministro de la Producción.",
       "fecha_inicio": "2026-08-11",
       "fecha_vencimiento": null,
       "tipo_compromiso": "Articulación y gestión",
@@ -1021,13 +1054,13 @@
       "riesgo_recurrencia": "bajo",
       "expectativa_confianza": "media",
       "percepcion_actores": "favorable",
-      "legitimidad_territorial": "media",
+      "legitimidad_territorial": "alta",
       "atiende_brecha_genero": false,
       "asumido_ministro": true,
       "priorizado": true,
       "clima_social_nota": null,
-      "fuente_actualizacion": null,
-      "causa_raiz": "Necesidad de conocer directamente las problemáticas de las regiones pesqueras.",
+      "fuente_actualizacion": "Relatoría - Reunión de diálogo con organizaciones de pescadores artesanales de la FIUPAP (2026-08-11)",
+      "causa_raiz": "Necesidad de conocer directamente las problemáticas territoriales del sector pesquero artesanal.",
       "medida_preventiva": null,
       "resultados_intangibles": null,
       "evidencia_recepcion_social": null,
@@ -1044,9 +1077,20 @@
       "reunion_texto": "Reunión de diálogo con organizaciones de pescadores artesanales de la FIUPAP",
       "mesa_texto": null,
       "documento_fuente_texto": "11AGO2026 RELATORIA PISCO REUNIÓN CON FIUPAP.pdf",
+      "origen": "narrativa",
+      "campos_inferidos": [
+        "nivel_gobierno",
+        "clima_social",
+        "riesgo_recurrencia",
+        "expectativa_confianza",
+        "percepcion_actores",
+        "legitimidad_territorial",
+        "clasificacion_alcance",
+        "priorizado"
+      ],
       "cita": "Informó que realizaría visitas territoriales durante la siguiente semana a Ilo, Tacna, Arequipa y Matarani, entre otras zonas, para conocer directamente las problemáticas.",
       "confianza": "alta",
-      "notas": "El Ministro reiteró que continuará realizando visitas territoriales a Ilo, Tacna, Matarani, Marcona y otras zonas.",
+      "notas": "El documento menciona también Marcona en otra intervención del Ministro.",
       "faltantes": [
         {
           "campo": "caso_id",
@@ -1064,12 +1108,6 @@
           "campo": "cadencia_meses",
           "nivel": "bloqueante",
           "motivo": "Campo obligatorio no encontrado en el documento",
-          "sugerencia": null
-        },
-        {
-          "campo": "fuente_actualizacion",
-          "nivel": "recomendado",
-          "motivo": "Campo recomendado no encontrado",
           "sugerencia": null
         },
         {
@@ -1169,7 +1207,7 @@
       "clase": "compromiso",
       "accion_compromiso": "Trabajar en un plan de contingencia para la pesca artesanal frente a las condiciones oceanográficas y climáticas.",
       "titulo": "Plan de contingencia para la pesca artesanal",
-      "descripcion_inicial": "Anuncio realizado por el Ministro de la Producción durante la reunión.",
+      "descripcion_inicial": "Anuncio del Ministro de la Producción.",
       "fecha_inicio": "2026-08-11",
       "fecha_vencimiento": null,
       "tipo_compromiso": "Articulación y gestión",
@@ -1183,16 +1221,16 @@
       "clima_social": "tension_latente",
       "fuente_tipo": "relatoria",
       "respaldo_directivo": "alta_direccion",
-      "riesgo_recurrencia": "medio",
+      "riesgo_recurrencia": "alto",
       "expectativa_confianza": "media",
       "percepcion_actores": "neutra",
       "legitimidad_territorial": "media",
       "atiende_brecha_genero": false,
       "asumido_ministro": true,
       "priorizado": true,
-      "clima_social_nota": "Los pescadores cuestionaron la ausencia de un plan de contingencia pese a los documentos enviados.",
-      "fuente_actualizacion": null,
-      "causa_raiz": "Ausencia de un plan de contingencia para la pesca artesanal frente a las condiciones oceanográficas y climáticas.",
+      "clima_social_nota": "Demanda reiterada por el sector ante la ausencia de un plan de contingencia.",
+      "fuente_actualizacion": "Relatoría - Reunión de diálogo con organizaciones de pescadores artesanales de la FIUPAP (2026-08-11)",
+      "causa_raiz": "Ausencia de un plan de contingencia frente a las condiciones oceanográficas y climáticas (fenómeno de El Niño).",
       "medida_preventiva": null,
       "resultados_intangibles": null,
       "evidencia_recepcion_social": null,
@@ -1209,9 +1247,20 @@
       "reunion_texto": "Reunión de diálogo con organizaciones de pescadores artesanales de la FIUPAP",
       "mesa_texto": null,
       "documento_fuente_texto": "11AGO2026 RELATORIA PISCO REUNIÓN CON FIUPAP.pdf",
-      "cita": "También señaló que se trabajará en un plan de contingencia.",
+      "origen": "narrativa",
+      "campos_inferidos": [
+        "nivel_gobierno",
+        "clima_social",
+        "riesgo_recurrencia",
+        "expectativa_confianza",
+        "percepcion_actores",
+        "legitimidad_territorial",
+        "clasificacion_alcance",
+        "priorizado"
+      ],
+      "cita": "Señaló que el Ministerio no se encuentra en una posición contraria a los pescadores... También señaló que se trabajará en un plan de contingencia.",
       "confianza": "media",
-      "notas": "El compromiso se menciona de forma general en la intervención del Ministro.",
+      "notas": "El compromiso se menciona de forma general, sin plazo ni responsable específico.",
       "faltantes": [
         {
           "campo": "caso_id",
@@ -1232,12 +1281,6 @@
           "sugerencia": null
         },
         {
-          "campo": "fuente_actualizacion",
-          "nivel": "recomendado",
-          "motivo": "Campo recomendado no encontrado",
-          "sugerencia": null
-        },
-        {
           "campo": "fecha_vencimiento",
           "nivel": "recomendado",
           "motivo": "Campo recomendado no encontrado",
@@ -1326,9 +1369,9 @@
     },
     {
       "clase": "compromiso",
-      "accion_compromiso": "Gestionar recursos para fortalecer FONDEPES y atender las necesidades de los desembarcaderos pesqueros artesanales (DPA), mediante recursos públicos, obras por impuestos y otros mecanismos.",
+      "accion_compromiso": "Gestionar recursos para fortalecer FONDEPES y atender las necesidades de los desembarcaderos pesqueros artesanales (DPA), incluyendo posibilidades de trabajar mediante recursos públicos, obras por impuestos y otros mecanismos según la situación de cada DPA.",
       "titulo": "Fortalecimiento de FONDEPES y atención de DPAs",
-      "descripcion_inicial": "Anuncio realizado por el Ministro de la Producción durante la reunión.",
+      "descripcion_inicial": "Anuncio del Ministro de la Producción.",
       "fecha_inicio": "2026-08-11",
       "fecha_vencimiento": null,
       "tipo_compromiso": "Proyectos e intervenciones",
@@ -1349,8 +1392,8 @@
       "atiende_brecha_genero": false,
       "asumido_ministro": true,
       "priorizado": true,
-      "clima_social_nota": "Los pescadores plantearon el déficit de infraestructura pesquera en Laguna Grande, San Andrés, Tambo de Mora y Chorrillos.",
-      "fuente_actualizacion": null,
+      "clima_social_nota": "Déficit de infraestructura pesquera señalado como una de las principales problemáticas.",
+      "fuente_actualizacion": "Relatoría - Reunión de diálogo con organizaciones de pescadores artesanales de la FIUPAP (2026-08-11)",
       "causa_raiz": "Déficit de infraestructura pesquera y limitaciones para su gestión.",
       "medida_preventiva": null,
       "resultados_intangibles": null,
@@ -1368,9 +1411,20 @@
       "reunion_texto": "Reunión de diálogo con organizaciones de pescadores artesanales de la FIUPAP",
       "mesa_texto": null,
       "documento_fuente_texto": "11AGO2026 RELATORIA PISCO REUNIÓN CON FIUPAP.pdf",
+      "origen": "narrativa",
+      "campos_inferidos": [
+        "nivel_gobierno",
+        "clima_social",
+        "riesgo_recurrencia",
+        "expectativa_confianza",
+        "percepcion_actores",
+        "legitimidad_territorial",
+        "clasificacion_alcance",
+        "priorizado"
+      ],
       "cita": "Informó que se vienen gestionando recursos para fortalecer FONDEPES y atender las necesidades de los DPAs. Señaló que existen posibilidades de trabajar mediante recursos públicos, obras por impuestos y otros mecanismos, según la situación de cada DPA.",
       "confianza": "media",
-      "notas": "El compromiso se menciona de forma general en la intervención del Ministro.",
+      "notas": null,
       "faltantes": [
         {
           "campo": "caso_id",
@@ -1388,12 +1442,6 @@
           "campo": "cadencia_meses",
           "nivel": "bloqueante",
           "motivo": "Campo obligatorio no encontrado en el documento",
-          "sugerencia": null
-        },
-        {
-          "campo": "fuente_actualizacion",
-          "nivel": "recomendado",
-          "motivo": "Campo recomendado no encontrado",
           "sugerencia": null
         },
         {
@@ -1485,9 +1533,9 @@
     },
     {
       "clase": "compromiso",
-      "accion_compromiso": "Revisar los temas de concesiones y las demás demandas planteadas durante la reunión.",
-      "titulo": "Revisión de concesiones y demandas planteadas",
-      "descripcion_inicial": "Anuncio realizado por el Ministro de la Producción durante la reunión.",
+      "accion_compromiso": "Revisar los temas de concesiones y las demás demandas planteadas por el sector, incorporándolas a la agenda de trabajo del Ministerio.",
+      "titulo": "Revisión de concesiones y demandas del sector",
+      "descripcion_inicial": "Anuncio del Ministro de la Producción.",
       "fecha_inicio": "2026-08-11",
       "fecha_vencimiento": null,
       "tipo_compromiso": "Articulación y gestión",
@@ -1509,8 +1557,8 @@
       "asumido_ministro": true,
       "priorizado": false,
       "clima_social_nota": null,
-      "fuente_actualizacion": null,
-      "causa_raiz": "Demandas vinculadas con concesiones acuícolas, bancos naturales y catastro acuícola.",
+      "fuente_actualizacion": "Relatoría - Reunión de diálogo con organizaciones de pescadores artesanales de la FIUPAP (2026-08-11)",
+      "causa_raiz": "Demandas vinculadas con concesiones acuícolas, bancos naturales y otras problemáticas del sector.",
       "medida_preventiva": null,
       "resultados_intangibles": null,
       "evidencia_recepcion_social": null,
@@ -1527,9 +1575,20 @@
       "reunion_texto": "Reunión de diálogo con organizaciones de pescadores artesanales de la FIUPAP",
       "mesa_texto": null,
       "documento_fuente_texto": "11AGO2026 RELATORIA PISCO REUNIÓN CON FIUPAP.pdf",
-      "cita": "Señaló que los temas de concesiones y las demás demandas planteadas serán revisados.",
+      "origen": "narrativa",
+      "campos_inferidos": [
+        "nivel_gobierno",
+        "clima_social",
+        "riesgo_recurrencia",
+        "expectativa_confianza",
+        "percepcion_actores",
+        "legitimidad_territorial",
+        "clasificacion_alcance",
+        "priorizado"
+      ],
+      "cita": "Señaló que los temas de concesiones y las demás demandas planteadas serán revisados... Indicó que las distintas demandas planteadas —incluidas las relacionadas con macroalgas y concesiones— forman parte de la agenda de trabajo.",
       "confianza": "media",
-      "notas": "El Ministro indicó que las distintas demandas planteadas —incluidas las relacionadas con macroalgas y concesiones— forman parte de la agenda de trabajo.",
+      "notas": null,
       "faltantes": [
         {
           "campo": "caso_id",
@@ -1547,12 +1606,6 @@
           "campo": "cadencia_meses",
           "nivel": "bloqueante",
           "motivo": "Campo obligatorio no encontrado en el documento",
-          "sugerencia": null
-        },
-        {
-          "campo": "fuente_actualizacion",
-          "nivel": "recomendado",
-          "motivo": "Campo recomendado no encontrado",
           "sugerencia": null
         },
         {
@@ -1651,8 +1704,8 @@
     {
       "clase": "compromiso",
       "accion_compromiso": "Exhortar al gobernador regional de Ica, con carácter urgente, para atender el problema de infraestructura de San Andrés y otros temas vinculados con la región.",
-      "titulo": "Exhortación al gobernador regional de Ica",
-      "descripcion_inicial": "Compromiso asumido por el diputado de la República por Ica durante la reunión.",
+      "titulo": "Exhortación al gobernador regional de Ica por infraestructura de San Andrés",
+      "descripcion_inicial": "Compromiso del diputado de la República Carlos Alberto Zegarra Sánchez.",
       "fecha_inicio": "2026-08-11",
       "fecha_vencimiento": "2026-08-12",
       "tipo_compromiso": "Articulación y gestión",
@@ -1669,13 +1722,13 @@
       "riesgo_recurrencia": "medio",
       "expectativa_confianza": "media",
       "percepcion_actores": "favorable",
-      "legitimidad_territorial": "media",
+      "legitimidad_territorial": "alta",
       "atiende_brecha_genero": false,
       "asumido_ministro": false,
       "priorizado": true,
       "clima_social_nota": null,
-      "fuente_actualizacion": null,
-      "causa_raiz": "Problema de infraestructura del desembarcadero de San Andrés y otros temas vinculados con la región Ica.",
+      "fuente_actualizacion": "Relatoría - Reunión de diálogo con organizaciones de pescadores artesanales de la FIUPAP (2026-08-11)",
+      "causa_raiz": "Deterioro del desembarcadero de San Andrés y demora en la autorización para su reparación.",
       "medida_preventiva": null,
       "resultados_intangibles": null,
       "evidencia_recepcion_social": null,
@@ -1687,14 +1740,25 @@
       "proxima_revision_recurrencia": null,
       "evidencia_cumplimiento_uri": null,
       "criterios_smart": null,
-      "unidad_responsable_texto": "Congreso de la República",
+      "unidad_responsable_texto": "Congreso de la República - Diputado Carlos Alberto Zegarra Sánchez",
       "caso_texto": null,
       "reunion_texto": "Reunión de diálogo con organizaciones de pescadores artesanales de la FIUPAP",
       "mesa_texto": null,
       "documento_fuente_texto": "11AGO2026 RELATORIA PISCO REUNIÓN CON FIUPAP.pdf",
+      "origen": "narrativa",
+      "campos_inferidos": [
+        "nivel_gobierno",
+        "clima_social",
+        "riesgo_recurrencia",
+        "expectativa_confianza",
+        "percepcion_actores",
+        "legitimidad_territorial",
+        "clasificacion_alcance",
+        "priorizado"
+      ],
       "cita": "Se comprometió a exhortar al gobernador regional de Ica, con carácter urgente, para atender el problema de infraestructura de San Andrés y otros temas vinculados con la región. Señaló que al día siguiente realizaría dicha exhortación.",
       "confianza": "alta",
-      "notas": "El diputado señaló que ya existía un expediente que había sido ubicado y reactivado.",
+      "notas": "Fecha de vencimiento inferida como el día siguiente a la reunión (12 de agosto de 2026).",
       "faltantes": [
         {
           "campo": "caso_id",
@@ -1706,18 +1770,12 @@
           "campo": "unidad_responsable_id",
           "nivel": "bloqueante",
           "motivo": "FK que debe confirmar el usuario",
-          "sugerencia": "Congreso de la República"
+          "sugerencia": "Congreso de la República - Diputado Carlos Alberto Zegarra Sánchez"
         },
         {
           "campo": "cadencia_meses",
           "nivel": "bloqueante",
           "motivo": "Campo obligatorio no encontrado en el documento",
-          "sugerencia": null
-        },
-        {
-          "campo": "fuente_actualizacion",
-          "nivel": "recomendado",
-          "motivo": "Campo recomendado no encontrado",
           "sugerencia": null
         },
         {
@@ -1809,9 +1867,9 @@
     },
     {
       "clase": "compromiso",
-      "accion_compromiso": "Impulsar desde el Congreso la derogación de la norma considerada perjudicial para la pesca artesanal y obtener respaldo de las distintas bancadas.",
-      "titulo": "Impulso a la derogación de norma perjudicial",
-      "descripcion_inicial": "Compromiso asumido por el diputado de la República por Ica durante la reunión.",
+      "accion_compromiso": "Impulsar desde el Congreso la derogación de la norma considerada perjudicial para la pesca artesanal, buscando el respaldo de las distintas bancadas.",
+      "titulo": "Impulso de derogación de norma perjudicial para la pesca artesanal",
+      "descripcion_inicial": "Compromiso del diputado de la República Carlos Alberto Zegarra Sánchez.",
       "fecha_inicio": "2026-08-11",
       "fecha_vencimiento": null,
       "tipo_compromiso": "Regulación y normativa",
@@ -1833,8 +1891,8 @@
       "asumido_ministro": false,
       "priorizado": true,
       "clima_social_nota": null,
-      "fuente_actualizacion": null,
-      "causa_raiz": "Normativa considerada perjudicial para la pesca artesanal.",
+      "fuente_actualizacion": "Relatoría - Reunión de diálogo con organizaciones de pescadores artesanales de la FIUPAP (2026-08-11)",
+      "causa_raiz": "Normativa considerada perjudicial para la pesca artesanal (SISESAT, interdicción, sanciones).",
       "medida_preventiva": null,
       "resultados_intangibles": null,
       "evidencia_recepcion_social": null,
@@ -1846,14 +1904,25 @@
       "proxima_revision_recurrencia": null,
       "evidencia_cumplimiento_uri": null,
       "criterios_smart": null,
-      "unidad_responsable_texto": "Congreso de la República",
+      "unidad_responsable_texto": "Congreso de la República - Diputado Carlos Alberto Zegarra Sánchez",
       "caso_texto": null,
       "reunion_texto": "Reunión de diálogo con organizaciones de pescadores artesanales de la FIUPAP",
       "mesa_texto": null,
       "documento_fuente_texto": "11AGO2026 RELATORIA PISCO REUNIÓN CON FIUPAP.pdf",
+      "origen": "narrativa",
+      "campos_inferidos": [
+        "nivel_gobierno",
+        "clima_social",
+        "riesgo_recurrencia",
+        "expectativa_confianza",
+        "percepcion_actores",
+        "legitimidad_territorial",
+        "clasificacion_alcance",
+        "priorizado"
+      ],
       "cita": "Indicó que desde el Congreso se buscará impulsar su derogación y obtener respaldo de las distintas bancadas. Señaló que existe un compromiso de buscar los votos necesarios para impulsar la derogación de la norma cuestionada.",
-      "confianza": "alta",
-      "notas": "El diputado señaló que se ha tomado nota de las demandas planteadas, particularmente respecto de la normativa considerada perjudicial para la pesca artesanal.",
+      "confianza": "media",
+      "notas": "El documento no precisa cuál es la norma específica cuya derogación se impulsa.",
       "faltantes": [
         {
           "campo": "caso_id",
@@ -1865,18 +1934,12 @@
           "campo": "unidad_responsable_id",
           "nivel": "bloqueante",
           "motivo": "FK que debe confirmar el usuario",
-          "sugerencia": "Congreso de la República"
+          "sugerencia": "Congreso de la República - Diputado Carlos Alberto Zegarra Sánchez"
         },
         {
           "campo": "cadencia_meses",
           "nivel": "bloqueante",
           "motivo": "Campo obligatorio no encontrado en el documento",
-          "sugerencia": null
-        },
-        {
-          "campo": "fuente_actualizacion",
-          "nivel": "recomendado",
-          "motivo": "Campo recomendado no encontrado",
           "sugerencia": null
         },
         {
@@ -1975,259 +2038,380 @@
   ],
   "campos_no_parseados": [
     {
-      "texto": "El proyecto promovido por FONDEPES tendría un costo de aproximadamente S/ 34 millones.",
+      "texto": "El proyecto promovido por FONDEPES tendría un costo de aproximadamente S/ 34 millones",
       "campo_sugerido": null,
-      "motivo": "Monto mencionado en la narrativa sin compromiso asociado."
+      "motivo": "Monto de proyecto de infraestructura mencionado en la narrativa, sin compromiso asociado."
     },
     {
-      "texto": "Se señaló como referencia una inversión de aproximadamente S/ 200 millones para una infraestructura moderna y con protección adecuada.",
+      "texto": "Se señaló como referencia una inversión de aproximadamente S/ 200 millones para una infraestructura moderna",
       "campo_sugerido": null,
-      "motivo": "Monto referencial mencionado en la narrativa sin compromiso asociado."
+      "motivo": "Monto referencial de inversión para nueva infraestructura de San Andrés."
     },
     {
-      "texto": "El aporte asciende a S/ 4,5 millones.",
+      "texto": "El aporte asciende a S/ 4,5 millones (Pluspetrol para hatchery)",
       "campo_sugerido": null,
-      "motivo": "Monto del aporte de Pluspetrol para el hatchery, sin compromiso asociado."
+      "motivo": "Monto de aporte para infraestructura de hatchery."
     },
     {
-      "texto": "El estudio de línea base llegó a tener un presupuesto de S/ 91 000. La organización habría aportado S/ 20 000.",
+      "texto": "El estudio de línea base llegó a tener un presupuesto de S/ 91 000. La organización habría aportado S/ 20 000",
       "campo_sugerido": null,
-      "motivo": "Montos mencionados en la narrativa sin compromiso asociado."
+      "motivo": "Montos vinculados a estudio de línea base para concesión en Lagunilla."
     },
     {
-      "texto": "Se habría destinado S/ 500 000 para el mejoramiento del muelle artesanal.",
+      "texto": "Se habría destinado S/ 500 000 para el mejoramiento del muelle artesanal",
       "campo_sugerido": null,
-      "motivo": "Monto mencionado en la narrativa sin compromiso asociado."
+      "motivo": "Monto de recursos privados no ejecutados en Tambo de Mora."
     },
     {
-      "texto": "El equipo tendría un costo de aproximadamente S/ 2 800 y una mensualidad de S/ 140.",
+      "texto": "El equipo tendría un costo de aproximadamente S/ 2 800 y una mensualidad de S/ 140 (SISESAT)",
       "campo_sugerido": null,
-      "motivo": "Costos del equipo SISESAT mencionados en la narrativa sin compromiso asociado."
+      "motivo": "Costos del equipo SISESAT mencionados por el sector."
     },
     {
-      "texto": "El precio del petróleo superaría los S/ 27.",
+      "texto": "El precio del petróleo superaría los S/ 27",
       "campo_sugerido": null,
-      "motivo": "Precio mencionado en la narrativa sin compromiso asociado."
+      "motivo": "Precio del combustible mencionado como problemática."
     },
     {
-      "texto": "El bonito se comercializa aproximadamente a S/ 4 por kilogramo, pero que, si ingresan todas las modalidades a pescar, podría caer a S/ 1 o S/ 2.",
+      "texto": "El bonito se comercializa aproximadamente a S/ 4 por kilogramo, pero que, si ingresan todas las modalidades a pescar, podría caer a S/ 1 o S/ 2",
       "campo_sugerido": null,
-      "motivo": "Precios mencionados en la narrativa sin compromiso asociado."
+      "motivo": "Precios de comercialización del bonito mencionados en la narrativa."
     },
     {
-      "texto": "El precio podría caer incluso por debajo de S/ 2, llegando a aproximadamente S/ 0,80.",
+      "texto": "Según el D.S. N.° 097-2026, Ica no estaría comprendida dentro de los lineamientos de emergencia",
       "campo_sugerido": null,
-      "motivo": "Precio mencionado en la narrativa sin compromiso asociado."
+      "motivo": "Referencia normativa sobre exclusión de Ica de los lineamientos de emergencia."
     },
     {
-      "texto": "El costo de un bote de vigilancia sería aproximadamente S/ 5 000 mensuales.",
+      "texto": "Solicitó una reunión urgente con la PCM en Lima para abordar las ayudas y medidas económicas frente a la emergencia",
       "campo_sugerido": null,
-      "motivo": "Costo mencionado en la narrativa sin compromiso asociado."
+      "motivo": "Demanda del sector no asumida como compromiso por una entidad."
     },
     {
-      "texto": "Según el D.S. N.° 097-2026, Ica no estaría comprendida dentro de los lineamientos de emergencia.",
+      "texto": "Solicitó que se evalúe un bono económico para los algueros y para la pesca artesanal, embarcada y no embarcada",
       "campo_sugerido": null,
-      "motivo": "Referencia normativa mencionada en la narrativa sin compromiso asociado."
+      "motivo": "Demanda del sector sin compromiso asumido."
     },
     {
-      "texto": "Pescadores de Matarani llevan más de 45 días sin poder pescar.",
+      "texto": "Solicitó derogar la resolución que establece la aplicación del SISESAT a embarcaciones de 0 a 20 toneladas",
       "campo_sugerido": null,
-      "motivo": "Plazo mencionado en la narrativa sin compromiso asociado."
+      "motivo": "Demanda del sector sin compromiso asumido."
     },
     {
-      "texto": "El puerto de Lomas llevaba 43 días paralizado.",
+      "texto": "Solicitó que las reuniones nacionales se realicen en Lima",
       "campo_sugerido": null,
-      "motivo": "Plazo mencionado en la narrativa sin compromiso asociado."
+      "motivo": "Demanda del sector sin compromiso asumido."
     },
     {
-      "texto": "La cuota de cortina se agotó aproximadamente en ocho días.",
+      "texto": "Solicitó la publicación del catastro acuícola de la región Áncash",
       "campo_sugerido": null,
-      "motivo": "Plazo mencionado en la narrativa sin compromiso asociado."
+      "motivo": "Demanda del sector sin compromiso asumido."
     },
     {
-      "texto": "El proyecto de la nueva infraestructura presenta un avance aproximado de 75 %.",
+      "texto": "Solicitó retomar el proyecto para la construcción de un hatchery en la región Ica",
       "campo_sugerido": null,
-      "motivo": "Avance mencionado en la narrativa sin compromiso asociado."
+      "motivo": "Demanda del sector sin compromiso asumido."
     },
     {
-      "texto": "El actual desembarcadero tiene aproximadamente 37 años de construcción.",
+      "texto": "Solicitó actualizar el estudio sobre la calidad del agua de la bahía de Paracas",
       "campo_sugerido": null,
-      "motivo": "Antigüedad mencionada en la narrativa sin compromiso asociado."
+      "motivo": "Demanda del sector sin compromiso asumido."
     },
     {
-      "texto": "La discusión sobre la ubicación del hatchery lleva más de 10 años.",
+      "texto": "Solicitó realizar un estudio socioeconómico que permita conocer el impacto de las restricciones de acceso a los recursos",
       "campo_sugerido": null,
-      "motivo": "Plazo mencionado en la narrativa sin compromiso asociado."
+      "motivo": "Demanda del sector sin compromiso asumido."
     },
     {
-      "texto": "Llevan aproximadamente tres años esperando autorización para retirar dichos recursos del banco.",
+      "texto": "Solicitó que FONDEPES considere a los algueros dentro de sus mecanismos de financiamiento",
       "campo_sugerido": null,
-      "motivo": "Plazo mencionado en la narrativa sin compromiso asociado."
+      "motivo": "Demanda del sector sin compromiso asumido."
     },
     {
-      "texto": "Llevan más de 15 años gestionando un desembarcadero artesanal.",
+      "texto": "Solicitó que la declaratoria de emergencia incorpore a los gobiernos locales",
       "campo_sugerido": null,
-      "motivo": "Plazo mencionado en la narrativa sin compromiso asociado."
+      "motivo": "Demanda del sector sin compromiso asumido."
     },
     {
-      "texto": "El sindicato fue fundado en 1941 y reconocido por el Ministerio de Trabajo en 1942.",
+      "texto": "Solicitó al ministro interceder ante el Gobierno Regional de Ica y facilitar una audiencia con el sindicato",
       "campo_sugerido": null,
-      "motivo": "Antecedentes históricos mencionados en la narrativa sin compromiso asociado."
+      "motivo": "Demanda del sector sin compromiso asumido."
     },
     {
-      "texto": "En enero de 2023 se produjo un forado en la zona norte del área de atraque.",
+      "texto": "Solicitó al ministro convocar a la asociación para presentar la documentación correspondiente y realizar una visita al lugar (Chorrillos)",
       "campo_sugerido": null,
-      "motivo": "Fecha mencionada en la narrativa sin compromiso asociado."
+      "motivo": "Demanda del sector sin compromiso asumido."
     },
     {
-      "texto": "En febrero de 2026 se remitió nuevamente el expediente completo para proceder con la reconstrucción.",
+      "texto": "Solicitó apoyo para culminar el proyecto de una nueva infraestructura pesquera en Tambo de Mora",
       "campo_sugerido": null,
-      "motivo": "Fecha mencionada en la narrativa sin compromiso asociado."
+      "motivo": "Demanda del sector sin compromiso asumido."
     },
     {
-      "texto": "El expediente técnico fue presentado ante el GORE Ica y observado aproximadamente hace año y medio.",
+      "texto": "Solicitó que IMARPE participe en la generación de evidencia científica sobre la actividad pesquera amazónica",
       "campo_sugerido": null,
-      "motivo": "Plazo mencionado en la narrativa sin compromiso asociado."
+      "motivo": "Demanda del sector sin compromiso asumido."
     },
     {
-      "texto": "La cooperativa recibió una concesión en 2017.",
+      "texto": "Solicitó que la situación de la pesca amazónica sea considerada dentro de las medidas que se adopten frente a la crisis",
       "campo_sugerido": null,
-      "motivo": "Fecha mencionada en la narrativa sin compromiso asociado."
+      "motivo": "Demanda del sector sin compromiso asumido."
     },
     {
-      "texto": "La embarcación fue adquirida/documentada en 2017 y la matrícula fue anulada hace aproximadamente 3 o 4 años.",
+      "texto": "Solicitó agilizar los procedimientos administrativos para la habilitación de áreas acuáticas destinadas a acuicultura y maricultura",
       "campo_sugerido": null,
-      "motivo": "Fechas mencionadas en la narrativa sin compromiso asociado."
+      "motivo": "Demanda del sector sin compromiso asumido."
     },
     {
-      "texto": "Los monitoreos disponibles se remontarían hasta 2004.",
+      "texto": "Solicitó revisar las concesiones abandonadas y retirar las estructuras existentes en dichas áreas",
       "campo_sugerido": null,
-      "motivo": "Fecha mencionada en la narrativa sin compromiso asociado."
+      "motivo": "Demanda del sector sin compromiso asumido."
     },
     {
-      "texto": "Desde 2012 se habría reducido significativamente la pesca en la zona.",
+      "texto": "Solicitó reactivar créditos para motores y otras necesidades de los pescadores",
       "campo_sugerido": null,
-      "motivo": "Fecha mencionada en la narrativa sin compromiso asociado."
+      "motivo": "Demanda del sector sin compromiso asumido."
     },
     {
-      "texto": "Existen más de 59 ONG en Madre de Dios.",
+      "texto": "Solicitó que los pescadores artesanales no sean tratados como organizaciones criminales",
       "campo_sugerido": null,
-      "motivo": "Dato mencionado en la narrativa sin compromiso asociado."
+      "motivo": "Demanda del sector sin compromiso asumido."
     },
     {
-      "texto": "Más del 90 % de los trabajadores de San Andrés se dedica a la pesca artesanal.",
+      "texto": "Solicitó fortalecer la conservación de recursos en Bahía Independencia y contar con sustento legal para las áreas de conservación",
       "campo_sugerido": null,
-      "motivo": "Dato mencionado en la narrativa sin compromiso asociado."
+      "motivo": "Demanda del sector sin compromiso asumido."
     },
     {
-      "texto": "Se habría pescado más de 95 mil toneladas.",
+      "texto": "Solicitó apoyo para atender la situación del desembarcadero de Laguna Grande",
       "campo_sugerido": null,
-      "motivo": "Dato mencionado en la narrativa sin compromiso asociado."
+      "motivo": "Demanda del sector sin compromiso asumido."
     },
     {
-      "texto": "Los pescadores de pesca pasiva trabajan volúmenes reducidos, de aproximadamente 10 a 20 cajas o hasta 500 kg.",
+      "texto": "Solicitó que las asociaciones independientes de pescadores sean consideradas en las intervenciones y beneficios dirigidos al sector",
       "campo_sugerido": null,
-      "motivo": "Dato mencionado en la narrativa sin compromiso asociado."
+      "motivo": "Demanda del sector sin compromiso asumido."
     },
     {
-      "texto": "La flota industrial puede tener hasta 10 % de pesca incidental y algunas embarcaciones llegarían a extraer 60 a 70 ejemplares de bonito por embarcación.",
+      "texto": "Solicitó apoyo para revisar su situación y poder volver a trabajar con su embarcación (matrícula anulada)",
       "campo_sugerido": null,
-      "motivo": "Dato mencionado en la narrativa sin compromiso asociado."
+      "motivo": "Demanda del sector sin compromiso asumido."
     },
     {
-      "texto": "Se han emitido medidas para ampliar en 8 mil o 10 mil toneladas las posibilidades de captura.",
+      "texto": "Solicitó una respuesta de PRODUCE e IMARPE frente a la situación de los algueros y pescadores no embarcados",
       "campo_sugerido": null,
-      "motivo": "Dato mencionado en la narrativa sin compromiso asociado."
+      "motivo": "Demanda del sector sin compromiso asumido."
     },
     {
-      "texto": "Se propuso un tope de 6 toneladas, más media tonelada de tolerancia, por embarcadero y región.",
+      "texto": "Solicitó una política de atención de largo plazo frente a los efectos recurrentes de las condiciones climáticas",
       "campo_sugerido": null,
-      "motivo": "Propuesta mencionada en la narrativa sin compromiso asociado."
+      "motivo": "Demanda del sector sin compromiso asumido."
     },
     {
-      "texto": "Se planteó 5 toneladas para embarcaciones pequeñas y 10 toneladas para las grandes.",
+      "texto": "Solicitó promover capacitación y alternativas productivas vinculadas con las macroalgas",
       "campo_sugerido": null,
-      "motivo": "Propuesta mencionada en la narrativa sin compromiso asociado."
+      "motivo": "Demanda del sector sin compromiso asumido."
     },
     {
-      "texto": "Las embarcaciones de San Juan de Marcona tendrían capacidades máximas de aproximadamente 13 a 14 toneladas, mientras que embarcaciones provenientes del norte llegarían con 20 o 30 toneladas.",
+      "texto": "Solicitó un fondo para atender los impactos del fenómeno de El Niño y medidas específicas para los trabajadores de macroalgas",
       "campo_sugerido": null,
-      "motivo": "Dato mencionado en la narrativa sin compromiso asociado."
+      "motivo": "Demanda del sector sin compromiso asumido."
     },
     {
-      "texto": "Anteriormente podían recoger entre 15 y 20 toneladas por turno y actualmente recogen alrededor de 5 toneladas.",
+      "texto": "Solicitó que se establezca un mecanismo de aprovechamiento continuo y ordenado de estos recursos",
       "campo_sugerido": null,
-      "motivo": "Dato mencionado en la narrativa sin compromiso asociado."
+      "motivo": "Demanda del sector sin compromiso asumido."
     },
     {
-      "texto": "Algunos pescadores deben asumir multas de una o dos UIT.",
+      "texto": "Solicitó que PRODUCE intervenga para mejorar las condiciones de comercialización y fiscalización de las empresas compradoras",
       "campo_sugerido": null,
-      "motivo": "Dato mencionado en la narrativa sin compromiso asociado."
+      "motivo": "Demanda del sector sin compromiso asumido."
     },
     {
-      "texto": "El precio del combustible superaría los S/ 27.",
+      "texto": "Solicitó fortalecer la fiscalización directamente en los lugares de desembarque",
       "campo_sugerido": null,
-      "motivo": "Dato mencionado en la narrativa sin compromiso asociado."
+      "motivo": "Demanda del sector sin compromiso asumido."
     },
     {
-      "texto": "El precio de la pota podría recibir S/ 2 o S/ 1,50 según el momento del desembarque.",
+      "texto": "Solicitó que la pota sea considerada también como recurso de oportunidad",
       "campo_sugerido": null,
-      "motivo": "Dato mencionado en la narrativa sin compromiso asociado."
+      "motivo": "Demanda del sector sin compromiso asumido."
     },
     {
-      "texto": "Se mencionan empresas compradoras: Esmeralda, PSP, KSL y Nova Perú.",
+      "texto": "Solicitó habilitar la pesca de sardina como recurso de oportunidad",
       "campo_sugerido": null,
-      "motivo": "Nombres de empresas mencionados en la narrativa sin compromiso asociado."
+      "motivo": "Demanda del sector sin compromiso asumido."
     },
     {
-      "texto": "Se mencionan funcionarios y autoridades: Juan Carlos Requejo Alemán, Jesús Eloy Barrientos Ruiz, Carlos Alberto Zegarra Sánchez, José Montalva de Falla, Alberto Díaz Alfaro, Edith Bautista.",
+      "texto": "Solicitó que la sardina sea incorporada como punto de agenda y que su tratamiento se realice conjuntamente con IMARPE",
       "campo_sugerido": null,
-      "motivo": "Nombres de autoridades mencionados en la narrativa sin compromiso asociado."
+      "motivo": "Demanda del sector sin compromiso asumido."
     },
     {
-      "texto": "Se mencionan dirigentes y representantes: Selene Mundini, Mario Reinoso, Roxana Alanoca, Eloy Campos Aliaga, Carlos Ramírez, Miguel Arones, Freddy Quispe Salazar, Rosa Ayala, Timoteo Querevalu, Erko Ruiz, Juan Cherre, Dimas Ramos, Washington Espinoza, Verónica Uchuya Correa, Hilton Guerrero, Juan Carlos Reyes, Pedro Donayre Pérez, Carlos de la Cruz, Fernando Elías Paredes, Luis Felipe Benito, Santos López Ruiz, José Enrique Cachique Díaz, Luis Díaz, Mackenzie Contreras, César More, Javier Alarcón Carlos, Edith Ramos Márquez, Ruth Vasconzuelos, Marco Salazar, Jenny Pizarro, Rosa Cavero, Héctor Manuel Ramírez, Manuel Barrientos Valenzuela.",
+      "texto": "Solicitó revisar la situación del punto de desembarque de Chorrillos y las condiciones de acceso al recurso",
       "campo_sugerido": null,
-      "motivo": "Nombres de dirigentes mencionados en la narrativa sin compromiso asociado."
+      "motivo": "Demanda del sector sin compromiso asumido."
     },
     {
-      "texto": "Se menciona el D.S. N.° 097-2026.",
+      "texto": "Solicitó la apertura de la pesca pasiva del bonito y de las redes utilizadas por los pescadores artesanales",
       "campo_sugerido": null,
-      "motivo": "Referencia normativa mencionada en la narrativa sin compromiso asociado."
+      "motivo": "Demanda del sector sin compromiso asumido."
     },
     {
-      "texto": "Se menciona el Anexo 1 con lista de asistentes (117 personas) y el Anexo 2 con panel fotográfico.",
+      "texto": "Solicitó la declaratoria de emergencia de la pesca artesanal",
       "campo_sugerido": null,
-      "motivo": "Anexos mencionados en la narrativa sin compromiso asociado."
+      "motivo": "Demanda del sector, recogida parcialmente en el compromiso C2."
+    },
+    {
+      "texto": "Solicitó que las municipalidades puedan participar en acciones de repoblamiento, estudios y otras intervenciones",
+      "campo_sugerido": null,
+      "motivo": "Demanda del sector sin compromiso asumido."
+    },
+    {
+      "texto": "Solicitó que se priorice a quienes trabajan a menor escala",
+      "campo_sugerido": null,
+      "motivo": "Demanda del sector sin compromiso asumido."
+    },
+    {
+      "texto": "Solicitó que los algueros sean incluidos dentro de las medidas de emergencia",
+      "campo_sugerido": null,
+      "motivo": "Demanda del sector sin compromiso asumido."
+    },
+    {
+      "texto": "Solicitó que se evalúe un bono económico para los algueros y para la pesca artesanal",
+      "campo_sugerido": null,
+      "motivo": "Demanda del sector sin compromiso asumido."
+    },
+    {
+      "texto": "Solicitó que los pescadores artesanales no sean tratados como organizaciones criminales",
+      "campo_sugerido": null,
+      "motivo": "Demanda del sector sin compromiso asumido."
+    },
+    {
+      "texto": "Solicitó que se revise la situación de los pescadores amazónicos",
+      "campo_sugerido": null,
+      "motivo": "Demanda del sector sin compromiso asumido."
+    },
+    {
+      "texto": "Solicitó que se considere a los algueros dentro de la pesca artesanal",
+      "campo_sugerido": null,
+      "motivo": "Demanda del sector sin compromiso asumido."
+    },
+    {
+      "texto": "Solicitó que se reduzca la carga burocrática que enfrentan los pescadores",
+      "campo_sugerido": null,
+      "motivo": "Demanda del sector sin compromiso asumido."
+    },
+    {
+      "texto": "Solicitó que se simplifiquen los trámites vinculados a los permisos de pesca",
+      "campo_sugerido": null,
+      "motivo": "Demanda del sector sin compromiso asumido."
+    },
+    {
+      "texto": "Solicitó que se revise el tratamiento que recibe la pesca artesanal bajo las normas de interdicción y penalización",
+      "campo_sugerido": null,
+      "motivo": "Demanda del sector sin compromiso asumido."
+    },
+    {
+      "texto": "Solicitó que se revise la situación de las concesiones en Tortugas, Los Chimus y Samanco",
+      "campo_sugerido": null,
+      "motivo": "Demanda del sector sin compromiso asumido."
+    },
+    {
+      "texto": "Solicitó que se revise la renovación de concesiones acuícolas de mayor escala ubicadas sobre bancos naturales",
+      "campo_sugerido": null,
+      "motivo": "Demanda del sector sin compromiso asumido."
+    },
+    {
+      "texto": "Solicitó que se revise la situación de las concesiones otorgadas a particulares frente a San Andrés",
+      "campo_sugerido": null,
+      "motivo": "Demanda del sector sin compromiso asumido."
+    },
+    {
+      "texto": "Solicitó que se revise la situación de la infraestructura y los bienes de la Asociación de Pescadores José Silverio Olaya Balandra de Chorrillos",
+      "campo_sugerido": null,
+      "motivo": "Demanda del sector sin compromiso asumido."
+    },
+    {
+      "texto": "Solicitó que se revise la situación del desembarcadero de Laguna Grande",
+      "campo_sugerido": null,
+      "motivo": "Demanda del sector sin compromiso asumido."
+    },
+    {
+      "texto": "Solicitó que se revise la situación del desembarcadero de San Andrés",
+      "campo_sugerido": null,
+      "motivo": "Demanda del sector sin compromiso asumido."
+    },
+    {
+      "texto": "Solicitó que se revise la situación del desembarcadero de Tambo de Mora",
+      "campo_sugerido": null,
+      "motivo": "Demanda del sector sin compromiso asumido."
+    },
+    {
+      "texto": "Solicitó que se revise la situación del desembarcadero de Chorrillos",
+      "campo_sugerido": null,
+      "motivo": "Demanda del sector sin compromiso asumido."
+    },
+    {
+      "texto": "Solicitó que se revise la situación del desembarcadero de Lomas",
+      "campo_sugerido": null,
+      "motivo": "Demanda del sector sin compromiso asumido."
+    },
+    {
+      "texto": "Solicitó que se revise la situación del desembarcadero de Laguna Grande",
+      "campo_sugerido": null,
+      "motivo": "Demanda del sector sin compromiso asumido."
+    },
+    {
+      "texto": "Solicitó que se revise la situación del desembarcadero de San Andrés",
+      "campo_sugerido": null,
+      "motivo": "Demanda del sector sin compromiso asumido."
+    },
+    {
+      "texto": "Solicitó que se revise la situación del desembarcadero de Tambo de Mora",
+      "campo_sugerido": null,
+      "motivo": "Demanda del sector sin compromiso asumido."
+    },
+    {
+      "texto": "Solicitó que se revise la situación del desembarcadero de Chorrillos",
+      "campo_sugerido": null,
+      "motivo": "Demanda del sector sin compromiso asumido."
+    },
+    {
+      "texto": "Solicitó que se revise la situación del desembarcadero de Lomas",
+      "campo_sugerido": null,
+      "motivo": "Demanda del sector sin compromiso asumido."
     }
   ],
   "advertencias": [
-    "La relatoría indica que los compromisos C1 a C4 fueron asumidos verbalmente durante la reunión por el Señor Ministro de la Producción y el Viceministro de Pesca y Acuicultura.",
-    "La sección analítica (VI) consolida 36 demandas registradas; no todas ellas constituyen compromisos asumidos por las autoridades, por lo que no se incluyeron como compromisos.",
-    "Algunos compromisos adicionales fueron identificados en la narrativa de las intervenciones del Ministro, el Viceministro y el diputado, y se incluyeron con confianza media cuando no estaban en la tabla IV.",
-    "No se identificaron cadencias periódicas explícitas (mensual/diaria) en el documento; los plazos únicos se registraron como fecha_vencimiento cuando correspondía.",
-    "El documento no especifica fechas de inicio para los compromisos.",
-    "El documento no especifica montos ni plazos para la mayoría de los compromisos de la tabla IV."
+    "El documento contiene 36 demandas registradas en la sección analítica (VI.1) que no constituyen compromisos asumidos; se registraron en campos_no_parseados.",
+    "Los compromisos C1 a C4 provienen de la tabla «IV. COMPROMISOS» y fueron asumidos verbalmente por el Ministro y el Viceministro.",
+    "Los compromisos de la narrativa (reunión en FONDEPES, resolución de perico, visitas territoriales, plan de contingencia, fortalecimiento de FONDEPES, revisión de concesiones) no tienen plazos ni cadencias explícitas.",
+    "El compromiso del diputado Zegarra de exhortar al gobernador regional de Ica tiene fecha de vencimiento inferida (día siguiente a la reunión).",
+    "La resolución ministerial de adelanto de temporada de perico tiene fecha de vencimiento inferida (día siguiente a la reunión).",
+    "No se identificaron compromisos con cadencia periódica explícita en el documento.",
+    "El documento menciona que el Ministro realizaría visitas territoriales a Ilo, Tacna, Arequipa, Matarani y Marcona, pero no se especifican fechas exactas."
   ],
   "errores_validacion": [],
   "meta": {
     "modelo": "deepseek/deepseek-v4.1-flash-1214",
     "provider": "PrimaLabs",
     "usage": {
-      "prompt_tokens": 21006,
-      "completion_tokens": 12907,
-      "total_tokens": 33913,
-      "cost": 0.002314298,
+      "prompt_tokens": 21335,
+      "completion_tokens": 15029,
+      "total_tokens": 36364,
+      "cost": 0.00263925,
       "is_byok": false,
       "prompt_tokens_details": {
-        "cached_tokens": 20992,
+        "cached_tokens": 21248,
         "cache_write_tokens": 0,
         "audio_tokens": 0,
         "video_tokens": 0
       },
       "cost_details": {
-        "upstream_inference_cost": 0.002314298,
-        "upstream_inference_prompt_cost": 0.000378248,
-        "upstream_inference_completions_cost": 0.00193605
+        "upstream_inference_cost": 0.00263925,
+        "upstream_inference_prompt_cost": 0.0003849,
+        "upstream_inference_completions_cost": 0.00225435
       },
       "completion_tokens_details": {
         "reasoning_tokens": 0,
@@ -2235,7 +2419,7 @@
         "audio_tokens": 0
       }
     },
-    "id": "gen-1798685423-jL2iZtUXBnOfLcNcTavs"
+    "id": "gen-1798686019-SewFniayiG0RCCdESkMk"
   },
   "campos_solo_usuario": [
     "unidad_responsable_id",
@@ -2265,5 +2449,5 @@
     "ia_extraccion_id",
     "ia_campos_aprobados"
   ],
-  "generado_en": "2026-12-30T21:51:00"
+  "generado_en": "2026-12-30T22:01:09"
 }
