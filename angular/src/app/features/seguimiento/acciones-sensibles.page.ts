@@ -185,7 +185,7 @@ function valoresDescripcion(
           </p>
         </div>
         @if (puedeEscribir()) {
-          <button type="button" class="button-primary" (click)="altaAbierta.set(true)">
+          <button type="button" class="button-primary" (click)="abrirAlta()">
             Nueva acción sensible
           </button>
         }
@@ -1193,7 +1193,8 @@ function valoresDescripcion(
     @if (altaAbierta()) {
       <app-alta-seguimiento
         clase="accion_sensible"
-        (cerrado)="altaAbierta.set(false)"
+        [borradorIa]="borradorIa()"
+        (cerrado)="cerrarAlta()"
         (creado)="alCrear()"
       />
     }
@@ -1579,6 +1580,10 @@ export class AccionesSensiblesPage {
     this.ruta?.queryParamMap.pipe(map((params) => params.get('registrar'))) ?? of(null),
     { initialValue: null },
   );
+  private readonly extraccionSolicitada = toSignal(
+    this.ruta?.queryParamMap.pipe(map((params) => params.get('extraccion'))) ?? of(null),
+    { initialValue: null },
+  );
 
   readonly clase: ClaseCompromiso = 'accion_sensible';
   readonly etiquetaDemanda = etiquetaDemandaVinculada;
@@ -1646,6 +1651,10 @@ export class AccionesSensiblesPage {
   /** Fila expandida en la lista (una a la vez) para ver sus hitos. */
   readonly expandidaId = signal<string | null>(null);
   readonly altaAbierta = signal(false);
+  readonly borradorIa = signal<{
+    extraccionId: string;
+    compromiso: Record<string, unknown>;
+  } | null>(null);
   readonly hitoIaId = signal<string | null>(null);
   readonly iaAbierto = signal(false);
   readonly escalamientoAbierto = signal(false);
@@ -1901,10 +1910,24 @@ export class AccionesSensiblesPage {
     effect(() => {
       if (this.registroSolicitado() !== 'accion-sensible') return;
       if (this.puedeEscribir()) this.altaAbierta.set(true);
+      const extraccion = this.extraccionSolicitada();
+      if (extraccion) {
+        void this.servicio
+          .obtenerExtraccionPdf(extraccion)
+          .then((propuesta) => {
+            if (propuesta) {
+              this.borradorIa.set({
+                extraccionId: propuesta.extraccionId,
+                compromiso: propuesta.compromiso,
+              });
+            }
+          })
+          .catch(() => undefined);
+      }
       if (!this.ruta) return;
       void this.router.navigate([], {
         relativeTo: this.ruta,
-        queryParams: { registrar: null },
+        queryParams: { registrar: null, extraccion: null },
         queryParamsHandling: 'merge',
         replaceUrl: true,
       });
@@ -2421,7 +2444,18 @@ export class AccionesSensiblesPage {
     this.iaAbierto.set((evento.target as HTMLDetailsElement).open);
   }
 
+  abrirAlta(): void {
+    this.borradorIa.set(null);
+    this.altaAbierta.set(true);
+  }
+
+  cerrarAlta(): void {
+    this.borradorIa.set(null);
+    this.altaAbierta.set(false);
+  }
+
   alCrear(): void {
+    this.borradorIa.set(null);
     this.altaAbierta.set(false);
     this.recurso.recargar();
   }

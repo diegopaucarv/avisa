@@ -540,7 +540,7 @@ function textoPlano(texto: string): string | null {
   return limpio.length >= 10 ? limpio : null;
 }
 
-function extraerTextoPdf(buffer: Buffer): string | null {
+export function extraerTextoPdf(buffer: Buffer): string | null {
   const raw = buffer.toString("latin1");
   const partes: string[] = [];
   const streamRe = /stream\r?\n([\s\S]*?)\r?\nendstream/g;

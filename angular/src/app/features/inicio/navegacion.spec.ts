@@ -98,7 +98,6 @@ describe('navegación por intención', () => {
   it('organiza Entrada por filas de acciones', () => {
     const entrada = seccionDeModo('entrada');
     expect(entrada?.filas.map((fila) => fila.etiqueta)).toEqual([
-      'Alertas tempranas',
       'Procesar documentos',
       'Extractores automáticos',
       'Seguimiento de acuerdos',
@@ -107,14 +106,16 @@ describe('navegación por intención', () => {
     ]);
     const procesar = entrada?.filas.find((fila) => fila.etiqueta === 'Procesar documentos');
     expect(procesar?.acciones.map((accion) => accion.ruta)).toContain('/entrada/procesar');
-    expect(procesar?.acciones.length).toBe(11);
+    expect(procesar?.acciones.length).toBe(10);
     const extractores = entrada?.filas.find((fila) => fila.etiqueta === 'Extractores automáticos');
     expect(extractores?.acciones.map((accion) => accion.etiqueta)).toEqual([
       'Extractores automáticos',
       'WhatsApp',
+      'Extraer alertas tempranas de WhatsApp',
       'Normativas (FEN)',
     ]);
     expect(extractores?.acciones.map((accion) => accion.ruta)).toEqual([
+      '/entrada/extractores',
       '/entrada/extractores',
       '/entrada/extractores',
       '/entrada/extractores',
@@ -122,10 +123,12 @@ describe('navegación por intención', () => {
     expect(extractores?.acciones.map((accion) => accion.queryParams)).toEqual([
       undefined,
       { extractor: 'whatsapp' },
+      { extractor: 'whatsapp', tipo: 'alertas_tempranas' },
       { extractor: 'normativas' },
     ]);
     expect(extractores?.acciones.map((accion) => accion.tipo)).toEqual([
       'ver',
+      'procesar',
       'procesar',
       'procesar',
     ]);
@@ -141,12 +144,14 @@ describe('navegación por intención', () => {
     const repositorios = seccionDeModo('repositorios');
     expect(repositorios?.filas.map((fila) => fila.etiqueta)).toEqual([
       'Casos',
+      'Alertas tempranas',
       'Reuniones',
       'Directorios',
       'Documentos',
     ]);
     expect(repositorios?.filas.map((fila) => fila.analizar?.etiqueta)).toEqual([
       'Analizar casos',
+      undefined,
       'Analizar reuniones',
       'Analizar actores',
       'Analizar documentos',

@@ -32,11 +32,13 @@ import {
   aHitoSeguimiento,
   aIaExtraccionAlta,
   aIaPropuesta,
+  aListaExtraccionesPdf,
   aMensajeRetorno,
   aPercepcionActor,
   aPropuesta,
   aRendicionCuentas,
   aRespuestaActualizacion,
+  aRespuestaExtraccionPdf,
   aRespuestaPropuestaPublica,
   aSensemakingNota,
   aSesionMediacion,
@@ -60,8 +62,10 @@ import {
   type ModoFormulario,
   type PercepcionActor,
   type Propuesta,
+  type PropuestaCompromisoBulk,
   type RendicionCuentas,
   type RespuestaActualizacion,
+  type RespuestaExtraccionPdf,
   type RespuestaPropuestaPublica,
   type SensemakingNota,
   type SesionMediacion,
@@ -216,6 +220,19 @@ export type CuerpoIaExtraccionAlta = {
     titulo?: string;
     texto?: string;
     fecha?: string;
+  }[];
+};
+
+export type CuerpoExtraccionPdf = {
+  clase: 'compromiso' | 'accion_sensible' | 'multisectorial';
+  instruccion?: string;
+  documentos: {
+    documentoId?: string;
+    titulo?: string;
+    texto?: string;
+    fecha?: string;
+    contenidoBase64?: string;
+    mime?: string;
   }[];
 };
 
@@ -834,6 +851,55 @@ export class SeguimientoService {
       this.http.post<unknown>(urlApi('/v1/commitments/ia/extraer-alta'), cuerpo),
       'No se pudo generar la extracción de IA.',
     ).then(aIaExtraccionAlta);
+  }
+
+  /** Extracción masiva de compromisos desde PDFs/relatorías. */
+  extraerCompromisosPdf(cuerpo: CuerpoExtraccionPdf): Promise<RespuestaExtraccionPdf> {
+    return this.pedir(
+      this.http.post<unknown>(urlApi('/v1/commitments/ia/extraer-pdf'), cuerpo),
+      'No se pudo generar la extracción masiva de compromisos.',
+    ).then(aRespuestaExtraccionPdf);
+  }
+
+  listarExtraccionesPdf(params: {
+    loteId?: string;
+    estado?: string;
+    clase?: string;
+    limite?: number;
+  } = {}): Promise<PropuestaCompromisoBulk[]> {
+    let httpParams = new HttpParams();
+    if (params.loteId) httpParams = httpParams.set('loteId', params.loteId);
+    if (params.estado) httpParams = httpParams.set('estado', params.estado);
+    if (params.clase) httpParams = httpParams.set('clase', params.clase);
+    if (params.limite) httpParams = httpParams.set('limite', String(params.limite));
+    return this.pedir(
+      this.http.get<unknown>(urlApi('/v1/commitments/ia/extraer-pdf'), {
+        params: httpParams,
+      }),
+      'No se pudieron cargar las extracciones masivas.',
+    ).then(aListaExtraccionesPdf);
+  }
+
+  obtenerExtraccionPdf(extraccionId: string): Promise<PropuestaCompromisoBulk | null> {
+    return this.pedir(
+      this.http.get<unknown>(urlApi('/v1/commitments/ia/extraer-pdf'), {
+        params: { extraccionId },
+      }),
+      'No se pudo cargar la propuesta.',
+    ).then((bruto) => aListaExtraccionesPdf(bruto)[0] ?? null);
+  }
+
+  actualizarEstadoExtraccionPdf(
+    extraccionId: string,
+    estado: 'borrador' | 'aprobada' | 'rechazada' | 'aplicada',
+  ): Promise<{ extraccionId: string; estado: string }> {
+    return this.pedir(
+      this.http.patch<{ extraccionId: string; estado: string }>(
+        urlApi('/v1/commitments/ia/extraer-pdf'),
+        { extraccionId, estado },
+      ),
+      'No se pudo actualizar la propuesta.',
+    );
   }
 
   generarPropuestasIa(compromisoId: string, cuerpo: CuerpoIaPropuestas): Promise<IaPropuesta> {

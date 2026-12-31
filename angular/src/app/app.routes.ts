@@ -220,6 +220,22 @@ export const routes: Routes = [
         loadComponent: () => import('./features/casos/casos.page').then((m) => m.CasosPage),
       },
       {
+        path: 'repositorios/alertas',
+        data: { titulo: 'Alertas tempranas' },
+        loadComponent: () =>
+          import('./features/alertas/alertas.page').then((m) => m.AlertasPage),
+      },
+      {
+        path: 'repositorios/alertas/nueva',
+        data: {
+          titulo: 'Nueva alerta temprana',
+          entidad: 'alerta',
+          volver: '/repositorios/alertas',
+        },
+        loadComponent: () =>
+          import('./features/modal-view/modal-view.page').then((m) => m.ModalViewPage),
+      },
+      {
         path: 'repositorios/reuniones',
         data: { titulo: 'Reuniones' },
         loadComponent: () =>
@@ -468,14 +484,13 @@ export const routes: Routes = [
       },
       {
         path: 'productos/alertas',
-        data: { titulo: 'Alertas tempranas' },
-        loadComponent: () => import('./features/alertas/alertas.page').then((m) => m.AlertasPage),
+        redirectTo: redirigir('repositorios/alertas'),
+        pathMatch: 'full',
       },
       {
         path: 'productos/alertas/nueva',
-        data: { titulo: 'Nueva alerta temprana', entidad: 'alerta', volver: '/productos/alertas' },
-        loadComponent: () =>
-          import('./features/modal-view/modal-view.page').then((m) => m.ModalViewPage),
+        redirectTo: redirigir('repositorios/alertas/nueva'),
+        pathMatch: 'full',
       },
       {
         path: 'productos/reportes',
@@ -638,7 +653,7 @@ export const routes: Routes = [
       },
       { path: 'directorio', redirectTo: redirigir('repositorios/directorio'), pathMatch: 'full' },
 
-      { path: 'alertas', redirectTo: redirigir('productos/alertas'), pathMatch: 'full' },
+      { path: 'alertas', redirectTo: redirigir('repositorios/alertas'), pathMatch: 'full' },
       { path: 'clima-social', redirectTo: redirigir('productos/clima-social'), pathMatch: 'full' },
       { path: 'reportes', redirectTo: redirigir('productos/reportes'), pathMatch: 'full' },
       {

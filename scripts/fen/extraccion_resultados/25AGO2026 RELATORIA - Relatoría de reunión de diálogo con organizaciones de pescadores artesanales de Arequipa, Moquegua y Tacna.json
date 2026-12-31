@@ -8,6 +8,19 @@
     "tipo_documento": "relatoria",
     "lugar": "Centro de Entrenamiento Pesquero de Ilo (CEP Ilo), Ilo (Moquegua)",
     "organizaciones_mencionadas": [
+      "Ministerio de la Producción (PRODUCE)",
+      "FONDEPES",
+      "IMARPE",
+      "Dirección General de Capitanías y Guardacostas (DICAPI)",
+      "Ministerio de Economía y Finanzas",
+      "Gobierno Regional de Moquegua",
+      "DIREPRO Moquegua",
+      "DIREPRO Tacna",
+      "SERNANP",
+      "Ministerio del Ambiente",
+      "SBS",
+      "SANIPES",
+      "CITE pesquero",
       "Asociación de Armadores de Pesca Artesanal del Sur (AAPASUR)",
       "Asociación de Armadores del Sur de Pesca Artesanal de Cerco",
       "Comité de pescadores",
@@ -31,7 +44,7 @@
     "autoridades_mencionadas": [
       "Juan Carlos Requejo Alemán, Ministro de la Producción",
       "Jesús Eloy Barrientos Ruiz, Viceministro de Pesca y Acuicultura",
-      "José Montalva de Falla, Jefe FONDEPES",
+      "José Montalva de Falla, Jefe de FONDEPES",
       "Alberto Díaz Alfaro, Director General DGPA – PRODUCE",
       "Guillermo Fustamante, Director General DGSFS-PA – PRODUCE",
       "Edith Bautista, Directora OAIPCS – PRODUCE",
@@ -44,18 +57,18 @@
       "clase": "compromiso",
       "accion_compromiso": "Monitorear la solicitud de recursos realizada ante el Ministerio de Economía y Finanzas destinada a la ejecución de trabajos inmediatos en los desembarcaderos del litoral.",
       "titulo": "Monitoreo de solicitud de recursos ante el MEF para desembarcaderos del litoral",
-      "descripcion_inicial": "Compromiso asumido en la reunión de diálogo con organizaciones de pescadores artesanales de Arequipa, Moquegua y Tacna.",
+      "descripcion_inicial": "Compromiso asumido verbalmente por el Ministro de la Producción en la reunión de diálogo con organizaciones de pescadores artesanales de Arequipa, Moquegua y Tacna.",
       "fecha_inicio": "2026-08-25",
       "fecha_vencimiento": null,
-      "tipo_compromiso": "Articulación y gestión",
+      "tipo_compromiso": "Proyectos e intervenciones",
       "cadencia_meses": null,
       "cadencia_dias": null,
       "nivel_gobierno": "Nacional",
       "estado_seguimiento": "sin_informacion",
-      "clasificacion_alcance": "progresivo_parcial",
+      "clasificacion_alcance": "entendimiento_operativo",
       "formal_verbal": "verbal",
       "madurez_probatoria": "verbal",
-      "clima_social": "tension_latente",
+      "clima_social": "alineado",
       "fuente_tipo": "relatoria",
       "respaldo_directivo": "alta_direccion",
       "riesgo_recurrencia": "medio",
@@ -66,8 +79,8 @@
       "asumido_ministro": true,
       "priorizado": false,
       "clima_social_nota": null,
-      "fuente_actualizacion": null,
-      "causa_raiz": null,
+      "fuente_actualizacion": "Relatoría de reunión de diálogo con organizaciones de pescadores artesanales de Arequipa, Moquegua y Tacna (2026-08-25)",
+      "causa_raiz": "Necesidad de ejecutar trabajos inmediatos en los desembarcaderos del litoral ante el deterioro de la infraestructura.",
       "medida_preventiva": null,
       "resultados_intangibles": null,
       "evidencia_recepcion_social": null,
@@ -84,7 +97,19 @@
       "reunion_texto": "Reunión de diálogo con organizaciones de pescadores artesanales de Arequipa, Moquegua y Tacna",
       "mesa_texto": "Mesa de trabajo",
       "documento_fuente_texto": "Relatoría de reunión de diálogo con organizaciones de pescadores artesanales de Arequipa, Moquegua y Tacna",
-      "cita": "C1 Monitorear la solicitud de recursos realizada ante el Ministerio de Economía y Finanzas destinada a la ejecución de trabajos inmediatos en los desembarcaderos del litoral. Responsable: DVPA / FONDEPES",
+      "origen": "tabla_compromisos",
+      "campos_inferidos": [
+        "nivel_gobierno",
+        "clima_social",
+        "riesgo_recurrencia",
+        "expectativa_confianza",
+        "percepcion_actores",
+        "legitimidad_territorial",
+        "tipo_compromiso",
+        "clasificacion_alcance",
+        "fecha_inicio"
+      ],
+      "cita": "C1 Monitorear la solicitud de recursos realizada ante el Ministerio de Economía y Finanzas destinada a la ejecución de trabajos inmediatos en los desembarcaderos del litoral. Responsable: DVPA / FONDEPES.",
       "confianza": "alta",
       "notas": null,
       "faltantes": [
@@ -107,12 +132,6 @@
           "sugerencia": null
         },
         {
-          "campo": "fuente_actualizacion",
-          "nivel": "recomendado",
-          "motivo": "Campo recomendado no encontrado",
-          "sugerencia": null
-        },
-        {
           "campo": "fecha_vencimiento",
           "nivel": "recomendado",
           "motivo": "Campo recomendado no encontrado",
@@ -120,12 +139,6 @@
         },
         {
           "campo": "clima_social_nota",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "causa_raiz",
           "nivel": "opcional",
           "motivo": "Campo opcional no encontrado",
           "sugerencia": null
@@ -215,7 +228,7 @@
       "clase": "compromiso",
       "accion_compromiso": "Evaluar el uso de IOARR para las intervenciones más urgentes del desembarcadero pesquero artesanal de Ilo, reservando el proceso de inversión ordinario para las obras de mayor magnitud.",
       "titulo": "Evaluación de IOARR para el DPA de Ilo",
-      "descripcion_inicial": "Compromiso asumido en la reunión de diálogo con organizaciones de pescadores artesanales de Arequipa, Moquegua y Tacna.",
+      "descripcion_inicial": "Compromiso asumido por el Ministro de la Producción ante el estado deficiente del desembarcadero pesquero artesanal de Ilo descrito por la DIREPRO.",
       "fecha_inicio": "2026-08-25",
       "fecha_vencimiento": null,
       "tipo_compromiso": "Proyectos e intervenciones",
@@ -223,10 +236,10 @@
       "cadencia_dias": null,
       "nivel_gobierno": "Nacional",
       "estado_seguimiento": "sin_informacion",
-      "clasificacion_alcance": "progresivo_parcial",
+      "clasificacion_alcance": "entendimiento_operativo",
       "formal_verbal": "verbal",
       "madurez_probatoria": "verbal",
-      "clima_social": "tension_latente",
+      "clima_social": "alineado",
       "fuente_tipo": "relatoria",
       "respaldo_directivo": "alta_direccion",
       "riesgo_recurrencia": "medio",
@@ -237,8 +250,8 @@
       "asumido_ministro": true,
       "priorizado": false,
       "clima_social_nota": null,
-      "fuente_actualizacion": null,
-      "causa_raiz": null,
+      "fuente_actualizacion": "Relatoría de reunión de diálogo con organizaciones de pescadores artesanales de Arequipa, Moquegua y Tacna (2026-08-25)",
+      "causa_raiz": "Deterioro de la infraestructura y servicios del DPA de Ilo, con equipos de frío y grupo electrógeno inoperativos y ausencia de emisor submarino.",
       "medida_preventiva": null,
       "resultados_intangibles": null,
       "evidencia_recepcion_social": null,
@@ -255,7 +268,19 @@
       "reunion_texto": "Reunión de diálogo con organizaciones de pescadores artesanales de Arequipa, Moquegua y Tacna",
       "mesa_texto": "Mesa de trabajo",
       "documento_fuente_texto": "Relatoría de reunión de diálogo con organizaciones de pescadores artesanales de Arequipa, Moquegua y Tacna",
-      "cita": "C2 Evaluar el uso de IOARR para las intervenciones más urgentes del desembarcadero pesquero artesanal de Ilo, reservando el proceso de inversión ordinario para las obras de mayor magnitud. Responsable: PRODUCE / FONDEPES",
+      "origen": "tabla_compromisos",
+      "campos_inferidos": [
+        "nivel_gobierno",
+        "clima_social",
+        "riesgo_recurrencia",
+        "expectativa_confianza",
+        "percepcion_actores",
+        "legitimidad_territorial",
+        "tipo_compromiso",
+        "clasificacion_alcance",
+        "fecha_inicio"
+      ],
+      "cita": "C2 Evaluar el uso de IOARR para las intervenciones más urgentes del desembarcadero pesquero artesanal de Ilo, reservando el proceso de inversión ordinario para las obras de mayor magnitud. Responsable: PRODUCE / FONDEPES.",
       "confianza": "alta",
       "notas": null,
       "faltantes": [
@@ -278,12 +303,6 @@
           "sugerencia": null
         },
         {
-          "campo": "fuente_actualizacion",
-          "nivel": "recomendado",
-          "motivo": "Campo recomendado no encontrado",
-          "sugerencia": null
-        },
-        {
           "campo": "fecha_vencimiento",
           "nivel": "recomendado",
           "motivo": "Campo recomendado no encontrado",
@@ -291,12 +310,6 @@
         },
         {
           "campo": "clima_social_nota",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "causa_raiz",
           "nivel": "opcional",
           "motivo": "Campo opcional no encontrado",
           "sugerencia": null
@@ -386,7 +399,7 @@
       "clase": "compromiso",
       "accion_compromiso": "Emitir decisión sobre el sistema de seguimiento satelital, evaluando alternativas tecnológicas de menor costo y funcionalidad equivalente.",
       "titulo": "Decisión sobre el sistema de seguimiento satelital (SISESAT)",
-      "descripcion_inicial": "Compromiso asumido en la reunión de diálogo con organizaciones de pescadores artesanales de Arequipa, Moquegua y Tacna.",
+      "descripcion_inicial": "Compromiso asumido por el Ministro de la Producción de emitir una decisión anticipada al plazo vigente sobre el sistema de seguimiento satelital.",
       "fecha_inicio": "2026-08-25",
       "fecha_vencimiento": null,
       "tipo_compromiso": "Regulación y normativa",
@@ -394,7 +407,7 @@
       "cadencia_dias": null,
       "nivel_gobierno": "Nacional",
       "estado_seguimiento": "sin_informacion",
-      "clasificacion_alcance": "progresivo_parcial",
+      "clasificacion_alcance": "entendimiento_operativo",
       "formal_verbal": "verbal",
       "madurez_probatoria": "verbal",
       "clima_social": "tension_latente",
@@ -407,9 +420,9 @@
       "atiende_brecha_genero": false,
       "asumido_ministro": true,
       "priorizado": false,
-      "clima_social_nota": null,
-      "fuente_actualizacion": null,
-      "causa_raiz": null,
+      "clima_social_nota": "Un dirigente anunció de manera explícita la posibilidad de movilizaciones si el plazo se mantiene sin pronunciamiento.",
+      "fuente_actualizacion": "Relatoría de reunión de diálogo con organizaciones de pescadores artesanales de Arequipa, Moquegua y Tacna (2026-08-25)",
+      "causa_raiz": "Exigencia de equipamiento satelital con plazo al 31 de diciembre de 2026 aplicada de manera uniforme a flotas de operación estacional, con costos considerados inviables.",
       "medida_preventiva": null,
       "resultados_intangibles": null,
       "evidencia_recepcion_social": null,
@@ -426,7 +439,19 @@
       "reunion_texto": "Reunión de diálogo con organizaciones de pescadores artesanales de Arequipa, Moquegua y Tacna",
       "mesa_texto": "Mesa de trabajo",
       "documento_fuente_texto": "Relatoría de reunión de diálogo con organizaciones de pescadores artesanales de Arequipa, Moquegua y Tacna",
-      "cita": "C3 Emitir decisión sobre el sistema de seguimiento satelital, evaluando alternativas tecnológicas de menor costo y funcionalidad equivalente. Responsable: DGSFS-PA / DGPA",
+      "origen": "tabla_compromisos",
+      "campos_inferidos": [
+        "nivel_gobierno",
+        "clima_social",
+        "riesgo_recurrencia",
+        "expectativa_confianza",
+        "percepcion_actores",
+        "legitimidad_territorial",
+        "tipo_compromiso",
+        "clasificacion_alcance",
+        "fecha_inicio"
+      ],
+      "cita": "C3 Emitir decisión sobre el sistema de seguimiento satelital, evaluando alternativas tecnológicas de menor costo y funcionalidad equivalente. Responsable: DGSFS-PA / DGPA.",
       "confianza": "alta",
       "notas": null,
       "faltantes": [
@@ -449,27 +474,9 @@
           "sugerencia": null
         },
         {
-          "campo": "fuente_actualizacion",
-          "nivel": "recomendado",
-          "motivo": "Campo recomendado no encontrado",
-          "sugerencia": null
-        },
-        {
           "campo": "fecha_vencimiento",
           "nivel": "recomendado",
           "motivo": "Campo recomendado no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "clima_social_nota",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "causa_raiz",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
           "sugerencia": null
         },
         {
@@ -557,7 +564,7 @@
       "clase": "compromiso",
       "accion_compromiso": "Establecer una medida uniforme de seguimiento satelital para el conjunto de la flota, diferenciada según los requerimientos de posicionamiento de cada pesquería (pota, perico, bonito, etc.).",
       "titulo": "Medida uniforme de seguimiento satelital diferenciada por pesquería",
-      "descripcion_inicial": "Compromiso asumido en la reunión de diálogo con organizaciones de pescadores artesanales de Arequipa, Moquegua y Tacna.",
+      "descripcion_inicial": "Compromiso asumido por el Viceministro de Pesca y Acuicultura orientado a evitar sobrecostos y otorgar previsibilidad.",
       "fecha_inicio": "2026-08-25",
       "fecha_vencimiento": null,
       "tipo_compromiso": "Regulación y normativa",
@@ -565,13 +572,13 @@
       "cadencia_dias": null,
       "nivel_gobierno": "Nacional",
       "estado_seguimiento": "sin_informacion",
-      "clasificacion_alcance": "progresivo_parcial",
+      "clasificacion_alcance": "entendimiento_operativo",
       "formal_verbal": "verbal",
       "madurez_probatoria": "verbal",
       "clima_social": "tension_latente",
       "fuente_tipo": "relatoria",
       "respaldo_directivo": "alta_direccion",
-      "riesgo_recurrencia": "alto",
+      "riesgo_recurrencia": "medio",
       "expectativa_confianza": "media",
       "percepcion_actores": "neutra",
       "legitimidad_territorial": "media",
@@ -579,8 +586,8 @@
       "asumido_ministro": false,
       "priorizado": false,
       "clima_social_nota": null,
-      "fuente_actualizacion": null,
-      "causa_raiz": null,
+      "fuente_actualizacion": "Relatoría de reunión de diálogo con organizaciones de pescadores artesanales de Arequipa, Moquegua y Tacna (2026-08-25)",
+      "causa_raiz": "Homologación tecnológica entre pesquerías y desconocimiento de equipos ya instalados.",
       "medida_preventiva": null,
       "resultados_intangibles": null,
       "evidencia_recepcion_social": null,
@@ -597,7 +604,19 @@
       "reunion_texto": "Reunión de diálogo con organizaciones de pescadores artesanales de Arequipa, Moquegua y Tacna",
       "mesa_texto": "Mesa de trabajo",
       "documento_fuente_texto": "Relatoría de reunión de diálogo con organizaciones de pescadores artesanales de Arequipa, Moquegua y Tacna",
-      "cita": "C4 Establecer una medida uniforme de seguimiento satelital para el conjunto de la flota, diferenciada según los requerimientos de posicionamiento de cada pesquería (pota, perico, bonito, etc.). Responsable: DGSFS-PA / DGPA",
+      "origen": "tabla_compromisos",
+      "campos_inferidos": [
+        "nivel_gobierno",
+        "clima_social",
+        "riesgo_recurrencia",
+        "expectativa_confianza",
+        "percepcion_actores",
+        "legitimidad_territorial",
+        "tipo_compromiso",
+        "clasificacion_alcance",
+        "fecha_inicio"
+      ],
+      "cita": "C4 Establecer una medida uniforme de seguimiento satelital para el conjunto de la flota, diferenciada según los requerimientos de posicionamiento de cada pesquería (pota, perico, bonito, etc.). Responsable: DGSFS-PA / DGPA.",
       "confianza": "alta",
       "notas": null,
       "faltantes": [
@@ -620,12 +639,6 @@
           "sugerencia": null
         },
         {
-          "campo": "fuente_actualizacion",
-          "nivel": "recomendado",
-          "motivo": "Campo recomendado no encontrado",
-          "sugerencia": null
-        },
-        {
           "campo": "fecha_vencimiento",
           "nivel": "recomendado",
           "motivo": "Campo recomendado no encontrado",
@@ -633,12 +646,6 @@
         },
         {
           "campo": "clima_social_nota",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "causa_raiz",
           "nivel": "opcional",
           "motivo": "Campo opcional no encontrado",
           "sugerencia": null
@@ -728,7 +735,7 @@
       "clase": "compromiso",
       "accion_compromiso": "Definir una estrategia de ordenamiento de la extracción y de las cuotas orientada a evitar la carrera olímpica, sobre la base de la información científica del IMARPE.",
       "titulo": "Estrategia de ordenamiento de la extracción y cuotas",
-      "descripcion_inicial": "Compromiso asumido en la reunión de diálogo con organizaciones de pescadores artesanales de Arequipa, Moquegua y Tacna.",
+      "descripcion_inicial": "Compromiso asumido por el Ministro de la Producción para evitar la carrera olímpica sobre la base de la información científica del IMARPE.",
       "fecha_inicio": "2026-08-25",
       "fecha_vencimiento": null,
       "tipo_compromiso": "Regulación y normativa",
@@ -736,7 +743,7 @@
       "cadencia_dias": null,
       "nivel_gobierno": "Nacional",
       "estado_seguimiento": "sin_informacion",
-      "clasificacion_alcance": "progresivo_parcial",
+      "clasificacion_alcance": "entendimiento_operativo",
       "formal_verbal": "verbal",
       "madurez_probatoria": "verbal",
       "clima_social": "tension_latente",
@@ -750,8 +757,8 @@
       "asumido_ministro": true,
       "priorizado": false,
       "clima_social_nota": null,
-      "fuente_actualizacion": null,
-      "causa_raiz": null,
+      "fuente_actualizacion": "Relatoría de reunión de diálogo con organizaciones de pescadores artesanales de Arequipa, Moquegua y Tacna (2026-08-25)",
+      "causa_raiz": "Condición de carrera olímpica de la pesca artesanal que incrementa la demanda simultánea de combustible y neutraliza el efecto de cualquier subsidio.",
       "medida_preventiva": null,
       "resultados_intangibles": null,
       "evidencia_recepcion_social": null,
@@ -768,7 +775,19 @@
       "reunion_texto": "Reunión de diálogo con organizaciones de pescadores artesanales de Arequipa, Moquegua y Tacna",
       "mesa_texto": "Mesa de trabajo",
       "documento_fuente_texto": "Relatoría de reunión de diálogo con organizaciones de pescadores artesanales de Arequipa, Moquegua y Tacna",
-      "cita": "C5 Definir una estrategia de ordenamiento de la extracción y de las cuotas orientada a evitar la carrera olímpica, sobre la base de la información científica del IMARPE. Responsable: DGPA / DGPARPA",
+      "origen": "tabla_compromisos",
+      "campos_inferidos": [
+        "nivel_gobierno",
+        "clima_social",
+        "riesgo_recurrencia",
+        "expectativa_confianza",
+        "percepcion_actores",
+        "legitimidad_territorial",
+        "tipo_compromiso",
+        "clasificacion_alcance",
+        "fecha_inicio"
+      ],
+      "cita": "C5 Definir una estrategia de ordenamiento de la extracción y de las cuotas orientada a evitar la carrera olímpica, sobre la base de la información científica del IMARPE. Responsable: DGPA / DGPARPA.",
       "confianza": "alta",
       "notas": null,
       "faltantes": [
@@ -791,12 +810,6 @@
           "sugerencia": null
         },
         {
-          "campo": "fuente_actualizacion",
-          "nivel": "recomendado",
-          "motivo": "Campo recomendado no encontrado",
-          "sugerencia": null
-        },
-        {
           "campo": "fecha_vencimiento",
           "nivel": "recomendado",
           "motivo": "Campo recomendado no encontrado",
@@ -804,12 +817,6 @@
         },
         {
           "campo": "clima_social_nota",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "causa_raiz",
           "nivel": "opcional",
           "motivo": "Campo opcional no encontrado",
           "sugerencia": null
@@ -899,7 +906,7 @@
       "clase": "compromiso",
       "accion_compromiso": "Formular un plan de desarrollo acuícola que considere las condiciones particulares de la maricultura en las diferentes zonas geográficas.",
       "titulo": "Plan de desarrollo acuícola",
-      "descripcion_inicial": "Compromiso asumido en la reunión de diálogo con organizaciones de pescadores artesanales de Arequipa, Moquegua y Tacna.",
+      "descripcion_inicial": "Compromiso asumido por el Ministro de la Producción ante el escaso avance de la acuicultura.",
       "fecha_inicio": "2026-08-25",
       "fecha_vencimiento": null,
       "tipo_compromiso": "Proyectos e intervenciones",
@@ -907,10 +914,10 @@
       "cadencia_dias": null,
       "nivel_gobierno": "Nacional",
       "estado_seguimiento": "sin_informacion",
-      "clasificacion_alcance": "progresivo_parcial",
+      "clasificacion_alcance": "entendimiento_operativo",
       "formal_verbal": "verbal",
       "madurez_probatoria": "verbal",
-      "clima_social": "tension_latente",
+      "clima_social": "alineado",
       "fuente_tipo": "relatoria",
       "respaldo_directivo": "alta_direccion",
       "riesgo_recurrencia": "medio",
@@ -921,8 +928,8 @@
       "asumido_ministro": true,
       "priorizado": false,
       "clima_social_nota": null,
-      "fuente_actualizacion": null,
-      "causa_raiz": null,
+      "fuente_actualizacion": "Relatoría de reunión de diálogo con organizaciones de pescadores artesanales de Arequipa, Moquegua y Tacna (2026-08-25)",
+      "causa_raiz": "Normativa acuícola construida sobre la experiencia del cultivo de trucha, no aplicable a la maricultura; áreas habilitadas a distancias operativamente inviables.",
       "medida_preventiva": null,
       "resultados_intangibles": null,
       "evidencia_recepcion_social": null,
@@ -939,7 +946,19 @@
       "reunion_texto": "Reunión de diálogo con organizaciones de pescadores artesanales de Arequipa, Moquegua y Tacna",
       "mesa_texto": "Mesa de trabajo",
       "documento_fuente_texto": "Relatoría de reunión de diálogo con organizaciones de pescadores artesanales de Arequipa, Moquegua y Tacna",
-      "cita": "C6 Formular un plan de desarrollo acuícola que considere las condiciones particulares de la maricultura en las diferentes zonas geográficas. Responsable: DGPA / DGPARPA",
+      "origen": "tabla_compromisos",
+      "campos_inferidos": [
+        "nivel_gobierno",
+        "clima_social",
+        "riesgo_recurrencia",
+        "expectativa_confianza",
+        "percepcion_actores",
+        "legitimidad_territorial",
+        "tipo_compromiso",
+        "clasificacion_alcance",
+        "fecha_inicio"
+      ],
+      "cita": "C6 Formular un plan de desarrollo acuícola que considere las condiciones particulares de la maricultura en las diferentes zonas geográficas. Responsable: DGPA / DGPARPA.",
       "confianza": "alta",
       "notas": null,
       "faltantes": [
@@ -962,12 +981,6 @@
           "sugerencia": null
         },
         {
-          "campo": "fuente_actualizacion",
-          "nivel": "recomendado",
-          "motivo": "Campo recomendado no encontrado",
-          "sugerencia": null
-        },
-        {
           "campo": "fecha_vencimiento",
           "nivel": "recomendado",
           "motivo": "Campo recomendado no encontrado",
@@ -975,12 +988,6 @@
         },
         {
           "campo": "clima_social_nota",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "causa_raiz",
           "nivel": "opcional",
           "motivo": "Campo opcional no encontrado",
           "sugerencia": null
@@ -1069,8 +1076,8 @@
     {
       "clase": "compromiso",
       "accion_compromiso": "Realizar una verificación previa al zarpe de las embarcaciones cuya capacidad de bodega no corresponde a su permiso de pesca, definiendo con las OSPAS el mecanismo de interacción.",
-      "titulo": "Verificación previa al zarpe por correspondencia bodega-permiso",
-      "descripcion_inicial": "Compromiso asumido en la reunión de diálogo con organizaciones de pescadores artesanales de Arequipa, Moquegua y Tacna.",
+      "titulo": "Verificación previa al zarpe por correspondencia de capacidad de bodega y permiso de pesca",
+      "descripcion_inicial": "Compromiso asumido por el Viceministro de Pesca y Acuicultura, advirtiendo que los mecanismos de verificación aplicados anteriormente fueron eludidos mediante modificaciones temporales de los parámetros.",
       "fecha_inicio": "2026-08-25",
       "fecha_vencimiento": null,
       "tipo_compromiso": "Regulación y normativa",
@@ -1078,7 +1085,7 @@
       "cadencia_dias": null,
       "nivel_gobierno": "Nacional",
       "estado_seguimiento": "sin_informacion",
-      "clasificacion_alcance": "progresivo_parcial",
+      "clasificacion_alcance": "entendimiento_operativo",
       "formal_verbal": "verbal",
       "madurez_probatoria": "verbal",
       "clima_social": "tension_latente",
@@ -1092,8 +1099,8 @@
       "asumido_ministro": false,
       "priorizado": false,
       "clima_social_nota": null,
-      "fuente_actualizacion": null,
-      "causa_raiz": null,
+      "fuente_actualizacion": "Relatoría de reunión de diálogo con organizaciones de pescadores artesanales de Arequipa, Moquegua y Tacna (2026-08-25)",
+      "causa_raiz": "Discordancia entre la capacidad de bodega efectiva y el permiso de pesca declarado, con efectos sobre el desembarque y los precios.",
       "medida_preventiva": null,
       "resultados_intangibles": null,
       "evidencia_recepcion_social": null,
@@ -1110,7 +1117,19 @@
       "reunion_texto": "Reunión de diálogo con organizaciones de pescadores artesanales de Arequipa, Moquegua y Tacna",
       "mesa_texto": "Mesa de trabajo",
       "documento_fuente_texto": "Relatoría de reunión de diálogo con organizaciones de pescadores artesanales de Arequipa, Moquegua y Tacna",
-      "cita": "C7 Realizar una verificación previa al zarpe de las embarcaciones cuya capacidad de bodega no corresponde a su permiso de pesca, definiendo con las OSPAS el mecanismo de interacción. Responsable: DGSFS-PA",
+      "origen": "tabla_compromisos",
+      "campos_inferidos": [
+        "nivel_gobierno",
+        "clima_social",
+        "riesgo_recurrencia",
+        "expectativa_confianza",
+        "percepcion_actores",
+        "legitimidad_territorial",
+        "tipo_compromiso",
+        "clasificacion_alcance",
+        "fecha_inicio"
+      ],
+      "cita": "C7 Realizar una verificación previa al zarpe de las embarcaciones cuya capacidad de bodega no corresponde a su permiso de pesca, definiendo con las OSPAS el mecanismo de interacción. Responsable: DGSFS-PA.",
       "confianza": "alta",
       "notas": null,
       "faltantes": [
@@ -1133,12 +1152,6 @@
           "sugerencia": null
         },
         {
-          "campo": "fuente_actualizacion",
-          "nivel": "recomendado",
-          "motivo": "Campo recomendado no encontrado",
-          "sugerencia": null
-        },
-        {
           "campo": "fecha_vencimiento",
           "nivel": "recomendado",
           "motivo": "Campo recomendado no encontrado",
@@ -1146,12 +1159,6 @@
         },
         {
           "campo": "clima_social_nota",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "causa_raiz",
           "nivel": "opcional",
           "motivo": "Campo opcional no encontrado",
           "sugerencia": null
@@ -1241,7 +1248,7 @@
       "clase": "compromiso",
       "accion_compromiso": "Dar seguimiento ante el Ministerio de Economía y Finanzas al expediente del subsidio al combustible para la pesca artesanal.",
       "titulo": "Seguimiento al expediente del subsidio al combustible",
-      "descripcion_inicial": "Compromiso asumido en la reunión de diálogo con organizaciones de pescadores artesanales de Arequipa, Moquegua y Tacna.",
+      "descripcion_inicial": "Compromiso asumido por el Ministro de la Producción, ratificando que el expediente se encuentra en el Ministerio de Economía y Finanzas.",
       "fecha_inicio": "2026-08-25",
       "fecha_vencimiento": null,
       "tipo_compromiso": "Articulación y gestión",
@@ -1249,7 +1256,7 @@
       "cadencia_dias": null,
       "nivel_gobierno": "Nacional",
       "estado_seguimiento": "sin_informacion",
-      "clasificacion_alcance": "progresivo_parcial",
+      "clasificacion_alcance": "entendimiento_operativo",
       "formal_verbal": "verbal",
       "madurez_probatoria": "verbal",
       "clima_social": "tension_latente",
@@ -1263,8 +1270,8 @@
       "asumido_ministro": true,
       "priorizado": false,
       "clima_social_nota": null,
-      "fuente_actualizacion": null,
-      "causa_raiz": null,
+      "fuente_actualizacion": "Relatoría de reunión de diálogo con organizaciones de pescadores artesanales de Arequipa, Moquegua y Tacna (2026-08-25)",
+      "causa_raiz": "Expediente del subsidio al combustible sustentado en el MEF sin fecha definida de resolución.",
       "medida_preventiva": null,
       "resultados_intangibles": null,
       "evidencia_recepcion_social": null,
@@ -1281,7 +1288,19 @@
       "reunion_texto": "Reunión de diálogo con organizaciones de pescadores artesanales de Arequipa, Moquegua y Tacna",
       "mesa_texto": "Mesa de trabajo",
       "documento_fuente_texto": "Relatoría de reunión de diálogo con organizaciones de pescadores artesanales de Arequipa, Moquegua y Tacna",
-      "cita": "C8 Dar seguimiento ante el Ministerio de Economía y Finanzas al expediente del subsidio al combustible para la pesca artesanal. Responsable: PRODUCE / DVPA",
+      "origen": "tabla_compromisos",
+      "campos_inferidos": [
+        "nivel_gobierno",
+        "clima_social",
+        "riesgo_recurrencia",
+        "expectativa_confianza",
+        "percepcion_actores",
+        "legitimidad_territorial",
+        "tipo_compromiso",
+        "clasificacion_alcance",
+        "fecha_inicio"
+      ],
+      "cita": "C8 Dar seguimiento ante el Ministerio de Economía y Finanzas al expediente del subsidio al combustible para la pesca artesanal. Responsable: PRODUCE / DVPA.",
       "confianza": "alta",
       "notas": null,
       "faltantes": [
@@ -1304,12 +1323,6 @@
           "sugerencia": null
         },
         {
-          "campo": "fuente_actualizacion",
-          "nivel": "recomendado",
-          "motivo": "Campo recomendado no encontrado",
-          "sugerencia": null
-        },
-        {
           "campo": "fecha_vencimiento",
           "nivel": "recomendado",
           "motivo": "Campo recomendado no encontrado",
@@ -1317,12 +1330,6 @@
         },
         {
           "campo": "clima_social_nota",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "causa_raiz",
           "nivel": "opcional",
           "motivo": "Campo opcional no encontrado",
           "sugerencia": null
@@ -1411,8 +1418,8 @@
     {
       "clase": "compromiso",
       "accion_compromiso": "Destinar recursos, una vez aprobado el presupuesto adicional, a mantener la operatividad del IMARPE.",
-      "titulo": "Recursos para operatividad del IMARPE",
-      "descripcion_inicial": "Compromiso asumido en la reunión de diálogo con organizaciones de pescadores artesanales de Arequipa, Moquegua y Tacna.",
+      "titulo": "Recursos para mantener la operatividad del IMARPE",
+      "descripcion_inicial": "Compromiso asumido por el Ministro de la Producción, señalando que la demanda de recursos para el IMARPE cuenta con avance favorable.",
       "fecha_inicio": "2026-08-25",
       "fecha_vencimiento": null,
       "tipo_compromiso": "Articulación y gestión",
@@ -1423,7 +1430,7 @@
       "clasificacion_alcance": "condicionado",
       "formal_verbal": "verbal",
       "madurez_probatoria": "verbal",
-      "clima_social": "tension_latente",
+      "clima_social": "alineado",
       "fuente_tipo": "relatoria",
       "respaldo_directivo": "alta_direccion",
       "riesgo_recurrencia": "medio",
@@ -1434,8 +1441,8 @@
       "asumido_ministro": true,
       "priorizado": false,
       "clima_social_nota": null,
-      "fuente_actualizacion": null,
-      "causa_raiz": null,
+      "fuente_actualizacion": "Relatoría de reunión de diálogo con organizaciones de pescadores artesanales de Arequipa, Moquegua y Tacna (2026-08-25)",
+      "causa_raiz": "Necesidad de mantener la operatividad del IMARPE para el sustento técnico de las medidas de ordenamiento.",
       "medida_preventiva": null,
       "resultados_intangibles": null,
       "evidencia_recepcion_social": null,
@@ -1452,7 +1459,19 @@
       "reunion_texto": "Reunión de diálogo con organizaciones de pescadores artesanales de Arequipa, Moquegua y Tacna",
       "mesa_texto": "Mesa de trabajo",
       "documento_fuente_texto": "Relatoría de reunión de diálogo con organizaciones de pescadores artesanales de Arequipa, Moquegua y Tacna",
-      "cita": "C9 Destinar recursos, una vez aprobado el presupuesto adicional, a mantener la operatividad del IMARPE. Responsable: PRODUCE",
+      "origen": "tabla_compromisos",
+      "campos_inferidos": [
+        "nivel_gobierno",
+        "clima_social",
+        "riesgo_recurrencia",
+        "expectativa_confianza",
+        "percepcion_actores",
+        "legitimidad_territorial",
+        "tipo_compromiso",
+        "clasificacion_alcance",
+        "fecha_inicio"
+      ],
+      "cita": "C9 Destinar recursos, una vez aprobado el presupuesto adicional, a mantener la operatividad del IMARPE. Responsable: PRODUCE.",
       "confianza": "alta",
       "notas": null,
       "faltantes": [
@@ -1475,12 +1494,6 @@
           "sugerencia": null
         },
         {
-          "campo": "fuente_actualizacion",
-          "nivel": "recomendado",
-          "motivo": "Campo recomendado no encontrado",
-          "sugerencia": null
-        },
-        {
           "campo": "fecha_vencimiento",
           "nivel": "recomendado",
           "motivo": "Campo recomendado no encontrado",
@@ -1488,12 +1501,6 @@
         },
         {
           "campo": "clima_social_nota",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "causa_raiz",
           "nivel": "opcional",
           "motivo": "Campo opcional no encontrado",
           "sugerencia": null
@@ -1583,7 +1590,7 @@
       "clase": "compromiso",
       "accion_compromiso": "Coordinar reunión con la Dirección General de Capitanías y Guardacostas para aclarar la clasificación del pescador artesanal calificado, a fin de determinar su comprensión en las medidas derivadas del Decreto Supremo N° 012-2026.",
       "titulo": "Reunión con DICAPI sobre clasificación del pescador artesanal calificado",
-      "descripcion_inicial": "Compromiso asumido en la reunión de diálogo con organizaciones de pescadores artesanales de Arequipa, Moquegua y Tacna.",
+      "descripcion_inicial": "Compromiso asumido por el Viceministro de Pesca y Acuicultura, señalando que no debe existir trato discriminatorio respecto de quienes trabajan en embarcaciones artesanales.",
       "fecha_inicio": "2026-08-25",
       "fecha_vencimiento": null,
       "tipo_compromiso": "Articulación y gestión",
@@ -1591,7 +1598,7 @@
       "cadencia_dias": null,
       "nivel_gobierno": "Nacional",
       "estado_seguimiento": "sin_informacion",
-      "clasificacion_alcance": "progresivo_parcial",
+      "clasificacion_alcance": "entendimiento_operativo",
       "formal_verbal": "verbal",
       "madurez_probatoria": "verbal",
       "clima_social": "tension_latente",
@@ -1605,8 +1612,8 @@
       "asumido_ministro": false,
       "priorizado": false,
       "clima_social_nota": null,
-      "fuente_actualizacion": null,
-      "causa_raiz": null,
+      "fuente_actualizacion": "Relatoría de reunión de diálogo con organizaciones de pescadores artesanales de Arequipa, Moquegua y Tacna (2026-08-25)",
+      "causa_raiz": "El Decreto Supremo N° 012-2026 comprende únicamente a los armadores y excluye a la clase trabajadora embarcada; la clasificación aplicada por la Capitanía de Puerto y la Dirección Regional excluye a los tripulantes calificados de la condición de pescadores artesanales.",
       "medida_preventiva": null,
       "resultados_intangibles": null,
       "evidencia_recepcion_social": null,
@@ -1623,7 +1630,19 @@
       "reunion_texto": "Reunión de diálogo con organizaciones de pescadores artesanales de Arequipa, Moquegua y Tacna",
       "mesa_texto": "Mesa de trabajo",
       "documento_fuente_texto": "Relatoría de reunión de diálogo con organizaciones de pescadores artesanales de Arequipa, Moquegua y Tacna",
-      "cita": "C10 Coordinar reunión con la Dirección General de Capitanías y Guardacostas para aclarar la clasificación del pescador artesanal calificado, a fin de determinar su comprensión en las medidas derivadas del Decreto Supremo N° 012-2026. Responsable: PRODUCE / DVPA",
+      "origen": "tabla_compromisos",
+      "campos_inferidos": [
+        "nivel_gobierno",
+        "clima_social",
+        "riesgo_recurrencia",
+        "expectativa_confianza",
+        "percepcion_actores",
+        "legitimidad_territorial",
+        "tipo_compromiso",
+        "clasificacion_alcance",
+        "fecha_inicio"
+      ],
+      "cita": "C10 Coordinar reunión con la Dirección General de Capitanías y Guardacostas para aclarar la clasificación del pescador artesanal calificado, a fin de determinar su comprensión en las medidas derivadas del Decreto Supremo N° 012-2026. Responsable: PRODUCE / DVPA.",
       "confianza": "alta",
       "notas": null,
       "faltantes": [
@@ -1646,12 +1665,6 @@
           "sugerencia": null
         },
         {
-          "campo": "fuente_actualizacion",
-          "nivel": "recomendado",
-          "motivo": "Campo recomendado no encontrado",
-          "sugerencia": null
-        },
-        {
           "campo": "fecha_vencimiento",
           "nivel": "recomendado",
           "motivo": "Campo recomendado no encontrado",
@@ -1659,12 +1672,6 @@
         },
         {
           "campo": "clima_social_nota",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "causa_raiz",
           "nivel": "opcional",
           "motivo": "Campo opcional no encontrado",
           "sugerencia": null
@@ -1753,8 +1760,8 @@
     {
       "clase": "compromiso",
       "accion_compromiso": "Incorporar a los trabajadores de plataforma de los desembarcaderos en el censo del sector, como instrumento de identificación previo a la definición de medidas de política.",
-      "titulo": "Incorporación de trabajadores de plataforma al censo del sector",
-      "descripcion_inicial": "Compromiso asumido en la reunión de diálogo con organizaciones de pescadores artesanales de Arequipa, Moquegua y Tacna.",
+      "titulo": "Incorporación de trabajadores de plataforma en el censo del sector",
+      "descripcion_inicial": "Compromiso asumido por el Ministro de la Producción.",
       "fecha_inicio": "2026-08-25",
       "fecha_vencimiento": null,
       "tipo_compromiso": "Articulación y gestión",
@@ -1762,10 +1769,10 @@
       "cadencia_dias": null,
       "nivel_gobierno": "Nacional",
       "estado_seguimiento": "sin_informacion",
-      "clasificacion_alcance": "progresivo_parcial",
+      "clasificacion_alcance": "entendimiento_operativo",
       "formal_verbal": "verbal",
       "madurez_probatoria": "verbal",
-      "clima_social": "tension_latente",
+      "clima_social": "alineado",
       "fuente_tipo": "relatoria",
       "respaldo_directivo": "alta_direccion",
       "riesgo_recurrencia": "medio",
@@ -1776,8 +1783,8 @@
       "asumido_ministro": true,
       "priorizado": false,
       "clima_social_nota": null,
-      "fuente_actualizacion": null,
-      "causa_raiz": null,
+      "fuente_actualizacion": "Relatoría de reunión de diálogo con organizaciones de pescadores artesanales de Arequipa, Moquegua y Tacna (2026-08-25)",
+      "causa_raiz": "Los trabajadores de plataforma no son reconocidos como parte del sector pesca ni se encuentran comprendidos en el plan de contingencia del Estado.",
       "medida_preventiva": null,
       "resultados_intangibles": null,
       "evidencia_recepcion_social": null,
@@ -1794,7 +1801,19 @@
       "reunion_texto": "Reunión de diálogo con organizaciones de pescadores artesanales de Arequipa, Moquegua y Tacna",
       "mesa_texto": "Mesa de trabajo",
       "documento_fuente_texto": "Relatoría de reunión de diálogo con organizaciones de pescadores artesanales de Arequipa, Moquegua y Tacna",
-      "cita": "C11 Incorporar a los trabajadores de plataforma de los desembarcaderos en el censo del sector, como instrumento de identificación previo a la definición de medidas de política. Responsable: PRODUCE / IMARPE",
+      "origen": "tabla_compromisos",
+      "campos_inferidos": [
+        "nivel_gobierno",
+        "clima_social",
+        "riesgo_recurrencia",
+        "expectativa_confianza",
+        "percepcion_actores",
+        "legitimidad_territorial",
+        "tipo_compromiso",
+        "clasificacion_alcance",
+        "fecha_inicio"
+      ],
+      "cita": "C11 Incorporar a los trabajadores de plataforma de los desembarcaderos en el censo del sector, como instrumento de identificación previo a la definición de medidas de política. Responsable: PRODUCE / IMARPE.",
       "confianza": "alta",
       "notas": null,
       "faltantes": [
@@ -1817,12 +1836,6 @@
           "sugerencia": null
         },
         {
-          "campo": "fuente_actualizacion",
-          "nivel": "recomendado",
-          "motivo": "Campo recomendado no encontrado",
-          "sugerencia": null
-        },
-        {
           "campo": "fecha_vencimiento",
           "nivel": "recomendado",
           "motivo": "Campo recomendado no encontrado",
@@ -1830,12 +1843,6 @@
         },
         {
           "campo": "clima_social_nota",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "causa_raiz",
           "nivel": "opcional",
           "motivo": "Campo opcional no encontrado",
           "sugerencia": null
@@ -1924,31 +1931,31 @@
     {
       "clase": "compromiso",
       "accion_compromiso": "Retornar a Ilo en un plazo máximo de un mes y medio para revisar el avance de los temas tratados.",
-      "titulo": "Retorno a Ilo en plazo máximo de mes y medio",
-      "descripcion_inicial": "Compromiso asumido en la reunión de diálogo con organizaciones de pescadores artesanales de Arequipa, Moquegua y Tacna.",
+      "titulo": "Retorno a Ilo en plazo máximo de un mes y medio",
+      "descripcion_inicial": "Compromiso asumido por el Ministro de la Producción, con avances sobre la emergencia, los créditos, el combustible, las reparaciones menores de los muelles, la flexibilidad en el pago de créditos y la capacitación.",
       "fecha_inicio": "2026-08-25",
-      "fecha_vencimiento": null,
+      "fecha_vencimiento": "2026-10-09",
       "tipo_compromiso": "Articulación y gestión",
       "cadencia_meses": null,
       "cadencia_dias": null,
       "nivel_gobierno": "Nacional",
       "estado_seguimiento": "sin_informacion",
-      "clasificacion_alcance": "progresivo_parcial",
+      "clasificacion_alcance": "entendimiento_operativo",
       "formal_verbal": "verbal",
       "madurez_probatoria": "verbal",
-      "clima_social": "tension_latente",
+      "clima_social": "alineado",
       "fuente_tipo": "relatoria",
       "respaldo_directivo": "alta_direccion",
       "riesgo_recurrencia": "medio",
-      "expectativa_confianza": "media",
-      "percepcion_actores": "neutra",
-      "legitimidad_territorial": "media",
+      "expectativa_confianza": "alta",
+      "percepcion_actores": "favorable",
+      "legitimidad_territorial": "alta",
       "atiende_brecha_genero": false,
       "asumido_ministro": true,
-      "priorizado": false,
+      "priorizado": true,
       "clima_social_nota": null,
-      "fuente_actualizacion": null,
-      "causa_raiz": null,
+      "fuente_actualizacion": "Relatoría de reunión de diálogo con organizaciones de pescadores artesanales de Arequipa, Moquegua y Tacna (2026-08-25)",
+      "causa_raiz": "Necesidad de verificar el avance de los temas tratados y la ausencia de seguimiento de registros anteriores.",
       "medida_preventiva": null,
       "resultados_intangibles": null,
       "evidencia_recepcion_social": null,
@@ -1965,9 +1972,22 @@
       "reunion_texto": "Reunión de diálogo con organizaciones de pescadores artesanales de Arequipa, Moquegua y Tacna",
       "mesa_texto": "Mesa de trabajo",
       "documento_fuente_texto": "Relatoría de reunión de diálogo con organizaciones de pescadores artesanales de Arequipa, Moquegua y Tacna",
-      "cita": "C12 Retornar a Ilo en un plazo máximo de un mes y medio para revisar el avance de los temas tratados. Responsable: PRODUCE / DVPA",
+      "origen": "tabla_compromisos",
+      "campos_inferidos": [
+        "nivel_gobierno",
+        "clima_social",
+        "riesgo_recurrencia",
+        "expectativa_confianza",
+        "percepcion_actores",
+        "legitimidad_territorial",
+        "tipo_compromiso",
+        "clasificacion_alcance",
+        "fecha_inicio",
+        "fecha_vencimiento"
+      ],
+      "cita": "C12 Retornar a Ilo en un plazo máximo de un mes y medio para revisar el avance de los temas tratados. Responsable: PRODUCE / DVPA.",
       "confianza": "alta",
-      "notas": null,
+      "notas": "La fecha de vencimiento se calculó como un mes y medio (45 días) desde la fecha de la reunión (2026-08-25), conforme al plazo máximo indicado en el documento.",
       "faltantes": [
         {
           "campo": "caso_id",
@@ -1988,25 +2008,7 @@
           "sugerencia": null
         },
         {
-          "campo": "fuente_actualizacion",
-          "nivel": "recomendado",
-          "motivo": "Campo recomendado no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "fecha_vencimiento",
-          "nivel": "recomendado",
-          "motivo": "Campo recomendado no encontrado",
-          "sugerencia": null
-        },
-        {
           "campo": "clima_social_nota",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "causa_raiz",
           "nivel": "opcional",
           "motivo": "Campo opcional no encontrado",
           "sugerencia": null
@@ -2095,56 +2097,102 @@
   ],
   "campos_no_parseados": [
     {
-      "texto": "Retornar a Ilo en un plazo máximo de un mes y medio",
+      "texto": "El expediente del subsidio al combustible se encuentra sustentado en el Ministerio de Economía y Finanzas, sin fecha definida de resolución.",
       "campo_sugerido": "fecha_vencimiento",
-      "motivo": "Plazo expresado en meses sin fecha exacta; no se puede convertir a fecha sin deducir."
+      "motivo": "No se define fecha de resolución del expediente del subsidio al combustible."
     },
     {
-      "texto": "Comprometió coordinaciones con el Gobierno Regional de Moquegua sobre las materias de su competencia.",
-      "campo_sugerido": "accion_compromiso",
-      "motivo": "Compromiso verbal sin código C# ni plazo; no se incluyó como compromiso formal."
+      "texto": "La exigencia del seguimiento satelital, incorporada al Reglamento de Ordenamiento Pesquero del perico con plazo al 31 de diciembre de 2026.",
+      "campo_sugerido": "fecha_vencimiento",
+      "motivo": "Plazo normativo vigente del SISESAT para el perico, no asociado directamente a un compromiso concreto."
     },
     {
-      "texto": "Comprometió su evaluación con los representantes correspondientes, sobre la base de un acuerdo general (división de cuota de la flota de 10 a 20 m³).",
-      "campo_sugerido": "accion_compromiso",
-      "motivo": "Compromiso verbal sin código ni plazo; no se incluyó como compromiso formal."
+      "texto": "El costo del expediente del emisor submarino asciende a 40 mil soles.",
+      "campo_sugerido": null,
+      "motivo": "Monto estimado de una demanda no atendida; no existe campo de monto en el esquema."
+    },
+    {
+      "texto": "La cuota de 7,375 toneladas de perico dispuesta por la Resolución Ministerial N° 0252-2026.",
+      "campo_sugerido": null,
+      "motivo": "Dato cuantitativo de una medida normativa mencionada, sin campo específico en el esquema."
+    },
+    {
+      "texto": "El costo por salida de 3,825 soles en combustible y 500 soles en víveres.",
+      "campo_sugerido": null,
+      "motivo": "Dato económico expuesto por un actor, sin campo de monto en el esquema."
+    },
+    {
+      "texto": "El SISESAT cotizado en 3,800 soles de adquisición y 170 soles de mensualidad.",
+      "campo_sugerido": null,
+      "motivo": "Dato económico expuesto por un actor, sin campo de monto en el esquema."
+    },
+    {
+      "texto": "La sanción superior a 100 mil soles por vertimiento de efluentes a la red pública.",
+      "campo_sugerido": null,
+      "motivo": "Dato económico expuesto por la DIREPRO, sin campo de monto en el esquema."
+    },
+    {
+      "texto": "El plazo de ampliación de dos a tres o cuatro salidas mensuales para la flota de motor central.",
+      "campo_sugerido": null,
+      "motivo": "Demanda no atendida sin compromiso asociado."
+    },
+    {
+      "texto": "La suspensión de la veda reproductiva del recurso choro prevista a partir del 1 de septiembre.",
+      "campo_sugerido": "fecha_vencimiento",
+      "motivo": "Fecha de inicio de veda mencionada como demanda no atendida, no asociada a un compromiso."
+    },
+    {
+      "texto": "La ampliación por tres meses del periodo de latencia del seguro de salud para pescadores.",
+      "campo_sugerido": null,
+      "motivo": "Demanda no atendida sin compromiso asociado."
+    },
+    {
+      "texto": "La transferencia del desembarcadero al Gobierno Regional se encuentra pendiente y condicionada a la suscripción de actas del año 2022.",
+      "campo_sugerido": null,
+      "motivo": "Situación administrativa pendiente sin compromiso formal asociado."
+    },
+    {
+      "texto": "La firma del convenio para la rehabilitación del muelle 2 demoró más de tres meses y la autorización de FONDEPES se obtuvo la semana previa a la sesión.",
+      "campo_sugerido": null,
+      "motivo": "Antecedente administrativo sin compromiso formal asociado."
     },
     {
       "texto": "El Ministro precisó que no existen condiciones fiscales para un programa del tipo Reactiva.",
       "campo_sugerido": null,
-      "motivo": "Respuesta institucional sin compromiso asociado."
+      "motivo": "Posición institucional sobre una demanda no atendida, sin compromiso asociado."
     },
     {
-      "texto": "Solicitud de suscripción de un acta con los acuerdos de la sesión.",
-      "campo_sugerido": null,
-      "motivo": "Demanda no atendida en la sesión."
+      "texto": "Se comprometió coordinaciones con el Gobierno Regional de Moquegua sobre las materias de su competencia.",
+      "campo_sugerido": "accion_compromiso",
+      "motivo": "Compromiso verbal mencionado en la narrativa sin código C ni detalle de materias específicas; no se incluyó como compromiso por su carácter genérico."
     }
   ],
   "advertencias": [
-    "La sección VI.2 del documento presenta una tabla de compromisos con responsables que difiere de la tabla IV. COMPROMISOS (p. ej. C3, C4, C5, C6, C7, C8, C9, C10, C11, C12); se priorizó la tabla IV. COMPROMISOS.",
-    "Los compromisos C1 a C12 no tienen plazos ni cadencias explícitas en el documento, salvo C12 (plazo máximo de un mes y medio).",
-    "No se registraron compromisos con cadencia periódica; todos se marcaron con cadencia_meses y cadencia_dias en null."
+    "La sección VI.2 'Compromisos' de la sección analítica presenta los códigos C1 a C12 con responsables que difieren de la tabla IV. COMPROMISOS (por ejemplo, C3 aparece con responsable FONDEPES en VI.2 y DGSFS-PA / DGPA en IV; C7 con DGPA / DGPARPA en VI.2 y DGSFS-PA en IV; C8 con DGSFS-PA en VI.2 y PRODUCE / DVPA en IV; C10 con PRODUCE en VI.2 y PRODUCE / DVPA en IV; C11 con PRODUCE en VI.2 y PRODUCE / IMARPE en IV; C12 con DVPA en VI.2 y PRODUCE / DVPA en IV). Se priorizó la tabla IV. COMPROMISOS por ser la sección formal de compromisos.",
+    "La fecha de vencimiento de C12 (2026-10-09) fue calculada como un mes y medio (45 días) desde la fecha de la reunión, conforme al plazo máximo indicado en el documento; el documento no consigna una fecha exacta.",
+    "Las demandas registradas en la sección VI.1 (54 demandas) y las demandas no atendidas en VI.3 no se extrajeron como compromisos por no estar redactadas como acciones a cargo de un área con verbo de compromiso.",
+    "Las recomendaciones de la sección VIII no se extrajeron como compromisos conforme a la regla 12."
   ],
   "errores_validacion": [],
   "meta": {
     "modelo": "deepseek/deepseek-v4.1-flash-1214",
     "provider": "PrimaLabs",
     "usage": {
-      "prompt_tokens": 23527,
-      "completion_tokens": 9093,
-      "total_tokens": 32620,
-      "cost": 0.001981746,
+      "prompt_tokens": 23856,
+      "completion_tokens": 12402,
+      "total_tokens": 36258,
+      "cost": 0.002484748,
       "is_byok": false,
       "prompt_tokens_details": {
-        "cached_tokens": 4096,
+        "cached_tokens": 4352,
         "cache_write_tokens": 0,
         "audio_tokens": 0,
         "video_tokens": 0
       },
       "cost_details": {
-        "upstream_inference_cost": 0.001981746,
-        "upstream_inference_prompt_cost": 0.000617796,
-        "upstream_inference_completions_cost": 0.00136395
+        "upstream_inference_cost": 0.002484748,
+        "upstream_inference_prompt_cost": 0.000624448,
+        "upstream_inference_completions_cost": 0.0018603
       },
       "completion_tokens_details": {
         "reasoning_tokens": 0,
@@ -2152,7 +2200,7 @@
         "audio_tokens": 0
       }
     },
-    "id": "gen-1798685597-mh1JEOOLWt8dFxyCMTIo"
+    "id": "gen-1798686217-yIkgp76lb5g5LfvWjUYu"
   },
   "campos_solo_usuario": [
     "unidad_responsable_id",
@@ -2182,5 +2230,5 @@
     "ia_extraccion_id",
     "ia_campos_aprobados"
   ],
-  "generado_en": "2026-12-30T21:53:47"
+  "generado_en": "2026-12-30T22:04:17"
 }

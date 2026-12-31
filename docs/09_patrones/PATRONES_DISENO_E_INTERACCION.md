@@ -191,3 +191,17 @@
 - **Filtros**: solo dentro de «Búsqueda avanzada» en los listados principales.
 - **Elemento recién creado**: `.item-nuevo` en el primer elemento tras un alta.
 - **Interruptores redundantes**: retirados en Casos y Reuniones; se conservan los de modo de presentación.
+
+---
+
+## 6. Patrones relacionados
+
+- **Extracción con LLM** (`docs/09_patrones/PATRONES_LLM_EXTRACCION.md`):
+  structured output con JSON Schema, prompt caching (prefijo estable + proveedor
+  fijado), prompt engineering para DeepSeek (tareas arriba, contexto abajo) y
+  reglas de validación/normalización.
+- **HITL de campos faltantes** (`docs/09_patrones/PATRONES_HITL_CAMPOS_FALTANTES.md`):
+  niveles de obligatoriedad (`bloqueante` / `recomendado` / `opcional`),
+  campos inferidos (`inferido · revisar`) y campos no parseados presentes en el
+  documento. Aplica a `app-ia-alta` y a la extracción masiva
+  `app-compromisos-pdf`.

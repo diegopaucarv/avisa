@@ -145,6 +145,12 @@ export async function crearExtraccionAltaIa(
     const propuesta = {
       politicaFuente: resultado.politicaFuente,
       propuestas: resultado.propuestas,
+      faltantes: resultado.faltantes ?? [],
+      camposNoParseados: resultado.camposNoParseados ?? [],
+      advertencias: resultado.advertencias ?? [],
+      camposInferidos: resultado.camposInferidos ?? [],
+      origen: resultado.origen ?? null,
+      confianza: resultado.confianza ?? null,
       modelo: resultado.modelo,
       versionModelo: resultado.versionModelo,
       generadoEn: resultado.generadoEn,
@@ -189,6 +195,12 @@ export async function crearExtraccionAltaIa(
       modelo: resultado.modelo,
       versionModelo: resultado.versionModelo,
       generadoEn: resultado.generadoEn,
+      faltantes: resultado.faltantes ?? [],
+      camposNoParseados: resultado.camposNoParseados ?? [],
+      advertencias: resultado.advertencias ?? [],
+      camposInferidos: resultado.camposInferidos ?? [],
+      origen: resultado.origen,
+      confianza: resultado.confianza,
     };
   } catch (error) {
     convertirError(error);

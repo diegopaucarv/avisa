@@ -21,8 +21,7 @@
       "GEREPRO Arequipa",
       "DIREPRO Moquegua",
       "DIREPRO Tacna",
-      "INEI",
-      "DGPARPA"
+      "INEI"
     ],
     "autoridades_mencionadas": [
       "Miguel Maldonado (Proyecto Humboldt II)",
@@ -45,16 +44,16 @@
       "Dionisio Eugenio Yancce Ucharima (PRODUCE)",
       "Erika Vargas Ttica (GORE Arequipa)",
       "Richard Yusef Otazu Apaza (DIREPRO Tacna)",
-      "Cristel Zayri Lezano Valdez (GORE Arequipa)",
       "Carlos Ezequiel Mollinedo Olayunca (DIREPRO Moquegua)",
       "Ana María Arcos Arcos (PRODUCE)",
+      "Cristel Zayri Lezano Valdez (GORE Arequipa)",
       "Esteban Vidal Saldarriaga (PRODUCE - OAIPCS)"
     ]
   },
   "compromisos": [
     {
-      "clase": "accion_sensible",
-      "accion_compromiso": "Fortalecer la difusión del ROP-RIMB mediante talleres y capacitaciones dirigidos a los actores involucrados, como mecanismo para mejorar su conocimiento y prevenir situaciones de desinformación.",
+      "clase": "compromiso",
+      "accion_compromiso": "Fortalecer la difusión del ROP-RIMB mediante talleres y capacitaciones dirigidos a las OSPAS y actores involucrados, para mejorar el conocimiento del mecanismo y prevenir situaciones de desinformación.",
       "titulo": "Difusión mediante talleres y capacitaciones",
       "descripcion_inicial": "Propuesta del Grupo 1 para fortalecer la difusión del ROP-RIMB mediante talleres y capacitaciones.",
       "fecha_inicio": "2026-09-25",
@@ -64,7 +63,7 @@
       "cadencia_dias": null,
       "nivel_gobierno": "Nacional",
       "estado_seguimiento": "sin_informacion",
-      "clasificacion_alcance": "progresivo_parcial",
+      "clasificacion_alcance": "entendimiento_operativo",
       "formal_verbal": "verbal",
       "madurez_probatoria": "verbal",
       "clima_social": "tension_latente",
@@ -78,7 +77,7 @@
       "asumido_ministro": false,
       "priorizado": false,
       "clima_social_nota": null,
-      "fuente_actualizacion": null,
+      "fuente_actualizacion": "Sistematización del Taller de Prevención y Gestión de Conflictos Sociales en la Pesca Artesanal – Proyecto Humboldt II (2026-09-25)",
       "causa_raiz": "Desconocimiento e interpretaciones divergentes sobre el alcance del ROP-RIMB.",
       "medida_preventiva": "Talleres y capacitaciones sobre el ROP-RIMB.",
       "resultados_intangibles": null,
@@ -96,10 +95,27 @@
       "reunion_texto": "II Taller Macrorregional “Prevención y Gestión de los Conflictos Sociales en la Pesca Artesanal: Herramientas para Gobiernos Regionales” - Sur",
       "mesa_texto": null,
       "documento_fuente_texto": "25SET2026 SISTEMATIZACIÓN HUMBOLDT II.pdf",
+      "origen": "tabla_conclusiones",
+      "campos_inferidos": [
+        "nivel_gobierno",
+        "clima_social",
+        "riesgo_recurrencia",
+        "expectativa_confianza",
+        "percepcion_actores",
+        "legitimidad_territorial",
+        "causa_raiz",
+        "medida_preventiva"
+      ],
       "cita": "“Difusión a través de talleres y capacitaciones.” Ruth Camila Mamani Porcel, GORE Arequipa - Especialista de Oficina de Diálogo y Gobernanza.",
-      "confianza": "alta",
-      "notas": "Propuesta recogida en la matriz de correspondencia del Grupo 1, Pregunta 3.",
+      "confianza": "media",
+      "notas": "Propuesta de acción preventiva del Grupo 1, no un acuerdo formal con responsable y plazo.",
       "faltantes": [
+        {
+          "campo": "caso_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": null
+        },
         {
           "campo": "unidad_responsable_id",
           "nivel": "bloqueante",
@@ -107,15 +123,9 @@
           "sugerencia": "GORE Arequipa - Oficina de Diálogo y Gobernanza"
         },
         {
-          "campo": "cadencia_dias",
+          "campo": "cadencia_meses",
           "nivel": "bloqueante",
           "motivo": "Campo obligatorio no encontrado en el documento",
-          "sugerencia": null
-        },
-        {
-          "campo": "fuente_actualizacion",
-          "nivel": "recomendado",
-          "motivo": "Campo recomendado no encontrado",
           "sugerencia": null
         },
         {
@@ -206,10 +216,10 @@
       ]
     },
     {
-      "clase": "accion_sensible",
-      "accion_compromiso": "Establecer un protocolo de avanzada que permita organizar reuniones técnicas en territorio, con participación de los actores institucionales —extensionistas, GEREPRO y PRODUCE—, incorporando la fiscalización y un mapeo de actores.",
+      "clase": "compromiso",
+      "accion_compromiso": "Establecer un protocolo de avanzada para organizar reuniones técnicas en territorio con participación de PRODUCE, GEREPRO o DIREPRO, extensionistas pesqueros y las áreas de fiscalización, con PRODUCE como entidad articuladora.",
       "titulo": "Protocolo de avanzada para reuniones técnicas",
-      "descripcion_inicial": "Propuesta del Grupo 1 para establecer un protocolo de avanzada para reuniones técnicas en territorio.",
+      "descripcion_inicial": "Propuesta del Grupo 1 para establecer un protocolo de avanzada que permita organizar reuniones técnicas en territorio.",
       "fecha_inicio": "2026-09-25",
       "fecha_vencimiento": null,
       "tipo_compromiso": "Articulación y gestión",
@@ -217,7 +227,7 @@
       "cadencia_dias": null,
       "nivel_gobierno": "Nacional",
       "estado_seguimiento": "sin_informacion",
-      "clasificacion_alcance": "progresivo_parcial",
+      "clasificacion_alcance": "entendimiento_operativo",
       "formal_verbal": "verbal",
       "madurez_probatoria": "verbal",
       "clima_social": "tension_latente",
@@ -231,9 +241,9 @@
       "asumido_ministro": false,
       "priorizado": false,
       "clima_social_nota": null,
-      "fuente_actualizacion": null,
-      "causa_raiz": "Necesidad de anticipar tensiones y generar espacios de coordinación en territorio.",
-      "medida_preventiva": "Protocolo de avanzada y reuniones técnicas con actores institucionales.",
+      "fuente_actualizacion": "Sistematización del Taller de Prevención y Gestión de Conflictos Sociales en la Pesca Artesanal – Proyecto Humboldt II (2026-09-25)",
+      "causa_raiz": "Falta de coordinación institucional y de presencia territorial anticipada.",
+      "medida_preventiva": "Protocolo de avanzada y reuniones técnicas territoriales.",
       "resultados_intangibles": null,
       "evidencia_recepcion_social": null,
       "percepcion_actores_nota": null,
@@ -249,10 +259,27 @@
       "reunion_texto": "II Taller Macrorregional “Prevención y Gestión de los Conflictos Sociales en la Pesca Artesanal: Herramientas para Gobiernos Regionales” - Sur",
       "mesa_texto": null,
       "documento_fuente_texto": "25SET2026 SISTEMATIZACIÓN HUMBOLDT II.pdf",
+      "origen": "tabla_conclusiones",
+      "campos_inferidos": [
+        "nivel_gobierno",
+        "clima_social",
+        "riesgo_recurrencia",
+        "expectativa_confianza",
+        "percepcion_actores",
+        "legitimidad_territorial",
+        "causa_raiz",
+        "medida_preventiva"
+      ],
       "cita": "“Un protocolo de avanzada para reunión técnica.” Idea grupal, Grupo 1.",
-      "confianza": "alta",
-      "notas": "La propuesta precisa que PRODUCE debe estar a la cabeza e incorporar fiscalización y mapeo de actores.",
+      "confianza": "media",
+      "notas": "Propuesta de acción preventiva; no se establece plazo ni responsable formal.",
       "faltantes": [
+        {
+          "campo": "caso_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": null
+        },
         {
           "campo": "unidad_responsable_id",
           "nivel": "bloqueante",
@@ -260,15 +287,9 @@
           "sugerencia": "PRODUCE"
         },
         {
-          "campo": "cadencia_dias",
+          "campo": "cadencia_meses",
           "nivel": "bloqueante",
           "motivo": "Campo obligatorio no encontrado en el documento",
-          "sugerencia": null
-        },
-        {
-          "campo": "fuente_actualizacion",
-          "nivel": "recomendado",
-          "motivo": "Campo recomendado no encontrado",
           "sugerencia": null
         },
         {
@@ -359,7 +380,7 @@
       ]
     },
     {
-      "clase": "accion_sensible",
+      "clase": "compromiso",
       "accion_compromiso": "Activar los COREVIPAS y mejorar la socialización del RIMB, respetando los cronogramas para las respuestas institucionales y de los participantes.",
       "titulo": "Activación de los COREVIPAS y mejora de la socialización",
       "descripcion_inicial": "Propuesta del Grupo 1 para activar los COREVIPAS y mejorar la socialización del RIMB.",
@@ -370,7 +391,7 @@
       "cadencia_dias": null,
       "nivel_gobierno": "Nacional",
       "estado_seguimiento": "sin_informacion",
-      "clasificacion_alcance": "progresivo_parcial",
+      "clasificacion_alcance": "entendimiento_operativo",
       "formal_verbal": "verbal",
       "madurez_probatoria": "verbal",
       "clima_social": "tension_latente",
@@ -384,9 +405,9 @@
       "asumido_ministro": false,
       "priorizado": false,
       "clima_social_nota": null,
-      "fuente_actualizacion": null,
-      "causa_raiz": "Limitada socialización del RIMB e incumplimiento de cronogramas de respuesta.",
-      "medida_preventiva": "Activación de COREVIPAS y socialización del RIMB.",
+      "fuente_actualizacion": "Sistematización del Taller de Prevención y Gestión de Conflictos Sociales en la Pesca Artesanal – Proyecto Humboldt II (2026-09-25)",
+      "causa_raiz": "Demoras institucionales y desconocimiento del mecanismo.",
+      "medida_preventiva": "Activación de COREVIPAS y cumplimiento de cronogramas.",
       "resultados_intangibles": null,
       "evidencia_recepcion_social": null,
       "percepcion_actores_nota": null,
@@ -402,10 +423,27 @@
       "reunion_texto": "II Taller Macrorregional “Prevención y Gestión de los Conflictos Sociales en la Pesca Artesanal: Herramientas para Gobiernos Regionales” - Sur",
       "mesa_texto": null,
       "documento_fuente_texto": "25SET2026 SISTEMATIZACIÓN HUMBOLDT II.pdf",
+      "origen": "tabla_conclusiones",
+      "campos_inferidos": [
+        "nivel_gobierno",
+        "clima_social",
+        "riesgo_recurrencia",
+        "expectativa_confianza",
+        "percepcion_actores",
+        "legitimidad_territorial",
+        "causa_raiz",
+        "medida_preventiva"
+      ],
       "cita": "“Activar los CoreVipas. Mejor socialización del RIMB, respetando cronogramas para respuestas institucionales participantes.” Lady García Flores, GEREPRO Arequipa.",
-      "confianza": "alta",
-      "notas": null,
+      "confianza": "media",
+      "notas": "Propuesta de acción preventiva; no se establece plazo ni responsable formal.",
       "faltantes": [
+        {
+          "campo": "caso_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": null
+        },
         {
           "campo": "unidad_responsable_id",
           "nivel": "bloqueante",
@@ -413,15 +451,9 @@
           "sugerencia": "GEREPRO Arequipa"
         },
         {
-          "campo": "cadencia_dias",
+          "campo": "cadencia_meses",
           "nivel": "bloqueante",
           "motivo": "Campo obligatorio no encontrado en el documento",
-          "sugerencia": null
-        },
-        {
-          "campo": "fuente_actualizacion",
-          "nivel": "recomendado",
-          "motivo": "Campo recomendado no encontrado",
           "sugerencia": null
         },
         {
@@ -512,7 +544,7 @@
       ]
     },
     {
-      "clase": "accion_sensible",
+      "clase": "compromiso",
       "accion_compromiso": "Realizar un mapeo de actores a través de PRODUCE y/o los GEREPRO y convocarlos a una reunión de trabajo.",
       "titulo": "Mapeo y convocatoria de actores institucionales",
       "descripcion_inicial": "Propuesta del Grupo 1 para realizar un mapeo de actores y convocarlos a una reunión de trabajo.",
@@ -523,7 +555,7 @@
       "cadencia_dias": null,
       "nivel_gobierno": "Nacional",
       "estado_seguimiento": "sin_informacion",
-      "clasificacion_alcance": "progresivo_parcial",
+      "clasificacion_alcance": "entendimiento_operativo",
       "formal_verbal": "verbal",
       "madurez_probatoria": "verbal",
       "clima_social": "tension_latente",
@@ -537,162 +569,9 @@
       "asumido_ministro": false,
       "priorizado": false,
       "clima_social_nota": null,
-      "fuente_actualizacion": null,
-      "causa_raiz": "Necesidad de identificar actores relevantes y coordinar su participación.",
+      "fuente_actualizacion": "Sistematización del Taller de Prevención y Gestión de Conflictos Sociales en la Pesca Artesanal – Proyecto Humboldt II (2026-09-25)",
+      "causa_raiz": "Falta de identificación de actores y coordinación institucional.",
       "medida_preventiva": "Mapeo de actores y convocatoria a reunión de trabajo.",
-      "resultados_intangibles": null,
-      "evidencia_recepcion_social": null,
-      "percepcion_actores_nota": null,
-      "punto_focal_texto": null,
-      "requerimiento_oficio": null,
-      "requerimiento_fecha": null,
-      "requerimiento_destinatario": null,
-      "proxima_revision_recurrencia": null,
-      "evidencia_cumplimiento_uri": null,
-      "criterios_smart": null,
-      "unidad_responsable_texto": "PRODUCE / GEREPRO",
-      "caso_texto": null,
-      "reunion_texto": "II Taller Macrorregional “Prevención y Gestión de los Conflictos Sociales en la Pesca Artesanal: Herramientas para Gobiernos Regionales” - Sur",
-      "mesa_texto": null,
-      "documento_fuente_texto": "25SET2026 SISTEMATIZACIÓN HUMBOLDT II.pdf",
-      "cita": "“Mapeo de actores a través de Produce y o GEREPROs. Convocarlos a una reunión de trabajo.” Eloy Arenas, SSGD - PCM.",
-      "confianza": "alta",
-      "notas": null,
-      "faltantes": [
-        {
-          "campo": "unidad_responsable_id",
-          "nivel": "bloqueante",
-          "motivo": "FK que debe confirmar el usuario",
-          "sugerencia": "PRODUCE / GEREPRO"
-        },
-        {
-          "campo": "cadencia_dias",
-          "nivel": "bloqueante",
-          "motivo": "Campo obligatorio no encontrado en el documento",
-          "sugerencia": null
-        },
-        {
-          "campo": "fuente_actualizacion",
-          "nivel": "recomendado",
-          "motivo": "Campo recomendado no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "fecha_vencimiento",
-          "nivel": "recomendado",
-          "motivo": "Campo recomendado no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "clima_social_nota",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "resultados_intangibles",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "evidencia_recepcion_social",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "percepcion_actores_nota",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "punto_focal_texto",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "requerimiento_oficio",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "requerimiento_fecha",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "requerimiento_destinatario",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "proxima_revision_recurrencia",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "evidencia_cumplimiento_uri",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "criterios_smart",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        }
-      ],
-      "solo_usuario": [
-        "unidad_responsable_id",
-        "caso_id",
-        "reunion_id",
-        "mesa_id",
-        "documento_origen_id",
-        "alcance_id",
-        "tematica_id",
-        "demanda_id",
-        "punto_focal_usuario_id",
-        "documento_fuente_id",
-        "estado_seguimiento_id"
-      ]
-    },
-    {
-      "clase": "accion_sensible",
-      "accion_compromiso": "Ampliar las convocatorias para asegurar la participación de todas las OSPAS dedicadas a la actividad pesquera artesanal.",
-      "titulo": "Ampliar la convocatoria a todas las OSPAS",
-      "descripcion_inicial": "Propuesta del Grupo 2 para maximizar las convocatorias a todas las OSPAS dedicadas a la actividad.",
-      "fecha_inicio": "2026-09-25",
-      "fecha_vencimiento": null,
-      "tipo_compromiso": "Articulación y gestión",
-      "cadencia_meses": null,
-      "cadencia_dias": null,
-      "nivel_gobierno": "Nacional",
-      "estado_seguimiento": "sin_informacion",
-      "clasificacion_alcance": "progresivo_parcial",
-      "formal_verbal": "verbal",
-      "madurez_probatoria": "verbal",
-      "clima_social": "tension_latente",
-      "fuente_tipo": "relatoria",
-      "respaldo_directivo": "ninguno",
-      "riesgo_recurrencia": "medio",
-      "expectativa_confianza": "media",
-      "percepcion_actores": "favorable",
-      "legitimidad_territorial": "media",
-      "atiende_brecha_genero": false,
-      "asumido_ministro": false,
-      "priorizado": false,
-      "clima_social_nota": null,
-      "fuente_actualizacion": null,
-      "causa_raiz": "Riesgo de exclusión de OSPAS en los espacios de participación.",
-      "medida_preventiva": "Ampliación de convocatorias a todas las OSPAS.",
       "resultados_intangibles": null,
       "evidencia_recepcion_social": null,
       "percepcion_actores_nota": null,
@@ -708,10 +587,27 @@
       "reunion_texto": "II Taller Macrorregional “Prevención y Gestión de los Conflictos Sociales en la Pesca Artesanal: Herramientas para Gobiernos Regionales” - Sur",
       "mesa_texto": null,
       "documento_fuente_texto": "25SET2026 SISTEMATIZACIÓN HUMBOLDT II.pdf",
-      "cita": "“Maximizar las convocatorias a todas las OSPAs dedicadas a la actividad.” William Altilio Cotrado Cotrado, PRODUCE – extensionista pesquero Moquegua.",
-      "confianza": "alta",
-      "notas": null,
+      "origen": "tabla_conclusiones",
+      "campos_inferidos": [
+        "nivel_gobierno",
+        "clima_social",
+        "riesgo_recurrencia",
+        "expectativa_confianza",
+        "percepcion_actores",
+        "legitimidad_territorial",
+        "causa_raiz",
+        "medida_preventiva"
+      ],
+      "cita": "“Mapeo de actores a través de Produce y o GEREPROs. Convocarlos a una reunión de trabajo.” Eloy Arenas, SSGD - PCM.",
+      "confianza": "media",
+      "notas": "Propuesta de acción preventiva; no se establece plazo ni responsable formal.",
       "faltantes": [
+        {
+          "campo": "caso_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": null
+        },
         {
           "campo": "unidad_responsable_id",
           "nivel": "bloqueante",
@@ -719,15 +615,9 @@
           "sugerencia": "PRODUCE"
         },
         {
-          "campo": "cadencia_dias",
+          "campo": "cadencia_meses",
           "nivel": "bloqueante",
           "motivo": "Campo obligatorio no encontrado en el documento",
-          "sugerencia": null
-        },
-        {
-          "campo": "fuente_actualizacion",
-          "nivel": "recomendado",
-          "motivo": "Campo recomendado no encontrado",
           "sugerencia": null
         },
         {
@@ -818,10 +708,10 @@
       ]
     },
     {
-      "clase": "accion_sensible",
-      "accion_compromiso": "Desarrollar un espacio de diálogo para la implementación del ROP y elaborar una línea base sobre la situación actual de los pescadores antes de aplicar la medida.",
-      "titulo": "Diálogo de implementación del ROP y línea base",
-      "descripcion_inicial": "Propuesta del Grupo 2 para implementar diálogo y una línea base sobre la situación actual de los pescadores.",
+      "clase": "compromiso",
+      "accion_compromiso": "Ampliar las convocatorias para asegurar la participación de todas las OSPAS dedicadas a la actividad pesquera artesanal.",
+      "titulo": "Ampliar la convocatoria a todas las OSPAS",
+      "descripcion_inicial": "Propuesta del Grupo 2 para maximizar las convocatorias a todas las OSPAS dedicadas a la actividad.",
       "fecha_inicio": "2026-09-25",
       "fecha_vencimiento": null,
       "tipo_compromiso": "Articulación y gestión",
@@ -829,7 +719,7 @@
       "cadencia_dias": null,
       "nivel_gobierno": "Nacional",
       "estado_seguimiento": "sin_informacion",
-      "clasificacion_alcance": "progresivo_parcial",
+      "clasificacion_alcance": "entendimiento_operativo",
       "formal_verbal": "verbal",
       "madurez_probatoria": "verbal",
       "clima_social": "tension_latente",
@@ -843,8 +733,172 @@
       "asumido_ministro": false,
       "priorizado": false,
       "clima_social_nota": null,
-      "fuente_actualizacion": null,
-      "causa_raiz": "Falta de información sobre la situación actual de los pescadores y necesidad de diálogo previo.",
+      "fuente_actualizacion": "Sistematización del Taller de Prevención y Gestión de Conflictos Sociales en la Pesca Artesanal – Proyecto Humboldt II (2026-09-25)",
+      "causa_raiz": "Exclusión de algunas OSPAS en espacios de participación.",
+      "medida_preventiva": "Ampliación de convocatorias.",
+      "resultados_intangibles": null,
+      "evidencia_recepcion_social": null,
+      "percepcion_actores_nota": null,
+      "punto_focal_texto": null,
+      "requerimiento_oficio": null,
+      "requerimiento_fecha": null,
+      "requerimiento_destinatario": null,
+      "proxima_revision_recurrencia": null,
+      "evidencia_cumplimiento_uri": null,
+      "criterios_smart": null,
+      "unidad_responsable_texto": "PRODUCE",
+      "caso_texto": null,
+      "reunion_texto": "II Taller Macrorregional “Prevención y Gestión de los Conflictos Sociales en la Pesca Artesanal: Herramientas para Gobiernos Regionales” - Sur",
+      "mesa_texto": null,
+      "documento_fuente_texto": "25SET2026 SISTEMATIZACIÓN HUMBOLDT II.pdf",
+      "origen": "tabla_conclusiones",
+      "campos_inferidos": [
+        "nivel_gobierno",
+        "clima_social",
+        "riesgo_recurrencia",
+        "expectativa_confianza",
+        "percepcion_actores",
+        "legitimidad_territorial",
+        "causa_raiz",
+        "medida_preventiva"
+      ],
+      "cita": "“Maximizar las convocatorias a todas las OSPAs dedicadas a la actividad.” William Altilio Cotrado Cotrado, PRODUCE – extensionista pesquero Moquegua.",
+      "confianza": "media",
+      "notas": "Propuesta de acción preventiva; no se establece plazo ni responsable formal.",
+      "faltantes": [
+        {
+          "campo": "caso_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": null
+        },
+        {
+          "campo": "unidad_responsable_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": "PRODUCE"
+        },
+        {
+          "campo": "cadencia_meses",
+          "nivel": "bloqueante",
+          "motivo": "Campo obligatorio no encontrado en el documento",
+          "sugerencia": null
+        },
+        {
+          "campo": "fecha_vencimiento",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "clima_social_nota",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "resultados_intangibles",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_recepcion_social",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "percepcion_actores_nota",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "punto_focal_texto",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_oficio",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_fecha",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_destinatario",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "proxima_revision_recurrencia",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_cumplimiento_uri",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "criterios_smart",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        }
+      ],
+      "solo_usuario": [
+        "unidad_responsable_id",
+        "caso_id",
+        "reunion_id",
+        "mesa_id",
+        "documento_origen_id",
+        "alcance_id",
+        "tematica_id",
+        "demanda_id",
+        "punto_focal_usuario_id",
+        "documento_fuente_id",
+        "estado_seguimiento_id"
+      ]
+    },
+    {
+      "clase": "compromiso",
+      "accion_compromiso": "Desarrollar un espacio de diálogo para la implementación del ROP y elaborar una línea base sobre la situación actual de los pescadores antes de aplicar la medida.",
+      "titulo": "Diálogo de implementación del ROP y línea base",
+      "descripcion_inicial": "Propuesta del Grupo 2 para implementar diálogo y una línea base sobre la situación actual de los pescadores.",
+      "fecha_inicio": "2026-09-25",
+      "fecha_vencimiento": null,
+      "tipo_compromiso": "Articulación y gestión",
+      "cadencia_meses": null,
+      "cadencia_dias": null,
+      "nivel_gobierno": "Nacional",
+      "estado_seguimiento": "sin_informacion",
+      "clasificacion_alcance": "entendimiento_operativo",
+      "formal_verbal": "verbal",
+      "madurez_probatoria": "verbal",
+      "clima_social": "tension_latente",
+      "fuente_tipo": "relatoria",
+      "respaldo_directivo": "ninguno",
+      "riesgo_recurrencia": "medio",
+      "expectativa_confianza": "media",
+      "percepcion_actores": "favorable",
+      "legitimidad_territorial": "media",
+      "atiende_brecha_genero": false,
+      "asumido_ministro": false,
+      "priorizado": false,
+      "clima_social_nota": null,
+      "fuente_actualizacion": "Sistematización del Taller de Prevención y Gestión de Conflictos Sociales en la Pesca Artesanal – Proyecto Humboldt II (2026-09-25)",
+      "causa_raiz": "Desconocimiento de la situación actual de los pescadores y falta de diálogo.",
       "medida_preventiva": "Espacio de diálogo y línea base.",
       "resultados_intangibles": null,
       "evidencia_recepcion_social": null,
@@ -861,10 +915,27 @@
       "reunion_texto": "II Taller Macrorregional “Prevención y Gestión de los Conflictos Sociales en la Pesca Artesanal: Herramientas para Gobiernos Regionales” - Sur",
       "mesa_texto": null,
       "documento_fuente_texto": "25SET2026 SISTEMATIZACIÓN HUMBOLDT II.pdf",
+      "origen": "tabla_conclusiones",
+      "campos_inferidos": [
+        "nivel_gobierno",
+        "clima_social",
+        "riesgo_recurrencia",
+        "expectativa_confianza",
+        "percepcion_actores",
+        "legitimidad_territorial",
+        "causa_raiz",
+        "medida_preventiva"
+      ],
       "cita": "“Hacer un diálogo de implementación del ROP. Luego una línea base de la situación actual de los pescadores.” Richard Yusef Otazu Apaza, DIREPRO Tacna.",
-      "confianza": "alta",
-      "notas": null,
+      "confianza": "media",
+      "notas": "Propuesta de acción preventiva; no se establece plazo ni responsable formal.",
       "faltantes": [
+        {
+          "campo": "caso_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": null
+        },
         {
           "campo": "unidad_responsable_id",
           "nivel": "bloqueante",
@@ -872,15 +943,9 @@
           "sugerencia": "DIREPRO Tacna"
         },
         {
-          "campo": "cadencia_dias",
+          "campo": "cadencia_meses",
           "nivel": "bloqueante",
           "motivo": "Campo obligatorio no encontrado en el documento",
-          "sugerencia": null
-        },
-        {
-          "campo": "fuente_actualizacion",
-          "nivel": "recomendado",
-          "motivo": "Campo recomendado no encontrado",
           "sugerencia": null
         },
         {
@@ -971,10 +1036,10 @@
       ]
     },
     {
-      "clase": "accion_sensible",
+      "clase": "compromiso",
       "accion_compromiso": "Brindar orientación fluida y dinámica a los pescadores sobre los aspectos documentarios vinculados al ROP.",
-      "titulo": "Orientación documentaria a los pescadores",
-      "descripcion_inicial": "Propuesta del Grupo 2 para fortalecer la orientación documentaria de los pescadores.",
+      "titulo": "Orientación documentaria a pescadores",
+      "descripcion_inicial": "Propuesta del Grupo 2 para fortalecer la orientación documentaria a los pescadores.",
       "fecha_inicio": "2026-09-25",
       "fecha_vencimiento": null,
       "tipo_compromiso": "Articulación y gestión",
@@ -982,7 +1047,7 @@
       "cadencia_dias": null,
       "nivel_gobierno": "Nacional",
       "estado_seguimiento": "sin_informacion",
-      "clasificacion_alcance": "progresivo_parcial",
+      "clasificacion_alcance": "entendimiento_operativo",
       "formal_verbal": "verbal",
       "madurez_probatoria": "verbal",
       "clima_social": "tension_latente",
@@ -996,9 +1061,9 @@
       "asumido_ministro": false,
       "priorizado": false,
       "clima_social_nota": null,
-      "fuente_actualizacion": null,
-      "causa_raiz": "Desconocimiento de los requisitos documentarios del ROP.",
-      "medida_preventiva": "Orientación documentaria fluida y dinámica.",
+      "fuente_actualizacion": "Sistematización del Taller de Prevención y Gestión de Conflictos Sociales en la Pesca Artesanal – Proyecto Humboldt II (2026-09-25)",
+      "causa_raiz": "Desconocimiento de requisitos documentarios.",
+      "medida_preventiva": "Orientación documentaria.",
       "resultados_intangibles": null,
       "evidencia_recepcion_social": null,
       "percepcion_actores_nota": null,
@@ -1014,10 +1079,27 @@
       "reunion_texto": "II Taller Macrorregional “Prevención y Gestión de los Conflictos Sociales en la Pesca Artesanal: Herramientas para Gobiernos Regionales” - Sur",
       "mesa_texto": null,
       "documento_fuente_texto": "25SET2026 SISTEMATIZACIÓN HUMBOLDT II.pdf",
+      "origen": "tabla_conclusiones",
+      "campos_inferidos": [
+        "nivel_gobierno",
+        "clima_social",
+        "riesgo_recurrencia",
+        "expectativa_confianza",
+        "percepcion_actores",
+        "legitimidad_territorial",
+        "causa_raiz",
+        "medida_preventiva"
+      ],
       "cita": "“Hacer una orientación fluida, de manera dinámica al pescador, en temas documentarios respecto al tema del ROP.” Rita Sotomayor Pacheco, SANIPES.",
-      "confianza": "alta",
-      "notas": null,
+      "confianza": "media",
+      "notas": "Propuesta de acción preventiva; no se establece plazo ni responsable formal.",
       "faltantes": [
+        {
+          "campo": "caso_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": null
+        },
         {
           "campo": "unidad_responsable_id",
           "nivel": "bloqueante",
@@ -1025,15 +1107,9 @@
           "sugerencia": "SANIPES"
         },
         {
-          "campo": "cadencia_dias",
+          "campo": "cadencia_meses",
           "nivel": "bloqueante",
           "motivo": "Campo obligatorio no encontrado en el documento",
-          "sugerencia": null
-        },
-        {
-          "campo": "fuente_actualizacion",
-          "nivel": "recomendado",
-          "motivo": "Campo recomendado no encontrado",
           "sugerencia": null
         },
         {
@@ -1124,10 +1200,10 @@
       ]
     },
     {
-      "clase": "accion_sensible",
-      "accion_compromiso": "Realizar censos de pescadores a través de IMARPE o INEI antes de la solicitud de la Declaración de Interés, con el propósito de contar con información referencial.",
+      "clase": "compromiso",
+      "accion_compromiso": "Realizar censos de pescadores a través de IMARPE o INEI antes de la solicitud de la Declaración de Interés, para obtener información referencial.",
       "titulo": "Censos de pescadores mediante IMARPE o INEI",
-      "descripcion_inicial": "Propuesta del Grupo 2 para generar información referencial sobre los pescadores mediante censos.",
+      "descripcion_inicial": "Propuesta del Grupo 2 para generar información referencial sobre los pescadores.",
       "fecha_inicio": "2026-09-25",
       "fecha_vencimiento": null,
       "tipo_compromiso": "Articulación y gestión",
@@ -1135,7 +1211,7 @@
       "cadencia_dias": null,
       "nivel_gobierno": "Nacional",
       "estado_seguimiento": "sin_informacion",
-      "clasificacion_alcance": "progresivo_parcial",
+      "clasificacion_alcance": "entendimiento_operativo",
       "formal_verbal": "verbal",
       "madurez_probatoria": "verbal",
       "clima_social": "tension_latente",
@@ -1149,9 +1225,173 @@
       "asumido_ministro": false,
       "priorizado": false,
       "clima_social_nota": null,
-      "fuente_actualizacion": null,
+      "fuente_actualizacion": "Sistematización del Taller de Prevención y Gestión de Conflictos Sociales en la Pesca Artesanal – Proyecto Humboldt II (2026-09-25)",
       "causa_raiz": "Falta de información referencial sobre los pescadores.",
-      "medida_preventiva": "Censos de pescadores mediante IMARPE o INEI.",
+      "medida_preventiva": "Censos de pescadores.",
+      "resultados_intangibles": null,
+      "evidencia_recepcion_social": null,
+      "percepcion_actores_nota": null,
+      "punto_focal_texto": null,
+      "requerimiento_oficio": null,
+      "requerimiento_fecha": null,
+      "requerimiento_destinatario": null,
+      "proxima_revision_recurrencia": null,
+      "evidencia_cumplimiento_uri": null,
+      "criterios_smart": null,
+      "unidad_responsable_texto": "IMARPE / INEI",
+      "caso_texto": null,
+      "reunion_texto": "II Taller Macrorregional “Prevención y Gestión de los Conflictos Sociales en la Pesca Artesanal: Herramientas para Gobiernos Regionales” - Sur",
+      "mesa_texto": null,
+      "documento_fuente_texto": "25SET2026 SISTEMATIZACIÓN HUMBOLDT II.pdf",
+      "origen": "tabla_conclusiones",
+      "campos_inferidos": [
+        "nivel_gobierno",
+        "clima_social",
+        "riesgo_recurrencia",
+        "expectativa_confianza",
+        "percepcion_actores",
+        "legitimidad_territorial",
+        "causa_raiz",
+        "medida_preventiva"
+      ],
+      "cita": "“Hacer censos de pescadores a través de IMARPE o INEI antes de la solicitud de la declaración de interés, para obtener información referencial.” Katherine Sandra Mendoza Pariapaza, GEREPRO Arequipa.",
+      "confianza": "media",
+      "notas": "Propuesta de acción preventiva; no se establece plazo ni responsable formal.",
+      "faltantes": [
+        {
+          "campo": "caso_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": null
+        },
+        {
+          "campo": "unidad_responsable_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": "IMARPE / INEI"
+        },
+        {
+          "campo": "cadencia_meses",
+          "nivel": "bloqueante",
+          "motivo": "Campo obligatorio no encontrado en el documento",
+          "sugerencia": null
+        },
+        {
+          "campo": "fecha_vencimiento",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "clima_social_nota",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "resultados_intangibles",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_recepcion_social",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "percepcion_actores_nota",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "punto_focal_texto",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_oficio",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_fecha",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_destinatario",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "proxima_revision_recurrencia",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_cumplimiento_uri",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "criterios_smart",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        }
+      ],
+      "solo_usuario": [
+        "unidad_responsable_id",
+        "caso_id",
+        "reunion_id",
+        "mesa_id",
+        "documento_origen_id",
+        "alcance_id",
+        "tematica_id",
+        "demanda_id",
+        "punto_focal_usuario_id",
+        "documento_fuente_id",
+        "estado_seguimiento_id"
+      ]
+    },
+    {
+      "clase": "compromiso",
+      "accion_compromiso": "Fortalecer la socialización institucional y brindar de oficio información sobre los criterios relacionados con el proceso del ROP-RIMB.",
+      "titulo": "Socialización institucional y criterios del proceso",
+      "descripcion_inicial": "Propuesta del Grupo 2 para que la institución realice la socialización y brinde información de oficio sobre los criterios del proceso.",
+      "fecha_inicio": "2026-09-25",
+      "fecha_vencimiento": null,
+      "tipo_compromiso": "Articulación y gestión",
+      "cadencia_meses": null,
+      "cadencia_dias": null,
+      "nivel_gobierno": "Nacional",
+      "estado_seguimiento": "sin_informacion",
+      "clasificacion_alcance": "entendimiento_operativo",
+      "formal_verbal": "verbal",
+      "madurez_probatoria": "verbal",
+      "clima_social": "tension_latente",
+      "fuente_tipo": "relatoria",
+      "respaldo_directivo": "ninguno",
+      "riesgo_recurrencia": "medio",
+      "expectativa_confianza": "media",
+      "percepcion_actores": "favorable",
+      "legitimidad_territorial": "media",
+      "atiende_brecha_genero": false,
+      "asumido_ministro": false,
+      "priorizado": false,
+      "clima_social_nota": null,
+      "fuente_actualizacion": "Sistematización del Taller de Prevención y Gestión de Conflictos Sociales en la Pesca Artesanal – Proyecto Humboldt II (2026-09-25)",
+      "causa_raiz": "Desinformación sobre criterios del procedimiento.",
+      "medida_preventiva": "Socialización institucional y difusión de criterios.",
       "resultados_intangibles": null,
       "evidencia_recepcion_social": null,
       "percepcion_actores_nota": null,
@@ -1167,10 +1407,27 @@
       "reunion_texto": "II Taller Macrorregional “Prevención y Gestión de los Conflictos Sociales en la Pesca Artesanal: Herramientas para Gobiernos Regionales” - Sur",
       "mesa_texto": null,
       "documento_fuente_texto": "25SET2026 SISTEMATIZACIÓN HUMBOLDT II.pdf",
-      "cita": "“Hacer censos de pescadores a través de IMARPE o INEI antes de la solicitud de la declaración de interés, para obtener información referencial.” Katherine Sandra Mendoza Pariapaza, GEREPRO Arequipa.",
-      "confianza": "alta",
-      "notas": null,
+      "origen": "tabla_conclusiones",
+      "campos_inferidos": [
+        "nivel_gobierno",
+        "clima_social",
+        "riesgo_recurrencia",
+        "expectativa_confianza",
+        "percepcion_actores",
+        "legitimidad_territorial",
+        "causa_raiz",
+        "medida_preventiva"
+      ],
+      "cita": "“Hay que hacer socialización. La institución debe brindar información de ciertos criterios.” Yvette Maritza López Valencia, GEREPRO Arequipa.",
+      "confianza": "media",
+      "notas": "Propuesta de acción preventiva; no se establece plazo ni responsable formal.",
       "faltantes": [
+        {
+          "campo": "caso_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": null
+        },
         {
           "campo": "unidad_responsable_id",
           "nivel": "bloqueante",
@@ -1178,15 +1435,9 @@
           "sugerencia": "GEREPRO Arequipa"
         },
         {
-          "campo": "cadencia_dias",
+          "campo": "cadencia_meses",
           "nivel": "bloqueante",
           "motivo": "Campo obligatorio no encontrado en el documento",
-          "sugerencia": null
-        },
-        {
-          "campo": "fuente_actualizacion",
-          "nivel": "recomendado",
-          "motivo": "Campo recomendado no encontrado",
           "sugerencia": null
         },
         {
@@ -1277,7 +1528,7 @@
       ]
     },
     {
-      "clase": "accion_sensible",
+      "clase": "compromiso",
       "accion_compromiso": "Realizar talleres y capacitaciones in situ para exponer la normativa vigente a todas las OSPAS.",
       "titulo": "Difusión y capacitación de la normativa en territorio",
       "descripcion_inicial": "Propuesta del Grupo 3 para realizar talleres y capacitaciones in situ sobre la normativa vigente.",
@@ -1288,7 +1539,7 @@
       "cadencia_dias": null,
       "nivel_gobierno": "Nacional",
       "estado_seguimiento": "sin_informacion",
-      "clasificacion_alcance": "progresivo_parcial",
+      "clasificacion_alcance": "entendimiento_operativo",
       "formal_verbal": "verbal",
       "madurez_probatoria": "verbal",
       "clima_social": "tension_latente",
@@ -1302,8 +1553,8 @@
       "asumido_ministro": false,
       "priorizado": false,
       "clima_social_nota": null,
-      "fuente_actualizacion": null,
-      "causa_raiz": "Desconocimiento de la normativa vigente por parte de las OSPAS.",
+      "fuente_actualizacion": "Sistematización del Taller de Prevención y Gestión de Conflictos Sociales en la Pesca Artesanal – Proyecto Humboldt II (2026-09-25)",
+      "causa_raiz": "Desconocimiento de la normativa vigente.",
       "medida_preventiva": "Talleres y capacitaciones in situ.",
       "resultados_intangibles": null,
       "evidencia_recepcion_social": null,
@@ -1320,10 +1571,27 @@
       "reunion_texto": "II Taller Macrorregional “Prevención y Gestión de los Conflictos Sociales en la Pesca Artesanal: Herramientas para Gobiernos Regionales” - Sur",
       "mesa_texto": null,
       "documento_fuente_texto": "25SET2026 SISTEMATIZACIÓN HUMBOLDT II.pdf",
+      "origen": "tabla_conclusiones",
+      "campos_inferidos": [
+        "nivel_gobierno",
+        "clima_social",
+        "riesgo_recurrencia",
+        "expectativa_confianza",
+        "percepcion_actores",
+        "legitimidad_territorial",
+        "causa_raiz",
+        "medida_preventiva"
+      ],
       "cita": "“Difusión mediante talleres, capacitaciones in situ. Exponer alternativas a todas las OSPAS.” Karina Tito Velasquez, GEREPRO Arequipa.",
-      "confianza": "alta",
-      "notas": null,
+      "confianza": "media",
+      "notas": "Propuesta de acción preventiva; no se establece plazo ni responsable formal.",
       "faltantes": [
+        {
+          "campo": "caso_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": null
+        },
         {
           "campo": "unidad_responsable_id",
           "nivel": "bloqueante",
@@ -1331,15 +1599,9 @@
           "sugerencia": "GEREPRO Arequipa"
         },
         {
-          "campo": "cadencia_dias",
+          "campo": "cadencia_meses",
           "nivel": "bloqueante",
           "motivo": "Campo obligatorio no encontrado en el documento",
-          "sugerencia": null
-        },
-        {
-          "campo": "fuente_actualizacion",
-          "nivel": "recomendado",
-          "motivo": "Campo recomendado no encontrado",
           "sugerencia": null
         },
         {
@@ -1430,1080 +1692,9 @@
       ]
     },
     {
-      "clase": "accion_sensible",
-      "accion_compromiso": "Realizar un diagnóstico de la realidad de las OSPAS para plantear alternativas de solución y articular una intervención.",
-      "titulo": "Diagnóstico de la realidad de las OSPAS",
-      "descripcion_inicial": "Propuesta del Grupo 3 para realizar un diagnóstico de la situación de las OSPAS.",
-      "fecha_inicio": "2026-09-25",
-      "fecha_vencimiento": null,
-      "tipo_compromiso": "Articulación y gestión",
-      "cadencia_meses": null,
-      "cadencia_dias": null,
-      "nivel_gobierno": "Nacional",
-      "estado_seguimiento": "sin_informacion",
-      "clasificacion_alcance": "progresivo_parcial",
-      "formal_verbal": "verbal",
-      "madurez_probatoria": "verbal",
-      "clima_social": "tension_latente",
-      "fuente_tipo": "relatoria",
-      "respaldo_directivo": "ninguno",
-      "riesgo_recurrencia": "medio",
-      "expectativa_confianza": "media",
-      "percepcion_actores": "favorable",
-      "legitimidad_territorial": "media",
-      "atiende_brecha_genero": false,
-      "asumido_ministro": false,
-      "priorizado": false,
-      "clima_social_nota": null,
-      "fuente_actualizacion": null,
-      "causa_raiz": "Falta de conocimiento sobre la situación de las OSPAS.",
-      "medida_preventiva": "Diagnóstico de la realidad de las OSPAS.",
-      "resultados_intangibles": null,
-      "evidencia_recepcion_social": null,
-      "percepcion_actores_nota": null,
-      "punto_focal_texto": null,
-      "requerimiento_oficio": null,
-      "requerimiento_fecha": null,
-      "requerimiento_destinatario": null,
-      "proxima_revision_recurrencia": null,
-      "evidencia_cumplimiento_uri": null,
-      "criterios_smart": null,
-      "unidad_responsable_texto": "PRODUCE – Especialista OAIPCS",
-      "caso_texto": null,
-      "reunion_texto": "II Taller Macrorregional “Prevención y Gestión de los Conflictos Sociales en la Pesca Artesanal: Herramientas para Gobiernos Regionales” - Sur",
-      "mesa_texto": null,
-      "documento_fuente_texto": "25SET2026 SISTEMATIZACIÓN HUMBOLDT II.pdf",
-      "cita": "“Realizar un diagnóstico de la realidad de las OSPAS para plantear alternativas de solución. Articulación.” Esteban Vidal Saldarriaga, PRODUCE – Especialista OAIPCS.",
-      "confianza": "alta",
-      "notas": null,
-      "faltantes": [
-        {
-          "campo": "unidad_responsable_id",
-          "nivel": "bloqueante",
-          "motivo": "FK que debe confirmar el usuario",
-          "sugerencia": "PRODUCE – Especialista OAIPCS"
-        },
-        {
-          "campo": "cadencia_dias",
-          "nivel": "bloqueante",
-          "motivo": "Campo obligatorio no encontrado en el documento",
-          "sugerencia": null
-        },
-        {
-          "campo": "fuente_actualizacion",
-          "nivel": "recomendado",
-          "motivo": "Campo recomendado no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "fecha_vencimiento",
-          "nivel": "recomendado",
-          "motivo": "Campo recomendado no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "clima_social_nota",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "resultados_intangibles",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "evidencia_recepcion_social",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "percepcion_actores_nota",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "punto_focal_texto",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "requerimiento_oficio",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "requerimiento_fecha",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "requerimiento_destinatario",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "proxima_revision_recurrencia",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "evidencia_cumplimiento_uri",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "criterios_smart",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        }
-      ],
-      "solo_usuario": [
-        "unidad_responsable_id",
-        "caso_id",
-        "reunion_id",
-        "mesa_id",
-        "documento_origen_id",
-        "alcance_id",
-        "tematica_id",
-        "demanda_id",
-        "punto_focal_usuario_id",
-        "documento_fuente_id",
-        "estado_seguimiento_id"
-      ]
-    },
-    {
-      "clase": "accion_sensible",
-      "accion_compromiso": "Identificar a los actores clave con mayores niveles de descontento dentro de las OSPAS, conocer sus necesidades e intereses y utilizar esta información para definir estrategias de intervención.",
-      "titulo": "Identificación de actores clave, necesidades e intereses",
-      "descripcion_inicial": "Propuesta del Grupo 3 para identificar actores clave con descontento en las OSPAS.",
-      "fecha_inicio": "2026-09-25",
-      "fecha_vencimiento": null,
-      "tipo_compromiso": "Articulación y gestión",
-      "cadencia_meses": null,
-      "cadencia_dias": null,
-      "nivel_gobierno": "Nacional",
-      "estado_seguimiento": "sin_informacion",
-      "clasificacion_alcance": "progresivo_parcial",
-      "formal_verbal": "verbal",
-      "madurez_probatoria": "verbal",
-      "clima_social": "tension_latente",
-      "fuente_tipo": "relatoria",
-      "respaldo_directivo": "ninguno",
-      "riesgo_recurrencia": "medio",
-      "expectativa_confianza": "media",
-      "percepcion_actores": "favorable",
-      "legitimidad_territorial": "media",
-      "atiende_brecha_genero": false,
-      "asumido_ministro": false,
-      "priorizado": false,
-      "clima_social_nota": null,
-      "fuente_actualizacion": null,
-      "causa_raiz": "Descontento y necesidades no identificadas en las OSPAS.",
-      "medida_preventiva": "Identificación de actores clave y sus intereses.",
-      "resultados_intangibles": null,
-      "evidencia_recepcion_social": null,
-      "percepcion_actores_nota": null,
-      "punto_focal_texto": null,
-      "requerimiento_oficio": null,
-      "requerimiento_fecha": null,
-      "requerimiento_destinatario": null,
-      "proxima_revision_recurrencia": null,
-      "evidencia_cumplimiento_uri": null,
-      "criterios_smart": null,
-      "unidad_responsable_texto": "GORE Arequipa – Oficina de Diálogo",
-      "caso_texto": null,
-      "reunion_texto": "II Taller Macrorregional “Prevención y Gestión de los Conflictos Sociales en la Pesca Artesanal: Herramientas para Gobiernos Regionales” - Sur",
-      "mesa_texto": null,
-      "documento_fuente_texto": "25SET2026 SISTEMATIZACIÓN HUMBOLDT II.pdf",
-      "cita": "“Identificar actores clave con descontentos en OSPAS. Identificar sus necesidades e intereses e intervenir de esa forma.” Cristel Zayri Lezano Valdez, GORE Arequipa – Oficina de Diálogo.",
-      "confianza": "alta",
-      "notas": null,
-      "faltantes": [
-        {
-          "campo": "unidad_responsable_id",
-          "nivel": "bloqueante",
-          "motivo": "FK que debe confirmar el usuario",
-          "sugerencia": "GORE Arequipa – Oficina de Diálogo"
-        },
-        {
-          "campo": "cadencia_dias",
-          "nivel": "bloqueante",
-          "motivo": "Campo obligatorio no encontrado en el documento",
-          "sugerencia": null
-        },
-        {
-          "campo": "fuente_actualizacion",
-          "nivel": "recomendado",
-          "motivo": "Campo recomendado no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "fecha_vencimiento",
-          "nivel": "recomendado",
-          "motivo": "Campo recomendado no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "clima_social_nota",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "resultados_intangibles",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "evidencia_recepcion_social",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "percepcion_actores_nota",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "punto_focal_texto",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "requerimiento_oficio",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "requerimiento_fecha",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "requerimiento_destinatario",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "proxima_revision_recurrencia",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "evidencia_cumplimiento_uri",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "criterios_smart",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        }
-      ],
-      "solo_usuario": [
-        "unidad_responsable_id",
-        "caso_id",
-        "reunion_id",
-        "mesa_id",
-        "documento_origen_id",
-        "alcance_id",
-        "tematica_id",
-        "demanda_id",
-        "punto_focal_usuario_id",
-        "documento_fuente_id",
-        "estado_seguimiento_id"
-      ]
-    },
-    {
-      "clase": "accion_sensible",
-      "accion_compromiso": "Informar de manera obligatoria a todas las OSPAS de la localidad, especialmente a las adyacentes, cuando una OSPA tenga la intención de solicitar una Declaración de Interés.",
-      "titulo": "Informar anticipadamente a las OSPAS sobre las solicitudes de DI",
-      "descripcion_inicial": "Propuesta del Grupo 3 para informar anticipadamente a las OSPAS sobre las solicitudes de Declaración de Interés.",
-      "fecha_inicio": "2026-09-25",
-      "fecha_vencimiento": null,
-      "tipo_compromiso": "Articulación y gestión",
-      "cadencia_meses": null,
-      "cadencia_dias": null,
-      "nivel_gobierno": "Nacional",
-      "estado_seguimiento": "sin_informacion",
-      "clasificacion_alcance": "progresivo_parcial",
-      "formal_verbal": "verbal",
-      "madurez_probatoria": "verbal",
-      "clima_social": "tension_latente",
-      "fuente_tipo": "relatoria",
-      "respaldo_directivo": "ninguno",
-      "riesgo_recurrencia": "medio",
-      "expectativa_confianza": "media",
-      "percepcion_actores": "favorable",
-      "legitimidad_territorial": "media",
-      "atiende_brecha_genero": false,
-      "asumido_ministro": false,
-      "priorizado": false,
-      "clima_social_nota": null,
-      "fuente_actualizacion": null,
-      "causa_raiz": "Riesgo de conflictos por desconocimiento de solicitudes de Declaración de Interés.",
-      "medida_preventiva": "Información obligatoria a OSPAS locales y adyacentes.",
-      "resultados_intangibles": null,
-      "evidencia_recepcion_social": null,
-      "percepcion_actores_nota": null,
-      "punto_focal_texto": null,
-      "requerimiento_oficio": null,
-      "requerimiento_fecha": null,
-      "requerimiento_destinatario": null,
-      "proxima_revision_recurrencia": null,
-      "evidencia_cumplimiento_uri": null,
-      "criterios_smart": null,
-      "unidad_responsable_texto": "GEREPRO Arequipa",
-      "caso_texto": null,
-      "reunion_texto": "II Taller Macrorregional “Prevención y Gestión de los Conflictos Sociales en la Pesca Artesanal: Herramientas para Gobiernos Regionales” - Sur",
-      "mesa_texto": null,
-      "documento_fuente_texto": "25SET2026 SISTEMATIZACIÓN HUMBOLDT II.pdf",
-      "cita": "“Como parte de la difusión de una intención de declaratoria, mi interés es informar a todas las OSPAS de la localidad, sobre todo a los adyacentes, de manera obligatoria.” Rolando Santiago Pamo Tito, GEREPRO Arequipa.",
-      "confianza": "alta",
-      "notas": null,
-      "faltantes": [
-        {
-          "campo": "unidad_responsable_id",
-          "nivel": "bloqueante",
-          "motivo": "FK que debe confirmar el usuario",
-          "sugerencia": "GEREPRO Arequipa"
-        },
-        {
-          "campo": "cadencia_dias",
-          "nivel": "bloqueante",
-          "motivo": "Campo obligatorio no encontrado en el documento",
-          "sugerencia": null
-        },
-        {
-          "campo": "fuente_actualizacion",
-          "nivel": "recomendado",
-          "motivo": "Campo recomendado no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "fecha_vencimiento",
-          "nivel": "recomendado",
-          "motivo": "Campo recomendado no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "clima_social_nota",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "resultados_intangibles",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "evidencia_recepcion_social",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "percepcion_actores_nota",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "punto_focal_texto",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "requerimiento_oficio",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "requerimiento_fecha",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "requerimiento_destinatario",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "proxima_revision_recurrencia",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "evidencia_cumplimiento_uri",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "criterios_smart",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        }
-      ],
-      "solo_usuario": [
-        "unidad_responsable_id",
-        "caso_id",
-        "reunion_id",
-        "mesa_id",
-        "documento_origen_id",
-        "alcance_id",
-        "tematica_id",
-        "demanda_id",
-        "punto_focal_usuario_id",
-        "documento_fuente_id",
-        "estado_seguimiento_id"
-      ]
-    },
-    {
-      "clase": "accion_sensible",
-      "accion_compromiso": "Articular con PRODUCE para que los fiscalizadores puedan cumplir también un rol de información territorial, mediante coordinación o algún mecanismo institucional.",
-      "titulo": "Fiscalización como apoyo territorial",
-      "descripcion_inicial": "Propuesta del Grupo 3 para utilizar la fiscalización como apoyo territorial.",
-      "fecha_inicio": "2026-09-25",
-      "fecha_vencimiento": null,
-      "tipo_compromiso": "Articulación y gestión",
-      "cadencia_meses": null,
-      "cadencia_dias": null,
-      "nivel_gobierno": "Nacional",
-      "estado_seguimiento": "sin_informacion",
-      "clasificacion_alcance": "progresivo_parcial",
-      "formal_verbal": "verbal",
-      "madurez_probatoria": "verbal",
-      "clima_social": "tension_latente",
-      "fuente_tipo": "relatoria",
-      "respaldo_directivo": "ninguno",
-      "riesgo_recurrencia": "medio",
-      "expectativa_confianza": "media",
-      "percepcion_actores": "favorable",
-      "legitimidad_territorial": "media",
-      "atiende_brecha_genero": false,
-      "asumido_ministro": false,
-      "priorizado": false,
-      "clima_social_nota": null,
-      "fuente_actualizacion": null,
-      "causa_raiz": "Limitaciones de personal para realizar trabajo preventivo en territorio.",
-      "medida_preventiva": "Fiscalizadores como actores de información territorial.",
-      "resultados_intangibles": null,
-      "evidencia_recepcion_social": null,
-      "percepcion_actores_nota": null,
-      "punto_focal_texto": null,
-      "requerimiento_oficio": null,
-      "requerimiento_fecha": null,
-      "requerimiento_destinatario": null,
-      "proxima_revision_recurrencia": null,
-      "evidencia_cumplimiento_uri": null,
-      "criterios_smart": null,
-      "unidad_responsable_texto": "PRODUCE / DIREPRO Moquegua - Fiscalización",
-      "caso_texto": null,
-      "reunion_texto": "II Taller Macrorregional “Prevención y Gestión de los Conflictos Sociales en la Pesca Artesanal: Herramientas para Gobiernos Regionales” - Sur",
-      "mesa_texto": null,
-      "documento_fuente_texto": "25SET2026 SISTEMATIZACIÓN HUMBOLDT II.pdf",
-      "cita": "“Es una articulación que produce para utilizar a la gente de fiscalización como actores territoriales.” Raúl Ticona Montes, DIREPRO Moquegua - Fiscalización.",
-      "confianza": "alta",
-      "notas": null,
-      "faltantes": [
-        {
-          "campo": "unidad_responsable_id",
-          "nivel": "bloqueante",
-          "motivo": "FK que debe confirmar el usuario",
-          "sugerencia": "PRODUCE / DIREPRO Moquegua - Fiscalización"
-        },
-        {
-          "campo": "cadencia_dias",
-          "nivel": "bloqueante",
-          "motivo": "Campo obligatorio no encontrado en el documento",
-          "sugerencia": null
-        },
-        {
-          "campo": "fuente_actualizacion",
-          "nivel": "recomendado",
-          "motivo": "Campo recomendado no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "fecha_vencimiento",
-          "nivel": "recomendado",
-          "motivo": "Campo recomendado no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "clima_social_nota",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "resultados_intangibles",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "evidencia_recepcion_social",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "percepcion_actores_nota",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "punto_focal_texto",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "requerimiento_oficio",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "requerimiento_fecha",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "requerimiento_destinatario",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "proxima_revision_recurrencia",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "evidencia_cumplimiento_uri",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "criterios_smart",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        }
-      ],
-      "solo_usuario": [
-        "unidad_responsable_id",
-        "caso_id",
-        "reunion_id",
-        "mesa_id",
-        "documento_origen_id",
-        "alcance_id",
-        "tematica_id",
-        "demanda_id",
-        "punto_focal_usuario_id",
-        "documento_fuente_id",
-        "estado_seguimiento_id"
-      ]
-    },
-    {
-      "clase": "accion_sensible",
-      "accion_compromiso": "Realizar campañas de difusión dirigidas a las bases de las OSPAS, con participación del GORE y de la DGPARPA de PRODUCE.",
-      "titulo": "Campañas de difusión y orientación a las bases de las OSPAS",
-      "descripcion_inicial": "Propuesta del Grupo 4 para desarrollar campañas de difusión dirigidas a las bases de las OSPAS.",
-      "fecha_inicio": "2026-09-25",
-      "fecha_vencimiento": null,
-      "tipo_compromiso": "Articulación y gestión",
-      "cadencia_meses": null,
-      "cadencia_dias": null,
-      "nivel_gobierno": "Nacional",
-      "estado_seguimiento": "sin_informacion",
-      "clasificacion_alcance": "progresivo_parcial",
-      "formal_verbal": "verbal",
-      "madurez_probatoria": "verbal",
-      "clima_social": "tension_latente",
-      "fuente_tipo": "relatoria",
-      "respaldo_directivo": "ninguno",
-      "riesgo_recurrencia": "medio",
-      "expectativa_confianza": "media",
-      "percepcion_actores": "favorable",
-      "legitimidad_territorial": "media",
-      "atiende_brecha_genero": false,
-      "asumido_ministro": false,
-      "priorizado": false,
-      "clima_social_nota": null,
-      "fuente_actualizacion": null,
-      "causa_raiz": "Desconocimiento del proceso por parte de las bases de las OSPAS.",
-      "medida_preventiva": "Campañas de difusión y orientación a las bases.",
-      "resultados_intangibles": null,
-      "evidencia_recepcion_social": null,
-      "percepcion_actores_nota": null,
-      "punto_focal_texto": null,
-      "requerimiento_oficio": null,
-      "requerimiento_fecha": null,
-      "requerimiento_destinatario": null,
-      "proxima_revision_recurrencia": null,
-      "evidencia_cumplimiento_uri": null,
-      "criterios_smart": null,
-      "unidad_responsable_texto": "GORE / DGPARPA de PRODUCE",
-      "caso_texto": null,
-      "reunion_texto": "II Taller Macrorregional “Prevención y Gestión de los Conflictos Sociales en la Pesca Artesanal: Herramientas para Gobiernos Regionales” - Sur",
-      "mesa_texto": null,
-      "documento_fuente_texto": "25SET2026 SISTEMATIZACIÓN HUMBOLDT II.pdf",
-      "cita": "“Realizar campañas de difusión dirigidas a las bases de las OSPAS. Por parte del GORE y de DGPARPA de PRODUCE.” Idea grupal, Grupo 4.",
-      "confianza": "alta",
-      "notas": null,
-      "faltantes": [
-        {
-          "campo": "unidad_responsable_id",
-          "nivel": "bloqueante",
-          "motivo": "FK que debe confirmar el usuario",
-          "sugerencia": "GORE / DGPARPA de PRODUCE"
-        },
-        {
-          "campo": "cadencia_dias",
-          "nivel": "bloqueante",
-          "motivo": "Campo obligatorio no encontrado en el documento",
-          "sugerencia": null
-        },
-        {
-          "campo": "fuente_actualizacion",
-          "nivel": "recomendado",
-          "motivo": "Campo recomendado no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "fecha_vencimiento",
-          "nivel": "recomendado",
-          "motivo": "Campo recomendado no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "clima_social_nota",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "resultados_intangibles",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "evidencia_recepcion_social",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "percepcion_actores_nota",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "punto_focal_texto",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "requerimiento_oficio",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "requerimiento_fecha",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "requerimiento_destinatario",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "proxima_revision_recurrencia",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "evidencia_cumplimiento_uri",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "criterios_smart",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        }
-      ],
-      "solo_usuario": [
-        "unidad_responsable_id",
-        "caso_id",
-        "reunion_id",
-        "mesa_id",
-        "documento_origen_id",
-        "alcance_id",
-        "tematica_id",
-        "demanda_id",
-        "punto_focal_usuario_id",
-        "documento_fuente_id",
-        "estado_seguimiento_id"
-      ]
-    },
-    {
-      "clase": "accion_sensible",
-      "accion_compromiso": "Buscar mecanismos de financiamiento que permitan implementar experiencias piloto en otros sectores y demostrar, mediante resultados concretos, la viabilidad de los planes de extracción.",
-      "titulo": "Herramientas de financiamiento para pruebas piloto",
-      "descripcion_inicial": "Propuesta del Grupo 4 para generar herramientas de financiamiento para pruebas piloto.",
-      "fecha_inicio": "2026-09-25",
-      "fecha_vencimiento": null,
-      "tipo_compromiso": "Proyectos e intervenciones",
-      "cadencia_meses": null,
-      "cadencia_dias": null,
-      "nivel_gobierno": "Nacional",
-      "estado_seguimiento": "sin_informacion",
-      "clasificacion_alcance": "progresivo_parcial",
-      "formal_verbal": "verbal",
-      "madurez_probatoria": "verbal",
-      "clima_social": "tension_latente",
-      "fuente_tipo": "relatoria",
-      "respaldo_directivo": "ninguno",
-      "riesgo_recurrencia": "medio",
-      "expectativa_confianza": "media",
-      "percepcion_actores": "favorable",
-      "legitimidad_territorial": "media",
-      "atiende_brecha_genero": false,
-      "asumido_ministro": false,
-      "priorizado": false,
-      "clima_social_nota": null,
-      "fuente_actualizacion": null,
-      "causa_raiz": "Barreras económicas para implementar los planes de extracción.",
-      "medida_preventiva": "Financiamiento de experiencias piloto.",
-      "resultados_intangibles": null,
-      "evidencia_recepcion_social": null,
-      "percepcion_actores_nota": null,
-      "punto_focal_texto": null,
-      "requerimiento_oficio": null,
-      "requerimiento_fecha": null,
-      "requerimiento_destinatario": null,
-      "proxima_revision_recurrencia": null,
-      "evidencia_cumplimiento_uri": null,
-      "criterios_smart": null,
-      "unidad_responsable_texto": null,
-      "caso_texto": null,
-      "reunion_texto": "II Taller Macrorregional “Prevención y Gestión de los Conflictos Sociales en la Pesca Artesanal: Herramientas para Gobiernos Regionales” - Sur",
-      "mesa_texto": null,
-      "documento_fuente_texto": "25SET2026 SISTEMATIZACIÓN HUMBOLDT II.pdf",
-      "cita": "“Generar herramientas de financiamiento para generar pruebas piloto.” Idea grupal, Grupo 4.",
-      "confianza": "alta",
-      "notas": "La propuesta toma como referencia el trabajo del Proyecto Humboldt II.",
-      "faltantes": [
-        {
-          "campo": "unidad_responsable_id",
-          "nivel": "bloqueante",
-          "motivo": "FK que debe confirmar el usuario",
-          "sugerencia": null
-        },
-        {
-          "campo": "cadencia_dias",
-          "nivel": "bloqueante",
-          "motivo": "Campo obligatorio no encontrado en el documento",
-          "sugerencia": null
-        },
-        {
-          "campo": "fuente_actualizacion",
-          "nivel": "recomendado",
-          "motivo": "Campo recomendado no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "fecha_vencimiento",
-          "nivel": "recomendado",
-          "motivo": "Campo recomendado no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "clima_social_nota",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "resultados_intangibles",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "evidencia_recepcion_social",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "percepcion_actores_nota",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "punto_focal_texto",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "requerimiento_oficio",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "requerimiento_fecha",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "requerimiento_destinatario",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "proxima_revision_recurrencia",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "evidencia_cumplimiento_uri",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "criterios_smart",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        }
-      ],
-      "solo_usuario": [
-        "unidad_responsable_id",
-        "caso_id",
-        "reunion_id",
-        "mesa_id",
-        "documento_origen_id",
-        "alcance_id",
-        "tematica_id",
-        "demanda_id",
-        "punto_focal_usuario_id",
-        "documento_fuente_id",
-        "estado_seguimiento_id"
-      ]
-    },
-    {
-      "clase": "accion_sensible",
-      "accion_compromiso": "Convocar especialistas de diferentes áreas para contar con una lectura integral de la situación actual y de los posibles escenarios que podrían generarse.",
-      "titulo": "Convocar especialistas para analizar la situación",
-      "descripcion_inicial": "Propuesta del Grupo 3 para convocar especialistas de diferentes áreas.",
-      "fecha_inicio": "2026-09-25",
-      "fecha_vencimiento": null,
-      "tipo_compromiso": "Articulación y gestión",
-      "cadencia_meses": null,
-      "cadencia_dias": null,
-      "nivel_gobierno": "Nacional",
-      "estado_seguimiento": "sin_informacion",
-      "clasificacion_alcance": "progresivo_parcial",
-      "formal_verbal": "verbal",
-      "madurez_probatoria": "verbal",
-      "clima_social": "tension_latente",
-      "fuente_tipo": "relatoria",
-      "respaldo_directivo": "ninguno",
-      "riesgo_recurrencia": "medio",
-      "expectativa_confianza": "media",
-      "percepcion_actores": "favorable",
-      "legitimidad_territorial": "media",
-      "atiende_brecha_genero": false,
-      "asumido_ministro": false,
-      "priorizado": false,
-      "clima_social_nota": null,
-      "fuente_actualizacion": null,
-      "causa_raiz": "Necesidad de una lectura integral de la situación.",
-      "medida_preventiva": "Convocatoria de especialistas de diferentes áreas.",
-      "resultados_intangibles": null,
-      "evidencia_recepcion_social": null,
-      "percepcion_actores_nota": null,
-      "punto_focal_texto": null,
-      "requerimiento_oficio": null,
-      "requerimiento_fecha": null,
-      "requerimiento_destinatario": null,
-      "proxima_revision_recurrencia": null,
-      "evidencia_cumplimiento_uri": null,
-      "criterios_smart": null,
-      "unidad_responsable_texto": "GORE Arequipa – Oficina de Diálogo",
-      "caso_texto": null,
-      "reunion_texto": "II Taller Macrorregional “Prevención y Gestión de los Conflictos Sociales en la Pesca Artesanal: Herramientas para Gobiernos Regionales” - Sur",
-      "mesa_texto": null,
-      "documento_fuente_texto": "25SET2026 SISTEMATIZACIÓN HUMBOLDT II.pdf",
-      "cita": "“Convocar especialistas de diferentes áreas para informar acerca de la situación. La situación que podría estar pasando actualmente.” Cristel Zayri Lezano Valdez, GORE Arequipa – Oficina de Diálogo.",
-      "confianza": "alta",
-      "notas": null,
-      "faltantes": [
-        {
-          "campo": "unidad_responsable_id",
-          "nivel": "bloqueante",
-          "motivo": "FK que debe confirmar el usuario",
-          "sugerencia": "GORE Arequipa – Oficina de Diálogo"
-        },
-        {
-          "campo": "cadencia_dias",
-          "nivel": "bloqueante",
-          "motivo": "Campo obligatorio no encontrado en el documento",
-          "sugerencia": null
-        },
-        {
-          "campo": "fuente_actualizacion",
-          "nivel": "recomendado",
-          "motivo": "Campo recomendado no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "fecha_vencimiento",
-          "nivel": "recomendado",
-          "motivo": "Campo recomendado no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "clima_social_nota",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "resultados_intangibles",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "evidencia_recepcion_social",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "percepcion_actores_nota",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "punto_focal_texto",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "requerimiento_oficio",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "requerimiento_fecha",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "requerimiento_destinatario",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "proxima_revision_recurrencia",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "evidencia_cumplimiento_uri",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "criterios_smart",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        }
-      ],
-      "solo_usuario": [
-        "unidad_responsable_id",
-        "caso_id",
-        "reunion_id",
-        "mesa_id",
-        "documento_origen_id",
-        "alcance_id",
-        "tematica_id",
-        "demanda_id",
-        "punto_focal_usuario_id",
-        "documento_fuente_id",
-        "estado_seguimiento_id"
-      ]
-    },
-    {
-      "clase": "accion_sensible",
+      "clase": "compromiso",
       "accion_compromiso": "Crear o articular un área especializada en conflictos dentro de la Gerencia de Producción, integrada por profesionales de distintas disciplinas, incluidas las ciencias sociales.",
-      "titulo": "Área especializada en conflictos dentro de la Gerencia de Producción",
+      "titulo": "Área especializada en conflictos en la Gerencia de Producción",
       "descripcion_inicial": "Propuesta del Grupo 3 para crear o articular un área especializada en conflictos dentro de la Gerencia de Producción.",
       "fecha_inicio": "2026-09-25",
       "fecha_vencimiento": null,
@@ -2512,7 +1703,7 @@
       "cadencia_dias": null,
       "nivel_gobierno": "Regional",
       "estado_seguimiento": "sin_informacion",
-      "clasificacion_alcance": "progresivo_parcial",
+      "clasificacion_alcance": "entendimiento_operativo",
       "formal_verbal": "verbal",
       "madurez_probatoria": "verbal",
       "clima_social": "tension_latente",
@@ -2526,9 +1717,9 @@
       "asumido_ministro": false,
       "priorizado": false,
       "clima_social_nota": null,
-      "fuente_actualizacion": null,
-      "causa_raiz": "Necesidad de abordar las relaciones entre las OSPAS desde una perspectiva multidisciplinaria.",
-      "medida_preventiva": "Área especializada en conflictos en la Gerencia de Producción.",
+      "fuente_actualizacion": "Sistematización del Taller de Prevención y Gestión de Conflictos Sociales en la Pesca Artesanal – Proyecto Humboldt II (2026-09-25)",
+      "causa_raiz": "Falta de capacidad institucional especializada para abordar relaciones entre OSPAS.",
+      "medida_preventiva": "Área especializada en conflictos.",
       "resultados_intangibles": null,
       "evidencia_recepcion_social": null,
       "percepcion_actores_nota": null,
@@ -2544,10 +1735,27 @@
       "reunion_texto": "II Taller Macrorregional “Prevención y Gestión de los Conflictos Sociales en la Pesca Artesanal: Herramientas para Gobiernos Regionales” - Sur",
       "mesa_texto": null,
       "documento_fuente_texto": "25SET2026 SISTEMATIZACIÓN HUMBOLDT II.pdf",
-      "cita": "“Crear o articular un área especializada en conflictos dentro de la Gerencia de Producción.” Propuesta del Grupo 3.",
+      "origen": "tabla_conclusiones",
+      "campos_inferidos": [
+        "nivel_gobierno",
+        "clima_social",
+        "riesgo_recurrencia",
+        "expectativa_confianza",
+        "percepcion_actores",
+        "legitimidad_territorial",
+        "causa_raiz",
+        "medida_preventiva"
+      ],
+      "cita": "“Crear o articular un área especializada en conflictos dentro de la Gerencia de Producción.” Grupo 3.",
       "confianza": "media",
-      "notas": "La propuesta no especifica la entidad responsable exacta; se infiere que corresponde a la Gerencia de Producción regional.",
+      "notas": "Propuesta de acción preventiva; no se establece plazo ni responsable formal.",
       "faltantes": [
+        {
+          "campo": "caso_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": null
+        },
         {
           "campo": "unidad_responsable_id",
           "nivel": "bloqueante",
@@ -2555,15 +1763,9 @@
           "sugerencia": "Gerencia de Producción"
         },
         {
-          "campo": "cadencia_dias",
+          "campo": "cadencia_meses",
           "nivel": "bloqueante",
           "motivo": "Campo obligatorio no encontrado en el documento",
-          "sugerencia": null
-        },
-        {
-          "campo": "fuente_actualizacion",
-          "nivel": "recomendado",
-          "motivo": "Campo recomendado no encontrado",
           "sugerencia": null
         },
         {
@@ -2654,18 +1856,18 @@
       ]
     },
     {
-      "clase": "accion_sensible",
-      "accion_compromiso": "Revisar el tratamiento normativo de la incorporación de nuevas OSPAS cuando ya se ha emitido una resolución vinculada a una Declaración de Interés, a fin de evaluar la necesidad de precisiones normativas.",
-      "titulo": "Adecuación normativa y procedimental",
-      "descripcion_inicial": "Propuesta del Grupo 3 para revisar el tratamiento normativo de la incorporación de nuevas OSPAS.",
+      "clase": "compromiso",
+      "accion_compromiso": "Realizar un diagnóstico de la realidad de las OSPAS para plantear alternativas de solución y definir una intervención articulada.",
+      "titulo": "Diagnóstico de la realidad de las OSPAS",
+      "descripcion_inicial": "Propuesta del Grupo 3 para generar un diagnóstico que permita conocer la situación de las organizaciones.",
       "fecha_inicio": "2026-09-25",
       "fecha_vencimiento": null,
-      "tipo_compromiso": "Regulación y normativa",
+      "tipo_compromiso": "Articulación y gestión",
       "cadencia_meses": null,
       "cadencia_dias": null,
       "nivel_gobierno": "Nacional",
       "estado_seguimiento": "sin_informacion",
-      "clasificacion_alcance": "progresivo_parcial",
+      "clasificacion_alcance": "entendimiento_operativo",
       "formal_verbal": "verbal",
       "madurez_probatoria": "verbal",
       "clima_social": "tension_latente",
@@ -2679,9 +1881,9 @@
       "asumido_ministro": false,
       "priorizado": false,
       "clima_social_nota": null,
-      "fuente_actualizacion": null,
-      "causa_raiz": "Dudas sobre la incorporación de nuevas OSPAS después de emitida una resolución.",
-      "medida_preventiva": "Revisión normativa y procedimental.",
+      "fuente_actualizacion": "Sistematización del Taller de Prevención y Gestión de Conflictos Sociales en la Pesca Artesanal – Proyecto Humboldt II (2026-09-25)",
+      "causa_raiz": "Falta de conocimiento de la situación de las OSPAS.",
+      "medida_preventiva": "Diagnóstico de la realidad de las OSPAS.",
       "resultados_intangibles": null,
       "evidencia_recepcion_social": null,
       "percepcion_actores_nota": null,
@@ -2692,31 +1894,1026 @@
       "proxima_revision_recurrencia": null,
       "evidencia_cumplimiento_uri": null,
       "criterios_smart": null,
-      "unidad_responsable_texto": null,
+      "unidad_responsable_texto": "PRODUCE - OAIPCS",
       "caso_texto": null,
       "reunion_texto": "II Taller Macrorregional “Prevención y Gestión de los Conflictos Sociales en la Pesca Artesanal: Herramientas para Gobiernos Regionales” - Sur",
       "mesa_texto": null,
       "documento_fuente_texto": "25SET2026 SISTEMATIZACIÓN HUMBOLDT II.pdf",
-      "cita": "“Se planteó revisar el tratamiento normativo de la incorporación de nuevas OSPAS cuando ya se ha emitido una resolución vinculada a una Declaración de Interés.”",
+      "origen": "tabla_conclusiones",
+      "campos_inferidos": [
+        "nivel_gobierno",
+        "clima_social",
+        "riesgo_recurrencia",
+        "expectativa_confianza",
+        "percepcion_actores",
+        "legitimidad_territorial",
+        "causa_raiz",
+        "medida_preventiva"
+      ],
+      "cita": "“Realizar un diagnóstico de la realidad de las OSPAS para plantear alternativas de solución. Articulación.” Esteban Vidal Saldarriaga, PRODUCE – Especialista OAIPCS.",
       "confianza": "media",
-      "notas": "El documento precisa que no corresponde interpretarla como un acuerdo del taller para modificar una resolución ministerial específica, sino como una necesidad identificada que merece evaluación técnica y jurídica.",
+      "notas": "Propuesta de acción preventiva; no se establece plazo ni responsable formal.",
       "faltantes": [
         {
-          "campo": "unidad_responsable_id",
+          "campo": "caso_id",
           "nivel": "bloqueante",
           "motivo": "FK que debe confirmar el usuario",
           "sugerencia": null
         },
         {
-          "campo": "cadencia_dias",
+          "campo": "unidad_responsable_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": "PRODUCE - OAIPCS"
+        },
+        {
+          "campo": "cadencia_meses",
           "nivel": "bloqueante",
           "motivo": "Campo obligatorio no encontrado en el documento",
           "sugerencia": null
         },
         {
-          "campo": "fuente_actualizacion",
+          "campo": "fecha_vencimiento",
           "nivel": "recomendado",
           "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "clima_social_nota",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "resultados_intangibles",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_recepcion_social",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "percepcion_actores_nota",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "punto_focal_texto",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_oficio",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_fecha",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_destinatario",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "proxima_revision_recurrencia",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_cumplimiento_uri",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "criterios_smart",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        }
+      ],
+      "solo_usuario": [
+        "unidad_responsable_id",
+        "caso_id",
+        "reunion_id",
+        "mesa_id",
+        "documento_origen_id",
+        "alcance_id",
+        "tematica_id",
+        "demanda_id",
+        "punto_focal_usuario_id",
+        "documento_fuente_id",
+        "estado_seguimiento_id"
+      ]
+    },
+    {
+      "clase": "compromiso",
+      "accion_compromiso": "Articular con PRODUCE para que los fiscalizadores puedan cumplir también un rol de información territorial, mediante coordinación o algún mecanismo institucional.",
+      "titulo": "Fiscalización como apoyo territorial",
+      "descripcion_inicial": "Propuesta del Grupo 3 para utilizar la fiscalización como apoyo territorial e información.",
+      "fecha_inicio": "2026-09-25",
+      "fecha_vencimiento": null,
+      "tipo_compromiso": "Articulación y gestión",
+      "cadencia_meses": null,
+      "cadencia_dias": null,
+      "nivel_gobierno": "Nacional",
+      "estado_seguimiento": "sin_informacion",
+      "clasificacion_alcance": "entendimiento_operativo",
+      "formal_verbal": "verbal",
+      "madurez_probatoria": "verbal",
+      "clima_social": "tension_latente",
+      "fuente_tipo": "relatoria",
+      "respaldo_directivo": "ninguno",
+      "riesgo_recurrencia": "medio",
+      "expectativa_confianza": "media",
+      "percepcion_actores": "favorable",
+      "legitimidad_territorial": "media",
+      "atiende_brecha_genero": false,
+      "asumido_ministro": false,
+      "priorizado": false,
+      "clima_social_nota": null,
+      "fuente_actualizacion": "Sistematización del Taller de Prevención y Gestión de Conflictos Sociales en la Pesca Artesanal – Proyecto Humboldt II (2026-09-25)",
+      "causa_raiz": "Limitaciones de personal para trabajo preventivo y presencia territorial.",
+      "medida_preventiva": "Fiscalizadores como actores de información territorial.",
+      "resultados_intangibles": null,
+      "evidencia_recepcion_social": null,
+      "percepcion_actores_nota": null,
+      "punto_focal_texto": null,
+      "requerimiento_oficio": null,
+      "requerimiento_fecha": null,
+      "requerimiento_destinatario": null,
+      "proxima_revision_recurrencia": null,
+      "evidencia_cumplimiento_uri": null,
+      "criterios_smart": null,
+      "unidad_responsable_texto": "PRODUCE",
+      "caso_texto": null,
+      "reunion_texto": "II Taller Macrorregional “Prevención y Gestión de los Conflictos Sociales en la Pesca Artesanal: Herramientas para Gobiernos Regionales” - Sur",
+      "mesa_texto": null,
+      "documento_fuente_texto": "25SET2026 SISTEMATIZACIÓN HUMBOLDT II.pdf",
+      "origen": "tabla_conclusiones",
+      "campos_inferidos": [
+        "nivel_gobierno",
+        "clima_social",
+        "riesgo_recurrencia",
+        "expectativa_confianza",
+        "percepcion_actores",
+        "legitimidad_territorial",
+        "causa_raiz",
+        "medida_preventiva"
+      ],
+      "cita": "“Es una articulación que produce para utilizar a la gente de fiscalización como actores territoriales.” Raúl Ticona Montes, DIREPRO Moquegua - Fiscalización.",
+      "confianza": "media",
+      "notas": "Propuesta de acción preventiva; no se establece plazo ni responsable formal.",
+      "faltantes": [
+        {
+          "campo": "caso_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": null
+        },
+        {
+          "campo": "unidad_responsable_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": "PRODUCE"
+        },
+        {
+          "campo": "cadencia_meses",
+          "nivel": "bloqueante",
+          "motivo": "Campo obligatorio no encontrado en el documento",
+          "sugerencia": null
+        },
+        {
+          "campo": "fecha_vencimiento",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "clima_social_nota",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "resultados_intangibles",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_recepcion_social",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "percepcion_actores_nota",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "punto_focal_texto",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_oficio",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_fecha",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_destinatario",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "proxima_revision_recurrencia",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_cumplimiento_uri",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "criterios_smart",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        }
+      ],
+      "solo_usuario": [
+        "unidad_responsable_id",
+        "caso_id",
+        "reunion_id",
+        "mesa_id",
+        "documento_origen_id",
+        "alcance_id",
+        "tematica_id",
+        "demanda_id",
+        "punto_focal_usuario_id",
+        "documento_fuente_id",
+        "estado_seguimiento_id"
+      ]
+    },
+    {
+      "clase": "compromiso",
+      "accion_compromiso": "Identificar a los actores que presentan mayores niveles de descontento dentro de las OSPAS, conocer sus necesidades e intereses y utilizar esta información para definir estrategias de intervención.",
+      "titulo": "Identificación de actores clave, necesidades e intereses",
+      "descripcion_inicial": "Propuesta del Grupo 3 para identificar actores clave con descontento y conocer sus necesidades e intereses.",
+      "fecha_inicio": "2026-09-25",
+      "fecha_vencimiento": null,
+      "tipo_compromiso": "Articulación y gestión",
+      "cadencia_meses": null,
+      "cadencia_dias": null,
+      "nivel_gobierno": "Regional",
+      "estado_seguimiento": "sin_informacion",
+      "clasificacion_alcance": "entendimiento_operativo",
+      "formal_verbal": "verbal",
+      "madurez_probatoria": "verbal",
+      "clima_social": "tension_latente",
+      "fuente_tipo": "relatoria",
+      "respaldo_directivo": "ninguno",
+      "riesgo_recurrencia": "medio",
+      "expectativa_confianza": "media",
+      "percepcion_actores": "favorable",
+      "legitimidad_territorial": "media",
+      "atiende_brecha_genero": false,
+      "asumido_ministro": false,
+      "priorizado": false,
+      "clima_social_nota": null,
+      "fuente_actualizacion": "Sistematización del Taller de Prevención y Gestión de Conflictos Sociales en la Pesca Artesanal – Proyecto Humboldt II (2026-09-25)",
+      "causa_raiz": "Descontento y necesidades no identificadas en las OSPAS.",
+      "medida_preventiva": "Identificación de actores clave y estrategias de intervención.",
+      "resultados_intangibles": null,
+      "evidencia_recepcion_social": null,
+      "percepcion_actores_nota": null,
+      "punto_focal_texto": null,
+      "requerimiento_oficio": null,
+      "requerimiento_fecha": null,
+      "requerimiento_destinatario": null,
+      "proxima_revision_recurrencia": null,
+      "evidencia_cumplimiento_uri": null,
+      "criterios_smart": null,
+      "unidad_responsable_texto": "GORE Arequipa - Oficina de Diálogo",
+      "caso_texto": null,
+      "reunion_texto": "II Taller Macrorregional “Prevención y Gestión de los Conflictos Sociales en la Pesca Artesanal: Herramientas para Gobiernos Regionales” - Sur",
+      "mesa_texto": null,
+      "documento_fuente_texto": "25SET2026 SISTEMATIZACIÓN HUMBOLDT II.pdf",
+      "origen": "tabla_conclusiones",
+      "campos_inferidos": [
+        "nivel_gobierno",
+        "clima_social",
+        "riesgo_recurrencia",
+        "expectativa_confianza",
+        "percepcion_actores",
+        "legitimidad_territorial",
+        "causa_raiz",
+        "medida_preventiva"
+      ],
+      "cita": "“Identificar actores clave con descontentos en OSPAS. Identificar sus necesidades e intereses e intervenir de esa forma.” Cristel Zayri Lezano Valdez, GORE Arequipa.",
+      "confianza": "media",
+      "notas": "Propuesta de acción preventiva; no se establece plazo ni responsable formal.",
+      "faltantes": [
+        {
+          "campo": "caso_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": null
+        },
+        {
+          "campo": "unidad_responsable_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": "GORE Arequipa - Oficina de Diálogo"
+        },
+        {
+          "campo": "cadencia_meses",
+          "nivel": "bloqueante",
+          "motivo": "Campo obligatorio no encontrado en el documento",
+          "sugerencia": null
+        },
+        {
+          "campo": "fecha_vencimiento",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "clima_social_nota",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "resultados_intangibles",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_recepcion_social",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "percepcion_actores_nota",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "punto_focal_texto",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_oficio",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_fecha",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_destinatario",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "proxima_revision_recurrencia",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_cumplimiento_uri",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "criterios_smart",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        }
+      ],
+      "solo_usuario": [
+        "unidad_responsable_id",
+        "caso_id",
+        "reunion_id",
+        "mesa_id",
+        "documento_origen_id",
+        "alcance_id",
+        "tematica_id",
+        "demanda_id",
+        "punto_focal_usuario_id",
+        "documento_fuente_id",
+        "estado_seguimiento_id"
+      ]
+    },
+    {
+      "clase": "compromiso",
+      "accion_compromiso": "Informar de manera obligatoria a todas las OSPAS de la localidad, especialmente a las adyacentes, cuando una OSPA tenga la intención de solicitar una Declaración de Interés.",
+      "titulo": "Información anticipada a las OSPAS sobre solicitudes de DI",
+      "descripcion_inicial": "Propuesta del Grupo 3 para informar anticipadamente a las OSPAS sobre las solicitudes de Declaración de Interés.",
+      "fecha_inicio": "2026-09-25",
+      "fecha_vencimiento": null,
+      "tipo_compromiso": "Articulación y gestión",
+      "cadencia_meses": null,
+      "cadencia_dias": null,
+      "nivel_gobierno": "Regional",
+      "estado_seguimiento": "sin_informacion",
+      "clasificacion_alcance": "entendimiento_operativo",
+      "formal_verbal": "verbal",
+      "madurez_probatoria": "verbal",
+      "clima_social": "tension_latente",
+      "fuente_tipo": "relatoria",
+      "respaldo_directivo": "ninguno",
+      "riesgo_recurrencia": "medio",
+      "expectativa_confianza": "media",
+      "percepcion_actores": "favorable",
+      "legitimidad_territorial": "media",
+      "atiende_brecha_genero": false,
+      "asumido_ministro": false,
+      "priorizado": false,
+      "clima_social_nota": null,
+      "fuente_actualizacion": "Sistematización del Taller de Prevención y Gestión de Conflictos Sociales en la Pesca Artesanal – Proyecto Humboldt II (2026-09-25)",
+      "causa_raiz": "Falta de información anticipada a las OSPAS adyacentes.",
+      "medida_preventiva": "Información obligatoria a OSPAS de la localidad.",
+      "resultados_intangibles": null,
+      "evidencia_recepcion_social": null,
+      "percepcion_actores_nota": null,
+      "punto_focal_texto": null,
+      "requerimiento_oficio": null,
+      "requerimiento_fecha": null,
+      "requerimiento_destinatario": null,
+      "proxima_revision_recurrencia": null,
+      "evidencia_cumplimiento_uri": null,
+      "criterios_smart": null,
+      "unidad_responsable_texto": "GEREPRO Arequipa",
+      "caso_texto": null,
+      "reunion_texto": "II Taller Macrorregional “Prevención y Gestión de los Conflictos Sociales en la Pesca Artesanal: Herramientas para Gobiernos Regionales” - Sur",
+      "mesa_texto": null,
+      "documento_fuente_texto": "25SET2026 SISTEMATIZACIÓN HUMBOLDT II.pdf",
+      "origen": "tabla_conclusiones",
+      "campos_inferidos": [
+        "nivel_gobierno",
+        "clima_social",
+        "riesgo_recurrencia",
+        "expectativa_confianza",
+        "percepcion_actores",
+        "legitimidad_territorial",
+        "causa_raiz",
+        "medida_preventiva"
+      ],
+      "cita": "“Como parte de la difusión de una intención de declaratoria, mi interés es informar a todas las OSPAS de la localidad, sobre todo a los adyacentes, de manera obligatoria.” Rolando Santiago Pamo Tito, GEREPRO Arequipa.",
+      "confianza": "media",
+      "notas": "Propuesta de acción preventiva; no se establece plazo ni responsable formal.",
+      "faltantes": [
+        {
+          "campo": "caso_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": null
+        },
+        {
+          "campo": "unidad_responsable_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": "GEREPRO Arequipa"
+        },
+        {
+          "campo": "cadencia_meses",
+          "nivel": "bloqueante",
+          "motivo": "Campo obligatorio no encontrado en el documento",
+          "sugerencia": null
+        },
+        {
+          "campo": "fecha_vencimiento",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "clima_social_nota",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "resultados_intangibles",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_recepcion_social",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "percepcion_actores_nota",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "punto_focal_texto",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_oficio",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_fecha",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_destinatario",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "proxima_revision_recurrencia",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_cumplimiento_uri",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "criterios_smart",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        }
+      ],
+      "solo_usuario": [
+        "unidad_responsable_id",
+        "caso_id",
+        "reunion_id",
+        "mesa_id",
+        "documento_origen_id",
+        "alcance_id",
+        "tematica_id",
+        "demanda_id",
+        "punto_focal_usuario_id",
+        "documento_fuente_id",
+        "estado_seguimiento_id"
+      ]
+    },
+    {
+      "clase": "compromiso",
+      "accion_compromiso": "Convocar especialistas de diferentes áreas para contar con una lectura integral de la situación actual y de los posibles escenarios que podrían generarse.",
+      "titulo": "Convocatoria de especialistas para analizar la situación",
+      "descripcion_inicial": "Propuesta del Grupo 3 para convocar especialistas de diferentes áreas.",
+      "fecha_inicio": "2026-09-25",
+      "fecha_vencimiento": null,
+      "tipo_compromiso": "Articulación y gestión",
+      "cadencia_meses": null,
+      "cadencia_dias": null,
+      "nivel_gobierno": "Regional",
+      "estado_seguimiento": "sin_informacion",
+      "clasificacion_alcance": "entendimiento_operativo",
+      "formal_verbal": "verbal",
+      "madurez_probatoria": "verbal",
+      "clima_social": "tension_latente",
+      "fuente_tipo": "relatoria",
+      "respaldo_directivo": "ninguno",
+      "riesgo_recurrencia": "medio",
+      "expectativa_confianza": "media",
+      "percepcion_actores": "favorable",
+      "legitimidad_territorial": "media",
+      "atiende_brecha_genero": false,
+      "asumido_ministro": false,
+      "priorizado": false,
+      "clima_social_nota": null,
+      "fuente_actualizacion": "Sistematización del Taller de Prevención y Gestión de Conflictos Sociales en la Pesca Artesanal – Proyecto Humboldt II (2026-09-25)",
+      "causa_raiz": "Falta de lectura integral de la situación actual.",
+      "medida_preventiva": "Convocatoria de especialistas.",
+      "resultados_intangibles": null,
+      "evidencia_recepcion_social": null,
+      "percepcion_actores_nota": null,
+      "punto_focal_texto": null,
+      "requerimiento_oficio": null,
+      "requerimiento_fecha": null,
+      "requerimiento_destinatario": null,
+      "proxima_revision_recurrencia": null,
+      "evidencia_cumplimiento_uri": null,
+      "criterios_smart": null,
+      "unidad_responsable_texto": "GORE Arequipa - Oficina de Diálogo",
+      "caso_texto": null,
+      "reunion_texto": "II Taller Macrorregional “Prevención y Gestión de los Conflictos Sociales en la Pesca Artesanal: Herramientas para Gobiernos Regionales” - Sur",
+      "mesa_texto": null,
+      "documento_fuente_texto": "25SET2026 SISTEMATIZACIÓN HUMBOLDT II.pdf",
+      "origen": "tabla_conclusiones",
+      "campos_inferidos": [
+        "nivel_gobierno",
+        "clima_social",
+        "riesgo_recurrencia",
+        "expectativa_confianza",
+        "percepcion_actores",
+        "legitimidad_territorial",
+        "causa_raiz",
+        "medida_preventiva"
+      ],
+      "cita": "“Convocar especialistas de diferentes áreas para informar acerca de la situación. La situación que podría estar pasando actualmente.” Cristel Zayri Lezano Valdez, GORE Arequipa.",
+      "confianza": "media",
+      "notas": "Propuesta de acción preventiva; no se establece plazo ni responsable formal.",
+      "faltantes": [
+        {
+          "campo": "caso_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": null
+        },
+        {
+          "campo": "unidad_responsable_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": "GORE Arequipa - Oficina de Diálogo"
+        },
+        {
+          "campo": "cadencia_meses",
+          "nivel": "bloqueante",
+          "motivo": "Campo obligatorio no encontrado en el documento",
+          "sugerencia": null
+        },
+        {
+          "campo": "fecha_vencimiento",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "clima_social_nota",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "resultados_intangibles",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_recepcion_social",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "percepcion_actores_nota",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "punto_focal_texto",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_oficio",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_fecha",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_destinatario",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "proxima_revision_recurrencia",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_cumplimiento_uri",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "criterios_smart",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        }
+      ],
+      "solo_usuario": [
+        "unidad_responsable_id",
+        "caso_id",
+        "reunion_id",
+        "mesa_id",
+        "documento_origen_id",
+        "alcance_id",
+        "tematica_id",
+        "demanda_id",
+        "punto_focal_usuario_id",
+        "documento_fuente_id",
+        "estado_seguimiento_id"
+      ]
+    },
+    {
+      "clase": "compromiso",
+      "accion_compromiso": "Desarrollar campañas de difusión y orientación dirigidas directamente a las bases de las OSPAS, con participación del GORE y de la DGPARPA de PRODUCE.",
+      "titulo": "Campañas de difusión a las bases de las OSPAS",
+      "descripcion_inicial": "Propuesta del Grupo 4 para realizar campañas de difusión dirigidas a las bases de las OSPAS.",
+      "fecha_inicio": "2026-09-25",
+      "fecha_vencimiento": null,
+      "tipo_compromiso": "Articulación y gestión",
+      "cadencia_meses": null,
+      "cadencia_dias": null,
+      "nivel_gobierno": "Nacional",
+      "estado_seguimiento": "sin_informacion",
+      "clasificacion_alcance": "entendimiento_operativo",
+      "formal_verbal": "verbal",
+      "madurez_probatoria": "verbal",
+      "clima_social": "tension_latente",
+      "fuente_tipo": "relatoria",
+      "respaldo_directivo": "ninguno",
+      "riesgo_recurrencia": "medio",
+      "expectativa_confianza": "media",
+      "percepcion_actores": "favorable",
+      "legitimidad_territorial": "media",
+      "atiende_brecha_genero": false,
+      "asumido_ministro": false,
+      "priorizado": false,
+      "clima_social_nota": null,
+      "fuente_actualizacion": "Sistematización del Taller de Prevención y Gestión de Conflictos Sociales en la Pesca Artesanal – Proyecto Humboldt II (2026-09-25)",
+      "causa_raiz": "Desconocimiento del proceso en las bases de las OSPAS.",
+      "medida_preventiva": "Campañas de difusión y orientación.",
+      "resultados_intangibles": null,
+      "evidencia_recepcion_social": null,
+      "percepcion_actores_nota": null,
+      "punto_focal_texto": null,
+      "requerimiento_oficio": null,
+      "requerimiento_fecha": null,
+      "requerimiento_destinatario": null,
+      "proxima_revision_recurrencia": null,
+      "evidencia_cumplimiento_uri": null,
+      "criterios_smart": null,
+      "unidad_responsable_texto": "GORE / DGPARPA de PRODUCE",
+      "caso_texto": null,
+      "reunion_texto": "II Taller Macrorregional “Prevención y Gestión de los Conflictos Sociales en la Pesca Artesanal: Herramientas para Gobiernos Regionales” - Sur",
+      "mesa_texto": null,
+      "documento_fuente_texto": "25SET2026 SISTEMATIZACIÓN HUMBOLDT II.pdf",
+      "origen": "tabla_conclusiones",
+      "campos_inferidos": [
+        "nivel_gobierno",
+        "clima_social",
+        "riesgo_recurrencia",
+        "expectativa_confianza",
+        "percepcion_actores",
+        "legitimidad_territorial",
+        "causa_raiz",
+        "medida_preventiva"
+      ],
+      "cita": "“Realizar campañas de difusión dirigidas a las bases de las OSPAS. Por parte del GORE y de DGPARPA de PRODUCE.” Idea grupal, Grupo 4.",
+      "confianza": "media",
+      "notas": "Propuesta de acción preventiva; no se establece plazo ni responsable formal.",
+      "faltantes": [
+        {
+          "campo": "caso_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": null
+        },
+        {
+          "campo": "unidad_responsable_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": "GORE / DGPARPA de PRODUCE"
+        },
+        {
+          "campo": "cadencia_meses",
+          "nivel": "bloqueante",
+          "motivo": "Campo obligatorio no encontrado en el documento",
+          "sugerencia": null
+        },
+        {
+          "campo": "fecha_vencimiento",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "clima_social_nota",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "resultados_intangibles",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_recepcion_social",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "percepcion_actores_nota",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "punto_focal_texto",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_oficio",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_fecha",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_destinatario",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "proxima_revision_recurrencia",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_cumplimiento_uri",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "criterios_smart",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        }
+      ],
+      "solo_usuario": [
+        "unidad_responsable_id",
+        "caso_id",
+        "reunion_id",
+        "mesa_id",
+        "documento_origen_id",
+        "alcance_id",
+        "tematica_id",
+        "demanda_id",
+        "punto_focal_usuario_id",
+        "documento_fuente_id",
+        "estado_seguimiento_id"
+      ]
+    },
+    {
+      "clase": "compromiso",
+      "accion_compromiso": "Generar herramientas de financiamiento para implementar pruebas piloto en otros sectores y demostrar, mediante resultados concretos, la viabilidad de los planes de extracción.",
+      "titulo": "Financiamiento para pruebas piloto",
+      "descripcion_inicial": "Propuesta del Grupo 4 para generar herramientas de financiamiento para pruebas piloto.",
+      "fecha_inicio": "2026-09-25",
+      "fecha_vencimiento": null,
+      "tipo_compromiso": "Proyectos e intervenciones",
+      "cadencia_meses": null,
+      "cadencia_dias": null,
+      "nivel_gobierno": "Nacional",
+      "estado_seguimiento": "sin_informacion",
+      "clasificacion_alcance": "entendimiento_operativo",
+      "formal_verbal": "verbal",
+      "madurez_probatoria": "verbal",
+      "clima_social": "tension_latente",
+      "fuente_tipo": "relatoria",
+      "respaldo_directivo": "ninguno",
+      "riesgo_recurrencia": "medio",
+      "expectativa_confianza": "media",
+      "percepcion_actores": "favorable",
+      "legitimidad_territorial": "media",
+      "atiende_brecha_genero": false,
+      "asumido_ministro": false,
+      "priorizado": false,
+      "clima_social_nota": null,
+      "fuente_actualizacion": "Sistematización del Taller de Prevención y Gestión de Conflictos Sociales en la Pesca Artesanal – Proyecto Humboldt II (2026-09-25)",
+      "causa_raiz": "Barreras económicas y falta de evidencia sobre la viabilidad de los planes.",
+      "medida_preventiva": "Financiamiento de experiencias piloto.",
+      "resultados_intangibles": null,
+      "evidencia_recepcion_social": null,
+      "percepcion_actores_nota": null,
+      "punto_focal_texto": null,
+      "requerimiento_oficio": null,
+      "requerimiento_fecha": null,
+      "requerimiento_destinatario": null,
+      "proxima_revision_recurrencia": null,
+      "evidencia_cumplimiento_uri": null,
+      "criterios_smart": null,
+      "unidad_responsable_texto": "Proyecto Humboldt II",
+      "caso_texto": null,
+      "reunion_texto": "II Taller Macrorregional “Prevención y Gestión de los Conflictos Sociales en la Pesca Artesanal: Herramientas para Gobiernos Regionales” - Sur",
+      "mesa_texto": null,
+      "documento_fuente_texto": "25SET2026 SISTEMATIZACIÓN HUMBOLDT II.pdf",
+      "origen": "tabla_conclusiones",
+      "campos_inferidos": [
+        "nivel_gobierno",
+        "clima_social",
+        "riesgo_recurrencia",
+        "expectativa_confianza",
+        "percepcion_actores",
+        "legitimidad_territorial",
+        "causa_raiz",
+        "medida_preventiva"
+      ],
+      "cita": "“Generar herramientas de financiamiento para generar pruebas piloto.” Idea grupal, Grupo 4.",
+      "confianza": "media",
+      "notas": "Propuesta de acción preventiva; no se establece plazo ni responsable formal.",
+      "faltantes": [
+        {
+          "campo": "caso_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": null
+        },
+        {
+          "campo": "unidad_responsable_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": "Proyecto Humboldt II"
+        },
+        {
+          "campo": "cadencia_meses",
+          "nivel": "bloqueante",
+          "motivo": "Campo obligatorio no encontrado en el documento",
           "sugerencia": null
         },
         {
@@ -2811,70 +3008,65 @@
     {
       "texto": "El plazo previsto para su elaboración es de 60 días calendario, prorrogables por 30 días adicionales, mientras que la elaboración del Plan de Extracción tiene un plazo de 30 días, también prorrogable por otros 30 días.",
       "campo_sugerido": "fecha_vencimiento",
-      "motivo": "Plazos procedimentales del ROP-RIMB no asociados a un compromiso específico del taller."
+      "motivo": "Plazos procedimentales del ROP-RIMB, no compromisos del taller."
     },
     {
       "texto": "El Plan puede alcanzar una vigencia de hasta cinco años.",
       "campo_sugerido": null,
-      "motivo": "Dato de vigencia del Plan de Extracción no mapeable a un campo del esquema."
+      "motivo": "Vigencia normativa del Plan de Extracción, no un compromiso."
     },
     {
       "texto": "Entre noviembre de 2025 y enero de 2026 se desarrollaron 15 talleres de socialización en ocho regiones costeras, con más de 500 participantes, de los cuales aproximadamente el 70 % fueron pescadores y pescadoras.",
       "campo_sugerido": null,
-      "motivo": "Dato estadístico de socialización no asociado a un compromiso específico."
+      "motivo": "Dato de contexto de socialización, no un compromiso."
     },
     {
-      "texto": "La Declaratoria se publica durante 15 días calendario.",
-      "campo_sugerido": null,
-      "motivo": "Plazo procedimental del ROP-RIMB no asociado a un compromiso del taller."
+      "texto": "A la fecha de la exposición todavía no se contaba con un Plan de Extracción aprobado.",
+      "campo_sugerido": "estado_seguimiento",
+      "motivo": "Estado de implementación del mecanismo, no de un compromiso específico."
     },
     {
-      "texto": "Se presentó como referencia un caso en el que una organización vinculada a una iniciativa de Plan de Extracción necesitó aproximadamente tres años para conseguir presentar su Declaratoria de Interés.",
+      "texto": "una organización vinculada a una iniciativa de Plan de Extracción necesitó aproximadamente tres años para conseguir presentar su Declaratoria de Interés",
       "campo_sugerido": null,
-      "motivo": "Dato de experiencia previa no mapeable a un campo del esquema."
-    },
-    {
-      "texto": "El costo del Estudio de Línea Base debe ser financiado por la organización solicitante.",
-      "campo_sugerido": null,
-      "motivo": "Condición económica del procedimiento no asociada a un compromiso específico."
-    },
-    {
-      "texto": "Se propuso desarrollar herramientas de financiamiento para realizar pruebas piloto en otros ámbitos y demostrar, a través de resultados concretos, la viabilidad de los planes de extracción.",
-      "campo_sugerido": null,
-      "motivo": "Propuesta sin entidad responsable ni plazo definido."
+      "motivo": "Caso de referencia sin identificación de la organización."
     },
     {
       "texto": "La propuesta quedó formulada como un aspecto que podría requerir mayor precisión normativa. No corresponde interpretarla como un acuerdo del taller para modificar una resolución ministerial específica.",
       "campo_sugerido": null,
-      "motivo": "Precisión sobre el alcance de la propuesta de adecuación normativa."
+      "motivo": "Aclaración metodológica sobre el alcance de la propuesta A6."
+    },
+    {
+      "texto": "el planteamiento registrado se refiere expresamente al financiamiento de experiencias piloto; no constituye una propuesta desarrollada de financiamiento general para los estudios de línea de base.",
+      "campo_sugerido": null,
+      "motivo": "Aclaración sobre el alcance de la propuesta A7."
     }
   ],
   "advertencias": [
-    "El documento es una sistematización de taller, no una relatoría formal con tabla de compromisos; los compromisos extraídos corresponden a propuestas de acción de los grupos de trabajo.",
-    "No se identificaron fechas de inicio, vencimiento ni cadencias para los compromisos, ya que el documento no las establece.",
-    "Las propuestas de acción no cuentan con responsable formal asignado en todos los casos; se consignó la institución del participante que la planteó cuando estuvo disponible.",
-    "El documento no contiene una tabla «IV. COMPROMISOS» ni sección de «Conclusiones» con compromisos formales."
+    "El documento es una sistematización de taller, no una relatoría con acuerdos formales; las propuestas de acción preventiva se registraron como compromisos con confianza media y sin responsable ni plazo formal.",
+    "No se identificó una sección «IV. COMPROMISOS» ni una tabla formal de compromisos con responsables y fechas; los compromisos provienen de las propuestas de acción de la Pregunta 3 y del análisis.",
+    "Los campos de clima social, riesgo de recurrencia, expectativa de confianza, percepción de actores y legitimidad territorial fueron inferidos del contexto de tensiones descritas en el documento.",
+    "No se registraron compromisos con cadencia periódica ni fechas de vencimiento porque el documento no las establece."
   ],
   "errores_validacion": [],
   "meta": {
     "modelo": "deepseek/deepseek-v4.1-flash-1214",
     "provider": "PrimaLabs",
     "usage": {
-      "prompt_tokens": 24480,
-      "completion_tokens": 14258,
-      "total_tokens": 38738,
-      "cost": 0.00278318,
+      "prompt_tokens": 24809,
+      "completion_tokens": 15636,
+      "total_tokens": 40445,
+      "cost": 0.002793012,
       "is_byok": false,
       "prompt_tokens_details": {
-        "cached_tokens": 4096,
+        "cached_tokens": 24704,
         "cache_write_tokens": 0,
         "audio_tokens": 0,
         "video_tokens": 0
       },
       "cost_details": {
-        "upstream_inference_cost": 0.00278318,
-        "upstream_inference_prompt_cost": 0.00064448,
-        "upstream_inference_completions_cost": 0.0021387
+        "upstream_inference_cost": 0.002793012,
+        "upstream_inference_prompt_cost": 0.000447612,
+        "upstream_inference_completions_cost": 0.0023454
       },
       "completion_tokens_details": {
         "reasoning_tokens": 0,
@@ -2882,7 +3074,7 @@
         "audio_tokens": 0
       }
     },
-    "id": "gen-1798685628-0z5nH5X3zU47HVQSybDf"
+    "id": "gen-1798686366-69dWzyQ1Uy8lVKTZTpA0"
   },
   "campos_solo_usuario": [
     "unidad_responsable_id",
@@ -2912,5 +3104,5 @@
     "ia_extraccion_id",
     "ia_campos_aprobados"
   ],
-  "generado_en": "2026-12-30T21:54:37"
+  "generado_en": "2026-12-30T22:06:56"
 }

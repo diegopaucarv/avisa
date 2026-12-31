@@ -22,6 +22,7 @@ import {
 } from "../../ia/extraccion-actualizacion";
 import { redactarMensajeRetorno } from "../../ia/mensaje-retorno";
 import { exigirFeatureFlag } from "./feature-flags";
+import { extraerTextoPdf } from "./extraccion-propuestas";
 
 const UUID =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -221,7 +222,7 @@ function extraerTextoPdfSimple(buffer: Buffer): string {
   return partes.join(" ");
 }
 
-function textoDeBuffer(buffer: Buffer, mime: string | null): string {
+export function textoDeBuffer(buffer: Buffer, mime: string | null): string {
   const tipo = (mime ?? "").toLowerCase();
   if (
     tipo.includes("text") ||
@@ -232,7 +233,8 @@ function textoDeBuffer(buffer: Buffer, mime: string | null): string {
     return buffer.toString("utf8");
   }
   if (buffer.subarray(0, 4).toString("latin1") === "%PDF") {
-    return extraerTextoPdfSimple(buffer);
+    const texto = extraerTextoPdf(buffer);
+    return texto && texto.trim() ? texto : extraerTextoPdfSimple(buffer);
   }
   return buffer
     .toString("utf8")
@@ -285,6 +287,26 @@ export async function cargarDocumentoFuente(
   client: PoolClient,
   ref: string,
 ): Promise<FuenteIaResuelta> {
+  return cargarDocumentoFuenteConLimite(client, ref, MAX_TEXTO_FUENTE);
+}
+
+/**
+ * Igual que `cargarDocumentoFuente` pero con un límite mayor para relatorías
+ * completas (la extracción masiva necesita el documento entero).
+ */
+export async function cargarDocumentoFuenteLargo(
+  client: PoolClient,
+  ref: string,
+  maxChars = 200_000,
+): Promise<FuenteIaResuelta> {
+  return cargarDocumentoFuenteConLimite(client, ref, maxChars);
+}
+
+async function cargarDocumentoFuenteConLimite(
+  client: PoolClient,
+  ref: string,
+  maxChars: number,
+): Promise<FuenteIaResuelta> {
   const result = await client.query(
     `select d.id::text as id,
             d.codigo,
@@ -324,7 +346,7 @@ export async function cargarDocumentoFuente(
     agregar(row.contenido);
   }
 
-  const texto = partes.join("\n").slice(0, MAX_TEXTO_FUENTE);
+  const texto = partes.join("\n").slice(0, maxChars);
   return {
     tipo: "documento",
     documentoId: row.id,

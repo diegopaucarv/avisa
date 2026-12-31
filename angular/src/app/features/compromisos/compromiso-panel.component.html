@@ -1531,6 +1531,8 @@
                       [puedeAplicar]="puedeModificar()"
                       [camposPermitidos]="camposIaAlta"
                       (aplicado)="aplicarIaAltaBorrador($index, $event)"
+                      (notaAgregada)="agregarNotaIaBorrador($index, $event)"
+                      (campoMapeado)="mapearCampoIaBorrador($index, $event)"
                     />
                   </details>
                 }
@@ -1573,6 +1575,142 @@
                     [mostrarUnidad]="false"
                     (tipoCambio)="actualizarCompromisoBorradorTexto($index, 'tipo', $event)"
                   />
+                  <div class="form-field form-campo">
+                    <label class="form-label" [attr.for]="'comp-borrador-fecha-inicio-' + $index">
+                      Fecha de inicio
+                    </label>
+                    <input
+                      [id]="'comp-borrador-fecha-inicio-' + $index"
+                      class="form-input"
+                      type="date"
+                      [value]="borrador.fechaInicio"
+                      (input)="actualizarCompromisoBorradorTexto($index, 'fechaInicio', valorEvento($event))"
+                    />
+                  </div>
+                  <div class="form-field form-campo">
+                    <label class="form-label" [attr.for]="'comp-borrador-fecha-vencimiento-' + $index">
+                      Fecha de vencimiento
+                    </label>
+                    <input
+                      [id]="'comp-borrador-fecha-vencimiento-' + $index"
+                      class="form-input"
+                      type="date"
+                      [value]="borrador.fechaVencimiento"
+                      (input)="actualizarCompromisoBorradorTexto($index, 'fechaVencimiento', valorEvento($event))"
+                    />
+                  </div>
+                  <div class="form-field form-campo">
+                    <label class="form-label" [attr.for]="'comp-borrador-cadencia-' + $index">
+                      Cadencia (meses, 1–10)
+                    </label>
+                    <input
+                      [id]="'comp-borrador-cadencia-' + $index"
+                      class="form-input"
+                      type="number"
+                      min="1"
+                      max="10"
+                      [value]="borrador.cadenciaMeses ?? ''"
+                      (input)="actualizarCompromisoBorradorNumero($index, 'cadenciaMeses', $event)"
+                    />
+                  </div>
+                  <div class="form-field form-campo">
+                    <label class="form-label" [attr.for]="'comp-borrador-nivel-' + $index">
+                      Nivel de gobierno
+                    </label>
+                    <select
+                      [id]="'comp-borrador-nivel-' + $index"
+                      class="form-input"
+                      (change)="actualizarCompromisoBorradorTexto($index, 'nivelGobierno', valorEvento($event))"
+                    >
+                      <option value="" [selected]="!borrador.nivelGobierno">Sin especificar</option>
+                      @for (nivel of nivelesGobierno; track nivel) {
+                        <option [value]="nivel" [selected]="nivel === borrador.nivelGobierno">
+                          {{ nivel }}
+                        </option>
+                      }
+                    </select>
+                  </div>
+                  <div class="form-field form-campo">
+                    <label class="form-label" [attr.for]="'comp-borrador-alcance-' + $index">
+                      Clasificación del alcance
+                    </label>
+                    <select
+                      [id]="'comp-borrador-alcance-' + $index"
+                      class="form-input"
+                      (change)="actualizarCompromisoBorradorTexto($index, 'clasificacionAlcance', valorEvento($event))"
+                    >
+                      <option value="" [selected]="!borrador.clasificacionAlcance">Sin especificar</option>
+                      @for (opcion of clasificacionesAlcance; track opcion.valor) {
+                        <option [value]="opcion.valor" [selected]="opcion.valor === borrador.clasificacionAlcance">
+                          {{ opcion.etiqueta }}
+                        </option>
+                      }
+                    </select>
+                  </div>
+                  <div class="form-field form-campo">
+                    <label class="form-label" [attr.for]="'comp-borrador-caracter-' + $index">
+                      Carácter del compromiso
+                    </label>
+                    <select
+                      [id]="'comp-borrador-caracter-' + $index"
+                      class="form-input"
+                      (change)="actualizarCompromisoBorradorTexto($index, 'formalVerbal', valorEvento($event))"
+                    >
+                      <option value="" [selected]="!borrador.formalVerbal">Sin especificar</option>
+                      @for (opcion of formasVerbales; track opcion.valor) {
+                        <option [value]="opcion.valor" [selected]="opcion.valor === borrador.formalVerbal">
+                          {{ opcion.etiqueta }}
+                        </option>
+                      }
+                    </select>
+                  </div>
+                  <div class="form-field form-campo">
+                    <span class="form-label">Asumido por el Señor Ministro</span>
+                    <label class="panel-check">
+                      <input
+                        type="checkbox"
+                        [checked]="borrador.asumidoMinistro"
+                        (change)="actualizarBooleanoBorrador($index, 'asumidoMinistro', $event)"
+                      />
+                      Asumido por el Ministro
+                    </label>
+                  </div>
+                  <div class="form-field form-campo">
+                    <label class="form-label" [attr.for]="'comp-borrador-smart-' + $index">
+                      Criterios SMART (JSON)
+                    </label>
+                    <textarea
+                      [id]="'comp-borrador-smart-' + $index"
+                      class="form-textarea"
+                      rows="2"
+                      [value]="borrador.criteriosSmart"
+                      (input)="actualizarCompromisoBorradorTexto($index, 'criteriosSmart', valorEvento($event))"
+                    ></textarea>
+                  </div>
+                  <div class="form-field form-campo">
+                    <label class="form-label" [attr.for]="'comp-borrador-evidencia-' + $index">
+                      Medios de verificación
+                    </label>
+                    <input
+                      [id]="'comp-borrador-evidencia-' + $index"
+                      class="form-input"
+                      type="text"
+                      [value]="borrador.evidenciaUri"
+                      (input)="actualizarCompromisoBorradorTexto($index, 'evidenciaUri', valorEvento($event))"
+                    />
+                  </div>
+                  <div class="form-field form-campo">
+                    <label class="form-label" [attr.for]="'comp-borrador-punto-focal-' + $index">
+                      Punto focal
+                    </label>
+                    <input
+                      [id]="'comp-borrador-punto-focal-' + $index"
+                      class="form-input"
+                      type="text"
+                      [value]="borrador.puntoFocalTexto"
+                      (input)="actualizarCompromisoBorradorTexto($index, 'puntoFocalTexto', valorEvento($event))"
+                    />
+                  </div>
                   <div class="form-field form-campo">
                     <span class="form-label">Brecha de género</span>
                     <label class="panel-check">

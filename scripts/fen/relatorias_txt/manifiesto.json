@@ -177,8 +177,8 @@
   },
   {
     "archivo": "30ABRIL2026 AM REUNIÓN MATARANI MACROSUR.pdf",
-    "fecha": null,
+    "fecha": "2026-04-30",
     "incluido": false,
-    "motivo": "sin_fecha_en_nombre"
+    "motivo": "anterior_a_2026-08-01"
   }
 ]

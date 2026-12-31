@@ -2,6 +2,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
   inject,
   input,
   output,
@@ -52,6 +53,7 @@ import {
   expectativaConfianzaDe,
   fuenteTipoDe,
   madurezProbatoriaDe,
+  percepcionActoresDe,
   respaldoDirectivoDe,
   riesgoRecurrenciaDe,
   type ClimaSocial,
@@ -113,6 +115,8 @@ import { SeguimientoService, type CuerpoAltaCompromiso } from './seguimiento.ser
                 [puedeGenerar]="true"
                 [puedeAplicar]="true"
                 (aplicado)="aplicarIaAlta($event)"
+                (notaAgregada)="agregarNotaIa($event)"
+                (campoMapeado)="mapearCampoIa($event)"
               />
             </details>
           }
@@ -350,6 +354,11 @@ export class AltaSeguimientoComponent {
   private readonly flags = inject(FeatureFlagsService);
 
   readonly clase = input.required<'accion_sensible' | 'multisectorial'>();
+  /** Propuesta de extracción masiva (PDF) para prellenar el alta. */
+  readonly borradorIa = input<{
+    extraccionId: string;
+    compromiso: Record<string, unknown>;
+  } | null>(null);
   readonly cerrado = output<void>();
   readonly creado = output<void>();
 
@@ -420,8 +429,168 @@ export class AltaSeguimientoComponent {
 
   readonly mesas = computed(() => this.mesasRecurso.valor() ?? []);
 
+  private ultimoBorradorIa = '';
+  private unidadIaPendiente = '';
+  private mesaIaPendiente = '';
+
   constructor() {
     void this.flags.cargar();
+
+    effect(() => {
+      const borrador = this.borradorIa();
+      if (!borrador) return;
+      if (this.ultimoBorradorIa === borrador.extraccionId) return;
+      this.ultimoBorradorIa = borrador.extraccionId;
+      const c = borrador.compromiso;
+      const texto = (clave: string): string => {
+        const valor = c[clave];
+        return typeof valor === 'string' ? valor.trim() : '';
+      };
+      const numero = (clave: string): number | null => {
+        const valor = c[clave];
+        if (typeof valor === 'number' && Number.isFinite(valor)) {
+          return Math.trunc(valor);
+        }
+        if (typeof valor === 'string' && valor.trim() !== '') {
+          const n = Number(valor.trim());
+          return Number.isFinite(n) ? Math.trunc(n) : null;
+        }
+        return null;
+      };
+      if (texto('accion_compromiso')) this.accion.set(texto('accion_compromiso'));
+      if (texto('titulo')) this.titulo.set(texto('titulo'));
+      if (texto('descripcion_inicial')) {
+        this.descripcionInicial.set(texto('descripcion_inicial'));
+      }
+      if (texto('tipo_compromiso')) this.tipo.set(texto('tipo_compromiso'));
+      const meses = numero('cadencia_meses');
+      if (meses !== null && meses > 0) this.cadenciaMeses.set(meses);
+      const dias = numero('cadencia_dias');
+      if (dias !== null && dias > 0) this.cadenciaDias.set(dias);
+      if (texto('madurez_probatoria')) {
+        const madurez = madurezProbatoriaDe(texto('madurez_probatoria'));
+        if (madurez) this.madurezProbatoria.set(madurez);
+      }
+      if (texto('clima_social')) {
+        const clima = climaSocialDe(texto('clima_social'));
+        if (clima) this.climaSocial.set(clima);
+      }
+      if (texto('clima_social_nota')) this.climaSocialNota.set(texto('clima_social_nota'));
+      if (texto('fuente_tipo')) {
+        const fuente = fuenteTipoDe(texto('fuente_tipo'));
+        if (fuente) this.fuenteTipo.set(fuente);
+      }
+      if (texto('fuente_actualizacion')) {
+        this.fuenteActualizacion.set(texto('fuente_actualizacion'));
+      }
+      if (texto('estado_seguimiento')) {
+        const estado = estadoSeguimientoDe(texto('estado_seguimiento'));
+        if (estado) this.estadoSeguimiento.set(estado);
+      }
+      if (texto('respaldo_directivo')) {
+        const respaldo = respaldoDirectivoDe(texto('respaldo_directivo'));
+        if (respaldo) this.respaldoDirectivo.set(respaldo);
+      }
+      if (texto('riesgo_recurrencia')) {
+        const riesgo = riesgoRecurrenciaDe(texto('riesgo_recurrencia'));
+        if (riesgo) this.riesgoRecurrencia.set(riesgo);
+      }
+      if (texto('expectativa_confianza')) {
+        const expectativa = expectativaConfianzaDe(texto('expectativa_confianza'));
+        if (expectativa) this.expectativaConfianza.set(expectativa);
+      }
+      if (texto('causa_raiz')) this.causaRaiz.set(texto('causa_raiz'));
+      if (texto('medida_preventiva')) this.medidaPreventiva.set(texto('medida_preventiva'));
+      if (texto('resultados_intangibles')) {
+        this.resultadosIntangibles.set(texto('resultados_intangibles'));
+      }
+      if (texto('evidencia_recepcion_social')) {
+        this.evidenciaRecepcionSocial.set(texto('evidencia_recepcion_social'));
+      }
+      if (texto('requerimiento_oficio')) this.requerimientoOficio.set(texto('requerimiento_oficio'));
+      if (texto('requerimiento_fecha')) this.requerimientoFecha.set(texto('requerimiento_fecha'));
+      if (texto('requerimiento_destinatario')) {
+        this.requerimientoDestinatario.set(texto('requerimiento_destinatario'));
+      }
+      if (texto('proxima_revision_recurrencia')) {
+        this.proximaRevisionRecurrencia.set(texto('proxima_revision_recurrencia'));
+      }
+      if (texto('percepcion_actores_nota')) {
+        this.percepcionActoresNota.set(texto('percepcion_actores_nota'));
+      }
+      if (texto('legitimidad_territorial')) {
+        this.legitimidadTerritorial.set(texto('legitimidad_territorial'));
+      }
+      if (texto('unidad_responsable_texto')) {
+        this.unidadIaPendiente = texto('unidad_responsable_texto');
+        const buscado = texto('unidad_responsable_texto').toLowerCase();
+        const unidad = this.unidades().find(
+          (opcion) =>
+            opcion.valor.toLowerCase() === buscado ||
+            opcion.etiqueta.toLowerCase() === buscado ||
+            opcion.etiqueta.toLowerCase().includes(buscado),
+        );
+        if (unidad) {
+          this.unidad.set(unidad.valor);
+          this.unidadIaPendiente = '';
+        }
+      }
+      if (texto('mesa_texto')) {
+        this.mesaIaPendiente = texto('mesa_texto');
+        const buscado = texto('mesa_texto').toLowerCase();
+        const mesa = this.mesas().find(
+          (opcion) =>
+            opcion.codigo.toLowerCase() === buscado ||
+            opcion.titulo.toLowerCase() === buscado ||
+            opcion.titulo.toLowerCase().includes(buscado) ||
+            buscado.includes(opcion.codigo.toLowerCase()),
+        );
+        if (mesa) {
+          this.mesaId.set(mesa.id);
+          this.mesaIaPendiente = '';
+        }
+      }
+      this.iaExtraccionId.set(borrador.extraccionId);
+    });
+
+    // Resuelve unidad/mesa pendientes cuando los catálogos terminan de cargar.
+    effect(() => {
+      const unidadPendiente = this.unidadIaPendiente;
+      if (unidadPendiente) {
+        const unidades = this.unidades();
+        if (unidades.length > 0) {
+          const buscado = unidadPendiente.toLowerCase();
+          const unidad = unidades.find(
+            (opcion) =>
+              opcion.valor.toLowerCase() === buscado ||
+              opcion.etiqueta.toLowerCase() === buscado ||
+              opcion.etiqueta.toLowerCase().includes(buscado),
+          );
+          if (unidad) {
+            this.unidadIaPendiente = '';
+            if (!this.unidad()) this.unidad.set(unidad.valor);
+          }
+        }
+      }
+      const mesaPendiente = this.mesaIaPendiente;
+      if (mesaPendiente) {
+        const mesas = this.mesas();
+        if (mesas.length > 0) {
+          const buscado = mesaPendiente.toLowerCase();
+          const mesa = mesas.find(
+            (opcion) =>
+              opcion.codigo.toLowerCase() === buscado ||
+              opcion.titulo.toLowerCase() === buscado ||
+              opcion.titulo.toLowerCase().includes(buscado) ||
+              buscado.includes(opcion.codigo.toLowerCase()),
+          );
+          if (mesa) {
+            this.mesaIaPendiente = '';
+            if (!this.mesaId()) this.mesaId.set(mesa.id);
+          }
+        }
+      }
+    });
   }
 
   alCambiarRequerimiento(valor: RequerimientoOaipcsValor): void {
@@ -503,8 +672,200 @@ export class AltaSeguimientoComponent {
       );
       if (mesa) this.mesaId.set(mesa.id);
     }
+    if (valores['tipo']) this.tipo.set(valores['tipo']);
+    if (valores['respaldoDirectivo']) {
+      const respaldo = respaldoDirectivoDe(valores['respaldoDirectivo']);
+      if (respaldo) this.respaldoDirectivo.set(respaldo);
+    }
+    if (valores['requerimientoOficio']) {
+      this.requerimientoOficio.set(valores['requerimientoOficio']);
+    }
+    if (valores['requerimientoFecha']) {
+      this.requerimientoFecha.set(valores['requerimientoFecha']);
+    }
+    if (valores['requerimientoDestinatario']) {
+      this.requerimientoDestinatario.set(valores['requerimientoDestinatario']);
+    }
+    if (valores['causaRaiz']) this.causaRaiz.set(valores['causaRaiz']);
+    if (valores['medidaPreventiva']) {
+      this.medidaPreventiva.set(valores['medidaPreventiva']);
+    }
+    if (valores['riesgoRecurrencia']) {
+      const riesgo = riesgoRecurrenciaDe(valores['riesgoRecurrencia']);
+      if (riesgo) this.riesgoRecurrencia.set(riesgo);
+    }
+    if (valores['proximaRevisionRecurrencia']) {
+      this.proximaRevisionRecurrencia.set(valores['proximaRevisionRecurrencia']);
+    }
+    if (valores['resultadosIntangibles']) {
+      this.resultadosIntangibles.set(valores['resultadosIntangibles']);
+    }
+    if (valores['evidenciaRecepcionSocial']) {
+      this.evidenciaRecepcionSocial.set(valores['evidenciaRecepcionSocial']);
+    }
+    if (valores['expectativaConfianza']) {
+      const expectativa = expectativaConfianzaDe(valores['expectativaConfianza']);
+      if (expectativa) this.expectativaConfianza.set(expectativa);
+    }
+    if (valores['percepcionActores']) {
+      const percepcion = percepcionActoresDe(valores['percepcionActores']);
+      if (percepcion) this.percepcionActores.set(percepcion);
+    }
+    if (valores['legitimidadTerritorial']) {
+      this.legitimidadTerritorial.set(valores['legitimidadTerritorial']);
+    }
+    if (valores['percepcionActoresNota']) {
+      this.percepcionActoresNota.set(valores['percepcionActoresNota']);
+    }
     this.iaExtraccionId.set(evento.extraccionId);
     this.iaCamposAprobados.set(evento.camposAprobados);
+  }
+
+  agregarNotaIa(texto: string): void {
+    const nota = texto.trim();
+    if (!nota) return;
+    this.descripcionInicial.update((actual) =>
+      [actual, nota].filter((parte) => parte.trim().length > 0).join('\n'),
+    );
+  }
+
+  mapearCampoIa(evento: { campo: string; texto: string }): void {
+    const texto = evento.texto.trim();
+    if (!texto) return;
+    switch (evento.campo) {
+      case 'accion_compromiso':
+        this.accion.set(texto);
+        return;
+      case 'titulo':
+        this.titulo.set(texto);
+        return;
+      case 'descripcion_inicial':
+        this.descripcionInicial.set(texto);
+        return;
+      case 'tipo_compromiso':
+        this.tipo.set(texto);
+        return;
+      case 'cadencia_meses': {
+        const meses = Number(texto);
+        if (Number.isFinite(meses)) this.cadenciaMeses.set(Math.trunc(meses));
+        else this.agregarNotaIa(texto);
+        return;
+      }
+      case 'cadencia_dias': {
+        const dias = Number(texto);
+        if (Number.isFinite(dias)) this.cadenciaDias.set(Math.trunc(dias));
+        else this.agregarNotaIa(texto);
+        return;
+      }
+      case 'unidad_responsable_texto': {
+        const buscado = texto.toLowerCase();
+        const unidad = this.unidades().find(
+          (opcion) =>
+            opcion.valor.toLowerCase() === buscado ||
+            opcion.etiqueta.toLowerCase() === buscado ||
+            opcion.etiqueta.toLowerCase().includes(buscado),
+        );
+        if (unidad) this.unidad.set(unidad.valor);
+        else this.agregarNotaIa(texto);
+        return;
+      }
+      case 'mesa_texto': {
+        const buscado = texto.toLowerCase();
+        const mesa = this.mesas().find(
+          (opcion) =>
+            opcion.codigo.toLowerCase() === buscado ||
+            opcion.titulo.toLowerCase() === buscado ||
+            opcion.titulo.toLowerCase().includes(buscado) ||
+            buscado.includes(opcion.codigo.toLowerCase()),
+        );
+        if (mesa) this.mesaId.set(mesa.id);
+        else this.agregarNotaIa(texto);
+        return;
+      }
+      case 'clima_social': {
+        const clima = climaSocialDe(texto);
+        if (clima) this.climaSocial.set(clima);
+        else this.agregarNotaIa(texto);
+        return;
+      }
+      case 'madurez_probatoria': {
+        const madurez = madurezProbatoriaDe(texto);
+        if (madurez) this.madurezProbatoria.set(madurez);
+        else this.agregarNotaIa(texto);
+        return;
+      }
+      case 'fuente_tipo': {
+        const fuente = fuenteTipoDe(texto);
+        if (fuente) this.fuenteTipo.set(fuente);
+        else this.agregarNotaIa(texto);
+        return;
+      }
+      case 'fuente_actualizacion':
+        this.fuenteActualizacion.set(texto);
+        return;
+      case 'estado_seguimiento': {
+        const estado = estadoSeguimientoDe(texto);
+        if (estado) this.estadoSeguimiento.set(estado);
+        else this.agregarNotaIa(texto);
+        return;
+      }
+      case 'respaldo_directivo': {
+        const respaldo = respaldoDirectivoDe(texto);
+        if (respaldo) this.respaldoDirectivo.set(respaldo);
+        else this.agregarNotaIa(texto);
+        return;
+      }
+      case 'riesgo_recurrencia': {
+        const riesgo = riesgoRecurrenciaDe(texto);
+        if (riesgo) this.riesgoRecurrencia.set(riesgo);
+        else this.agregarNotaIa(texto);
+        return;
+      }
+      case 'expectativa_confianza': {
+        const expectativa = expectativaConfianzaDe(texto);
+        if (expectativa) this.expectativaConfianza.set(expectativa);
+        else this.agregarNotaIa(texto);
+        return;
+      }
+      case 'percepcion_actores': {
+        const percepcion = percepcionActoresDe(texto);
+        if (percepcion) this.percepcionActores.set(percepcion);
+        else this.agregarNotaIa(texto);
+        return;
+      }
+      case 'legitimidad_territorial':
+        this.legitimidadTerritorial.set(texto);
+        return;
+      case 'causa_raiz':
+        this.causaRaiz.set(texto);
+        return;
+      case 'medida_preventiva':
+        this.medidaPreventiva.set(texto);
+        return;
+      case 'resultados_intangibles':
+        this.resultadosIntangibles.set(texto);
+        return;
+      case 'evidencia_recepcion_social':
+        this.evidenciaRecepcionSocial.set(texto);
+        return;
+      case 'requerimiento_oficio':
+        this.requerimientoOficio.set(texto);
+        return;
+      case 'requerimiento_fecha':
+        this.requerimientoFecha.set(texto);
+        return;
+      case 'requerimiento_destinatario':
+        this.requerimientoDestinatario.set(texto);
+        return;
+      case 'proxima_revision_recurrencia':
+        this.proximaRevisionRecurrencia.set(texto);
+        return;
+      case 'percepcion_actores_nota':
+        this.percepcionActoresNota.set(texto);
+        return;
+      default:
+        this.agregarNotaIa(texto);
+    }
   }
 
   valorDe(evento: Event): string {

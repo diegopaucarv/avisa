@@ -21,6 +21,7 @@
       @case ('compromiso') {
         <app-compromiso-panel
           [compromiso]="null"
+          [borradorIa]="borradorIa()"
           (cerrado)="volver()"
           (creado)="alGuardar()"
         />
@@ -31,6 +32,7 @@
           [alerta]="null"
           [puedeModificar]="true"
           [casoInicial]="caso() ?? ''"
+          [casos]="casosAlerta()"
           [borradorInicial]="borradorAlerta()"
           [guardando]="guardando()"
           [errorGuardado]="errorGuardado()"

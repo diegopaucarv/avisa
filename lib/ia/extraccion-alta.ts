@@ -29,6 +29,14 @@ import {
   type PropuestaCampoIa,
 } from "./extraccion-actualizacion.ts";
 import type { EntornoIa } from "./proveedor.ts";
+import {
+  calcularFaltantes,
+  compromisoVacio,
+  extraerCompromisosDocumentoIa,
+  mapearPropuestasCampo,
+  type CampoFaltante,
+  type CampoNoParseado,
+} from "./extraccion-compromisos.ts";
 
 export type EntradaExtraccionAlta = {
   clase: ClaseCompromiso;
@@ -48,6 +56,16 @@ export type ResultadoExtraccionAlta = {
   modelo: string;
   versionModelo: string | null;
   generadoEn: string;
+  /** Campos faltantes con nivel HITL (bloqueante/recomendado/opcional). */
+  faltantes?: CampoFaltante[];
+  /** Datos del documento que no cupieron en el esquema. */
+  camposNoParseados?: CampoNoParseado[];
+  /** Advertencias del documento (p. ej. páginas sin texto). */
+  advertencias?: string[];
+  /** Campos que el LLM dedujo en lugar de leer. */
+  camposInferidos?: string[];
+  origen?: string;
+  confianza?: ConfianzaIa;
 };
 
 const CAMPOS_ALTA: Record<ClaseCompromiso, ReadonlySet<string>> = {
@@ -207,9 +225,67 @@ export async function extraerAltaIa(
     usarIa?: boolean;
     env?: EntornoIa;
     ahora?: Date;
+    fetchImpl?: typeof fetch;
+    maxTokens?: number;
+    proveedorOrden?: string | null;
+    reasoningEffort?: string | null;
   } = {},
 ): Promise<ResultadoExtraccionAlta> {
   const politica = politicaFuente(entrada.clase);
+
+  // 0 · Camino LLM con structured output (si hay proveedor configurado).
+  if (opciones.usarIa !== false && entrada.fuentes.length > 0) {
+    const texto = entrada.fuentes
+      .map((fuente) => `### ${fuente.titulo}\n${fuente.texto}`)
+      .join("\n\n");
+    const documento = {
+      titulo: entrada.fuentes[0]?.titulo ?? "Documento",
+      texto,
+      fecha: entrada.fuentes[0]?.fecha ?? null,
+      documentoId: entrada.fuentes[0]?.documentoId ?? null,
+    };
+    const llm = await extraerCompromisosDocumentoIa(
+      {
+        clase: entrada.clase,
+        instruccion: entrada.instruccion ?? null,
+        documento,
+      },
+      {
+        usarIa: true,
+        env: opciones.env,
+        ahora: opciones.ahora,
+        fetchImpl: opciones.fetchImpl,
+        maxTokens: opciones.maxTokens,
+        proveedorOrden: opciones.proveedorOrden,
+        reasoningEffort: opciones.reasoningEffort,
+      },
+    );
+    if (llm && llm.propuestas.length > 0) {
+      const propuestas = mapearPropuestasCampo(llm, entrada.clase);
+      const primera = llm.propuestas[0];
+      if (primera) {
+        // El alta individual tiene una clase fija elegida por el usuario.
+        primera.compromiso.clase = entrada.clase;
+        primera.faltantes = calcularFaltantes(primera.compromiso);
+      }
+      return {
+        clase: entrada.clase,
+        politicaFuente: politica,
+        propuestas,
+        fuentes: dedupeCitas(propuestas.flatMap((p) => p.citas)),
+        modelo: llm.modelo,
+        versionModelo: llm.versionModelo,
+        generadoEn: llm.generadoEn,
+        faltantes: primera?.faltantes ?? [],
+        camposNoParseados: llm.camposNoParseados,
+        advertencias: llm.advertencias,
+        camposInferidos: primera?.camposInferidos ?? [],
+        origen: primera?.origen,
+        confianza: primera?.confianza,
+      };
+    }
+  }
+
   const base = await extraerActualizacionIa(
     {
       clase: entrada.clase,
@@ -315,6 +391,52 @@ export async function extraerAltaIa(
   }
 
   const fuentes = dedupeCitas(propuestas.flatMap((propuesta) => propuesta.citas));
+  const compromiso = compromisoVacio(entrada.clase);
+  for (const propuesta of propuestas) {
+    const valor = propuesta.valorPropuesto;
+    if (!valor) continue;
+    switch (propuesta.campo) {
+      case "accion":
+        compromiso.accion_compromiso = valor;
+        break;
+      case "titulo":
+        compromiso.titulo = valor;
+        break;
+      case "descripcionInicial":
+        compromiso.descripcion_inicial = valor;
+        break;
+      case "cadenciaMeses": {
+        const n = Number(valor);
+        if (Number.isFinite(n)) compromiso.cadencia_meses = Math.trunc(n);
+        break;
+      }
+      case "cadenciaDias": {
+        const n = Number(valor);
+        if (Number.isFinite(n)) compromiso.cadencia_dias = Math.trunc(n);
+        break;
+      }
+      case "unidad":
+        compromiso.unidad_responsable_texto = valor;
+        break;
+      case "mesa":
+        compromiso.mesa_texto = valor;
+        break;
+      case "estadoSeguimiento":
+        compromiso.estado_seguimiento = valor;
+        break;
+      case "fuenteTipo":
+        compromiso.fuente_tipo = valor;
+        break;
+      case "climaSocial":
+        compromiso.clima_social = valor;
+        break;
+      case "madurezProbatoria":
+        compromiso.madurez_probatoria = valor;
+        break;
+      default:
+        break;
+    }
+  }
   return {
     clase: entrada.clase,
     politicaFuente: base.politicaFuente,
@@ -323,5 +445,11 @@ export async function extraerAltaIa(
     modelo: base.modelo,
     versionModelo: base.versionModelo,
     generadoEn: base.generadoEn,
+    faltantes: calcularFaltantes(compromiso),
+    camposNoParseados: [],
+    advertencias: [],
+    camposInferidos: [],
+    origen: "determinista",
+    confianza: "media",
   };
 }
