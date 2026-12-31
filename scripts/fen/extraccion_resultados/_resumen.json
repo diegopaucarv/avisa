@@ -1,13 +1,133 @@
 [
   {
-    "archivo": "24SET2026 AM REUNION CON ASOC. CAMARONEROS COCACHACRA .txt",
-    "compromisos": 3,
+    "archivo": "04SET2026 RELATORIA - Relatoría de reunión con la Federación Macrosur.txt",
+    "compromisos": 9,
     "provider": "PrimaLabs",
     "usage": {
-      "prompt_tokens": 5984,
-      "completion_tokens": 2562,
-      "total_tokens": 8546,
-      "cost": 0.000551852,
+      "prompt_tokens": 30656,
+      "completion_tokens": 10085,
+      "total_tokens": 40741,
+      "cost": 0.002065198,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 30592,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.002065198,
+        "upstream_inference_prompt_cost": 0.000552448,
+        "upstream_inference_completions_cost": 0.00151275
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    },
+    "errores_validacion": [],
+    "json": "scripts/fen/extraccion_resultados/04SET2026 RELATORIA - Relatoría de reunión con la Federación Macrosur.json"
+  },
+  {
+    "archivo": "06AGO2026 RELATORIA OSPAS PUCUSANA .txt",
+    "compromisos": 10,
+    "provider": "PrimaLabs",
+    "usage": {
+      "prompt_tokens": 15340,
+      "completion_tokens": 10259,
+      "total_tokens": 25599,
+      "cost": 0.00192741,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 4096,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.00192741,
+        "upstream_inference_prompt_cost": 0.00038856,
+        "upstream_inference_completions_cost": 0.00153885
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    },
+    "errores_validacion": [],
+    "json": "scripts/fen/extraccion_resultados/06AGO2026 RELATORIA OSPAS PUCUSANA .json"
+  },
+  {
+    "archivo": "11AGO2026 RELATORIA PISCO REUNIÓN CON FIUPAP.txt",
+    "compromisos": 12,
+    "provider": "PrimaLabs",
+    "usage": {
+      "prompt_tokens": 21006,
+      "completion_tokens": 12907,
+      "total_tokens": 33913,
+      "cost": 0.002314298,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 20992,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.002314298,
+        "upstream_inference_prompt_cost": 0.000378248,
+        "upstream_inference_completions_cost": 0.00193605
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    },
+    "errores_validacion": [],
+    "json": "scripts/fen/extraccion_resultados/11AGO2026 RELATORIA PISCO REUNIÓN CON FIUPAP.json"
+  },
+  {
+    "archivo": "15AGO2026 RELATORIA PIURA.txt",
+    "compromisos": 5,
+    "provider": "PrimaLabs",
+    "usage": {
+      "prompt_tokens": 20235,
+      "completion_tokens": 7358,
+      "total_tokens": 27593,
+      "cost": 0.00146804,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 20224,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.00146804,
+        "upstream_inference_prompt_cost": 0.00036434,
+        "upstream_inference_completions_cost": 0.0011037
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    },
+    "errores_validacion": [],
+    "json": "scripts/fen/extraccion_resultados/15AGO2026 RELATORIA PIURA.json"
+  },
+  {
+    "archivo": "17SET2026 RELATORIA - Relatoría de reunión Artes Selectivas y Cerco del Sur..txt",
+    "compromisos": 5,
+    "provider": "PrimaLabs",
+    "usage": {
+      "prompt_tokens": 16422,
+      "completion_tokens": 5530,
+      "total_tokens": 21952,
+      "cost": 0.001289316,
       "is_byok": false,
       "prompt_tokens_details": {
         "cached_tokens": 0,
@@ -16,9 +136,69 @@
         "video_tokens": 0
       },
       "cost_details": {
-        "upstream_inference_cost": 0.000551852,
-        "upstream_inference_prompt_cost": 0.000167552,
-        "upstream_inference_completions_cost": 0.0003843
+        "upstream_inference_cost": 0.001289316,
+        "upstream_inference_prompt_cost": 0.000459816,
+        "upstream_inference_completions_cost": 0.0008295
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    },
+    "errores_validacion": [],
+    "json": "scripts/fen/extraccion_resultados/17SET2026 RELATORIA - Relatoría de reunión Artes Selectivas y Cerco del Sur..json"
+  },
+  {
+    "archivo": "21SET2026 RELATORIA REUNIÓN POTA PIURA.txt",
+    "compromisos": 4,
+    "provider": "PrimaLabs",
+    "usage": {
+      "prompt_tokens": 18798,
+      "completion_tokens": 4559,
+      "total_tokens": 23357,
+      "cost": 0.001169234,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 4096,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.001169234,
+        "upstream_inference_prompt_cost": 0.000485384,
+        "upstream_inference_completions_cost": 0.00068385
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    },
+    "errores_validacion": [],
+    "json": "scripts/fen/extraccion_resultados/21SET2026 RELATORIA REUNIÓN POTA PIURA.json"
+  },
+  {
+    "archivo": "24SET2026 AM REUNION CON ASOC. CAMARONEROS COCACHACRA .txt",
+    "compromisos": 3,
+    "provider": "PrimaLabs",
+    "usage": {
+      "prompt_tokens": 5984,
+      "completion_tokens": 2694,
+      "total_tokens": 8678,
+      "cost": 0.000530692,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 4096,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.000530692,
+        "upstream_inference_prompt_cost": 0.000126592,
+        "upstream_inference_completions_cost": 0.0004041
       },
       "completion_tokens_details": {
         "reasoning_tokens": 0,
@@ -28,5 +208,95 @@
     },
     "errores_validacion": [],
     "json": "scripts/fen/extraccion_resultados/24SET2026 AM REUNION CON ASOC. CAMARONEROS COCACHACRA .json"
+  },
+  {
+    "archivo": "25AGO2026 RELATORIA - Relatoría de reunión de diálogo con organizaciones de pescadores artesanales de Arequipa, Moquegua y Tacna.txt",
+    "compromisos": 12,
+    "provider": "PrimaLabs",
+    "usage": {
+      "prompt_tokens": 23527,
+      "completion_tokens": 9093,
+      "total_tokens": 32620,
+      "cost": 0.001981746,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 4096,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.001981746,
+        "upstream_inference_prompt_cost": 0.000617796,
+        "upstream_inference_completions_cost": 0.00136395
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    },
+    "errores_validacion": [],
+    "json": "scripts/fen/extraccion_resultados/25AGO2026 RELATORIA - Relatoría de reunión de diálogo con organizaciones de pescadores artesanales de Arequipa, Moquegua y Tacna.json"
+  },
+  {
+    "archivo": "25SET2026 SISTEMATIZACIÓN HUMBOLDT II.txt",
+    "compromisos": 18,
+    "provider": "PrimaLabs",
+    "usage": {
+      "prompt_tokens": 24480,
+      "completion_tokens": 14258,
+      "total_tokens": 38738,
+      "cost": 0.00278318,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 4096,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.00278318,
+        "upstream_inference_prompt_cost": 0.00064448,
+        "upstream_inference_completions_cost": 0.0021387
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    },
+    "errores_validacion": [],
+    "json": "scripts/fen/extraccion_resultados/25SET2026 SISTEMATIZACIÓN HUMBOLDT II.json"
+  },
+  {
+    "archivo": "26AGO2026 RELATORIA - Relatoría de reunión de diálogo con la Federación Defensores de la Macrosur.txt",
+    "compromisos": 11,
+    "provider": "PrimaLabs",
+    "usage": {
+      "prompt_tokens": 14309,
+      "completion_tokens": 10904,
+      "total_tokens": 25213,
+      "cost": 0.001894172,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 14208,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.001894172,
+        "upstream_inference_prompt_cost": 0.000258572,
+        "upstream_inference_completions_cost": 0.0016356
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    },
+    "errores_validacion": [],
+    "json": "scripts/fen/extraccion_resultados/26AGO2026 RELATORIA - Relatoría de reunión de diálogo con la Federación Defensores de la Macrosur.json"
   }
 ]

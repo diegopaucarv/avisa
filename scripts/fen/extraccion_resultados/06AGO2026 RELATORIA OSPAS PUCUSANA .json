@@ -1,0 +1,1750 @@
+{
+  "archivo": "06AGO2026 RELATORIA OSPAS PUCUSANA .pdf",
+  "txt": "scripts/fen/relatorias_txt/06AGO2026 RELATORIA OSPAS PUCUSANA .txt",
+  "fecha_documento": "2026-08-06",
+  "documento": {
+    "titulo": "Relatoría - Mesa de trabajo con el sector pesquero artesanal de Pucusana",
+    "fecha_reunion": "2026-08-06",
+    "tipo_documento": "relatoria",
+    "lugar": "Local de la Asociación de Pescadores de Pucusana, distrito de Pucusana (Lima)",
+    "organizaciones_mencionadas": [
+      "Ministerio de la Producción (PRODUCE)",
+      "FONDEPES",
+      "IMARPE",
+      "Municipalidad Distrital de Pucusana",
+      "Gremio de Pescadores de Pucusana",
+      "ASPAARTPUC",
+      "OSPA",
+      "DGSFS-PA",
+      "DGPA",
+      "OAIPCS",
+      "Capitanía de Puerto de Pucusana",
+      "SBN",
+      "PROINVERSIÓN",
+      "Embajada de los Estados Unidos"
+    ],
+    "autoridades_mencionadas": [
+      "Juan Carlos Requejo Alemán - Ministro de la Producción",
+      "Jesús Eloy Barrientos - Viceministro de Pesca y Acuicultura",
+      "Juan José Cuya Espinoza - Alcalde Distrital de Pucusana",
+      "Alberto Díaz Alfaro - Director General DGPA",
+      "José Montalva de Falla - Jefe Nacional FONDEPES",
+      "Edith Bautista León - Directora OAIPCS",
+      "Jeremy Arias - Teniente Segundo Capitanía de Puerto de Pucusana",
+      "Erko Ruiz - Presidente del Gremio de Pescadores de Pucusana"
+    ]
+  },
+  "compromisos": [
+    {
+      "clase": "compromiso",
+      "accion_compromiso": "Encargar a FONDEPES la elaboración del expediente técnico del proyecto de modernización del Desembarcadero Pesquero Artesanal de Pucusana, evaluando su financiamiento con recursos del Estado o mediante la modalidad de obras por impuestos.",
+      "titulo": "Expediente técnico del proyecto de modernización del DPA de Pucusana",
+      "descripcion_inicial": "El Ministro informó que encargó al jefe nacional de FONDEPES la generación del expediente técnico del proyecto, evaluando su financiamiento con recursos del Estado u obras por impuestos.",
+      "fecha_inicio": "2026-08-06",
+      "fecha_vencimiento": null,
+      "tipo_compromiso": "Proyectos e intervenciones",
+      "cadencia_meses": null,
+      "cadencia_dias": null,
+      "nivel_gobierno": "Nacional",
+      "estado_seguimiento": "sin_informacion",
+      "clasificacion_alcance": "progresivo_parcial",
+      "formal_verbal": "formal",
+      "madurez_probatoria": "verbal",
+      "clima_social": "alineado",
+      "fuente_tipo": "relatoria",
+      "respaldo_directivo": "alta_direccion",
+      "riesgo_recurrencia": "medio",
+      "expectativa_confianza": "alta",
+      "percepcion_actores": "favorable",
+      "legitimidad_territorial": "alta",
+      "atiende_brecha_genero": false,
+      "asumido_ministro": true,
+      "priorizado": true,
+      "clima_social_nota": "El gremio solicitó la ejecución del proyecto de modernización integral del DPA; el Ministro lo planteó como objetivo de gestión.",
+      "fuente_actualizacion": null,
+      "causa_raiz": "Déficit de infraestructura y limitaciones de gestión del DPA.",
+      "medida_preventiva": null,
+      "resultados_intangibles": null,
+      "evidencia_recepcion_social": null,
+      "percepcion_actores_nota": null,
+      "punto_focal_texto": null,
+      "requerimiento_oficio": null,
+      "requerimiento_fecha": null,
+      "requerimiento_destinatario": null,
+      "proxima_revision_recurrencia": null,
+      "evidencia_cumplimiento_uri": null,
+      "criterios_smart": {
+        "especifico": "Elaboración del expediente técnico del proyecto de modernización del DPA de Pucusana.",
+        "medible": null,
+        "alcanzable": null,
+        "relevante": "Mejora de la infraestructura del principal desembarcadero artesanal del país.",
+        "temporal": null
+      },
+      "unidad_responsable_texto": "FONDEPES",
+      "caso_texto": null,
+      "reunion_texto": "Mesa de trabajo con el sector pesquero artesanal de Pucusana",
+      "mesa_texto": "Mesa de trabajo",
+      "documento_fuente_texto": "06AGO2026 RELATORIA OSPAS PUCUSANA .pdf",
+      "cita": "C1 Encargar a FONDEPES la elaboración del expediente técnico del proyecto de modernización del Desembarcadero Pesquero Artesanal de Pucusana, evaluando su financiamiento con recursos del Estado o mediante la modalidad de obras por impuestos.",
+      "confianza": "alta",
+      "notas": "Compromiso de la tabla IV. COMPROMISOS y de la sección VI.2.",
+      "faltantes": [
+        {
+          "campo": "caso_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": null
+        },
+        {
+          "campo": "unidad_responsable_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": "FONDEPES"
+        },
+        {
+          "campo": "cadencia_meses",
+          "nivel": "bloqueante",
+          "motivo": "Campo obligatorio no encontrado en el documento",
+          "sugerencia": null
+        },
+        {
+          "campo": "fuente_actualizacion",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "fecha_vencimiento",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "medida_preventiva",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "resultados_intangibles",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_recepcion_social",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "percepcion_actores_nota",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "punto_focal_texto",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_oficio",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_fecha",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_destinatario",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "proxima_revision_recurrencia",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_cumplimiento_uri",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        }
+      ],
+      "solo_usuario": [
+        "unidad_responsable_id",
+        "caso_id",
+        "reunion_id",
+        "mesa_id",
+        "documento_origen_id",
+        "alcance_id",
+        "tematica_id",
+        "demanda_id",
+        "punto_focal_usuario_id",
+        "documento_fuente_id",
+        "estado_seguimiento_id"
+      ]
+    },
+    {
+      "clase": "compromiso",
+      "accion_compromiso": "Iniciar en un plazo de veinticinco días los servicios de remodelación del DPA de Pucusana, incluido el trabajo del sistema eléctrico, con un periodo de ejecución estimado de sesenta días.",
+      "titulo": "Inicio de la remodelación del DPA de Pucusana",
+      "descripcion_inicial": "El Jefe Nacional de FONDEPES informó que los servicios de remodelación del desembarcadero, incluido el trabajo eléctrico, deben iniciarse en los próximos veinticinco días, con un periodo de ejecución de sesenta días.",
+      "fecha_inicio": "2026-09-01",
+      "fecha_vencimiento": null,
+      "tipo_compromiso": "Proyectos e intervenciones",
+      "cadencia_meses": null,
+      "cadencia_dias": null,
+      "nivel_gobierno": "Nacional",
+      "estado_seguimiento": "sin_informacion",
+      "clasificacion_alcance": "progresivo_parcial",
+      "formal_verbal": "formal",
+      "madurez_probatoria": "verbal",
+      "clima_social": "alineado",
+      "fuente_tipo": "relatoria",
+      "respaldo_directivo": "alta_direccion",
+      "riesgo_recurrencia": "medio",
+      "expectativa_confianza": "alta",
+      "percepcion_actores": "favorable",
+      "legitimidad_territorial": "alta",
+      "atiende_brecha_genero": false,
+      "asumido_ministro": false,
+      "priorizado": true,
+      "clima_social_nota": "El gremio detalló el deterioro del sistema eléctrico instalado en 2008 y los incendios por sobrecalentamiento.",
+      "fuente_actualizacion": null,
+      "causa_raiz": "Deterioro de la losa, techo y sistema eléctrico del DPA.",
+      "medida_preventiva": null,
+      "resultados_intangibles": null,
+      "evidencia_recepcion_social": null,
+      "percepcion_actores_nota": null,
+      "punto_focal_texto": null,
+      "requerimiento_oficio": null,
+      "requerimiento_fecha": null,
+      "requerimiento_destinatario": null,
+      "proxima_revision_recurrencia": null,
+      "evidencia_cumplimiento_uri": null,
+      "criterios_smart": {
+        "especifico": "Inicio de los servicios de remodelación del DPA, incluido el sistema eléctrico.",
+        "medible": "Plazo de inicio de 25 días y ejecución estimada de 60 días calendario.",
+        "alcanzable": null,
+        "relevante": "Mejora de las condiciones sanitarias y operativas del DPA.",
+        "temporal": "Inicio el 01-SET (2026); ejecución de 60 días calendario desde el inicio."
+      },
+      "unidad_responsable_texto": "FONDEPES",
+      "caso_texto": null,
+      "reunion_texto": "Mesa de trabajo con el sector pesquero artesanal de Pucusana",
+      "mesa_texto": "Mesa de trabajo",
+      "documento_fuente_texto": "06AGO2026 RELATORIA OSPAS PUCUSANA .pdf",
+      "cita": "C2 Iniciar en un plazo de veinticinco días los servicios de remodelación del DPA de Pucusana, incluido el trabajo del sistema eléctrico, con un periodo de ejecución estimado de sesenta días. INICIO: 01-SET; EJECUCIÓN: 60 días calendario desde inicio.",
+      "confianza": "alta",
+      "notas": "La tabla fija INICIO: 01-SET (se asume 2026-09-01, año de la reunión). El plazo de ejecución de 60 días no se registra como fecha de vencimiento por ser un periodo estimado.",
+      "faltantes": [
+        {
+          "campo": "caso_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": null
+        },
+        {
+          "campo": "unidad_responsable_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": "FONDEPES"
+        },
+        {
+          "campo": "cadencia_meses",
+          "nivel": "bloqueante",
+          "motivo": "Campo obligatorio no encontrado en el documento",
+          "sugerencia": null
+        },
+        {
+          "campo": "fuente_actualizacion",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "fecha_vencimiento",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "medida_preventiva",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "resultados_intangibles",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_recepcion_social",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "percepcion_actores_nota",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "punto_focal_texto",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_oficio",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_fecha",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_destinatario",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "proxima_revision_recurrencia",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_cumplimiento_uri",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        }
+      ],
+      "solo_usuario": [
+        "unidad_responsable_id",
+        "caso_id",
+        "reunion_id",
+        "mesa_id",
+        "documento_origen_id",
+        "alcance_id",
+        "tematica_id",
+        "demanda_id",
+        "punto_focal_usuario_id",
+        "documento_fuente_id",
+        "estado_seguimiento_id"
+      ]
+    },
+    {
+      "clase": "compromiso",
+      "accion_compromiso": "Impulsar la ampliación de la plataforma de descarga del DPA de Pucusana en un cincuenta por ciento, para pasar de cuatro a seis posiciones de descarga.",
+      "titulo": "Ampliación de la plataforma de descarga del DPA de Pucusana",
+      "descripcion_inicial": "El Viceministro confirmó el respaldo a la ampliación del cincuenta por ciento de la plataforma de descarga como medida inmediata de mejora de las condiciones sanitarias y de la capacidad de recepción.",
+      "fecha_inicio": "2026-08-06",
+      "fecha_vencimiento": null,
+      "tipo_compromiso": "Proyectos e intervenciones",
+      "cadencia_meses": null,
+      "cadencia_dias": null,
+      "nivel_gobierno": "Nacional",
+      "estado_seguimiento": "sin_informacion",
+      "clasificacion_alcance": "progresivo_parcial",
+      "formal_verbal": "formal",
+      "madurez_probatoria": "verbal",
+      "clima_social": "alineado",
+      "fuente_tipo": "relatoria",
+      "respaldo_directivo": "alta_direccion",
+      "riesgo_recurrencia": "medio",
+      "expectativa_confianza": "alta",
+      "percepcion_actores": "favorable",
+      "legitimidad_territorial": "alta",
+      "atiende_brecha_genero": false,
+      "asumido_ministro": false,
+      "priorizado": true,
+      "clima_social_nota": "El gremio presentó el expediente de adecuación de la plataforma de descarga para pasar de cuatro a seis embarcaciones simultáneas.",
+      "fuente_actualizacion": null,
+      "causa_raiz": "Capacidad limitada de descarga y colas de espera en el DPA.",
+      "medida_preventiva": null,
+      "resultados_intangibles": null,
+      "evidencia_recepcion_social": null,
+      "percepcion_actores_nota": null,
+      "punto_focal_texto": null,
+      "requerimiento_oficio": null,
+      "requerimiento_fecha": null,
+      "requerimiento_destinatario": null,
+      "proxima_revision_recurrencia": null,
+      "evidencia_cumplimiento_uri": null,
+      "criterios_smart": {
+        "especifico": "Ampliación de la plataforma de descarga en 50% (de 4 a 6 posiciones).",
+        "medible": "De cuatro a seis posiciones de descarga.",
+        "alcanzable": null,
+        "relevante": "Reduce colas de espera, tiempo de permanencia del producto y fricción con vecinos.",
+        "temporal": null
+      },
+      "unidad_responsable_texto": "PRODUCE",
+      "caso_texto": null,
+      "reunion_texto": "Mesa de trabajo con el sector pesquero artesanal de Pucusana",
+      "mesa_texto": "Mesa de trabajo",
+      "documento_fuente_texto": "06AGO2026 RELATORIA OSPAS PUCUSANA .pdf",
+      "cita": "C3 Impulsar la ampliación de la plataforma de descarga del DPA de Pucusana en un cincuenta por ciento, para pasar de cuatro a seis posiciones de descarga.",
+      "confianza": "alta",
+      "notas": null,
+      "faltantes": [
+        {
+          "campo": "caso_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": null
+        },
+        {
+          "campo": "unidad_responsable_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": "PRODUCE"
+        },
+        {
+          "campo": "cadencia_meses",
+          "nivel": "bloqueante",
+          "motivo": "Campo obligatorio no encontrado en el documento",
+          "sugerencia": null
+        },
+        {
+          "campo": "fuente_actualizacion",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "fecha_vencimiento",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "medida_preventiva",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "resultados_intangibles",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_recepcion_social",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "percepcion_actores_nota",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "punto_focal_texto",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_oficio",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_fecha",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_destinatario",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "proxima_revision_recurrencia",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_cumplimiento_uri",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        }
+      ],
+      "solo_usuario": [
+        "unidad_responsable_id",
+        "caso_id",
+        "reunion_id",
+        "mesa_id",
+        "documento_origen_id",
+        "alcance_id",
+        "tematica_id",
+        "demanda_id",
+        "punto_focal_usuario_id",
+        "documento_fuente_id",
+        "estado_seguimiento_id"
+      ]
+    },
+    {
+      "clase": "compromiso",
+      "accion_compromiso": "Emitir, en coordinación con IMARPE, medidas de ordenamiento para el aprovechamiento de la pesca de oportunidad, con alcance nacional a partir del día martes y aplicación en Pucusana a partir del día jueves.",
+      "titulo": "Medidas de ordenamiento para la pesca de oportunidad",
+      "descripcion_inicial": "El Viceministro anunció que PRODUCE trabaja con IMARPE la emisión, en la semana siguiente, de medidas de ordenamiento para aprovechar la pesca de oportunidad, con alcance nacional a partir del martes y aplicación en Pucusana a partir del jueves.",
+      "fecha_inicio": "2026-08-06",
+      "fecha_vencimiento": "2026-08-11",
+      "tipo_compromiso": "Regulación y normativa",
+      "cadencia_meses": null,
+      "cadencia_dias": null,
+      "nivel_gobierno": "Nacional",
+      "estado_seguimiento": "sin_informacion",
+      "clasificacion_alcance": "progresivo_parcial",
+      "formal_verbal": "formal",
+      "madurez_probatoria": "verbal",
+      "clima_social": "tension_latente",
+      "fuente_tipo": "relatoria",
+      "respaldo_directivo": "alta_direccion",
+      "riesgo_recurrencia": "alto",
+      "expectativa_confianza": "media",
+      "percepcion_actores": "favorable",
+      "legitimidad_territorial": "alta",
+      "atiende_brecha_genero": false,
+      "asumido_ministro": true,
+      "priorizado": true,
+      "clima_social_nota": "La relatoría advierte que el incumplimiento o la ambigüedad respecto de qué recursos comprenden generaría un escalamiento inmediato.",
+      "fuente_actualizacion": null,
+      "causa_raiz": "Restricciones normativas y paralización de la actividad extractiva.",
+      "medida_preventiva": "Comunicar formalmente al gremio el contenido, alcance y limitaciones de las medidas apenas sean emitidas, precisando si comprenden o no el recurso sardina.",
+      "resultados_intangibles": null,
+      "evidencia_recepcion_social": null,
+      "percepcion_actores_nota": null,
+      "punto_focal_texto": null,
+      "requerimiento_oficio": null,
+      "requerimiento_fecha": null,
+      "requerimiento_destinatario": null,
+      "proxima_revision_recurrencia": null,
+      "evidencia_cumplimiento_uri": null,
+      "criterios_smart": {
+        "especifico": "Emisión de medidas de ordenamiento para la pesca de oportunidad en coordinación con IMARPE.",
+        "medible": null,
+        "alcanzable": null,
+        "relevante": "Habilita el aprovechamiento de recursos de oportunidad ante el Fenómeno El Niño.",
+        "temporal": "Fecha límite 11AGO2026; alcance nacional desde el martes y aplicación en Pucusana desde el jueves."
+      },
+      "unidad_responsable_texto": "PRODUCE",
+      "caso_texto": null,
+      "reunion_texto": "Mesa de trabajo con el sector pesquero artesanal de Pucusana",
+      "mesa_texto": "Mesa de trabajo",
+      "documento_fuente_texto": "06AGO2026 RELATORIA OSPAS PUCUSANA .pdf",
+      "cita": "C4 Emitir, en coordinación con IMARPE, medidas de ordenamiento para el aprovechamiento de la pesca de oportunidad, con alcance nacional a partir del día martes y aplicación en Pucusana a partir del día jueves. Plazo: 11AGO2026.",
+      "confianza": "alta",
+      "notas": "La fecha 11AGO2026 se interpreta como 2026-08-11. El documento no precisa qué recursos comprende; la recomendación pide precisar si incluye la sardina.",
+      "faltantes": [
+        {
+          "campo": "caso_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": null
+        },
+        {
+          "campo": "unidad_responsable_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": "PRODUCE"
+        },
+        {
+          "campo": "cadencia_meses",
+          "nivel": "bloqueante",
+          "motivo": "Campo obligatorio no encontrado en el documento",
+          "sugerencia": null
+        },
+        {
+          "campo": "fuente_actualizacion",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "resultados_intangibles",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_recepcion_social",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "percepcion_actores_nota",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "punto_focal_texto",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_oficio",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_fecha",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_destinatario",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "proxima_revision_recurrencia",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_cumplimiento_uri",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        }
+      ],
+      "solo_usuario": [
+        "unidad_responsable_id",
+        "caso_id",
+        "reunion_id",
+        "mesa_id",
+        "documento_origen_id",
+        "alcance_id",
+        "tematica_id",
+        "demanda_id",
+        "punto_focal_usuario_id",
+        "documento_fuente_id",
+        "estado_seguimiento_id"
+      ]
+    },
+    {
+      "clase": "compromiso",
+      "accion_compromiso": "Evaluar con IMARPE el adelanto de la fecha de inicio de la temporada de pesca del perico, actualmente programada para el 1 de octubre.",
+      "titulo": "Evaluación del adelanto de la temporada de pesca del perico",
+      "descripcion_inicial": "El Viceministro informó que se evaluaría el mejor momento para adelantar la fecha de inicio de la temporada del perico.",
+      "fecha_inicio": "2026-08-06",
+      "fecha_vencimiento": null,
+      "tipo_compromiso": "Regulación y normativa",
+      "cadencia_meses": null,
+      "cadencia_dias": null,
+      "nivel_gobierno": "Nacional",
+      "estado_seguimiento": "sin_informacion",
+      "clasificacion_alcance": "condicionado",
+      "formal_verbal": "formal",
+      "madurez_probatoria": "verbal",
+      "clima_social": "tension_latente",
+      "fuente_tipo": "relatoria",
+      "respaldo_directivo": "alta_direccion",
+      "riesgo_recurrencia": "medio",
+      "expectativa_confianza": "media",
+      "percepcion_actores": "favorable",
+      "legitimidad_territorial": "alta",
+      "atiende_brecha_genero": false,
+      "asumido_ministro": false,
+      "priorizado": false,
+      "clima_social_nota": "Los representantes de OSPA solicitaron adelantar la temporada del perico, advirtiendo que los pescadores ya observan el recurso.",
+      "fuente_actualizacion": null,
+      "causa_raiz": "Calendario fijo de la temporada de perico y migración acelerada del recurso.",
+      "medida_preventiva": null,
+      "resultados_intangibles": null,
+      "evidencia_recepcion_social": null,
+      "percepcion_actores_nota": null,
+      "punto_focal_texto": null,
+      "requerimiento_oficio": null,
+      "requerimiento_fecha": null,
+      "requerimiento_destinatario": null,
+      "proxima_revision_recurrencia": null,
+      "evidencia_cumplimiento_uri": null,
+      "criterios_smart": {
+        "especifico": "Evaluación con IMARPE del adelanto de la temporada de pesca del perico.",
+        "medible": null,
+        "alcanzable": null,
+        "relevante": "Permite aprovechar el recurso presente ante el calentamiento del mar.",
+        "temporal": "La temporada está programada para el 1 de octubre."
+      },
+      "unidad_responsable_texto": "PRODUCE",
+      "caso_texto": null,
+      "reunion_texto": "Mesa de trabajo con el sector pesquero artesanal de Pucusana",
+      "mesa_texto": "Mesa de trabajo",
+      "documento_fuente_texto": "06AGO2026 RELATORIA OSPAS PUCUSANA .pdf",
+      "cita": "C5 Evaluar con IMARPE el adelanto de la fecha de inicio de la temporada de pesca del perico, actualmente programada para el 1 de octubre.",
+      "confianza": "alta",
+      "notas": "Compromiso de evaluación, no de adelanto efectivo.",
+      "faltantes": [
+        {
+          "campo": "caso_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": null
+        },
+        {
+          "campo": "unidad_responsable_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": "PRODUCE"
+        },
+        {
+          "campo": "cadencia_meses",
+          "nivel": "bloqueante",
+          "motivo": "Campo obligatorio no encontrado en el documento",
+          "sugerencia": null
+        },
+        {
+          "campo": "fuente_actualizacion",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "fecha_vencimiento",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "medida_preventiva",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "resultados_intangibles",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_recepcion_social",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "percepcion_actores_nota",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "punto_focal_texto",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_oficio",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_fecha",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_destinatario",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "proxima_revision_recurrencia",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_cumplimiento_uri",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        }
+      ],
+      "solo_usuario": [
+        "unidad_responsable_id",
+        "caso_id",
+        "reunion_id",
+        "mesa_id",
+        "documento_origen_id",
+        "alcance_id",
+        "tematica_id",
+        "demanda_id",
+        "punto_focal_usuario_id",
+        "documento_fuente_id",
+        "estado_seguimiento_id"
+      ]
+    },
+    {
+      "clase": "compromiso",
+      "accion_compromiso": "Aplicar una fiscalización estratégica y justa durante la vigencia de las medidas extraordinarias adoptadas por la coyuntura del Fenómeno El Niño.",
+      "titulo": "Fiscalización estratégica y justa durante las medidas extraordinarias",
+      "descripcion_inicial": "El Ministro sostuvo que una situación extraordinaria exige medidas extraordinarias y planteó una fiscalización estratégica, señalando como objetivo que Pucusana sea reconocido como el desembarcadero que respeta las reglas de juego.",
+      "fecha_inicio": "2026-08-06",
+      "fecha_vencimiento": null,
+      "tipo_compromiso": "Regulación y normativa",
+      "cadencia_meses": null,
+      "cadencia_dias": null,
+      "nivel_gobierno": "Nacional",
+      "estado_seguimiento": "sin_informacion",
+      "clasificacion_alcance": "entendimiento_operativo",
+      "formal_verbal": "formal",
+      "madurez_probatoria": "verbal",
+      "clima_social": "tension_latente",
+      "fuente_tipo": "relatoria",
+      "respaldo_directivo": "alta_direccion",
+      "riesgo_recurrencia": "medio",
+      "expectativa_confianza": "media",
+      "percepcion_actores": "neutra",
+      "legitimidad_territorial": "media",
+      "atiende_brecha_genero": false,
+      "asumido_ministro": true,
+      "priorizado": false,
+      "clima_social_nota": "El gremio cuestionó la escala de multas y solicitó fiscalización con criterio orientador y no punitivo.",
+      "fuente_actualizacion": null,
+      "causa_raiz": "Fiscalización punitiva y déficit de confianza institucional.",
+      "medida_preventiva": null,
+      "resultados_intangibles": null,
+      "evidencia_recepcion_social": null,
+      "percepcion_actores_nota": null,
+      "punto_focal_texto": null,
+      "requerimiento_oficio": null,
+      "requerimiento_fecha": null,
+      "requerimiento_destinatario": null,
+      "proxima_revision_recurrencia": null,
+      "evidencia_cumplimiento_uri": null,
+      "criterios_smart": {
+        "especifico": "Fiscalización estratégica y justa durante la vigencia de las medidas extraordinarias.",
+        "medible": null,
+        "alcanzable": null,
+        "relevante": "Evita sanciones desproporcionadas y promueve el respeto de las reglas de juego.",
+        "temporal": "Durante la vigencia de las medidas extraordinarias por el Fenómeno El Niño."
+      },
+      "unidad_responsable_texto": "DGSFS-PA",
+      "caso_texto": null,
+      "reunion_texto": "Mesa de trabajo con el sector pesquero artesanal de Pucusana",
+      "mesa_texto": "Mesa de trabajo",
+      "documento_fuente_texto": "06AGO2026 RELATORIA OSPAS PUCUSANA .pdf",
+      "cita": "C6 Aplicar una fiscalización estratégica y justa durante la vigencia de las medidas extraordinarias adoptadas por la coyuntura del Fenómeno El Niño. Responsable: DGSFS-PA.",
+      "confianza": "alta",
+      "notas": null,
+      "faltantes": [
+        {
+          "campo": "caso_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": null
+        },
+        {
+          "campo": "unidad_responsable_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": "DGSFS-PA"
+        },
+        {
+          "campo": "cadencia_meses",
+          "nivel": "bloqueante",
+          "motivo": "Campo obligatorio no encontrado en el documento",
+          "sugerencia": null
+        },
+        {
+          "campo": "fuente_actualizacion",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "fecha_vencimiento",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "medida_preventiva",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "resultados_intangibles",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_recepcion_social",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "percepcion_actores_nota",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "punto_focal_texto",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_oficio",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_fecha",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_destinatario",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "proxima_revision_recurrencia",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_cumplimiento_uri",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        }
+      ],
+      "solo_usuario": [
+        "unidad_responsable_id",
+        "caso_id",
+        "reunion_id",
+        "mesa_id",
+        "documento_origen_id",
+        "alcance_id",
+        "tematica_id",
+        "demanda_id",
+        "punto_focal_usuario_id",
+        "documento_fuente_id",
+        "estado_seguimiento_id"
+      ]
+    },
+    {
+      "clase": "compromiso",
+      "accion_compromiso": "Trabajar un mecanismo de alivio frente a los procedimientos sancionadores en curso, que contemple la suspensión de la presión de cobranza y el fraccionamiento de pagos.",
+      "titulo": "Mecanismo de alivio frente a procedimientos sancionadores",
+      "descripcion_inicial": "El Viceministro confirmó que se trabaja un espacio de alivio para suspender la presión de cobranza y habilitar el fraccionamiento de pagos en los procedimientos en curso.",
+      "fecha_inicio": "2026-08-06",
+      "fecha_vencimiento": null,
+      "tipo_compromiso": "Regulación y normativa",
+      "cadencia_meses": null,
+      "cadencia_dias": null,
+      "nivel_gobierno": "Nacional",
+      "estado_seguimiento": "sin_informacion",
+      "clasificacion_alcance": "progresivo_parcial",
+      "formal_verbal": "formal",
+      "madurez_probatoria": "verbal",
+      "clima_social": "tension_latente",
+      "fuente_tipo": "relatoria",
+      "respaldo_directivo": "alta_direccion",
+      "riesgo_recurrencia": "alto",
+      "expectativa_confianza": "media",
+      "percepcion_actores": "favorable",
+      "legitimidad_territorial": "alta",
+      "atiende_brecha_genero": false,
+      "asumido_ministro": false,
+      "priorizado": true,
+      "clima_social_nota": "La relatoría recomienda dar seguimiento prioritario a los compromisos C7 y C9, cuyo incumplimiento tendría efecto directo sobre la disposición al diálogo del gremio.",
+      "fuente_actualizacion": null,
+      "causa_raiz": "Procedimientos sancionadores en curso y ausencia de faena.",
+      "medida_preventiva": null,
+      "resultados_intangibles": null,
+      "evidencia_recepcion_social": null,
+      "percepcion_actores_nota": null,
+      "punto_focal_texto": null,
+      "requerimiento_oficio": null,
+      "requerimiento_fecha": null,
+      "requerimiento_destinatario": null,
+      "proxima_revision_recurrencia": null,
+      "evidencia_cumplimiento_uri": null,
+      "criterios_smart": {
+        "especifico": "Mecanismo de alivio con suspensión de la presión de cobranza y fraccionamiento de pagos.",
+        "medible": null,
+        "alcanzable": null,
+        "relevante": "Atiende la vulnerabilidad económica de los pescadores sancionados.",
+        "temporal": null
+      },
+      "unidad_responsable_texto": "PRODUCE-FONDEPES",
+      "caso_texto": null,
+      "reunion_texto": "Mesa de trabajo con el sector pesquero artesanal de Pucusana",
+      "mesa_texto": "Mesa de trabajo",
+      "documento_fuente_texto": "06AGO2026 RELATORIA OSPAS PUCUSANA .pdf",
+      "cita": "C7 Trabajar un mecanismo de alivio frente a los procedimientos sancionadores en curso, que contemple la suspensión de la presión de cobranza y el fraccionamiento de pagos. Responsable: PRODUCE-FONDEPES.",
+      "confianza": "alta",
+      "notas": "No responde al pedido de fondo de revisión de la escala de multas ni a la amnistía.",
+      "faltantes": [
+        {
+          "campo": "caso_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": null
+        },
+        {
+          "campo": "unidad_responsable_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": "PRODUCE-FONDEPES"
+        },
+        {
+          "campo": "cadencia_meses",
+          "nivel": "bloqueante",
+          "motivo": "Campo obligatorio no encontrado en el documento",
+          "sugerencia": null
+        },
+        {
+          "campo": "fuente_actualizacion",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "fecha_vencimiento",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "medida_preventiva",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "resultados_intangibles",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_recepcion_social",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "percepcion_actores_nota",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "punto_focal_texto",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_oficio",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_fecha",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_destinatario",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "proxima_revision_recurrencia",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_cumplimiento_uri",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        }
+      ],
+      "solo_usuario": [
+        "unidad_responsable_id",
+        "caso_id",
+        "reunion_id",
+        "mesa_id",
+        "documento_origen_id",
+        "alcance_id",
+        "tematica_id",
+        "demanda_id",
+        "punto_focal_usuario_id",
+        "documento_fuente_id",
+        "estado_seguimiento_id"
+      ]
+    },
+    {
+      "clase": "compromiso",
+      "accion_compromiso": "Revisar el modelo de gestión del DPA para ampliar el límite de las tres UIT que restringe la ejecución de gastos por parte de la administración del desembarcadero.",
+      "titulo": "Revisión del modelo de gestión del DPA y del límite de las tres UIT",
+      "descripcion_inicial": "El Viceministro comunicó que se evalúa la modificación del modelo de gestión del desembarcadero para ampliar el límite de las tres UIT, con el fin de otorgar mayor movilidad a la administración de sus recursos bajo criterios de transparencia.",
+      "fecha_inicio": "2026-08-06",
+      "fecha_vencimiento": null,
+      "tipo_compromiso": "Regulación y normativa",
+      "cadencia_meses": null,
+      "cadencia_dias": null,
+      "nivel_gobierno": "Nacional",
+      "estado_seguimiento": "sin_informacion",
+      "clasificacion_alcance": "progresivo_parcial",
+      "formal_verbal": "formal",
+      "madurez_probatoria": "verbal",
+      "clima_social": "alineado",
+      "fuente_tipo": "relatoria",
+      "respaldo_directivo": "alta_direccion",
+      "riesgo_recurrencia": "medio",
+      "expectativa_confianza": "media",
+      "percepcion_actores": "favorable",
+      "legitimidad_territorial": "alta",
+      "atiende_brecha_genero": false,
+      "asumido_ministro": false,
+      "priorizado": false,
+      "clima_social_nota": "El gremio solicitó habilitar la aprobación del uso de los recursos propios acumulados por la administración del desembarcadero.",
+      "fuente_actualizacion": null,
+      "causa_raiz": "Límite de las tres UIT que restringe la ejecución de gastos del DPA.",
+      "medida_preventiva": null,
+      "resultados_intangibles": null,
+      "evidencia_recepcion_social": null,
+      "percepcion_actores_nota": null,
+      "punto_focal_texto": null,
+      "requerimiento_oficio": null,
+      "requerimiento_fecha": null,
+      "requerimiento_destinatario": null,
+      "proxima_revision_recurrencia": null,
+      "evidencia_cumplimiento_uri": null,
+      "criterios_smart": {
+        "especifico": "Revisión del modelo de gestión del DPA para ampliar el límite de las tres UIT.",
+        "medible": null,
+        "alcanzable": null,
+        "relevante": "Permite mayor movilidad en la ejecución de recursos propios del desembarcadero.",
+        "temporal": null
+      },
+      "unidad_responsable_texto": "PRODUCE",
+      "caso_texto": null,
+      "reunion_texto": "Mesa de trabajo con el sector pesquero artesanal de Pucusana",
+      "mesa_texto": "Mesa de trabajo",
+      "documento_fuente_texto": "06AGO2026 RELATORIA OSPAS PUCUSANA .pdf",
+      "cita": "C8 Revisar el modelo de gestión del DPA para ampliar el límite de las tres UIT que restringe la ejecución de gastos por parte de la administración del desembarcadero. Responsable: PRODUCE.",
+      "confianza": "alta",
+      "notas": null,
+      "faltantes": [
+        {
+          "campo": "caso_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": null
+        },
+        {
+          "campo": "unidad_responsable_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": "PRODUCE"
+        },
+        {
+          "campo": "cadencia_meses",
+          "nivel": "bloqueante",
+          "motivo": "Campo obligatorio no encontrado en el documento",
+          "sugerencia": null
+        },
+        {
+          "campo": "fuente_actualizacion",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "fecha_vencimiento",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "medida_preventiva",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "resultados_intangibles",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_recepcion_social",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "percepcion_actores_nota",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "punto_focal_texto",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_oficio",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_fecha",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_destinatario",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "proxima_revision_recurrencia",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_cumplimiento_uri",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        }
+      ],
+      "solo_usuario": [
+        "unidad_responsable_id",
+        "caso_id",
+        "reunion_id",
+        "mesa_id",
+        "documento_origen_id",
+        "alcance_id",
+        "tematica_id",
+        "demanda_id",
+        "punto_focal_usuario_id",
+        "documento_fuente_id",
+        "estado_seguimiento_id"
+      ]
+    },
+    {
+      "clase": "compromiso",
+      "accion_compromiso": "Gestionar líneas de crédito orientadas al mejoramiento de las condiciones operativas de las embarcaciones artesanales.",
+      "titulo": "Gestión de líneas de crédito para embarcaciones artesanales",
+      "descripcion_inicial": "El Viceministro señaló que se gestionarán créditos para mejorar las condiciones operativas de las embarcaciones. El Ministro confirmó que durante la próxima semana se sostendrá una reunión con la banca privada para gestionar la flexibilización de los créditos del sector.",
+      "fecha_inicio": "2026-08-06",
+      "fecha_vencimiento": null,
+      "tipo_compromiso": "Proyectos e intervenciones",
+      "cadencia_meses": null,
+      "cadencia_dias": null,
+      "nivel_gobierno": "Nacional",
+      "estado_seguimiento": "sin_informacion",
+      "clasificacion_alcance": "progresivo_parcial",
+      "formal_verbal": "formal",
+      "madurez_probatoria": "verbal",
+      "clima_social": "tension_latente",
+      "fuente_tipo": "relatoria",
+      "respaldo_directivo": "alta_direccion",
+      "riesgo_recurrencia": "alto",
+      "expectativa_confianza": "media",
+      "percepcion_actores": "favorable",
+      "legitimidad_territorial": "alta",
+      "atiende_brecha_genero": false,
+      "asumido_ministro": true,
+      "priorizado": true,
+      "clima_social_nota": "La relatoría recomienda dar seguimiento prioritario a los compromisos C7 y C9, cuyo incumplimiento tendría efecto directo sobre la disposición al diálogo del gremio.",
+      "fuente_actualizacion": null,
+      "causa_raiz": "Vulnerabilidad económica y desprotección social; obligaciones crediticias vigentes sin ingresos.",
+      "medida_preventiva": null,
+      "resultados_intangibles": null,
+      "evidencia_recepcion_social": null,
+      "percepcion_actores_nota": null,
+      "punto_focal_texto": null,
+      "requerimiento_oficio": null,
+      "requerimiento_fecha": null,
+      "requerimiento_destinatario": null,
+      "proxima_revision_recurrencia": null,
+      "evidencia_cumplimiento_uri": null,
+      "criterios_smart": {
+        "especifico": "Gestión de líneas de crédito para el mejoramiento de las condiciones operativas de las embarcaciones artesanales.",
+        "medible": null,
+        "alcanzable": null,
+        "relevante": "Atiende la necesidad de motores y reparación de embarcaciones.",
+        "temporal": null
+      },
+      "unidad_responsable_texto": "PRODUCE",
+      "caso_texto": null,
+      "reunion_texto": "Mesa de trabajo con el sector pesquero artesanal de Pucusana",
+      "mesa_texto": "Mesa de trabajo",
+      "documento_fuente_texto": "06AGO2026 RELATORIA OSPAS PUCUSANA .pdf",
+      "cita": "C9 Gestionar líneas de crédito orientadas al mejoramiento de las condiciones operativas de las embarcaciones artesanales. Responsable: PRODUCE.",
+      "confianza": "alta",
+      "notas": "El Ministro anunció una reunión con la banca privada la próxima semana para gestionar la flexibilización de los créditos del sector.",
+      "faltantes": [
+        {
+          "campo": "caso_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": null
+        },
+        {
+          "campo": "unidad_responsable_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": "PRODUCE"
+        },
+        {
+          "campo": "cadencia_meses",
+          "nivel": "bloqueante",
+          "motivo": "Campo obligatorio no encontrado en el documento",
+          "sugerencia": null
+        },
+        {
+          "campo": "fuente_actualizacion",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "fecha_vencimiento",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "medida_preventiva",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "resultados_intangibles",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_recepcion_social",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "percepcion_actores_nota",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "punto_focal_texto",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_oficio",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_fecha",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_destinatario",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "proxima_revision_recurrencia",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_cumplimiento_uri",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        }
+      ],
+      "solo_usuario": [
+        "unidad_responsable_id",
+        "caso_id",
+        "reunion_id",
+        "mesa_id",
+        "documento_origen_id",
+        "alcance_id",
+        "tematica_id",
+        "demanda_id",
+        "punto_focal_usuario_id",
+        "documento_fuente_id",
+        "estado_seguimiento_id"
+      ]
+    },
+    {
+      "clase": "compromiso",
+      "accion_compromiso": "Realizar una reunión de seguimiento a Pucusana para verificar el avance de las medidas y sostener nuevas reuniones con el gremio.",
+      "titulo": "Reunión de seguimiento en Pucusana",
+      "descripcion_inicial": "El Ministro anunció su retorno a Pucusana para verificar los avances y sostener una nueva reunión con el gremio; anunció visitas periódicas de seguimiento y una interlocución permanente del gremio con el Viceministerio de Pesca y Acuicultura y con FONDEPES.",
+      "fecha_inicio": "2026-08-06",
+      "fecha_vencimiento": null,
+      "tipo_compromiso": "Articulación y gestión",
+      "cadencia_meses": null,
+      "cadencia_dias": null,
+      "nivel_gobierno": "Nacional",
+      "estado_seguimiento": "sin_informacion",
+      "clasificacion_alcance": "entendimiento_operativo",
+      "formal_verbal": "formal",
+      "madurez_probatoria": "verbal",
+      "clima_social": "alineado",
+      "fuente_tipo": "relatoria",
+      "respaldo_directivo": "alta_direccion",
+      "riesgo_recurrencia": "bajo",
+      "expectativa_confianza": "alta",
+      "percepcion_actores": "favorable",
+      "legitimidad_territorial": "alta",
+      "atiende_brecha_genero": false,
+      "asumido_ministro": true,
+      "priorizado": false,
+      "clima_social_nota": "El gremio valoró la presencia del Ministro y del Alcalde y solicitó que los compromisos se formalicen mediante un acta suscrita.",
+      "fuente_actualizacion": null,
+      "causa_raiz": null,
+      "medida_preventiva": null,
+      "resultados_intangibles": null,
+      "evidencia_recepcion_social": null,
+      "percepcion_actores_nota": null,
+      "punto_focal_texto": null,
+      "requerimiento_oficio": null,
+      "requerimiento_fecha": null,
+      "requerimiento_destinatario": null,
+      "proxima_revision_recurrencia": null,
+      "evidencia_cumplimiento_uri": null,
+      "criterios_smart": {
+        "especifico": "Reunión de seguimiento en Pucusana para verificar el avance de las medidas.",
+        "medible": null,
+        "alcanzable": null,
+        "relevante": "Mantiene la interlocución permanente con el gremio.",
+        "temporal": null
+      },
+      "unidad_responsable_texto": "PRODUCE",
+      "caso_texto": null,
+      "reunion_texto": "Mesa de trabajo con el sector pesquero artesanal de Pucusana",
+      "mesa_texto": "Mesa de trabajo",
+      "documento_fuente_texto": "06AGO2026 RELATORIA OSPAS PUCUSANA .pdf",
+      "cita": "C10 Realizar una reunión de seguimiento a Pucusana para verificar el avance de las medidas y sostener nuevas reuniones con el gremio. Responsable: PRODUCE.",
+      "confianza": "alta",
+      "notas": "El documento no fija fecha ni cadencia para la reunión de seguimiento.",
+      "faltantes": [
+        {
+          "campo": "caso_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": null
+        },
+        {
+          "campo": "unidad_responsable_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": "PRODUCE"
+        },
+        {
+          "campo": "cadencia_meses",
+          "nivel": "bloqueante",
+          "motivo": "Campo obligatorio no encontrado en el documento",
+          "sugerencia": null
+        },
+        {
+          "campo": "fuente_actualizacion",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "fecha_vencimiento",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "causa_raiz",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "medida_preventiva",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "resultados_intangibles",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_recepcion_social",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "percepcion_actores_nota",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "punto_focal_texto",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_oficio",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_fecha",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_destinatario",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "proxima_revision_recurrencia",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_cumplimiento_uri",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        }
+      ],
+      "solo_usuario": [
+        "unidad_responsable_id",
+        "caso_id",
+        "reunion_id",
+        "mesa_id",
+        "documento_origen_id",
+        "alcance_id",
+        "tematica_id",
+        "demanda_id",
+        "punto_focal_usuario_id",
+        "documento_fuente_id",
+        "estado_seguimiento_id"
+      ]
+    }
+  ],
+  "campos_no_parseados": [
+    {
+      "texto": "INICIO: 01-SET; EJECUCIÓN: 60 días calendario desde inicio",
+      "campo_sugerido": "fecha_vencimiento",
+      "motivo": "El documento fija fecha de inicio (01-SET) y un periodo de ejecución estimado de 60 días, pero no una fecha de vencimiento explícita; se registró la fecha de inicio y se dejó el vencimiento en null."
+    },
+    {
+      "texto": "C4 ... con alcance nacional a partir del día martes y aplicación en Pucusana a partir del día jueves. Plazo: 11AGO2026",
+      "campo_sugerido": "fecha_vencimiento",
+      "motivo": "El documento combina una fecha límite (11AGO2026) con referencias relativas a días de la semana (martes/jueves) sin fecha exacta para la aplicación en Pucusana."
+    },
+    {
+      "texto": "la temporada de pesca del perico, actualmente programada para el 1 de octubre",
+      "campo_sugerido": "fecha_vencimiento",
+      "motivo": "Fecha de inicio de temporada mencionada como referencia, sin año explícito; no es un plazo del compromiso."
+    },
+    {
+      "texto": "montos de entre 34 mil y 50 mil soles sin proporcionalidad respecto del tamaño de la embarcación",
+      "campo_sugerido": null,
+      "motivo": "Monto de multas mencionado como demanda del gremio, no como compromiso."
+    },
+    {
+      "texto": "la pota se vende entre 1.50 y 2.00 soles el kilo cuando el producto procesado alcanzaría entre 8 y 10 soles",
+      "campo_sugerido": null,
+      "motivo": "Precios mencionados en la exposición del gremio; no corresponden a un compromiso."
+    },
+    {
+      "texto": "existen entre 60 y 70 embarcaciones inscritas en el proceso de formalización del Decreto Legislativo N° 1392 que no han culminado el trámite",
+      "campo_sugerido": null,
+      "motivo": "Dato cuantitativo de una demanda no atendida; no hay compromiso asociado."
+    },
+    {
+      "texto": "la flota acumula alrededor de dieciocho días sin operar como consecuencia de sucesivas resoluciones ministeriales",
+      "campo_sugerido": null,
+      "motivo": "Dato de contexto de la problemática; no es un compromiso."
+    },
+    {
+      "texto": "el gremio cuenta con 156 años de creación",
+      "campo_sugerido": null,
+      "motivo": "Dato histórico mencionado por un orador; no es un compromiso."
+    },
+    {
+      "texto": "Solicitó que los compromisos asumidos en la sesión sean formalizados mediante un acta suscrita",
+      "campo_sugerido": null,
+      "motivo": "Demanda de los participantes sin compromiso institucional asociado en la tabla de compromisos."
+    },
+    {
+      "texto": "el requerimiento de adquisición de un camión fue denegado mediante documento del Ministerio",
+      "campo_sugerido": null,
+      "motivo": "Antecedente de una demanda; no se registra compromiso para revertirlo."
+    },
+    {
+      "texto": "el proyecto del nuevo desembarcadero de Grano de Oro permanece detenido en el saneamiento del terreno ante la SBN",
+      "campo_sugerido": null,
+      "motivo": "Demanda no atendida; los compromisos se concentran en la modernización del DPA existente."
+    },
+    {
+      "texto": "se sostendrá una reunión con la banca privada para gestionar la flexibilización de los créditos del sector",
+      "campo_sugerido": "fecha_vencimiento",
+      "motivo": "El Ministro anunció la reunión para la próxima semana, sin fecha exacta; se vincula al compromiso C9."
+    }
+  ],
+  "advertencias": [
+    "La fecha de inicio '01-SET' del compromiso C2 se interpretó como 2026-09-01, asumiendo el año de la reunión (2026-08-06).",
+    "La fecha '11AGO2026' del compromiso C4 se interpretó como 2026-08-11.",
+    "El documento no asigna cadencia (mensual/días) a ningún compromiso; todos los campos de cadencia quedaron en null.",
+    "Los compromisos C1 a C10 provienen de la tabla IV. COMPROMISOS y de la sección VI.2; no se identificaron compromisos adicionales en la narrativa que no estén ya recogidos en dicha tabla.",
+    "Las demandas no atendidas (sección VI.3) se registraron en campos_no_parseados y no como compromisos, conforme a las reglas de extracción."
+  ],
+  "errores_validacion": [],
+  "meta": {
+    "modelo": "deepseek/deepseek-v4.1-flash-1214",
+    "provider": "PrimaLabs",
+    "usage": {
+      "prompt_tokens": 15340,
+      "completion_tokens": 10259,
+      "total_tokens": 25599,
+      "cost": 0.00192741,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 4096,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.00192741,
+        "upstream_inference_prompt_cost": 0.00038856,
+        "upstream_inference_completions_cost": 0.00153885
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    },
+    "id": "gen-1798685287-9FOmIJOhST9BN9q6g30L"
+  },
+  "campos_solo_usuario": [
+    "unidad_responsable_id",
+    "caso_id",
+    "reunion_id",
+    "mesa_id",
+    "documento_origen_id",
+    "alcance_id",
+    "tematica_id",
+    "demanda_id",
+    "punto_focal_usuario_id",
+    "documento_fuente_id",
+    "estado_seguimiento_id"
+  ],
+  "campos_no_llenar": [
+    "id",
+    "codigo_compromiso",
+    "estado_id",
+    "creado_en",
+    "actualizado_en",
+    "creado_por",
+    "version",
+    "es_legado",
+    "anulado_en",
+    "region_id",
+    "priorizado_origen",
+    "ia_extraccion_id",
+    "ia_campos_aprobados"
+  ],
+  "generado_en": "2026-12-30T21:48:44"
+}

@@ -146,9 +146,17 @@ acciones sensibles y compromisos multisectoriales que puedan registrarse en
     nombres de funcionarios, demandas no atendidas, compromisos incompletos,
     fechas sin año, etc.). Cada elemento: `texto` (cita breve), `campo_sugerido`
     (campo del esquema o `null`) y `motivo`.
-12. `confianza`: `alta` si el compromiso está explícito en tabla o frase clara;
+12. `origen`: de dónde sale el compromiso: `tabla_compromisos` (sección
+    «IV. COMPROMISOS»), `tabla_conclusiones` (tabla de conclusiones/acciones),
+    `narrativa` (texto corrido), `recomendacion` (sección de recomendaciones) u
+    `otro`. No extraigas recomendaciones como compromisos salvo que estén
+    redactadas como acción a cargo de un área con verbo de compromiso.
+13. `campos_inferidos`: lista de campos del esquema cuyo valor dedujiste en
+    lugar de leerlo explícitamente (p. ej. `clima_social`, `riesgo_recurrencia`,
+    `tipo_compromiso`, `nivel_gobierno`). Si un campo es explícito, no lo listes.
+14. `confianza`: `alta` si el compromiso está explícito en tabla o frase clara;
     `media` si requiere interpretación; `baja` si es inferido o ambiguo.
-13. Responde SOLO con el JSON del esquema. Sin markdown, sin explicaciones.
+15. Responde SOLO con el JSON del esquema. Sin markdown, sin explicaciones.
 
 # ESQUEMA DE SALIDA
 El JSON tiene esta forma:
@@ -205,6 +213,8 @@ El JSON tiene esta forma:
     "reunion_texto": string|null,
     "mesa_texto": string|null,
     "documento_fuente_texto": string|null,
+    "origen": "tabla_compromisos"|"tabla_conclusiones"|"narrativa"|"recomendacion"|"otro",
+    "campos_inferidos": string[],
     "cita": string,
     "confianza": "alta"|"media"|"baja",
     "notas": string|null
@@ -380,6 +390,17 @@ def normalizar_compromiso(c: dict, fecha_doc: str | None) -> dict:
         c["cita"] = ""
     if c.get("confianza") not in ("alta", "media", "baja"):
         c["confianza"] = "media"
+    if c.get("origen") not in (
+        "tabla_compromisos",
+        "tabla_conclusiones",
+        "narrativa",
+        "recomendacion",
+        "otro",
+    ):
+        c["origen"] = "otro"
+    if not isinstance(c.get("campos_inferidos"), list):
+        c["campos_inferidos"] = []
+    c["campos_inferidos"] = [x for x in c["campos_inferidos"] if isinstance(x, str)]
     return c
 
 
@@ -504,10 +525,15 @@ def procesar_documento(
     errores = validar_salida(data)
     fecha_reunion = normalizar_fecha((data.get("documento") or {}).get("fecha_reunion")) or fecha_doc
     compromisos = []
+    titulo_doc = (data.get("documento") or {}).get("titulo") or fuente
     for c in data.get("compromisos", []):
         if not isinstance(c, dict):
             continue
         normalizado = normalizar_compromiso(c, fecha_reunion)
+        if not normalizado.get("fuente_actualizacion"):
+            normalizado["fuente_actualizacion"] = (
+                f"{titulo_doc} ({fecha_reunion})" if fecha_reunion else str(titulo_doc)
+            )
         normalizado["faltantes"] = calcular_faltantes(normalizado)
         normalizado["solo_usuario"] = CAMPOS_SOLO_USUARIO
         compromisos.append(normalizado)

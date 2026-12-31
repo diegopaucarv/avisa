@@ -3,7 +3,7 @@
   "txt": "scripts/fen/relatorias_txt/24SET2026 AM REUNION CON ASOC. CAMARONEROS COCACHACRA .txt",
   "fecha_documento": "2026-09-24",
   "documento": {
-    "titulo": "AYUDA MEMORIA - Reunión de coordinación con asociaciones de camaroneros de Cocachacra sobre la problemática del río Tambo y alternativas para la actividad camaronera",
+    "titulo": "Ayuda Memoria - Reunión de coordinación con asociaciones de camaroneros de Cocachacra sobre la problemática del río Tambo y alternativas para la actividad camaronera",
     "fecha_reunion": "2026-09-24",
     "tipo_documento": "ayuda_memoria",
     "lugar": "Auditorio de la Municipalidad distrital de Cocachacra, Islay, región Arequipa",
@@ -14,17 +14,17 @@
       "FONDEPES",
       "IMARPE",
       "Autoridad Nacional del Agua (ANA)",
+      "Asociación de Pescadores Artesanales Camaroneros del Río Tambo - Base El Fiscal",
+      "Federación MACROSUR",
+      "Gerencia Regional de la Producción",
+      "Municipalidad de Cocachacra",
       "ANIN",
       "MINEM",
-      "Gobierno Regional de Arequipa",
-      "Municipalidad de Cocachacra",
-      "Federación MACROSUR",
-      "Asociación de Pescadores Artesanales Camaroneros del Río Tambo – Base El Fiscal",
       "PROCOMPITE"
     ],
     "autoridades_mencionadas": [
       "Juan Camilo Ríos Horna, director de DIPFORPA",
-      "Marco Belisario Luque, presidente de la Asociación de Pescadores Artesanales Camaroneros del Río Tambo – Base El Fiscal",
+      "Marco Belisario Luque, presidente de la Asociación de Pescadores Artesanales Camaroneros del Río Tambo - Base El Fiscal",
       "Edgard Jiménez Caipa, presidente de la Federación MACROSUR"
     ]
   },
@@ -33,7 +33,7 @@
       "clase": "compromiso",
       "accion_compromiso": "Comunicar y gestionar ante las instancias correspondientes la solicitud de una reunión de alto nivel en Arequipa, de carácter urgente y prioritario, con participación del Gobierno Regional y las autoridades competentes, incluyendo al señor ministro de la Producción, conforme a lo solicitado por los representantes de los camaroneros.",
       "titulo": "Gestión de reunión de alto nivel en Arequipa",
-      "descripcion_inicial": "Solicitud de reunión de alto nivel en Arequipa, urgente y prioritaria, con participación del Gobierno Regional, autoridades competentes y el ministro de la Producción.",
+      "descripcion_inicial": "Los representantes de los camaroneros solicitaron una reunión de alto nivel en Arequipa, urgente y prioritaria, con participación del ministro de la Producción, el Gobierno Regional y autoridades competentes.",
       "fecha_inicio": "2026-09-24",
       "fecha_vencimiento": null,
       "tipo_compromiso": "Articulación y gestión",
@@ -56,7 +56,7 @@
       "priorizado": true,
       "clima_social_nota": null,
       "fuente_actualizacion": null,
-      "causa_raiz": null,
+      "causa_raiz": "Problemática del río Tambo y su impacto en la actividad camaronera y en los ingresos de las familias vinculadas.",
       "medida_preventiva": null,
       "resultados_intangibles": null,
       "evidencia_recepcion_social": null,
@@ -72,8 +72,8 @@
       "caso_texto": null,
       "reunion_texto": "Reunión de coordinación con asociaciones de camaroneros de Cocachacra",
       "mesa_texto": null,
-      "documento_fuente_texto": "AYUDA MEMORIA - 24SET2026 AM REUNION CON ASOC. CAMARONEROS COCACHACRA",
-      "cita": "1 Comunicar y gestionar ante las instancias correspondientes la solicitud de una reunión de alto nivel en Arequipa, de carácter urgente y prioritario, con participación del Gobierno Regional y las autoridades competentes, incluyendo al señor ministro de la Producción",
+      "documento_fuente_texto": "24SET2026 AM REUNION CON ASOC. CAMARONEROS COCACHACRA .pdf",
+      "cita": "Comunicar y gestionar ante las instancias correspondientes la solicitud de una reunión de alto nivel en Arequipa, de carácter urgente y prioritario, con participación del Gobierno Regional y las autoridades competentes, incluyendo al señor ministro de la Producción",
       "confianza": "alta",
       "notas": "Plazo indicado como 'Prioritario' en la tabla; no se consigna fecha ni cadencia.",
       "faltantes": [
@@ -109,12 +109,6 @@
         },
         {
           "campo": "clima_social_nota",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "causa_raiz",
           "nivel": "opcional",
           "motivo": "Campo opcional no encontrado",
           "sugerencia": null
@@ -204,7 +198,7 @@
       "clase": "compromiso",
       "accion_compromiso": "Proponer la conformación de un espacio de trabajo multisectorial para abordar la problemática del río Tambo, articulando con MINEM y otras entidades competentes.",
       "titulo": "Propuesta de espacio de trabajo multisectorial para la problemática del río Tambo",
-      "descripcion_inicial": "Propuesta de conformación de un espacio de trabajo multisectorial articulando con MINEM y otras entidades competentes.",
+      "descripcion_inicial": "Se propone conformar un espacio de trabajo multisectorial que aborde la problemática del río Tambo, articulando con MINEM y otras entidades competentes.",
       "fecha_inicio": "2026-09-24",
       "fecha_vencimiento": null,
       "tipo_compromiso": "Articulación y gestión",
@@ -227,7 +221,7 @@
       "priorizado": false,
       "clima_social_nota": null,
       "fuente_actualizacion": null,
-      "causa_raiz": null,
+      "causa_raiz": "Problemática del río Tambo y su impacto en la actividad camaronera.",
       "medida_preventiva": null,
       "resultados_intangibles": null,
       "evidencia_recepcion_social": null,
@@ -243,8 +237,8 @@
       "caso_texto": null,
       "reunion_texto": "Reunión de coordinación con asociaciones de camaroneros de Cocachacra",
       "mesa_texto": null,
-      "documento_fuente_texto": "AYUDA MEMORIA - 24SET2026 AM REUNION CON ASOC. CAMARONEROS COCACHACRA",
-      "cita": "2 Proponer la conformación de un espacio de trabajo multisectorial para abordar la problemática del río Tambo, articulando con MINEM y otras entidades competentes",
+      "documento_fuente_texto": "24SET2026 AM REUNION CON ASOC. CAMARONEROS COCACHACRA .pdf",
+      "cita": "Proponer la conformación de un espacio de trabajo multisectorial para abordar la problemática del río Tambo, articulando con MINEM y otras entidades competentes",
       "confianza": "alta",
       "notas": "Plazo indicado como 'Por definir' en la tabla.",
       "faltantes": [
@@ -280,12 +274,6 @@
         },
         {
           "campo": "clima_social_nota",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "causa_raiz",
           "nivel": "opcional",
           "motivo": "Campo opcional no encontrado",
           "sugerencia": null
@@ -375,7 +363,7 @@
       "clase": "compromiso",
       "accion_compromiso": "Realizar seguimiento a las gestiones para la realización de la reunión de alto nivel solicitada por los representantes de los camaroneros y a la propuesta de conformación de un espacio de trabajo multisectorial, en el cual puedan evaluarse las demandas y propuestas planteadas durante la reunión, incluyendo las alternativas productivas, el acceso a mecanismos de financiamiento y la posibilidad de canalizar proyectos mediante PROCOMPITE.",
       "titulo": "Seguimiento a las gestiones y a la propuesta de espacio multisectorial",
-      "descripcion_inicial": "Seguimiento a las gestiones de la reunión de alto nivel y a la propuesta de espacio multisectorial para evaluar demandas y propuestas.",
+      "descripcion_inicial": "Recomendación de realizar seguimiento a las gestiones para la reunión de alto nivel y a la propuesta de espacio de trabajo multisectorial, donde se evalúen demandas y propuestas incluyendo alternativas productivas, financiamiento y PROCOMPITE.",
       "fecha_inicio": "2026-09-24",
       "fecha_vencimiento": null,
       "tipo_compromiso": "Articulación y gestión",
@@ -398,7 +386,7 @@
       "priorizado": false,
       "clima_social_nota": null,
       "fuente_actualizacion": null,
-      "causa_raiz": null,
+      "causa_raiz": "Problemática del río Tambo y su impacto en la actividad camaronera.",
       "medida_preventiva": null,
       "resultados_intangibles": null,
       "evidencia_recepcion_social": null,
@@ -414,10 +402,10 @@
       "caso_texto": null,
       "reunion_texto": "Reunión de coordinación con asociaciones de camaroneros de Cocachacra",
       "mesa_texto": null,
-      "documento_fuente_texto": "AYUDA MEMORIA - 24SET2026 AM REUNION CON ASOC. CAMARONEROS COCACHACRA",
-      "cita": "5.1 Realizar seguimiento a las gestiones para la realización de la reunión de alto nivel solicitada por los representantes de los camaroneros y a la propuesta de conformación de un espacio de trabajo multisectorial",
+      "documento_fuente_texto": "24SET2026 AM REUNION CON ASOC. CAMARONEROS COCACHACRA .pdf",
+      "cita": "Realizar seguimiento a las gestiones para la realización de la reunión de alto nivel solicitada por los representantes de los camaroneros y a la propuesta de conformación de un espacio de trabajo multisectorial",
       "confianza": "media",
-      "notas": "Recomendación de la OAIPCS; no se especifica responsable ni plazo.",
+      "notas": "Proviene de la sección V. Recomendaciones; no se indica responsable explícito ni plazo.",
       "faltantes": [
         {
           "campo": "caso_id",
@@ -451,12 +439,6 @@
         },
         {
           "campo": "clima_social_nota",
-          "nivel": "opcional",
-          "motivo": "Campo opcional no encontrado",
-          "sugerencia": null
-        },
-        {
-          "campo": "causa_raiz",
           "nivel": "opcional",
           "motivo": "Campo opcional no encontrado",
           "sugerencia": null
@@ -557,32 +539,32 @@
     {
       "texto": "se viene trabajando una alternativa de crédito extraordinario o de emergencia, precisando que tendría carácter reembolsable",
       "campo_sugerido": null,
-      "motivo": "Información de FONDEPES sin compromiso formal ni plazo."
+      "motivo": "Información de FONDEPES sin compromiso formal ni plazo asociado."
     },
     {
       "texto": "solicitaron medidas de apoyo económico, planteándose la posibilidad de acceder a un bono",
       "campo_sugerido": null,
-      "motivo": "Demanda de los camaroneros no atendida como compromiso."
+      "motivo": "Demanda de los camaroneros no atendida ni formalizada como compromiso."
     },
     {
       "texto": "solicitaron la realización de una reunión de alto nivel en Arequipa, con carácter urgente y prioritario",
       "campo_sugerido": null,
-      "motivo": "Solicitud de los actores; se registra como compromiso de gestión."
+      "motivo": "Solicitud de los actores; se recoge como compromiso de gestión, pero la fecha de la reunión no está definida."
     },
     {
-      "texto": "participación de MINEM y ANIN en una próxima reunión en Cocachacra",
+      "texto": "plantearon la participación de MINEM y ANIN en una próxima reunión en Cocachacra",
       "campo_sugerido": null,
       "motivo": "Solicitud sin fecha ni responsable asignado."
     },
     {
-      "texto": "canalizar iniciativas mediante PROCOMPITE",
+      "texto": "Los representantes solicitaron atención a las dificultades de abastecimiento de agua para consumo humano y la implementación de alternativas productivas y laborales",
       "campo_sugerido": null,
-      "motivo": "Alternativa mencionada sin compromiso formal."
+      "motivo": "Demanda no traducida en compromiso concreto."
     }
   ],
   "advertencias": [
-    "El documento no consigna fechas de vencimiento ni cadencias para los compromisos; los plazos son cualitativos ('Prioritario', 'Por definir').",
-    "Las páginas 4 a 12 no contienen texto extraíble."
+    "El documento no asigna fechas ni cadencias a los compromisos; los plazos figuran como 'Prioritario' y 'Por definir'.",
+    "La recomendación 5.1 no indica responsable explícito; se asumió OAIPCS por el contexto del documento."
   ],
   "errores_validacion": [],
   "meta": {
@@ -590,20 +572,20 @@
     "provider": "PrimaLabs",
     "usage": {
       "prompt_tokens": 5984,
-      "completion_tokens": 2562,
-      "total_tokens": 8546,
-      "cost": 0.000551852,
+      "completion_tokens": 2694,
+      "total_tokens": 8678,
+      "cost": 0.000530692,
       "is_byok": false,
       "prompt_tokens_details": {
-        "cached_tokens": 0,
+        "cached_tokens": 4096,
         "cache_write_tokens": 0,
         "audio_tokens": 0,
         "video_tokens": 0
       },
       "cost_details": {
-        "upstream_inference_cost": 0.000551852,
-        "upstream_inference_prompt_cost": 0.000167552,
-        "upstream_inference_completions_cost": 0.0003843
+        "upstream_inference_cost": 0.000530692,
+        "upstream_inference_prompt_cost": 0.000126592,
+        "upstream_inference_completions_cost": 0.0004041
       },
       "completion_tokens_details": {
         "reasoning_tokens": 0,
@@ -611,7 +593,7 @@
         "audio_tokens": 0
       }
     },
-    "id": "gen-1798685122-13DPfAKv28xMSSd7LCA2"
+    "id": "gen-1798685585-W6P6sIBJEmNrsvzV0EHQ"
   },
   "campos_solo_usuario": [
     "unidad_responsable_id",
@@ -641,5 +623,5 @@
     "ia_extraccion_id",
     "ia_campos_aprobados"
   ],
-  "generado_en": "2026-12-30T21:45:32"
+  "generado_en": "2026-12-30T21:53:16"
 }

@@ -84,6 +84,8 @@
             "reunion_texto",
             "mesa_texto",
             "documento_fuente_texto",
+            "origen",
+            "campos_inferidos",
             "cita",
             "confianza",
             "notas"
@@ -223,6 +225,20 @@
             "reunion_texto": { "type": ["string", "null"] },
             "mesa_texto": { "type": ["string", "null"] },
             "documento_fuente_texto": { "type": ["string", "null"] },
+            "origen": {
+              "type": "string",
+              "enum": [
+                "tabla_compromisos",
+                "tabla_conclusiones",
+                "narrativa",
+                "recomendacion",
+                "otro"
+              ]
+            },
+            "campos_inferidos": {
+              "type": "array",
+              "items": { "type": "string" }
+            },
             "cita": { "type": "string" },
             "confianza": {
               "type": "string",

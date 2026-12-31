@@ -1,0 +1,1033 @@
+{
+  "archivo": "15AGO2026 RELATORIA PIURA.pdf",
+  "txt": "scripts/fen/relatorias_txt/15AGO2026 RELATORIA PIURA.txt",
+  "fecha_documento": "2026-08-15",
+  "documento": {
+    "titulo": "Relatoría de la Reunión de Diálogo con Organizaciones de Pescadores Artesanales de la Región Piura",
+    "fecha_reunion": "2026-08-15",
+    "tipo_documento": "relatoria",
+    "lugar": "Centro de Entrenamiento Pesquero de Paita (CEP Paita), Paita (Piura)",
+    "organizaciones_mencionadas": [
+      "Ministerio de la Producción (PRODUCE)",
+      "FONDEPES",
+      "IMARPE",
+      "DIREPRO Piura",
+      "Congreso de la República",
+      "OSPA",
+      "ASUPAPS",
+      "Asociación de Armadores Pesqueros Artesanales Mar de Paita",
+      "SONAPESCAL",
+      "Asociación de Pescadores de Calamar Gigante de la Provincia de Paita",
+      "Asociación de Comerciantes de Parachique",
+      "APROPESAV",
+      "Sindicato Único de Pescadores Artesanales de Consumo Humano Directo de Yacila",
+      "Cooperativa Pesquera de Armadores de Altura de Parachique (ECOPA)",
+      "SONAPAC",
+      "Asociación de Pescadores Artesanales de la Caleta Constante, Sechura",
+      "SIPEGPAP",
+      "Sindicato de Pescadores de Calamar Gigante y Pesca de Altura del Puerto de Paita",
+      "Asociación de Proveedores de Productos Hidrobiológicos del Puerto de Paita",
+      "Gremio de Pescadores de Parachique",
+      "Asociación de Armadores y Pescadores Artesanales de Lambayeque",
+      "Cooperativa Pesquera La Tortuga",
+      "Pescadores y Armadores Artesanales Adonay, La Tortuga",
+      "Sindicato Único de Pescadores de Paita",
+      "Gremio de Pescadores Artesanales del Puerto San Pedro, Talara",
+      "Asociación Mutualista de Pescadores Artesanales del Puerto Nuevo, Paita",
+      "Comité Regional de Extractores del Recurso Pulpo, Piura",
+      "Sociedad Marítima Unión de Pescadores",
+      "Asociación Sociedad Marítima Unión de Pescadores del Distrito de San José, Lambayeque",
+      "Comisión de Pesca de los Pescadores Artesanales y Motoristas de Puerto Nuevo",
+      "Asociación Almirante Miguel Grau",
+      "Pescadores y Armadores de la Caleta Yacila",
+      "Sociedad Nacional de Industrias",
+      "INDECOPI",
+      "ENFEN",
+      "Ministerio de Economía y Finanzas",
+      "Ministerio de Energía y Minas",
+      "Ministerio de Trabajo y Promoción del Empleo",
+      "ProInnovate",
+      "Procompite",
+      "Innóvate"
+    ],
+    "autoridades_mencionadas": [
+      "Juan Carlos Requejo Alemán, Ministro de la Producción",
+      "Jesús Eloy Barrientos Ruiz, Viceministro de Pesca y Acuicultura",
+      "Karla Schaefer Cuculiza, Senadora de la República por Piura",
+      "María Luisa Silupú Inga, Diputada de la República por Piura",
+      "José Montalva de Falla, Jefe de FONDEPES",
+      "Martín Salazar Céspedes, Gerente Científico (e) de IMARPE",
+      "Alberto Díaz Alfaro, Director General de Pesca Artesanal",
+      "Edith Bautista, Directora de la OAIPCS",
+      "Segundo Alzamora Encalada, Director Regional de la Producción de Piura",
+      "Orlando Puescas, Alcalde del centro poblado de Yacila"
+    ]
+  },
+  "compromisos": [
+    {
+      "clase": "compromiso",
+      "accion_compromiso": "Presentar un plan de mediano plazo para dotar a las organizaciones de pesca artesanal de capacidad de congelamiento y refrigeración en puntos estratégicos del litoral, con recursos de los programas de ProInnovate.",
+      "titulo": "Plan de mediano plazo para capacidad de congelamiento y refrigeración",
+      "descripcion_inicial": "Compromiso asumido verbalmente por el Ministro de la Producción y el Viceministro de Pesca y Acuicultura.",
+      "fecha_inicio": "2026-08-15",
+      "fecha_vencimiento": null,
+      "tipo_compromiso": "Proyectos e intervenciones",
+      "cadencia_meses": null,
+      "cadencia_dias": null,
+      "nivel_gobierno": "Nacional",
+      "estado_seguimiento": "sin_informacion",
+      "clasificacion_alcance": "progresivo_parcial",
+      "formal_verbal": "verbal",
+      "madurez_probatoria": "verbal",
+      "clima_social": "tension_latente",
+      "fuente_tipo": "relatoria",
+      "respaldo_directivo": "alta_direccion",
+      "riesgo_recurrencia": "medio",
+      "expectativa_confianza": "media",
+      "percepcion_actores": "neutra",
+      "legitimidad_territorial": "media",
+      "atiende_brecha_genero": false,
+      "asumido_ministro": true,
+      "priorizado": false,
+      "clima_social_nota": "La reunión se desarrolló en un contexto de tensión por la paralización de la flota potera y demandas no atendidas.",
+      "fuente_actualizacion": null,
+      "causa_raiz": "Insuficiente capacidad de conservación y congelamiento de la pesca artesanal que debilita el poder de negociación del armador.",
+      "medida_preventiva": "Construcción de poder de negociación mediante capacidad de conservación y congelamiento financiada con programas de ProInnovate.",
+      "resultados_intangibles": null,
+      "evidencia_recepcion_social": null,
+      "percepcion_actores_nota": null,
+      "punto_focal_texto": null,
+      "requerimiento_oficio": null,
+      "requerimiento_fecha": null,
+      "requerimiento_destinatario": null,
+      "proxima_revision_recurrencia": null,
+      "evidencia_cumplimiento_uri": null,
+      "criterios_smart": {
+        "especifico": "Plan de mediano plazo para dotar de capacidad de congelamiento y refrigeración en puntos estratégicos del litoral.",
+        "medible": null,
+        "alcanzable": "Con recursos de los programas de ProInnovate.",
+        "relevante": "Mejora la capacidad de conservación y el poder de negociación de las organizaciones de pesca artesanal.",
+        "temporal": "Mediano plazo (sin fecha específica)."
+      },
+      "unidad_responsable_texto": "PRODUCE / DVPA, DVMYPE",
+      "caso_texto": null,
+      "reunion_texto": "Reunión de Diálogo con Organizaciones de Pescadores Artesanales de la Región Piura",
+      "mesa_texto": "Mesa de trabajo",
+      "documento_fuente_texto": "15AGO2026 RELATORIA PIURA.pdf",
+      "cita": "C1 Presentar un plan de mediano plazo para dotar a las organizaciones de pesca artesanal de capacidad de congelamiento y refrigeración en puntos estratégicos del litoral, con recursos de los programas de ProInnovate.",
+      "confianza": "alta",
+      "notas": "Compromiso C1 de la tabla IV. Responsables: PRODUCE / DVPA, DVMYPE.",
+      "faltantes": [
+        {
+          "campo": "caso_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": null
+        },
+        {
+          "campo": "unidad_responsable_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": "PRODUCE / DVPA, DVMYPE"
+        },
+        {
+          "campo": "cadencia_meses",
+          "nivel": "bloqueante",
+          "motivo": "Campo obligatorio no encontrado en el documento",
+          "sugerencia": null
+        },
+        {
+          "campo": "fuente_actualizacion",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "fecha_vencimiento",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "resultados_intangibles",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_recepcion_social",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "percepcion_actores_nota",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "punto_focal_texto",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_oficio",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_fecha",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_destinatario",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "proxima_revision_recurrencia",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_cumplimiento_uri",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        }
+      ],
+      "solo_usuario": [
+        "unidad_responsable_id",
+        "caso_id",
+        "reunion_id",
+        "mesa_id",
+        "documento_origen_id",
+        "alcance_id",
+        "tematica_id",
+        "demanda_id",
+        "punto_focal_usuario_id",
+        "documento_fuente_id",
+        "estado_seguimiento_id"
+      ]
+    },
+    {
+      "clase": "compromiso",
+      "accion_compromiso": "Evaluar durante la semana siguiente a la sesión la declaratoria de emergencia del subsector pesca, como mecanismo para habilitar la intervención articulada de los tres niveles de gobierno.",
+      "titulo": "Evaluación de la declaratoria de emergencia del subsector pesca",
+      "descripcion_inicial": "Compromiso asumido verbalmente por el Ministro de la Producción y el Viceministro de Pesca y Acuicultura.",
+      "fecha_inicio": "2026-08-15",
+      "fecha_vencimiento": null,
+      "tipo_compromiso": "Regulación y normativa",
+      "cadencia_meses": null,
+      "cadencia_dias": null,
+      "nivel_gobierno": "Nacional",
+      "estado_seguimiento": "sin_informacion",
+      "clasificacion_alcance": "condicionado",
+      "formal_verbal": "verbal",
+      "madurez_probatoria": "verbal",
+      "clima_social": "tension_latente",
+      "fuente_tipo": "relatoria",
+      "respaldo_directivo": "alta_direccion",
+      "riesgo_recurrencia": "medio",
+      "expectativa_confianza": "media",
+      "percepcion_actores": "neutra",
+      "legitimidad_territorial": "media",
+      "atiende_brecha_genero": false,
+      "asumido_ministro": true,
+      "priorizado": false,
+      "clima_social_nota": "La demanda de declaratoria de emergencia fue reiterada por organizaciones sociales.",
+      "fuente_actualizacion": null,
+      "causa_raiz": "Paralización de la flota potera y necesidad de intervención articulada de los tres niveles de gobierno.",
+      "medida_preventiva": "Evaluación de la declaratoria de emergencia del subsector pesca.",
+      "resultados_intangibles": null,
+      "evidencia_recepcion_social": null,
+      "percepcion_actores_nota": null,
+      "punto_focal_texto": null,
+      "requerimiento_oficio": null,
+      "requerimiento_fecha": null,
+      "requerimiento_destinatario": null,
+      "proxima_revision_recurrencia": null,
+      "evidencia_cumplimiento_uri": null,
+      "criterios_smart": {
+        "especifico": "Evaluar la declaratoria de emergencia del subsector pesca.",
+        "medible": null,
+        "alcanzable": "Como mecanismo para habilitar la intervención articulada de los tres niveles de gobierno.",
+        "relevante": "Atiende la paralización y la crisis del subsector pesquero artesanal.",
+        "temporal": "Durante la semana siguiente a la sesión."
+      },
+      "unidad_responsable_texto": "PRODUCE / DVPA",
+      "caso_texto": null,
+      "reunion_texto": "Reunión de Diálogo con Organizaciones de Pescadores Artesanales de la Región Piura",
+      "mesa_texto": "Mesa de trabajo",
+      "documento_fuente_texto": "15AGO2026 RELATORIA PIURA.pdf",
+      "cita": "C2 Evaluar durante la semana siguiente a la sesión la declaratoria de emergencia del subsector pesca, como mecanismo para habilitar la intervención articulada de los tres niveles de gobierno.",
+      "confianza": "alta",
+      "notas": "Compromiso C2 de la tabla IV. Responsable: PRODUCE / DVPA.",
+      "faltantes": [
+        {
+          "campo": "caso_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": null
+        },
+        {
+          "campo": "unidad_responsable_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": "PRODUCE / DVPA"
+        },
+        {
+          "campo": "cadencia_meses",
+          "nivel": "bloqueante",
+          "motivo": "Campo obligatorio no encontrado en el documento",
+          "sugerencia": null
+        },
+        {
+          "campo": "fuente_actualizacion",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "fecha_vencimiento",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "resultados_intangibles",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_recepcion_social",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "percepcion_actores_nota",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "punto_focal_texto",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_oficio",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_fecha",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_destinatario",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "proxima_revision_recurrencia",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_cumplimiento_uri",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        }
+      ],
+      "solo_usuario": [
+        "unidad_responsable_id",
+        "caso_id",
+        "reunion_id",
+        "mesa_id",
+        "documento_origen_id",
+        "alcance_id",
+        "tematica_id",
+        "demanda_id",
+        "punto_focal_usuario_id",
+        "documento_fuente_id",
+        "estado_seguimiento_id"
+      ]
+    },
+    {
+      "clase": "compromiso",
+      "accion_compromiso": "Fortalecer la fiscalización en las plantas de procesamiento como punto de cierre de la cadena de trazabilidad, en trabajo articulado con la DIREPRO Piura.",
+      "titulo": "Fortalecimiento de la fiscalización en plantas de procesamiento",
+      "descripcion_inicial": "Compromiso asumido verbalmente por el Ministro de la Producción y el Viceministro de Pesca y Acuicultura.",
+      "fecha_inicio": "2026-08-15",
+      "fecha_vencimiento": null,
+      "tipo_compromiso": "Regulación y normativa",
+      "cadencia_meses": null,
+      "cadencia_dias": null,
+      "nivel_gobierno": "Nacional",
+      "estado_seguimiento": "sin_informacion",
+      "clasificacion_alcance": "entendimiento_operativo",
+      "formal_verbal": "verbal",
+      "madurez_probatoria": "verbal",
+      "clima_social": "tension_latente",
+      "fuente_tipo": "relatoria",
+      "respaldo_directivo": "alta_direccion",
+      "riesgo_recurrencia": "medio",
+      "expectativa_confianza": "media",
+      "percepcion_actores": "favorable",
+      "legitimidad_territorial": "media",
+      "atiende_brecha_genero": false,
+      "asumido_ministro": true,
+      "priorizado": false,
+      "clima_social_nota": "Las organizaciones solicitaron fortalecer la fiscalización en desembarcaderos, muelles y plantas.",
+      "fuente_actualizacion": null,
+      "causa_raiz": "Brechas en la verificación del origen y volumen del producto en la descarga y en la cadena de trazabilidad.",
+      "medida_preventiva": "Cierre de la trazabilidad en las plantas de procesamiento con trabajo articulado con la DIREPRO Piura.",
+      "resultados_intangibles": null,
+      "evidencia_recepcion_social": null,
+      "percepcion_actores_nota": null,
+      "punto_focal_texto": null,
+      "requerimiento_oficio": null,
+      "requerimiento_fecha": null,
+      "requerimiento_destinatario": null,
+      "proxima_revision_recurrencia": null,
+      "evidencia_cumplimiento_uri": null,
+      "criterios_smart": {
+        "especifico": "Fortalecer la fiscalización en plantas de procesamiento como punto de cierre de la cadena de trazabilidad.",
+        "medible": null,
+        "alcanzable": "En trabajo articulado con la DIREPRO Piura.",
+        "relevante": "Asegura la trazabilidad y reduce la pesca ilegal.",
+        "temporal": null
+      },
+      "unidad_responsable_texto": "PRODUCE / DVPA",
+      "caso_texto": null,
+      "reunion_texto": "Reunión de Diálogo con Organizaciones de Pescadores Artesanales de la Región Piura",
+      "mesa_texto": "Mesa de trabajo",
+      "documento_fuente_texto": "15AGO2026 RELATORIA PIURA.pdf",
+      "cita": "C3 Fortalecer la fiscalización en las plantas de procesamiento como punto de cierre de la cadena de trazabilidad, en trabajo articulado con la DIREPRO Piura.",
+      "confianza": "alta",
+      "notas": "Compromiso C3 de la tabla IV. Responsable: PRODUCE / DVPA.",
+      "faltantes": [
+        {
+          "campo": "caso_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": null
+        },
+        {
+          "campo": "unidad_responsable_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": "PRODUCE / DVPA"
+        },
+        {
+          "campo": "cadencia_meses",
+          "nivel": "bloqueante",
+          "motivo": "Campo obligatorio no encontrado en el documento",
+          "sugerencia": null
+        },
+        {
+          "campo": "fuente_actualizacion",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "fecha_vencimiento",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "resultados_intangibles",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_recepcion_social",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "percepcion_actores_nota",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "punto_focal_texto",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_oficio",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_fecha",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_destinatario",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "proxima_revision_recurrencia",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_cumplimiento_uri",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        }
+      ],
+      "solo_usuario": [
+        "unidad_responsable_id",
+        "caso_id",
+        "reunion_id",
+        "mesa_id",
+        "documento_origen_id",
+        "alcance_id",
+        "tematica_id",
+        "demanda_id",
+        "punto_focal_usuario_id",
+        "documento_fuente_id",
+        "estado_seguimiento_id"
+      ]
+    },
+    {
+      "clase": "compromiso",
+      "accion_compromiso": "Adoptar medidas de alivio financiero para la flota artesanal, comprendiendo la suspensión de las acciones de cobranza coactiva, la preservación de los fraccionamientos vigentes y la gestión ante FONDEPES de la suspensión temporal de los pagos de los créditos otorgados.",
+      "titulo": "Medidas de alivio financiero para la flota artesanal",
+      "descripcion_inicial": "Compromiso asumido verbalmente por el Ministro de la Producción y el Viceministro de Pesca y Acuicultura.",
+      "fecha_inicio": "2026-08-15",
+      "fecha_vencimiento": null,
+      "tipo_compromiso": "Articulación y gestión",
+      "cadencia_meses": null,
+      "cadencia_dias": null,
+      "nivel_gobierno": "Nacional",
+      "estado_seguimiento": "sin_informacion",
+      "clasificacion_alcance": "progresivo_parcial",
+      "formal_verbal": "verbal",
+      "madurez_probatoria": "verbal",
+      "clima_social": "tension_latente",
+      "fuente_tipo": "relatoria",
+      "respaldo_directivo": "alta_direccion",
+      "riesgo_recurrencia": "medio",
+      "expectativa_confianza": "media",
+      "percepcion_actores": "favorable",
+      "legitimidad_territorial": "media",
+      "atiende_brecha_genero": false,
+      "asumido_ministro": true,
+      "priorizado": false,
+      "clima_social_nota": "La carga financiera y sancionadora sobre la flota artesanal fue una de las problemáticas identificadas.",
+      "fuente_actualizacion": null,
+      "causa_raiz": "Acumulación de multas, cobranza coactiva y embargos de cuentas que limitan la capacidad operativa de la flota artesanal.",
+      "medida_preventiva": "Suspensión de cobranza coactiva, preservación de fraccionamientos y gestión de suspensión temporal de pagos de créditos ante FONDEPES.",
+      "resultados_intangibles": null,
+      "evidencia_recepcion_social": null,
+      "percepcion_actores_nota": null,
+      "punto_focal_texto": null,
+      "requerimiento_oficio": null,
+      "requerimiento_fecha": null,
+      "requerimiento_destinatario": null,
+      "proxima_revision_recurrencia": null,
+      "evidencia_cumplimiento_uri": null,
+      "criterios_smart": {
+        "especifico": "Adoptar medidas de alivio financiero para la flota artesanal.",
+        "medible": null,
+        "alcanzable": "Incluye suspensión de cobranza coactiva, preservación de fraccionamientos y gestión ante FONDEPES.",
+        "relevante": "Alivia la carga financiera de la flota artesanal.",
+        "temporal": null
+      },
+      "unidad_responsable_texto": "PRODUCE / FONDEPES",
+      "caso_texto": null,
+      "reunion_texto": "Reunión de Diálogo con Organizaciones de Pescadores Artesanales de la Región Piura",
+      "mesa_texto": "Mesa de trabajo",
+      "documento_fuente_texto": "15AGO2026 RELATORIA PIURA.pdf",
+      "cita": "C4 Adoptar medidas de alivio financiero para la flota artesanal, comprendiendo la suspensión de las acciones de cobranza coactiva, la preservación de los fraccionamientos vigentes y la gestión ante FONDEPES de la suspensión temporal de los pagos de los créditos otorgados.",
+      "confianza": "alta",
+      "notas": "Compromiso C4 de la tabla IV. Responsables: PRODUCE / FONDEPES.",
+      "faltantes": [
+        {
+          "campo": "caso_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": null
+        },
+        {
+          "campo": "unidad_responsable_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": "PRODUCE / FONDEPES"
+        },
+        {
+          "campo": "cadencia_meses",
+          "nivel": "bloqueante",
+          "motivo": "Campo obligatorio no encontrado en el documento",
+          "sugerencia": null
+        },
+        {
+          "campo": "fuente_actualizacion",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "fecha_vencimiento",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "resultados_intangibles",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_recepcion_social",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "percepcion_actores_nota",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "punto_focal_texto",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_oficio",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_fecha",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_destinatario",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "proxima_revision_recurrencia",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_cumplimiento_uri",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        }
+      ],
+      "solo_usuario": [
+        "unidad_responsable_id",
+        "caso_id",
+        "reunion_id",
+        "mesa_id",
+        "documento_origen_id",
+        "alcance_id",
+        "tematica_id",
+        "demanda_id",
+        "punto_focal_usuario_id",
+        "documento_fuente_id",
+        "estado_seguimiento_id"
+      ]
+    },
+    {
+      "clase": "compromiso",
+      "accion_compromiso": "Presentar a la Presidencia de la República, al Ministerio de Economía y Finanzas y al Ministerio de Energía y Minas, a más tardar a mediados de la semana siguiente, la propuesta de inclusión de la pesca artesanal en el beneficio sobre el combustible.",
+      "titulo": "Propuesta de inclusión de la pesca artesanal en el beneficio sobre el combustible",
+      "descripcion_inicial": "Compromiso asumido verbalmente por el Ministro de la Producción y el Viceministro de Pesca y Acuicultura.",
+      "fecha_inicio": "2026-08-15",
+      "fecha_vencimiento": null,
+      "tipo_compromiso": "Articulación y gestión",
+      "cadencia_meses": null,
+      "cadencia_dias": null,
+      "nivel_gobierno": "Nacional",
+      "estado_seguimiento": "sin_informacion",
+      "clasificacion_alcance": "progresivo_parcial",
+      "formal_verbal": "verbal",
+      "madurez_probatoria": "verbal",
+      "clima_social": "tension_latente",
+      "fuente_tipo": "relatoria",
+      "respaldo_directivo": "alta_direccion",
+      "riesgo_recurrencia": "medio",
+      "expectativa_confianza": "media",
+      "percepcion_actores": "favorable",
+      "legitimidad_territorial": "media",
+      "atiende_brecha_genero": false,
+      "asumido_ministro": true,
+      "priorizado": false,
+      "clima_social_nota": "La inclusión de la pesca artesanal en el subsidio del combustible fue una demanda reiterada.",
+      "fuente_actualizacion": null,
+      "causa_raiz": "Incremento del costo del combustible que afecta la rentabilidad de la faena artesanal.",
+      "medida_preventiva": "Presentación de propuesta de inclusión de la pesca artesanal en el beneficio sobre el combustible.",
+      "resultados_intangibles": null,
+      "evidencia_recepcion_social": null,
+      "percepcion_actores_nota": null,
+      "punto_focal_texto": null,
+      "requerimiento_oficio": null,
+      "requerimiento_fecha": null,
+      "requerimiento_destinatario": null,
+      "proxima_revision_recurrencia": null,
+      "evidencia_cumplimiento_uri": null,
+      "criterios_smart": {
+        "especifico": "Presentar la propuesta de inclusión de la pesca artesanal en el beneficio sobre el combustible.",
+        "medible": null,
+        "alcanzable": "Ante la Presidencia de la República, el MEF y el MINEM.",
+        "relevante": "Reduce el costo operativo de la faena artesanal.",
+        "temporal": "A más tardar a mediados de la semana siguiente."
+      },
+      "unidad_responsable_texto": "PRODUCE / DVPA",
+      "caso_texto": null,
+      "reunion_texto": "Reunión de Diálogo con Organizaciones de Pescadores Artesanales de la Región Piura",
+      "mesa_texto": "Mesa de trabajo",
+      "documento_fuente_texto": "15AGO2026 RELATORIA PIURA.pdf",
+      "cita": "C5 Presentar a la Presidencia de la República, al Ministerio de Economía y Finanzas y al Ministerio de Energía y Minas, a más tardar a mediados de la semana siguiente, la propuesta de inclusión de la pesca artesanal en el beneficio sobre el combustible.",
+      "confianza": "alta",
+      "notas": "Compromiso C5 de la tabla IV. Responsable: PRODUCE / DVPA.",
+      "faltantes": [
+        {
+          "campo": "caso_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": null
+        },
+        {
+          "campo": "unidad_responsable_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": "PRODUCE / DVPA"
+        },
+        {
+          "campo": "cadencia_meses",
+          "nivel": "bloqueante",
+          "motivo": "Campo obligatorio no encontrado en el documento",
+          "sugerencia": null
+        },
+        {
+          "campo": "fuente_actualizacion",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "fecha_vencimiento",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "resultados_intangibles",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_recepcion_social",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "percepcion_actores_nota",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "punto_focal_texto",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_oficio",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_fecha",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_destinatario",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "proxima_revision_recurrencia",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_cumplimiento_uri",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        }
+      ],
+      "solo_usuario": [
+        "unidad_responsable_id",
+        "caso_id",
+        "reunion_id",
+        "mesa_id",
+        "documento_origen_id",
+        "alcance_id",
+        "tematica_id",
+        "demanda_id",
+        "punto_focal_usuario_id",
+        "documento_fuente_id",
+        "estado_seguimiento_id"
+      ]
+    }
+  ],
+  "campos_no_parseados": [
+    {
+      "texto": "El precio de desembarque descendió a un sol veinte, nivel que no cubre los costos de faena ni permite sostener el gasto familiar.",
+      "campo_sugerido": null,
+      "motivo": "Dato económico relevante sin campo específico en el esquema."
+    },
+    {
+      "texto": "El certificado se abona a razón de 3.84 soles por tonelada.",
+      "campo_sugerido": null,
+      "motivo": "Monto económico sin campo específico en el esquema."
+    },
+    {
+      "texto": "El costo de una faena de cinco días asciende en promedio a 12 mil soles.",
+      "campo_sugerido": null,
+      "motivo": "Monto económico sin campo específico en el esquema."
+    },
+    {
+      "texto": "El precio del combustible fue señalado en 26 soles por galón.",
+      "campo_sugerido": null,
+      "motivo": "Monto económico sin campo específico en el esquema."
+    },
+    {
+      "texto": "El presupuesto municipal de 15 mil soles mensuales resulta insuficiente.",
+      "campo_sugerido": null,
+      "motivo": "Monto presupuestal sin campo específico en el esquema."
+    },
+    {
+      "texto": "Solicitó fiscalización sobre la ejecución del presupuesto de 2 millones de soles destinado al acondicionamiento de la embarcación científica.",
+      "campo_sugerido": null,
+      "motivo": "Monto presupuestal sin campo específico en el esquema."
+    },
+    {
+      "texto": "La flota acumula más de tres meses de inactividad sobre un calendario efectivo de 240 días de trabajo.",
+      "campo_sugerido": null,
+      "motivo": "Dato de contexto sin campo específico en el esquema."
+    },
+    {
+      "texto": "El estudio vigente deja disponibles cerca de 25 mil toneladas, frente a las 58 mil que habitualmente se reservan para el periodo.",
+      "campo_sugerido": null,
+      "motivo": "Dato de disponibilidad del recurso sin campo específico en el esquema."
+    },
+    {
+      "texto": "La flota que extrae el recurso pasó de 4,500 a cerca de 7,500 embarcaciones.",
+      "campo_sugerido": null,
+      "motivo": "Dato estadístico sin campo específico en el esquema."
+    },
+    {
+      "texto": "La serie de desembarques del recurso —340 mil toneladas en 2022, 480 mil en 2023, 180 mil en 2024 y 680 mil en 2025—.",
+      "campo_sugerido": null,
+      "motivo": "Serie estadística sin campo específico en el esquema."
+    },
+    {
+      "texto": "El universo de embarcaciones pendientes de formalización asciende a entre 500 y 600.",
+      "campo_sugerido": null,
+      "motivo": "Dato cuantitativo sin campo específico en el esquema."
+    },
+    {
+      "texto": "De las más de 700 toneladas de cuota del periodo anterior solo 5 toneladas fueron registradas por fiscalización.",
+      "campo_sugerido": null,
+      "motivo": "Dato cuantitativo sin campo específico en el esquema."
+    },
+    {
+      "texto": "Las gestiones iniciadas ante FONDEPES el 1 de junio para el financiamiento de gastos operativos acumulan dos meses sin resolución.",
+      "campo_sugerido": null,
+      "motivo": "Fecha y plazo sin campo específico en el esquema."
+    },
+    {
+      "texto": "La resolución prevé la entrega del informe a los quince días calendario.",
+      "campo_sugerido": null,
+      "motivo": "Plazo normativo sin campo específico en el esquema."
+    },
+    {
+      "texto": "El comunicado oficial del ENFEN emitido el día previo confirma el desarrollo del Fenómeno El Niño con proyección de intensidad comparable al evento de 1983.",
+      "campo_sugerido": null,
+      "motivo": "Dato de contexto climático sin campo específico en el esquema."
+    },
+    {
+      "texto": "Se han sostenido más de sesenta reuniones de este tipo desde enero sin que se traduzcan en resultados verificables.",
+      "campo_sugerido": null,
+      "motivo": "Dato de contexto sin campo específico en el esquema."
+    },
+    {
+      "texto": "La demanda de renuncia del Viceministro de Pesca y Acuicultura.",
+      "campo_sugerido": null,
+      "motivo": "Demanda no atendida sin campo específico en el esquema."
+    },
+    {
+      "texto": "La demanda de habilitación inmediata de la salida a faena de la flota potera.",
+      "campo_sugerido": null,
+      "motivo": "Demanda no atendida sin campo específico en el esquema."
+    },
+    {
+      "texto": "La demanda de establecimiento de un precio base o de referencia para el desembarque del calamar gigante.",
+      "campo_sugerido": null,
+      "motivo": "Demanda no atendida sin campo específico en el esquema."
+    },
+    {
+      "texto": "La demanda de instalación de una mesa de trabajo ejecutiva con la Sociedad Nacional de Industrias, las empresas exportadoras y el Ministerio de Trabajo y Promoción del Empleo.",
+      "campo_sugerido": null,
+      "motivo": "Demanda no atendida sin campo específico en el esquema."
+    },
+    {
+      "texto": "La demanda de clasificación de las pesquerías y cierre de la flota potera.",
+      "campo_sugerido": null,
+      "motivo": "Demanda no atendida sin campo específico en el esquema."
+    },
+    {
+      "texto": "La demanda de prescripción o reducción de las multas impuestas entre 2020 y 2024 y devolución de los artes de pesca decomisados.",
+      "campo_sugerido": null,
+      "motivo": "Demanda no atendida sin campo específico en el esquema."
+    },
+    {
+      "texto": "La demanda de restitución de la autonomía institucional del Centro de Entrenamiento Pesquero de Paita y su desvinculación de FONDEPES.",
+      "campo_sugerido": null,
+      "motivo": "Demanda no atendida sin campo específico en el esquema."
+    },
+    {
+      "texto": "La demanda de otorgamiento oportuno de la cuota anual del recurso pulpo, pendiente por más de diez meses.",
+      "campo_sugerido": null,
+      "motivo": "Demanda no atendida sin campo específico en el esquema."
+    },
+    {
+      "texto": "La demanda de realización de un estudio de mercado nacional e internacional del calamar gigante.",
+      "campo_sugerido": null,
+      "motivo": "Demanda no atendida sin campo específico en el esquema."
+    },
+    {
+      "texto": "La demanda de culminación del proceso de formalización de las embarcaciones no inscritas en el marco del D.L. N° 1392.",
+      "campo_sugerido": null,
+      "motivo": "Demanda no atendida sin campo específico en el esquema."
+    },
+    {
+      "texto": "La demanda de publicación de los resultados de las operaciones y prospecciones anteriores del calamar gigante.",
+      "campo_sugerido": null,
+      "motivo": "Demanda no atendida sin campo específico en el esquema."
+    }
+  ],
+  "advertencias": [
+    "El documento contiene 33 demandas registradas en la sección analítica que no constituyen compromisos formales; se registraron como campos no parseados.",
+    "Los compromisos C1 a C5 fueron asumidos verbalmente durante la reunión y no tienen fechas de inicio ni de vencimiento explícitas, salvo el C2 y C5 que mencionan 'la semana siguiente' sin fecha exacta.",
+    "No se identificaron compromisos adicionales en la narrativa que cumplan con los criterios de extracción; las demás menciones son demandas o propuestas de los participantes."
+  ],
+  "errores_validacion": [],
+  "meta": {
+    "modelo": "deepseek/deepseek-v4.1-flash-1214",
+    "provider": "PrimaLabs",
+    "usage": {
+      "prompt_tokens": 20235,
+      "completion_tokens": 7358,
+      "total_tokens": 27593,
+      "cost": 0.00146804,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 20224,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.00146804,
+        "upstream_inference_prompt_cost": 0.00036434,
+        "upstream_inference_completions_cost": 0.0011037
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    },
+    "id": "gen-1798685518-tc9PoxdXinKnw0gMSOPV"
+  },
+  "campos_solo_usuario": [
+    "unidad_responsable_id",
+    "caso_id",
+    "reunion_id",
+    "mesa_id",
+    "documento_origen_id",
+    "alcance_id",
+    "tematica_id",
+    "demanda_id",
+    "punto_focal_usuario_id",
+    "documento_fuente_id",
+    "estado_seguimiento_id"
+  ],
+  "campos_no_llenar": [
+    "id",
+    "codigo_compromiso",
+    "estado_id",
+    "creado_en",
+    "actualizado_en",
+    "creado_por",
+    "version",
+    "es_legado",
+    "anulado_en",
+    "region_id",
+    "priorizado_origen",
+    "ia_extraccion_id",
+    "ia_campos_aprobados"
+  ],
+  "generado_en": "2026-12-30T21:52:23"
+}

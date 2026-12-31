@@ -1,0 +1,761 @@
+{
+  "archivo": "21SET2026 RELATORIA REUNIÓN POTA PIURA.pdf",
+  "txt": "scripts/fen/relatorias_txt/21SET2026 RELATORIA REUNIÓN POTA PIURA.txt",
+  "fecha_documento": "2026-09-21",
+  "documento": {
+    "titulo": "Relatoría - Reunión de trabajo sobre la pesquería del recurso pota - Piura",
+    "fecha_reunion": "2026-09-21",
+    "tipo_documento": "relatoria",
+    "lugar": "Piura",
+    "organizaciones_mencionadas": [
+      "SONAPESCAL",
+      "Cooperativa Pesquera La Islilla",
+      "Asociación de Pescadores y Armadores Artesanales de Pesca de Altura de La Islilla",
+      "Cooperativa de Pescadores Artesanales de Altura de Parachique",
+      "Asociación Unificada de Pescadores Artesanales de la Provincia de Sechura",
+      "Asociación Mutualista de Pescadores Artesanales de Puerto Nuevo Paita",
+      "Asociación de Propietarios y Pescadores Artesanales del Distrito de Vice - APROPESAC",
+      "Asociación de Pescadores Artesanales de Calamar Gigante de la Provincia de Paita",
+      "Gremio de Pescadores Artesanales de Parachique",
+      "Gremio de Pescadores Artesanales del Centro Poblado La Tortuga - Región Piura",
+      "Asociación de Armadores Pesqueros Artesanales Mar de Paita - APAMARPA",
+      "Asociación Sindicato de Pescadores de Calamar Gigante y Pesca de Altura del Puerto de Paita",
+      "Colegio de Ingenieros de Piura",
+      "Cooperativa Jehová Rey de Reyes - La Islilla"
+    ],
+    "autoridades_mencionadas": [
+      "Heberton López Dávila - Director de la Dirección de Supervisión y Fiscalización - Pesca Artesanal",
+      "Guillermo Enrique Fustamante Irigoin - Director General de la Dirección General de Supervisión, Fiscalización y Sanción de Pesca y Acuicultura",
+      "Carlos Martín Salazar Céspedes - Gerente Científico (e), Instituto del Mar del Perú"
+    ]
+  },
+  "compromisos": [
+    {
+      "clase": "compromiso",
+      "accion_compromiso": "El Ministerio de la Producción, a través de la Dirección de Supervisión y Fiscalización - Pesca Artesanal, realizará el seguimiento diario de la cuota de pota y efectuará cortes diarios para proyectar su comportamiento y determinar las medidas correspondientes.",
+      "titulo": "Seguimiento diario de la cuota de pota",
+      "descripcion_inicial": "La Dirección de Supervisión y Fiscalización - Pesca Artesanal realiza cortes diarios de la cuota de pota para proyectar su comportamiento y determinar las medidas correspondientes.",
+      "fecha_inicio": "2026-09-21",
+      "fecha_vencimiento": null,
+      "tipo_compromiso": "Articulación y gestión",
+      "cadencia_meses": null,
+      "cadencia_dias": null,
+      "nivel_gobierno": "Nacional",
+      "estado_seguimiento": "en_proceso",
+      "clasificacion_alcance": "entendimiento_operativo",
+      "formal_verbal": "verbal",
+      "madurez_probatoria": "verbal",
+      "clima_social": "tension_latente",
+      "fuente_tipo": "relatoria",
+      "respaldo_directivo": "direccion",
+      "riesgo_recurrencia": "medio",
+      "expectativa_confianza": "media",
+      "percepcion_actores": "neutra",
+      "legitimidad_territorial": "media",
+      "atiende_brecha_genero": false,
+      "asumido_ministro": false,
+      "priorizado": false,
+      "clima_social_nota": "La reunión se desarrolló en un clima de cuestionamiento a la conducción de la pesquería y a la ausencia del viceministro.",
+      "fuente_actualizacion": null,
+      "causa_raiz": "Desfase entre la actividad extractiva, el registro, la validación y la consolidación de la información de desembarques.",
+      "medida_preventiva": null,
+      "resultados_intangibles": null,
+      "evidencia_recepcion_social": null,
+      "percepcion_actores_nota": "Los pescadores cuestionaron que las cifras no reflejen la realidad de sus operaciones.",
+      "punto_focal_texto": null,
+      "requerimiento_oficio": null,
+      "requerimiento_fecha": null,
+      "requerimiento_destinatario": null,
+      "proxima_revision_recurrencia": null,
+      "evidencia_cumplimiento_uri": null,
+      "criterios_smart": null,
+      "unidad_responsable_texto": "Dirección de Supervisión y Fiscalización - Pesca Artesanal",
+      "caso_texto": null,
+      "reunion_texto": "Reunión de trabajo sobre la pesquería del recurso pota",
+      "mesa_texto": null,
+      "documento_fuente_texto": "21SET2026 RELATORIA REUNIÓN POTA PIURA.pdf",
+      "cita": "Señaló que la Dirección realiza cortes diarios, a partir de los cuales proyecta el comportamiento de la cuota y determina las medidas correspondientes.",
+      "confianza": "alta",
+      "notas": "Compromiso operativo expuesto por el director de la Dirección de Supervisión y Fiscalización - Pesca Artesanal.",
+      "faltantes": [
+        {
+          "campo": "caso_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": null
+        },
+        {
+          "campo": "unidad_responsable_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": "Dirección de Supervisión y Fiscalización - Pesca Artesanal"
+        },
+        {
+          "campo": "cadencia_meses",
+          "nivel": "bloqueante",
+          "motivo": "Campo obligatorio no encontrado en el documento",
+          "sugerencia": null
+        },
+        {
+          "campo": "fuente_actualizacion",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "fecha_vencimiento",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "medida_preventiva",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "resultados_intangibles",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_recepcion_social",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "punto_focal_texto",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_oficio",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_fecha",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_destinatario",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "proxima_revision_recurrencia",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_cumplimiento_uri",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "criterios_smart",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        }
+      ],
+      "solo_usuario": [
+        "unidad_responsable_id",
+        "caso_id",
+        "reunion_id",
+        "mesa_id",
+        "documento_origen_id",
+        "alcance_id",
+        "tematica_id",
+        "demanda_id",
+        "punto_focal_usuario_id",
+        "documento_fuente_id",
+        "estado_seguimiento_id"
+      ]
+    },
+    {
+      "clase": "compromiso",
+      "accion_compromiso": "El Instituto del Mar del Perú (IMARPE) desarrollará un protocolo consensuado de muestreo con las organizaciones pesqueras, de manera que los pescadores conozcan qué muestras deben entregar y cómo se utilizarán, e incorporará la información de las embarcaciones artesanales al seguimiento científico.",
+      "titulo": "Protocolo consensuado de muestreo con organizaciones pesqueras",
+      "descripcion_inicial": "IMARPE propuso desarrollar un protocolo consensuado de muestreo para que los pescadores conozcan qué muestras deben entregar y cómo se utilizarán.",
+      "fecha_inicio": "2026-09-21",
+      "fecha_vencimiento": null,
+      "tipo_compromiso": "Articulación y gestión",
+      "cadencia_meses": null,
+      "cadencia_dias": null,
+      "nivel_gobierno": "Nacional",
+      "estado_seguimiento": "en_proceso",
+      "clasificacion_alcance": "entendimiento_operativo",
+      "formal_verbal": "verbal",
+      "madurez_probatoria": "verbal",
+      "clima_social": "tension_latente",
+      "fuente_tipo": "relatoria",
+      "respaldo_directivo": "direccion",
+      "riesgo_recurrencia": "medio",
+      "expectativa_confianza": "media",
+      "percepcion_actores": "favorable",
+      "legitimidad_territorial": "media",
+      "atiende_brecha_genero": false,
+      "asumido_ministro": false,
+      "priorizado": false,
+      "clima_social_nota": "Los pescadores solicitaron que su colaboración con muestras se traduzca en decisiones oportunas.",
+      "fuente_actualizacion": null,
+      "causa_raiz": "Limitada cantidad de muestras biológicas y necesidad de mejorar la logística de muestreo.",
+      "medida_preventiva": null,
+      "resultados_intangibles": null,
+      "evidencia_recepcion_social": null,
+      "percepcion_actores_nota": "Los pescadores valoraron la propuesta de protocolo consensuado y solicitaron que los resultados se utilicen en decisiones oportunas.",
+      "punto_focal_texto": null,
+      "requerimiento_oficio": null,
+      "requerimiento_fecha": null,
+      "requerimiento_destinatario": null,
+      "proxima_revision_recurrencia": null,
+      "evidencia_cumplimiento_uri": null,
+      "criterios_smart": null,
+      "unidad_responsable_texto": "Instituto del Mar del Perú (IMARPE)",
+      "caso_texto": null,
+      "reunion_texto": "Reunión de trabajo sobre la pesquería del recurso pota",
+      "mesa_texto": null,
+      "documento_fuente_texto": "21SET2026 RELATORIA REUNIÓN POTA PIURA.pdf",
+      "cita": "Señaló que el seguimiento científico debe incorporar directamente la información de las embarcaciones artesanales y propuso desarrollar un protocolo consensuado de muestreo, de manera que los pescadores conozcan qué muestras deben entregar y cómo se utilizarán.",
+      "confianza": "alta",
+      "notas": "Compromiso planteado por el Gerente Científico (e) de IMARPE.",
+      "faltantes": [
+        {
+          "campo": "caso_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": null
+        },
+        {
+          "campo": "unidad_responsable_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": "Instituto del Mar del Perú (IMARPE)"
+        },
+        {
+          "campo": "cadencia_meses",
+          "nivel": "bloqueante",
+          "motivo": "Campo obligatorio no encontrado en el documento",
+          "sugerencia": null
+        },
+        {
+          "campo": "fuente_actualizacion",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "fecha_vencimiento",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "medida_preventiva",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "resultados_intangibles",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_recepcion_social",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "punto_focal_texto",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_oficio",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_fecha",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_destinatario",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "proxima_revision_recurrencia",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_cumplimiento_uri",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "criterios_smart",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        }
+      ],
+      "solo_usuario": [
+        "unidad_responsable_id",
+        "caso_id",
+        "reunion_id",
+        "mesa_id",
+        "documento_origen_id",
+        "alcance_id",
+        "tematica_id",
+        "demanda_id",
+        "punto_focal_usuario_id",
+        "documento_fuente_id",
+        "estado_seguimiento_id"
+      ]
+    },
+    {
+      "clase": "compromiso",
+      "accion_compromiso": "El Ministerio de la Producción coordinará con IMARPE, una vez que este cuente con información adicional, para determinar las medidas correspondientes respecto de la continuidad de la actividad extractiva en los meses siguientes.",
+      "titulo": "Coordinación PRODUCE-IMARPE para medidas de continuidad",
+      "descripcion_inicial": "El Director General de la DGSFS-PA señaló que, una vez que IMARPE cuente con información adicional, esta deberá ser coordinada con PRODUCE para determinar las medidas correspondientes.",
+      "fecha_inicio": "2026-09-21",
+      "fecha_vencimiento": null,
+      "tipo_compromiso": "Articulación y gestión",
+      "cadencia_meses": null,
+      "cadencia_dias": null,
+      "nivel_gobierno": "Nacional",
+      "estado_seguimiento": "en_proceso",
+      "clasificacion_alcance": "condicionado",
+      "formal_verbal": "verbal",
+      "madurez_probatoria": "verbal",
+      "clima_social": "tension_latente",
+      "fuente_tipo": "relatoria",
+      "respaldo_directivo": "direccion",
+      "riesgo_recurrencia": "medio",
+      "expectativa_confianza": "media",
+      "percepcion_actores": "desfavorable",
+      "legitimidad_territorial": "media",
+      "atiende_brecha_genero": false,
+      "asumido_ministro": false,
+      "priorizado": false,
+      "clima_social_nota": "Los pescadores cuestionaron que deban esperar indefinidamente mientras se realizan las evaluaciones.",
+      "fuente_actualizacion": null,
+      "causa_raiz": "Información científica todavía en proceso de consolidación.",
+      "medida_preventiva": null,
+      "resultados_intangibles": null,
+      "evidencia_recepcion_social": null,
+      "percepcion_actores_nota": "Los pescadores manifestaron preocupación por la incertidumbre sobre la continuidad de la actividad.",
+      "punto_focal_texto": null,
+      "requerimiento_oficio": null,
+      "requerimiento_fecha": null,
+      "requerimiento_destinatario": null,
+      "proxima_revision_recurrencia": null,
+      "evidencia_cumplimiento_uri": null,
+      "criterios_smart": null,
+      "unidad_responsable_texto": "Dirección General de Supervisión, Fiscalización y Sanción de Pesca y Acuicultura",
+      "caso_texto": null,
+      "reunion_texto": "Reunión de trabajo sobre la pesquería del recurso pota",
+      "mesa_texto": null,
+      "documento_fuente_texto": "21SET2026 RELATORIA REUNIÓN POTA PIURA.pdf",
+      "cita": "Señaló que, una vez que IMARPE cuente con información adicional, esta deberá ser coordinada con PRODUCE para determinar las medidas correspondientes.",
+      "confianza": "alta",
+      "notas": "Compromiso condicionado a la información adicional de IMARPE.",
+      "faltantes": [
+        {
+          "campo": "caso_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": null
+        },
+        {
+          "campo": "unidad_responsable_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": "Dirección General de Supervisión, Fiscalización y Sanción de Pesca y Acuicultura"
+        },
+        {
+          "campo": "cadencia_meses",
+          "nivel": "bloqueante",
+          "motivo": "Campo obligatorio no encontrado en el documento",
+          "sugerencia": null
+        },
+        {
+          "campo": "fuente_actualizacion",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "fecha_vencimiento",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "medida_preventiva",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "resultados_intangibles",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_recepcion_social",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "punto_focal_texto",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_oficio",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_fecha",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_destinatario",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "proxima_revision_recurrencia",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_cumplimiento_uri",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "criterios_smart",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        }
+      ],
+      "solo_usuario": [
+        "unidad_responsable_id",
+        "caso_id",
+        "reunion_id",
+        "mesa_id",
+        "documento_origen_id",
+        "alcance_id",
+        "tematica_id",
+        "demanda_id",
+        "punto_focal_usuario_id",
+        "documento_fuente_id",
+        "estado_seguimiento_id"
+      ]
+    },
+    {
+      "clase": "compromiso",
+      "accion_compromiso": "El Ministerio de la Producción recogerá dentro del intercambio institucional los planteamientos relacionados con fiscalización, descargas y control formulados por las organizaciones pesqueras.",
+      "titulo": "Recoger planteamientos de fiscalización, descargas y control",
+      "descripcion_inicial": "El Director General de la DGSFS-PA señaló que los planteamientos relacionados con fiscalización, descargas y control serían recogidos dentro del intercambio institucional.",
+      "fecha_inicio": "2026-09-21",
+      "fecha_vencimiento": null,
+      "tipo_compromiso": "Regulación y normativa",
+      "cadencia_meses": null,
+      "cadencia_dias": null,
+      "nivel_gobierno": "Nacional",
+      "estado_seguimiento": "en_proceso",
+      "clasificacion_alcance": "entendimiento_operativo",
+      "formal_verbal": "verbal",
+      "madurez_probatoria": "verbal",
+      "clima_social": "tension_latente",
+      "fuente_tipo": "relatoria",
+      "respaldo_directivo": "direccion",
+      "riesgo_recurrencia": "medio",
+      "expectativa_confianza": "media",
+      "percepcion_actores": "neutra",
+      "legitimidad_territorial": "media",
+      "atiende_brecha_genero": false,
+      "asumido_ministro": false,
+      "priorizado": false,
+      "clima_social_nota": "Los pescadores cuestionaron la eficacia de la fiscalización y la ausencia de respuestas concretas.",
+      "fuente_actualizacion": null,
+      "causa_raiz": "Denuncias del sector sobre debilidades en la fiscalización de descargas y control de embarcaciones.",
+      "medida_preventiva": null,
+      "resultados_intangibles": null,
+      "evidencia_recepcion_social": null,
+      "percepcion_actores_nota": "Los pescadores manifestaron que la reunión no presentaba soluciones concretas.",
+      "punto_focal_texto": null,
+      "requerimiento_oficio": null,
+      "requerimiento_fecha": null,
+      "requerimiento_destinatario": null,
+      "proxima_revision_recurrencia": null,
+      "evidencia_cumplimiento_uri": null,
+      "criterios_smart": null,
+      "unidad_responsable_texto": "Dirección General de Supervisión, Fiscalización y Sanción de Pesca y Acuicultura",
+      "caso_texto": null,
+      "reunion_texto": "Reunión de trabajo sobre la pesquería del recurso pota",
+      "mesa_texto": null,
+      "documento_fuente_texto": "21SET2026 RELATORIA REUNIÓN POTA PIURA.pdf",
+      "cita": "Señaló que los planteamientos relacionados con fiscalización, descargas y control serían recogidos dentro del intercambio institucional.",
+      "confianza": "media",
+      "notas": "Compromiso genérico de recoger planteamientos; no se especifica plazo ni producto.",
+      "faltantes": [
+        {
+          "campo": "caso_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": null
+        },
+        {
+          "campo": "unidad_responsable_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": "Dirección General de Supervisión, Fiscalización y Sanción de Pesca y Acuicultura"
+        },
+        {
+          "campo": "cadencia_meses",
+          "nivel": "bloqueante",
+          "motivo": "Campo obligatorio no encontrado en el documento",
+          "sugerencia": null
+        },
+        {
+          "campo": "fuente_actualizacion",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "fecha_vencimiento",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "medida_preventiva",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "resultados_intangibles",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_recepcion_social",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "punto_focal_texto",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_oficio",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_fecha",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_destinatario",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "proxima_revision_recurrencia",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_cumplimiento_uri",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "criterios_smart",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        }
+      ],
+      "solo_usuario": [
+        "unidad_responsable_id",
+        "caso_id",
+        "reunion_id",
+        "mesa_id",
+        "documento_origen_id",
+        "alcance_id",
+        "tematica_id",
+        "demanda_id",
+        "punto_focal_usuario_id",
+        "documento_fuente_id",
+        "estado_seguimiento_id"
+      ]
+    }
+  ],
+  "campos_no_parseados": [
+    {
+      "texto": "Solicitar la renuncia del viceministro de Pesca y Acuicultura (D1).",
+      "campo_sugerido": null,
+      "motivo": "Demanda no atendida; no constituye compromiso de la entidad."
+    },
+    {
+      "texto": "Garantizar dos viajes por mes durante octubre y noviembre de 2026 y, al menos, una salida durante diciembre (D2).",
+      "campo_sugerido": "fecha_vencimiento",
+      "motivo": "Demanda del sector sin compromiso explícito de la entidad; no se fijó plazo ni responsable."
+    },
+    {
+      "texto": "Establecer una mesa de trabajo en Paita, con participación de PRODUCE y las organizaciones representativas del sector (D3).",
+      "campo_sugerido": "mesa_texto",
+      "motivo": "Demanda de mesa de trabajo sin acuerdo explícito de instalación."
+    },
+    {
+      "texto": "Demandó la presencia del ministro en Paita y señaló que otorgarían un plazo de cinco días para concretar su llegada a la ciudad.",
+      "campo_sugerido": "fecha_vencimiento",
+      "motivo": "Plazo de cinco días planteado por un participante, sin año ni fecha exacta, y no asumido por la entidad."
+    },
+    {
+      "texto": "Planteó la formación de una mesa ejecutiva en Paita.",
+      "campo_sugerido": "mesa_texto",
+      "motivo": "Propuesta de mesa ejecutiva sin acuerdo explícito."
+    },
+    {
+      "texto": "El precio del hielo habría pasado, según su referencia, de aproximadamente S/180–200 a S/280.",
+      "campo_sugerido": null,
+      "motivo": "Dato económico mencionado en la narrativa, sin compromiso asociado."
+    },
+    {
+      "texto": "A partir de una cuota de 82 mil toneladas y determinados supuestos de captura por embarcación, se llegaría a un universo de aproximadamente 2 484 embarcaciones, mientras que desde el sector se estimaría una cantidad significativamente mayor, de entre 8 000 y 10 000 embarcaciones.",
+      "campo_sugerido": null,
+      "motivo": "Estimaciones de universo de flota mencionadas en el debate, sin compromiso asociado."
+    },
+    {
+      "texto": "Se había establecido un plazo adicional para que las embarcaciones pudieran realizar sus descargas hasta el 24 de septiembre.",
+      "campo_sugerido": "fecha_vencimiento",
+      "motivo": "Plazo de descarga para la flota de 0 a 10 m³; no corresponde a un compromiso extraído."
+    },
+    {
+      "texto": "Para el 4 de septiembre, el avance se encontraba aproximadamente en 16 %; posteriormente pasó a 29 %, 63 % y 83 % en pocos días.",
+      "campo_sugerido": null,
+      "motivo": "Datos de avance de cuota sin compromiso asociado."
+    },
+    {
+      "texto": "Al corte del 19 de septiembre, esta flota registraba aproximadamente 8 729 toneladas descargadas, equivalentes a alrededor de 88,4 % del volumen asignado.",
+      "campo_sugerido": null,
+      "motivo": "Dato estadístico sin compromiso asociado."
+    }
+  ],
+  "advertencias": [
+    "El documento contiene 21 demandas del sector (D1–D21) que no constituyen compromisos asumidos por la entidad; se registraron solo los compromisos explícitos o implícitos de las autoridades.",
+    "No se identificaron compromisos con cadencia periódica ni fechas de vencimiento explícitas en el documento.",
+    "La mayoría de los compromisos son verbales y genéricos, con confianza media o alta según el caso."
+  ],
+  "errores_validacion": [],
+  "meta": {
+    "modelo": "deepseek/deepseek-v4.1-flash-1214",
+    "provider": "PrimaLabs",
+    "usage": {
+      "prompt_tokens": 18798,
+      "completion_tokens": 4559,
+      "total_tokens": 23357,
+      "cost": 0.001169234,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 4096,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.001169234,
+        "upstream_inference_prompt_cost": 0.000485384,
+        "upstream_inference_completions_cost": 0.00068385
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    },
+    "id": "gen-1798685566-gDECW54vrMVHUVCb8HKe"
+  },
+  "campos_solo_usuario": [
+    "unidad_responsable_id",
+    "caso_id",
+    "reunion_id",
+    "mesa_id",
+    "documento_origen_id",
+    "alcance_id",
+    "tematica_id",
+    "demanda_id",
+    "punto_focal_usuario_id",
+    "documento_fuente_id",
+    "estado_seguimiento_id"
+  ],
+  "campos_no_llenar": [
+    "id",
+    "codigo_compromiso",
+    "estado_id",
+    "creado_en",
+    "actualizado_en",
+    "creado_por",
+    "version",
+    "es_legado",
+    "anulado_en",
+    "region_id",
+    "priorizado_origen",
+    "ia_extraccion_id",
+    "ia_campos_aprobados"
+  ],
+  "generado_en": "2026-12-30T21:53:04"
+}

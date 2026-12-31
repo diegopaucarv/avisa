@@ -1,0 +1,1520 @@
+{
+  "archivo": "04SET2026 RELATORIA - Relatoría de reunión con la Federación Macrosur.pdf",
+  "txt": "scripts/fen/relatorias_txt/04SET2026 RELATORIA - Relatoría de reunión con la Federación Macrosur.txt",
+  "fecha_documento": "2026-09-04",
+  "documento": {
+    "titulo": "Relatoría de reunión con la Federación Macrosur",
+    "fecha_reunion": "2026-09-04",
+    "tipo_documento": "relatoria",
+    "lugar": "Despacho Ministerial – Ministerio de la Producción, Lima",
+    "organizaciones_mencionadas": [
+      "Federación Macrosur",
+      "Ministerio de la Producción (PRODUCE)",
+      "IMARPE",
+      "FONDEPES",
+      "Capitanía",
+      "GEREPRO",
+      "DIREPRO Moquegua",
+      "Ministerio de Trabajo",
+      "MEF",
+      "Contraloría",
+      "Asociación de Pescadores Motor Fuera de Borda y Pesca de Altura del Puerto de Ilo",
+      "Comité de Propietarios, Patrones y Tripulantes Pescadores de Altura",
+      "Asociación de Propietarios de Embarcaciones de Pesca Artesanal – Lomas",
+      "FIUPAP",
+      "OSPA"
+    ],
+    "autoridades_mencionadas": [
+      "Juan Carlos Requejo Alemán – Ministro de la Producción",
+      "Jesús Eloy Barrientos Ruiz – Viceministro de Pesca y Acuicultura",
+      "Edith Bautista León – Directora OAIPCS – PRODUCE",
+      "Luis Aurelio Masco Cáceres – Diputado por Arequipa",
+      "Marleny Bibiana Arminta Valencia – Diputada por Arequipa",
+      "Amalia Emilia Palomino Pacheco – Diputada por Arequipa",
+      "Gloria Charito Hirache Pizarro – Diputada por Arequipa",
+      "Demetri Flavio Valqui – Diputado por La Libertad",
+      "Edgar Jiménez – Presidente Federación Macrosur",
+      "Milwar Rodríguez – Secretario de Organización Federación Macrosur",
+      "Luis Esterlino Castillo Oro – Presidente del Comité de Propietarios, Patrones y Tripulantes Pescadores de Altura",
+      "Juan Miguel Cervantes Nolasco – Coordinador Macrorregional de la Macro Sur de la Pesca Artesanal",
+      "Percy Aranya Villasante – Presidente de la Asociación de Pescadores Motor Fuera de Borda y Pesca de Altura del Puerto de Ilo",
+      "Juan Pablo Alvarado Llerena – Secretario Económico de la Macro Sur de la Pesca Artesanal",
+      "Carlos Alberto Rojas Castillo – Trabajador de plataforma del sector pesquero en Ilo",
+      "Liliana Sumari Huamani – Presidenta de la Asociación de Propietarios de Embarcaciones de Pesca Artesanal – Lomas"
+    ]
+  },
+  "compromisos": [
+    {
+      "clase": "compromiso",
+      "accion_compromiso": "Establecer una cuota diferenciada para la zona sur a partir del próximo año, avanzando hacia un esquema de cuota individual, solo si se avanza en la identificación de las embarcaciones, sus características, ubicación y puntos de desembarque, así como en la información técnica y científica correspondiente.",
+      "titulo": "Cuota diferenciada para la zona sur",
+      "descripcion_inicial": "Compromiso asumido por el Ministro de la Producción (SM) en la reunión con la Federación Macrosur.",
+      "fecha_inicio": "2026-09-04",
+      "fecha_vencimiento": null,
+      "tipo_compromiso": "Regulación y normativa",
+      "cadencia_meses": null,
+      "cadencia_dias": null,
+      "nivel_gobierno": "Nacional",
+      "estado_seguimiento": "sin_informacion",
+      "clasificacion_alcance": "condicionado",
+      "formal_verbal": "verbal",
+      "madurez_probatoria": "verbal",
+      "clima_social": "tension_latente",
+      "fuente_tipo": "relatoria",
+      "respaldo_directivo": "alta_direccion",
+      "riesgo_recurrencia": "alto",
+      "expectativa_confianza": "media",
+      "percepcion_actores": "desfavorable",
+      "legitimidad_territorial": "media",
+      "atiende_brecha_genero": false,
+      "asumido_ministro": true,
+      "priorizado": true,
+      "clima_social_nota": "Los dirigentes cuestionaron la falta de respuesta concreta y advirtieron posibles acciones si no se atiende la demanda.",
+      "fuente_actualizacion": null,
+      "causa_raiz": "Falta de identificación de la flota y de información técnica y científica para establecer una cuota diferenciada.",
+      "medida_preventiva": "Empadronamiento y verificación de embarcaciones para sustentar la cuota diferenciada.",
+      "resultados_intangibles": null,
+      "evidencia_recepcion_social": null,
+      "percepcion_actores_nota": "Los representantes de la Federación Macrosur manifestaron insatisfacción por la falta de una respuesta concreta.",
+      "punto_focal_texto": null,
+      "requerimiento_oficio": null,
+      "requerimiento_fecha": null,
+      "requerimiento_destinatario": null,
+      "proxima_revision_recurrencia": null,
+      "evidencia_cumplimiento_uri": null,
+      "criterios_smart": {
+        "especifico": "Establecer una cuota diferenciada para la zona sur.",
+        "medible": "Avance en la identificación de embarcaciones y en la información técnica y científica.",
+        "alcanzable": "Condicionado a la identificación de la flota y a los informes técnicos.",
+        "relevante": "Atiende la demanda de la Federación Macrosur.",
+        "temporal": "A partir del próximo año."
+      },
+      "unidad_responsable_texto": "DVPA",
+      "caso_texto": null,
+      "reunion_texto": "Reunión con la Federación Macrosur",
+      "mesa_texto": null,
+      "documento_fuente_texto": "Relatoría de reunión con la Federación Macrosur",
+      "cita": "Establecer una cuota diferenciada para la zona sur a partir del próximo año, avanzando hacia un esquema de cuota individual, solo si se avanza en la identificación de las embarcaciones... (SM)",
+      "confianza": "alta",
+      "notas": "Compromiso C1 de la tabla IV. El documento señala que la cuota del próximo año se define durante la primera semana de enero.",
+      "faltantes": [
+        {
+          "campo": "caso_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": null
+        },
+        {
+          "campo": "unidad_responsable_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": "DVPA"
+        },
+        {
+          "campo": "cadencia_meses",
+          "nivel": "bloqueante",
+          "motivo": "Campo obligatorio no encontrado en el documento",
+          "sugerencia": null
+        },
+        {
+          "campo": "fuente_actualizacion",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "fecha_vencimiento",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "resultados_intangibles",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_recepcion_social",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "punto_focal_texto",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_oficio",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_fecha",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_destinatario",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "proxima_revision_recurrencia",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_cumplimiento_uri",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        }
+      ],
+      "solo_usuario": [
+        "unidad_responsable_id",
+        "caso_id",
+        "reunion_id",
+        "mesa_id",
+        "documento_origen_id",
+        "alcance_id",
+        "tematica_id",
+        "demanda_id",
+        "punto_focal_usuario_id",
+        "documento_fuente_id",
+        "estado_seguimiento_id"
+      ]
+    },
+    {
+      "clase": "compromiso",
+      "accion_compromiso": "Realizar el empadronamiento y verificación de las embarcaciones de la Macro Sur entre el 15 de setiembre y el 15 de octubre, considerando matrícula, permiso de pesca y protocolo sanitario; asimismo, realizar una jornada de 48 horas de supervisión y fiscalización con participación de Capitanía y las entidades competentes, incluyendo el uso de drones y la colocación de precintos identificables en las embarcaciones antes de su salida.",
+      "titulo": "Empadronamiento y verificación de embarcaciones de la Macro Sur",
+      "descripcion_inicial": "Compromiso asumido por el Viceministro de Pesca y Acuicultura.",
+      "fecha_inicio": "2026-09-15",
+      "fecha_vencimiento": "2026-10-15",
+      "tipo_compromiso": "Articulación y gestión",
+      "cadencia_meses": null,
+      "cadencia_dias": null,
+      "nivel_gobierno": "Nacional",
+      "estado_seguimiento": "sin_informacion",
+      "clasificacion_alcance": "entendimiento_operativo",
+      "formal_verbal": "verbal",
+      "madurez_probatoria": "verbal",
+      "clima_social": "tension_latente",
+      "fuente_tipo": "relatoria",
+      "respaldo_directivo": "alta_direccion",
+      "riesgo_recurrencia": "medio",
+      "expectativa_confianza": "media",
+      "percepcion_actores": "favorable",
+      "legitimidad_territorial": "media",
+      "atiende_brecha_genero": false,
+      "asumido_ministro": false,
+      "priorizado": true,
+      "clima_social_nota": "Los dirigentes propusieron participar en el empadronamiento y se comprometieron a aportar información.",
+      "fuente_actualizacion": null,
+      "causa_raiz": "Necesidad de identificar a las embarcaciones para establecer un tratamiento diferenciado.",
+      "medida_preventiva": "Jornada de supervisión, fiscalización y empadronamiento con uso de drones y precintos.",
+      "resultados_intangibles": null,
+      "evidencia_recepcion_social": null,
+      "percepcion_actores_nota": "Edgar Jiménez se comprometió a realizar el empadronamiento y coordinar con GEREPRO.",
+      "punto_focal_texto": null,
+      "requerimiento_oficio": null,
+      "requerimiento_fecha": null,
+      "requerimiento_destinatario": null,
+      "proxima_revision_recurrencia": null,
+      "evidencia_cumplimiento_uri": null,
+      "criterios_smart": {
+        "especifico": "Empadronamiento y verificación de embarcaciones de la Macro Sur.",
+        "medible": "Embarcaciones empadronadas y verificadas.",
+        "alcanzable": "Con participación de Capitanía y entidades competentes.",
+        "relevante": "Sustenta la cuota diferenciada.",
+        "temporal": "Entre el 15 de setiembre y el 15 de octubre."
+      },
+      "unidad_responsable_texto": "DVPA",
+      "caso_texto": null,
+      "reunion_texto": "Reunión con la Federación Macrosur",
+      "mesa_texto": null,
+      "documento_fuente_texto": "Relatoría de reunión con la Federación Macrosur",
+      "cita": "Realizar el empadronamiento y verificación de las embarcaciones de la Macro Sur entre el 15 de setiembre y el 15 de octubre, considerando matrícula, permiso de pesca y protocolo sanitario... (Viceministro)",
+      "confianza": "alta",
+      "notas": "Compromiso C2 de la tabla IV. El documento también menciona una jornada entre el 21 y el 25 de septiembre.",
+      "faltantes": [
+        {
+          "campo": "caso_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": null
+        },
+        {
+          "campo": "unidad_responsable_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": "DVPA"
+        },
+        {
+          "campo": "cadencia_meses",
+          "nivel": "bloqueante",
+          "motivo": "Campo obligatorio no encontrado en el documento",
+          "sugerencia": null
+        },
+        {
+          "campo": "fuente_actualizacion",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "resultados_intangibles",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_recepcion_social",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "punto_focal_texto",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_oficio",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_fecha",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_destinatario",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "proxima_revision_recurrencia",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_cumplimiento_uri",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        }
+      ],
+      "solo_usuario": [
+        "unidad_responsable_id",
+        "caso_id",
+        "reunion_id",
+        "mesa_id",
+        "documento_origen_id",
+        "alcance_id",
+        "tematica_id",
+        "demanda_id",
+        "punto_focal_usuario_id",
+        "documento_fuente_id",
+        "estado_seguimiento_id"
+      ]
+    },
+    {
+      "clase": "compromiso",
+      "accion_compromiso": "Evaluar la prórroga hasta marzo de la vigencia del sistema de control satelital, considerando la situación generada por el fenómeno de El Niño y la implementación de una alternativa tecnológica de menor costo antes del 31 de diciembre.",
+      "titulo": "Prórroga del sistema de control satelital y alternativa tecnológica",
+      "descripcion_inicial": "Compromiso asumido por el Ministro de la Producción.",
+      "fecha_inicio": "2026-09-04",
+      "fecha_vencimiento": "2026-12-31",
+      "tipo_compromiso": "Regulación y normativa",
+      "cadencia_meses": null,
+      "cadencia_dias": null,
+      "nivel_gobierno": "Nacional",
+      "estado_seguimiento": "sin_informacion",
+      "clasificacion_alcance": "condicionado",
+      "formal_verbal": "verbal",
+      "madurez_probatoria": "verbal",
+      "clima_social": "tension_latente",
+      "fuente_tipo": "relatoria",
+      "respaldo_directivo": "alta_direccion",
+      "riesgo_recurrencia": "medio",
+      "expectativa_confianza": "media",
+      "percepcion_actores": "neutra",
+      "legitimidad_territorial": "media",
+      "atiende_brecha_genero": false,
+      "asumido_ministro": true,
+      "priorizado": true,
+      "clima_social_nota": "Los pescadores expresaron preocupación por el vencimiento del plazo del SISESAT al 31 de diciembre.",
+      "fuente_actualizacion": null,
+      "causa_raiz": "Fenómeno de El Niño y costo del sistema de control satelital.",
+      "medida_preventiva": "Evaluación de prórroga y búsqueda de alternativa tecnológica de menor costo.",
+      "resultados_intangibles": null,
+      "evidencia_recepcion_social": null,
+      "percepcion_actores_nota": "Los pescadores solicitaron una ampliación del plazo del SISESAT.",
+      "punto_focal_texto": null,
+      "requerimiento_oficio": null,
+      "requerimiento_fecha": null,
+      "requerimiento_destinatario": null,
+      "proxima_revision_recurrencia": null,
+      "evidencia_cumplimiento_uri": null,
+      "criterios_smart": {
+        "especifico": "Evaluar prórroga del sistema de control satelital e implementar alternativa tecnológica.",
+        "medible": "Alternativa tecnológica disponible antes del 31 de diciembre.",
+        "alcanzable": "Sujeto a evaluación.",
+        "relevante": "Atiende la preocupación por el costo y la continuidad del control.",
+        "temporal": "Antes del 31 de diciembre."
+      },
+      "unidad_responsable_texto": "DVPA / DGSFS-PA",
+      "caso_texto": null,
+      "reunion_texto": "Reunión con la Federación Macrosur",
+      "mesa_texto": null,
+      "documento_fuente_texto": "Relatoría de reunión con la Federación Macrosur",
+      "cita": "Evaluar la prórroga hasta marzo de la vigencia del sistema de control satelital, considerando la situación generada por el fenómeno de El Niño y la implementación de una alternativa tecnológica de menor costo antes del 31 de diciembre. (Ministro)",
+      "confianza": "alta",
+      "notas": "Compromiso C3 de la tabla IV.",
+      "faltantes": [
+        {
+          "campo": "caso_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": null
+        },
+        {
+          "campo": "unidad_responsable_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": "DVPA / DGSFS-PA"
+        },
+        {
+          "campo": "cadencia_meses",
+          "nivel": "bloqueante",
+          "motivo": "Campo obligatorio no encontrado en el documento",
+          "sugerencia": null
+        },
+        {
+          "campo": "fuente_actualizacion",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "resultados_intangibles",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_recepcion_social",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "punto_focal_texto",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_oficio",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_fecha",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_destinatario",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "proxima_revision_recurrencia",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_cumplimiento_uri",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        }
+      ],
+      "solo_usuario": [
+        "unidad_responsable_id",
+        "caso_id",
+        "reunion_id",
+        "mesa_id",
+        "documento_origen_id",
+        "alcance_id",
+        "tematica_id",
+        "demanda_id",
+        "punto_focal_usuario_id",
+        "documento_fuente_id",
+        "estado_seguimiento_id"
+      ]
+    },
+    {
+      "clase": "compromiso",
+      "accion_compromiso": "Continuar el proceso de reglamentación de la Ley N.° 31749, con la culminación de la nueva prepublicación a fines de septiembre y la emisión del reglamento como máximo durante la primera semana de diciembre.",
+      "titulo": "Reglamentación de la Ley N.° 31749",
+      "descripcion_inicial": "Compromiso asumido por el Ministro y el Viceministro de Pesca y Acuicultura.",
+      "fecha_inicio": "2026-09-04",
+      "fecha_vencimiento": "2026-12-07",
+      "tipo_compromiso": "Regulación y normativa",
+      "cadencia_meses": null,
+      "cadencia_dias": null,
+      "nivel_gobierno": "Nacional",
+      "estado_seguimiento": "en_proceso",
+      "clasificacion_alcance": "progresivo_parcial",
+      "formal_verbal": "verbal",
+      "madurez_probatoria": "verbal",
+      "clima_social": "tension_latente",
+      "fuente_tipo": "relatoria",
+      "respaldo_directivo": "alta_direccion",
+      "riesgo_recurrencia": "alto",
+      "expectativa_confianza": "media",
+      "percepcion_actores": "desfavorable",
+      "legitimidad_territorial": "media",
+      "atiende_brecha_genero": false,
+      "asumido_ministro": true,
+      "priorizado": true,
+      "clima_social_nota": "Los dirigentes cuestionaron la demora de aproximadamente tres años en la reglamentación.",
+      "fuente_actualizacion": null,
+      "causa_raiz": "Proceso de reglamentación pendiente y observaciones a la norma.",
+      "medida_preventiva": "Nueva prepublicación y emisión del reglamento.",
+      "resultados_intangibles": null,
+      "evidencia_recepcion_social": null,
+      "percepcion_actores_nota": "La Federación Macrosur demandó la aplicación inmediata de la Ley N.° 31749.",
+      "punto_focal_texto": null,
+      "requerimiento_oficio": null,
+      "requerimiento_fecha": null,
+      "requerimiento_destinatario": null,
+      "proxima_revision_recurrencia": null,
+      "evidencia_cumplimiento_uri": null,
+      "criterios_smart": {
+        "especifico": "Reglamentación de la Ley N.° 31749.",
+        "medible": "Prepublicación y emisión del reglamento.",
+        "alcanzable": "Con matriz de observaciones y prepublicación.",
+        "relevante": "Ordenamiento pesquero.",
+        "temporal": "Prepublicación a fines de septiembre; reglamento primera semana de diciembre."
+      },
+      "unidad_responsable_texto": "DVPA / DGPA",
+      "caso_texto": null,
+      "reunion_texto": "Reunión con la Federación Macrosur",
+      "mesa_texto": null,
+      "documento_fuente_texto": "Relatoría de reunión con la Federación Macrosur",
+      "cita": "Continuar el proceso de reglamentación de la Ley N.° 31749, con la culminación de la nueva prepublicación a fines de septiembre y la emisión del reglamento como máximo durante la primera semana de diciembre. (Ministro / Viceministro)",
+      "confianza": "alta",
+      "notas": "Compromiso C4 de la tabla IV. El Ministro precisó que la primera semana de diciembre es el plazo máximo estimado.",
+      "faltantes": [
+        {
+          "campo": "caso_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": null
+        },
+        {
+          "campo": "unidad_responsable_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": "DVPA / DGPA"
+        },
+        {
+          "campo": "cadencia_meses",
+          "nivel": "bloqueante",
+          "motivo": "Campo obligatorio no encontrado en el documento",
+          "sugerencia": null
+        },
+        {
+          "campo": "fuente_actualizacion",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "resultados_intangibles",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_recepcion_social",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "punto_focal_texto",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_oficio",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_fecha",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_destinatario",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "proxima_revision_recurrencia",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_cumplimiento_uri",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        }
+      ],
+      "solo_usuario": [
+        "unidad_responsable_id",
+        "caso_id",
+        "reunion_id",
+        "mesa_id",
+        "documento_origen_id",
+        "alcance_id",
+        "tematica_id",
+        "demanda_id",
+        "punto_focal_usuario_id",
+        "documento_fuente_id",
+        "estado_seguimiento_id"
+      ]
+    },
+    {
+      "clase": "compromiso",
+      "accion_compromiso": "Revisar y abordar la situación del ROP del tiburón mediante talleres con los actores del sector del sur, incluyendo la revisión de sus aspectos técnicos y las observaciones formuladas; asimismo, realizar una capacitación e intervención directa en el sur sobre el ROP.",
+      "titulo": "ROP del tiburón",
+      "descripcion_inicial": "Compromiso asumido por el Viceministro de Pesca y Acuicultura.",
+      "fecha_inicio": "2026-09-04",
+      "fecha_vencimiento": null,
+      "tipo_compromiso": "Regulación y normativa",
+      "cadencia_meses": null,
+      "cadencia_dias": null,
+      "nivel_gobierno": "Nacional",
+      "estado_seguimiento": "sin_informacion",
+      "clasificacion_alcance": "progresivo_parcial",
+      "formal_verbal": "verbal",
+      "madurez_probatoria": "verbal",
+      "clima_social": "tension_latente",
+      "fuente_tipo": "relatoria",
+      "respaldo_directivo": "alta_direccion",
+      "riesgo_recurrencia": "medio",
+      "expectativa_confianza": "media",
+      "percepcion_actores": "desfavorable",
+      "legitimidad_territorial": "media",
+      "atiende_brecha_genero": false,
+      "asumido_ministro": false,
+      "priorizado": true,
+      "clima_social_nota": "Los pescadores solicitaron la suspensión temporal del ROP y una mesa de trabajo.",
+      "fuente_actualizacion": null,
+      "causa_raiz": "Observaciones al ROP del tiburón y necesidad de trazabilidad.",
+      "medida_preventiva": "Talleres y capacitación con los actores del sector.",
+      "resultados_intangibles": null,
+      "evidencia_recepcion_social": null,
+      "percepcion_actores_nota": "Los pescadores cuestionaron la exigencia del SISESAT y solicitaron reconocer pesca incidental de hasta 30 %.",
+      "punto_focal_texto": null,
+      "requerimiento_oficio": null,
+      "requerimiento_fecha": null,
+      "requerimiento_destinatario": null,
+      "proxima_revision_recurrencia": null,
+      "evidencia_cumplimiento_uri": null,
+      "criterios_smart": {
+        "especifico": "Revisar el ROP del tiburón mediante talleres.",
+        "medible": "Talleres realizados y observaciones incorporadas.",
+        "alcanzable": "Con participación de actores del sector.",
+        "relevante": "Ordenamiento de la pesquería del tiburón.",
+        "temporal": "No definido."
+      },
+      "unidad_responsable_texto": "DVPA / DGPARPA",
+      "caso_texto": null,
+      "reunion_texto": "Reunión con la Federación Macrosur",
+      "mesa_texto": null,
+      "documento_fuente_texto": "Relatoría de reunión con la Federación Macrosur",
+      "cita": "Revisar y abordar la situación del ROP del tiburón mediante talleres con los actores del sector del sur, incluyendo la revisión de sus aspectos técnicos y las observaciones formuladas... (Viceministro)",
+      "confianza": "alta",
+      "notas": "Compromiso C5 de la tabla IV.",
+      "faltantes": [
+        {
+          "campo": "caso_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": null
+        },
+        {
+          "campo": "unidad_responsable_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": "DVPA / DGPARPA"
+        },
+        {
+          "campo": "cadencia_meses",
+          "nivel": "bloqueante",
+          "motivo": "Campo obligatorio no encontrado en el documento",
+          "sugerencia": null
+        },
+        {
+          "campo": "fuente_actualizacion",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "fecha_vencimiento",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "resultados_intangibles",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_recepcion_social",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "punto_focal_texto",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_oficio",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_fecha",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_destinatario",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "proxima_revision_recurrencia",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_cumplimiento_uri",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        }
+      ],
+      "solo_usuario": [
+        "unidad_responsable_id",
+        "caso_id",
+        "reunion_id",
+        "mesa_id",
+        "documento_origen_id",
+        "alcance_id",
+        "tematica_id",
+        "demanda_id",
+        "punto_focal_usuario_id",
+        "documento_fuente_id",
+        "estado_seguimiento_id"
+      ]
+    },
+    {
+      "clase": "compromiso",
+      "accion_compromiso": "Priorizar y evaluar intervenciones en los desembarcaderos pesqueros artesanales (DPA), considerando la disponibilidad de recursos, la existencia de expedientes técnicos y las necesidades de intervención identificadas a nivel nacional, en el marco de las prioridades establecidas por el Ejecutivo.",
+      "titulo": "Intervenciones en desembarcaderos pesqueros artesanales",
+      "descripcion_inicial": "Compromiso asumido por el Viceministro de Pesca y Acuicultura.",
+      "fecha_inicio": "2026-09-04",
+      "fecha_vencimiento": null,
+      "tipo_compromiso": "Proyectos e intervenciones",
+      "cadencia_meses": null,
+      "cadencia_dias": null,
+      "nivel_gobierno": "Nacional",
+      "estado_seguimiento": "sin_informacion",
+      "clasificacion_alcance": "progresivo_parcial",
+      "formal_verbal": "verbal",
+      "madurez_probatoria": "verbal",
+      "clima_social": "tension_latente",
+      "fuente_tipo": "relatoria",
+      "respaldo_directivo": "alta_direccion",
+      "riesgo_recurrencia": "medio",
+      "expectativa_confianza": "media",
+      "percepcion_actores": "desfavorable",
+      "legitimidad_territorial": "media",
+      "atiende_brecha_genero": false,
+      "asumido_ministro": false,
+      "priorizado": true,
+      "clima_social_nota": "Los dirigentes cuestionaron la demora en la atención de los DPA y la administración de los recursos.",
+      "fuente_actualizacion": null,
+      "causa_raiz": "DPA obsoletos y falta de expedientes técnicos y recursos.",
+      "medida_preventiva": "Priorización de intervenciones y revisión del modelo de administración.",
+      "resultados_intangibles": null,
+      "evidencia_recepcion_social": null,
+      "percepcion_actores_nota": "Se solicitó fiscalización de la administración de los DPA y participación de los pescadores.",
+      "punto_focal_texto": null,
+      "requerimiento_oficio": null,
+      "requerimiento_fecha": null,
+      "requerimiento_destinatario": null,
+      "proxima_revision_recurrencia": null,
+      "evidencia_cumplimiento_uri": null,
+      "criterios_smart": {
+        "especifico": "Priorizar y evaluar intervenciones en los DPA.",
+        "medible": "Intervenciones priorizadas.",
+        "alcanzable": "Sujeto a disponibilidad de recursos y expedientes técnicos.",
+        "relevante": "Mejora de la infraestructura pesquera artesanal.",
+        "temporal": "No definido."
+      },
+      "unidad_responsable_texto": "DVPA / FONDEPES",
+      "caso_texto": null,
+      "reunion_texto": "Reunión con la Federación Macrosur",
+      "mesa_texto": null,
+      "documento_fuente_texto": "Relatoría de reunión con la Federación Macrosur",
+      "cita": "Priorizar y evaluar intervenciones en los DPA, considerando la disponibilidad de recursos, la existencia de expedientes técnicos y las necesidades de intervención identificadas a nivel nacional, en el marco de las prioridades establecidas por el Ejecutivo.",
+      "confianza": "alta",
+      "notas": "Compromiso C6 de la tabla IV.",
+      "faltantes": [
+        {
+          "campo": "caso_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": null
+        },
+        {
+          "campo": "unidad_responsable_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": "DVPA / FONDEPES"
+        },
+        {
+          "campo": "cadencia_meses",
+          "nivel": "bloqueante",
+          "motivo": "Campo obligatorio no encontrado en el documento",
+          "sugerencia": null
+        },
+        {
+          "campo": "fuente_actualizacion",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "fecha_vencimiento",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "resultados_intangibles",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_recepcion_social",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "punto_focal_texto",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_oficio",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_fecha",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_destinatario",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "proxima_revision_recurrencia",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_cumplimiento_uri",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        }
+      ],
+      "solo_usuario": [
+        "unidad_responsable_id",
+        "caso_id",
+        "reunion_id",
+        "mesa_id",
+        "documento_origen_id",
+        "alcance_id",
+        "tematica_id",
+        "demanda_id",
+        "punto_focal_usuario_id",
+        "documento_fuente_id",
+        "estado_seguimiento_id"
+      ]
+    },
+    {
+      "clase": "compromiso",
+      "accion_compromiso": "Avanzar en la identificación y formalización de los trabajadores de plataforma, mediante un padrón que permita su posterior articulación con el Ministerio de Trabajo para el reconocimiento de sus derechos laborales.",
+      "titulo": "Identificación y formalización de trabajadores de plataforma",
+      "descripcion_inicial": "Compromiso asumido por el Viceministro de Pesca y Acuicultura.",
+      "fecha_inicio": "2026-09-04",
+      "fecha_vencimiento": null,
+      "tipo_compromiso": "Articulación y gestión",
+      "cadencia_meses": null,
+      "cadencia_dias": null,
+      "nivel_gobierno": "Nacional",
+      "estado_seguimiento": "sin_informacion",
+      "clasificacion_alcance": "progresivo_parcial",
+      "formal_verbal": "verbal",
+      "madurez_probatoria": "verbal",
+      "clima_social": "tension_latente",
+      "fuente_tipo": "relatoria",
+      "respaldo_directivo": "alta_direccion",
+      "riesgo_recurrencia": "medio",
+      "expectativa_confianza": "media",
+      "percepcion_actores": "favorable",
+      "legitimidad_territorial": "media",
+      "atiende_brecha_genero": false,
+      "asumido_ministro": false,
+      "priorizado": true,
+      "clima_social_nota": "Los trabajadores de plataforma demandan reconocimiento estatal desde hace aproximadamente 20 años.",
+      "fuente_actualizacion": null,
+      "causa_raiz": "Falta de reconocimiento formal de los trabajadores de plataforma.",
+      "medida_preventiva": "Elaboración de padrón con identificación, DNI y lugar de trabajo.",
+      "resultados_intangibles": null,
+      "evidencia_recepcion_social": null,
+      "percepcion_actores_nota": "Los trabajadores de plataforma solicitaron ser incorporados en los planes y programas del sector.",
+      "punto_focal_texto": null,
+      "requerimiento_oficio": null,
+      "requerimiento_fecha": null,
+      "requerimiento_destinatario": null,
+      "proxima_revision_recurrencia": null,
+      "evidencia_cumplimiento_uri": null,
+      "criterios_smart": {
+        "especifico": "Identificación y formalización de trabajadores de plataforma.",
+        "medible": "Padrón elaborado y remitido al Ministerio de Trabajo.",
+        "alcanzable": "Con apoyo de PRODUCE y articulación con el Ministerio de Trabajo.",
+        "relevante": "Reconocimiento de derechos laborales.",
+        "temporal": "No definido."
+      },
+      "unidad_responsable_texto": "DVPA",
+      "caso_texto": null,
+      "reunion_texto": "Reunión con la Federación Macrosur",
+      "mesa_texto": null,
+      "documento_fuente_texto": "Relatoría de reunión con la Federación Macrosur",
+      "cita": "Avanzar en la identificación y formalización de los trabajadores de plataforma, mediante un padrón que permita su posterior articulación con el Ministerio de Trabajo para el reconocimiento de sus derechos laborales. (Viceministro)",
+      "confianza": "alta",
+      "notas": "Compromiso C7 de la tabla IV.",
+      "faltantes": [
+        {
+          "campo": "caso_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": null
+        },
+        {
+          "campo": "unidad_responsable_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": "DVPA"
+        },
+        {
+          "campo": "cadencia_meses",
+          "nivel": "bloqueante",
+          "motivo": "Campo obligatorio no encontrado en el documento",
+          "sugerencia": null
+        },
+        {
+          "campo": "fuente_actualizacion",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "fecha_vencimiento",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "resultados_intangibles",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_recepcion_social",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "punto_focal_texto",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_oficio",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_fecha",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_destinatario",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "proxima_revision_recurrencia",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_cumplimiento_uri",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        }
+      ],
+      "solo_usuario": [
+        "unidad_responsable_id",
+        "caso_id",
+        "reunion_id",
+        "mesa_id",
+        "documento_origen_id",
+        "alcance_id",
+        "tematica_id",
+        "demanda_id",
+        "punto_focal_usuario_id",
+        "documento_fuente_id",
+        "estado_seguimiento_id"
+      ]
+    },
+    {
+      "clase": "compromiso",
+      "accion_compromiso": "Responder a la solicitud de instalación de una mesa de trabajo con los camaroneros en un plazo de 15 días, a fin de abordar su situación y evaluar alternativas frente a la problemática existente.",
+      "titulo": "Mesa de trabajo con los camaroneros del Río Tambo",
+      "descripcion_inicial": "Compromiso asumido por el Viceministro de Pesca y Acuicultura.",
+      "fecha_inicio": "2026-09-04",
+      "fecha_vencimiento": "2026-09-19",
+      "tipo_compromiso": "Articulación y gestión",
+      "cadencia_meses": null,
+      "cadencia_dias": null,
+      "nivel_gobierno": "Nacional",
+      "estado_seguimiento": "sin_informacion",
+      "clasificacion_alcance": "entendimiento_operativo",
+      "formal_verbal": "verbal",
+      "madurez_probatoria": "verbal",
+      "clima_social": "tension_latente",
+      "fuente_tipo": "relatoria",
+      "respaldo_directivo": "alta_direccion",
+      "riesgo_recurrencia": "medio",
+      "expectativa_confianza": "media",
+      "percepcion_actores": "favorable",
+      "legitimidad_territorial": "media",
+      "atiende_brecha_genero": false,
+      "asumido_ministro": false,
+      "priorizado": true,
+      "clima_social_nota": "Los camaroneros solicitaron la instalación de una mesa de trabajo en Cocachacra.",
+      "fuente_actualizacion": null,
+      "causa_raiz": "Contaminación del cuerpo de agua y necesidad de alternativas laborales.",
+      "medida_preventiva": "Instalación de mesa de trabajo en un plazo de 15 días.",
+      "resultados_intangibles": null,
+      "evidencia_recepcion_social": null,
+      "percepcion_actores_nota": "El representante del sector precisó que su solicitud inmediata era la instalación de la mesa de trabajo.",
+      "punto_focal_texto": null,
+      "requerimiento_oficio": null,
+      "requerimiento_fecha": null,
+      "requerimiento_destinatario": null,
+      "proxima_revision_recurrencia": null,
+      "evidencia_cumplimiento_uri": null,
+      "criterios_smart": {
+        "especifico": "Instalar mesa de trabajo con los camaroneros.",
+        "medible": "Mesa instalada.",
+        "alcanzable": "Con coordinación de PRODUCE.",
+        "relevante": "Atiende la problemática de los camaroneros.",
+        "temporal": "En un plazo de 15 días."
+      },
+      "unidad_responsable_texto": "DVPA / DGA",
+      "caso_texto": null,
+      "reunion_texto": "Reunión con la Federación Macrosur",
+      "mesa_texto": "Mesa de trabajo con los camaroneros en Cocachacra",
+      "documento_fuente_texto": "Relatoría de reunión con la Federación Macrosur",
+      "cita": "Responder a la solicitud de instalación de una mesa de trabajo con los camaroneros en un plazo de 15 días, a fin de abordar su situación y evaluar alternativas frente a la problemática existente. (Viceministro)",
+      "confianza": "alta",
+      "notas": "Compromiso C8 de la tabla IV. El plazo de 15 días se cuenta desde la fecha de la reunión (04/09/2026).",
+      "faltantes": [
+        {
+          "campo": "caso_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": null
+        },
+        {
+          "campo": "unidad_responsable_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": "DVPA / DGA"
+        },
+        {
+          "campo": "cadencia_meses",
+          "nivel": "bloqueante",
+          "motivo": "Campo obligatorio no encontrado en el documento",
+          "sugerencia": null
+        },
+        {
+          "campo": "fuente_actualizacion",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "resultados_intangibles",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_recepcion_social",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "punto_focal_texto",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_oficio",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_fecha",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_destinatario",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "proxima_revision_recurrencia",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_cumplimiento_uri",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        }
+      ],
+      "solo_usuario": [
+        "unidad_responsable_id",
+        "caso_id",
+        "reunion_id",
+        "mesa_id",
+        "documento_origen_id",
+        "alcance_id",
+        "tematica_id",
+        "demanda_id",
+        "punto_focal_usuario_id",
+        "documento_fuente_id",
+        "estado_seguimiento_id"
+      ]
+    },
+    {
+      "clase": "compromiso",
+      "accion_compromiso": "Trasladar la consulta sobre la suspensión de la extracción del choro a IMARPE, a fin de contar con una respuesta sustentada sobre la situación del recurso.",
+      "titulo": "Consulta a IMARPE sobre la suspensión de la extracción del choro",
+      "descripcion_inicial": "Compromiso asumido por el Viceministro de Pesca y Acuicultura.",
+      "fecha_inicio": "2026-09-04",
+      "fecha_vencimiento": null,
+      "tipo_compromiso": "Regulación y normativa",
+      "cadencia_meses": null,
+      "cadencia_dias": null,
+      "nivel_gobierno": "Nacional",
+      "estado_seguimiento": "sin_informacion",
+      "clasificacion_alcance": "entendimiento_operativo",
+      "formal_verbal": "verbal",
+      "madurez_probatoria": "verbal",
+      "clima_social": "tension_latente",
+      "fuente_tipo": "relatoria",
+      "respaldo_directivo": "alta_direccion",
+      "riesgo_recurrencia": "medio",
+      "expectativa_confianza": "media",
+      "percepcion_actores": "neutra",
+      "legitimidad_territorial": "media",
+      "atiende_brecha_genero": false,
+      "asumido_ministro": false,
+      "priorizado": false,
+      "clima_social_nota": "Los pescadores expresaron preocupación por una eventual pérdida del recurso choro.",
+      "fuente_actualizacion": null,
+      "causa_raiz": "Preocupación por la posible pérdida del recurso choro.",
+      "medida_preventiva": "Traslado de la consulta a IMARPE.",
+      "resultados_intangibles": null,
+      "evidencia_recepcion_social": null,
+      "percepcion_actores_nota": null,
+      "punto_focal_texto": null,
+      "requerimiento_oficio": null,
+      "requerimiento_fecha": null,
+      "requerimiento_destinatario": null,
+      "proxima_revision_recurrencia": null,
+      "evidencia_cumplimiento_uri": null,
+      "criterios_smart": {
+        "especifico": "Trasladar consulta a IMARPE sobre la suspensión de la extracción del choro.",
+        "medible": "Respuesta sustentada de IMARPE.",
+        "alcanzable": "Con coordinación con IMARPE.",
+        "relevante": "Atiende la preocupación por el recurso choro.",
+        "temporal": "No definido."
+      },
+      "unidad_responsable_texto": "DVPA / IMARPE",
+      "caso_texto": null,
+      "reunion_texto": "Reunión con la Federación Macrosur",
+      "mesa_texto": null,
+      "documento_fuente_texto": "Relatoría de reunión con la Federación Macrosur",
+      "cita": "Trasladar la consulta sobre la suspensión de la extracción del choro a IMARPE, a fin de contar con una respuesta sustentada sobre la situación del recurso. (Viceministro)",
+      "confianza": "alta",
+      "notas": "Compromiso C9 de la tabla IV.",
+      "faltantes": [
+        {
+          "campo": "caso_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": null
+        },
+        {
+          "campo": "unidad_responsable_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": "DVPA / IMARPE"
+        },
+        {
+          "campo": "cadencia_meses",
+          "nivel": "bloqueante",
+          "motivo": "Campo obligatorio no encontrado en el documento",
+          "sugerencia": null
+        },
+        {
+          "campo": "fuente_actualizacion",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "fecha_vencimiento",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "resultados_intangibles",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_recepcion_social",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "percepcion_actores_nota",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "punto_focal_texto",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_oficio",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_fecha",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_destinatario",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "proxima_revision_recurrencia",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_cumplimiento_uri",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        }
+      ],
+      "solo_usuario": [
+        "unidad_responsable_id",
+        "caso_id",
+        "reunion_id",
+        "mesa_id",
+        "documento_origen_id",
+        "alcance_id",
+        "tematica_id",
+        "demanda_id",
+        "punto_focal_usuario_id",
+        "documento_fuente_id",
+        "estado_seguimiento_id"
+      ]
+    }
+  ],
+  "campos_no_parseados": [
+    {
+      "texto": "La cuota del próximo año se define durante la primera semana de enero.",
+      "campo_sugerido": "fecha_vencimiento",
+      "motivo": "El documento menciona la primera semana de enero como fecha de definición de la cuota, pero no precisa el año ni una fecha exacta."
+    },
+    {
+      "texto": "El viceministro propuso que la jornada de supervisión y fiscalización podría realizarse entre el 21 y el 25 de septiembre, tomando dos días dentro de ese periodo.",
+      "campo_sugerido": "fecha_inicio",
+      "motivo": "Se menciona un rango de fechas para la jornada, pero no se precisa la fecha exacta."
+    },
+    {
+      "texto": "El dirigente propuso que se otorgue un horizonte hasta enero, febrero o marzo para contar con información que permita determinar qué porcentaje corresponde a la zona sur.",
+      "campo_sugerido": "fecha_vencimiento",
+      "motivo": "Propuesta de plazo sin fecha exacta ni año definido."
+    },
+    {
+      "texto": "La parlamentaria solicitó al viceministro que remita a su despacho la documentación mediante la cual PRODUCE ha sustentado ante el MEF la consideración de los pescadores y embarcaciones dentro del subsidio al combustible.",
+      "campo_sugerido": "requerimiento_oficio",
+      "motivo": "Solicitud de remisión de documentación sin oficio ni fecha precisos."
+    },
+    {
+      "texto": "El viceministro señaló que el sector pesca contaría con aproximadamente S/ 379 millones en el marco de la discusión presupuestal.",
+      "campo_sugerido": null,
+      "motivo": "Monto presupuestal mencionado sin compromiso asociado."
+    },
+    {
+      "texto": "El monto de los bonos ya superaba los S/ 100 millones.",
+      "campo_sugerido": null,
+      "motivo": "Monto estimado de bonos sin compromiso formal asociado."
+    },
+    {
+      "texto": "El DPA Quilca cuenta con una cuenta intangible de aproximadamente S/ 4,28 millones.",
+      "campo_sugerido": null,
+      "motivo": "Monto de cuenta intangible mencionado sin compromiso asociado."
+    },
+    {
+      "texto": "El costo estimado del reemplazo del emisario submarino es de más de S/ 1 millón.",
+      "campo_sugerido": null,
+      "motivo": "Monto estimado de proyecto sin compromiso formal asociado."
+    },
+    {
+      "texto": "El costo del expediente técnico para el reemplazo del emisario submarino sería de S/ 20 000 a S/ 60 000.",
+      "campo_sugerido": null,
+      "motivo": "Monto estimado sin compromiso formal asociado."
+    },
+    {
+      "texto": "El equipo SISESAT tendría un costo aproximado de S/ 960, al que se sumaría un pago de S/ 56.",
+      "campo_sugerido": null,
+      "motivo": "Costos mencionados sin compromiso asociado."
+    },
+    {
+      "texto": "El precio del combustible en Ilo habría alcanzado aproximadamente S/ 27,50 por galón.",
+      "campo_sugerido": null,
+      "motivo": "Dato de costo mencionado sin compromiso asociado."
+    },
+    {
+      "texto": "El dirigente solicitó que se reconozca una pesca incidental de hasta 30 %.",
+      "campo_sugerido": null,
+      "motivo": "Demanda del sector no atendida en la reunión."
+    },
+    {
+      "texto": "El dirigente solicitó que la Macro Sur sea considerada para acceder al 2 % que anteriormente se destinaba a la FIUPAP.",
+      "campo_sugerido": null,
+      "motivo": "Solicitud del sector sin compromiso formal asociado."
+    },
+    {
+      "texto": "El dirigente solicitó que se realice una fiscalización de la gestión del DPA El Faro, incluyendo la intervención de la Contraloría.",
+      "campo_sugerido": null,
+      "motivo": "Solicitud del sector sin compromiso formal asociado."
+    },
+    {
+      "texto": "La parlamentaria Marleny Arminta solicitó que el sector le alcance la información relacionada con las denuncias expuestas sobre el muelle de Ilo.",
+      "campo_sugerido": null,
+      "motivo": "Solicitud de información sin compromiso formal asociado."
+    },
+    {
+      "texto": "El dirigente propuso que se convoque una mesa de trabajo con participación directa de los actores del sector, PRODUCE, IMARPE y los equipos técnicos para revisar el ROP del tiburón.",
+      "campo_sugerido": "mesa_texto",
+      "motivo": "Propuesta de mesa de trabajo sin compromiso formal de instalación."
+    },
+    {
+      "texto": "El dirigente propuso establecer un periodo de suspensión de la extracción del tiburón entre noviembre y la quincena de marzo.",
+      "campo_sugerido": null,
+      "motivo": "Propuesta del sector sin compromiso formal asociado."
+    },
+    {
+      "texto": "El dirigente propuso que se evalúe una ampliación del plazo del SISESAT.",
+      "campo_sugerido": null,
+      "motivo": "Propuesta del sector sin compromiso formal asociado."
+    },
+    {
+      "texto": "El dirigente propuso que se evalúen mecanismos como Obras por Impuestos para financiar nuevas infraestructuras.",
+      "campo_sugerido": null,
+      "motivo": "Propuesta del sector sin compromiso formal asociado."
+    },
+    {
+      "texto": "El dirigente propuso que los trabajadores de plataforma elaboren un padrón que incluya su identificación, número de DNI y lugar de trabajo.",
+      "campo_sugerido": null,
+      "motivo": "Propuesta del sector sin compromiso formal asociado."
+    }
+  ],
+  "advertencias": [
+    "El documento contiene una tabla de compromisos (C1 a C9) que se ha extraído íntegramente.",
+    "Algunos compromisos mencionan plazos sin año explícito; se ha utilizado el año de la reunión (2026) cuando corresponde.",
+    "El documento menciona múltiples demandas y propuestas de los actores que no constituyen compromisos formales y se registraron en campos_no_parseados.",
+    "La fecha de vencimiento del compromiso C8 se calculó como 15 días calendario desde la fecha de la reunión (04/09/2026), resultando 19/09/2026.",
+    "La fecha de vencimiento del compromiso C4 se estableció como 07/12/2026, correspondiente a la primera semana de diciembre."
+  ],
+  "errores_validacion": [],
+  "meta": {
+    "modelo": "deepseek/deepseek-v4.1-flash-1214",
+    "provider": "PrimaLabs",
+    "usage": {
+      "prompt_tokens": 30656,
+      "completion_tokens": 10085,
+      "total_tokens": 40741,
+      "cost": 0.002065198,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 30592,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.002065198,
+        "upstream_inference_prompt_cost": 0.000552448,
+        "upstream_inference_completions_cost": 0.00151275
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    },
+    "id": "gen-1798685252-rEogVFKP4clQJSuQqPRG"
+  },
+  "campos_solo_usuario": [
+    "unidad_responsable_id",
+    "caso_id",
+    "reunion_id",
+    "mesa_id",
+    "documento_origen_id",
+    "alcance_id",
+    "tematica_id",
+    "demanda_id",
+    "punto_focal_usuario_id",
+    "documento_fuente_id",
+    "estado_seguimiento_id"
+  ],
+  "campos_no_llenar": [
+    "id",
+    "codigo_compromiso",
+    "estado_id",
+    "creado_en",
+    "actualizado_en",
+    "creado_por",
+    "version",
+    "es_legado",
+    "anulado_en",
+    "region_id",
+    "priorizado_origen",
+    "ia_extraccion_id",
+    "ia_campos_aprobados"
+  ],
+  "generado_en": "2026-12-30T21:48:07"
+}
