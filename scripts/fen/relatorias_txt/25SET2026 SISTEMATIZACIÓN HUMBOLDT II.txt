@@ -1,0 +1,1331 @@
+# Fuente: 25SET2026 SISTEMATIZACIÓN HUMBOLDT II.pdf
+# Fecha: 2026-09-25
+# Páginas: 25
+# Caracteres: 80861
+
+--- página 1 ---
+OFICINA DE ARTICULACIÓN INTERGUBERNAMENTAL
+Y PREVENCIÓN DE CONFLICTOS SOCIALES
+SISTEMATIZACIÓN DEL TALLER DE PREVENCIÓN Y GESTIÓN DE CONFLICTOS
+SOCIALES EN LA PESCA ARTESANAL – PROYECTO HUMBOLDT II
+Fecha: 25 de setiembre de 2026
+Lugar: Auditorio Ampato – Casa Andina Select Arequipa Plaza
+Espacio / marco de reunión: II Taller Macrorregional “Prevención y Gestión de los Conflictos
+Sociales en la Pesca Artesanal: Herramientas para Gobiernos Regionales” - Sur
+Participaron: Presidencia del Consejo de Ministros (PCM), el Ministerio de la Producción
+(PRODUCE) y el Programa de las Naciones Unidas para el Desarrollo (PNUD) y Proyecto
+Humboldt II
+Exposición
+ROP-RIMB: alcance del ordenamiento, proceso de implementación y riesgos
+de conflictividad
+A cargo de Miguel Maldonado (Proyecto Humboldt II)
+El Reglamento de Ordenamiento Pesquero de Recursos Invertebrados Marinos Bentónicos (ROP-RIMB)
+constituye el marco normativo para regular la actividad extractiva artesanal de recursos invertebrados
+marinos bentónicos, entre ellos mariscos, algas, erizos y pulpo. El reglamento se encuentra establecido
+mediante el Decreto Supremo N.° 018-2021-PRODUCE, modificado por el Decreto Supremo N.° 008-
+2025-PRODUCE, y plantea un enfoque ecosistémico, precautorio y participativo. Entre sus objetivos se
+encuentran promover el desarrollo sostenible de la actividad extractiva mediante una gestión
+participativa y adaptativa; fortalecer la gestión pesquera para asegurar el aprovechamiento sostenible, la
+conservación y recuperación de los stocks; incrementar el número de recursos bentónicos sujetos a
+medidas de ordenamiento aprobadas; y promover la sostenibilidad de estas actividades como fuente de
+alimentación, empleo e ingresos.
+El instrumento central para implementar este régimen es el Plan de Extracción, concebido como un
+mecanismo técnico-operativo mediante el cual una OSPA puede obtener el derecho de realizar de
+manera exclusiva la extracción de determinados recursos bentónicos dentro de un área específica. El
+Plan define los recursos que serán objeto de aprovechamiento, los volúmenes de captura, las zonas de
+operación, las medidas de manejo, los mecanismos de monitoreo y el cronograma de actividades. Está
+dirigido a organizaciones de pesca artesanal que cuenten con permiso de pesca vigente y su aprobación
+involucra la participación de distintas entidades públicas, entre ellas los gobiernos regionales, PRODUCE,
+IMARPE, SANIPES, DICAPI, SERNANP y otras autoridades, según las características del área y de los
+recursos involucrados.
+Un aspecto fundamental para comprender el potencial de conflictividad se encuentra en el alcance de la
+exclusividad otorgada por el Plan de Extracción. Esta exclusividad recae sobre determinados recursos
+dentro de un área establecida, pero no convierte al área marítima en un espacio de uso exclusivo de la
+OSPA. En consecuencia, los pescadores que cuentan con el Plan pueden ser los únicos autorizados para
+extraer determinados recursos bentónicos, pero otros pescadores pueden continuar ingresando a esa
+misma zona para desarrollar actividades sobre otros recursos. Esta distinción puede generar una brecha
+entre el alcance jurídico del mecanismo y las expectativas de las organizaciones beneficiarias,
+particularmente cuando estas interpretan la exclusividad como una forma de control más amplio sobre el
+espacio de pesca.
+1
+
+--- página 2 ---
+OFICINA DE ARTICULACIÓN INTERGUBERNAMENTAL
+Y PREVENCIÓN DE CONFLICTOS SOCIALES
+La implementación de un Plan de Extracción comprende una secuencia de etapas administrativas y
+técnicas. La primera es la Declaratoria de Interés, mediante la cual la OSPA expresa formalmente su
+intención de implementar un Plan de Extracción. La solicitud es evaluada por la autoridad competente y
+sometida a consultas con otras instituciones involucradas. Posteriormente, la Declaratoria se publica
+durante 15 días calendario, con el propósito de que los pescadores y organizaciones del ámbito conozcan
+la propuesta y puedan formular observaciones sustentadas. La ausencia de oposiciones permite
+continuar el procedimiento; cuando existen objeciones, se activa el mecanismo correspondiente para su
+evaluación y eventual búsqueda de consensos. La aprobación de la Declaratoria de Interés se formaliza
+mediante Resolución Directoral y permite iniciar la siguiente etapa.
+La segunda etapa comprende la elaboración del Estudio de Línea Base y del Plan de Extracción. El estudio
+debe ser desarrollado por la OSPA solicitante con el acompañamiento de un profesional especializado,
+siguiendo los lineamientos técnicos correspondientes. El plazo previsto para su elaboración es de 60 días
+calendario, prorrogables por 30 días adicionales, mientras que la elaboración del Plan de Extracción tiene
+un plazo de 30 días, también prorrogable por otros 30 días. La tercera etapa corresponde a la aprobación
+del Plan: la OSPA presenta el expediente a la autoridad competente, se realizan las consultas respectivas
+y posteriormente continúa el circuito administrativo hasta su aprobación mediante Resolución
+Ministerial. El Plan puede alcanzar una vigencia de hasta cinco años.
+La experiencia acumulada hasta el momento muestra que la implementación del mecanismo todavía se
+encuentra en una fase inicial de aprendizaje institucional y organizativo. Entre noviembre de 2025 y enero
+de 2026 se desarrollaron 15 talleres de socialización en ocho regiones costeras, con más de 500
+participantes, de los cuales aproximadamente el 70 % fueron pescadores y pescadoras. A la fecha de la
+exposición todavía no se contaba con un Plan de Extracción aprobado; las experiencias más avanzadas
+se encontraban en la etapa de elaboración de la línea de base. Por ello, buena parte de los procedimientos
+asociados a la Declaratoria de Interés y a la articulación entre organizaciones e instituciones constituye
+todavía un proceso de aprendizaje práctico.
+La experiencia de socialización también evidencia que la construcción de acuerdos entre organizaciones
+puede ser un proceso prolongado. Se presentó como referencia un caso en el que una organización
+vinculada a una iniciativa de Plan de Extracción necesitó aproximadamente tres años para conseguir
+presentar su Declaratoria de Interés, debido a la necesidad de gestionar desacuerdos, oposiciones y
+procesos de diálogo entre las OSPAS involucradas. La experiencia muestra que la dificultad no se limita
+a cumplir requisitos administrativos: también comprende la capacidad de las organizaciones para
+coordinar entre sí, alcanzar acuerdos y procesar intereses divergentes antes de avanzar en el
+procedimiento formal.
+Los procesos de socialización permitieron identificar, asimismo, un conjunto de preocupaciones
+recurrentes entre los pescadores. La primera está relacionada con la capacidad real de vigilancia y control
+frente a la extracción ilegal. Existe el temor de que una OSPA asuma responsabilidades de conservación
+y manejo sobre determinados recursos sin contar con garantías suficientes de que otros actores
+respetarán las medidas establecidas. La preocupación se vincula con las limitadas capacidades
+institucionales para cubrir extensos territorios mediante acciones de vigilancia, fiscalización y sanción. En
+este contexto, puede producirse una percepción de asimetría: las organizaciones formalizadas asumirían
+los costos y responsabilidades del ordenamiento mientras otros pescadores podrían aprovechar los
+recursos sin asumir obligaciones equivalentes.
+Una segunda preocupación corresponde a la posible tensión entre pescadores formalizados, pescadores
+informales y pescadores individuales. El requisito de contar con permiso de pesca vigente para acceder
+al mecanismo puede generar diferencias dentro de un mismo territorio e incluso dentro de las propias
+organizaciones. La formalización puede convertirse en un criterio de inclusión para participar en el Plan
+de Extracción, pero simultáneamente en un factor de exclusión para quienes no cuentan con los
+requisitos habilitantes. Esta situación puede profundizar divisiones preexistentes y generar disputas
+sobre quiénes tienen derecho a beneficiarse del ordenamiento y bajo qué condiciones.
+Un tercer punto de preocupación es el costo del Estudio de Línea Base. Debido a que el estudio debe ser
+financiado por la organización solicitante y requiere la participación de un profesional especializado, no
+todas las OSPAS se encuentran en la misma capacidad económica para iniciar el procedimiento. Esta
+2
+
+--- página 3 ---
+OFICINA DE ARTICULACIÓN INTERGUBERNAMENTAL
+Y PREVENCIÓN DE CONFLICTOS SOCIALES
+diferencia puede favorecer a organizaciones con mayores recursos, capacidad de asesoramiento o
+acceso a apoyo técnico, mientras que las organizaciones más pequeñas pueden enfrentar mayores
+barreras para ingresar al mecanismo. Por ello, el financiamiento del proceso aparece como uno de los
+aspectos que requieren ser considerados para evitar que el acceso al ordenamiento dependa
+principalmente de la capacidad económica de cada organización.
+También se identificó un problema de desconocimiento y desconfianza respecto de la efectividad del
+ROP-RIMB. La socialización de la norma permitió constatar que una parte de los pescadores todavía no
+conoce con suficiente claridad sus alcances, procedimientos y restricciones. El desconocimiento
+adquiere especial relevancia cuando se trata de una herramienta que introduce nuevas reglas de acceso
+y aprovechamiento de recursos en territorios donde existen prácticas pesqueras previas y relaciones
+establecidas entre distintas organizaciones. La falta de información puede traducirse en interpretaciones
+divergentes sobre el significado de una Declaratoria de Interés, el alcance de un Plan de Extracción y los
+derechos que corresponden a las organizaciones y a otros pescadores que operan en la misma zona.
+Los procesos de socialización también permitieron observar diferencias en las posiciones de hombres y
+mujeres frente al mecanismo. De acuerdo con la experiencia recogida en distintos espacios, mientras
+entre los hombres predominaban posiciones de mayor resistencia frente al ordenamiento, las
+organizaciones de mujeres mostraban una valoración más favorable del instrumento y de las
+oportunidades que podría generar. Esta diferencia plantea una dimensión adicional para el análisis, en la
+medida en que las percepciones sobre el Plan de Extracción pueden estar relacionadas no solo con
+intereses productivos, sino también con distintas experiencias sobre acceso a recursos, autonomía
+económica, organización y participación dentro de las comunidades pesqueras.
+A partir de estas experiencias se identifican factores estructurales de riesgo de conflictividad social
+asociados a la implementación del ROP-RIMB. El primero es la exclusividad sobre determinados recursos
+en áreas donde actualmente operan otros pescadores u organizaciones. El segundo es la persistencia de
+la informalidad y la desigual condición de acceso a los requisitos formales. El tercero es el costo
+diferenciado de los estudios técnicos. El cuarto corresponde a las limitaciones de vigilancia y sanción.
+Finalmente, se encuentra la fragmentación institucional que puede dificultar la coordinación entre
+gobiernos regionales, PRODUCE, IMARPE, SANIPES y otras entidades que intervienen en las distintas
+etapas del procedimiento.
+Estos factores pueden interactuar y generar situaciones de conflictividad incluso antes de que un Plan
+de Extracción llegue a ser aprobado. Una Declaratoria de Interés puede producir objeciones cuando varias
+OSPAS tienen intereses sobre una misma zona; las diferencias de formalización pueden generar disputas
+al interior de una organización; la insuficiente difusión puede producir interpretaciones distintas sobre el
+alcance de la exclusividad; y las demoras institucionales pueden reforzar la percepción de que el
+procedimiento carece de capacidad efectiva de respuesta. En consecuencia, el riesgo no se ubica
+únicamente en la fase posterior a la aprobación del Plan, sino en el propio proceso mediante el cual las
+organizaciones deben interactuar, coordinar y disputar o concertar el acceso a los recursos.
+El desafío de implementación consiste, por tanto, en anticipar estas tensiones antes de que se conviertan
+en conflictos abiertos. La experiencia de los talleres muestra que la prevención debe acompañar el
+despliegue del instrumento desde sus primeras etapas, especialmente mediante una comunicación clara
+sobre el alcance de la exclusividad, mecanismos adecuados de socialización de las Declaratorias de
+Interés, articulación entre las entidades involucradas, fortalecimiento de las capacidades de las
+organizaciones y generación de condiciones para que las OSPAS puedan procesar sus diferencias antes
+de que estas se trasladen al espacio público o escalen hacia acciones de protesta.
+En este sentido, el ROP-RIMB presenta una doble dimensión. Por un lado, constituye una herramienta de
+ordenamiento orientada a formalizar y hacer sostenible el aprovechamiento de los recursos bentónicos
+mediante instrumentos de manejo y participación. Por otro, su implementación puede modificar
+relaciones previamente existentes entre organizaciones, pescadores y entidades públicas, generando
+nuevas disputas alrededor del acceso a recursos, la delimitación de intereses, la formalización y la
+distribución de beneficios. La posibilidad de que el mecanismo contribuya a ordenar estas relaciones o,
+por el contrario, profundice rivalidades y desconfianzas dependerá en buena medida de las condiciones
+sociales, institucionales y territoriales en las que sea implementado.
+3
+
+--- página 4 ---
+OFICINA DE ARTICULACIÓN INTERGUBERNAMENTAL
+Y PREVENCIÓN DE CONFLICTOS SOCIALES
+Metodología
+Taller resolución del caso: ROP-RIMB
+A cargo de Giselle Huamaní (PNUD)
+La metodología busca construir una comprensión compartida del problema entre actores con diferentes
+experiencias, posiciones, intereses y conocimientos. Parte de que una misma situación puede ser
+interpretada de distintas maneras y, por ello, propone delimitar colectivamente el problema antes de
+plantear soluciones.
+El enfoque recoge elementos de los talleres de solución de problemas, talleres interactivos de solución
+de problemas y metodologías de prevención de conflictos, orientados a generar espacios estructurados
+de diálogo entre actores con perspectivas diferentes. La facilitación permite ordenar este encuentro,
+definir quiénes participan, generar condiciones adecuadas para el diálogo y, cuando existe desconfianza,
+contribuir a la reconstrucción de relaciones.
+Un componente central es la articulación de diferentes tipos de conocimiento, incluyendo saberes
+técnicos, prácticos, generacionales y territoriales. La metodología busca poner estos conocimientos en
+diálogo y prestar atención tanto a la información incorporada como al proceso mediante el cual esta es
+construida y validada por los participantes.
+El ejercicio se desarrolla en tres momentos progresivos:
+Pregunta Objetivo
+¿Qué podría generar Identificar factores, causas estructurales y causas inmediatas que
+conflictividad? podrían contribuir al surgimiento o escalamiento de conflictos.
+¿Qué podría pasar si estas
+tensiones aparecen o se Construir posibles escenarios a partir de los factores identificados.
+mantienen?
+¿Qué podemos hacer desde Identificar acciones preventivas desde las capacidades, experiencias y
+ahora para prevenirlo? responsabilidades de los actores participantes.
+Esta secuencia busca evitar que la discusión pase directamente a la búsqueda de soluciones. Primero se
+identifican los factores de conflictividad; luego se proyectan posibles escenarios y, finalmente, se
+plantean acciones preventivas.
+Para el ejercicio, los participantes se organizan en grupos integrados por personas de distintas
+instituciones y regiones. Cada participante registra sus aportes en post-it, consignando nombre,
+institución y región, para facilitar su sistematización. Las ideas se organizan según las tres preguntas y
+posteriormente son presentadas por cada grupo al conjunto de participantes.
+Discusión
+Presentación de resultados
+4
+
+--- página 5 ---
+OFICINA DE ARTICULACIÓN INTERGUBERNAMENTAL
+Y PREVENCIÓN DE CONFLICTOS SOCIALES
+A cargo de Giselle Huamaní (PNUD)
+Pregunta 1. ¿Qué podría generar conflictividad?
+Grupo 1
+• Vacíos en la normativa y desacuerdos entre OSPAS. Se señaló que la existencia de
+vacíos en la normativa podría generar distintas interpretaciones entre las organizaciones
+de pescadores y, en consecuencia, desacuerdos respecto de la aplicación del ROP-RIMB
+y de las condiciones para acceder o gestionar los mecanismos previstos.
+• Sobreposición de zonas de trabajo. Se identificó como factor de riesgo la coincidencia
+o superposición de las zonas de trabajo de distintas OSPAS. Esta situación podría
+generar disputas cuando más de una organización considere que tiene derechos o
+intereses sobre un mismo espacio de aprovechamiento.
+• Limitaciones en la comunicación oficial de la norma. Se planteó que la difusión de la
+normativa a través de los medios oficiales del GORE resulta limitada, lo que puede
+contribuir al desconocimiento del mecanismo, generar interpretaciones diferenciadas y
+dificultar que las organizaciones conozcan oportunamente los procesos y decisiones
+relacionados con las Declaraciones de Interés.
+• Diferencias de objetivos entre OSPAS. Se señaló que las organizaciones pueden tener
+objetivos distintos respecto del aprovechamiento de los recursos y de la
+implementación del ROP-RIMB. Estas diferencias de intereses podrían convertirse en
+una fuente de desacuerdo, particularmente cuando las organizaciones coincidan en un
+mismo ámbito territorial.
+• Bajo interés en la formalización. Se identificó la falta de interés de algunas OSPAS en
+avanzar en procesos de formalización como un elemento que podría dificultar la
+implementación del mecanismo y generar diferencias entre organizaciones con distintos
+niveles de cumplimiento de las disposiciones requeridas.
+• Cumplimiento de las disposiciones y riesgo de extracción no autorizada. También se
+hizo referencia al cumplimiento de las disposiciones aplicables y al riesgo de saqueo o
+extracción de recursos, vinculando la conflictividad con la dificultad para asegurar que
+las reglas establecidas sean efectivamente respetadas.
+• Desconfianza entre pescadores frente al respeto de la exclusividad. Se planteó que la
+posibilidad de establecer áreas vinculadas al aprovechamiento exclusivo de
+determinados recursos puede generar desconfianza entre pescadores respecto de si
+esa exclusividad será realmente respetada por otros usuarios que ingresen al área.
+• Limitaciones para garantizar la vigilancia y el cumplimiento del cuidado. Se expresó
+preocupación por la capacidad efectiva de garantizar el cuidado de los recursos y hacer
+cumplir las disposiciones dentro de las áreas involucradas. El problema estaría
+relacionado con la disponibilidad de personal y con la capacidad real de vigilancia y
+control en el territorio.
+• Ausencia de un límite máximo para la extensión de la Declaración de Interés. Se
+cuestionó que no exista un límite máximo claramente establecido para la extensión del
+área que puede comprender una Declaración de Interés. Según el planteamiento, ello
+podría favorecer la superposición de áreas entre OSPAS y generar disputas por el
+espacio.
+• Dificultad para controlar el aprovechamiento de recursos por pescadores que
+ingresen al área. Se planteó cómo garantizar que los pescadores artesanales que
+ingresen al área comprendida en una Declaración de Interés no extraigan los recursos
+hidrobiológicos respecto de los cuales se ha establecido interés. La preocupación se
+5
+
+--- página 6 ---
+OFICINA DE ARTICULACIÓN INTERGUBERNAMENTAL
+Y PREVENCIÓN DE CONFLICTOS SOCIALES
+centra, por tanto, en la capacidad de controlar el uso de los recursos dentro de un espacio
+al que pueden acceder otros pescadores.
+• Necesidad de socializar las resoluciones y las OSPAS involucradas. Se planteó la
+necesidad de socializar oportunamente la información referida a las OSPAS que
+obtengan una resolución de Declaración de Interés y a los recursos involucrados, de
+modo que otras organizaciones y pescadores conozcan el proceso y las condiciones
+establecidas.
+• Ingreso de una nueva OSPA durante la elaboración del Plan de Extracción. Finalmente,
+se planteó como escenario problemático la aparición de una nueva OSPA cuando otra
+organización ya se encuentra en la etapa de elaboración de su Plan de Extracción.
+Matriz de correspondencia de aportes – Grupo 1 / Pregunta 1
+Institución / cargo
+Idea registrada en el post-it / intervención Participante
+consignado
+“La normativa tiene vacíos, lo que ocasiona desacuerdo entre las
+Eloy Arenas SSGD - PCM
+OSPAS.”
+“Sobreposición de zonas de trabajo.” Roger Muñoz Quispe IMARPE - Sede Camaná
+“Objetivos diferentes entre OSPAS.” Roger Muñoz Quispe IMARPE - Sede Camaná
+“No hay intereses de formalizarse entre ellas.” Roger Muñoz Quispe IMARPE - Sede Camaná
+“Cumplimiento de las disposiciones frente a posibles saqueo.” Roger Muñoz Quispe IMARPE - Sede Camaná
+GORE Arequipa -
+Ruth Camila Mamani
+“Desconfianza entre pescadores por respetar la exclusividad.” Especialista de Oficina de
+Porcel
+Diálogo y Gobernanza
+GORE Arequipa -
+“Vigilancia. Lo preocupante es la garantía del cumplimiento del Ruth Camila Mamani
+Especialista de Oficina de
+cuidado ya que se puede prohibir el acceso.” Porcel
+Diálogo y Gobernanza
+GEREPRO Arequipa -
+“No existe límite máximo del área de la extensión para DI. Lo que Especialista en Pesquería
+Lady García Flores
+generaría superposición.” en la Subgerencia de
+pesca
+GEREPRO Arequipa -
+“¿Cómo asegurar que los PA que ingresan a mi área, los
+Especialista en Pesquería
+pescadores artesanales que ingresan a mi área no se explotarán Lady García Flores
+en la Subgerencia de
+mis recursos?”
+pesca
+GEREPRO Arequipa -
+“¿Se socializarán los recursos humanos y OSPAS que obtuvieron Especialista en Pesquería
+Lady García Flores
+la resolución?” en la Subgerencia de
+pesca
+“¿Qué pasa si aparece una OSPA en etapa de elaboración del plan
+Idea grupal No determinado
+de extracción?”
+Grupo 2
+• Exclusión de algunas OSPAS en las mesas técnicas. Se planteó como posible fuente de
+conflictividad que determinadas OSPAS no sean incorporadas en los espacios de
+discusión o coordinación vinculados al aprovechamiento de los recursos mediante el
+RIMB. La preocupación está asociada a que una participación incompleta podría generar
+percepciones de exclusión entre organizaciones que consideran que también tienen
+intereses sobre los recursos o las áreas involucradas.
+6
+
+--- página 7 ---
+OFICINA DE ARTICULACIÓN INTERGUBERNAMENTAL
+Y PREVENCIÓN DE CONFLICTOS SOCIALES
+• Áreas de uso exclusivo que beneficien únicamente a las OSPAS y excluyan a
+pescadores no asociados. Se señaló que el carácter exclusivo de determinadas áreas
+podría generar tensiones con pescadores que no pertenecen a una OSPA, al percibir que
+el mecanismo beneficia a las organizaciones formales mientras limita o restringe la
+participación de otros usuarios que tradicionalmente realizan actividades en esos
+espacios.
+• Necesidad de realizar mesas técnicas de socialización antes de la presentación de la
+solicitud. Se planteó que, antes de presentar la solicitud para acceder al RIMB, deberían
+desarrollarse espacios de socialización que permitan informar y abordar
+tempranamente posibles desacuerdos. La finalidad sería identificar y procesar las
+tensiones antes de que el procedimiento avance y estas se conviertan en conflictos
+sociales.
+• Identificación y monitoreo de posibles factores de conflictividad. Se propuso
+incorporar mecanismos de identificación y monitoreo que permitan reconocer
+oportunamente situaciones de tensión relacionadas con la implementación del
+mecanismo, de manera que puedan ser atendidas antes de alcanzar mayores niveles de
+escalamiento.
+• Incorporación de pescadores artesanales en las mesas técnicas. Se planteó que estos
+espacios deberían integrar a los pescadores artesanales y no limitarse a una
+participación exclusivamente institucional. El argumento parte de que los pescadores
+poseen un conocimiento práctico y directo del mar y de las especies, mientras que la
+comprensión de los aspectos normativos y procedimentales puede presentar mayores
+dificultades. Por ello, las mesas técnicas permitirían articular el conocimiento de los
+usuarios con la información formal y normativa.
+• Falta de voluntad y empatía para abordar tempranamente los desacuerdos. Se
+identificó como un posible factor la ausencia de disposición de los actores para
+comprender las posiciones de los demás y buscar acuerdos antes de que las diferencias
+evolucionen hacia situaciones de conflicto.
+• Exclusión de algunas OSPAS de los espacios técnicos para el aprovechamiento de
+recursos. De manera complementaria, se reiteró la preocupación por una participación
+parcial de las organizaciones en las mesas o espacios técnicos vinculados al
+aprovechamiento del RIMB, en tanto ello podría reforzar percepciones de exclusión y
+generar cuestionamientos al proceso.
+• Problemas de formalización y permisos de pesca. Se identificó como factor de riesgo
+la situación de pescadores que no cuentan con permiso de pesca y de organizaciones
+que pueden presentar problemas respecto de su documentación o vigencia de poder.
+Estas diferencias en el nivel de formalización podrían dificultar la participación de todos
+los integrantes y generar desacuerdos entre quienes cumplen los requisitos y quienes
+aún se encuentran en proceso de regularización.
+Matriz de correspondencia de aportes – Grupo 2 / Pregunta 1
+Institución / cargo
+Idea registrada en el post-it / intervención Participante
+consignado
+“Exclusión de algunas OSPAS en las técnicas para el William Altilio Cotrado PRODUCE – extensionista
+aprovechamiento del ROP.” Cotrado pesquero Moquegua
+GEREPRO Arequipa –
+“Las áreas de uso exclusivo que benefician solo a las OSPAS Katherine Sandra
+Supervisor y fiscalizador
+excluyen a los pescadores no asociados.” Mendoza Pariapaza
+técnico
+GEREPRO Arequipa -
+“En las mesas técnicas de socialización, antes de presentarse a la
+Yvette Maritza López Especialista en Pesquería
+institución para tener autorización es indispensable evitar
+Valencia en la Subgerencia de
+conflictos sociales.”
+pesca
+7
+
+--- página 8 ---
+OFICINA DE ARTICULACIÓN INTERGUBERNAMENTAL
+Y PREVENCIÓN DE CONFLICTOS SOCIALES
+Institución / cargo
+Idea registrada en el post-it / intervención Participante
+consignado
+SANIPES – Coordinadora
+“Realizar mesas técnicas que incorporen a los pescadores
+Rita Sotomayor Pacheco de la Oficina Sanitaria
+artesanales”
+Desconcentrada Camaná
+“Un problema puede ser la formalización de pescadores y los GEREPRO Arequipa –
+permisos de pesca, como la vigencia de poder a sus Karen Lelia Arenas Luque Especialista externa por
+organizaciones.” convenio
+Grupo 3
+• Área de pesca, número de OSPAS, acuerdos internos y permisos de pesca vigentes.
+Se planteó que, antes de avanzar con una Declaración de Interés, debe considerarse el
+área de pesca involucrada, cuántas OSPAS pretenden presentar una solicitud sobre ese
+espacio, qué acuerdos internos existen entre ellas y si los pescadores cuentan con
+permisos de pesca vigentes. Estos elementos fueron identificados como condiciones
+que pueden incidir en la aparición de desacuerdos durante el proceso.
+• El ROP-RIMB como mecanismo que puede generar o canalizar conflictos entre
+OSPAS. El grupo recogió una posición según la cual el ROP-RIMB no necesariamente
+tendría que generar conflictos entre organizaciones, debido a que su aplicación puede
+incentivar a las OSPAS a resolver previamente sus diferencias. Se mencionó como
+referencia un caso en el que un conflicto de larga duración entre organizaciones habría
+podido encaminarse hacia una solución a partir del proceso asociado al ROP-RIMB. Sin
+embargo, se precisó que pueden aparecer conflictos internos dentro de las propias
+OSPAS, particularmente cuando existen desacuerdos con la directiva y cuando parte de
+los socios respalda el proceso y otra parte no.
+• Desacuerdos internos dentro de las OSPAS. Se identificó como factor de conflictividad
+la existencia de problemas internos relacionados con la conducción de las
+organizaciones. Se hizo referencia a desacuerdos entre los socios y las directivas, así
+como a situaciones en las que determinadas dirigencias permanecen durante largos
+periodos sin contar con el respaldo de todos sus integrantes. También se mencionaron
+cuestionamientos a los procesos de representación y votación dentro de las
+organizaciones.
+• Demora de las entidades públicas en responder a las OSPAS solicitantes. Se señaló
+que las respuestas de las entidades de gobierno a las consultas y solicitudes pueden
+demorarse considerablemente. Según el aporte, mientras algunas entidades responden
+con mayor rapidez, otras presentan plazos más prolongados, lo que dificulta que las
+distintas gestiones puedan desarrollarse de manera articulada y simultánea. Esta
+demora puede generar frustración y alimentar una situación de conflicto entre las
+OSPAS y las entidades responsables del procedimiento.
+• Desinformación sobre el alcance del ROP-RIMB y expectativas de sectorización
+territorial. Se identificó como riesgo que algunos pescadores interpreten que el ROP-
+RIMB permite sectorizar un determinado trecho de mar o ribera y considerarlo como
+propio, extendiendo la idea de que podrían impedir que otros pescadores continúen
+desarrollando actividades o extrayendo otros recursos en la misma zona. Esta
+interpretación podría traducirse en mayores demandas de vigilancia, denuncias y
+disputas por el uso del espacio.
+• Discrepancias entre OSPAS respecto del espacio o territorio de trabajo. Se señaló la
+existencia de posibles diferencias entre organizaciones sobre el espacio en el que
+desarrollan sus actividades. La coincidencia de intereses sobre un mismo territorio
+puede constituir un factor de disputa, especialmente cuando las organizaciones tienen
+expectativas diferentes respecto del uso y aprovechamiento de los recursos.
+8
+
+--- página 9 ---
+OFICINA DE ARTICULACIÓN INTERGUBERNAMENTAL
+Y PREVENCIÓN DE CONFLICTOS SOCIALES
+• Falta de información y capacitación entre los actores y las instituciones. Se identificó
+como un factor transversal el insuficiente conocimiento sobre el mecanismo, tanto entre
+las OSPAS como en la relación con las instituciones. La falta de información y
+capacitación puede dificultar la comprensión del procedimiento, generar
+interpretaciones distintas y afectar la capacidad de los actores para participar
+adecuadamente en las distintas etapas.
+• Desinformación específica de las OSPAS. Raúl Ticona Montes señaló de manera
+expresa la desinformación de las OSPAS, precisando que, pese a que la norma cuenta
+con varios años de vigencia, las organizaciones todavía presentan un conocimiento
+limitado sobre su contenido y aplicación. El aporte destacó que recién se viene
+desarrollando un trabajo de difusión desde las gerencias de producción, a partir de
+experiencias como la de Islay
+Matriz de correspondencia de aportes – Grupo 3/ Pregunta 1
+Institución / cargo
+Idea registrada en el post-it / intervención Participante
+consignado
+“Posible conflicto interno en las OSPAS por desacuerdos Rolando Santiago Pamo GEREPRO Arequipa –
+relacionados con su organización” Tito Administrador DPA Ático
+“La mala información de pescadores al pensar que el ROP-RIMB Rolando Santiago Pamo GEREPRO Arequipa –
+ya se puede sectorizar.” Tito Administrador DPA Ático
+GEREPRO Arequipa –
+“Discrepancia entre las OSPAS sobre el espacio o territorio a
+Karina Titto Especialista externa por
+trabajar.”
+convenio
+“La demora de respuestas de las gestiones de gobierno, de las Rolando Santiago Pamo GEREPRO Arequipa –
+consultas y respuesta de las OSPAS solicitantes.” Tito Administrador DPA Ático
+“Falta de información capacitación entre los empresarios y las
+Karen Lelia Arenas Luque GEREPRO Arequipa
+instituciones.”
+“El ROP no generará conflicto, más bien, siento que eso se van a Rolando Santiago Pamo GEREPRO Arequipa –
+unificar o se van a permitir formalizarse.” Tito Administrador DPA Ático
+“Desinformación de las OSPAS.” Raúl Ticona Montes DIREPRO Moquegua
+Grupo 4
+• Falta de formalización en el entorno. Se identificó la falta de formalización como una
+condición que podría dificultar la implementación del mecanismo y generar diferencias
+entre actores con distintos niveles de cumplimiento de los requisitos necesarios para
+participar en el proceso.
+• Poca equidad en la distribución de los beneficios. Se señaló que los beneficios
+derivados de los Planes de Extracción podrían no distribuirse de manera equitativa al
+interior de las organizaciones. La preocupación se refiere a que, aun cuando un plan sea
+gestionado por una OSPA, los beneficios del aprovechamiento podrían concentrarse en
+un grupo reducido de sus integrantes.
+• Riesgo de monopolización de los recursos. Se planteó la posibilidad de que
+determinadas organizaciones logren concentrar el acceso o aprovechamiento de los
+recursos más favorables, generando una percepción de monopolización y, con ello,
+mayores diferencias entre las OSPAS.
+• Mayor capacidad de las OSPAS grandes para acceder a los planes más productivos.
+Se precisó que las OSPAS de mayor tamaño podrían encontrarse en una posición más
+favorable frente a organizaciones pequeñas, debido a que contarían con mayor
+asesoramiento, conocimiento y capacidad de gestión, lo que podría permitirles acaparar
+los planes de extracción más productivos y relegar a organizaciones con menores
+capacidades.
+9
+
+--- página 10 ---
+OFICINA DE ARTICULACIÓN INTERGUBERNAMENTAL
+Y PREVENCIÓN DE CONFLICTOS SOCIALES
+• Problemas de equidad al interior de las OSPAS. El planteamiento sobre la distribución
+desigual de beneficios fue desarrollado considerando que un Plan de Extracción puede
+involucrar a varios socios, pero no necesariamente asegurar que todos tengan las
+mismas oportunidades de aprovechamiento. Se puso como ejemplo una eventual
+organización del trabajo por turnos semanales: si un grupo tiene asignado determinado
+periodo y las condiciones del mar impiden su salida, ese grupo podría perder la
+oportunidad de aprovechar el recurso correspondiente a su turno, generando
+cuestionamientos sobre la distribución de beneficios y posibles conflictos internos.
+• Insuficiente fiscalización durante la ejecución del Plan de Extracción. Se identificó
+como factor de riesgo la falta de fiscalización una vez que el Plan de Extracción ya se
+encuentre implementado. La preocupación no se limita a la aprobación del plan, sino a la
+capacidad efectiva de supervisar posteriormente el cumplimiento de las disposiciones y
+evitar extracciones no autorizadas o incumplimientos durante su ejecución.
+• Competencia entre OSPAS que pretendan implementar planes en una misma zona. Se
+planteó que dos o más OSPAS podrían intentar implementar un Plan de Extracción sobre
+un mismo espacio, generando una situación de competencia entre ellas. La ausencia de
+acuerdos previos o mecanismos suficientemente claros para resolver esta coincidencia
+podría derivar en disputas entre organizaciones.
+Matriz de correspondencia de aportes – Grupo 4 / Pregunta 1
+Institución / cargo
+Idea registrada en el post-it / intervención Participante
+consignado
+“Falta de formalización en el entorno.” No identificado GORE Arequipa
+PRODUCE – Directora
+“Poca equidad de los beneficios” Edith Bautista León
+OAIPCS
+“Monopolización de recursos. Las OSPAS más grandes podrían SANIPES - Asesora de
+Susalen Tang Flores
+acaparar los planes de gestión más productivos.” Presidencia Ejecutiva
+“Falta de fiscalización cuando ya se desarrolló o ya se tiene el plan
+No identificado DIREPRO Moquegua
+de extracción.”
+“Las OSPAS quieren implementar un plan de extracción en la Julio César Villanueva GEREPRO Arequipa –
+misma zona y puede chocar con los otros.” Escobedo Fiscalizador zona Ático
+Pregunta 2. ¿Qué podría pasar si estas tensiones aparecen o se
+mantienen?
+Grupo 1
+• Conflicto social y conflicto legal. Se planteó que, de mantenerse las tensiones, estas
+podrían trascender el ámbito de las diferencias entre actores y convertirse tanto en un
+conflicto social como en controversias de carácter legal, especialmente frente a
+desacuerdos sobre la aplicación del mecanismo y sus efectos.
+• Enfrentamiento entre OSPAS de pesca artesanal. Se proyectó la posibilidad de que las
+diferencias entre organizaciones escalen hacia un conflicto social con enfrentamientos
+directos entre OSPAS. El escenario supone que las disputas inicialmente vinculadas al
+uso del espacio, los recursos o la implementación de los planes podrían adquirir una
+expresión abierta entre organizaciones.
+• Vacíos legales e interpretaciones según los intereses de los actores. Se planteó que la
+persistencia de vacíos normativos podría generar interpretaciones diferentes de las
+disposiciones, de acuerdo con la posición o interés de cada actor. Esto podría profundizar
+10
+
+--- página 11 ---
+OFICINA DE ARTICULACIÓN INTERGUBERNAMENTAL
+Y PREVENCIÓN DE CONFLICTOS SOCIALES
+las discrepancias y dificultar la construcción de criterios compartidos para la aplicación
+del mecanismo.
+• Articulación inadecuada entre entidades estatales. Se identificó como escenario
+problemático que las entidades involucradas no logren actuar de manera
+suficientemente articulada. La falta de coordinación institucional podría traducirse en
+respuestas diferentes o poco consistentes y, con ello, contribuir al escalamiento de las
+tensiones.
+• Falta de intervenciones técnicas articuladas en territorio. Se planteó la ausencia de
+avanzadas territoriales técnicas integradas por PRODUCE y el Gobierno Regional como
+una situación que podría dejar sin atención temprana los problemas que aparezcan en
+las zonas de implementación.
+• Precedente negativo para la replicación del ROP-RIMB. Se advirtió que un conflicto no
+adecuadamente gestionado podría convertirse en un precedente negativo para la
+replicación del proyecto o del mecanismo en otros casos, afectando la percepción sobre
+su viabilidad y utilidad en nuevos territorios.
+• Conflicto entre las disposiciones del ROP-RIMB y los recursos de libre pesca. Se
+identificó la posibilidad de que surjan controversias por la coexistencia entre las reglas
+vinculadas al ROP-RIMB y aquellas aplicables a recursos considerados de libre pesca.
+Esta situación podría generar dudas o disputas respecto de qué actividades pueden
+desarrollarse dentro de las áreas involucradas.
+• Conflicto directo entre OSPAS y pescadores no asociados. Se proyectó un escenario
+de confrontación entre las OSPAS que participan del mecanismo y pescadores que no
+forman parte de ellas. La tensión estaría vinculada a la exclusividad sobre determinados
+recursos y a la percepción de que esta podría limitar las actividades de quienes no están
+asociados.
+• Escalamiento hacia conflictos físicos con participación de familiares. Se planteó un
+escenario de mayor gravedad en el que las diferencias entre actores podrían derivar en
+confrontaciones físicas con participación de familiares como grupos de choque,
+ampliando el conflicto más allá de los integrantes directamente involucrados en las
+actividades pesqueras.
+• Desistimiento o falta de participación en las Declaraciones de Interés y pérdida de
+credibilidad institucional. Se planteó que una OSPA podría desistir o dejar de participar
+en una Declaración de Interés incluso después de haber avanzado en etapas previas,
+incluida la línea de base. Según el planteamiento, ello podría traducirse en una pérdida de
+credibilidad de los programas del Estado, especialmente si los actores perciben que el
+proceso no ofrece condiciones suficientes para sostener su participación. La
+formulación del audio contiene términos poco claros, por lo que el sentido se recoge
+conforme a la sistematización disponible.
+Matriz de correspondencia de aportes – Grupo 1 / Pregunta 2
+Institución / cargo
+Idea registrada en el post-it / intervención Participante
+consignado
+“Va a generar un conflicto social y un conflicto legal.” Eloy Arenas SSGD - PCM
+GEREPRO Arequipa -
+“Va a generar un conflicto social con enfrentamiento entre las Especialista en Pesquería
+Lady García Flores
+OSPAS de pesca artesanal.” en la Subgerencia de
+pesca
+GEREPRO Arequipa -
+“Va a haber vacíos legales que generen interpretaciones según Especialista en Pesquería
+Lady García Flores
+intereses.” en la Subgerencia de
+pesca
+“Una articulación inadecuada entre entidades estatales del GEREPRO Arequipa -
+Lady García Flores
+sector.” Especialista en Pesquería
+11
+
+--- página 12 ---
+OFICINA DE ARTICULACIÓN INTERGUBERNAMENTAL
+Y PREVENCIÓN DE CONFLICTOS SOCIALES
+Institución / cargo
+Idea registrada en el post-it / intervención Participante
+consignado
+en la Subgerencia de
+pesca
+“Falta de avanzadas territoriales técnicas integrando PRODUCE.” No identificado GORE Arequipa
+“Un precedente negativo para la replicación del Proyecto ROP en
+Roger Muñoz Quispe IMARPE - Sede Camaná
+otros casos.”
+“Aparente conflicto entre normas de ROP y el Recurso Libre de la
+Idea grupal No determinado
+Pesca.”
+GORE Arequipa -
+Ruth Camila Mamani
+“Conflicto directo entre OSPAS y pescadores no asociados.” Especialista de Oficina de
+Porcel
+Diálogo y Gobernanza
+“Se van a generar conflictos físicos donde se involucran las Dionisio Eugenio Yancce PRODUCE – Extensionista
+familias como grupos de choque.” Ucharima pesquero
+GEREPRO Arequipa -
+“Va a existir una desidia y no participar en las DI de Matarani. Se
+Especialista en Pesquería
+puede traducir en la poca credibilidad de los programas del Lady García Flores
+en la Subgerencia de
+Estado.”
+pesca
+Grupo 2
+• Sobreexplotación del área y aparición de reclamos. Se planteó como escenario la
+posibilidad de que se produzca una sobreexplotación de los recursos dentro del área
+involucrada, acompañada de reclamos por parte de las OSPAS que se consideren
+afectadas. La preocupación se relaciona con la presión que podría generarse sobre un
+espacio cuya utilización o aprovechamiento esté siendo disputado.
+• Exclusión de OSPAS y escalamiento hacia situaciones de violencia. Se señaló que la
+exclusión de determinadas OSPAS podría dejar de ser únicamente una diferencia de
+participación y convertirse en una fuente de violencia. El escenario planteado supone
+que las organizaciones que se consideren excluidas podrían reaccionar frente a la
+percepción de que otras están accediendo al aprovechamiento en condiciones que ellas
+no comparten.
+• Enfrentamiento entre OSPAS. Se proyectó la posibilidad de que la disputa entre dos o
+más organizaciones escale hasta un enfrentamiento directo. La tensión territorial o por
+el acceso al aprovechamiento podría pasar, de esta manera, de una controversia entre
+organizaciones a una confrontación abierta.
+• Persistencia de los conflictos sobre el área otorgada. Se identificó la posibilidad de que
+las disputas no se resuelvan en el corto plazo y permanezcan durante un periodo
+prolongado alrededor del área otorgada. Esto podría mantener vigentes las diferencias
+entre las organizaciones y dificultar la consolidación del mecanismo en el territorio.
+• Enfrentamiento entre OSPAS incluidas y no incluidas en el esquema de
+aprovechamiento. Se planteó que la diferencia entre organizaciones que participan y
+aquellas que quedan fuera del área o esquema de aprovechamiento podría derivar en
+enfrentamientos. La exclusión, por tanto, aparece como un factor capaz de trasladar la
+disputa desde la discusión sobre el procedimiento hacia la confrontación entre
+organizaciones.
+• Manifestaciones y protestas de pescadores afectados. Se planteó que las
+restricciones o exclusiones derivadas de los permisos de pesca podrían generar
+manifestaciones de pescadores que consideren que las condiciones establecidas
+dificultan su actividad. El escenario contempla, por tanto, el traslado de la controversia
+desde el ámbito organizacional hacia acciones colectivas de protesta.
+• Escalada de desconfianza hacia el proceso y las instituciones. Erika Vargas planteó que
+las tensiones podrían traducirse en una escalada de desconfianza, afectando la relación
+entre los actores involucrados y las instituciones responsables.
+12
+
+--- página 13 ---
+OFICINA DE ARTICULACIÓN INTERGUBERNAMENTAL
+Y PREVENCIÓN DE CONFLICTOS SOCIALES
+• Conflicto social. Se identificó de manera general la posibilidad de que las tensiones
+lleguen a materializarse como un conflicto social, particularmente si los pescadores
+perciben que no obtendrán beneficios del mecanismo o que sus intereses han sido
+excluidos.
+• Afectación de la imagen y credibilidad del proyecto frente al Estado. Se advirtió que la
+conflictividad podría generar una percepción negativa sobre el proyecto y afectar la
+forma en que este es representado frente al Estado. Esta consecuencia trasciende a los
+actores directamente enfrentados y podría incidir sobre la valoración institucional del
+proceso.
+• Pérdida de credibilidad de los programas asociados al mecanismo. En conjunto con los
+escenarios anteriores, los aportes sugieren que una implementación conflictiva podría
+deteriorar la confianza en el proceso y dificultar futuras intervenciones, especialmente
+cuando los participantes perciban que las controversias no son atendidas
+oportunamente.
+Matriz de correspondencia de aportes – Grupo 2 / Pregunta 2
+Institución / cargo
+Idea registrada en el post-it / intervención Participante
+consignado
+GEREPRO Arequipa -
+“Sobre explotación del área, reclamos y otras cosas más, OSPAs Yvette Maritza López Especialista en Pesquería
+excluidas y acciones de violencia.” Valencia en la Subgerencia de
+pesca
+GEREPRO Arequipa -
+Yvette Maritza López Especialista en Pesquería
+“OSPAS excluidas, lo que generaría violencia.”
+Valencia en la Subgerencia de
+pesca
+DIREPRO Tacna –
+“Puede haber un conflicto entre dos OSPAS que podría llevar al Richard Yusef Otazu
+Fiscalizador DPA Morro
+enfrentamiento entre ellas.” Apaza
+Sama
+GEREPRO Arequipa –
+“Va a haber conflictos que perduren en el tiempo sobre el área Katherine Sandra
+Supervisor y fiscalizador
+otorgada.” Mendoza Pariapaza
+técnico
+“Se producirá un enfrentamiento entre las OSPAs involucradas, William Altilio Cotrado PRODUCE – extensionista
+incluidas y no incluidas en el área, de aprovechamiento.” Cotrado pesquero
+“La falta de permiso de pesca excluyen a recursos extraer y va a SANIPES – Coordinadora
+haber manifestaciones que con inconvenientes de desarrollo van Rita Sotomayor Pacheco de la Oficina Sanitaria
+a ser protestas.” Desconcentrada Camaná
+GORE Arequipa – Área de
+“Podría pasar un conflicto social.” Erika Vargas Ttica
+Diálogo y Gobernanza
+GORE Arequipa – Área de
+“Una mala representación hacia el Estado del proyecto.” Erika Vargas Ttica
+Diálogo y Gobernanza
+GORE Arequipa – Área de
+“Una escalada de desconfianza.” Erika Vargas Ttica
+Diálogo y Gobernanza
+GORE Arequipa – Área de
+“Una transmisión de una mala imagen y cambios de la reforma.” Erika Vargas Ttica
+Diálogo y Gobernanza
+Grupo 3
+• Conflicto entre socios de las OSPAS y pescadores que buscan incorporarse al
+proceso. Se planteó la posibilidad de que surjan conflictos entre socios de OSPAS que
+ya se encuentran comprendidos en una resolución y pescadores que pretendan
+incorporarse posteriormente al proceso. El escenario refleja una posible disputa por la
+incorporación de nuevos actores una vez que determinadas condiciones o
+reconocimientos ya hayan sido establecidos.
+• Relación de confianza entre las OSPAS y las instituciones del Estado. Se registró como
+escenario la “confianza de las OSPAs hacia las instituciones del Estado”. Debido a que el
+13
+
+--- página 14 ---
+OFICINA DE ARTICULACIÓN INTERGUBERNAMENTAL
+Y PREVENCIÓN DE CONFLICTOS SOCIALES
+audio consigna literalmente esta formulación, se mantiene sin transformarla en
+“desconfianza” ni atribuirle un sentido distinto.
+• Agresiones físicas extremas entre OSPAS. Se proyectó un escenario de escalamiento
+severo de las disputas, en el que las diferencias entre organizaciones podrían derivar en
+agresiones físicas extremas. Esto supone un paso desde la controversia o desacuerdo
+hacia una confrontación directa entre actores.
+• Toma de carreteras y paralización de sectores vinculados. Se planteó que una escalada
+del conflicto podría expresarse mediante la toma de carreteras y la paralización de
+actividades conexas. La persona que desarrolló el aporte precisó que esta situación
+podría afectar a transportistas y también a otros rubros económicos vinculados a la
+dinámica local, ampliando los efectos del conflicto más allá del sector pesquero.
+• Ruptura del diálogo entre las OSPAS y las instituciones del Estado. Se identificó como
+escenario la interrupción del proceso de diálogo entre las organizaciones y las entidades
+públicas. La pérdida de este canal de comunicación podría dificultar la atención de las
+diferencias y reducir las posibilidades de procesamiento institucional de las demandas.
+Matriz de correspondencia de aportes – Grupo 3 / Pregunta 2
+Institución / cargo
+Idea registrada en el post-it / intervención Participante
+consignado
+“Va a haber un conflicto entre socios de las OSPAs inscritos y los No identificado en la GORE Arequipa –
+pescadores que desean unirse a la TI.” transcripción Subgerencia de Pesquería
+GEREPRO Arequipa –
+“Confianza de las OSPAs hacia las instituciones del Estado.” Karina Tito Velasquez Especialista extenra por
+convenio
+Rolando Santiago Pamo GEREPRO Arequipa –
+“Va a haber agresiones físicas extremas entre las OSPAs.”
+Tito Administrador DPA Ático
+“Va a haber una toma de carreteras, una paralización de los
+GORE Arequipa – Oficina
+sectores conexos que puede afectar a las transportistas y a rubros Cristel Zayri Lezano Valdez
+de Diálogo
+económicos.”
+“Va a haber una ruptura del diálogo entre las OSPAs y las No identificado en la
+GORE Arequipa – SGP
+instituciones del Estado.” transcripción
+Grupo 4
+• Incremento de la demanda de fiscalización. Se planteó que la conflictividad podría
+generar una mayor demanda de acciones de fiscalización por parte de las instituciones.
+Esta situación podría incrementar la presión sobre las entidades responsables,
+particularmente porque una mayor demanda requeriría mayores recursos humanos e
+institucionales para atender las zonas involucradas.
+• Avivamiento de problemas internos entre las OSPAS. Se identificó que el proceso
+podría exacerbar problemas o disputas internas ya existentes al interior de las
+organizaciones, generando nuevas tensiones entre sus integrantes.
+• No implementación de los Planes de Extracción. Se planteó como escenario que ningún
+Plan de Extracción llegue a implementarse y que el proceso termine frustrándose. En la
+intervención también se vinculó este escenario con una posible depredación de los
+recursos existentes en las áreas involucradas.
+• Enfrentamiento entre OSPAS. Se identificó la posibilidad de que las tensiones deriven
+en un enfrentamiento directo entre dos OSPAS. La matriz registra este aporte bajo
+GEREPRO Arequipa, aunque la persona autora no pudo ser identificada con certeza en
+la transcripción.
+14
+
+--- página 15 ---
+OFICINA DE ARTICULACIÓN INTERGUBERNAMENTAL
+Y PREVENCIÓN DE CONFLICTOS SOCIALES
+• Retraso en los Planes de Extracción. Los retrasos en los Planes de Extracción fueron
+señalados como otro posible escenario de conflictividad, en tanto podrían prolongar las
+tensiones y dificultar la implementación del proceso.
+• Presión social para la modificación de la norma. Finalmente, se planteó que la
+permanencia de las tensiones podría generar presión social orientada a modificar la
+normativa vinculada al proceso.
+Matriz de correspondencia de aportes – Grupo 4 / Pregunta 2
+Institución / cargo
+Idea registrada en el post-it / intervención Participante
+consignado
+SANIPES – Coordinadora
+“Incremento de la demanda de fiscalización.” Rita Sotomayor Pacheco
+de la Oficina Sanitaria
+SANIPES – Coordinadora
+“Se puede avivar problemas internos entre las OSPAs.” Rita Sotomayor Pacheco
+de la Oficina Sanitaria
+DIREPRO Moquegua –
+Carlos Ezequiel Mollinedo
+“Que no se implemente ningún plan de extracción, y eso se caiga.” Director Oficina Zonal
+Olayunca
+Mariscal Nieto
+No identificado en
+“Enfrentamiento entre dos OSPAs.” GEREPRO Arequipa
+transcripción
+PRODUCE – Extensionista
+“Retraso en los planes de extracción.” Ana María Arcos Arcos
+pesquera Arequipa
+Julio César Villanueva GEREPRO Arequipa –
+“Presión social para la modificación de la norma.”
+Escobedo Fiscalizador zona Ático
+Pregunta 3. ¿Qué podemos hacer desde ahora para prevenirlo?
+Grupo 1
+• Difusión mediante talleres y capacitaciones. Se propuso fortalecer la difusión del ROP-
+RIMB mediante talleres y capacitaciones, como mecanismo para mejorar el
+conocimiento de los actores involucrados y prevenir situaciones de desinformación.
+• Protocolo de avanzada para reuniones técnicas. Se planteó establecer un protocolo de
+avanzada que permita organizar reuniones técnicas en territorio, como una forma de
+anticipar posibles tensiones y generar espacios de coordinación.
+• Fiscalización con PRODUCE como actor articulador. Se propuso incorporar la
+fiscalización dentro de este esquema de intervención, con PRODUCE como institución
+articuladora.
+• Reuniones de avanzada, articulación y mapeo de actores. Se planteó realizar reuniones
+de avanzada con participación de los distintos actores institucionales —extensionistas,
+GEREPRO y PRODUCE—, con PRODUCE a la cabeza. Esta propuesta incorpora la
+fiscalización y un mapeo de actores que permita identificar temas relevantes, perfiles de
+dirigentes y estrategias de abordaje.
+• Activación de los COREVIPAS. Se propuso activar este mecanismo como parte de las
+acciones preventivas.
+• Mapeo y convocatoria de actores institucionales. Se planteó realizar un mapeo de
+actores mediante PRODUCE y/o GEREPRO y, a partir de esta identificación, convocarlos
+a una reunión de trabajo.
+• Mejora de la socialización del RIMB y cumplimiento de cronogramas. Finalmente, se
+propuso mejorar la socialización del RIMB, activar los COREVIPAS y prestar mayor
+atención al cumplimiento de los cronogramas establecidos para las respuestas de las
+instituciones y de los participantes.
+15
+
+--- página 16 ---
+OFICINA DE ARTICULACIÓN INTERGUBERNAMENTAL
+Y PREVENCIÓN DE CONFLICTOS SOCIALES
+Matriz de correspondencia de aportes – Grupo 1 / Pregunta 3
+Institución / cargo
+Idea registrada en el post-it / intervención Participante
+consignado
+GORE Arequipa -
+Ruth Camila Mamani
+“Difusión a través de talleres y capacitaciones.” Especialista de Oficina de
+Porcel
+Diálogo y Gobernanza
+“Un protocolo de avanzada para reunión técnica.” Idea grupal No determinado
+“Una reunión de protocolo de avanzada con todos sus actores.
+Extensionista y GEREPRO. Produce a la cabeza, fiscalización y
+Idea grupal No determinado
+mapeo. Producto debe tener un mapeo de actores. Temas
+exactas, perfiles de dirigentes y estrategias de abordaje.”
+GEREPRO Arequipa -
+“Activar los CoreVipas. Mejor socialización del RIMB, respetando Especialista en Pesquería
+Lady García Flores
+cronogramas para respuestas institucionales participantes.” en la Subgerencia de
+pesca
+“Mapeo de actores a través de Produce y o GEREPROs.
+Eloy Arenas SSGD - PCM
+Convocarlos a una reunión de trabajo.”
+Grupo 2
+• Ampliar la convocatoria. Se propone maximizar las convocatorias para asegurar la
+participación de todas las OSPAS dedicadas a la actividad.
+• Implementar diálogo y una línea base. Se plantea desarrollar un espacio de diálogo para
+la implementación del ROP y elaborar una línea base sobre la situación actual de los
+pescadores antes de aplicar la medida.
+• Fortalecer la orientación documentaria. Se propone brindar una orientación fluida y
+dinámica a los pescadores sobre los aspectos documentarios vinculados al ROP.
+• Combinar investigación, emprendimiento, comunicación y transparencia. Se plantea
+desarrollar investigación y emprendimiento, junto con comunicación personalizada y
+transparencia respecto de la documentación, los datos y las actividades vinculadas a la
+atención del posible problema social.
+• Generar información referencial sobre los pescadores. Se propone realizar censos de
+pescadores mediante IMARPE o INEI antes de la solicitud de la declaración de interés,
+con el propósito de contar con información referencial.
+• Fortalecer la socialización institucional. Se plantea que la institución debe realizar la
+socialización y brindar de oficio información sobre los criterios relacionados con el
+proceso.
+Matriz de correspondencia de aportes – Grupo 2 / Pregunta 3
+Institución / cargo
+Idea registrada en el post-it / intervención Participante
+consignado
+“Maximizar las convocatorias a todas las OSPAs dedicadas a la William Altilio Cotrado PRODUCE – extensionista
+actividad.” Cotrado pesquero
+DIREPRO Tacna –
+“Hacer un diálogo de implementación del ROP. Luego una línea Richard Yusef Otazu
+Fiscalizador DPA Morro
+base de la situación actual de los pescadores.” Apaza
+Sama
+SANIPES – Coordinadora
+“Hacer una orientación fluida, de manera dinámica al pescador,
+Rita Sotomayor Pacheco de la Oficina Sanitaria
+en temas documentarios respecto al tema del ROP.”
+Desconcentrada Camaná
+“Se puede hacer investigación. Planeamiento. Comunicación
+personalizada. Transparencia con documentación. Datos y GORE Arequipa – Área de
+Erika Vargas Ttica
+actividades vinculadas al resolver el problema social que se puede Diálogo y Gobernanza
+generar.”
+16
+
+--- página 17 ---
+OFICINA DE ARTICULACIÓN INTERGUBERNAMENTAL
+Y PREVENCIÓN DE CONFLICTOS SOCIALES
+Institución / cargo
+Idea registrada en el post-it / intervención Participante
+consignado
+“Hacer censos de pescadores a través de IMARPE o INEI antes de GEREPRO Arequipa –
+Katherine Sandra
+la solicitud de la declaración de interés, para obtener información Supervisor y fiscalizador
+Mendoza Pariapaza
+referencial.” técnico
+GEREPRO Arequipa -
+“Hay que hacer socialización. La institución debe brindar Yvette Maritza López Especialista en Pesquería
+información de ciertos criterios.” Valencia en la Subgerencia de
+pesca
+Grupo 3
+• Difusión y capacitación de la normativa en territorio. Se propuso realizar talleres y
+capacitaciones in situ para exponer la normativa vigente a todas las OSPAS. En la
+discusión se puso como referencia la experiencia de Islay, donde se ha realizado un
+proceso sostenido de difusión; sin embargo, se señaló que aún pueden aparecer
+organizaciones que busquen incorporarse después de emitida una resolución, lo que
+evidencia la necesidad de revisar cómo se contempla este tipo de situaciones en la
+normativa.
+• Crear o articular un área especializada en conflictos dentro de la Gerencia de
+Producción. Se planteó que, además del área regional de conflictos existente, sería útil
+contar con un espacio especializado dentro de la Gerencia de Producción, integrado por
+profesionales de distintas disciplinas —no solo del ámbito pesquero y biológico, sino
+también de áreas como sociología y psicología— para abordar las relaciones entre las
+OSPAS.
+• Realizar un diagnóstico de la realidad de las OSPAS. Se propuso generar un diagnóstico
+que permita conocer la situación de las organizaciones y, sobre esa base, plantear
+alternativas de solución y definir una intervención articulada.
+• Utilizar la fiscalización como apoyo territorial. Se planteó articular con PRODUCE para
+que los fiscalizadores puedan cumplir también un rol de información territorial, mediante
+coordinación o algún mecanismo institucional, considerando las limitaciones de personal
+para realizar este tipo de trabajo preventivo.
+• Identificar actores clave, necesidades e intereses. Se propuso identificar a los actores
+que presentan mayores niveles de descontento dentro de las OSPAS, conocer sus
+necesidades e intereses y utilizar esta información para definir estrategias de
+intervención.
+• Informar anticipadamente a las OSPAS sobre las solicitudes de DI. Se planteó que,
+cuando una OSPA tenga la intención de solicitar una declaración de interés, se informe
+de manera obligatoria a todas las OSPAS de la localidad, especialmente a las adyacentes.
+Como experiencia práctica, se señaló que se ha convocado a presidentes de
+organizaciones para explicarles la solicitud y dejar constancia mediante un cargo firmado
+de que fueron informados, aun cuando algunos se hayan negado a participar por las
+rivalidades existentes.
+• Convocar especialistas para analizar la situación. Se propuso convocar especialistas
+de diferentes áreas para contar con una lectura integral de la situación actual y de los
+posibles escenarios que podrían generarse.
+Matriz de correspondencia de aportes – Grupo 3 / Pregunta 3
+17
+
+--- página 18 ---
+OFICINA DE ARTICULACIÓN INTERGUBERNAMENTAL
+Y PREVENCIÓN DE CONFLICTOS SOCIALES
+Institución / cargo
+Idea registrada en el post-it / intervención Participante
+consignado
+“Convocar especialistas de diferentes áreas para informar acerca
+GORE Arequipa – Oficina
+de la situación. La situación que podría estar pasando Cristel Zayri Lezano Valdez
+de Diálogo
+actualmente.”
+“Realizar un diagnóstico de la realidad de las OSPAS para plantear PRODUCE – Especialista
+Esteban Vidal Saldarriaga
+alternativas de solución. Articulación.” OAIPCS
+GEREPRO Arequipa –
+“Difusión mediante talleres, capacitaciones in situ. Exponer
+Karina Tito Velasquez Especialista extenra por
+alternativas a todas las OSPAS.”
+convenio
+“Identificar actores clave con descontentos en OSPAS. Identificar GORE Arequipa – Oficina
+Cristel Zayri Lezano Valdez
+sus necesidades e intereses e intervenir de esa forma.” de Diálogo
+“Como parte de la difusión de una intención de declaratoria, mi
+Rolando Santiago Pamo GEREPRO Arequipa –
+interés es informar a todas las OSPAS de la localidad, sobre todo a
+Tito Administrador DPA Ático
+los adyacentes, de manera obligatoria.”
+“Es una articulación que produce para utilizar a la gente de DIREPRO Moquegua -
+Raúl Ticona Montes
+fiscalización como actores territoriales.” Fiscalización
+Grupo 4
+• Campañas de difusión y orientación a las bases de las OSPAS. Se propuso desarrollar
+campañas dirigidas directamente a las bases de las organizaciones de pescadores, con
+participación del GORE y de la DGPARPA de PRODUCE, para mejorar el conocimiento y
+comprensión del proceso.
+• Generar herramientas de financiamiento para pruebas piloto. Se planteó buscar
+mecanismos de financiamiento que permitan implementar experiencias piloto en otros
+sectores y demostrar, mediante resultados concretos, la viabilidad de los planes de
+extracción. En la discusión se tomó como referencia el trabajo desarrollado por el
+proyecto Humboldt II.
+Matriz de correspondencia de aportes – Grupo 4 / Pregunta 3
+Institución / cargo
+Idea registrada en el post-it / intervención Participante
+consignado
+“Generar herramientas de financiamiento para generar pruebas
+Idea grupal No determinado
+piloto.”
+“Realizar campañas de difusión dirigidas a las bases de las
+Idea grupal No determinado
+OSPAS. Por parte del GORE y de DGPARPA de PRODUCE.”
+18
+
+--- página 19 ---
+OFICINA DE ARTICULACIÓN INTERGUBERNAMENTAL
+Y PREVENCIÓN DE CONFLICTOS SOCIALES
+ANÁLISIS
+1. Sistematización y tipificación de las propuestas de acción del taller Humboldt II
+Las propuestas corresponden a la tercera pregunta del ejercicio: «¿Qué podemos hacer desde
+ahora para prevenirlo?». Se han agrupado según su finalidad, conservando las acciones
+planteadas por los cuatro grupos y las precisiones recogidas durante la exposición de
+resultados.
+Código Tipología de acción Descripción
+Comunicación, difusión y Acciones para difundir el ROP-RIMB, aclarar sus alcances y procedimientos,
+A1 orientar sobre los requisitos documentarios e informar oportunamente a las
+orientación
+OSPAS involucradas.
+Acciones para conocer la situación de las OSPAS y de los pescadores,
+Diagnóstico, mapeo y
+A2 identificar actores clave, intereses, necesidades y demandas, y generar
+generación de información
+información que sustente la prevención y el diseño de intervenciones.
+Mecanismos de coordinación entre PRODUCE, los gobiernos regionales y
+Articulación institucional y otras entidades competentes para organizar intervenciones conjuntas,
+A3
+mecanismos de gobernanza establecer responsabilidades y mejorar el seguimiento de los
+procedimientos y compromisos.
+Acciones para asegurar la participación de las OSPAS y otros actores
+Convocatoria, diálogo y
+A4 involucrados, facilitar espacios de diálogo y abordar anticipadamente las
+participación
+diferencias y desacuerdos vinculados a la implementación del ROP-RIMB.
+Acciones para articular las capacidades de fiscalización con la intervención
+Fiscalización y presencia territorial de las entidades, fortalecer la identificación temprana de
+A5
+territorial situaciones de riesgo y mejorar la coordinación frente a posibles
+incumplimientos.
+Propuestas de revisión de disposiciones o procedimientos que presentan
+Adecuación normativa y
+A6 dificultades de aplicación o no contemplan suficientemente determinadas
+procedimental
+situaciones, a fin de evaluar la necesidad de precisiones normativas.
+Financiamiento y experiencias Acciones orientadas a conseguir recursos para desarrollar experiencias
+A7 piloto, evaluar la viabilidad de los planes de extracción y generar evidencia
+piloto
+que permita valorar su posible replicación en otros ámbitos.
+19
+
+--- página 20 ---
+OFICINA DE ARTICULACIÓN INTERGUBERNAMENTAL
+Y PREVENCIÓN DE CONFLICTOS SOCIALES
+A1. Comunicación, difusión y orientación — 8 menciones
+Las propuestas comprenden la realización de talleres y capacitaciones sobre el ROP-RIMB, tanto en espacios
+generales como directamente en territorio, así como campañas de difusión dirigidas a las bases de las OSPAS.
+También se planteó brindar orientación dinámica sobre los requisitos documentarios y mejorar la socialización
+institucional de los criterios del procedimiento.
+Se destacó la necesidad de informar anticipadamente a todas las OSPAS de la localidad, especialmente a las
+organizaciones adyacentes a aquella que solicita una Declaración de Interés. Durante la discusión se describió una
+práctica consistente en convocar a los presidentes de las organizaciones vecinas, explicarles la solicitud y dejar
+constancia de que habían recibido la información, independientemente de que estuvieran de acuerdo o decidieran
+participar. Asimismo, se propuso fortalecer la comunicación personalizada y la transparencia sobre la
+documentación, los datos y las actividades vinculadas al proceso.
+A2. Diagnóstico, mapeo y generación de información — 8 menciones
+Se propuso elaborar diagnósticos de la situación de las OSPAS e identificar a los actores relevantes, sus perfiles,
+necesidades, intereses, demandas y posiciones frente al proceso. Para ello, se planteó realizar mapeos de actores
+desde PRODUCE y/o los gobiernos regionales, así como desarrollar investigación y planificación que permitan definir
+alternativas de intervención. También se propuso convocar especialistas de distintas áreas para examinar la
+situación existente y anticipar posibles escenarios.
+En materia de información de base, se planteó desarrollar una línea base sobre la situación de los pescadores antes
+de aplicar la medida y generar información referencial mediante censos a cargo de IMARPE o INEI. Durante la
+discusión se advirtió que estos registros pueden no reflejar adecuadamente la movilidad de los pescadores y los
+desplazamientos entre zonas. Por ello, la información debería contrastarse con el conocimiento territorial disponible
+y actualizarse según las características de la actividad pesquera.
+A3. Articulación institucional y mecanismos de gobernanza — 8 menciones
+Las propuestas incluyen establecer protocolos de avanzada para reuniones técnicas con participación de PRODUCE,
+GEREPRO o DIREPRO, extensionistas pesqueros y las áreas de fiscalización, con PRODUCE como entidad
+articuladora. También se planteó activar los COREVIPAS, organizar reuniones de trabajo entre las entidades
+competentes y mejorar la coordinación para atender las situaciones identificadas en el territorio.
+Asimismo, se propuso reforzar el cumplimiento de los cronogramas de respuesta institucional y articular un espacio
+especializado en conflictos dentro de la Gerencia de Producción, con participación de profesionales de distintas
+disciplinas, incluidas las ciencias sociales. Estas propuestas apuntan a incorporar la prevención en la gestión
+pesquera y a fortalecer la capacidad institucional para identificar, atender y procesar tensiones durante la
+implementación del ROP-RIMB.
+A4. Convocatoria, diálogo y participación — 7 menciones
+Los grupos plantearon ampliar las convocatorias para asegurar la participación de las OSPAS dedicadas a la actividad
+y promover espacios de diálogo para la implementación del ROP-RIMB. También se propusieron reuniones técnicas
+de avanzada que permitan abordar anticipadamente las diferencias entre organizaciones y facilitar la coordinación
+entre actores institucionales y pesqueros.
+Se destacó especialmente la importancia de informar a las organizaciones adyacentes antes de presentar una
+Declaración de Interés, así como identificar a los actores que manifiestan descontento y conocer sus necesidades e
+intereses. La convocatoria de especialistas también fue propuesta como un medio para obtener una comprensión
+más amplia de la situación. En conjunto, estas acciones buscan que las discrepancias puedan expresarse y tratarse
+antes de que deriven en controversias más difíciles de gestionar.
+A5. Fiscalización y presencia territorial — 3 menciones
+Se propuso incorporar la fiscalización en las reuniones técnicas de avanzada y articular su participación con
+PRODUCE. Asimismo, se planteó coordinar mecanismos para que los fiscalizadores puedan contribuir también como
+fuentes de información territorial, identificando situaciones relevantes y facilitando la transmisión de información a
+las instancias competentes.
+20
+
+--- página 21 ---
+OFICINA DE ARTICULACIÓN INTERGUBERNAMENTAL
+Y PREVENCIÓN DE CONFLICTOS SOCIALES
+La discusión pone de relieve que esta función informativa y preventiva debe articularse con las competencias de
+fiscalización propiamente dichas. La propuesta no supone sustituir las funciones de control y sanción, sino
+aprovechar mejor la presencia territorial de las instituciones para reconocer oportunamente situaciones que
+requieran atención.
+A6. Adecuación normativa y procedimental — 1 mención
+Se planteó revisar el tratamiento normativo de la incorporación de nuevas OSPAS cuando ya se ha emitido una
+resolución vinculada a una Declaración de Interés. El planteamiento surgió a partir de una experiencia en la que una
+organización manifestó su intención de incorporarse a un proceso que ya había avanzado, generando dudas sobre
+las posibilidades de participación y modificación de las condiciones establecidas.
+La propuesta quedó formulada como un aspecto que podría requerir mayor precisión normativa. No corresponde
+interpretarla como un acuerdo del taller para modificar una resolución ministerial específica, sino como una
+necesidad identificada durante la discusión que merece evaluación técnica y jurídica.
+A7. Financiamiento y experiencias piloto — 1 mención
+El grupo 4 propuso desarrollar herramientas de financiamiento para realizar pruebas piloto en otros ámbitos y
+demostrar, a través de resultados concretos, la viabilidad de los planes de extracción. La propuesta toma como
+referencia las experiencias impulsadas por el Proyecto Humboldt II y busca generar evidencia que facilite la
+evaluación y eventual replicación del mecanismo.
+La iniciativa se relaciona con la preocupación expuesta sobre los costos de implementación y las diferencias de
+capacidad económica entre las OSPAS. Sin embargo, el planteamiento registrado se refiere expresamente al
+financiamiento de experiencias piloto; no constituye una propuesta desarrollada de financiamiento general para los
+estudios de línea de base.
+2. Análisis integrado de factores de riesgo, escenarios de escalamiento y respuestas
+preventivas
+La articulación de los resultados de las tres preguntas del ejercicio permite identificar seis ámbitos de
+riesgo asociados a la implementación del ROP-RIMB: las disputas por el acceso a los recursos, las
+condiciones de participación de las OSPAS, la interpretación de la normativa, las capacidades de
+vigilancia, la coordinación institucional y las barreras económicas para implementar los planes. Estos
+ámbitos están relacionados entre sí y podrían generar tensiones en distintas etapas del procedimiento,
+desde la Declaración de Interés hasta la ejecución del Plan de Extracción.
+Estas dimensiones pueden reforzarse mutuamente. Por ejemplo, una solicitud que afecte intereses de
+otras OSPAS puede originar cuestionamientos sobre el acceso a los recursos; si el alcance del
+mecanismo no se comprende adecuadamente y las entidades no responden oportunamente, esas
+diferencias pueden trasladarse a una disputa con las instituciones. Si, además, existen desacuerdos
+internos o desconfianza entre las organizaciones, disminuyen las posibilidades de construir acuerdos
+antes de que las tensiones escalen.
+21
+
+--- página 22 ---
+OFICINA DE ARTICULACIÓN INTERGUBERNAMENTAL
+Y PREVENCIÓN DE CONFLICTOS SOCIALES
+Escenarios de
+Factor de riesgo y mecanismo Acciones preventivas Lectura analítica y aspectos
+escalamiento
+de tensión planteadas por profundizar
+identificados
+1. Disputas territoriales y competencia por
+el aprovechamiento. La coincidencia de Informar anticipadamente a La prevención debe comenzar antes de la
+intereses de varias OSPAS sobre una las OSPAS de la localidad, formalización de la solicitud. No basta
+Reclamos por el uso de la
+misma zona, la posible superposición de especialmente a las con difundir una resolución cuando el
+zona, exclusión de
+solicitudes y las distintas expectativas adyacentes; ampliar las procedimiento ya está avanzado: es
+organizaciones, conflictos
+sobre la exclusividad de los recursos convocatorias; realizar necesario identificar intereses
+persistentes,
+pueden generar desacuerdos. El problema reuniones de avanzada; concurrentes, relaciones previas y
+enfrentamientos entre
+se intensifica cuando una organización mapear actores e intereses; posibles objeciones. También
+OSPAS y posibles
+interpreta que el mecanismo le concede y promover espacios de corresponde distinguir las discrepancias
+situaciones de violencia.
+control sobre toda el área marítima, pese a diálogo antes de avanzar con sobre el acceso a los recursos de las
+que la exclusividad se refiere a las solicitudes. controversias sobre el uso del espacio.
+determinados recursos.
+La existencia formal de una organización
+no garantiza acuerdos internos ni
+Conflictos entre
+2. Desigualdad en el acceso y gobernanza Elaborar diagnósticos sobre aceptación de sus decisiones. La
+integrantes de una misma
+interna de las OSPAS. Los requisitos de la situación de las OSPAS; prevención requiere examinar tanto las
+OSPA, disputas entre
+formalización y los permisos vigentes identificar actores, condiciones de acceso al mecanismo
+organizaciones
+pueden diferenciar a pescadores necesidades e intereses; como la representatividad de las
+formalizadas y pescadores
+habilitados y no habilitados. A ello se ampliar la participación y las dirigencias y la distribución de
+no asociados,
+suman los desacuerdos con las directivas, convocatorias; orientar sobre oportunidades. Por ejemplo, la discusión
+cuestionamientos a la
+las diferencias de capacidad entre los requisitos sobre los turnos de extracción mostró
+representación interna,
+organizaciones y los cuestionamientos documentarios; y generar que incluso una regla interna de
+exclusión de participantes
+sobre la distribución de oportunidades y información de base sobre organización del trabajo podría originar
+y posible desistimiento del
+beneficios entre los socios. los pescadores. cuestionamientos cuando las
+procedimiento.
+condiciones del mar impidan aprovechar
+el turno asignado.
+La comunicación preventiva y la precisión
+3. Desinformación e interpretaciones
+normativa cumplen funciones diferentes.
+divergentes de la normativa. El Desarrollar talleres y
+Reclamos, desacuerdos La primera busca que los actores
+conocimiento limitado del ROP-RIMB, la capacitaciones en territorio;
+sobre la aplicación del comprendan las reglas; la segunda
+comunicación insuficiente y las dudas brindar orientación
+mecanismo, desconfianza, requiere evaluar las dudas, vacíos
+sobre el alcance de la exclusividad pueden documentaria; socializar las
+conflictos entre percibidos o interpretaciones divergentes
+generar expectativas diferentes entre solicitudes y resoluciones;
+organizaciones, identificados durante el taller. Por ello, la
+pescadores y organizaciones. También se comunicar los criterios
+controversias legales y difusión debe acompañarse de
+plantearon interrogantes sobre los límites institucionales; y convocar a
+presión social para respuestas técnicas claras sobre los
+de las áreas, las superposiciones y la las OSPAS involucradas para
+modificar la normativa. casos de superposición, las condiciones
+coexistencia con otros recursos de libre explicar el procedimiento.
+de participación y el alcance efectivo de
+pesca.
+la exclusividad.
+4. Capacidad insuficiente de vigilancia, Articular la intervención con
+La socialización no sustituye la capacidad
+fiscalización y cumplimiento. Los PRODUCE; incorporar a los
+Extracción no autorizada, efectiva de hacer cumplir las reglas. Una
+participantes expresaron preocupación por fiscalizadores como actores
+reclamos recurrentes, estrategia preventiva debe distinguir las
+la posibilidad de que las OSPAS asuman de información y
+incremento de la demanda acciones de información y articulación de
+responsabilidades de manejo y coordinación territorial;
+de fiscalización, conflictos las funciones de fiscalización y sanción.
+conservación sin contar con garantías evaluar reuniones de
+entre pescadores y También requiere establecer qué
+suficientes de que otros pescadores avanzada con participación
+cuestionamientos sobre la institución puede responder, con qué
+respetarán las disposiciones. Esta de las entidades
+eficacia del Plan de capacidades y mediante qué
+percepción se relaciona con las competentes; y activar
+Extracción. mecanismos ante eventuales
+limitaciones de presencia institucional en el mecanismos de coordinación
+incumplimientos.
+territorio. como los COREVIPAS.
+Establecer protocolos de El riesgo no radica únicamente en la
+5. Fragmentación institucional y demoras
+avanzada; organizar duración del trámite, sino también en
+en el procedimiento. La intervención de Retrasos en los planes,
+reuniones de trabajo entre cómo se gestionan las expectativas
+varias entidades, las diferencias en los frustración de los
+PRODUCE, GORE y otras durante la espera. La articulación
+tiempos de respuesta y las dificultades solicitantes, debilitamiento
+entidades; mapear actores y preventiva ganaría precisión si se
+para desarrollar gestiones simultáneas o ruptura del diálogo,
+temas; mejorar la establecieran responsables de
+pueden generar incertidumbre durante la desistimiento de las
+articulación territorial; y seguimiento, plazos, mecanismos de
+tramitación. La ausencia de coordinación organizaciones y pérdida
+prestar atención al coordinación y procedimientos para
+territorial anticipada puede dificultar la de credibilidad
+cumplimiento de los comunicar retrasos o resolver consultas
+atención oportuna de las tensiones. institucional.
+cronogramas de respuesta. pendientes.
+22
+
+--- página 23 ---
+OFICINA DE ARTICULACIÓN INTERGUBERNAMENTAL
+Y PREVENCIÓN DE CONFLICTOS SOCIALES
+Escenarios de
+Factor de riesgo y mecanismo Acciones preventivas Lectura analítica y aspectos
+escalamiento
+de tensión planteadas por profundizar
+identificados
+La viabilidad técnica del instrumento no
+6. Desigualdad de capacidades Demoras o desistimiento
+garantiza que todas las organizaciones
+económicas y técnicas. El costo del Estudio de solicitudes, dificultades
+Se propuso desarrollar puedan acceder a él en condiciones
+de Línea Base y la necesidad de contar con para implementar planes y
+diagnósticos de la realidad similares. Conviene diferenciar el
+asesoramiento especializado pueden desigualdad en las
+de las OSPAS y generar financiamiento de experiencias piloto de
+dificultar la participación de organizaciones oportunidades de acceso
+herramientas de los posibles mecanismos de asistencia
+con menores recursos. La diferencia de al mecanismo. El taller
+financiamiento para pruebas para los estudios de línea de base. Este
+capacidades puede favorecer a aquellas también anticipó la
+piloto que permitan mostrar último aspecto aparece como una
+OSPAS con mayor disponibilidad posibilidad de que el
+la viabilidad del mecanismo. necesidad por evaluar, pero no quedó
+económica, conocimientos técnicos o proceso no llegue a
+resuelto mediante una propuesta común
+apoyo externo. consolidarse.
+en los resultados sistematizados.
+ANEXOS
+Anexo 1. Panel fotográfico
+23
+
+--- página 24 ---
+OFICINA DE ARTICULACIÓN INTERGUBERNAMENTAL
+Y PREVENCIÓN DE CONFLICTOS SOCIALES
+24
+
+--- página 25 ---
+OFICINA DE ARTICULACIÓN INTERGUBERNAMENTAL
+Y PREVENCIÓN DE CONFLICTOS SOCIALES
+Anexo 2. Lista de asistentes
+25

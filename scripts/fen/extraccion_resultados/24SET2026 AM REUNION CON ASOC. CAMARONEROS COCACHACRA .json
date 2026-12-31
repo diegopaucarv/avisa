@@ -1,0 +1,645 @@
+{
+  "archivo": "24SET2026 AM REUNION CON ASOC. CAMARONEROS COCACHACRA .pdf",
+  "txt": "scripts/fen/relatorias_txt/24SET2026 AM REUNION CON ASOC. CAMARONEROS COCACHACRA .txt",
+  "fecha_documento": "2026-09-24",
+  "documento": {
+    "titulo": "AYUDA MEMORIA - Reunión de coordinación con asociaciones de camaroneros de Cocachacra sobre la problemática del río Tambo y alternativas para la actividad camaronera",
+    "fecha_reunion": "2026-09-24",
+    "tipo_documento": "ayuda_memoria",
+    "lugar": "Auditorio de la Municipalidad distrital de Cocachacra, Islay, región Arequipa",
+    "organizaciones_mencionadas": [
+      "Ministerio de la Producción",
+      "DIPFORPA",
+      "DGA",
+      "FONDEPES",
+      "IMARPE",
+      "Autoridad Nacional del Agua (ANA)",
+      "ANIN",
+      "MINEM",
+      "Gobierno Regional de Arequipa",
+      "Municipalidad de Cocachacra",
+      "Federación MACROSUR",
+      "Asociación de Pescadores Artesanales Camaroneros del Río Tambo – Base El Fiscal",
+      "PROCOMPITE"
+    ],
+    "autoridades_mencionadas": [
+      "Juan Camilo Ríos Horna, director de DIPFORPA",
+      "Marco Belisario Luque, presidente de la Asociación de Pescadores Artesanales Camaroneros del Río Tambo – Base El Fiscal",
+      "Edgard Jiménez Caipa, presidente de la Federación MACROSUR"
+    ]
+  },
+  "compromisos": [
+    {
+      "clase": "compromiso",
+      "accion_compromiso": "Comunicar y gestionar ante las instancias correspondientes la solicitud de una reunión de alto nivel en Arequipa, de carácter urgente y prioritario, con participación del Gobierno Regional y las autoridades competentes, incluyendo al señor ministro de la Producción, conforme a lo solicitado por los representantes de los camaroneros.",
+      "titulo": "Gestión de reunión de alto nivel en Arequipa",
+      "descripcion_inicial": "Solicitud de reunión de alto nivel en Arequipa, urgente y prioritaria, con participación del Gobierno Regional, autoridades competentes y el ministro de la Producción.",
+      "fecha_inicio": "2026-09-24",
+      "fecha_vencimiento": null,
+      "tipo_compromiso": "Articulación y gestión",
+      "cadencia_meses": null,
+      "cadencia_dias": null,
+      "nivel_gobierno": "Nacional",
+      "estado_seguimiento": "sin_informacion",
+      "clasificacion_alcance": "entendimiento_operativo",
+      "formal_verbal": "formal",
+      "madurez_probatoria": "verbal",
+      "clima_social": "tension_latente",
+      "fuente_tipo": "ayuda_memoria",
+      "respaldo_directivo": "direccion",
+      "riesgo_recurrencia": "medio",
+      "expectativa_confianza": "media",
+      "percepcion_actores": "favorable",
+      "legitimidad_territorial": "media",
+      "atiende_brecha_genero": false,
+      "asumido_ministro": false,
+      "priorizado": true,
+      "clima_social_nota": null,
+      "fuente_actualizacion": null,
+      "causa_raiz": null,
+      "medida_preventiva": null,
+      "resultados_intangibles": null,
+      "evidencia_recepcion_social": null,
+      "percepcion_actores_nota": null,
+      "punto_focal_texto": null,
+      "requerimiento_oficio": null,
+      "requerimiento_fecha": null,
+      "requerimiento_destinatario": null,
+      "proxima_revision_recurrencia": null,
+      "evidencia_cumplimiento_uri": null,
+      "criterios_smart": null,
+      "unidad_responsable_texto": "DIPFORPA – DGPA",
+      "caso_texto": null,
+      "reunion_texto": "Reunión de coordinación con asociaciones de camaroneros de Cocachacra",
+      "mesa_texto": null,
+      "documento_fuente_texto": "AYUDA MEMORIA - 24SET2026 AM REUNION CON ASOC. CAMARONEROS COCACHACRA",
+      "cita": "1 Comunicar y gestionar ante las instancias correspondientes la solicitud de una reunión de alto nivel en Arequipa, de carácter urgente y prioritario, con participación del Gobierno Regional y las autoridades competentes, incluyendo al señor ministro de la Producción",
+      "confianza": "alta",
+      "notas": "Plazo indicado como 'Prioritario' en la tabla; no se consigna fecha ni cadencia.",
+      "faltantes": [
+        {
+          "campo": "caso_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": null
+        },
+        {
+          "campo": "unidad_responsable_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": "DIPFORPA – DGPA"
+        },
+        {
+          "campo": "cadencia_meses",
+          "nivel": "bloqueante",
+          "motivo": "Campo obligatorio no encontrado en el documento",
+          "sugerencia": null
+        },
+        {
+          "campo": "fuente_actualizacion",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "fecha_vencimiento",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "clima_social_nota",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "causa_raiz",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "medida_preventiva",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "resultados_intangibles",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_recepcion_social",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "percepcion_actores_nota",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "punto_focal_texto",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_oficio",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_fecha",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_destinatario",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "proxima_revision_recurrencia",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_cumplimiento_uri",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "criterios_smart",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        }
+      ],
+      "solo_usuario": [
+        "unidad_responsable_id",
+        "caso_id",
+        "reunion_id",
+        "mesa_id",
+        "documento_origen_id",
+        "alcance_id",
+        "tematica_id",
+        "demanda_id",
+        "punto_focal_usuario_id",
+        "documento_fuente_id",
+        "estado_seguimiento_id"
+      ]
+    },
+    {
+      "clase": "compromiso",
+      "accion_compromiso": "Proponer la conformación de un espacio de trabajo multisectorial para abordar la problemática del río Tambo, articulando con MINEM y otras entidades competentes.",
+      "titulo": "Propuesta de espacio de trabajo multisectorial para la problemática del río Tambo",
+      "descripcion_inicial": "Propuesta de conformación de un espacio de trabajo multisectorial articulando con MINEM y otras entidades competentes.",
+      "fecha_inicio": "2026-09-24",
+      "fecha_vencimiento": null,
+      "tipo_compromiso": "Articulación y gestión",
+      "cadencia_meses": null,
+      "cadencia_dias": null,
+      "nivel_gobierno": "Nacional",
+      "estado_seguimiento": "sin_informacion",
+      "clasificacion_alcance": "entendimiento_operativo",
+      "formal_verbal": "formal",
+      "madurez_probatoria": "verbal",
+      "clima_social": "tension_latente",
+      "fuente_tipo": "ayuda_memoria",
+      "respaldo_directivo": "direccion",
+      "riesgo_recurrencia": "medio",
+      "expectativa_confianza": "media",
+      "percepcion_actores": "favorable",
+      "legitimidad_territorial": "media",
+      "atiende_brecha_genero": false,
+      "asumido_ministro": false,
+      "priorizado": false,
+      "clima_social_nota": null,
+      "fuente_actualizacion": null,
+      "causa_raiz": null,
+      "medida_preventiva": null,
+      "resultados_intangibles": null,
+      "evidencia_recepcion_social": null,
+      "percepcion_actores_nota": null,
+      "punto_focal_texto": null,
+      "requerimiento_oficio": null,
+      "requerimiento_fecha": null,
+      "requerimiento_destinatario": null,
+      "proxima_revision_recurrencia": null,
+      "evidencia_cumplimiento_uri": null,
+      "criterios_smart": null,
+      "unidad_responsable_texto": "DIPFORPA – DGPA",
+      "caso_texto": null,
+      "reunion_texto": "Reunión de coordinación con asociaciones de camaroneros de Cocachacra",
+      "mesa_texto": null,
+      "documento_fuente_texto": "AYUDA MEMORIA - 24SET2026 AM REUNION CON ASOC. CAMARONEROS COCACHACRA",
+      "cita": "2 Proponer la conformación de un espacio de trabajo multisectorial para abordar la problemática del río Tambo, articulando con MINEM y otras entidades competentes",
+      "confianza": "alta",
+      "notas": "Plazo indicado como 'Por definir' en la tabla.",
+      "faltantes": [
+        {
+          "campo": "caso_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": null
+        },
+        {
+          "campo": "unidad_responsable_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": "DIPFORPA – DGPA"
+        },
+        {
+          "campo": "cadencia_meses",
+          "nivel": "bloqueante",
+          "motivo": "Campo obligatorio no encontrado en el documento",
+          "sugerencia": null
+        },
+        {
+          "campo": "fuente_actualizacion",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "fecha_vencimiento",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "clima_social_nota",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "causa_raiz",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "medida_preventiva",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "resultados_intangibles",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_recepcion_social",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "percepcion_actores_nota",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "punto_focal_texto",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_oficio",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_fecha",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_destinatario",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "proxima_revision_recurrencia",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_cumplimiento_uri",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "criterios_smart",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        }
+      ],
+      "solo_usuario": [
+        "unidad_responsable_id",
+        "caso_id",
+        "reunion_id",
+        "mesa_id",
+        "documento_origen_id",
+        "alcance_id",
+        "tematica_id",
+        "demanda_id",
+        "punto_focal_usuario_id",
+        "documento_fuente_id",
+        "estado_seguimiento_id"
+      ]
+    },
+    {
+      "clase": "compromiso",
+      "accion_compromiso": "Realizar seguimiento a las gestiones para la realización de la reunión de alto nivel solicitada por los representantes de los camaroneros y a la propuesta de conformación de un espacio de trabajo multisectorial, en el cual puedan evaluarse las demandas y propuestas planteadas durante la reunión, incluyendo las alternativas productivas, el acceso a mecanismos de financiamiento y la posibilidad de canalizar proyectos mediante PROCOMPITE.",
+      "titulo": "Seguimiento a las gestiones y a la propuesta de espacio multisectorial",
+      "descripcion_inicial": "Seguimiento a las gestiones de la reunión de alto nivel y a la propuesta de espacio multisectorial para evaluar demandas y propuestas.",
+      "fecha_inicio": "2026-09-24",
+      "fecha_vencimiento": null,
+      "tipo_compromiso": "Articulación y gestión",
+      "cadencia_meses": null,
+      "cadencia_dias": null,
+      "nivel_gobierno": "Nacional",
+      "estado_seguimiento": "sin_informacion",
+      "clasificacion_alcance": "entendimiento_operativo",
+      "formal_verbal": "formal",
+      "madurez_probatoria": "verbal",
+      "clima_social": "tension_latente",
+      "fuente_tipo": "ayuda_memoria",
+      "respaldo_directivo": "direccion",
+      "riesgo_recurrencia": "medio",
+      "expectativa_confianza": "media",
+      "percepcion_actores": "favorable",
+      "legitimidad_territorial": "media",
+      "atiende_brecha_genero": false,
+      "asumido_ministro": false,
+      "priorizado": false,
+      "clima_social_nota": null,
+      "fuente_actualizacion": null,
+      "causa_raiz": null,
+      "medida_preventiva": null,
+      "resultados_intangibles": null,
+      "evidencia_recepcion_social": null,
+      "percepcion_actores_nota": null,
+      "punto_focal_texto": null,
+      "requerimiento_oficio": null,
+      "requerimiento_fecha": null,
+      "requerimiento_destinatario": null,
+      "proxima_revision_recurrencia": null,
+      "evidencia_cumplimiento_uri": null,
+      "criterios_smart": null,
+      "unidad_responsable_texto": "OAIPCS",
+      "caso_texto": null,
+      "reunion_texto": "Reunión de coordinación con asociaciones de camaroneros de Cocachacra",
+      "mesa_texto": null,
+      "documento_fuente_texto": "AYUDA MEMORIA - 24SET2026 AM REUNION CON ASOC. CAMARONEROS COCACHACRA",
+      "cita": "5.1 Realizar seguimiento a las gestiones para la realización de la reunión de alto nivel solicitada por los representantes de los camaroneros y a la propuesta de conformación de un espacio de trabajo multisectorial",
+      "confianza": "media",
+      "notas": "Recomendación de la OAIPCS; no se especifica responsable ni plazo.",
+      "faltantes": [
+        {
+          "campo": "caso_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": null
+        },
+        {
+          "campo": "unidad_responsable_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": "OAIPCS"
+        },
+        {
+          "campo": "cadencia_meses",
+          "nivel": "bloqueante",
+          "motivo": "Campo obligatorio no encontrado en el documento",
+          "sugerencia": null
+        },
+        {
+          "campo": "fuente_actualizacion",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "fecha_vencimiento",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "clima_social_nota",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "causa_raiz",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "medida_preventiva",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "resultados_intangibles",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_recepcion_social",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "percepcion_actores_nota",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "punto_focal_texto",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_oficio",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_fecha",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_destinatario",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "proxima_revision_recurrencia",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_cumplimiento_uri",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "criterios_smart",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        }
+      ],
+      "solo_usuario": [
+        "unidad_responsable_id",
+        "caso_id",
+        "reunion_id",
+        "mesa_id",
+        "documento_origen_id",
+        "alcance_id",
+        "tematica_id",
+        "demanda_id",
+        "punto_focal_usuario_id",
+        "documento_fuente_id",
+        "estado_seguimiento_id"
+      ]
+    }
+  ],
+  "campos_no_parseados": [
+    {
+      "texto": "Plazo: Prioritario",
+      "campo_sugerido": "fecha_vencimiento",
+      "motivo": "Plazo cualitativo sin fecha concreta."
+    },
+    {
+      "texto": "Plazo: Por definir",
+      "campo_sugerido": "fecha_vencimiento",
+      "motivo": "Plazo no definido en el documento."
+    },
+    {
+      "texto": "se viene trabajando una alternativa de crédito extraordinario o de emergencia, precisando que tendría carácter reembolsable",
+      "campo_sugerido": null,
+      "motivo": "Información de FONDEPES sin compromiso formal ni plazo."
+    },
+    {
+      "texto": "solicitaron medidas de apoyo económico, planteándose la posibilidad de acceder a un bono",
+      "campo_sugerido": null,
+      "motivo": "Demanda de los camaroneros no atendida como compromiso."
+    },
+    {
+      "texto": "solicitaron la realización de una reunión de alto nivel en Arequipa, con carácter urgente y prioritario",
+      "campo_sugerido": null,
+      "motivo": "Solicitud de los actores; se registra como compromiso de gestión."
+    },
+    {
+      "texto": "participación de MINEM y ANIN en una próxima reunión en Cocachacra",
+      "campo_sugerido": null,
+      "motivo": "Solicitud sin fecha ni responsable asignado."
+    },
+    {
+      "texto": "canalizar iniciativas mediante PROCOMPITE",
+      "campo_sugerido": null,
+      "motivo": "Alternativa mencionada sin compromiso formal."
+    }
+  ],
+  "advertencias": [
+    "El documento no consigna fechas de vencimiento ni cadencias para los compromisos; los plazos son cualitativos ('Prioritario', 'Por definir').",
+    "Las páginas 4 a 12 no contienen texto extraíble."
+  ],
+  "errores_validacion": [],
+  "meta": {
+    "modelo": "deepseek/deepseek-v4.1-flash-1214",
+    "provider": "PrimaLabs",
+    "usage": {
+      "prompt_tokens": 5984,
+      "completion_tokens": 2562,
+      "total_tokens": 8546,
+      "cost": 0.000551852,
+      "is_byok": false,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "audio_tokens": 0,
+        "video_tokens": 0
+      },
+      "cost_details": {
+        "upstream_inference_cost": 0.000551852,
+        "upstream_inference_prompt_cost": 0.000167552,
+        "upstream_inference_completions_cost": 0.0003843
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 0,
+        "image_tokens": 0,
+        "audio_tokens": 0
+      }
+    },
+    "id": "gen-1798685122-13DPfAKv28xMSSd7LCA2"
+  },
+  "campos_solo_usuario": [
+    "unidad_responsable_id",
+    "caso_id",
+    "reunion_id",
+    "mesa_id",
+    "documento_origen_id",
+    "alcance_id",
+    "tematica_id",
+    "demanda_id",
+    "punto_focal_usuario_id",
+    "documento_fuente_id",
+    "estado_seguimiento_id"
+  ],
+  "campos_no_llenar": [
+    "id",
+    "codigo_compromiso",
+    "estado_id",
+    "creado_en",
+    "actualizado_en",
+    "creado_por",
+    "version",
+    "es_legado",
+    "anulado_en",
+    "region_id",
+    "priorizado_origen",
+    "ia_extraccion_id",
+    "ia_campos_aprobados"
+  ],
+  "generado_en": "2026-12-30T21:45:32"
+}
