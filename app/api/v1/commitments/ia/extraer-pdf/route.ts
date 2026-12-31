@@ -55,6 +55,13 @@ export async function POST(request: Request) {
 export async function GET(request: Request) {
   try {
     const session = requireSession(request);
+    if (!puedeGenerarIa(session.rol)) {
+      throw new ApiError(
+        403,
+        "Sin permiso para consultar extracciones de IA.",
+        "SIN_PERMISO",
+      );
+    }
     const params = queryParams(request);
     const extraccionId = params.get("extraccionId") ?? undefined;
     const loteId = params.get("loteId") ?? undefined;

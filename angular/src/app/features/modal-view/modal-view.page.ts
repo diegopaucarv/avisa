@@ -17,7 +17,10 @@ import { urlApi } from '../../core/config/entorno';
 import { aErrorApi } from '../../core/http/errores';
 import { REGIONES_UBIGEO } from '../../core/territorio/ubigeo';
 import { esRegistro } from '../../dominio/mapeo';
-import { AlertaPanelComponent } from '../alertas/alerta-panel.component';
+import {
+  AlertaPanelComponent,
+  type CasoOpcion as CasoOpcionAlerta,
+} from '../alertas/alerta-panel.component';
 import type { AltaAlerta } from '../alertas/alerta.mapeo';
 import { CasoPanelComponent, type CuerpoCasoAlta } from '../casos/caso-panel.component';
 import {
@@ -357,6 +360,8 @@ export class ModalViewPage {
   readonly cargandoActor = signal(false);
   readonly errorActor = signal<string | null>(null);
 
+  readonly casosAlerta = signal<readonly CasoOpcionAlerta[]>([]);
+
   readonly regionesClima = REGIONES_UBIGEO.map((region) => region.nombre);
   readonly climaCargado = signal<DocumentoClima | null>(null);
   readonly climaContenido = signal<Record<string, unknown> | null>(null);
@@ -437,6 +442,37 @@ export class ModalViewPage {
             if (entidad === 'evento') this.tiposHecho.set(aTiposHecho(bruto));
           },
           // Sin catálogo el formulario sigue siendo usable; los selects quedan vacíos.
+          error: () => undefined,
+        });
+    }
+
+    if (entidad === 'alerta') {
+      this.http
+        .get<unknown>(urlApi('/v1/cases'), {
+          params: { pagina: 1, tamano: 200 },
+        })
+        .pipe(takeUntilDestroyed(this.destruccion))
+        .subscribe({
+          next: (bruto) => {
+            const items = Array.isArray((bruto as { items?: unknown })?.items)
+              ? ((bruto as { items: unknown[] }).items ?? [])
+              : [];
+            const casos: CasoOpcionAlerta[] = [];
+            for (const item of items) {
+              if (!item || typeof item !== 'object' || Array.isArray(item)) continue;
+              const registro = item as Record<string, unknown>;
+              const codigo = typeof registro['codigo'] === 'string' ? registro['codigo'] : '';
+              if (!codigo) continue;
+              casos.push({
+                codigo,
+                titulo: typeof registro['titulo'] === 'string' ? registro['titulo'] : '',
+                subsector:
+                  typeof registro['subsector'] === 'string' ? registro['subsector'] : null,
+                region: typeof registro['region'] === 'string' ? registro['region'] : null,
+              });
+            }
+            this.casosAlerta.set(casos);
+          },
           error: () => undefined,
         });
     }

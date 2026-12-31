@@ -401,6 +401,21 @@ function listaTexto(value: unknown): string[] {
     .filter((item) => item.length > 0);
 }
 
+function fechaValida(anio: number, mes: number, dia: number): string | null {
+  if (!Number.isInteger(anio) || !Number.isInteger(mes) || !Number.isInteger(dia)) {
+    return null;
+  }
+  const fecha = new Date(Date.UTC(anio, mes - 1, dia));
+  if (
+    fecha.getUTCFullYear() !== anio ||
+    fecha.getUTCMonth() + 1 !== mes ||
+    fecha.getUTCDate() !== dia
+  ) {
+    return null;
+  }
+  return `${anio}-${String(mes).padStart(2, "0")}-${String(dia).padStart(2, "0")}`;
+}
+
 export function normalizarFecha(valor: unknown): string | null {
   if (typeof valor !== "string") return null;
   const texto = valor.trim();
@@ -408,27 +423,19 @@ export function normalizarFecha(valor: unknown): string | null {
   const iso = /^(\d{4})-(\d{2})-(\d{2})/.exec(texto);
   if (iso) {
     const [, y, m, d] = iso;
-    const fecha = new Date(`${y}-${m}-${d}T00:00:00Z`);
-    if (!Number.isNaN(fecha.getTime())) return `${y}-${m}-${d}`;
+    return fechaValida(Number(y), Number(m), Number(d));
   }
   const dmy = /^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/.exec(texto);
   if (dmy) {
     const [, d, m, y] = dmy;
-    const fecha = new Date(
-      `${y}-${m.padStart(2, "0")}-${d.padStart(2, "0")}T00:00:00Z`,
-    );
-    if (!Number.isNaN(fecha.getTime())) {
-      return `${y}-${m.padStart(2, "0")}-${d.padStart(2, "0")}`;
-    }
+    return fechaValida(Number(y), Number(m), Number(d));
   }
   const textual = /(\d{1,2})\s+de\s+([a-záéíóú]+)\s+de\s+(\d{4})/i.exec(texto);
   if (textual) {
     const dia = Number(textual[1]);
     const mes = MESES[textual[2].toLowerCase()];
     const anio = Number(textual[3]);
-    if (mes && dia >= 1 && dia <= 31) {
-      return `${anio}-${String(mes).padStart(2, "0")}-${String(dia).padStart(2, "0")}`;
-    }
+    if (mes) return fechaValida(anio, mes, dia);
   }
   return null;
 }
@@ -480,13 +487,23 @@ function normalizarCompromiso(
         }
       : null;
 
+  const fechaInicioExplicita = normalizarFecha(crudo.fecha_inicio);
+  const fechaInicio = fechaInicioExplicita ?? fechaDocumento;
+  const camposInferidos = listaTexto(crudo.campos_inferidos);
+  if (
+    !fechaInicioExplicita &&
+    fechaDocumento &&
+    !camposInferidos.includes("fecha_inicio")
+  ) {
+    camposInferidos.push("fecha_inicio");
+  }
+
   return {
     clase,
     accion_compromiso: textoONull(crudo.accion_compromiso) ?? "",
     titulo: textoONull(crudo.titulo),
     descripcion_inicial: textoONull(crudo.descripcion_inicial),
-    fecha_inicio:
-      normalizarFecha(crudo.fecha_inicio) ?? fechaDocumento,
+    fecha_inicio: fechaInicio,
     fecha_vencimiento: normalizarFecha(crudo.fecha_vencimiento),
     tipo_compromiso: textoONull(crudo.tipo_compromiso),
     cadencia_meses: cadencia(crudo.cadencia_meses, 10),
@@ -528,7 +545,7 @@ function normalizarCompromiso(
     mesa_texto: textoONull(crudo.mesa_texto),
     documento_fuente_texto: textoONull(crudo.documento_fuente_texto),
     origen,
-    campos_inferidos: listaTexto(crudo.campos_inferidos),
+    campos_inferidos: camposInferidos,
     cita: textoONull(crudo.cita) ?? "",
     confianza,
     notas: textoONull(crudo.notas),
@@ -539,6 +556,11 @@ function vacio(valor: unknown): boolean {
   if (valor === null || valor === undefined) return true;
   if (typeof valor === "string") return valor.trim().length === 0;
   if (Array.isArray(valor)) return valor.length === 0;
+  if (typeof valor === "object") {
+    return Object.values(valor as Record<string, unknown>).every((item) =>
+      vacio(item),
+    );
+  }
   return false;
 }
 
@@ -576,7 +598,9 @@ export function calcularFaltantes(
       });
     }
   }
+  const vistos = new Set(faltantes.map((item) => item.campo));
   for (const campo of CAMPOS_RECOMENDADOS) {
+    if (vistos.has(campo)) continue;
     if (vacio(registro[campo])) {
       faltantes.push({
         campo,
@@ -584,9 +608,11 @@ export function calcularFaltantes(
         motivo: "Campo recomendado no encontrado",
         sugerencia: null,
       });
+      vistos.add(campo);
     }
   }
   for (const campo of CAMPOS_OPCIONALES) {
+    if (vistos.has(campo)) continue;
     if (vacio(registro[campo])) {
       faltantes.push({
         campo,
@@ -594,9 +620,63 @@ export function calcularFaltantes(
         motivo: "Campo opcional no encontrado",
         sugerencia: null,
       });
+      vistos.add(campo);
     }
   }
   return faltantes;
+}
+
+export function compromisoVacio(clase: ClaseCompromiso): CompromisoPropuesto {
+  return {
+    clase,
+    accion_compromiso: "",
+    titulo: null,
+    descripcion_inicial: null,
+    fecha_inicio: null,
+    fecha_vencimiento: null,
+    tipo_compromiso: null,
+    cadencia_meses: null,
+    cadencia_dias: null,
+    nivel_gobierno: null,
+    estado_seguimiento: null,
+    clasificacion_alcance: null,
+    formal_verbal: null,
+    madurez_probatoria: null,
+    clima_social: null,
+    fuente_tipo: null,
+    respaldo_directivo: null,
+    riesgo_recurrencia: null,
+    expectativa_confianza: null,
+    percepcion_actores: null,
+    legitimidad_territorial: null,
+    atiende_brecha_genero: false,
+    asumido_ministro: false,
+    priorizado: false,
+    clima_social_nota: null,
+    fuente_actualizacion: null,
+    causa_raiz: null,
+    medida_preventiva: null,
+    resultados_intangibles: null,
+    evidencia_recepcion_social: null,
+    percepcion_actores_nota: null,
+    punto_focal_texto: null,
+    requerimiento_oficio: null,
+    requerimiento_fecha: null,
+    requerimiento_destinatario: null,
+    proxima_revision_recurrencia: null,
+    evidencia_cumplimiento_uri: null,
+    criterios_smart: null,
+    unidad_responsable_texto: null,
+    caso_texto: null,
+    reunion_texto: null,
+    mesa_texto: null,
+    documento_fuente_texto: null,
+    origen: "otro",
+    campos_inferidos: [],
+    cita: "",
+    confianza: "media",
+    notas: null,
+  };
 }
 
 function construirPromptUsuario(
@@ -676,7 +756,9 @@ export async function extraerCompromisosDocumentoIa(
       ? crudo.documento
       : {};
   const fechaDocumento =
-    normalizarFecha(docCrudo.fecha_reunion) ?? entrada.documento.fecha ?? null;
+    normalizarFecha(docCrudo.fecha_reunion) ??
+    normalizarFecha(entrada.documento.fecha) ??
+    null;
   const tituloDocumento =
     textoONull(docCrudo.titulo) ?? entrada.documento.titulo;
   const camposNoParseados: CampoNoParseado[] = Array.isArray(
@@ -700,17 +782,19 @@ export async function extraerCompromisosDocumentoIa(
 
   const propuestas: PropuestaCompromiso[] = [];
   const crudos = Array.isArray(crudo.compromisos) ? crudo.compromisos : [];
-  crudos.forEach((item, indice) => {
-    if (!item || typeof item !== "object") return;
+  for (const item of crudos) {
+    if (!item || typeof item !== "object") continue;
     const compromiso = normalizarCompromiso(item, fechaDocumento);
-    if (!compromiso.accion_compromiso) return;
+    if (!compromiso.accion_compromiso) continue;
+    // La clase del lote la elige el usuario; no se mezclan clases en un lote.
+    compromiso.clase = entrada.clase;
     if (!compromiso.fuente_actualizacion) {
       compromiso.fuente_actualizacion = fechaDocumento
         ? `${tituloDocumento} (${fechaDocumento})`
         : tituloDocumento;
     }
     propuestas.push({
-      orden: indice + 1,
+      orden: propuestas.length + 1,
       compromiso,
       faltantes: calcularFaltantes(compromiso),
       camposInferidos: compromiso.campos_inferidos,
@@ -719,7 +803,7 @@ export async function extraerCompromisosDocumentoIa(
       confianza: compromiso.confianza,
       origen: compromiso.origen,
     });
-  });
+  }
 
   return {
     clase: entrada.clase,
@@ -858,7 +942,7 @@ export function mapearPropuestasCampo(
           texto: propuesta.compromiso.cita,
           fuente:
             resultado.documento.titulo ?? "Documento",
-          documentoId: null,
+          documentoId: resultado.documento.documentoId,
           offset: null,
         },
       ]

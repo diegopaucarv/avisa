@@ -735,7 +735,7 @@ export class ShellComponent {
 
     const rutas = {
       caso: '/repositorios/casos',
-      alerta: '/productos/alertas',
+      alerta: '/repositorios/alertas',
       compromiso: '/entrada/compromisos',
       clima: '/productos/clima-social',
       documento: '/repositorios/documentos',

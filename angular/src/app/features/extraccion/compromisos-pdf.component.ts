@@ -124,7 +124,7 @@ function leerBase64(archivo: File): Promise<string> {
               id="cpdf-archivos"
               type="file"
               multiple
-              accept=".pdf,.txt,.docx"
+              accept=".pdf,.txt"
               class="cpdf-file"
               (change)="alElegirArchivos($event)"
             />
@@ -221,6 +221,17 @@ function leerBase64(archivo: File): Promise<string> {
               <span class="cpdf-resumen">
                 {{ conBloqueantes() }} con bloqueantes · {{ listas() }} listas para revisar
               </span>
+              @if (resultado(); as actual) {
+                <span class="cpdf-modelo">
+                  Modelo: {{ actual.modelo || '—' }}
+                  @if (actual.proveedor) {
+                    · Proveedor: {{ actual.proveedor }}
+                  }
+                  @if (cachedTokens(); as cached) {
+                    · Caché: {{ cached }} tokens
+                  }
+                </span>
+              }
             </div>
             <div class="cpdf-filtros" role="group" aria-label="Filtrar propuestas">
               <button
@@ -274,6 +285,9 @@ function leerBase64(archivo: File): Promise<string> {
               @if (valor(item, 'titulo')) {
                 <p class="cpdf-titulo">{{ valor(item, 'titulo') }}</p>
               }
+              @if (valor(item, 'cita')) {
+                <blockquote class="cpdf-cita">{{ valor(item, 'cita') }}</blockquote>
+              }
 
               <dl class="cpdf-datos">
                 <dt>Clase</dt>
@@ -305,7 +319,7 @@ function leerBase64(archivo: File): Promise<string> {
                 <button
                   type="button"
                   class="button-primary"
-                  [disabled]="!puedeAplicar()"
+                  [disabled]="!puedeAplicar() || item.estado !== 'borrador'"
                   (click)="revisar(item)"
                 >
                   Revisar y completar
@@ -578,6 +592,23 @@ function leerBase64(archivo: File): Promise<string> {
       font-size: 12px;
     }
 
+    .cpdf-cita {
+      margin: 0;
+      padding-left: 8px;
+      border-left: 3px solid var(--blue, #1f5597);
+      color: var(--muted, #5d6d7c);
+      font-size: 11.5px;
+      font-style: italic;
+      line-height: 1.45;
+    }
+
+    .cpdf-modelo {
+      display: block;
+      margin-top: 2px;
+      color: var(--muted, #5d6d7c);
+      font-size: 11px;
+    }
+
     .cpdf-datos {
       display: grid;
       grid-template-columns: auto 1fr;
@@ -684,6 +715,12 @@ export class CompromisosPdfComponent {
         (item) => !item.faltantes.some((f) => f.nivel === 'bloqueante'),
       ).length,
   );
+
+  readonly cachedTokens = computed(() => {
+    const uso = this.resultado()?.uso;
+    const cached = uso?.['cachedTokens'] ?? uso?.['cached_tokens'];
+    return typeof cached === 'number' && cached > 0 ? cached : null;
+  });
 
   alCambiarClase(evento: Event): void {
     const valor = (evento.target as HTMLSelectElement).value;
@@ -798,8 +835,10 @@ export class CompromisosPdfComponent {
     try {
       const items = await this.servicio.listarExtraccionesPdf({
         clase: this.clase(),
+        estado: 'borrador',
         limite: 100,
       });
+      this.resultado.set(null);
       this.propuestas.set(items);
       this.filtro.set('todas');
       this.aviso.set(

@@ -2,7 +2,11 @@ import type { PoolClient } from "pg";
 
 import { auditChange } from "../audit";
 import { ApiError } from "../errors";
-import { normalizarClase, type ClaseCompromiso } from "./commitments-reglas";
+import {
+  normalizarClase,
+  puedeEscribirSeguimiento,
+  type ClaseCompromiso,
+} from "./commitments-reglas";
 import {
   MAX_INSTRUCCION,
   asObject,
@@ -21,7 +25,7 @@ import {
   type ResultadoExtraccionCompromisos,
 } from "../../ia/extraccion-compromisos";
 
-export const MAX_DOCUMENTOS_BULK = 20;
+export const MAX_DOCUMENTOS_BULK = 21;
 export const MAX_TEXTO_DOCUMENTO_BULK = 200_000;
 
 export type ExtraccionBulkItem = {
@@ -83,7 +87,7 @@ function parsearDocumentos(body: Record<string, unknown>): {
     const documentoId = optionalText(registro, "documentoId");
     if (documentoId) {
       documentos.push({
-        titulo: optionalText(registro, "titulo") ?? "Documento",
+        titulo: optionalText(registro, "titulo") ?? "",
         texto: "",
         fecha: optionalText(registro, "fecha") ?? null,
         documentoId,
@@ -93,6 +97,13 @@ function parsearDocumentos(body: Record<string, unknown>): {
     }
     const contenidoBase64 = optionalText(registro, "contenidoBase64");
     if (contenidoBase64) {
+      if (contenidoBase64.length > 30_000_000) {
+        throw new ApiError(
+          413,
+          "El archivo supera el tamaño máximo permitido para la extracción masiva.",
+          "PAYLOAD_TOO_LARGE",
+        );
+      }
       const mime = optionalText(registro, "mime") ?? "application/pdf";
       let textoArchivo = "";
       try {
@@ -214,7 +225,11 @@ export async function crearLoteExtraccionCompromisosIa(
       instruccion,
       documentos: resueltos,
     });
-    if (resultados.length === 0) {
+    const totalPropuestas = resultados.reduce(
+      (total, resultado) => total + resultado.propuestas.length,
+      0,
+    );
+    if (resultados.length === 0 || totalPropuestas === 0) {
       throw new ApiError(
         502,
         "La IA no devolvió propuestas. Verifique la configuración del proveedor y que los documentos tengan texto legible.",
@@ -223,6 +238,7 @@ export async function crearLoteExtraccionCompromisosIa(
     }
 
     const primero = resultados[0];
+    const usoAgregado = sumarUso(resultados);
     const lote = (
       await client.query(
         `insert into core.compromiso_ia_lotes
@@ -238,7 +254,7 @@ export async function crearLoteExtraccionCompromisosIa(
           primero.versionModelo,
           primero.proveedor,
           JSON.stringify({ documentos: metadatos, resultados: resultados.length }),
-          JSON.stringify(primero.uso ?? null),
+          JSON.stringify(usoAgregado),
           ctx.usuarioId || null,
         ],
       )
@@ -258,6 +274,13 @@ export async function crearLoteExtraccionCompromisosIa(
     for (const resultado of resultados) {
       for (const propuesta of resultado.propuestas) {
         ordenGlobal += 1;
+        const docOrigen = resueltos.find(
+          (d) =>
+            (resultado.documento.documentoId &&
+              d.documentoId === resultado.documento.documentoId) ||
+            (!resultado.documento.documentoId &&
+              d.titulo === resultado.documento.titulo),
+        );
         const entrada = {
           clase,
           instruccion,
@@ -265,9 +288,12 @@ export async function crearLoteExtraccionCompromisosIa(
             documentoId: resultado.documento.documentoId,
             titulo: resultado.documento.titulo,
             fecha: resultado.documento.fecha_reunion,
-            caracteres: resueltos.find(
-              (d) => d.documentoId === resultado.documento.documentoId,
-            )?.texto.length,
+            tipo_documento: resultado.documento.tipo_documento,
+            lugar: resultado.documento.lugar,
+            organizaciones_mencionadas:
+              resultado.documento.organizaciones_mencionadas,
+            autoridades_mencionadas: resultado.documento.autoridades_mencionadas,
+            caracteres: docOrigen?.texto.length,
           },
         };
         const fuentes = propuesta.compromiso.cita
@@ -344,13 +370,33 @@ export async function crearLoteExtraccionCompromisosIa(
       modelo: primero.modelo,
       versionModelo: primero.versionModelo,
       proveedor: primero.proveedor,
-      uso: (primero.uso as Record<string, unknown> | null) ?? null,
+      uso: usoAgregado,
       generadoEn: primero.generadoEn,
       extracciones,
     };
   } catch (error) {
     convertirError(error);
   }
+}
+
+function sumarUso(
+  resultados: ResultadoExtraccionCompromisos[],
+): Record<string, unknown> | null {
+  const usos = resultados
+    .map((resultado) => resultado.uso)
+    .filter((uso): uso is NonNullable<typeof uso> => uso !== null);
+  if (usos.length === 0) return null;
+  const suma = (campo: "promptTokens" | "cachedTokens" | "completionTokens" | "cost"): number =>
+    usos.reduce(
+      (total, uso) => total + (typeof uso[campo] === "number" ? (uso[campo] as number) : 0),
+      0,
+    );
+  return {
+    promptTokens: suma("promptTokens"),
+    cachedTokens: suma("cachedTokens"),
+    completionTokens: suma("completionTokens"),
+    cost: suma("cost"),
+  };
 }
 
 export type ExtraccionBulkQuery = {
@@ -410,10 +456,16 @@ export async function listarExtraccionesIaBulk(
           (row.documento_id as string) ?? docEntrada.documentoId ?? null,
         titulo: (docEntrada.titulo as string) ?? null,
         fecha_reunion: (docEntrada.fecha as string) ?? null,
-        tipo_documento: null,
-        lugar: null,
-        organizaciones_mencionadas: [],
-        autoridades_mencionadas: [],
+        tipo_documento: (docEntrada.tipo_documento as string) ?? null,
+        lugar: (docEntrada.lugar as string) ?? null,
+        organizaciones_mencionadas: Array.isArray(
+          docEntrada.organizaciones_mencionadas,
+        )
+          ? (docEntrada.organizaciones_mencionadas as string[])
+          : [],
+        autoridades_mencionadas: Array.isArray(docEntrada.autoridades_mencionadas)
+          ? (docEntrada.autoridades_mencionadas as string[])
+          : [],
       },
       propuesta,
       modelo: (row.modelo as string) ?? null,
@@ -440,13 +492,24 @@ export async function actualizarEstadoExtraccionIa(
   if (!permitidos.includes(estado)) {
     throw new ApiError(422, "Estado inválido.", "INVALID_INPUT");
   }
+  if (
+    (estado === "aprobada" || estado === "aplicada") &&
+    !puedeEscribirSeguimiento(ctx.rolCodigo)
+  ) {
+    throw new ApiError(
+      403,
+      "Sin permiso para aprobar o aplicar propuestas de IA.",
+      "SIN_PERMISO",
+    );
+  }
+  await exigirFeatureFlag(client, "ia_chat");
   const result = await client.query(
     `update core.compromiso_ia_extracciones
         set estado = $1,
             aprobado_por = case when $1 in ('aprobada','rechazada','aplicada')
-                                then $2::uuid else aprobado_por end,
+                                then $2::uuid else null end,
             aprobado_en = case when $1 in ('aprobada','rechazada','aplicada')
-                               then now() else aprobado_en end
+                               then now() else null end
       where id = $3::uuid
       returning id, estado`,
     [estado, ctx.usuarioId || null, extraccionId],

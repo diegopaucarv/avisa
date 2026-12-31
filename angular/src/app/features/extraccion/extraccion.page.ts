@@ -261,6 +261,8 @@ export class ExtraccionPage implements OnInit {
   private readonly avisos = inject(AvisosService);
   readonly capacidades = inject(CapacidadesService);
   readonly puedeExtraer = this.capacidades.puedeExtraer;
+  readonly puedeGenerarIa = this.capacidades.puedeGenerarPropuestaIA;
+  readonly puedeAplicarIa = this.capacidades.puedeAplicarPropuestaIA;
 
   /** `?tipo=` que llega del launcher para la extracción masiva por entidad. */
   readonly tipoSolicitado = toSignal(

@@ -71,7 +71,7 @@ export function emojiSeccion(clave: ClaveEmojiSeccion): string {
 /** Ruta de la vista de creación (ModalViewPage) por tipo de entidad. */
 export const RUTA_CREAR_ENTIDAD: Record<TipoEntidadVinculo, string> = {
   caso: '/repositorios/casos/nuevo',
-  alerta: '/productos/alertas/nueva',
+  alerta: '/repositorios/alertas/nueva',
   compromiso: '/entrada/compromisos/nuevo',
   documento: '/repositorios/documentos/nuevo',
   reunion: '/repositorios/reuniones/nueva',

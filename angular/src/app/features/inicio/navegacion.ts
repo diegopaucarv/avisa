@@ -113,7 +113,7 @@ export const MODOS_INFO: readonly Omit<ModoNav, 'enlaces'>[] = [
     etiqueta: 'Productos',
     ruta: '/productos',
     icono: 'compartir',
-    descripcion: 'Revisar y difundir las salidas: clima social, alertas, reportes y exportaciones.',
+    descripcion: 'Revisar y difundir las salidas: clima social, reportes y exportaciones.',
   },
 ];
 
@@ -133,27 +133,6 @@ export const SECCIONES_LAUNCHER: readonly SeccionNav[] = [
     etiqueta: 'Entrada',
     descripcion: 'Registrar reuniones, procesar documentos y dar seguimiento a acuerdos.',
     filas: [
-      {
-        etiqueta: 'Alertas tempranas',
-        acciones: [
-          {
-            etiqueta: 'Alerta temprana',
-            ruta: '/productos/alertas',
-            queryParams: { registrar: 'alerta' },
-            icono: 'alertas',
-            descripcion: 'Buscar o registrar una alerta temprana.',
-            tipo: 'nuevo',
-            soloSiPuedeEditar: true,
-          },
-          {
-            etiqueta: 'Base de alertas tempranas',
-            ruta: '/productos/alertas',
-            icono: 'alertas',
-            descripcion: 'Consultar y editar la base de alertas tempranas.',
-            tipo: 'ver',
-          },
-        ],
-      },
       {
         etiqueta: 'Procesar documentos',
         acciones: [
@@ -185,14 +164,6 @@ export const SECCIONES_LAUNCHER: readonly SeccionNav[] = [
             ruta: '/entrada/procesar/documento',
             icono: 'documentos',
             descripcion: 'Procesar un PDF y sus registros derivados.',
-            tipo: 'procesar',
-            soloSiPuedeEditar: true,
-          },
-          {
-            etiqueta: 'Reporte rápido / alerta',
-            ruta: '/entrada/procesar/alerta',
-            icono: 'alertas',
-            descripcion: 'Convertir un reporte en una alerta temprana.',
             tipo: 'procesar',
             soloSiPuedeEditar: true,
           },
@@ -262,6 +233,15 @@ export const SECCIONES_LAUNCHER: readonly SeccionNav[] = [
             queryParams: { extractor: 'whatsapp' },
             icono: 'whatsapp',
             descripcion: 'Configurar la extracción automática de WhatsApp.',
+            tipo: 'procesar',
+            soloSiPuedeEditar: true,
+          },
+          {
+            etiqueta: 'Extraer alertas tempranas de WhatsApp',
+            ruta: '/entrada/extractores',
+            queryParams: { extractor: 'whatsapp', tipo: 'alertas_tempranas' },
+            icono: 'alertas',
+            descripcion: 'Extraer alertas tempranas desde los grupos de WhatsApp.',
             tipo: 'procesar',
             soloSiPuedeEditar: true,
           },
@@ -479,6 +459,27 @@ export const SECCIONES_LAUNCHER: readonly SeccionNav[] = [
         },
       },
       {
+        etiqueta: 'Alertas tempranas',
+        acciones: [
+          {
+            etiqueta: 'Base de alertas tempranas',
+            ruta: '/repositorios/alertas',
+            icono: 'alertas',
+            descripcion: 'Consultar y editar la base de alertas tempranas.',
+            tipo: 'ver',
+          },
+          {
+            etiqueta: 'Alerta temprana',
+            ruta: '/repositorios/alertas',
+            queryParams: { registrar: 'alerta' },
+            icono: 'alertas',
+            descripcion: 'Buscar o registrar una alerta temprana.',
+            tipo: 'nuevo',
+            soloSiPuedeEditar: true,
+          },
+        ],
+      },
+      {
         etiqueta: 'Reuniones',
         acciones: [
           {
@@ -571,13 +572,6 @@ export const SECCIONES_LAUNCHER: readonly SeccionNav[] = [
       {
         etiqueta: 'Documentos',
         acciones: [
-          {
-            etiqueta: 'Alertas tempranas',
-            ruta: '/productos/alertas',
-            icono: 'alertas',
-            descripcion: 'Base de alertas tempranas.',
-            tipo: 'ver',
-          },
           {
             etiqueta: 'Normativas',
             ruta: '/repositorios/documentos',
@@ -693,7 +687,7 @@ export const SECCIONES_LAUNCHER: readonly SeccionNav[] = [
   {
     id: 'productos',
     etiqueta: 'Productos',
-    descripcion: 'Revisar y difundir las salidas: clima social, alertas, reportes y exportaciones.',
+    descripcion: 'Revisar y difundir las salidas: clima social, reportes y exportaciones.',
     filas: [
       {
         etiqueta: 'Salidas',
@@ -703,13 +697,6 @@ export const SECCIONES_LAUNCHER: readonly SeccionNav[] = [
             ruta: '/productos/clima-social',
             icono: 'analisis',
             descripcion: 'Reportes de clima social.',
-            tipo: 'ver',
-          },
-          {
-            etiqueta: 'Alertas tempranas',
-            ruta: '/productos/alertas',
-            icono: 'alertas',
-            descripcion: 'Alertas tempranas y su atención.',
             tipo: 'ver',
           },
           {

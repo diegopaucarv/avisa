@@ -103,7 +103,13 @@ export function leerConfigProveedorIa(
   env: EntornoIa = process.env,
 ): ConfigProveedorIa | null {
   if (esVerdadero(limpiar(env.AVISA_IA_DETERMINISTA))) return null;
-  if (limpiar(env.AVISA_IA_HABILITADA) === "0") return null;
+  const habilitada = limpiar(env.AVISA_IA_HABILITADA);
+  if (
+    habilitada &&
+    ["0", "false", "no", "off"].includes(habilitada.toLowerCase())
+  ) {
+    return null;
+  }
 
   const apiKey = limpiar(env.AVISA_AI_KEY) ?? limpiar(env.AVISA_IA_API_KEY);
   if (!apiKey) return null;

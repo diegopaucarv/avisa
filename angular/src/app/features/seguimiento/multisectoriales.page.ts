@@ -197,7 +197,7 @@ function valoresDescripcion(
           </p>
         </div>
         @if (puedeEscribir()) {
-          <button type="button" class="button-primary" (click)="altaAbierta.set(true)">
+          <button type="button" class="button-primary" (click)="abrirAlta()">
             Nuevo compromiso multisectorial
           </button>
         }
@@ -1229,7 +1229,7 @@ function valoresDescripcion(
       <app-alta-seguimiento
         clase="multisectorial"
         [borradorIa]="borradorIa()"
-        (cerrado)="altaAbierta.set(false)"
+        (cerrado)="cerrarAlta()"
         (creado)="alCrear()"
       />
     }
@@ -1968,14 +1968,17 @@ export class MultisectorialesPage {
       if (this.puedeEscribir()) this.altaAbierta.set(true);
       const extraccion = this.extraccionSolicitada();
       if (extraccion) {
-        void this.servicio.obtenerExtraccionPdf(extraccion).then((propuesta) => {
-          if (propuesta) {
-            this.borradorIa.set({
-              extraccionId: propuesta.extraccionId,
-              compromiso: propuesta.compromiso,
-            });
-          }
-        });
+        void this.servicio
+          .obtenerExtraccionPdf(extraccion)
+          .then((propuesta) => {
+            if (propuesta) {
+              this.borradorIa.set({
+                extraccionId: propuesta.extraccionId,
+                compromiso: propuesta.compromiso,
+              });
+            }
+          })
+          .catch(() => undefined);
       }
       if (!this.ruta) return;
       void this.router.navigate([], {
@@ -2512,7 +2515,18 @@ export class MultisectorialesPage {
   }
 
 
+  abrirAlta(): void {
+    this.borradorIa.set(null);
+    this.altaAbierta.set(true);
+  }
+
+  cerrarAlta(): void {
+    this.borradorIa.set(null);
+    this.altaAbierta.set(false);
+  }
+
   alCrear(): void {
+    this.borradorIa.set(null);
     this.altaAbierta.set(false);
     this.recurso.recargar();
   }

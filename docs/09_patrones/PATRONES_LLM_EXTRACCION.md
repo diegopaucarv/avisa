@@ -259,8 +259,13 @@ en el formulario:
 
 Además, en la práctica la **cadencia** (`cadencia_meses` / `cadencia_dias`) no
 suele estar en la relatoría: el documento trae plazos, no periodicidades. El
-usuario debe elegirla. Lo mismo aplica a `fecha_inicio` si el documento no la
-trae.
+usuario debe elegirla. `fecha_inicio` se infiere de la fecha de la reunión
+cuando el documento no la trae explícitamente; en ese caso se agrega a
+`campos_inferidos` para que la UI lo marque como «inferido · revisar».
+
+La **clase del lote** la elige el usuario en la UI; el backend fuerza
+`compromiso.clase` a la clase solicitada para no mezclar clases dentro de un
+mismo lote (el alta valida que la clase coincida).
 
 ### 6.3 Campos que no se llenan nunca desde la extracción
 

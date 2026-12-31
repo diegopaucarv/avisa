@@ -22,6 +22,7 @@ import {
 } from "../../ia/extraccion-actualizacion";
 import { redactarMensajeRetorno } from "../../ia/mensaje-retorno";
 import { exigirFeatureFlag } from "./feature-flags";
+import { extraerTextoPdf } from "./extraccion-propuestas";
 
 const UUID =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -232,7 +233,8 @@ export function textoDeBuffer(buffer: Buffer, mime: string | null): string {
     return buffer.toString("utf8");
   }
   if (buffer.subarray(0, 4).toString("latin1") === "%PDF") {
-    return extraerTextoPdfSimple(buffer);
+    const texto = extraerTextoPdf(buffer);
+    return texto && texto.trim() ? texto : extraerTextoPdfSimple(buffer);
   }
   return buffer
     .toString("utf8")

@@ -41,6 +41,10 @@ El patrón tiene tres piezas:
 | `accion_sensible` | `clase`, `unidad_responsable_id`, `fecha_inicio`, `accion_compromiso`, `tipo_compromiso`, `cadencia_dias` (+ `madurez_probatoria`, por defecto `verbal`) |
 | `multisectorial` | `clase`, `mesa_id`, `unidad_responsable_id`, `fecha_inicio`, `accion_compromiso`, `tipo_compromiso`, `cadencia_meses` |
 
+> `fecha_inicio` se infiere de la fecha de la reunión cuando el documento no la
+> trae; en ese caso se agrega a `campos_inferidos` y la UI lo muestra como
+> «inferido · revisar». Si no hay fecha de reunión, queda como bloqueante.
+
 ### 2.2 Regla de FKs
 
 Las FKs (`*_id`) **siempre** son bloqueantes y **siempre** las confirma el

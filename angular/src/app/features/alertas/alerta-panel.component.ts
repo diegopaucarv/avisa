@@ -665,6 +665,56 @@ function claveProvincia(nombre: string): number {
       background: var(--paper);
     }
 
+    .caso-buscador {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--paper);
+    }
+
+    .caso-buscador input {
+      flex: 1;
+      min-width: 0;
+      border: 0;
+      background: transparent;
+      color: var(--ink);
+      font: inherit;
+      outline: none;
+    }
+
+    .caso-resultados {
+      margin: 4px 0 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .caso-resultado {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 6px;
+      width: 100%;
+      padding: 6px 8px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--paper);
+      color: var(--ink);
+      font: inherit;
+      font-size: 12px;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .caso-resultado:hover {
+      background: var(--canvas);
+    }
+
     .alerta-form h3 {
       margin: 0;
       color: #1a2b3e;
@@ -1910,6 +1960,10 @@ export class AlertaPanelComponent {
 
   alBuscarCasoVinculo(termino: string): void {
     this.consultaCaso.set(termino);
+  }
+
+  alEscribirCaso(evento: Event): void {
+    this.alBuscarCasoVinculo((evento.target as HTMLInputElement).value);
   }
 
   elegirCasoVinculo(opcion: OpcionEntidadVinculo): void {

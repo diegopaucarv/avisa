@@ -152,7 +152,7 @@ const PUNTOS_ETL = new Set([
 ]);
 
 const RUTA_POR_TIPO: Record<TipoExtraccion, string> = {
-  alertas_tempranas: '/productos/alertas/nueva',
+  alertas_tempranas: '/repositorios/alertas/nueva',
   climas_sociales: '/productos/clima-social/nueva',
   compromisos: RUTA_CREAR_ENTIDAD.compromiso,
   actas: RUTA_CREAR_ENTIDAD.reunion,
@@ -996,6 +996,11 @@ export class ExtractoresPage implements OnInit, OnDestroy {
     { initialValue: '' },
   );
 
+  private readonly tipoParam = toSignal(
+    this.ruta.queryParamMap.pipe(map((params) => params.get('tipo') ?? '')),
+    { initialValue: '' },
+  );
+
   readonly extractor = linkedSignal<ExtractorId>(() =>
     this.extractorParam() === 'normativas' ? 'normativas' : 'whatsapp',
   );
@@ -1499,6 +1504,10 @@ export class ExtractoresPage implements OnInit, OnDestroy {
     this.tiposSeleccionados.set(
       config.tipos.filter((tipo) => TIPOS_VISIBLES.includes(tipo)),
     );
+    const tipoParam = this.tipoParam();
+    if (esTipoExtraccion(tipoParam)) {
+      this.tiposSeleccionados.set([tipoParam]);
+    }
     this.palabrasClave.set({ ...palabrasClaveVacias(), ...config.palabrasClave });
     this.emojis.set({ ...palabrasClaveVacias(), ...config.emojis });
     this.categorias.set({ ...CATEGORIAS_POR_DEFECTO, ...config.categorias });

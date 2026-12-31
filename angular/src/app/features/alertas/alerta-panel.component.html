@@ -183,6 +183,43 @@
             />
           </div>
 
+          <div class="form-field">
+            <label class="form-label" for="alta-caso-buscar">{{ emoji.caso }} Caso vinculado</label>
+            <div class="caso-buscador">
+              <app-icono nombre="buscar" [tamano]="14" />
+              <input
+                id="alta-caso-buscar"
+                type="search"
+                autocomplete="off"
+                placeholder="Buscar caso por código o título…"
+                [value]="consultaCaso()"
+                (input)="alEscribirCaso($event)"
+                (keydown.enter)="$event.preventDefault()"
+              />
+            </div>
+            @if (consultaCaso().trim().length > 0) {
+              <ul class="caso-resultados">
+                @for (caso of resultadosCaso(); track caso.id) {
+                  <li>
+                    <button
+                      type="button"
+                      class="caso-resultado"
+                      (click)="elegirCasoVinculo(caso)"
+                    >
+                      <strong>{{ caso.codigo }}</strong>
+                      <span>{{ caso.titulo }}</span>
+                    </button>
+                  </li>
+                } @empty {
+                  <li class="form-hint">Sin resultados.</li>
+                }
+              </ul>
+            }
+            @if (borradorAlta().casoCode) {
+              <p class="form-hint">Caso seleccionado: {{ borradorAlta().casoCode }}</p>
+            }
+          </div>
+
           @if (
             esAlta() &&
             (verificandoDuplicados() || duplicadosAlta().length > 0 || errorDuplicados())

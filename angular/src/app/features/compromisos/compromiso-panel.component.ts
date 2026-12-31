@@ -1185,6 +1185,7 @@ export class CompromisoPanelComponent {
   /** Último compromiso cuyo historial se pintó; sirve para reiniciar la UI. */
   private ultimoCompromisoId = '';
   private ultimoBorradorIa = '';
+  private unidadIaPendiente = '';
   /** Compromiso cuyo estado en caché ya se intentó restaurar. */
   private estadoRestauradoId = '';
 
@@ -2033,6 +2034,17 @@ export class CompromisoPanelComponent {
         return typeof valor === 'string' ? valor.trim() : '';
       };
       const booleano = (clave: string): boolean => c[clave] === true;
+      const numero = (clave: string): number | null => {
+        const valor = c[clave];
+        if (typeof valor === 'number' && Number.isFinite(valor)) {
+          return Math.trunc(valor);
+        }
+        if (typeof valor === 'string' && valor.trim() !== '') {
+          const n = Number(valor.trim());
+          return Number.isFinite(n) ? Math.trunc(n) : null;
+        }
+        return null;
+      };
       const smart = c['criterios_smart'];
       const smartTexto =
         smart && typeof smart === 'object' ? JSON.stringify(smart) : '';
@@ -2048,6 +2060,10 @@ export class CompromisoPanelComponent {
         if (texto('fecha_vencimiento')) {
           siguiente.fechaVencimiento = texto('fecha_vencimiento');
         }
+        const meses = numero('cadencia_meses');
+        if (meses !== null) siguiente.cadenciaMeses = meses;
+        const dias = numero('cadencia_dias');
+        if (dias !== null) siguiente.cadenciaDias = dias;
         if (texto('tipo_compromiso')) siguiente.tipo = texto('tipo_compromiso');
         if (texto('clasificacion_alcance')) {
           siguiente.clasificacionAlcance = texto('clasificacion_alcance');
@@ -2058,6 +2074,7 @@ export class CompromisoPanelComponent {
           siguiente.nivelGobierno = nivel === 'Sociedad_Civil' ? 'Sociedad Civil' : nivel;
         }
         if (texto('unidad_responsable_texto')) {
+          this.unidadIaPendiente = texto('unidad_responsable_texto');
           const buscado = texto('unidad_responsable_texto').toLowerCase();
           const unidad = this.unidadesFormulario().find(
             (opcion) =>
@@ -2065,7 +2082,10 @@ export class CompromisoPanelComponent {
               opcion.etiqueta.toLowerCase() === buscado ||
               opcion.etiqueta.toLowerCase().includes(buscado),
           );
-          if (unidad) siguiente.unidad = unidad.valor;
+          if (unidad) {
+            siguiente.unidad = unidad.valor;
+            this.unidadIaPendiente = '';
+          }
         }
         if (smartTexto) siguiente.criteriosSmart = smartTexto;
         if (texto('evidencia_cumplimiento_uri')) {
@@ -2078,8 +2098,52 @@ export class CompromisoPanelComponent {
         siguiente.atiendeGenero = booleano('atiende_brecha_genero');
         siguiente.priorizado = booleano('priorizado');
         siguiente.iaExtraccionId = borrador.extraccionId;
+        siguiente.iaCamposAprobados = [
+          'accion',
+          'descripcionInicial',
+          'fechaInicio',
+          'fechaVencimiento',
+          'cadenciaMeses',
+          'cadenciaDias',
+          'tipo',
+          'nivelGobierno',
+          'clasificacionAlcance',
+          'formalVerbal',
+          'unidad',
+          'criteriosSmart',
+          'evidenciaUri',
+          'puntoFocalTexto',
+          'asumidoMinistro',
+          'atiendeGenero',
+          'priorizado',
+        ];
         return [siguiente, ...resto];
       });
+    });
+
+    // Si el catálogo de unidades carga después del prellenado, resuelve la
+    // unidad pendiente sin sobrescribir lo que el usuario ya haya elegido.
+    effect(() => {
+      const pendiente = this.unidadIaPendiente;
+      if (!pendiente) return;
+      const unidades = this.unidadesFormulario();
+      if (unidades.length === 0) return;
+      const buscado = pendiente.toLowerCase();
+      const unidad = unidades.find(
+        (opcion) =>
+          opcion.valor.toLowerCase() === buscado ||
+          opcion.etiqueta.toLowerCase() === buscado ||
+          opcion.etiqueta.toLowerCase().includes(buscado),
+      );
+      if (!unidad) return;
+      this.unidadIaPendiente = '';
+      this.compromisosBorrador.update((lista) =>
+        lista.map((borrador, pos) =>
+          pos === 0 && !borrador.unidad
+            ? { ...borrador, unidad: unidad.valor }
+            : borrador,
+        ),
+      );
     });
 
     // Escape cierra el panel aunque el foco esté dentro de un campo de texto.
@@ -3470,7 +3534,22 @@ export class CompromisoPanelComponent {
       this.agregarNotaIaBorrador(indice, texto);
       return;
     }
+    if (evento.campo === 'cadencia_meses' || evento.campo === 'cadencia_dias') {
+      const numero = Number(texto);
+      if (!Number.isFinite(numero)) {
+        this.agregarNotaIaBorrador(indice, texto);
+        return;
+      }
+      const campo = evento.campo === 'cadencia_meses' ? 'cadenciaMeses' : 'cadenciaDias';
+      this.compromisosBorrador.update((lista) =>
+        lista.map((borrador, pos) =>
+          pos === indice ? { ...borrador, [campo]: Math.trunc(numero) } : borrador,
+        ),
+      );
+      return;
+    }
     const mapa: Record<string, keyof FormularioCompromiso> = {
+      accion_compromiso: 'accion',
       fecha_vencimiento: 'fechaVencimiento',
       fecha_inicio: 'fechaInicio',
       descripcion_inicial: 'descripcionInicial',
@@ -3487,9 +3566,20 @@ export class CompromisoPanelComponent {
       this.agregarNotaIaBorrador(indice, texto);
       return;
     }
+    if (
+      (campo === 'fechaInicio' || campo === 'fechaVencimiento') &&
+      !/^\d{4}-\d{2}-\d{2}$/.test(texto)
+    ) {
+      this.agregarNotaIaBorrador(indice, texto);
+      return;
+    }
+    const valor =
+      campo === 'nivelGobierno' && texto === 'Sociedad_Civil'
+        ? 'Sociedad Civil'
+        : texto;
     this.compromisosBorrador.update((lista) =>
       lista.map((borrador, pos) =>
-        pos === indice ? { ...borrador, [campo]: texto } : borrador,
+        pos === indice ? { ...borrador, [campo]: valor } : borrador,
       ),
     );
   }

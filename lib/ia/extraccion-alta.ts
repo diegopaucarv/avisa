@@ -31,6 +31,7 @@ import {
 import type { EntornoIa } from "./proveedor.ts";
 import {
   calcularFaltantes,
+  compromisoVacio,
   extraerCompromisosDocumentoIa,
   mapearPropuestasCampo,
   type CampoFaltante,
@@ -390,6 +391,52 @@ export async function extraerAltaIa(
   }
 
   const fuentes = dedupeCitas(propuestas.flatMap((propuesta) => propuesta.citas));
+  const compromiso = compromisoVacio(entrada.clase);
+  for (const propuesta of propuestas) {
+    const valor = propuesta.valorPropuesto;
+    if (!valor) continue;
+    switch (propuesta.campo) {
+      case "accion":
+        compromiso.accion_compromiso = valor;
+        break;
+      case "titulo":
+        compromiso.titulo = valor;
+        break;
+      case "descripcionInicial":
+        compromiso.descripcion_inicial = valor;
+        break;
+      case "cadenciaMeses": {
+        const n = Number(valor);
+        if (Number.isFinite(n)) compromiso.cadencia_meses = Math.trunc(n);
+        break;
+      }
+      case "cadenciaDias": {
+        const n = Number(valor);
+        if (Number.isFinite(n)) compromiso.cadencia_dias = Math.trunc(n);
+        break;
+      }
+      case "unidad":
+        compromiso.unidad_responsable_texto = valor;
+        break;
+      case "mesa":
+        compromiso.mesa_texto = valor;
+        break;
+      case "estadoSeguimiento":
+        compromiso.estado_seguimiento = valor;
+        break;
+      case "fuenteTipo":
+        compromiso.fuente_tipo = valor;
+        break;
+      case "climaSocial":
+        compromiso.clima_social = valor;
+        break;
+      case "madurezProbatoria":
+        compromiso.madurez_probatoria = valor;
+        break;
+      default:
+        break;
+    }
+  }
   return {
     clase: entrada.clase,
     politicaFuente: base.politicaFuente,
@@ -398,5 +445,11 @@ export async function extraerAltaIa(
     modelo: base.modelo,
     versionModelo: base.versionModelo,
     generadoEn: base.generadoEn,
+    faltantes: calcularFaltantes(compromiso),
+    camposNoParseados: [],
+    advertencias: [],
+    camposInferidos: [],
+    origen: "determinista",
+    confianza: "media",
   };
 }

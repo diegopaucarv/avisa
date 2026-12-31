@@ -1,6 +1,6 @@
 # Estado de las migraciones en Neon
 
-> Última verificación: **30/12/2026**, contra `core.migracion_log` de la base
+> Última verificación: **31/12/2026**, contra `core.migracion_log` de la base
 > de producción en Neon (consulta de sólo lectura).
 >
 > Este documento es la fuente única para saber **qué está aplicado**, **qué
@@ -65,6 +65,7 @@
 | `121_compromisos_tipologia_clima` | Compromisos: nueva tipología (`Articulación y gestión`, `Regulación y normativa`, `Proyectos e intervenciones`), migración de `tipo_compromiso`, catálogo actualizado y tabla `core.compromiso_clima_reportes` con RLS y privilegios |
 | `122_data_hardening_2026_12_30` | Endurecimiento de datos: backfill + `NOT NULL` condicionado en `core.casos` (`distrito_principal_id`, `tematica_id`, `nivel_conflicto_id`) y `core.alertas_tempranas` (`prioridad_id`; `caso_id` queda nullable si hay huérfanas); RLS en `core.evento_asistencia`, `core.local_responsables`, `core.locales`, `territorio.infraestructura_punto`, `consultation.procesos`, `core.caso_nudo_critico`, `domain.regla_negocio` y particiones `agent.llm_call_*` |
 | `123_f1_links_2026_12_30` | Vínculos F1: relaja `chk_compromisos_caso_por_clase` (`caso_id` o `reunion_id`), añade `core.reuniones_dialogo.mesa_id`, FKs multi-padre en `core.documentos` (`mesa_id`, `compromiso_id`, `alerta_id`, `demanda_id`), FKs en `core.evento` (`caso_id`, `reunion_id`, `mesa_id`, `compromiso_id`), `core.compromiso_evento.evento_id`, CHECK de `core.anulaciones` y CHECK ampliado de `core.adjunto` |
+| `134_compromisos_ia_bulk_2026_12_31` | Extracción masiva de compromisos desde PDFs: tabla `core.compromiso_ia_lotes` y columnas HITL/lote (`lote_id`, `documento_id`, `orden`, `faltantes`, `campos_no_parseados`, `advertencias`, `campos_inferidos`, `confianza`, `origen`, `compromiso_propuesto`) en `core.compromiso_ia_extracciones`, con RLS y privilegios |
 
 Claves históricas fuera de la serie numérica, también aplicadas:
 `casos_tematica_anulable`, `distritos_inei_2025` y
@@ -77,8 +78,22 @@ Claves históricas fuera de la serie numérica, también aplicadas:
 
 ### 2.2 Pendientes de aplicar
 
-Pendientes de aplicar: `126_cadencia_vacia_cero_null` y
-`127_extractores_automaticos_2026_12_30`.
+Pendientes de aplicar: `126_cadencia_vacia_cero_null`,
+`130_palabras_clave_extraccion_2026_12_31`,
+`131_categorias_extraccion_2026_12_31`,
+`132_alertas_caso_opcional_2026_12_31` y
+`133_anulacion_inserta_lote_2026_12_31`.
+
+> **Extracción masiva de compromisos (31/12/2026).** La
+> `134_compromisos_ia_bulk_2026_12_31` se aplicó en Neon
+> (`2026-12-31T15:40:59.030Z`) y se re-ejecutó para verificar idempotencia.
+> Verificado: tabla `core.compromiso_ia_lotes` con RLS forzada y políticas
+> `p_clasificacion`, `p_insert`, `p_update`, `r_rol_insert`, `r_rol_update`;
+> columnas `lote_id`, `documento_id`, `orden`, `faltantes`,
+> `campos_no_parseados`, `advertencias`, `campos_inferidos`, `confianza`,
+> `origen` y `compromiso_propuesto` en `core.compromiso_ia_extracciones`;
+> privilegios `SELECT/INSERT/UPDATE` para `avisa_app` y `avisa_api`; clave
+> `134_compromisos_ia_bulk_2026_12_31` en `core.migracion_log`.
 
 > **Compromisos de tres clases (28/12/2026).** La
 > `114_compromisos_tres_clases` se aplicó en Neon. Verificado: catálogo de 5

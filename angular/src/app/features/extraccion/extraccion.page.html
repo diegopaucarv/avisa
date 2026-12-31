@@ -66,8 +66,8 @@
   @if (vista() === 'compromisos') {
     <app-compromisos-pdf
       [claseInicial]="clasePdf()"
-      [puedeGenerar]="puedeExtraer()"
-      [puedeAplicar]="puedeExtraer()"
+      [puedeGenerar]="puedeGenerarIa()"
+      [puedeAplicar]="puedeAplicarIa()"
     />
   } @else if (!puedeExtraer()) {
     <div class="empty-state">
