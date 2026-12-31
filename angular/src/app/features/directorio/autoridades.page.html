@@ -9,7 +9,7 @@
     </div>
     <div class="view-actions">
       @if (capacidades.puedeEditar()) {
-        <button type="button" class="button-primary" (click)="activarBuscarOCrear()">
+        <button type="button" class="button-primary" (click)="abrirAlta()">
           <app-icono nombre="documentos" [tamano]="14" />
           Nueva autoridad
         </button>
@@ -31,20 +31,14 @@
   }
 
   <div class="filter-bar filter-bar-wrap">
-    <label class="search-field" [class.search-field--crear]="modoCrear()">
+    <label class="search-field">
       <app-icono nombre="buscar" [tamano]="14" />
       <input
-        #buscarAutoridad
         type="search"
-        [placeholder]="
-          modoCrear()
-            ? 'Escriba para buscar una autoridad o pulse Enter para crear una nueva…'
-            : 'Buscar por nombre, cargo o correo'
-        "
+        placeholder="Buscar por nombre, cargo o correo"
         aria-label="Buscar autoridades y agentes"
         [value]="filtros().q"
         (input)="buscar($event)"
-        (keydown.enter)="alEnterBuscar($event)"
       />
     </label>
 
@@ -280,11 +274,6 @@
   />
   }
 
-  @if (modoCrear()) {
-    <p class="form-hint modo-crear-hint" role="status">
-      Escriba para buscar una autoridad existente o pulse Enter para crear una nueva con ese nombre.
-    </p>
-  }
 
   <app-enviar-mensaje contexto="Autoridades y agentes" [semilla]="semillaMensaje()" />
 </section>

@@ -31,7 +31,7 @@
       </select>
     </label>
 
-    @if (filtros().q) {
+    @if (filtros().q || filtroActivo()) {
     <button type="button" class="button-secondary" (click)="limpiar()">Limpiar</button>
     }
   </div>

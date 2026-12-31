@@ -30,6 +30,7 @@ import { TarjetaAccesoComponent } from './tarjeta-acceso.component';
 
       <div class="inicio-busqueda">
         <app-buscador-flotante
+          [grande]="true"
           placeholder="Buscar casos, alertas, compromisos, documentos, actores y demandas…"
           etiqueta="Búsqueda transversal"
           (enviar)="buscar($event)"

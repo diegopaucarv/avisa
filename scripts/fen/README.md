@@ -23,7 +23,16 @@ scripts/fen/.venv/bin/python scripts/fen/extraer_compromisos_llm.py
 
 # 3 · Escenarios extremos (inyección, duplicados, fechas ambiguas, documento largo…)
 scripts/fen/.venv/bin/python scripts/fen/test_escenarios_llm.py
+
+# 4 · Importar los resultados JSON como propuestas en borrador a Neon
+node scripts/fen/importar_extraccion_compromisos.mjs --dry-run
+node scripts/fen/importar_extraccion_compromisos.mjs --apply
 ```
+
+El importador es idempotente: si ya existe un lote semilla para el mismo
+archivo, lo salta. Crea (o reutiliza por hash) el documento de la relatoría en
+`core.documentos` y deja las propuestas en `core.compromiso_ia_extracciones`
+con `estado = 'borrador'`; nunca escribe en `core.compromisos`.
 
 Opciones útiles de `extraer_compromisos_llm.py`:
 

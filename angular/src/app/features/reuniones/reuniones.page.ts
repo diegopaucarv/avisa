@@ -3,11 +3,9 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
-  ElementRef,
   computed,
   inject,
   signal,
-  viewChild,
 } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -272,10 +270,7 @@ export class ReunionesPage {
 
   /** Modal de reunión compartido: abierto con o sin reunión preseleccionada. */
   readonly modalReunionAbierto = signal(false);
-  /** Modo «buscar o crear»: el buscador queda enfocado y listo para escribir. */
-  readonly modoCrear = signal(false);
   readonly tituloInicial = signal('');
-  readonly buscarInput = viewChild<ElementRef<HTMLInputElement>>('buscarReunion');
   readonly reunionSeleccionada = signal<ReunionFila | null>(null);
   /** Reunión a cargar por id cuando se llega con `?abrir=<id>`. */
   readonly reunionIdAbierta = signal<string | null>(null);
@@ -332,22 +327,13 @@ export class ReunionesPage {
 
       const registrar = params.get('registrar');
       if (registrar === 'reunion' || registrar === 'evento') {
-        // El buscador de reuniones es el que queda enfocado; la sección de
-        // eventos sigue visible debajo.
-        this.vista.set('reuniones');
-        // «Crear» no abre el modal de golpe: lleva arriba, enfoca el buscador y
-        // deja escribir para buscar una reunión existente o crear una nueva.
-        this.modoCrear.set(true);
-        this.tituloInicial.set('');
-        this.q.set('');
-        this.pagina.set(1);
-        setTimeout(() => {
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-          this.buscarInput()?.nativeElement.focus();
-        }, 0);
+        if (registrar === 'evento') this.vista.set('eventos');
+        if (this.puedeEditar()) {
+          this.abrirModalReunion(params.get('titulo')?.trim() ?? '');
+        }
         void this.router.navigate([], {
           relativeTo: this.ruta,
-          queryParams: { registrar: null },
+          queryParams: { registrar: null, titulo: null },
           queryParamsHandling: 'merge',
           replaceUrl: true,
         });
@@ -377,27 +363,8 @@ export class ReunionesPage {
   }
 
   buscar(evento: Event): void {
-    const valor = (evento.target as HTMLInputElement).value;
-    this.modoCrear.set(valor.trim().length > 0);
-    this.q.set(valor);
+    this.q.set((evento.target as HTMLInputElement).value);
     this.pagina.set(1);
-  }
-
-  /** Enter en el buscador: abre la coincidencia exacta o crea con el texto. */
-  alEnterBuscar(evento: Event): void {
-    const texto = (evento.target as HTMLInputElement).value.trim();
-    if (!texto) return;
-    const norm = texto.toLowerCase();
-    const exacta = this.reuniones().find(
-      (reunion) =>
-        (reunion.codigo ?? '').toLowerCase() === norm ||
-        (reunion.titulo ?? '').toLowerCase() === norm,
-    );
-    if (exacta) {
-      this.abrir(exacta);
-      return;
-    }
-    this.abrirModalReunion(texto);
   }
 
   cambiarPagina(pagina: number): void {
@@ -418,20 +385,6 @@ export class ReunionesPage {
     this.reunionIdAbierta.set(null);
     this.reunionSeleccionada.set(reunion);
     this.modalReunionAbierto.set(true);
-  }
-
-  /** Botón «Nueva reunión»: lleva arriba y enfoca el buscador en modo crear. */
-  activarBuscarOCrear(): void {
-    if (!this.puedeEditar()) return;
-    this.vista.set('reuniones');
-    this.modoCrear.set(true);
-    this.tituloInicial.set('');
-    this.q.set('');
-    this.pagina.set(1);
-    setTimeout(() => {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      this.buscarInput()?.nativeElement.focus();
-    }, 0);
   }
 
   /** Abre el modal sin reunión preseleccionada (vista de Eventos). */

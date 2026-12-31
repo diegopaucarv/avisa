@@ -196,6 +196,7 @@ describe('plantillaWhatsapp', () => {
       accionesSugeridas: [],
       actoresClave: [],
       demandasInmediatas: [],
+      territorios: [],
       plantillaWhatsapp: null,
       fuenteTipo: null,
       fuenteDescripcion: null,

@@ -16,6 +16,8 @@
  * Las banderas de visibilidad se conservan tal como estaban en el shell.
  */
 
+import type { FiltroBuscador } from '../../shared/ui/buscador-global.service';
+
 export type ModoId = 'entrada' | 'repositorios' | 'analisis' | 'productos';
 
 /** Intención visual del botón en el launcher. */
@@ -30,6 +32,11 @@ export type AccesoNav = {
   queryParams?: Record<string, string | number | boolean>;
   /** Intención del botón; decide el texto y el acento de la tarjeta. */
   tipo?: TipoAccionNav;
+  /**
+   * «Nuevo» que abre su propia vista/modal en lugar de activar la barra de
+   * búsqueda global (p. ej. «Nueva alerta» abre el repositorio con su modal).
+   */
+  sinBuscador?: boolean;
 };
 
 export type AccionNav = AccesoNav & {
@@ -685,18 +692,13 @@ export const SECCIONES_LAUNCHER: readonly SeccionNav[] = [
         acciones: [
           {
             etiqueta: 'Nueva alerta',
-            ruta: '/productos/alertas/nueva',
+            ruta: '/repositorios/alertas',
+            queryParams: { registrar: 'alerta' },
             icono: 'alertas',
             descripcion: 'Registrar una nueva alerta temprana.',
             tipo: 'nuevo',
+            sinBuscador: true,
             soloSiPuedeEditar: true,
-          },
-          {
-            etiqueta: 'Base de alertas tempranas',
-            ruta: '/repositorios/alertas',
-            icono: 'alertas',
-            descripcion: 'Consultar y editar la base de alertas tempranas.',
-            tipo: 'ver',
           },
         ],
       },
@@ -822,6 +824,107 @@ export function enlacesDeSeccion(seccion: SeccionNav): EnlaceNav[] {
 /** Enlaces planos de todas las secciones del launcher. */
 export function enlacesDeSecciones(): EnlaceNav[] {
   return SECCIONES_LAUNCHER.flatMap(enlacesDeSeccion);
+}
+
+/**
+ * Filtro de la barra de búsqueda global para una acción «Buscar o crear».
+ *
+ * El tipo de resultado sale de `registrar` (o de la ruta cuando la acción no
+ * lleva parámetro, como «Nueva alerta»). Si la búsqueda global no cubre esa
+ * entidad, el filtro queda sin tipo: el badge se pinta igual y Enter lleva a la
+ * ruta de creación.
+ */
+export function filtroDeAccion(accion: AccesoNav): FiltroBuscador | null {
+  if (accion.tipo !== 'nuevo') return null;
+  const registrar =
+    typeof accion.queryParams?.['registrar'] === 'string'
+      ? accion.queryParams['registrar']
+      : '';
+  const base = { rutaCrear: accion.ruta, queryParams: accion.queryParams };
+  switch (registrar) {
+    case 'caso':
+      return { ...base, tipo: 'case', etiqueta: 'Caso', emoji: '📁' };
+    case 'alerta':
+      return { ...base, tipo: 'alert', etiqueta: 'Alerta temprana', emoji: '🔔' };
+    case 'compromiso':
+      return { ...base, tipo: 'commitment', etiqueta: 'Compromiso', emoji: '📝' };
+    case 'compromiso-multisectorial':
+      return {
+        ...base,
+        tipo: 'commitment',
+        etiqueta: 'Compromiso multisectorial',
+        emoji: '📝',
+      };
+    case 'documento':
+      return { ...base, tipo: 'document', etiqueta: 'Documento', emoji: '📄' };
+    case 'actor':
+      return { ...base, tipo: 'actor', etiqueta: 'Actor', emoji: '👤' };
+    case 'demanda':
+      return { ...base, tipo: 'demanda', etiqueta: 'Demanda', emoji: '📌' };
+    case 'reunion':
+      return { ...base, tipo: null, etiqueta: 'Reunión', emoji: '📅' };
+    case 'evento':
+      return { ...base, tipo: null, etiqueta: 'Evento', emoji: '🗓️' };
+    case 'mesa':
+      return { ...base, tipo: null, etiqueta: accion.etiqueta, emoji: '🗣️' };
+    case 'accion-sensible':
+      return { ...base, tipo: null, etiqueta: 'Acción sensible', emoji: '🔔' };
+    default:
+      if (accion.ruta.includes('/alertas')) {
+        return { ...base, tipo: 'alert', etiqueta: 'Alerta temprana', emoji: '🔔' };
+      }
+      return { ...base, tipo: null, etiqueta: accion.etiqueta, emoji: '🔎' };
+  }
+}
+
+/** Filtro de la barra de búsqueda global para el menú «Nuevo» del shell. */
+export function filtroDeRegistro(
+  tipo: 'caso' | 'alerta' | 'demanda' | 'compromiso' | 'clima' | 'documento',
+): FiltroBuscador | null {
+  switch (tipo) {
+    case 'caso':
+      return {
+        tipo: 'case',
+        etiqueta: 'Caso',
+        emoji: '📁',
+        rutaCrear: '/repositorios/casos',
+        queryParams: { registrar: 'caso' },
+      };
+    case 'alerta':
+      return {
+        tipo: 'alert',
+        etiqueta: 'Alerta temprana',
+        emoji: '🔔',
+        rutaCrear: '/repositorios/alertas',
+        queryParams: { registrar: 'alerta' },
+      };
+    case 'compromiso':
+      return {
+        tipo: 'commitment',
+        etiqueta: 'Compromiso',
+        emoji: '📝',
+        rutaCrear: '/entrada/compromisos',
+        queryParams: { registrar: 'compromiso' },
+      };
+    case 'documento':
+      return {
+        tipo: 'document',
+        etiqueta: 'Documento',
+        emoji: '📄',
+        rutaCrear: '/repositorios/documentos',
+        queryParams: { registrar: 'documento' },
+      };
+    case 'clima':
+      return {
+        tipo: null,
+        etiqueta: 'Clima social',
+        emoji: '☁️',
+        rutaCrear: '/productos/clima-social',
+        queryParams: { crear: 1 },
+      };
+    case 'demanda':
+      return null;
+  }
 }
 
 /** Sección del launcher correspondiente a un modo. */

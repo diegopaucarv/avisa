@@ -1,8 +1,9 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
 
+import { BuscadorGlobalService } from '../../shared/ui/buscador-global.service';
 import { IconoComponent } from '../../shared/ui/icono.component';
-import type { AccesoNav } from './navegacion';
+import { filtroDeAccion, type AccesoNav } from './navegacion';
 
 /**
  * Tarjeta grande de acceso. Es el mismo componente para los modos del
@@ -24,9 +25,13 @@ import type { AccesoNav } from './navegacion';
       [class.destacada]="destacada()"
       [class.compacta]="compacta()"
       [class.tipo-analizar]="acceso().tipo === 'analizar'"
-      [routerLink]="acceso().ruta"
-      [queryParams]="acceso().queryParams ?? {}"
+      [routerLink]="esNuevo() ? null : acceso().ruta"
+      [queryParams]="esNuevo() ? {} : (acceso().queryParams ?? {})"
+      [attr.role]="esNuevo() ? 'button' : null"
+      [attr.tabindex]="esNuevo() ? 0 : null"
       [attr.aria-label]="textoBoton() + ' ' + acceso().etiqueta"
+      (click)="alHacerClic($event)"
+      (keydown.enter)="alHacerClic($event)"
     >
       <span class="acceso-icono">
         <app-icono [nombre]="acceso().icono" [tamano]="destacada() ? 26 : 22" />
@@ -155,9 +160,31 @@ import type { AccesoNav } from './navegacion';
   `,
 })
 export class TarjetaAccesoComponent {
+  private readonly router = inject(Router);
+  private readonly buscador = inject(BuscadorGlobalService);
+
   readonly acceso = input.required<AccesoNav>();
   readonly destacada = input(false);
   readonly compacta = input(false);
+
+  readonly esNuevo = computed(
+    () => this.acceso().tipo === 'nuevo' && !this.acceso().sinBuscador,
+  );
+
+  /**
+   * «Buscar o crear» no cambia de vista: activa la barra de búsqueda global de
+   * la vista actual con el filtro de la entidad. Si no hay buscador montado,
+   * conserva la navegación de siempre.
+   */
+  alHacerClic(evento: Event): void {
+    if (!this.esNuevo()) return;
+    evento.preventDefault();
+    const filtro = filtroDeAccion(this.acceso());
+    if (filtro && this.buscador.activar(filtro)) return;
+    void this.router.navigate([this.acceso().ruta], {
+      queryParams: this.acceso().queryParams ?? {},
+    });
+  }
 
   readonly textoBoton = computed(() => {
     switch (this.acceso().tipo) {

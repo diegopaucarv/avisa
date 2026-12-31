@@ -212,6 +212,19 @@ export type DemandaCaso = {
  */
 export type EstadoTriaje = 'pendiente' | 'en_triage' | 'confirmada' | 'descartada' | 'duplicada';
 
+export type NivelTerritorioAlerta = 'region' | 'provincia' | 'distrito';
+
+export type TerritorioAlerta = {
+  nivel: NivelTerritorioAlerta;
+  id: number;
+  nombre: string;
+  region?: string;
+  regionId?: number;
+  provincia?: string;
+  provinciaId?: number;
+  ubigeo?: string | null;
+};
+
 export type Alerta = {
   id: string;
   codigo: string;
@@ -279,6 +292,8 @@ export type Alerta = {
   actoresClave: string[];
   /** Demandas inmediatas recogidas en campo. */
   demandasInmediatas: string[];
+  /** Territorios declarados (regiones, provincias y distritos). */
+  territorios: TerritorioAlerta[];
   /** Plantilla de WhatsApp editada a mano; `null` usa la generada. */
   plantillaWhatsapp: string | null;
   fuenteTipo: string | null;
@@ -354,6 +369,7 @@ export type PatchAlerta = {
   actoresClave?: string[] | null;
   demandasInmediatas?: string[] | null;
   accionesSugeridas?: string[] | null;
+  territorios?: TerritorioAlerta[] | null;
   plantillaWhatsapp?: string | null;
   prioridad?: PrioridadAlerta | null;
   casoCode?: string | null;
@@ -381,6 +397,7 @@ export type AltaAlerta = {
   actoresClave?: string[];
   demandasInmediatas?: string[];
   accionesSugeridas?: string[];
+  territorios?: TerritorioAlerta[];
   prioridad?: PrioridadAlerta;
 };
 
@@ -621,6 +638,32 @@ function aDemandasCaso(bruto: unknown): DemandaCaso[] {
 }
 
 /** Alerta de `items[]` o de `alert`. */
+function aTerritoriosAlerta(bruto: unknown): TerritorioAlerta[] {
+  if (!Array.isArray(bruto)) return [];
+  const salida: TerritorioAlerta[] = [];
+  for (const item of bruto) {
+    if (!esRegistro(item)) continue;
+    const nivel = texto(item, ['nivel']);
+    const id = numero(item, ['id']);
+    const nombre = texto(item, ['nombre']);
+    if (nivel !== 'region' && nivel !== 'provincia' && nivel !== 'distrito') continue;
+    if (id === null || !nombre) continue;
+    const territorio: TerritorioAlerta = { nivel, id, nombre };
+    const region = texto(item, ['region']);
+    if (region) territorio.region = region;
+    const regionId = numero(item, ['regionId', 'region_id']);
+    if (regionId !== null) territorio.regionId = regionId;
+    const provincia = texto(item, ['provincia']);
+    if (provincia) territorio.provincia = provincia;
+    const provinciaId = numero(item, ['provinciaId', 'provincia_id']);
+    if (provinciaId !== null) territorio.provinciaId = provinciaId;
+    const ubigeo = texto(item, ['ubigeo']);
+    if (ubigeo) territorio.ubigeo = ubigeo;
+    salida.push(territorio);
+  }
+  return salida;
+}
+
 export function aAlerta(bruto: unknown): Alerta {
   const registro = esRegistro(bruto) ? bruto : {};
   const nivelCodigo = texto(registro, ['nivelCodigo', 'nivel_codigo']);
@@ -687,6 +730,7 @@ export function aAlerta(bruto: unknown): Alerta {
     accionesSugeridas: aLineas(leer(registro, ['accionesSugeridas', 'acciones_sugeridas'])),
     actoresClave: aLineas(leer(registro, ['actoresClave', 'actores_clave'])),
     demandasInmediatas: aLineas(leer(registro, ['demandasInmediatas', 'demandas_inmediatas'])),
+    territorios: aTerritoriosAlerta(leer(registro, ['territorios', 'territorios_json'])),
     plantillaWhatsapp: texto(registro, ['plantillaWhatsapp', 'plantilla_whatsapp']),
     fuenteTipo: texto(registro, ['fuenteTipo', 'fuente_tipo']),
     fuenteDescripcion: texto(registro, ['fuenteDescripcion', 'fuente_descripcion']),

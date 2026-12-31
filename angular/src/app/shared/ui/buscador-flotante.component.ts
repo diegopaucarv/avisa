@@ -3,11 +3,16 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  ElementRef,
   HostListener,
+  computed,
+  effect,
   inject,
   input,
   output,
   signal,
+  untracked,
+  viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
@@ -22,6 +27,7 @@ import {
   type ResultadoEnlazado,
   type TipoBusqueda,
 } from '../../features/busqueda/busqueda.mapeo';
+import { BuscadorGlobalService } from './buscador-global.service';
 import { IconoComponent } from './icono.component';
 
 /**
@@ -39,13 +45,18 @@ import { IconoComponent } from './icono.component';
   imports: [IconoComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="buscador-flotante" (click)="$event.stopPropagation()">
-      <label class="search-field">
-        <app-icono nombre="buscar" [tamano]="14" />
+    <div
+      class="buscador-flotante"
+      [class.buscador-flotante--grande]="grande()"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="search-field">
+        <app-icono nombre="buscar" [tamano]="grande() ? 18 : 14" />
         <input
+          #entrada
           type="search"
           autocomplete="off"
-          [placeholder]="placeholder()"
+          [placeholder]="placeholderVisible()"
           [attr.aria-label]="etiqueta()"
           [attr.aria-expanded]="abierto()"
           aria-autocomplete="list"
@@ -54,7 +65,21 @@ import { IconoComponent } from './icono.component';
           (keydown)="alTecla($event)"
           (focus)="alEnfocar()"
         />
-      </label>
+        @if (filtroActivo(); as filtro) {
+          <span class="buscador-filtro-badge">
+            <span aria-hidden="true">{{ filtro.emoji }}</span>
+            <span>{{ filtro.etiqueta }}</span>
+            <button
+              type="button"
+              class="buscador-filtro-quitar"
+              [attr.aria-label]="'Quitar filtro ' + filtro.etiqueta"
+              (click)="quitarFiltro()"
+            >
+              <app-icono nombre="cerrar" [tamano]="11" />
+            </button>
+          </span>
+        }
+      </div>
 
       @if (abierto()) {
         <div class="buscador-flotante-panel" role="listbox" [attr.aria-label]="etiqueta()">
@@ -73,7 +98,7 @@ import { IconoComponent } from './icono.component';
                 role="option"
                 [attr.aria-selected]="i === activo()"
                 (click)="elegir(item)"
-                (mouseenter)="activo.set(i)"
+                (mouseenter)="activarFila(i)"
               >
                 <span class="buscador-flotante-icono" aria-hidden="true">
                   <app-icono [nombre]="item.icono" [tamano]="14" />
@@ -107,6 +132,49 @@ import { IconoComponent } from './icono.component';
     .buscador-flotante .search-field {
       width: 100%;
       max-width: none;
+    }
+
+    .buscador-flotante--grande .search-field {
+      height: 48px;
+      padding: 0 14px;
+      gap: 10px;
+      border-radius: 10px;
+    }
+
+    .buscador-flotante--grande .search-field input {
+      font-size: 14px;
+    }
+
+    .buscador-filtro-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex: none;
+      padding: 4px 6px 4px 9px;
+      border-radius: 999px;
+      background: var(--blue-pale);
+      color: var(--blue-dark);
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .buscador-filtro-quitar {
+      display: inline-grid;
+      place-items: center;
+      width: 18px;
+      height: 18px;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: transparent;
+      color: inherit;
+      cursor: pointer;
+    }
+
+    .buscador-filtro-quitar:hover,
+    .buscador-filtro-quitar:focus-visible {
+      background: color-mix(in srgb, var(--blue) 16%, transparent);
     }
 
     .buscador-flotante-panel {
@@ -196,11 +264,14 @@ export class BuscadorFlotanteComponent {
   private readonly http = inject(HttpClient);
   private readonly router = inject(Router);
   private readonly destruccion = inject(DestroyRef);
+  private readonly buscador = inject(BuscadorGlobalService);
 
   readonly placeholder = input('Buscar…');
   readonly etiqueta = input('Búsqueda');
   readonly minimo = input(3);
   readonly tamano = input(8);
+  /** Barra grande de las vistas de aterrizaje (inicio, entrada, etc.). */
+  readonly grande = input(false);
 
   readonly buscar = output<string>();
   readonly enviar = output<string>();
@@ -212,10 +283,57 @@ export class BuscadorFlotanteComponent {
   readonly abierto = signal(false);
   readonly activo = signal(-1);
 
+  readonly filtroActivo = this.buscador.filtro;
+  readonly placeholderVisible = computed(() => {
+    const filtro = this.buscador.filtro();
+    if (filtro) return `Buscar ${filtro.etiqueta.toLowerCase()} o pulse Enter para crear…`;
+    return this.placeholder();
+  });
+
+  private readonly entrada = viewChild<ElementRef<HTMLInputElement>>('entrada');
+  private readonly tamanoEfectivo = computed(() =>
+    this.buscador.filtro() ? Math.max(this.tamano(), 50) : this.tamano(),
+  );
+
   private temporizador?: ReturnType<typeof setTimeout>;
+  private turno = 0;
+  /** `true` si el usuario movió la selección con las flechas. */
+  private navegado = false;
 
   constructor() {
     this.destruccion.onDestroy(() => clearTimeout(this.temporizador));
+    const desregistrar = this.buscador.registrar();
+    this.destruccion.onDestroy(() => {
+      desregistrar();
+      this.buscador.limpiar();
+    });
+
+    // Cuando una acción externa pide el buscador, se sube a la vista y se enfoca.
+    let ultimoFoco = this.buscador.foco();
+    effect(() => {
+      const foco = this.buscador.foco();
+      if (foco === ultimoFoco) return;
+      ultimoFoco = foco;
+      setTimeout(() => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        this.entrada()?.nativeElement.focus();
+      }, 0);
+    });
+
+    // Un cambio de filtro vuelve a consultar con el término vigente.
+    effect(() => {
+      this.buscador.filtro();
+      this.navegado = false;
+      const termino = untracked(() => this.consulta().trim());
+      if (termino.length >= this.minimo()) {
+        this.cargando.set(true);
+        this.abierto.set(true);
+        this.consultar(termino);
+      } else {
+        this.resultados.set([]);
+        this.abierto.set(false);
+      }
+    });
   }
 
   @HostListener('document:click')
@@ -226,11 +344,13 @@ export class BuscadorFlotanteComponent {
   alEscribir(evento: Event): void {
     const valor = (evento.target as HTMLInputElement).value;
     this.consulta.set(valor);
+    this.navegado = false;
     this.buscar.emit(valor);
     clearTimeout(this.temporizador);
 
     const termino = valor.trim();
     if (termino.length < this.minimo()) {
+      this.turno += 1;
       this.resultados.set([]);
       this.abierto.set(false);
       this.cargando.set(false);
@@ -244,17 +364,21 @@ export class BuscadorFlotanteComponent {
   }
 
   private consultar(termino: string): void {
+    const filtro = this.buscador.filtro();
+    const turno = ++this.turno;
     this.http
       .get<{ results?: unknown[]; items?: unknown[] }>(urlApi('/v1/search'), {
-        params: { q: termino, tamano: String(this.tamano()) },
+        params: { q: termino, tamano: String(this.tamanoEfectivo()) },
       })
       .pipe(takeUntilDestroyed(this.destruccion))
       .subscribe({
         next: (respuesta) => {
+          if (turno !== this.turno) return;
           const bruto = respuesta.results ?? respuesta.items ?? [];
           const resultados = bruto
             .map((item) => this.aResultado(item, termino))
-            .filter((item): item is ResultadoEnlazado => item !== null);
+            .filter((item): item is ResultadoEnlazado => item !== null)
+            .filter((item) => !filtro?.tipo || item.tipo === filtro.tipo);
           this.resultados.set(resultados);
           this.cargando.set(false);
           this.error.set(null);
@@ -262,6 +386,7 @@ export class BuscadorFlotanteComponent {
           this.activo.set(resultados.length > 0 ? 0 : -1);
         },
         error: (fallo: unknown) => {
+          if (turno !== this.turno) return;
           this.cargando.set(false);
           this.error.set(aErrorApi(fallo).message);
         },
@@ -297,6 +422,11 @@ export class BuscadorFlotanteComponent {
     void this.router.navigate(item.ruta, { queryParams: item.parametros });
   }
 
+  activarFila(indice: number): void {
+    this.activo.set(indice);
+    this.navegado = true;
+  }
+
   alTecla(evento: KeyboardEvent): void {
     if (evento.key === 'Escape') {
       this.abierto.set(false);
@@ -305,22 +435,69 @@ export class BuscadorFlotanteComponent {
     if (!this.abierto() || this.resultados().length === 0) {
       if (evento.key === 'Enter') {
         evento.preventDefault();
-        this.enviar.emit(this.consulta().trim());
+        this.confirmarTexto();
       }
       return;
     }
     if (evento.key === 'ArrowDown') {
       evento.preventDefault();
+      this.navegado = true;
       this.activo.update((i) => (i + 1) % this.resultados().length);
     } else if (evento.key === 'ArrowUp') {
       evento.preventDefault();
+      this.navegado = true;
       this.activo.update((i) => (i <= 0 ? this.resultados().length - 1 : i - 1));
     } else if (evento.key === 'Enter') {
       evento.preventDefault();
+      if (this.buscador.filtro()) {
+        if (this.navegado) {
+          const item = this.resultados()[this.activo()];
+          if (item) {
+            this.elegir(item);
+            return;
+          }
+        }
+        this.confirmarTexto();
+        return;
+      }
       const item = this.resultados()[this.activo()];
       if (item) this.elegir(item);
       else this.enviar.emit(this.consulta().trim());
     }
+  }
+
+  /**
+   * Enter con filtro activo: abre la coincidencia exacta o crea la entidad con
+   * el texto escrito. Sin filtro, delega en la página (`enviar`).
+   */
+  private confirmarTexto(): void {
+    const texto = this.consulta().trim();
+    const filtro = this.buscador.filtro();
+    if (filtro) {
+      const norm = texto.toLowerCase();
+      const exacto = this.resultados().find(
+        (item) =>
+          (item.codigo ?? '').toLowerCase() === norm ||
+          item.titulo.toLowerCase() === norm,
+      );
+      if (exacto) {
+        this.elegir(exacto);
+        return;
+      }
+      if (filtro.rutaCrear) {
+        const queryParams = { ...(filtro.queryParams ?? {}) };
+        if (texto) queryParams['titulo'] = texto;
+        this.abierto.set(false);
+        void this.router.navigate([filtro.rutaCrear], { queryParams });
+        return;
+      }
+    }
+    this.enviar.emit(texto);
+  }
+
+  quitarFiltro(): void {
+    this.buscador.limpiar();
+    this.entrada()?.nativeElement.focus();
   }
 
   alEnfocar(): void {

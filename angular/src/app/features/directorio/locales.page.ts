@@ -1174,21 +1174,7 @@ export class LocalesPage {
     }
   }
 
-  /** Modo «buscar o crear»: el buscador queda enfocado y listo para escribir. */
-  readonly modoCrear = signal(false);
   readonly tituloInicial = signal('');
-  readonly buscarInput = viewChild<ElementRef<HTMLInputElement>>('buscarLocal');
-
-  activarBuscarOCrear(): void {
-    if (!this.puedeEditar()) return;
-    this.modoCrear.set(true);
-    this.tituloInicial.set('');
-    void this.actualizar({ q: '', pagina: 1 });
-    setTimeout(() => {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      this.buscarInput()?.nativeElement.focus();
-    }, 0);
-  }
 
   abrirAltaLocal(nombre = ''): void {
     if (!this.puedeEditar()) return;
@@ -1197,22 +1183,6 @@ export class LocalesPage {
     this.localModalAbierta.set(true);
   }
 
-  /** Enter en el buscador: abre la coincidencia exacta o crea con el texto. */
-  alEnterBuscar(evento: Event): void {
-    const texto = (evento.target as HTMLInputElement).value.trim();
-    if (!texto) return;
-    const norm = texto.toLowerCase();
-    const exacto = this.locales().find(
-      (local) =>
-        (local.nombre ?? '').toLowerCase() === norm ||
-        (local.codigo ?? '').toLowerCase() === norm,
-    );
-    if (exacto) {
-      this.abrirEdicionLocal(exacto);
-      return;
-    }
-    this.abrirAltaLocal(texto);
-  }
 
   abrirEdicionLocal(local: LocalDirectorio): void {
     this.localEdicion.set(local);
@@ -1456,7 +1426,6 @@ export class LocalesPage {
 
   buscar(evento: Event): void {
     const valor = (evento.target as HTMLInputElement).value;
-    this.modoCrear.set(valor.trim().length > 0);
     clearTimeout(this.temporizadorBusqueda);
     this.temporizadorBusqueda = setTimeout(() => {
       void this.actualizar({ q: valor, pagina: 1 });

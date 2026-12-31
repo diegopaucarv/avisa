@@ -1,12 +1,10 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  ElementRef,
   computed,
   effect,
   inject,
   signal,
-  viewChild,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -187,27 +185,21 @@ function valoresDescripcion(
           </p>
         </div>
         @if (puedeEscribir()) {
-          <button type="button" class="button-primary" (click)="activarBuscarOCrear()">
+          <button type="button" class="button-primary" (click)="abrirAlta()">
             Nueva acción sensible
           </button>
         }
       </header>
 
       <div class="filter-bar filter-bar-wrap">
-        <label class="search-field" [class.search-field--crear]="modoCrear()">
+        <label class="search-field">
           <app-icono nombre="buscar" [tamano]="14" />
           <input
-            #buscarAccion
             type="search"
-            [placeholder]="
-              modoCrear()
-                ? 'Escriba para buscar una acción o pulse Enter para crear una nueva…'
-                : 'Buscar por código o título'
-            "
+            placeholder="Buscar por código o título"
             aria-label="Buscar acciones sensibles"
             [value]="q()"
-            (input)="q.set(valorDe($event)); modoCrear.set(q().trim().length > 0)"
-            (keydown.enter)="alEnterBuscar($event)"
+            (input)="q.set(valorDe($event))"
           />
         </label>
 
@@ -1198,11 +1190,7 @@ function valoresDescripcion(
       }
     }
 
-    @if (modoCrear()) {
-      <p class="form-hint modo-crear-hint" role="status">
-        Escriba para buscar una acción sensible existente o pulse Enter para crear una nueva.
-      </p>
-    }
+
     @if (altaAbierta()) {
       <app-alta-seguimiento
         clase="accion_sensible"
@@ -1594,6 +1582,10 @@ export class AccionesSensiblesPage {
     this.ruta?.queryParamMap.pipe(map((params) => params.get('registrar'))) ?? of(null),
     { initialValue: null },
   );
+  private readonly tituloSolicitado = toSignal(
+    this.ruta?.queryParamMap.pipe(map((params) => params.get('titulo'))) ?? of(null),
+    { initialValue: null },
+  );
   private readonly extraccionSolicitada = toSignal(
     this.ruta?.queryParamMap.pipe(map((params) => params.get('extraccion'))) ?? of(null),
     { initialValue: null },
@@ -1669,10 +1661,7 @@ export class AccionesSensiblesPage {
     extraccionId: string;
     compromiso: Record<string, unknown>;
   } | null>(null);
-  /** Modo «buscar o crear»: el buscador queda enfocado y listo para escribir. */
-  readonly modoCrear = signal(false);
   readonly tituloInicial = signal('');
-  readonly buscarInput = viewChild<ElementRef<HTMLInputElement>>('buscarAccion');
   readonly hitoIaId = signal<string | null>(null);
   readonly iaAbierto = signal(false);
   readonly escalamientoAbierto = signal(false);
@@ -1927,15 +1916,9 @@ export class AccionesSensiblesPage {
     void this.flags.cargar();
     effect(() => {
       if (this.registroSolicitado() !== 'accion-sensible') return;
-      // «Crear» no abre el modal de golpe: lleva arriba, enfoca el buscador y
-      // deja escribir para buscar una acción existente o crear una nueva.
-      this.modoCrear.set(true);
-      this.tituloInicial.set('');
-      this.q.set('');
-      setTimeout(() => {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-        this.buscarInput()?.nativeElement.focus();
-      }, 0);
+      if (this.puedeEscribir()) {
+        this.abrirAlta(this.tituloSolicitado()?.trim() ?? '');
+      }
       const extraccion = this.extraccionSolicitada();
       if (extraccion) {
         void this.servicio
@@ -2470,40 +2453,12 @@ export class AccionesSensiblesPage {
     this.iaAbierto.set((evento.target as HTMLDetailsElement).open);
   }
 
-  /** Botón «Nueva acción sensible»: lleva arriba y enfoca el buscador. */
-  activarBuscarOCrear(): void {
-    if (!this.puedeEscribir()) return;
-    this.modoCrear.set(true);
-    this.tituloInicial.set('');
-    this.q.set('');
-    setTimeout(() => {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      this.buscarInput()?.nativeElement.focus();
-    }, 0);
-  }
-
   abrirAlta(titulo = ''): void {
     this.borradorIa.set(null);
     this.tituloInicial.set(titulo.trim());
     this.altaAbierta.set(true);
   }
 
-  /** Enter en el buscador: abre la coincidencia exacta o crea con el texto. */
-  alEnterBuscar(evento: Event): void {
-    const texto = (evento.target as HTMLInputElement).value.trim();
-    if (!texto) return;
-    const norm = texto.toLowerCase();
-    const exacta = this.filas().find(
-      (fila) =>
-        (fila.codigo ?? '').toLowerCase() === norm ||
-        (fila.titulo ?? fila.accion ?? '').toLowerCase() === norm,
-    );
-    if (exacta) {
-      this.abrirFila(exacta);
-      return;
-    }
-    this.abrirAlta(texto);
-  }
 
   cerrarAlta(): void {
     this.borradorIa.set(null);

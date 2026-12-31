@@ -533,21 +533,7 @@ export class AutoridadesPage {
       .join('');
   }
 
-  /** Modo «buscar o crear»: el buscador queda enfocado y listo para escribir. */
-  readonly modoCrear = signal(false);
   readonly tituloInicial = signal('');
-  readonly buscarInput = viewChild<ElementRef<HTMLInputElement>>('buscarAutoridad');
-
-  activarBuscarOCrear(): void {
-    if (!this.capacidades.puedeEditar()) return;
-    this.modoCrear.set(true);
-    this.tituloInicial.set('');
-    void this.actualizar({ q: '', pagina: 1 });
-    setTimeout(() => {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      this.buscarInput()?.nativeElement.focus();
-    }, 0);
-  }
 
   abrirAlta(nombre = ''): void {
     if (!this.capacidades.puedeEditar()) return;
@@ -555,20 +541,6 @@ export class AutoridadesPage {
     this.altaAbierta.set(true);
   }
 
-  /** Enter en el buscador: abre la coincidencia exacta o crea con el texto. */
-  alEnterBuscar(evento: Event): void {
-    const texto = (evento.target as HTMLInputElement).value.trim();
-    if (!texto) return;
-    const norm = texto.toLowerCase();
-    const exacta = this.filas().find(
-      (fila) => (fila.nombre ?? '').toLowerCase() === norm,
-    );
-    if (exacta) {
-      this.abrir(exacta);
-      return;
-    }
-    this.abrirAlta(texto);
-  }
 
   cerrarAlta(): void {
     this.altaAbierta.set(false);
@@ -817,7 +789,6 @@ export class AutoridadesPage {
 
   buscar(evento: Event): void {
     const valor = (evento.target as HTMLInputElement).value;
-    this.modoCrear.set(valor.trim().length > 0);
     clearTimeout(this.temporizadorBusqueda);
     this.temporizadorBusqueda = setTimeout(() => {
       void this.actualizar({ q: valor, pagina: 1 });

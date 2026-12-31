@@ -2,13 +2,11 @@ import { HttpClient } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
   Component,
-  ElementRef,
   computed,
   effect,
   inject,
   signal,
   untracked,
-  viewChild,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -199,27 +197,21 @@ function valoresDescripcion(
           </p>
         </div>
         @if (puedeEscribir()) {
-          <button type="button" class="button-primary" (click)="activarBuscarOCrear()">
+          <button type="button" class="button-primary" (click)="abrirAlta()">
             Nuevo compromiso multisectorial
           </button>
         }
       </header>
 
       <div class="filter-bar filter-bar-wrap">
-        <label class="search-field" [class.search-field--crear]="modoCrear()">
+        <label class="search-field">
           <app-icono nombre="buscar" [tamano]="14" />
           <input
-            #buscarMultisectorial
             type="search"
-            [placeholder]="
-              modoCrear()
-                ? 'Escriba para buscar un compromiso o pulse Enter para crear uno nuevo…'
-                : 'Buscar por código o título'
-            "
+            placeholder="Buscar por código o título"
             aria-label="Buscar compromisos multisectoriales"
             [value]="q()"
-            (input)="q.set(valorDe($event)); modoCrear.set(q().trim().length > 0)"
-            (keydown.enter)="alEnterBuscar($event)"
+            (input)="q.set(valorDe($event))"
           />
         </label>
 
@@ -1233,11 +1225,7 @@ function valoresDescripcion(
       </div>
     }
 
-    @if (modoCrear()) {
-      <p class="form-hint modo-crear-hint" role="status">
-        Escriba para buscar un compromiso multisectorial existente o pulse Enter para crear uno nuevo.
-      </p>
-    }
+
     @if (altaAbierta()) {
       <app-alta-seguimiento
         clase="multisectorial"
@@ -1669,6 +1657,10 @@ export class MultisectorialesPage {
     this.ruta?.queryParamMap.pipe(map((params) => params.get('registrar'))) ?? of(null),
     { initialValue: null },
   );
+  private readonly tituloSolicitado = toSignal(
+    this.ruta?.queryParamMap.pipe(map((params) => params.get('titulo'))) ?? of(null),
+    { initialValue: null },
+  );
   private readonly extraccionSolicitada = toSignal(
     this.ruta?.queryParamMap.pipe(map((params) => params.get('extraccion'))) ?? of(null),
     { initialValue: null },
@@ -1725,10 +1717,7 @@ export class MultisectorialesPage {
 
   readonly seleccionado = signal<Compromiso | null>(null);
   readonly altaAbierta = signal(false);
-  /** Modo «buscar o crear»: el buscador queda enfocado y listo para escribir. */
-  readonly modoCrear = signal(false);
   readonly tituloInicial = signal('');
-  readonly buscarInput = viewChild<ElementRef<HTMLInputElement>>('buscarMultisectorial');
   readonly borradorIa = signal<{
     extraccionId: string;
     compromiso: Record<string, unknown>;
@@ -1983,15 +1972,9 @@ export class MultisectorialesPage {
     void this.flags.cargar();
     effect(() => {
       if (this.registroSolicitado() !== 'compromiso-multisectorial') return;
-      // «Crear» no abre el modal de golpe: lleva arriba, enfoca el buscador y
-      // deja escribir para buscar un compromiso existente o crear uno nuevo.
-      this.modoCrear.set(true);
-      this.tituloInicial.set('');
-      this.q.set('');
-      setTimeout(() => {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-        this.buscarInput()?.nativeElement.focus();
-      }, 0);
+      if (this.puedeEscribir()) {
+        this.abrirAlta(this.tituloSolicitado()?.trim() ?? '');
+      }
       const extraccion = this.extraccionSolicitada();
       if (extraccion) {
         void this.servicio
@@ -2541,40 +2524,12 @@ export class MultisectorialesPage {
   }
 
 
-  /** Botón «Nuevo compromiso multisectorial»: lleva arriba y enfoca el buscador. */
-  activarBuscarOCrear(): void {
-    if (!this.puedeEscribir()) return;
-    this.modoCrear.set(true);
-    this.tituloInicial.set('');
-    this.q.set('');
-    setTimeout(() => {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      this.buscarInput()?.nativeElement.focus();
-    }, 0);
-  }
-
   abrirAlta(titulo = ''): void {
     this.borradorIa.set(null);
     this.tituloInicial.set(titulo.trim());
     this.altaAbierta.set(true);
   }
 
-  /** Enter en el buscador: abre la coincidencia exacta o crea con el texto. */
-  alEnterBuscar(evento: Event): void {
-    const texto = (evento.target as HTMLInputElement).value.trim();
-    if (!texto) return;
-    const norm = texto.toLowerCase();
-    const exacto = this.items().find(
-      (item) =>
-        (item.codigo ?? '').toLowerCase() === norm ||
-        (item.titulo ?? item.accion ?? '').toLowerCase() === norm,
-    );
-    if (exacto) {
-      this.abrir(exacto);
-      return;
-    }
-    this.abrirAlta(texto);
-  }
 
   cerrarAlta(): void {
     this.borradorIa.set(null);

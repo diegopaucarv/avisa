@@ -516,16 +516,8 @@ function sortEfectivo(filtros: FiltrosAlertas): string {
       font-size: 13.5px;
     }
 
-    .search-field--crear {
-      border-color: var(--blue, #1f5597);
-      box-shadow: 0 0 0 2px var(--blue-pale);
-    }
 
-    .modo-crear-hint {
-      margin: 0 0 8px;
-      color: var(--blue, #1f5597);
-      font-size: 12.5px;
-    }
+
 
     @media (max-width: 720px) {
       .view-body {
@@ -541,6 +533,11 @@ export class AlertasPage {
   private readonly router = inject(Router);
   private readonly registroSolicitado = toSignal(
     this.ruta.queryParamMap.pipe(map((params) => params.get('registrar'))),
+    { initialValue: null },
+  );
+  /** Título que llega desde la barra de búsqueda global (`?titulo=`). */
+  private readonly tituloSolicitado = toSignal(
+    this.ruta.queryParamMap.pipe(map((params) => params.get('titulo'))),
     { initialValue: null },
   );
 
@@ -725,10 +722,7 @@ export class AlertasPage {
 
   /** `true` mientras el panel muestra el formulario de alta. */
   readonly altaAbierta = signal(false);
-  /** Modo «buscar o crear»: el buscador queda enfocado y listo para escribir. */
-  readonly modoCrear = signal(false);
   readonly borradorAlta = signal<BorradorAlertaInicial | null>(null);
-  readonly buscarInput = viewChild<ElementRef<HTMLInputElement>>('buscarAlerta');
 
   /** Modo con el que el panel abre la alerta. */
   readonly modoPanel = signal<ModoPanelAlerta>('ver');
@@ -1012,18 +1006,13 @@ export class AlertasPage {
 
     effect(() => {
       if (this.registroSolicitado() !== 'alerta') return;
-      // «Crear» no abre el modal de golpe: lleva arriba, enfoca el buscador y
-      // deja escribir para buscar una alerta existente o crear una nueva.
-      this.modoCrear.set(true);
-      this.borradorAlta.set(null);
-      void this.actualizar({ q: '', pagina: 1 });
-      setTimeout(() => {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-        this.buscarInput()?.nativeElement.focus();
-      }, 0);
+      // El repositorio abre su modal de alta; si la barra de búsqueda global
+      // trajo un texto, se usa como título inicial.
+      const titulo = this.tituloSolicitado()?.trim() ?? '';
+      this.abrirAlta(titulo || undefined);
       void this.router.navigate([], {
         relativeTo: this.ruta,
-        queryParams: { registrar: null },
+        queryParams: { registrar: null, titulo: null },
         queryParamsHandling: 'merge',
         replaceUrl: true,
       });
@@ -1293,17 +1282,6 @@ export class AlertasPage {
     this.seleccionadaId.set(alerta.id);
   }
 
-  /** Botón «Nueva alerta»: lleva arriba y enfoca el buscador en modo crear. */
-  activarBuscarOCrear(): void {
-    if (!this.capacidades.puedeEditar()) return;
-    this.modoCrear.set(true);
-    this.borradorAlta.set(null);
-    void this.actualizar({ q: '', pagina: 1 });
-    setTimeout(() => {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      this.buscarInput()?.nativeElement.focus();
-    }, 0);
-  }
 
   /** Abre el alta (panel con `alerta === null`). */
   abrirAlta(titulo?: string): void {
@@ -2094,7 +2072,6 @@ export class AlertasPage {
 
   buscar(evento: Event): void {
     const valor = (evento.target as HTMLInputElement).value;
-    this.modoCrear.set(valor.trim().length > 0);
     clearTimeout(this.temporizador);
     this.temporizador = setTimeout(() => {
       void this.actualizar({ q: valor, pagina: 1 });

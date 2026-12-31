@@ -4,6 +4,8 @@ import {
   agruparEnlaces,
   enlaceVisible,
   enlacesDeSecciones,
+  filtroDeAccion,
+  filtroDeRegistro,
   MODOS,
   SECCIONES_LAUNCHER,
   seccionDeModo,
@@ -163,5 +165,47 @@ describe('navegación por intención', () => {
     expect(enlaces.length).toBeGreaterThan(0);
     expect(enlaces.every((item) => item.modo !== 'transversal')).toBe(true);
     expect(MODOS.find((modo) => modo.id === 'repositorios')?.enlaces.length).toBeGreaterThan(0);
+  });
+
+  it('asigna filtro de búsqueda a las acciones «Buscar o crear»', () => {
+    const caso = filtroDeAccion({
+      etiqueta: 'Caso mínimo',
+      ruta: '/repositorios/casos',
+      queryParams: { registrar: 'caso', modo: 'minimo' },
+      icono: 'casos',
+      tipo: 'nuevo',
+    });
+    expect(caso).toMatchObject({
+      tipo: 'case',
+      etiqueta: 'Caso',
+      rutaCrear: '/repositorios/casos',
+      queryParams: { registrar: 'caso', modo: 'minimo' },
+    });
+
+    const reunion = filtroDeAccion({
+      etiqueta: 'Reunión',
+      ruta: '/repositorios/reuniones',
+      queryParams: { registrar: 'reunion' },
+      icono: 'reloj',
+      tipo: 'nuevo',
+    });
+    expect(reunion).toMatchObject({ tipo: null, etiqueta: 'Reunión' });
+
+    expect(
+      filtroDeAccion({
+        etiqueta: 'Casos (tabla)',
+        ruta: '/repositorios/casos',
+        icono: 'casos',
+        tipo: 'ir',
+      }),
+    ).toBeNull();
+  });
+
+  it('asigna filtro de búsqueda al menú «Nuevo» del shell', () => {
+    expect(filtroDeRegistro('caso')).toMatchObject({ tipo: 'case', etiqueta: 'Caso' });
+    expect(filtroDeRegistro('alerta')).toMatchObject({ tipo: 'alert' });
+    expect(filtroDeRegistro('compromiso')).toMatchObject({ tipo: 'commitment' });
+    expect(filtroDeRegistro('documento')).toMatchObject({ tipo: 'document' });
+    expect(filtroDeRegistro('demanda')).toBeNull();
   });
 });

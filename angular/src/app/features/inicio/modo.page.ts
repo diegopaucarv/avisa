@@ -1,6 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import { Router } from '@angular/router';
 
 import { CapacidadesService } from '../../core/permisos/capacidades.service';
+import { BuscadorFlotanteComponent } from '../../shared/ui/buscador-flotante.component';
 import { enlaceVisible, MODOS, seccionDeModo, type ModoId } from './navegacion';
 import { TarjetaAccesoComponent } from './tarjeta-acceso.component';
 
@@ -14,7 +16,7 @@ import { TarjetaAccesoComponent } from './tarjeta-acceso.component';
  */
 @Component({
   selector: 'app-modo',
-  imports: [TarjetaAccesoComponent],
+  imports: [TarjetaAccesoComponent, BuscadorFlotanteComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="view-body modo" aria-labelledby="titulo-modo">
@@ -24,6 +26,15 @@ import { TarjetaAccesoComponent } from './tarjeta-acceso.component';
           <p class="modo-descripcion">{{ modoNav().descripcion }}</p>
         </div>
       </header>
+
+      <div class="modo-busqueda">
+        <app-buscador-flotante
+          [grande]="true"
+          placeholder="Buscar casos, alertas, compromisos, documentos, actores y demandas…"
+          etiqueta="Búsqueda transversal"
+          (enviar)="buscar($event)"
+        />
+      </div>
 
       @for (fila of filas(); track fila.etiqueta) {
         <section class="modo-grupo" [attr.aria-labelledby]="'grupo-' + $index">
@@ -84,6 +95,10 @@ import { TarjetaAccesoComponent } from './tarjeta-acceso.component';
       line-height: 1.55;
     }
 
+    .modo-busqueda {
+      width: 100%;
+    }
+
     .modo-grupo {
       display: flex;
       flex-direction: column;
@@ -118,6 +133,7 @@ import { TarjetaAccesoComponent } from './tarjeta-acceso.component';
 })
 export class ModoPage {
   private readonly capacidades = inject(CapacidadesService);
+  private readonly router = inject(Router);
 
   readonly modo = input.required<ModoId>();
 
@@ -140,4 +156,9 @@ export class ModoPage {
         (fila) => fila.acciones.length > 0 || fila.bulk.length > 0 || fila.analizar !== undefined,
       );
   });
+
+  buscar(q: string): void {
+    const termino = q.trim();
+    void this.router.navigate(['/busqueda'], { queryParams: termino ? { q: termino } : {} });
+  }
 }
