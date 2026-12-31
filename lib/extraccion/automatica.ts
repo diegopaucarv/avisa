@@ -830,12 +830,19 @@ export function esCandidatoParaTipo(
   const texto = normalizarTexto(mensaje.texto);
   const lista = palabras ?? PALABRAS_CLAVE_POR_DEFECTO[tipo];
   const listaEmojis = emojis ?? EMOJIS_POR_DEFECTO[tipo];
+  // El emoji puede venir dentro de la lista de palabras clave: se separa y se
+  // combina con AND igual que los emojis marcadores.
+  const esEmoji = (palabra: string): boolean =>
+    !/[a-z0-9]/.test(normalizarTexto(palabra));
+  const palabrasTexto = lista.filter((palabra) => !esEmoji(palabra));
+  const emojisEnLista = lista.filter(esEmoji);
+  const emojisEfectivos = [...listaEmojis, ...emojisEnLista];
   const coincidePalabra =
-    lista.length === 0 ||
-    lista.some((palabra) => texto.includes(normalizarTexto(palabra)));
+    palabrasTexto.length === 0 ||
+    palabrasTexto.some((palabra) => texto.includes(normalizarTexto(palabra)));
   const coincideEmoji =
-    listaEmojis.length === 0 ||
-    listaEmojis.some((emoji) => mensaje.texto.includes(emoji));
+    emojisEfectivos.length === 0 ||
+    emojisEfectivos.some((emoji) => mensaje.texto.includes(emoji));
   return coincidePalabra && coincideEmoji;
 }
 

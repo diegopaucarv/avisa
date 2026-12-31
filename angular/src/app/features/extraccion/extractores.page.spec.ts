@@ -385,28 +385,21 @@ describe('ExtractoresPage', () => {
     expect(atajoMes).toBeTruthy();
   });
 
-  it('ofrece los seis tipos de extracción y marca los configurados', async () => {
+  it('ofrece las categorías visibles y marca las configuradas', async () => {
     const { fixture } = await montar();
     const host = fixture.nativeElement as HTMLElement;
 
     const etiquetas = Array.from(host.querySelectorAll('.extractor-tipo')).map(
       (label) => label.textContent?.trim(),
     );
-    expect(etiquetas).toEqual([
-      'Alertas tempranas',
-      'Climas sociales',
-      'Compromisos',
-      'Actas',
-      'Listas de asistencia',
-      'Normativas',
-    ]);
+    expect(etiquetas).toEqual(['Alertas tempranas', 'Climas sociales']);
 
     const marcados = Array.from(
       host.querySelectorAll<HTMLInputElement>('.extractor-tipo input'),
     )
       .filter((input) => input.checked)
       .map((input) => input.closest('label')?.textContent?.trim());
-    expect(marcados).toEqual(['Alertas tempranas', 'Compromisos']);
+    expect(marcados).toEqual(['Alertas tempranas']);
   });
 
   it('guarda la configuración con PATCH y envía grupos, tipos y rango', async () => {
@@ -425,7 +418,7 @@ describe('ExtractoresPage', () => {
       activo: false,
       cadaHoras: 6,
       grupos: [{ id: '1203630@g.us', nombre: 'Mesa de diálogo' }],
-      tipos: ['alertas_tempranas', 'compromisos'],
+      tipos: ['alertas_tempranas'],
       palabrasClave: PALABRAS_CLAVE,
       emojis: EMOJIS,
       categorias: CATEGORIAS,
@@ -687,18 +680,13 @@ describe('ExtractoresPage', () => {
     expect(host.textContent).toContain('1 aplicada(s)');
   });
 
-  it('genera la ruta de Revisar según el tipo de propuesta', async () => {
+  it('abre la propuesta de alerta en el panel lateral sin cambiar de vista', async () => {
     const propuestasMultiples = {
       items: [
         propuesta('p1', 'alertas_tempranas'),
         propuesta('p2', 'climas_sociales'),
-        propuesta('p3', 'compromisos'),
-        propuesta('p4', 'actas'),
-        propuesta('p5', 'listas_asistencia'),
-        propuesta('p6', 'normativas'),
-        propuesta('p7', 'alerta'),
       ],
-      total: 7,
+      total: 2,
       page: 1,
       pageSize: 25,
       pagina: 1,
@@ -707,19 +695,14 @@ describe('ExtractoresPage', () => {
     const { fixture } = await montar('administrador', { propuestas: propuestasMultiples });
     const host = fixture.nativeElement as HTMLElement;
 
-    const enlaces = Array.from(
-      host.querySelectorAll<HTMLAnchorElement>('app-tabla a.extractor-mini'),
-    ).map((enlace) => enlace.getAttribute('href'));
+    const propuestasTabla = host.querySelectorAll('app-tabla')[1];
+    const revisar = Array.from(propuestasTabla?.querySelectorAll('button') ?? []).find(
+      (boton) => boton.textContent?.trim() === 'Revisar',
+    );
+    revisar?.click();
+    await asentar(fixture);
 
-    expect(enlaces).toEqual([
-      '/productos/alertas/nueva?propuesta=p1',
-      '/productos/clima-social/nueva?propuesta=p2',
-      '/entrada/compromisos/nuevo?propuesta=p3',
-      '/repositorios/reuniones/nueva?propuesta=p4',
-      '/repositorios/directorio/actores/nuevo?propuesta=p5',
-      '/repositorios/documentos/nuevo?propuesta=p6',
-      '/entrada/procesar/alerta?propuesta=p7',
-    ]);
+    expect(host.querySelector('app-alerta-panel')).not.toBeNull();
   });
 
   it('muestra el estado no configurado si grupos responde 503', async () => {
@@ -783,10 +766,11 @@ describe('ExtractoresPage', () => {
     expect(ejecutar?.disabled).toBe(true);
     expect(ejecutar?.getAttribute('title')).toContain('Falta el endpoint');
 
-    const enlaces = Array.from(
-      host.querySelectorAll<HTMLAnchorElement>('app-tabla a.extractor-mini'),
-    ).map((enlace) => enlace.getAttribute('href'));
-    expect(enlaces).toContain('/repositorios/documentos/nuevo?propuesta=p2');
+    const propuestasTabla = host.querySelectorAll('app-tabla')[1];
+    const revisar = Array.from(propuestasTabla?.querySelectorAll('button') ?? []).find(
+      (boton) => boton.textContent?.trim() === 'Revisar',
+    );
+    expect(revisar).toBeTruthy();
   });
 
   it('cambia de pestaña y recarga corridas y propuestas del extractor', async () => {

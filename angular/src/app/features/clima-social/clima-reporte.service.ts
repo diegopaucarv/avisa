@@ -189,7 +189,7 @@ export class ClimaReporteService {
             ...paramsDePagina({ pagina, tamano: LOTE }),
             tipo,
             regiones: this._regiones().join(','),
-            sort: 'recent',
+            sort: 'fecha:desc',
           }),
         ),
       );

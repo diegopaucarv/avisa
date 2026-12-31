@@ -157,7 +157,7 @@
               <legend class="form-label">Qué extraer</legend>
               <p class="form-hint">
                 Marca las categorías a extraer. Si no marcas ninguna, se extraen todos los mensajes.
-                Las palabras clave (separadas por coma) y el emoji marcador se combinan con AND.
+                Las palabras clave van separadas por coma; el emoji marcador (p. ej. 🔔) es una palabra clave más y se combina con AND.
               </p>
               <div class="extractor-categorias">
                 @for (tipo of tiposOpciones; track tipo.valor) {
@@ -177,15 +177,7 @@
                         [value]="palabrasDeTipo(tipo.valor)"
                         (change)="alCambiarPalabras(tipo.valor, $event)"
                         [attr.aria-label]="'Palabras clave de ' + nombreCategoria(tipo.valor)"
-                        placeholder="Palabras clave separadas por coma"
-                      />
-                      <input
-                        type="text"
-                        class="extractor-emojis"
-                        [value]="emojisDeTipo(tipo.valor)"
-                        (change)="alCambiarEmojis(tipo.valor, $event)"
-                        [attr.aria-label]="'Emojis marcadores de ' + nombreCategoria(tipo.valor)"
-                        placeholder="🔔"
+                        placeholder="Palabras clave separadas por coma (incluye el emoji, p. ej. 🔔)"
                       />
                       <button
                         type="button"
@@ -194,6 +186,15 @@
                         (click)="alternarAvanzado(tipo.valor)"
                       >
                         {{ esAvanzado(tipo.valor) ? 'Ocultar' : 'Avanzado' }}
+                      </button>
+                      <button
+                        type="button"
+                        class="button-secondary extractor-mini"
+                        [disabled]="!esAdmin()"
+                        [attr.title]="!esAdmin() ? 'Sólo administración puede borrar las palabras clave.' : 'Borra las palabras clave de esta categoría en la base de datos'"
+                        (click)="eliminarPalabrasCategoria(tipo.valor)"
+                      >
+                        Eliminar
                       </button>
                     </div>
                     @if (esAvanzado(tipo.valor)) {
@@ -624,13 +625,13 @@
 
       <ng-template appCeldaTabla="acciones" let-fila>
         <div class="extractor-acciones-fila">
-          <a
+          <button
+            type="button"
             class="button-secondary extractor-mini"
-            [routerLink]="rutaRevisar(fila)"
-            [queryParams]="queryParamsRevisar(fila)"
+            (click)="revisarPropuesta(fila)"
           >
             Revisar
-          </a>
+          </button>
           <button
             type="button"
             class="button-secondary extractor-mini"
@@ -647,6 +648,15 @@
             (click)="descartarPropuesta(fila)"
           >
             Eliminar
+          </button>
+          <button
+            type="button"
+            class="button-secondary extractor-mini"
+            [disabled]="!puedeEditar() || propuestaEnCurso() === idDeFila(fila)"
+            [attr.title]="!puedeEditar() ? 'Su rol no permite borrar propuestas.' : 'Borra la propuesta de la base de datos'"
+            (click)="eliminarPropuesta(fila)"
+          >
+            Borrar
           </button>
         </div>
       </ng-template>
@@ -706,5 +716,29 @@
         </button>
       </div>
     </app-modal-panel>
+  }
+
+  @if (propuestaRevisando(); as propuesta) {
+    @if (tipoDePropuesta(propuesta) === 'alertas_tempranas') {
+      <app-alerta-panel
+        [alerta]="null"
+        [puedeModificar]="puedeEditar()"
+        [borradorInicial]="borradorRevision()"
+        [guardando]="guardandoRevision()"
+        [errorGuardado]="errorRevision()"
+        [aviso]="avisoRevision()"
+        (cerrar)="cerrarRevision()"
+        (registrar)="registrarAlertaDesdePropuesta($event)"
+      />
+    }
+    @if (tipoDePropuesta(propuesta) === 'climas_sociales') {
+      <app-clima-social-crear
+        [regiones]="regionesClima"
+        [documento]="null"
+        [contenidoInicial]="contenidoRevision()"
+        (creada)="cerrarRevision()"
+        (cerrado)="cerrarRevision()"
+      />
+    }
   }
 </section>

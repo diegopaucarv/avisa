@@ -161,6 +161,14 @@ export class ExtractoresService {
     );
   }
 
+  /** Registra una alerta desde una propuesta revisada en el panel lateral. */
+  registrarAlerta(cuerpo: unknown): Promise<unknown> {
+    return this.pedir(
+      this.http.post(urlApi('/v1/alerts'), cuerpo),
+      'No se pudo registrar la alerta.',
+    );
+  }
+
   listarFuentes(tipo?: string): Promise<RespuestaFuentes> {
     let httpParams = new HttpParams();
     if (tipo) httpParams = httpParams.set('tipo', tipo);
