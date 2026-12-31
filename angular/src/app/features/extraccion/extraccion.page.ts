@@ -14,6 +14,7 @@ import { aErrorApi } from '../../core/http/errores';
 import { CapacidadesService } from '../../core/permisos/capacidades.service';
 import { AvisosService } from '../../shared/ui/avisos.service';
 import { IconoComponent } from '../../shared/ui/icono.component';
+import { CompromisosPdfComponent } from './compromisos-pdf.component';
 import { ExtraccionConfigModalComponent } from './extraccion-config-modal.component';
 import { ExtraccionImportarModalComponent } from './extraccion-importar-modal.component';
 import { normalizarTermino } from './extraccion.palabras';
@@ -53,7 +54,12 @@ function etiquetaOrigen(origen: OrigenConfig | undefined): string {
  */
 @Component({
   selector: 'app-extraccion',
-  imports: [IconoComponent, ExtraccionImportarModalComponent, ExtraccionConfigModalComponent],
+  imports: [
+    IconoComponent,
+    ExtraccionImportarModalComponent,
+    ExtraccionConfigModalComponent,
+    CompromisosPdfComponent,
+  ],
   templateUrl: './extraccion.page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
@@ -291,6 +297,20 @@ export class ExtraccionPage implements OnInit {
 
   readonly modal = signal<ModalAbierto>(null);
 
+  /** Pestaña activa: mensajes (WhatsApp/correo) o compromisos desde PDFs. */
+  readonly vista = signal<'mensajes' | 'compromisos'>('mensajes');
+
+  readonly clasePdf = computed<'compromiso' | 'accion_sensible' | 'multisectorial'>(() => {
+    switch (this.tipoSolicitado()) {
+      case 'acciones-sensibles':
+        return 'accion_sensible';
+      case 'compromisos-multisectoriales':
+        return 'multisectorial';
+      default:
+        return 'compromiso';
+    }
+  });
+
   readonly ambitoModal = computed<'whatsapp' | 'correo' | null>(() => {
     const actual = this.modal();
     return actual === 'whatsapp' || actual === 'correo' ? actual : null;
@@ -330,12 +350,19 @@ export class ExtraccionPage implements OnInit {
   );
 
   ngOnInit(): void {
+    if (this.tipoSolicitado()) {
+      this.vista.set('compromisos');
+    }
     if (!this.puedeExtraer()) {
       this.cargandoConfig.set(false);
       this.cargandoKeywords.set(false);
       return;
     }
     void this.cargarTodo();
+  }
+
+  cambiarVista(vista: 'mensajes' | 'compromisos'): void {
+    this.vista.set(vista);
   }
 
   async cargarTodo(): Promise<void> {

@@ -680,6 +680,123 @@ export type IaCampoPropuesta = {
   bloqueado: boolean;
 };
 
+export type PropuestaCompromisoBulk = {
+  extraccionId: string;
+  loteId: string;
+  orden: number;
+  estado: string;
+  documentoId: string | null;
+  documento: {
+    documentoId: string | null;
+    titulo: string | null;
+    fecha_reunion: string | null;
+    tipo_documento: string | null;
+    lugar: string | null;
+    organizaciones_mencionadas: string[];
+    autoridades_mencionadas: string[];
+  };
+  compromiso: Record<string, unknown>;
+  faltantes: CampoFaltante[];
+  camposInferidos: string[];
+  camposNoParseados: CampoNoParseado[];
+  advertencias: string[];
+  confianza: string;
+  origen: string;
+  modelo: string | null;
+  versionModelo: string | null;
+  creadoEn: string;
+};
+
+export type RespuestaExtraccionPdf = {
+  loteId: string;
+  clase: ClaseCompromiso;
+  modelo: string | null;
+  versionModelo: string | null;
+  proveedor: string | null;
+  uso: Record<string, unknown> | null;
+  generadoEn: string;
+  extracciones: PropuestaCompromisoBulk[];
+};
+
+function aPropuestaCompromisoBulk(bruto: unknown): PropuestaCompromisoBulk {
+  const registro = esRegistro(bruto) ? bruto : {};
+  const propuestaCruda = esRegistro(leer(registro, ['propuesta']))
+    ? (leer(registro, ['propuesta']) as Registro)
+    : {};
+  const documentoCrudo = esRegistro(leer(propuestaCruda, ['documento']))
+    ? (leer(propuestaCruda, ['documento']) as Registro)
+    : esRegistro(leer(registro, ['documento']))
+      ? (leer(registro, ['documento']) as Registro)
+      : {};
+  const compromisoCrudo = esRegistro(leer(propuestaCruda, ['compromiso']))
+    ? (leer(propuestaCruda, ['compromiso']) as Registro)
+    : {};
+  return {
+    extraccionId: texto(registro, ['extraccionId', 'extraccion_id', 'id']) ?? '',
+    loteId: texto(registro, ['loteId', 'lote_id']) ?? '',
+    orden: numero(registro, ['orden']) ?? 0,
+    estado: texto(registro, ['estado']) ?? 'borrador',
+    documentoId: texto(registro, ['documentoId', 'documento_id']),
+    documento: {
+      documentoId: texto(documentoCrudo, ['documentoId', 'documento_id']),
+      titulo: texto(documentoCrudo, ['titulo']),
+      fecha_reunion: texto(documentoCrudo, ['fecha_reunion', 'fechaReunion']),
+      tipo_documento: texto(documentoCrudo, ['tipo_documento', 'tipoDocumento']),
+      lugar: texto(documentoCrudo, ['lugar']),
+      organizaciones_mencionadas: lista(documentoCrudo, [
+        'organizaciones_mencionadas',
+        'organizacionesMencionadas',
+      ])
+        .map((item) => (typeof item === 'string' ? item : ''))
+        .filter(Boolean),
+      autoridades_mencionadas: lista(documentoCrudo, [
+        'autoridades_mencionadas',
+        'autoridadesMencionadas',
+      ])
+        .map((item) => (typeof item === 'string' ? item : ''))
+        .filter(Boolean),
+    },
+    compromiso: compromisoCrudo,
+    faltantes: lista(propuestaCruda, ['faltantes']).map(aCampoFaltante),
+    camposInferidos: lista(propuestaCruda, ['camposInferidos', 'campos_inferidos'])
+      .map((item) => (typeof item === 'string' ? item : ''))
+      .filter(Boolean),
+    camposNoParseados: lista(propuestaCruda, [
+      'camposNoParseados',
+      'campos_no_parseados',
+    ]).map(aCampoNoParseado),
+    advertencias: lista(propuestaCruda, ['advertencias'])
+      .map((item) => (typeof item === 'string' ? item : ''))
+      .filter(Boolean),
+    confianza: texto(propuestaCruda, ['confianza']) ?? 'media',
+    origen: texto(propuestaCruda, ['origen']) ?? 'otro',
+    modelo: texto(registro, ['modelo']),
+    versionModelo: texto(registro, ['versionModelo', 'version_modelo']),
+    creadoEn: texto(registro, ['creadoEn', 'creado_en']) ?? '',
+  };
+}
+
+export function aRespuestaExtraccionPdf(bruto: unknown): RespuestaExtraccionPdf {
+  const registro = esRegistro(bruto) ? bruto : {};
+  return {
+    loteId: texto(registro, ['loteId', 'lote_id']) ?? '',
+    clase: claseDe(texto(registro, ['clase']) ?? 'compromiso'),
+    modelo: texto(registro, ['modelo']),
+    versionModelo: texto(registro, ['versionModelo', 'version_modelo']),
+    proveedor: texto(registro, ['proveedor']),
+    uso: esRegistro(leer(registro, ['uso']))
+      ? (leer(registro, ['uso']) as Record<string, unknown>)
+      : null,
+    generadoEn: texto(registro, ['generadoEn', 'generado_en']) ?? '',
+    extracciones: lista(registro, ['extracciones']).map(aPropuestaCompromisoBulk),
+  };
+}
+
+export function aListaExtraccionesPdf(bruto: unknown): PropuestaCompromisoBulk[] {
+  const registro = esRegistro(bruto) ? bruto : {};
+  return lista(registro, ['items']).map(aPropuestaCompromisoBulk);
+}
+
 export type IaPropuesta = {
   propuestaId: string;
   tipo: string;
@@ -714,6 +831,21 @@ function aIaCampoPropuesta(bruto: unknown): IaCampoPropuesta {
   };
 }
 
+export type NivelFaltante = 'bloqueante' | 'recomendado' | 'opcional';
+
+export type CampoFaltante = {
+  campo: string;
+  nivel: NivelFaltante;
+  motivo: string;
+  sugerencia: string | null;
+};
+
+export type CampoNoParseado = {
+  texto: string;
+  campo_sugerido: string | null;
+  motivo: string;
+};
+
 export type IaExtraccionAlta = {
   extraccionId: string;
   clase: ClaseCompromiso;
@@ -721,7 +853,37 @@ export type IaExtraccionAlta = {
   propuestas: IaCampoPropuesta[];
   modelo: string;
   generadoEn: string | null;
+  faltantes: CampoFaltante[];
+  camposNoParseados: CampoNoParseado[];
+  advertencias: string[];
+  camposInferidos: string[];
+  origen: string | null;
+  confianza: string | null;
 };
+
+function aCampoFaltante(bruto: unknown): CampoFaltante {
+  const registro = esRegistro(bruto) ? bruto : {};
+  const nivelRaw = texto(registro, ['nivel']);
+  const nivel: NivelFaltante =
+    nivelRaw === 'bloqueante' || nivelRaw === 'recomendado' || nivelRaw === 'opcional'
+      ? nivelRaw
+      : 'opcional';
+  return {
+    campo: texto(registro, ['campo']) ?? '',
+    nivel,
+    motivo: texto(registro, ['motivo']) ?? '',
+    sugerencia: texto(registro, ['sugerencia']),
+  };
+}
+
+function aCampoNoParseado(bruto: unknown): CampoNoParseado {
+  const registro = esRegistro(bruto) ? bruto : {};
+  return {
+    texto: texto(registro, ['texto']) ?? '',
+    campo_sugerido: texto(registro, ['campo_sugerido', 'campoSugerido']),
+    motivo: texto(registro, ['motivo']) ?? '',
+  };
+}
 
 export function aIaExtraccionAlta(bruto: unknown): IaExtraccionAlta {
   const registro = esRegistro(bruto) ? bruto : {};
@@ -733,6 +895,18 @@ export function aIaExtraccionAlta(bruto: unknown): IaExtraccionAlta {
     propuestas: base.propuestas,
     modelo: base.modelo ?? '',
     generadoEn: base.generadoEn,
+    faltantes: lista(registro, ['faltantes']).map(aCampoFaltante),
+    camposNoParseados: lista(registro, ['camposNoParseados', 'campos_no_parseados']).map(
+      aCampoNoParseado,
+    ),
+    advertencias: lista(registro, ['advertencias'])
+      .map((item) => (typeof item === 'string' ? item : ''))
+      .filter(Boolean),
+    camposInferidos: lista(registro, ['camposInferidos', 'campos_inferidos'])
+      .map((item) => (typeof item === 'string' ? item : ''))
+      .filter(Boolean),
+    origen: texto(registro, ['origen']),
+    confianza: texto(registro, ['confianza']),
   };
 }
 
@@ -1076,7 +1250,9 @@ export function etiquetaCampo(campo: string): string {
     accion: 'Acción / compromiso',
     titulo: 'Título',
     tipo: 'Tipo de compromiso',
+    tipoCompromiso: 'Tipo de compromiso',
     unidad: 'Unidad / área',
+    unidadResponsableTexto: 'Unidad / área (sugerida)',
     clasificacionAlcance: 'Clasificación del alcance',
     formalVerbal: 'Carácter del compromiso',
     asumidoMinistro: 'Asumido por el Señor Ministro',
@@ -1086,12 +1262,16 @@ export function etiquetaCampo(campo: string): string {
     evidenciaUri: 'Medios de verificación',
     priorizado: 'Priorizado',
     mesa: 'Mesa / espacio de diálogo',
+    mesaTexto: 'Mesa / espacio de diálogo (sugerido)',
     descripcionInicial: 'Descripción inicial',
     descripcionActual: 'Descripción actual',
+    fechaInicio: 'Fecha de inicio',
+    fechaVencimiento: 'Fecha de vencimiento',
     estadoSeguimiento: 'Estado de seguimiento',
     fuenteTipo: 'Tipo de fuente',
     fuenteActualizacion: 'Fuente',
     documentoFuenteId: 'Documento fuente',
+    documentoFuenteTexto: 'Documento fuente (sugerido)',
     cadenciaMeses: 'Cadencia (meses)',
     cadenciaDias: 'Cadencia (días)',
     madurezProbatoria: 'Madurez probatoria',
@@ -1111,8 +1291,28 @@ export function etiquetaCampo(campo: string): string {
     percepcionActores: 'Percepción de actores',
     percepcionActoresNota: 'Nota de percepción de actores',
     legitimidadTerritorial: 'Legitimidad territorial',
+    atiendeBrechaGenero: 'Atiende brecha de género',
+    criteriosSmart: 'Criterios SMART',
+    casoId: 'Caso',
+    reunionId: 'Reunión',
+    mesaId: 'Mesa / espacio de diálogo',
+    unidadResponsableId: 'Unidad responsable',
+    documentoOrigenId: 'Documento de origen',
+    alcanceId: 'Alcance',
+    tematicaId: 'Temática',
+    demandaId: 'Demanda',
+    puntoFocalUsuarioId: 'Punto focal (usuario)',
+    estadoSeguimientoId: 'Estado de seguimiento',
+    clase: 'Clase',
+    origen: 'Origen en el documento',
+    confianza: 'Confianza',
   };
-  return mapa[campo] ?? campo.replace(/([a-z])([A-Z])/g, '$1 $2');
+  const camel = campo.replace(/_([a-z])/g, (_, letra: string) => letra.toUpperCase());
+  return (
+    mapa[campo] ??
+    mapa[camel] ??
+    campo.replace(/_/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2')
+  );
 }
 
 /* ------------------------------------------------------------------ */

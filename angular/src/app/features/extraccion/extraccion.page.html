@@ -40,7 +40,36 @@
     }
   </header>
 
-  @if (!puedeExtraer()) {
+  <div class="segmented extraccion-tabs" role="tablist" aria-label="Tipo de extracción">
+    <button
+      type="button"
+      role="tab"
+      [attr.aria-selected]="vista() === 'mensajes'"
+      [attr.aria-pressed]="vista() === 'mensajes'"
+      (click)="cambiarVista('mensajes')"
+    >
+      <app-icono nombre="bandeja" [tamano]="13" />
+      Mensajes (WhatsApp / correo)
+    </button>
+    <button
+      type="button"
+      role="tab"
+      [attr.aria-selected]="vista() === 'compromisos'"
+      [attr.aria-pressed]="vista() === 'compromisos'"
+      (click)="cambiarVista('compromisos')"
+    >
+      <app-icono nombre="documentos" [tamano]="13" />
+      Compromisos desde PDFs
+    </button>
+  </div>
+
+  @if (vista() === 'compromisos') {
+    <app-compromisos-pdf
+      [claseInicial]="clasePdf()"
+      [puedeGenerar]="puedeExtraer()"
+      [puedeAplicar]="puedeExtraer()"
+    />
+  } @else if (!puedeExtraer()) {
     <div class="empty-state">
       <strong>Sin permiso para la extracción de mensajes</strong>
       <p>

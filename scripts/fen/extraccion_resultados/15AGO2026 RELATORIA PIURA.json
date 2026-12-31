@@ -3,7 +3,7 @@
   "txt": "scripts/fen/relatorias_txt/15AGO2026 RELATORIA PIURA.txt",
   "fecha_documento": "2026-08-15",
   "documento": {
-    "titulo": "Relatoría de la Reunión de Diálogo con Organizaciones de Pescadores Artesanales de la Región Piura",
+    "titulo": "Relatoría - Reunión de diálogo con organizaciones de pescadores artesanales de la región Piura",
     "fecha_reunion": "2026-08-15",
     "tipo_documento": "relatoria",
     "lugar": "Centro de Entrenamiento Pesquero de Paita (CEP Paita), Paita (Piura)",
@@ -14,7 +14,7 @@
       "DIREPRO Piura",
       "Congreso de la República",
       "OSPA",
-      "ASUPAPS",
+      "ASUPAPS Sechura",
       "Asociación de Armadores Pesqueros Artesanales Mar de Paita",
       "SONAPESCAL",
       "Asociación de Pescadores de Calamar Gigante de la Provincia de Paita",
@@ -22,14 +22,14 @@
       "APROPESAV",
       "Sindicato Único de Pescadores Artesanales de Consumo Humano Directo de Yacila",
       "Cooperativa Pesquera de Armadores de Altura de Parachique (ECOPA)",
-      "SONAPAC",
+      "SONAPAC Parachique",
       "Asociación de Pescadores Artesanales de la Caleta Constante, Sechura",
-      "SIPEGPAP",
+      "SIPEGPAP Puerto de Paita",
       "Sindicato de Pescadores de Calamar Gigante y Pesca de Altura del Puerto de Paita",
       "Asociación de Proveedores de Productos Hidrobiológicos del Puerto de Paita",
       "Gremio de Pescadores de Parachique",
       "Asociación de Armadores y Pescadores Artesanales de Lambayeque",
-      "Cooperativa Pesquera La Tortuga",
+      "Cooperativa Pesquera La Tortuga, Paita",
       "Pescadores y Armadores Artesanales Adonay, La Tortuga",
       "Sindicato Único de Pescadores de Paita",
       "Gremio de Pescadores Artesanales del Puerto San Pedro, Talara",
@@ -43,24 +43,25 @@
       "Sociedad Nacional de Industrias",
       "INDECOPI",
       "ENFEN",
+      "ProInnovate",
+      "Procompite",
+      "Innóvate",
       "Ministerio de Economía y Finanzas",
       "Ministerio de Energía y Minas",
       "Ministerio de Trabajo y Promoción del Empleo",
-      "ProInnovate",
-      "Procompite",
-      "Innóvate"
+      "Presidencia de la República"
     ],
     "autoridades_mencionadas": [
-      "Juan Carlos Requejo Alemán, Ministro de la Producción",
-      "Jesús Eloy Barrientos Ruiz, Viceministro de Pesca y Acuicultura",
-      "Karla Schaefer Cuculiza, Senadora de la República por Piura",
-      "María Luisa Silupú Inga, Diputada de la República por Piura",
-      "José Montalva de Falla, Jefe de FONDEPES",
-      "Martín Salazar Céspedes, Gerente Científico (e) de IMARPE",
-      "Alberto Díaz Alfaro, Director General de Pesca Artesanal",
-      "Edith Bautista, Directora de la OAIPCS",
-      "Segundo Alzamora Encalada, Director Regional de la Producción de Piura",
-      "Orlando Puescas, Alcalde del centro poblado de Yacila"
+      "Juan Carlos Requejo Alemán (Ministro de la Producción)",
+      "Jesús Eloy Barrientos Ruiz (Viceministro de Pesca y Acuicultura)",
+      "Karla Schaefer Cuculiza (Senadora de la República por Piura)",
+      "María Luisa Silupú Inga (Diputada de la República por Piura)",
+      "José Montalva de Falla (Jefe FONDEPES)",
+      "Martín Salazar Céspedes (Gerente Científico (e) IMARPE)",
+      "Alberto Díaz Alfaro (Director General de Pesca Artesanal)",
+      "Edith Bautista (Directora OAIPCS – PRODUCE)",
+      "Segundo Alzamora Encalada (Director Regional de la Producción de Piura)",
+      "Orlando Puescas (Alcalde del centro poblado de Yacila)"
     ]
   },
   "compromisos": [
@@ -68,7 +69,7 @@
       "clase": "compromiso",
       "accion_compromiso": "Presentar un plan de mediano plazo para dotar a las organizaciones de pesca artesanal de capacidad de congelamiento y refrigeración en puntos estratégicos del litoral, con recursos de los programas de ProInnovate.",
       "titulo": "Plan de mediano plazo para capacidad de congelamiento y refrigeración",
-      "descripcion_inicial": "Compromiso asumido verbalmente por el Ministro de la Producción y el Viceministro de Pesca y Acuicultura.",
+      "descripcion_inicial": null,
       "fecha_inicio": "2026-08-15",
       "fecha_vencimiento": null,
       "tipo_compromiso": "Proyectos e intervenciones",
@@ -89,10 +90,10 @@
       "atiende_brecha_genero": false,
       "asumido_ministro": true,
       "priorizado": false,
-      "clima_social_nota": "La reunión se desarrolló en un contexto de tensión por la paralización de la flota potera y demandas no atendidas.",
-      "fuente_actualizacion": null,
-      "causa_raiz": "Insuficiente capacidad de conservación y congelamiento de la pesca artesanal que debilita el poder de negociación del armador.",
-      "medida_preventiva": "Construcción de poder de negociación mediante capacidad de conservación y congelamiento financiada con programas de ProInnovate.",
+      "clima_social_nota": null,
+      "fuente_actualizacion": "Relatoría - Reunión de diálogo con organizaciones de pescadores artesanales de la región Piura (2026-08-15)",
+      "causa_raiz": null,
+      "medida_preventiva": null,
       "resultados_intangibles": null,
       "evidencia_recepcion_social": null,
       "percepcion_actores_nota": null,
@@ -102,21 +103,29 @@
       "requerimiento_destinatario": null,
       "proxima_revision_recurrencia": null,
       "evidencia_cumplimiento_uri": null,
-      "criterios_smart": {
-        "especifico": "Plan de mediano plazo para dotar de capacidad de congelamiento y refrigeración en puntos estratégicos del litoral.",
-        "medible": null,
-        "alcanzable": "Con recursos de los programas de ProInnovate.",
-        "relevante": "Mejora la capacidad de conservación y el poder de negociación de las organizaciones de pesca artesanal.",
-        "temporal": "Mediano plazo (sin fecha específica)."
-      },
+      "criterios_smart": null,
       "unidad_responsable_texto": "PRODUCE / DVPA, DVMYPE",
       "caso_texto": null,
-      "reunion_texto": "Reunión de Diálogo con Organizaciones de Pescadores Artesanales de la Región Piura",
+      "reunion_texto": "Reunión de diálogo con organizaciones de pescadores artesanales de la región Piura",
       "mesa_texto": "Mesa de trabajo",
       "documento_fuente_texto": "15AGO2026 RELATORIA PIURA.pdf",
+      "origen": "tabla_compromisos",
+      "campos_inferidos": [
+        "nivel_gobierno",
+        "clasificacion_alcance",
+        "formal_verbal",
+        "madurez_probatoria",
+        "clima_social",
+        "respaldo_directivo",
+        "riesgo_recurrencia",
+        "expectativa_confianza",
+        "percepcion_actores",
+        "legitimidad_territorial",
+        "asumido_ministro"
+      ],
       "cita": "C1 Presentar un plan de mediano plazo para dotar a las organizaciones de pesca artesanal de capacidad de congelamiento y refrigeración en puntos estratégicos del litoral, con recursos de los programas de ProInnovate.",
       "confianza": "alta",
-      "notas": "Compromiso C1 de la tabla IV. Responsables: PRODUCE / DVPA, DVMYPE.",
+      "notas": null,
       "faltantes": [
         {
           "campo": "caso_id",
@@ -137,7 +146,7 @@
           "sugerencia": null
         },
         {
-          "campo": "fuente_actualizacion",
+          "campo": "descripcion_inicial",
           "nivel": "recomendado",
           "motivo": "Campo recomendado no encontrado",
           "sugerencia": null
@@ -146,6 +155,24 @@
           "campo": "fecha_vencimiento",
           "nivel": "recomendado",
           "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "clima_social_nota",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "causa_raiz",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "medida_preventiva",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
           "sugerencia": null
         },
         {
@@ -198,6 +225,12 @@
         },
         {
           "campo": "evidencia_cumplimiento_uri",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "criterios_smart",
           "nivel": "opcional",
           "motivo": "Campo opcional no encontrado",
           "sugerencia": null
@@ -221,15 +254,15 @@
       "clase": "compromiso",
       "accion_compromiso": "Evaluar durante la semana siguiente a la sesión la declaratoria de emergencia del subsector pesca, como mecanismo para habilitar la intervención articulada de los tres niveles de gobierno.",
       "titulo": "Evaluación de la declaratoria de emergencia del subsector pesca",
-      "descripcion_inicial": "Compromiso asumido verbalmente por el Ministro de la Producción y el Viceministro de Pesca y Acuicultura.",
+      "descripcion_inicial": null,
       "fecha_inicio": "2026-08-15",
       "fecha_vencimiento": null,
-      "tipo_compromiso": "Regulación y normativa",
+      "tipo_compromiso": "Articulación y gestión",
       "cadencia_meses": null,
       "cadencia_dias": null,
       "nivel_gobierno": "Nacional",
       "estado_seguimiento": "sin_informacion",
-      "clasificacion_alcance": "condicionado",
+      "clasificacion_alcance": "progresivo_parcial",
       "formal_verbal": "verbal",
       "madurez_probatoria": "verbal",
       "clima_social": "tension_latente",
@@ -242,10 +275,10 @@
       "atiende_brecha_genero": false,
       "asumido_ministro": true,
       "priorizado": false,
-      "clima_social_nota": "La demanda de declaratoria de emergencia fue reiterada por organizaciones sociales.",
-      "fuente_actualizacion": null,
-      "causa_raiz": "Paralización de la flota potera y necesidad de intervención articulada de los tres niveles de gobierno.",
-      "medida_preventiva": "Evaluación de la declaratoria de emergencia del subsector pesca.",
+      "clima_social_nota": null,
+      "fuente_actualizacion": "Relatoría - Reunión de diálogo con organizaciones de pescadores artesanales de la región Piura (2026-08-15)",
+      "causa_raiz": null,
+      "medida_preventiva": null,
       "resultados_intangibles": null,
       "evidencia_recepcion_social": null,
       "percepcion_actores_nota": null,
@@ -255,21 +288,29 @@
       "requerimiento_destinatario": null,
       "proxima_revision_recurrencia": null,
       "evidencia_cumplimiento_uri": null,
-      "criterios_smart": {
-        "especifico": "Evaluar la declaratoria de emergencia del subsector pesca.",
-        "medible": null,
-        "alcanzable": "Como mecanismo para habilitar la intervención articulada de los tres niveles de gobierno.",
-        "relevante": "Atiende la paralización y la crisis del subsector pesquero artesanal.",
-        "temporal": "Durante la semana siguiente a la sesión."
-      },
+      "criterios_smart": null,
       "unidad_responsable_texto": "PRODUCE / DVPA",
       "caso_texto": null,
-      "reunion_texto": "Reunión de Diálogo con Organizaciones de Pescadores Artesanales de la Región Piura",
+      "reunion_texto": "Reunión de diálogo con organizaciones de pescadores artesanales de la región Piura",
       "mesa_texto": "Mesa de trabajo",
       "documento_fuente_texto": "15AGO2026 RELATORIA PIURA.pdf",
+      "origen": "tabla_compromisos",
+      "campos_inferidos": [
+        "nivel_gobierno",
+        "clasificacion_alcance",
+        "formal_verbal",
+        "madurez_probatoria",
+        "clima_social",
+        "respaldo_directivo",
+        "riesgo_recurrencia",
+        "expectativa_confianza",
+        "percepcion_actores",
+        "legitimidad_territorial",
+        "asumido_ministro"
+      ],
       "cita": "C2 Evaluar durante la semana siguiente a la sesión la declaratoria de emergencia del subsector pesca, como mecanismo para habilitar la intervención articulada de los tres niveles de gobierno.",
       "confianza": "alta",
-      "notas": "Compromiso C2 de la tabla IV. Responsable: PRODUCE / DVPA.",
+      "notas": "Plazo único: semana siguiente a la sesión (no cadencia).",
       "faltantes": [
         {
           "campo": "caso_id",
@@ -290,7 +331,7 @@
           "sugerencia": null
         },
         {
-          "campo": "fuente_actualizacion",
+          "campo": "descripcion_inicial",
           "nivel": "recomendado",
           "motivo": "Campo recomendado no encontrado",
           "sugerencia": null
@@ -299,6 +340,24 @@
           "campo": "fecha_vencimiento",
           "nivel": "recomendado",
           "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "clima_social_nota",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "causa_raiz",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "medida_preventiva",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
           "sugerencia": null
         },
         {
@@ -351,6 +410,12 @@
         },
         {
           "campo": "evidencia_cumplimiento_uri",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "criterios_smart",
           "nivel": "opcional",
           "motivo": "Campo opcional no encontrado",
           "sugerencia": null
@@ -374,7 +439,7 @@
       "clase": "compromiso",
       "accion_compromiso": "Fortalecer la fiscalización en las plantas de procesamiento como punto de cierre de la cadena de trazabilidad, en trabajo articulado con la DIREPRO Piura.",
       "titulo": "Fortalecimiento de la fiscalización en plantas de procesamiento",
-      "descripcion_inicial": "Compromiso asumido verbalmente por el Ministro de la Producción y el Viceministro de Pesca y Acuicultura.",
+      "descripcion_inicial": null,
       "fecha_inicio": "2026-08-15",
       "fecha_vencimiento": null,
       "tipo_compromiso": "Regulación y normativa",
@@ -395,10 +460,10 @@
       "atiende_brecha_genero": false,
       "asumido_ministro": true,
       "priorizado": false,
-      "clima_social_nota": "Las organizaciones solicitaron fortalecer la fiscalización en desembarcaderos, muelles y plantas.",
-      "fuente_actualizacion": null,
-      "causa_raiz": "Brechas en la verificación del origen y volumen del producto en la descarga y en la cadena de trazabilidad.",
-      "medida_preventiva": "Cierre de la trazabilidad en las plantas de procesamiento con trabajo articulado con la DIREPRO Piura.",
+      "clima_social_nota": null,
+      "fuente_actualizacion": "Relatoría - Reunión de diálogo con organizaciones de pescadores artesanales de la región Piura (2026-08-15)",
+      "causa_raiz": null,
+      "medida_preventiva": null,
       "resultados_intangibles": null,
       "evidencia_recepcion_social": null,
       "percepcion_actores_nota": null,
@@ -408,21 +473,29 @@
       "requerimiento_destinatario": null,
       "proxima_revision_recurrencia": null,
       "evidencia_cumplimiento_uri": null,
-      "criterios_smart": {
-        "especifico": "Fortalecer la fiscalización en plantas de procesamiento como punto de cierre de la cadena de trazabilidad.",
-        "medible": null,
-        "alcanzable": "En trabajo articulado con la DIREPRO Piura.",
-        "relevante": "Asegura la trazabilidad y reduce la pesca ilegal.",
-        "temporal": null
-      },
+      "criterios_smart": null,
       "unidad_responsable_texto": "PRODUCE / DVPA",
       "caso_texto": null,
-      "reunion_texto": "Reunión de Diálogo con Organizaciones de Pescadores Artesanales de la Región Piura",
+      "reunion_texto": "Reunión de diálogo con organizaciones de pescadores artesanales de la región Piura",
       "mesa_texto": "Mesa de trabajo",
       "documento_fuente_texto": "15AGO2026 RELATORIA PIURA.pdf",
+      "origen": "tabla_compromisos",
+      "campos_inferidos": [
+        "nivel_gobierno",
+        "clasificacion_alcance",
+        "formal_verbal",
+        "madurez_probatoria",
+        "clima_social",
+        "respaldo_directivo",
+        "riesgo_recurrencia",
+        "expectativa_confianza",
+        "percepcion_actores",
+        "legitimidad_territorial",
+        "asumido_ministro"
+      ],
       "cita": "C3 Fortalecer la fiscalización en las plantas de procesamiento como punto de cierre de la cadena de trazabilidad, en trabajo articulado con la DIREPRO Piura.",
       "confianza": "alta",
-      "notas": "Compromiso C3 de la tabla IV. Responsable: PRODUCE / DVPA.",
+      "notas": null,
       "faltantes": [
         {
           "campo": "caso_id",
@@ -443,7 +516,7 @@
           "sugerencia": null
         },
         {
-          "campo": "fuente_actualizacion",
+          "campo": "descripcion_inicial",
           "nivel": "recomendado",
           "motivo": "Campo recomendado no encontrado",
           "sugerencia": null
@@ -452,6 +525,24 @@
           "campo": "fecha_vencimiento",
           "nivel": "recomendado",
           "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "clima_social_nota",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "causa_raiz",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "medida_preventiva",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
           "sugerencia": null
         },
         {
@@ -504,6 +595,12 @@
         },
         {
           "campo": "evidencia_cumplimiento_uri",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "criterios_smart",
           "nivel": "opcional",
           "motivo": "Campo opcional no encontrado",
           "sugerencia": null
@@ -527,7 +624,7 @@
       "clase": "compromiso",
       "accion_compromiso": "Adoptar medidas de alivio financiero para la flota artesanal, comprendiendo la suspensión de las acciones de cobranza coactiva, la preservación de los fraccionamientos vigentes y la gestión ante FONDEPES de la suspensión temporal de los pagos de los créditos otorgados.",
       "titulo": "Medidas de alivio financiero para la flota artesanal",
-      "descripcion_inicial": "Compromiso asumido verbalmente por el Ministro de la Producción y el Viceministro de Pesca y Acuicultura.",
+      "descripcion_inicial": null,
       "fecha_inicio": "2026-08-15",
       "fecha_vencimiento": null,
       "tipo_compromiso": "Articulación y gestión",
@@ -548,10 +645,10 @@
       "atiende_brecha_genero": false,
       "asumido_ministro": true,
       "priorizado": false,
-      "clima_social_nota": "La carga financiera y sancionadora sobre la flota artesanal fue una de las problemáticas identificadas.",
-      "fuente_actualizacion": null,
-      "causa_raiz": "Acumulación de multas, cobranza coactiva y embargos de cuentas que limitan la capacidad operativa de la flota artesanal.",
-      "medida_preventiva": "Suspensión de cobranza coactiva, preservación de fraccionamientos y gestión de suspensión temporal de pagos de créditos ante FONDEPES.",
+      "clima_social_nota": null,
+      "fuente_actualizacion": "Relatoría - Reunión de diálogo con organizaciones de pescadores artesanales de la región Piura (2026-08-15)",
+      "causa_raiz": null,
+      "medida_preventiva": null,
       "resultados_intangibles": null,
       "evidencia_recepcion_social": null,
       "percepcion_actores_nota": null,
@@ -561,21 +658,29 @@
       "requerimiento_destinatario": null,
       "proxima_revision_recurrencia": null,
       "evidencia_cumplimiento_uri": null,
-      "criterios_smart": {
-        "especifico": "Adoptar medidas de alivio financiero para la flota artesanal.",
-        "medible": null,
-        "alcanzable": "Incluye suspensión de cobranza coactiva, preservación de fraccionamientos y gestión ante FONDEPES.",
-        "relevante": "Alivia la carga financiera de la flota artesanal.",
-        "temporal": null
-      },
+      "criterios_smart": null,
       "unidad_responsable_texto": "PRODUCE / FONDEPES",
       "caso_texto": null,
-      "reunion_texto": "Reunión de Diálogo con Organizaciones de Pescadores Artesanales de la Región Piura",
+      "reunion_texto": "Reunión de diálogo con organizaciones de pescadores artesanales de la región Piura",
       "mesa_texto": "Mesa de trabajo",
       "documento_fuente_texto": "15AGO2026 RELATORIA PIURA.pdf",
+      "origen": "tabla_compromisos",
+      "campos_inferidos": [
+        "nivel_gobierno",
+        "clasificacion_alcance",
+        "formal_verbal",
+        "madurez_probatoria",
+        "clima_social",
+        "respaldo_directivo",
+        "riesgo_recurrencia",
+        "expectativa_confianza",
+        "percepcion_actores",
+        "legitimidad_territorial",
+        "asumido_ministro"
+      ],
       "cita": "C4 Adoptar medidas de alivio financiero para la flota artesanal, comprendiendo la suspensión de las acciones de cobranza coactiva, la preservación de los fraccionamientos vigentes y la gestión ante FONDEPES de la suspensión temporal de los pagos de los créditos otorgados.",
       "confianza": "alta",
-      "notas": "Compromiso C4 de la tabla IV. Responsables: PRODUCE / FONDEPES.",
+      "notas": null,
       "faltantes": [
         {
           "campo": "caso_id",
@@ -596,7 +701,7 @@
           "sugerencia": null
         },
         {
-          "campo": "fuente_actualizacion",
+          "campo": "descripcion_inicial",
           "nivel": "recomendado",
           "motivo": "Campo recomendado no encontrado",
           "sugerencia": null
@@ -605,6 +710,24 @@
           "campo": "fecha_vencimiento",
           "nivel": "recomendado",
           "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "clima_social_nota",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "causa_raiz",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "medida_preventiva",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
           "sugerencia": null
         },
         {
@@ -657,6 +780,12 @@
         },
         {
           "campo": "evidencia_cumplimiento_uri",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "criterios_smart",
           "nivel": "opcional",
           "motivo": "Campo opcional no encontrado",
           "sugerencia": null
@@ -680,7 +809,7 @@
       "clase": "compromiso",
       "accion_compromiso": "Presentar a la Presidencia de la República, al Ministerio de Economía y Finanzas y al Ministerio de Energía y Minas, a más tardar a mediados de la semana siguiente, la propuesta de inclusión de la pesca artesanal en el beneficio sobre el combustible.",
       "titulo": "Propuesta de inclusión de la pesca artesanal en el beneficio sobre el combustible",
-      "descripcion_inicial": "Compromiso asumido verbalmente por el Ministro de la Producción y el Viceministro de Pesca y Acuicultura.",
+      "descripcion_inicial": null,
       "fecha_inicio": "2026-08-15",
       "fecha_vencimiento": null,
       "tipo_compromiso": "Articulación y gestión",
@@ -701,10 +830,10 @@
       "atiende_brecha_genero": false,
       "asumido_ministro": true,
       "priorizado": false,
-      "clima_social_nota": "La inclusión de la pesca artesanal en el subsidio del combustible fue una demanda reiterada.",
-      "fuente_actualizacion": null,
-      "causa_raiz": "Incremento del costo del combustible que afecta la rentabilidad de la faena artesanal.",
-      "medida_preventiva": "Presentación de propuesta de inclusión de la pesca artesanal en el beneficio sobre el combustible.",
+      "clima_social_nota": null,
+      "fuente_actualizacion": "Relatoría - Reunión de diálogo con organizaciones de pescadores artesanales de la región Piura (2026-08-15)",
+      "causa_raiz": null,
+      "medida_preventiva": null,
       "resultados_intangibles": null,
       "evidencia_recepcion_social": null,
       "percepcion_actores_nota": null,
@@ -714,21 +843,29 @@
       "requerimiento_destinatario": null,
       "proxima_revision_recurrencia": null,
       "evidencia_cumplimiento_uri": null,
-      "criterios_smart": {
-        "especifico": "Presentar la propuesta de inclusión de la pesca artesanal en el beneficio sobre el combustible.",
-        "medible": null,
-        "alcanzable": "Ante la Presidencia de la República, el MEF y el MINEM.",
-        "relevante": "Reduce el costo operativo de la faena artesanal.",
-        "temporal": "A más tardar a mediados de la semana siguiente."
-      },
+      "criterios_smart": null,
       "unidad_responsable_texto": "PRODUCE / DVPA",
       "caso_texto": null,
-      "reunion_texto": "Reunión de Diálogo con Organizaciones de Pescadores Artesanales de la Región Piura",
+      "reunion_texto": "Reunión de diálogo con organizaciones de pescadores artesanales de la región Piura",
       "mesa_texto": "Mesa de trabajo",
       "documento_fuente_texto": "15AGO2026 RELATORIA PIURA.pdf",
+      "origen": "tabla_compromisos",
+      "campos_inferidos": [
+        "nivel_gobierno",
+        "clasificacion_alcance",
+        "formal_verbal",
+        "madurez_probatoria",
+        "clima_social",
+        "respaldo_directivo",
+        "riesgo_recurrencia",
+        "expectativa_confianza",
+        "percepcion_actores",
+        "legitimidad_territorial",
+        "asumido_ministro"
+      ],
       "cita": "C5 Presentar a la Presidencia de la República, al Ministerio de Economía y Finanzas y al Ministerio de Energía y Minas, a más tardar a mediados de la semana siguiente, la propuesta de inclusión de la pesca artesanal en el beneficio sobre el combustible.",
       "confianza": "alta",
-      "notas": "Compromiso C5 de la tabla IV. Responsable: PRODUCE / DVPA.",
+      "notas": "Plazo único: mediados de la semana siguiente a la sesión (no cadencia).",
       "faltantes": [
         {
           "campo": "caso_id",
@@ -749,7 +886,7 @@
           "sugerencia": null
         },
         {
-          "campo": "fuente_actualizacion",
+          "campo": "descripcion_inicial",
           "nivel": "recomendado",
           "motivo": "Campo recomendado no encontrado",
           "sugerencia": null
@@ -758,6 +895,24 @@
           "campo": "fecha_vencimiento",
           "nivel": "recomendado",
           "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "clima_social_nota",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "causa_raiz",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "medida_preventiva",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
           "sugerencia": null
         },
         {
@@ -813,6 +968,12 @@
           "nivel": "opcional",
           "motivo": "Campo opcional no encontrado",
           "sugerencia": null
+        },
+        {
+          "campo": "criterios_smart",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
         }
       ],
       "solo_usuario": [
@@ -832,166 +993,848 @@
   ],
   "campos_no_parseados": [
     {
-      "texto": "El precio de desembarque descendió a un sol veinte, nivel que no cubre los costos de faena ni permite sostener el gasto familiar.",
-      "campo_sugerido": null,
-      "motivo": "Dato económico relevante sin campo específico en el esquema."
+      "texto": "a más tardar a mediados de la semana siguiente",
+      "campo_sugerido": "fecha_vencimiento",
+      "motivo": "Plazo relativo sin fecha exacta; no se puede convertir a AAAA-MM-DD sin deducir."
     },
     {
-      "texto": "El certificado se abona a razón de 3.84 soles por tonelada.",
-      "campo_sugerido": null,
-      "motivo": "Monto económico sin campo específico en el esquema."
+      "texto": "durante la semana siguiente a la sesión",
+      "campo_sugerido": "fecha_vencimiento",
+      "motivo": "Plazo relativo sin fecha exacta."
     },
     {
-      "texto": "El costo de una faena de cinco días asciende en promedio a 12 mil soles.",
+      "texto": "El precio de desembarque descendió a un sol veinte",
       "campo_sugerido": null,
-      "motivo": "Monto económico sin campo específico en el esquema."
+      "motivo": "Dato económico sin campo en el esquema."
     },
     {
-      "texto": "El precio del combustible fue señalado en 26 soles por galón.",
+      "texto": "el certificado se abona a razón de 3.84 soles por tonelada",
       "campo_sugerido": null,
-      "motivo": "Monto económico sin campo específico en el esquema."
+      "motivo": "Monto/tarifa sin campo en el esquema."
     },
     {
-      "texto": "El presupuesto municipal de 15 mil soles mensuales resulta insuficiente.",
+      "texto": "el precio del combustible, cuyo precio situó en 26 soles",
       "campo_sugerido": null,
-      "motivo": "Monto presupuestal sin campo específico en el esquema."
+      "motivo": "Dato económico sin campo en el esquema."
     },
     {
-      "texto": "Solicitó fiscalización sobre la ejecución del presupuesto de 2 millones de soles destinado al acondicionamiento de la embarcación científica.",
+      "texto": "presupuesto de 2 millones de soles destinado al acondicionamiento de la embarcación científica",
       "campo_sugerido": null,
-      "motivo": "Monto presupuestal sin campo específico en el esquema."
+      "motivo": "Monto sin campo en el esquema."
     },
     {
-      "texto": "La flota acumula más de tres meses de inactividad sobre un calendario efectivo de 240 días de trabajo.",
+      "texto": "presupuesto municipal de 15 mil soles mensuales",
       "campo_sugerido": null,
-      "motivo": "Dato de contexto sin campo específico en el esquema."
+      "motivo": "Monto sin campo en el esquema."
     },
     {
-      "texto": "El estudio vigente deja disponibles cerca de 25 mil toneladas, frente a las 58 mil que habitualmente se reservan para el periodo.",
+      "texto": "el costo de una faena de cinco días asciende en promedio a 12 mil soles",
       "campo_sugerido": null,
-      "motivo": "Dato de disponibilidad del recurso sin campo específico en el esquema."
+      "motivo": "Monto sin campo en el esquema."
     },
     {
-      "texto": "La flota que extrae el recurso pasó de 4,500 a cerca de 7,500 embarcaciones.",
+      "texto": "multas que alcanzan los 120 mil soles",
       "campo_sugerido": null,
-      "motivo": "Dato estadístico sin campo específico en el esquema."
+      "motivo": "Monto sin campo en el esquema."
     },
     {
-      "texto": "La serie de desembarques del recurso —340 mil toneladas en 2022, 480 mil en 2023, 180 mil en 2024 y 680 mil en 2025—.",
+      "texto": "la flota acumula más de tres meses de inactividad",
       "campo_sugerido": null,
-      "motivo": "Serie estadística sin campo específico en el esquema."
+      "motivo": "Dato de contexto sin campo en el esquema."
     },
     {
-      "texto": "El universo de embarcaciones pendientes de formalización asciende a entre 500 y 600.",
+      "texto": "la cuota del recurso pulpo se otorga con retraso sistemático y que a la fecha se acumulan diez meses sin asignación",
       "campo_sugerido": null,
-      "motivo": "Dato cuantitativo sin campo específico en el esquema."
+      "motivo": "Demanda no atendida sin campo en el esquema."
     },
     {
-      "texto": "De las más de 700 toneladas de cuota del periodo anterior solo 5 toneladas fueron registradas por fiscalización.",
+      "texto": "las gestiones iniciadas ante FONDEPES el 1 de junio para el financiamiento de gastos operativos acumulan dos meses sin resolución",
       "campo_sugerido": null,
-      "motivo": "Dato cuantitativo sin campo específico en el esquema."
+      "motivo": "Antecedente con fecha sin año; no mapeable."
     },
     {
-      "texto": "Las gestiones iniciadas ante FONDEPES el 1 de junio para el financiamiento de gastos operativos acumulan dos meses sin resolución.",
+      "texto": "la Operación Calamar Gigante con 30 embarcaciones aportadas por los armadores",
       "campo_sugerido": null,
-      "motivo": "Fecha y plazo sin campo específico en el esquema."
+      "motivo": "Propuesta operativa sin campo en el esquema."
     },
     {
-      "texto": "La resolución prevé la entrega del informe a los quince días calendario.",
+      "texto": "el estudio vigente deja disponibles cerca de 25 mil toneladas, frente a las 58 mil que habitualmente se reservan",
       "campo_sugerido": null,
-      "motivo": "Plazo normativo sin campo específico en el esquema."
+      "motivo": "Dato técnico sin campo en el esquema."
     },
     {
-      "texto": "El comunicado oficial del ENFEN emitido el día previo confirma el desarrollo del Fenómeno El Niño con proyección de intensidad comparable al evento de 1983.",
+      "texto": "la flota que extrae el recurso pasó de 4,500 a cerca de 7,500 embarcaciones",
       "campo_sugerido": null,
-      "motivo": "Dato de contexto climático sin campo específico en el esquema."
+      "motivo": "Dato estadístico sin campo en el esquema."
     },
     {
-      "texto": "Se han sostenido más de sesenta reuniones de este tipo desde enero sin que se traduzcan en resultados verificables.",
+      "texto": "la resolución prevé la entrega del informe a los quince días calendario",
       "campo_sugerido": null,
-      "motivo": "Dato de contexto sin campo específico en el esquema."
+      "motivo": "Plazo normativo sin campo en el esquema."
     },
     {
-      "texto": "La demanda de renuncia del Viceministro de Pesca y Acuicultura.",
+      "texto": "el anuncio del levantamiento de la veda del perico para el 1 de septiembre",
       "campo_sugerido": null,
-      "motivo": "Demanda no atendida sin campo específico en el esquema."
+      "motivo": "Fecha sin año; no mapeable."
     },
     {
-      "texto": "La demanda de habilitación inmediata de la salida a faena de la flota potera.",
+      "texto": "la audiencia realizada el 23 de marzo",
       "campo_sugerido": null,
-      "motivo": "Demanda no atendida sin campo específico en el esquema."
+      "motivo": "Fecha sin año; no mapeable."
     },
     {
-      "texto": "La demanda de establecimiento de un precio base o de referencia para el desembarque del calamar gigante.",
+      "texto": "la exigencia de renuncia del Viceministro de Pesca y Acuicultura",
       "campo_sugerido": null,
-      "motivo": "Demanda no atendida sin campo específico en el esquema."
+      "motivo": "Demanda no atendida sin campo en el esquema."
     },
     {
-      "texto": "La demanda de instalación de una mesa de trabajo ejecutiva con la Sociedad Nacional de Industrias, las empresas exportadoras y el Ministerio de Trabajo y Promoción del Empleo.",
+      "texto": "la realización de un estudio de mercado nacional e internacional como base para distribuir las cuotas de pesca",
       "campo_sugerido": null,
-      "motivo": "Demanda no atendida sin campo específico en el esquema."
+      "motivo": "Demanda no atendida sin campo en el esquema."
     },
     {
-      "texto": "La demanda de clasificación de las pesquerías y cierre de la flota potera.",
+      "texto": "la instalación de una mesa de diálogo ejecutiva con todos los actores",
       "campo_sugerido": null,
-      "motivo": "Demanda no atendida sin campo específico en el esquema."
+      "motivo": "Demanda no atendida sin campo en el esquema."
     },
     {
-      "texto": "La demanda de prescripción o reducción de las multas impuestas entre 2020 y 2024 y devolución de los artes de pesca decomisados.",
+      "texto": "la restitución de la autonomía institucional del Centro de Entrenamiento Pesquero de Paita y su desvinculación de FONDEPES",
       "campo_sugerido": null,
-      "motivo": "Demanda no atendida sin campo específico en el esquema."
+      "motivo": "Demanda no atendida sin campo en el esquema."
     },
     {
-      "texto": "La demanda de restitución de la autonomía institucional del Centro de Entrenamiento Pesquero de Paita y su desvinculación de FONDEPES.",
+      "texto": "la culminación del proceso de formalización de las embarcaciones no inscritas en el marco del D.L. N° 1392",
       "campo_sugerido": null,
-      "motivo": "Demanda no atendida sin campo específico en el esquema."
+      "motivo": "Demanda no atendida sin campo en el esquema."
     },
     {
-      "texto": "La demanda de otorgamiento oportuno de la cuota anual del recurso pulpo, pendiente por más de diez meses.",
+      "texto": "la prescripción o reducción de las multas impuestas entre 2020 y 2024",
       "campo_sugerido": null,
-      "motivo": "Demanda no atendida sin campo específico en el esquema."
+      "motivo": "Demanda no atendida sin campo en el esquema."
     },
     {
-      "texto": "La demanda de realización de un estudio de mercado nacional e internacional del calamar gigante.",
+      "texto": "la publicación de los resultados de las operaciones y prospecciones anteriores del calamar gigante",
       "campo_sugerido": null,
-      "motivo": "Demanda no atendida sin campo específico en el esquema."
+      "motivo": "Demanda no atendida sin campo en el esquema."
     },
     {
-      "texto": "La demanda de culminación del proceso de formalización de las embarcaciones no inscritas en el marco del D.L. N° 1392.",
+      "texto": "la habilitación inmediata de la salida a faena de la flota potera",
       "campo_sugerido": null,
-      "motivo": "Demanda no atendida sin campo específico en el esquema."
+      "motivo": "Demanda no atendida sin campo en el esquema."
     },
     {
-      "texto": "La demanda de publicación de los resultados de las operaciones y prospecciones anteriores del calamar gigante.",
+      "texto": "la clasificación de las pesquerías y de la flota artesanal por tipo de arte y recurso objetivo",
       "campo_sugerido": null,
-      "motivo": "Demanda no atendida sin campo específico en el esquema."
+      "motivo": "Demanda no atendida sin campo en el esquema."
+    },
+    {
+      "texto": "la implementación de control satelital o de tecnología equivalente de menor costo para la flota potera",
+      "campo_sugerido": null,
+      "motivo": "Demanda no atendida sin campo en el esquema."
+    },
+    {
+      "texto": "la elaboración de una ley específica de ordenamiento de la flota potera, análoga a la Ley N° 26920",
+      "campo_sugerido": null,
+      "motivo": "Demanda no atendida sin campo en el esquema."
+    },
+    {
+      "texto": "la ampliación de la relación de recursos de oportunidad al langostino y adelanto del levantamiento de la veda del perico",
+      "campo_sugerido": null,
+      "motivo": "Demanda no atendida sin campo en el esquema."
+    },
+    {
+      "texto": "la habilitación de la venta directa del armador a la planta de procesamiento, eliminando la intermediación de facturadores",
+      "campo_sugerido": null,
+      "motivo": "Demanda no atendida sin campo en el esquema."
+    },
+    {
+      "texto": "la orientación de los recursos de Procompite, Innóvate y programas afines a la construcción de plantas de procesamiento",
+      "campo_sugerido": null,
+      "motivo": "Demanda no atendida sin campo en el esquema."
+    },
+    {
+      "texto": "la aplicación de sanción a los administradores de desembarcaderos y muelles que reciban producto sin sustento de origen",
+      "campo_sugerido": null,
+      "motivo": "Demanda no atendida sin campo en el esquema."
+    },
+    {
+      "texto": "la fiscalización de la construcción de embarcaciones en corralones de la provincia de Paita",
+      "campo_sugerido": null,
+      "motivo": "Demanda no atendida sin campo en el esquema."
+    },
+    {
+      "texto": "la investigación de las presuntas irregularidades en la emisión de zarpes y en la documentación de embarcaciones",
+      "campo_sugerido": null,
+      "motivo": "Demanda no atendida sin campo en el esquema."
+    },
+    {
+      "texto": "la eliminación de barreras administrativas sobre armadores y pescadores: exigencia de secundaria completa para la titulación de patrones y motoristas, revisión de la Ley N° 1147 y demora en el cambio de titular de permisos ante la DIREPRO Piura",
+      "campo_sugerido": null,
+      "motivo": "Demanda no atendida sin campo en el esquema."
+    },
+    {
+      "texto": "la rehabilitación del desembarcadero pesquero artesanal de Paita y ampliación de la capacidad de atención de los desembarcaderos de la región",
+      "campo_sugerido": null,
+      "motivo": "Demanda no atendida sin campo en el esquema."
+    },
+    {
+      "texto": "la asignación de presupuesto a IMARPE para el monitoreo permanente de las pesquerías distintas a la anchoveta",
+      "campo_sugerido": null,
+      "motivo": "Demanda no atendida sin campo en el esquema."
+    },
+    {
+      "texto": "la inclusión de la pesca artesanal en el subsidio o la exoneración tributaria sobre el combustible",
+      "campo_sugerido": null,
+      "motivo": "Demanda no atendida sin campo en el esquema."
+    },
+    {
+      "texto": "la suspensión de las acciones de cobranza coactiva y de los embargos de cuentas",
+      "campo_sugerido": null,
+      "motivo": "Demanda no atendida sin campo en el esquema."
+    },
+    {
+      "texto": "la celeridad en el desembolso de los créditos gestionados ante FONDEPES y diferenciación de las líneas de crédito por tipo de actor",
+      "campo_sugerido": null,
+      "motivo": "Demanda no atendida sin campo en el esquema."
+    },
+    {
+      "texto": "el diseño de un mecanismo de apoyo estatal para pescadores no formalizados ante el Fenómeno El Niño",
+      "campo_sugerido": null,
+      "motivo": "Demanda no atendida sin campo en el esquema."
+    },
+    {
+      "texto": "la consulta previa a las organizaciones sociales de pesca artesanal antes de la emisión de resoluciones ministeriales",
+      "campo_sugerido": null,
+      "motivo": "Demanda no atendida sin campo en el esquema."
+    },
+    {
+      "texto": "el establecimiento de un precio base o de referencia para el desembarque del calamar gigante",
+      "campo_sugerido": null,
+      "motivo": "Demanda no atendida sin campo en el esquema."
+    },
+    {
+      "texto": "la identificación y sanción de las empresas receptoras que ejerzan posición de dominio en la fijación del precio en playa",
+      "campo_sugerido": null,
+      "motivo": "Demanda no atendida sin campo en el esquema."
+    },
+    {
+      "texto": "la sustitución del cronograma escalonado de salidas por topes diferenciados de captura por embarcación",
+      "campo_sugerido": null,
+      "motivo": "Demanda no atendida sin campo en el esquema."
+    },
+    {
+      "texto": "la ampliación excepcional de la cuota de captura del calamar gigante para el periodo agosto–diciembre",
+      "campo_sugerido": null,
+      "motivo": "Demanda no atendida sin campo en el esquema."
+    },
+    {
+      "texto": "la emisión de una norma excepcional de habilitación bajo el régimen especial temporal y revisión de las Resoluciones Ministeriales N° 266 y N° 269",
+      "campo_sugerido": null,
+      "motivo": "Demanda no atendida sin campo en el esquema."
+    },
+    {
+      "texto": "la habilitación del enlace de inscripción de embarcaciones para la Operación Calamar Gigante 5",
+      "campo_sugerido": null,
+      "motivo": "Demanda no atendida sin campo en el esquema."
+    },
+    {
+      "texto": "la realización de un censo y un subsidio de combustible dirigido a las embarcaciones formalizadas",
+      "campo_sugerido": null,
+      "motivo": "Demanda no atendida sin campo en el esquema."
+    },
+    {
+      "texto": "la entrega del informe correspondiente al volumen extraído en la temporada, con detalle de las embarcaciones participantes",
+      "campo_sugerido": null,
+      "motivo": "Demanda no atendida sin campo en el esquema."
+    },
+    {
+      "texto": "la revisión del Proyecto de Ley N° 5365-2022, referido a la infraestructura de desembarque",
+      "campo_sugerido": null,
+      "motivo": "Demanda no atendida sin campo en el esquema."
+    },
+    {
+      "texto": "la revisión de la condición de plenamente explotado del calamar gigante",
+      "campo_sugerido": null,
+      "motivo": "Demanda no atendida sin campo en el esquema."
+    },
+    {
+      "texto": "la revisión del régimen sancionador y la propuesta de un esquema gradual con llamada de atención previa y sanción progresiva ante la reincidencia",
+      "campo_sugerido": null,
+      "motivo": "Propuesta de la senadora sin campo en el esquema."
+    },
+    {
+      "texto": "la restitución de la autonomía del Centro de Entrenamiento Pesquero de Paita y su desvinculación de FONDEPES",
+      "campo_sugerido": null,
+      "motivo": "Solicitud de la senadora sin campo en el esquema."
+    },
+    {
+      "texto": "la reactivación del Centro de Entrenamiento Pesquero de Paita y su puesta al servicio de la comunidad pesquera de la región",
+      "campo_sugerido": null,
+      "motivo": "Reto de gestión planteado por el Ministro, sin plazo ni responsable formal."
+    },
+    {
+      "texto": "la incorporación del Ministerio de Trabajo y Promoción del Empleo en la mesa ejecutiva",
+      "campo_sugerido": null,
+      "motivo": "Demanda no atendida sin campo en el esquema."
+    },
+    {
+      "texto": "la participación de la Sociedad Nacional de Industrias y de la Cámara de Comercio en el espacio de diálogo",
+      "campo_sugerido": null,
+      "motivo": "Demanda no atendida sin campo en el esquema."
+    },
+    {
+      "texto": "la realización de una visita a Talara para constatar directamente la situación de la flota",
+      "campo_sugerido": null,
+      "motivo": "Invitación sin compromiso formal."
+    },
+    {
+      "texto": "la incorporación del conocimiento ecológico local de la flota artesanal como complemento del trabajo científico institucional",
+      "campo_sugerido": null,
+      "motivo": "Planteamiento de IMARPE sin compromiso formal."
+    },
+    {
+      "texto": "la incorporación de embarcaciones adicionales a la pesquería reduce la porción disponible por unidad e incrementa la presión sobre el recurso",
+      "campo_sugerido": null,
+      "motivo": "Afirmación del Viceministro sin campo en el esquema."
+    },
+    {
+      "texto": "la contraparte exigida al sector es la ausencia de pesca ilegal durante el periodo de crisis",
+      "campo_sugerido": null,
+      "motivo": "Condición planteada sin campo en el esquema."
+    },
+    {
+      "texto": "la Operación Calamar Gigante se sustenta en un criterio de solidaridad que beneficiaría a la flota del norte, centro y sur",
+      "campo_sugerido": null,
+      "motivo": "Afirmación del Viceministro sin campo en el esquema."
+    },
+    {
+      "texto": "la emisión permanente de medidas de apertura de pesquerías conforme al sustento científico",
+      "campo_sugerido": null,
+      "motivo": "Anuncio general sin plazo ni responsable formal."
+    },
+    {
+      "texto": "la evaluación y clasificación de las embarcaciones pesqueras artesanales como paso previo a un régimen de cuotas",
+      "campo_sugerido": null,
+      "motivo": "Demanda no atendida sin campo en el esquema."
+    },
+    {
+      "texto": "la revisión de la Ley N° 1147 y del texto único de procedimientos aplicable",
+      "campo_sugerido": null,
+      "motivo": "Demanda no atendida sin campo en el esquema."
+    },
+    {
+      "texto": "la restitución de la personería propia del Centro de Entrenamiento Pesquero de Paita",
+      "campo_sugerido": null,
+      "motivo": "Demanda no atendida sin campo en el esquema."
+    },
+    {
+      "texto": "la exigencia del certificado de secundaria completa para la titulación de patrones artesanales pese a que la norma ya no lo requiere",
+      "campo_sugerido": null,
+      "motivo": "Demanda no atendida sin campo en el esquema."
+    },
+    {
+      "texto": "la digitalización del certificado de procedencia",
+      "campo_sugerido": null,
+      "motivo": "Propuesta de armadores sin campo en el esquema."
+    },
+    {
+      "texto": "la atención del uso comercial de los permisos de arqueo 6.48 concentrados en pocos titulares y destinados al alquiler",
+      "campo_sugerido": null,
+      "motivo": "Demanda no atendida sin campo en el esquema."
+    },
+    {
+      "texto": "la implementación de control satelital para la flota que accede a la cuota",
+      "campo_sugerido": null,
+      "motivo": "Demanda no atendida sin campo en el esquema."
+    },
+    {
+      "texto": "la denuncia de recepción de producto sin sustento de origen en desembarcaderos administrados por el sector",
+      "campo_sugerido": null,
+      "motivo": "Denuncia sin campo en el esquema."
+    },
+    {
+      "texto": "la presentación de documentación sobre una embarcación habilitada el día previo con documentos presuntamente falsificados",
+      "campo_sugerido": null,
+      "motivo": "Denuncia sin campo en el esquema."
+    },
+    {
+      "texto": "la solicitud de investigación de la emisión del zarpe",
+      "campo_sugerido": null,
+      "motivo": "Demanda no atendida sin campo en el esquema."
+    },
+    {
+      "texto": "la solicitud de que la sanción alcance también a los administradores de muelles y desembarcaderos",
+      "campo_sugerido": null,
+      "motivo": "Demanda no atendida sin campo en el esquema."
+    },
+    {
+      "texto": "la solicitud de que los plazos de las vedas se apliquen sin prórrogas discrecionales",
+      "campo_sugerido": null,
+      "motivo": "Demanda no atendida sin campo en el esquema."
+    },
+    {
+      "texto": "la solicitud de precisión sobre el mecanismo de determinación de la cuota, fraccionada o global, para el periodo de agosto a diciembre",
+      "campo_sugerido": null,
+      "motivo": "Demanda no atendida sin campo en el esquema."
+    },
+    {
+      "texto": "la solicitud de que la Sociedad Nacional de Industrias y las empresas exportadoras evalúen los costos operativos de la cadena mediante un análisis económico previo a la determinación del precio",
+      "campo_sugerido": null,
+      "motivo": "Demanda no atendida sin campo en el esquema."
+    },
+    {
+      "texto": "la solicitud de retomar la iniciativa de prescripción de las multas impuestas entre 2020 y 2024",
+      "campo_sugerido": null,
+      "motivo": "Demanda no atendida sin campo en el esquema."
+    },
+    {
+      "texto": "la observación de que el cronograma escalonado de salidas previsto en el artículo 6 de la Resolución Ministerial N° 269 no sería aceptado por la masa pesquera",
+      "campo_sugerido": null,
+      "motivo": "Observación sin campo en el esquema."
+    },
+    {
+      "texto": "la denuncia ante INDECOPI por presunto abuso de posición de dominio de las empresas receptoras",
+      "campo_sugerido": null,
+      "motivo": "Denuncia sin campo en el esquema."
+    },
+    {
+      "texto": "la solicitud de igualdad de condiciones para la flota exclusivamente potera",
+      "campo_sugerido": null,
+      "motivo": "Demanda no atendida sin campo en el esquema."
+    },
+    {
+      "texto": "la observación de la emisión de la Resolución Ministerial N° 269 en la víspera de la reunión y la frecuencia de modificaciones normativas del sector",
+      "campo_sugerido": null,
+      "motivo": "Observación sin campo en el esquema."
+    },
+    {
+      "texto": "la solicitud de que las embarcaciones que participen en la operación exploratoria cuenten con motorista y patrón titulados y con tripulación debidamente identificada",
+      "campo_sugerido": null,
+      "motivo": "Demanda no atendida sin campo en el esquema."
+    },
+    {
+      "texto": "la solicitud de que FONDEPES diferencie sus líneas de crédito según se trate de armador, empresario pesquero, pescador o tripulante",
+      "campo_sugerido": null,
+      "motivo": "Demanda no atendida sin campo en el esquema."
+    },
+    {
+      "texto": "la solicitud de una norma que permita la venta directa del armador a la planta, eliminando la intermediación de facturadores",
+      "campo_sugerido": null,
+      "motivo": "Demanda no atendida sin campo en el esquema."
+    },
+    {
+      "texto": "la solicitud de que los recursos que la actividad transfiere al Gobierno Regional de Piura se destinen a la investigación pesquera regional",
+      "campo_sugerido": null,
+      "motivo": "Demanda no atendida sin campo en el esquema."
+    },
+    {
+      "texto": "la solicitud de una ley específica de identificación de la flota potera, en el modelo de la Ley N° 26920",
+      "campo_sugerido": null,
+      "motivo": "Demanda no atendida sin campo en el esquema."
+    },
+    {
+      "texto": "la solicitud de fortalecimiento de la vigilancia a cargo del sector y de la autoridad marítima",
+      "campo_sugerido": null,
+      "motivo": "Demanda no atendida sin campo en el esquema."
+    },
+    {
+      "texto": "la solicitud de precisión sobre las medidas concretas que el sector puede ofrecer respecto del precio",
+      "campo_sugerido": null,
+      "motivo": "Demanda no atendida sin campo en el esquema."
+    },
+    {
+      "texto": "la solicitud de la emisión de una norma excepcional que permita la salida bajo el régimen especial temporal",
+      "campo_sugerido": null,
+      "motivo": "Demanda no atendida sin campo en el esquema."
+    },
+    {
+      "texto": "la solicitud de la habilitación de la salida a faena",
+      "campo_sugerido": null,
+      "motivo": "Demanda no atendida sin campo en el esquema."
+    },
+    {
+      "texto": "la solicitud de la evaluación y clasificación de las embarcaciones pesqueras artesanales",
+      "campo_sugerido": null,
+      "motivo": "Demanda no atendida sin campo en el esquema."
+    },
+    {
+      "texto": "la solicitud de un compromiso institucional respecto del precio",
+      "campo_sugerido": null,
+      "motivo": "Demanda no atendida sin campo en el esquema."
+    },
+    {
+      "texto": "la solicitud de la inclusión de la pesca artesanal en el subsidio del combustible",
+      "campo_sugerido": null,
+      "motivo": "Demanda no atendida sin campo en el esquema."
+    },
+    {
+      "texto": "la solicitud de la elaboración de un plan de trabajo de preparación frente al Fenómeno El Niño",
+      "campo_sugerido": null,
+      "motivo": "Demanda no atendida sin campo en el esquema."
+    },
+    {
+      "texto": "la solicitud de la incorporación del langostino en la relación de recursos de oportunidad",
+      "campo_sugerido": null,
+      "motivo": "Demanda no atendida sin campo en el esquema."
+    },
+    {
+      "texto": "la solicitud a la DIREPRO Piura de agilizar los trámites de cambio de titular de permisos de pesca",
+      "campo_sugerido": null,
+      "motivo": "Demanda no atendida sin campo en el esquema."
+    },
+    {
+      "texto": "la solicitud de la devolución de los artes de pesca decomisados cuyas sanciones ya fueron canceladas",
+      "campo_sugerido": null,
+      "motivo": "Demanda no atendida sin campo en el esquema."
+    },
+    {
+      "texto": "la solicitud de la instalación de una mesa de diálogo ejecutiva con todos los actores, orientada al empadronamiento de las embarcaciones de 10 a 32.6 metros cúbicos",
+      "campo_sugerido": null,
+      "motivo": "Demanda no atendida sin campo en el esquema."
+    },
+    {
+      "texto": "la solicitud de la aplicación de sanción al armador, patrón y tripulación en casos de exceso sobre la cuota asignada",
+      "campo_sugerido": null,
+      "motivo": "Demanda no atendida sin campo en el esquema."
+    },
+    {
+      "texto": "la solicitud de la instalación previa de una mesa ejecutiva de trabajo con participación de las empresas de la Sociedad Nacional de Industrias para acordar un precio razonable",
+      "campo_sugerido": null,
+      "motivo": "Demanda no atendida sin campo en el esquema."
+    },
+    {
+      "texto": "la propuesta de topes diferenciados por embarcación —10 toneladas para la flota menor y 15 para la mayor— en lugar del esquema de dos salidas por mes",
+      "campo_sugerido": null,
+      "motivo": "Propuesta sin campo en el esquema."
+    },
+    {
+      "texto": "la consulta sobre el financiamiento de la salida de las 30 embarcaciones de la operación exploratoria y la retribución de sus tripulaciones",
+      "campo_sugerido": null,
+      "motivo": "Consulta sin campo en el esquema."
+    },
+    {
+      "texto": "la advertencia de que, de no obtenerse soluciones, la organización adoptaría medidas de fuerza",
+      "campo_sugerido": null,
+      "motivo": "Advertencia sin campo en el esquema."
+    },
+    {
+      "texto": "la observación de que el cronograma escalonado por capacidad de bodega perjudica a los titulares de embarcaciones de distinto rango",
+      "campo_sugerido": null,
+      "motivo": "Observación sin campo en el esquema."
+    },
+    {
+      "texto": "la solicitud de la verificación de los certificados de captura emitidos por las plantas y la sanción a los muelles que reciban producto sin sustento de origen",
+      "campo_sugerido": null,
+      "motivo": "Demanda no atendida sin campo en el esquema."
+    },
+    {
+      "texto": "la observación de que las empresas aplican dos precios diferenciados sobre un mismo desembarque",
+      "campo_sugerido": null,
+      "motivo": "Observación sin campo en el esquema."
+    },
+    {
+      "texto": "la solicitud del fortalecimiento de la idoneidad del personal de fiscalización y de la autoridad marítima en la zona",
+      "campo_sugerido": null,
+      "motivo": "Demanda no atendida sin campo en el esquema."
+    },
+    {
+      "texto": "la solicitud de una norma que permita la venta directa del armador a la planta",
+      "campo_sugerido": null,
+      "motivo": "Demanda no atendida sin campo en el esquema."
+    },
+    {
+      "texto": "la propuesta de que los recursos previstos para bonos se orienten a fortalecer la comercialización directa y la exportación por parte de las cooperativas",
+      "campo_sugerido": null,
+      "motivo": "Propuesta sin campo en el esquema."
+    },
+    {
+      "texto": "la presentación de la serie de desembarques del recurso —340 mil toneladas en 2022, 480 mil en 2023, 180 mil en 2024 y 680 mil en 2025",
+      "campo_sugerido": null,
+      "motivo": "Dato estadístico sin campo en el esquema."
+    },
+    {
+      "texto": "la incorporación a la pesquería de cerca de 400 embarcaciones anchoveteras y de flota merlucera con permisos de pesquerías cerradas",
+      "campo_sugerido": null,
+      "motivo": "Dato estadístico sin campo en el esquema."
+    },
+    {
+      "texto": "la solicitud de la habilitación del enlace de inscripción de embarcaciones para la Operación Calamar Gigante 5",
+      "campo_sugerido": null,
+      "motivo": "Demanda no atendida sin campo en el esquema."
+    },
+    {
+      "texto": "la observación de que en la Operación Calamar Gigante 4 no se aplicó la condición de participación por zona anunciada previamente",
+      "campo_sugerido": null,
+      "motivo": "Observación sin campo en el esquema."
+    },
+    {
+      "texto": "la precisión de que el universo de embarcaciones pendientes de formalización asciende a entre 500 y 600",
+      "campo_sugerido": null,
+      "motivo": "Dato estadístico sin campo en el esquema."
+    },
+    {
+      "texto": "la solicitud de culminar el proceso de formalización pendiente en el marco del D.L. N° 1392",
+      "campo_sugerido": null,
+      "motivo": "Demanda no atendida sin campo en el esquema."
+    },
+    {
+      "texto": "la advertencia de que, al no estar formalizadas, estas embarcaciones quedarían excluidas de las medidas de apoyo previstas frente al Fenómeno El Niño",
+      "campo_sugerido": null,
+      "motivo": "Advertencia sin campo en el esquema."
+    },
+    {
+      "texto": "la solicitud de un aumento excepcional de la cuota",
+      "campo_sugerido": null,
+      "motivo": "Demanda no atendida sin campo en el esquema."
+    },
+    {
+      "texto": "la solicitud de liberar a la flota de Talara del régimen de cuota aplicable a las embarcaciones de mayor capacidad de bodega",
+      "campo_sugerido": null,
+      "motivo": "Demanda no atendida sin campo en el esquema."
+    },
+    {
+      "texto": "la reiteración del planteamiento formulado en la reunión de Pisco sobre la declaración de emergencia de la pesca artesanal",
+      "campo_sugerido": null,
+      "motivo": "Antecedente sin campo en el esquema."
+    },
+    {
+      "texto": "la solicitud de que la operación exploratoria se ejecute en paralelo a la actividad extractiva, con aporte de muestras por cada embarcación",
+      "campo_sugerido": null,
+      "motivo": "Demanda no atendida sin campo en el esquema."
+    },
+    {
+      "texto": "la solicitud de la identificación y sanción de las empresas involucradas en la variación del precio del recurso según el horario de descarga",
+      "campo_sugerido": null,
+      "motivo": "Demanda no atendida sin campo en el esquema."
+    },
+    {
+      "texto": "la solicitud de un mecanismo de exoneración o subsidio del combustible para la pesca artesanal",
+      "campo_sugerido": null,
+      "motivo": "Demanda no atendida sin campo en el esquema."
+    },
+    {
+      "texto": "la información de que la cuota del recurso pulpo se otorga con retraso sistemático y que a la fecha se acumulan diez meses sin asignación",
+      "campo_sugerido": null,
+      "motivo": "Demanda no atendida sin campo en el esquema."
+    },
+    {
+      "texto": "la observación de que la evaluación se realiza en un único punto —Isla Lobos de Afuera— como base para una cuota anual",
+      "campo_sugerido": null,
+      "motivo": "Observación sin campo en el esquema."
+    },
+    {
+      "texto": "la precisión de que de las más de 700 toneladas de cuota del periodo anterior solo 5 toneladas fueron registradas por fiscalización",
+      "campo_sugerido": null,
+      "motivo": "Dato estadístico sin campo en el esquema."
+    },
+    {
+      "texto": "la solicitud de fortalecer la cobertura de fiscalización en el DPA de Yacila y en la provincia de Sechura",
+      "campo_sugerido": null,
+      "motivo": "Demanda no atendida sin campo en el esquema."
+    },
+    {
+      "texto": "la solicitud de la revisión de los permisos otorgados en la región",
+      "campo_sugerido": null,
+      "motivo": "Demanda no atendida sin campo en el esquema."
+    },
+    {
+      "texto": "la solicitud del adelanto del levantamiento de la veda del perico",
+      "campo_sugerido": null,
+      "motivo": "Demanda no atendida sin campo en el esquema."
+    },
+    {
+      "texto": "la solicitud de la entrega del informe correspondiente al volumen extraído en la temporada, con detalle de las embarcaciones participantes",
+      "campo_sugerido": null,
+      "motivo": "Demanda no atendida sin campo en el esquema."
+    },
+    {
+      "texto": "la propuesta de adelantar la Operación Calamar Gigante al término de la reunión",
+      "campo_sugerido": null,
+      "motivo": "Propuesta sin campo en el esquema."
+    },
+    {
+      "texto": "la propuesta de una semana de investigación seguida de prospección con la flota completa, organizada en dos grupos por capacidad de bodega",
+      "campo_sugerido": null,
+      "motivo": "Propuesta sin campo en el esquema."
+    },
+    {
+      "texto": "la solicitud de una ley específica de identificación de la flota potera, en el modelo de la Ley N° 26920",
+      "campo_sugerido": null,
+      "motivo": "Demanda no atendida sin campo en el esquema."
+    },
+    {
+      "texto": "la observación de que el aporte de muestras realizado por la flota en la oportunidad anterior no tuvo el resultado esperado",
+      "campo_sugerido": null,
+      "motivo": "Observación sin campo en el esquema."
+    },
+    {
+      "texto": "la solicitud del fortalecimiento de la vigilancia a cargo del sector y de la autoridad marítima",
+      "campo_sugerido": null,
+      "motivo": "Demanda no atendida sin campo en el esquema."
+    },
+    {
+      "texto": "la observación de que el orden escalonado de salidas no garantiza que las embarcaciones de menor capacidad accedan al mismo precio",
+      "campo_sugerido": null,
+      "motivo": "Observación sin campo en el esquema."
+    },
+    {
+      "texto": "la precisión de que la distribución de 25 mil toneladas entre cerca de 2,000 embarcaciones arroja un promedio de 12.5 toneladas por unidad",
+      "campo_sugerido": null,
+      "motivo": "Dato estadístico sin campo en el esquema."
+    },
+    {
+      "texto": "la precisión de que la flota acumula más de tres meses de inactividad sobre un calendario efectivo de 240 días de trabajo",
+      "campo_sugerido": null,
+      "motivo": "Dato estadístico sin campo en el esquema."
+    },
+    {
+      "texto": "la lectura del artículo 2 de la resolución ministerial referida al ámbito de aplicación del régimen especial temporal",
+      "campo_sugerido": null,
+      "motivo": "Referencia normativa sin campo en el esquema."
+    },
+    {
+      "texto": "la información de que las gestiones iniciadas ante FONDEPES el 1 de junio para el financiamiento de gastos operativos acumulan dos meses sin resolución",
+      "campo_sugerido": null,
+      "motivo": "Antecedente con fecha sin año; no mapeable."
+    },
+    {
+      "texto": "la observación de que la dependencia del financiamiento de gastos operativos por parte de comerciantes condiciona a la baja el precio de venta",
+      "campo_sugerido": null,
+      "motivo": "Observación sin campo en el esquema."
+    },
+    {
+      "texto": "la observación de que la paralización responde al agotamiento del límite de captura y no a un sustento biológico de desove o escasez",
+      "campo_sugerido": null,
+      "motivo": "Observación sin campo en el esquema."
+    },
+    {
+      "texto": "la solicitud de la evaluación y clasificación de las embarcaciones pesqueras artesanales como paso previo a un régimen de cuotas",
+      "campo_sugerido": null,
+      "motivo": "Demanda no atendida sin campo en el esquema."
+    },
+    {
+      "texto": "la solicitud de la revisión de la Ley N° 1147 y del texto único de procedimientos aplicable",
+      "campo_sugerido": null,
+      "motivo": "Demanda no atendida sin campo en el esquema."
+    },
+    {
+      "texto": "la solicitud de la restitución de la personería propia del Centro de Entrenamiento Pesquero de Paita",
+      "campo_sugerido": null,
+      "motivo": "Demanda no atendida sin campo en el esquema."
+    },
+    {
+      "texto": "la observación de que se continúa exigiendo el certificado de secundaria completa para la titulación de patrones artesanales pese a que la norma ya no lo requiere",
+      "campo_sugerido": null,
+      "motivo": "Demanda no atendida sin campo en el esquema."
+    },
+    {
+      "texto": "la precisión de que el costo de una faena de cinco días asciende en promedio a 12 mil soles",
+      "campo_sugerido": null,
+      "motivo": "Dato económico sin campo en el esquema."
+    },
+    {
+      "texto": "la solicitud de un compromiso institucional respecto del precio",
+      "campo_sugerido": null,
+      "motivo": "Demanda no atendida sin campo en el esquema."
+    },
+    {
+      "texto": "la observación de que la extracción intensiva por parte del propio sector contribuyó al agotamiento de la cuota a mitad de año",
+      "campo_sugerido": null,
+      "motivo": "Observación sin campo en el esquema."
+    },
+    {
+      "texto": "la precisión de que la autorización de la operación exploratoria opera como apertura de la pesquería: iniciada la operación, a los cuatro días la flota podría salir sobre la base de una nueva cuota",
+      "campo_sugerido": null,
+      "motivo": "Afirmación del Ministro sin campo en el esquema."
+    },
+    {
+      "texto": "la solicitud a las organizaciones de concretar de inmediato la inscripción de embarcaciones para iniciar la operación",
+      "campo_sugerido": null,
+      "motivo": "Solicitud del Ministro sin campo en el esquema."
+    },
+    {
+      "texto": "la afirmación de que no se tolerará ninguna actuación irregular de autoridades del sector ni de otras entidades",
+      "campo_sugerido": null,
+      "motivo": "Afirmación del Ministro sin campo en el esquema."
+    },
+    {
+      "texto": "la afirmación de que el Estado no puede fijar por resolución el precio del recurso",
+      "campo_sugerido": null,
+      "motivo": "Afirmación del Ministro sin campo en el esquema."
+    },
+    {
+      "texto": "la afirmación de que la formalización debe cerrarse y avanzar hacia esquemas de trabajo asociativo",
+      "campo_sugerido": null,
+      "motivo": "Afirmación del Ministro sin campo en el esquema."
+    },
+    {
+      "texto": "la afirmación de que FONDEPES revisará el tratamiento de créditos y multas en la coyuntura, sin que ello constituya amnistía",
+      "campo_sugerido": null,
+      "motivo": "Anuncio sin plazo ni responsable formal."
+    },
+    {
+      "texto": "la afirmación de que la mejora del precio requiere respeto a la información científica, predictibilidad de las cuotas, identificación de la flota, cadena de frío y cumplimiento de la trazabilidad",
+      "campo_sugerido": null,
+      "motivo": "Afirmación del Viceministro sin campo en el esquema."
+    },
+    {
+      "texto": "la afirmación de que la congestión en el desembarque deteriora la calidad del producto y debilita la capacidad de negociación del armador",
+      "campo_sugerido": null,
+      "motivo": "Afirmación del Viceministro sin campo en el esquema."
+    },
+    {
+      "texto": "la afirmación de que se emitirán de manera permanente medidas de apertura de pesquerías conforme al sustento científico",
+      "campo_sugerido": null,
+      "motivo": "Anuncio general sin plazo ni responsable formal."
+    },
+    {
+      "texto": "la afirmación de que la contraparte exigida al sector es la ausencia de pesca ilegal durante el periodo de crisis",
+      "campo_sugerido": null,
+      "motivo": "Condición planteada sin campo en el esquema."
+    },
+    {
+      "texto": "la afirmación de que la Operación Calamar Gigante se sustenta en un criterio de solidaridad que beneficiaría a la flota del norte, centro y sur",
+      "campo_sugerido": null,
+      "motivo": "Afirmación del Viceministro sin campo en el esquema."
+    },
+    {
+      "texto": "la recomendación de aclaración y difusión accesible de las reglas vigentes",
+      "campo_sugerido": null,
+      "motivo": "Recomendación de la sección analítica, no compromiso."
+    },
+    {
+      "texto": "la recomendación de registro diferenciado de los actores en los espacios de diálogo",
+      "campo_sugerido": null,
+      "motivo": "Recomendación de la sección analítica, no compromiso."
     }
   ],
   "advertencias": [
-    "El documento contiene 33 demandas registradas en la sección analítica que no constituyen compromisos formales; se registraron como campos no parseados.",
-    "Los compromisos C1 a C5 fueron asumidos verbalmente durante la reunión y no tienen fechas de inicio ni de vencimiento explícitas, salvo el C2 y C5 que mencionan 'la semana siguiente' sin fecha exacta.",
-    "No se identificaron compromisos adicionales en la narrativa que cumplan con los criterios de extracción; las demás menciones son demandas o propuestas de los participantes."
+    "El documento contiene 33 demandas registradas en la sección analítica; la mayoría no se tradujo en compromisos formales y se listan en campos_no_parseados.",
+    "Los plazos 'semana siguiente' y 'mediados de la semana siguiente' son relativos y no se convirtieron a fecha_vencimiento para no deducir fechas.",
+    "Los compromisos C1–C5 provienen de la tabla IV. COMPROMISOS y se repiten en la sección VI.2; se registraron una sola vez.",
+    "No se extrajeron como compromisos las recomendaciones de la sección VIII por no estar redactadas como acción a cargo de un área con verbo de compromiso.",
+    "El documento no asigna cadencias periódicas (mensual/días) a los compromisos; por ello cadencia_meses y cadencia_dias quedan en null."
   ],
   "errores_validacion": [],
   "meta": {
     "modelo": "deepseek/deepseek-v4.1-flash-1214",
     "provider": "PrimaLabs",
     "usage": {
-      "prompt_tokens": 20235,
-      "completion_tokens": 7358,
-      "total_tokens": 27593,
-      "cost": 0.00146804,
+      "prompt_tokens": 20564,
+      "completion_tokens": 13226,
+      "total_tokens": 33790,
+      "cost": 0.002354892,
       "is_byok": false,
       "prompt_tokens_details": {
-        "cached_tokens": 20224,
+        "cached_tokens": 20480,
         "cache_write_tokens": 0,
         "audio_tokens": 0,
         "video_tokens": 0
       },
       "cost_details": {
-        "upstream_inference_cost": 0.00146804,
-        "upstream_inference_prompt_cost": 0.00036434,
-        "upstream_inference_completions_cost": 0.0011037
+        "upstream_inference_cost": 0.002354892,
+        "upstream_inference_prompt_cost": 0.000370992,
+        "upstream_inference_completions_cost": 0.0019839
       },
       "completion_tokens_details": {
         "reasoning_tokens": 0,
@@ -999,7 +1842,7 @@
         "audio_tokens": 0
       }
     },
-    "id": "gen-1798685518-tc9PoxdXinKnw0gMSOPV"
+    "id": "gen-1798686126-MfzyAoPUUQlPPXgxWYqe"
   },
   "campos_solo_usuario": [
     "unidad_responsable_id",
@@ -1029,5 +1872,5 @@
     "ia_extraccion_id",
     "ia_campos_aprobados"
   ],
-  "generado_en": "2026-12-30T21:52:23"
+  "generado_en": "2026-12-30T22:02:53"
 }

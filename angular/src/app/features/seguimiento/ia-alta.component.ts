@@ -9,6 +9,8 @@ import {
 } from '@angular/core';
 
 import { aErrorApi } from '../../core/http/errores';
+import { CamposFaltantesComponent } from './campos-faltantes.component';
+import { CamposNoParseadosComponent } from './campos-no-parseados.component';
 import { DiffViewComponent } from './diff-view.component';
 import {
   claseDe,
@@ -45,7 +47,7 @@ export type CamposIaAlta = {
  */
 @Component({
   selector: 'app-ia-alta',
-  imports: [DiffViewComponent],
+  imports: [DiffViewComponent, CamposFaltantesComponent, CamposNoParseadosComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="ia-alta" aria-label="Extracción asistida por IA para el alta">
@@ -168,7 +170,15 @@ export type CamposIaAlta = {
         <div class="ia-propuesta">
           <div class="ia-propuesta-cabecera">
             <h5>Propuestas ({{ propuestasVisibles().length }})</h5>
-            <span class="ia-modelo">{{ actual.modelo || 'determinista' }}</span>
+            <span class="ia-modelo">
+              {{ actual.modelo || 'determinista' }}
+              @if (actual.origen) {
+                · origen: {{ actual.origen }}
+              }
+              @if (actual.confianza) {
+                · confianza: {{ actual.confianza }}
+              }
+            </span>
           </div>
 
           @for (campo of propuestasVisibles(); track campo.campo) {
@@ -208,6 +218,17 @@ export type CamposIaAlta = {
               />
             </article>
           }
+
+          <app-campos-faltantes
+            [faltantes]="actual.faltantes"
+            [camposInferidos]="actual.camposInferidos"
+          />
+          <app-campos-no-parseados
+            [campos]="actual.camposNoParseados"
+            [advertencias]="actual.advertencias"
+            (usarComoNota)="notaAgregada.emit($event)"
+            (mapearCampo)="campoMapeado.emit($event)"
+          />
 
           <div class="ia-aplicar">
             <div class="ia-acciones">
@@ -438,6 +459,8 @@ export class IaAltaComponent {
   readonly camposPermitidos = input<readonly string[] | null>(null);
 
   readonly aplicado = output<CamposIaAlta>();
+  readonly notaAgregada = output<string>();
+  readonly campoMapeado = output<{ campo: string; texto: string }>();
 
   readonly fuentes = signal<readonly FuenteIa[]>([]);
   readonly documentoId = signal('');

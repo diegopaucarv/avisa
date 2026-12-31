@@ -1193,6 +1193,7 @@ function valoresDescripcion(
     @if (altaAbierta()) {
       <app-alta-seguimiento
         clase="accion_sensible"
+        [borradorIa]="borradorIa()"
         (cerrado)="altaAbierta.set(false)"
         (creado)="alCrear()"
       />
@@ -1579,6 +1580,10 @@ export class AccionesSensiblesPage {
     this.ruta?.queryParamMap.pipe(map((params) => params.get('registrar'))) ?? of(null),
     { initialValue: null },
   );
+  private readonly extraccionSolicitada = toSignal(
+    this.ruta?.queryParamMap.pipe(map((params) => params.get('extraccion'))) ?? of(null),
+    { initialValue: null },
+  );
 
   readonly clase: ClaseCompromiso = 'accion_sensible';
   readonly etiquetaDemanda = etiquetaDemandaVinculada;
@@ -1646,6 +1651,10 @@ export class AccionesSensiblesPage {
   /** Fila expandida en la lista (una a la vez) para ver sus hitos. */
   readonly expandidaId = signal<string | null>(null);
   readonly altaAbierta = signal(false);
+  readonly borradorIa = signal<{
+    extraccionId: string;
+    compromiso: Record<string, unknown>;
+  } | null>(null);
   readonly hitoIaId = signal<string | null>(null);
   readonly iaAbierto = signal(false);
   readonly escalamientoAbierto = signal(false);
@@ -1901,10 +1910,21 @@ export class AccionesSensiblesPage {
     effect(() => {
       if (this.registroSolicitado() !== 'accion-sensible') return;
       if (this.puedeEscribir()) this.altaAbierta.set(true);
+      const extraccion = this.extraccionSolicitada();
+      if (extraccion) {
+        void this.servicio.obtenerExtraccionPdf(extraccion).then((propuesta) => {
+          if (propuesta) {
+            this.borradorIa.set({
+              extraccionId: propuesta.extraccionId,
+              compromiso: propuesta.compromiso,
+            });
+          }
+        });
+      }
       if (!this.ruta) return;
       void this.router.navigate([], {
         relativeTo: this.ruta,
-        queryParams: { registrar: null },
+        queryParams: { registrar: null, extraccion: null },
         queryParamsHandling: 'merge',
         replaceUrl: true,
       });

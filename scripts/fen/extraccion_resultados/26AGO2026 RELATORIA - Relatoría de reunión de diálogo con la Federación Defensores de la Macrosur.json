@@ -9,31 +9,31 @@
     "lugar": "distrito de Mollendo, Provincia de Islay, Arequipa",
     "organizaciones_mencionadas": [
       "Federación Defensores de la Macrosur",
-      "Ministerio de la Producción (PRODUCE)",
-      "IMARPE",
-      "FONDEPES",
-      "MINAM",
-      "MINEM",
-      "MEF",
-      "Ministerio de Trabajo",
       "Federación de Pescadores Artesanales de la Macrosur",
       "Asociación de Pescadores Artesanales Pinteros de Puerto de Morro Sama",
       "Asociación de embarcaciones de motor fuera de borda (Ilo)",
       "APERPAR",
       "Asociación Almirante Miguel Grau de Morro Sama",
       "Federación de Pescadores Artesanales Embarcados y No Embarcados Región Tacna",
-      "APARMACEI del Puerto de Quilca",
+      "Asociación APARMACEI del Puerto de Quilca",
       "Asociación de Pescadores Artesanales Buzos Civiles de Puerto Bravo, Morro Sama",
       "Asociación del Puerto de Lomas",
       "Asociación de Buzos y Tripulantes de Islay",
-      "ASARMAT",
+      "Asociación ASARMAT",
       "Asociación La Perla / FECOMAR",
       "PRIMA de Pescadoras Artesanales Extractores de Mariscos de Puerto de Lomas",
       "Asociación de Organizaciones Nacionales de Morro Sama y Vila Vila",
-      "Asociación camaroneras del río Tambo",
+      "Federación de Pescadores de la Región Tacna",
       "FIUPAP",
+      "FONDEPES",
+      "IMARPE",
+      "MINAM",
+      "MINEM",
+      "MEF",
+      "SUNAT",
       "SBS",
-      "SUNAT"
+      "Ministerio de Trabajo",
+      "gobierno regional de Arequipa"
     ],
     "autoridades_mencionadas": [
       "Juan Carlos Requejo (Ministro de la Producción)",
@@ -42,25 +42,26 @@
       "Guillermo Fustamante (Director General DGSFS-PA)",
       "Edith Bautista (Directora OAIPCS)",
       "Edgar Jiménez Caipa (Presidente de la Federación de la Macrosur)",
-      "Marcos Belisario Luque (Representante de las asociaciones camaroneras del río Tambo)",
+      "Marcos Belisario Luque (representante de asociaciones camaroneras del río Tambo)",
       "Marcela Montoya (Presidenta de Pescadores Artesanales Pinteros de Puerto de Morro Sama)",
-      "Antonio Enrique Torres Álvarez (Representante de la asociación de embarcaciones de motor fuera de borda, Ilo)",
+      "Antonio Enrique Torres Álvarez (representante de embarcaciones de motor fuera de borda, Ilo)",
       "Juan Miguel Cervantes Nolasco (Coordinador macrorregional de la Macrosur / Presidente de APERPAR)",
-      "José Antonio Díaz (Representante de la pesca selectiva, Tacna)",
+      "José Antonio Díaz (representante de la pesca selectiva, Tacna)",
       "Elvis Manuel Tapia Escalante (Presidente de la Asociación Almirante Miguel Grau de Morro Sama)",
       "Juan Moina Lerma (Presidente de la Federación de Pescadores Artesanales Embarcados y No Embarcados Región Tacna)",
       "Edwin Villajuán (Asociación APARMACEI del Puerto de Quilca)",
       "Milward Rodríguez (Secretario de Organización de la Macrosur)",
-      "Hunter Arias Linares (Directivo de la Asociación de Pescadores Artesanales Buzos Civiles de Puerto Bravo, Morro Sama)",
+      "Hunter Arias Linares (directivo de la Asociación de Pescadores Artesanales Buzos Civiles de Puerto Bravo, Morro Sama)",
       "Ana Robles (Presidenta de asociación del Puerto de Lomas)",
       "Edwin Aguilar (Asociación de Buzos y Tripulantes de Islay)",
-      "Cecilio Zea Calapuja (Representante de la Asociación ASARMAT)",
-      "Daniel Géldrez (Dirigente de la Asociación La Perla / FECOMAR)",
-      "Jaime Daniel Castillo Neira (Representante del PRIMA de Pescadoras Artesanales Extractores de Mariscos de Puerto de Lomas)",
+      "Cecilio Zea Calapuja (representante de ASARMAT)",
+      "Daniel Géldrez (dirigente de la Asociación La Perla / FECOMAR)",
+      "Jaime Daniel Castillo Neira (representante del PRIMA de Pescadoras Artesanales Extractores de Mariscos de Puerto de Lomas)",
       "Carlos Quispe Fraquita (Presidente de la Asociación de Organizaciones Nacionales de Morro Sama y Vila Vila)",
-      "José Antonio León Loza (Representante del DPA de Morro Sama)",
+      "José Antonio León Loza (representante del DPA de Morro Sama)",
       "Ana Doris (Presidenta de asociación, FECOMAR)",
-      "Luis Hernando Miranda Corbacho (Pescador cortinero de la región Tacna)"
+      "Luis Hernando Miranda Corbacho (pescador cortinero de la región Tacna)",
+      "Jesús Eloy Barrientos (Viceministro de Pesca y Acuicultura)"
     ]
   },
   "compromisos": [
@@ -68,7 +69,7 @@
       "clase": "compromiso",
       "accion_compromiso": "Trabajar en la fórmula de la cuota diferenciada para la flota artesanal del sur, como mecanismo de ordenamiento pesquero orientado a superar la carrera olímpica y avanzar hacia cuotas individuales.",
       "titulo": "Cuota diferenciada para la flota artesanal del sur",
-      "descripcion_inicial": "Compromiso asumido verbalmente durante la reunión de diálogo con la Federación Defensores de la Macrosur.",
+      "descripcion_inicial": null,
       "fecha_inicio": "2026-08-26",
       "fecha_vencimiento": null,
       "tipo_compromiso": "Regulación y normativa",
@@ -89,9 +90,9 @@
       "atiende_brecha_genero": false,
       "asumido_ministro": true,
       "priorizado": false,
-      "clima_social_nota": "El sector expresó malestar por la demora en respuestas y advirtió posibles medidas de fuerza si no hay decisión sobre la cuota diferenciada.",
-      "fuente_actualizacion": null,
-      "causa_raiz": "Carrera olímpica y distribución no diferenciada de cuotas entre flotas del norte y del sur.",
+      "clima_social_nota": null,
+      "fuente_actualizacion": "Relatoría de reunión de diálogo con la Federación Defensores de la Macrosur (2026-08-26)",
+      "causa_raiz": null,
       "medida_preventiva": null,
       "resultados_intangibles": null,
       "evidencia_recepcion_social": null,
@@ -108,6 +109,20 @@
       "reunion_texto": "Reunión de diálogo con la Federación Defensores de la Macrosur",
       "mesa_texto": "Mesa de trabajo",
       "documento_fuente_texto": "Relatoría de reunión de diálogo con la Federación Defensores de la Macrosur",
+      "origen": "tabla_compromisos",
+      "campos_inferidos": [
+        "nivel_gobierno",
+        "clasificacion_alcance",
+        "formal_verbal",
+        "madurez_probatoria",
+        "clima_social",
+        "respaldo_directivo",
+        "riesgo_recurrencia",
+        "expectativa_confianza",
+        "percepcion_actores",
+        "legitimidad_territorial",
+        "asumido_ministro"
+      ],
       "cita": "C1 Trabajar en la fórmula de la cuota diferenciada para la flota artesanal del sur, como mecanismo de ordenamiento pesquero orientado a superar la carrera olímpica y avanzar hacia cuotas individuales.",
       "confianza": "alta",
       "notas": null,
@@ -131,7 +146,7 @@
           "sugerencia": null
         },
         {
-          "campo": "fuente_actualizacion",
+          "campo": "descripcion_inicial",
           "nivel": "recomendado",
           "motivo": "Campo recomendado no encontrado",
           "sugerencia": null
@@ -140,6 +155,18 @@
           "campo": "fecha_vencimiento",
           "nivel": "recomendado",
           "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "clima_social_nota",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "causa_raiz",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
           "sugerencia": null
         },
         {
@@ -227,7 +254,7 @@
       "clase": "compromiso",
       "accion_compromiso": "Evaluar y definir con el equipo técnico el complemento reglamentario pendiente de la Ley N° 31749 —incluida la separación entre la flota artesanal y las flotas cuasi industriales—, informando oportunamente cualquier impedimento legal para su implementación.",
       "titulo": "Complemento reglamentario de la Ley N° 31749",
-      "descripcion_inicial": "Compromiso asumido verbalmente durante la reunión de diálogo con la Federación Defensores de la Macrosur.",
+      "descripcion_inicial": null,
       "fecha_inicio": "2026-08-26",
       "fecha_vencimiento": null,
       "tipo_compromiso": "Regulación y normativa",
@@ -248,9 +275,9 @@
       "atiende_brecha_genero": false,
       "asumido_ministro": true,
       "priorizado": false,
-      "clima_social_nota": "Los dirigentes recordaron que la Ley N° 31749 lleva tres años sin reglamentarse y atribuyeron la demora a presiones de distintas pesquerías.",
-      "fuente_actualizacion": null,
-      "causa_raiz": "Reglamentación pendiente de la Ley N° 31749 y falta de separación efectiva entre flota artesanal y cuasi industrial.",
+      "clima_social_nota": null,
+      "fuente_actualizacion": "Relatoría de reunión de diálogo con la Federación Defensores de la Macrosur (2026-08-26)",
+      "causa_raiz": null,
       "medida_preventiva": null,
       "resultados_intangibles": null,
       "evidencia_recepcion_social": null,
@@ -267,6 +294,20 @@
       "reunion_texto": "Reunión de diálogo con la Federación Defensores de la Macrosur",
       "mesa_texto": "Mesa de trabajo",
       "documento_fuente_texto": "Relatoría de reunión de diálogo con la Federación Defensores de la Macrosur",
+      "origen": "tabla_compromisos",
+      "campos_inferidos": [
+        "nivel_gobierno",
+        "clasificacion_alcance",
+        "formal_verbal",
+        "madurez_probatoria",
+        "clima_social",
+        "respaldo_directivo",
+        "riesgo_recurrencia",
+        "expectativa_confianza",
+        "percepcion_actores",
+        "legitimidad_territorial",
+        "asumido_ministro"
+      ],
       "cita": "C2 Evaluar y definir con el equipo técnico el complemento reglamentario pendiente de la Ley N° 31749 —incluida la separación entre la flota artesanal y las flotas cuasi industriales—, informando oportunamente cualquier impedimento legal para su implementación.",
       "confianza": "alta",
       "notas": null,
@@ -290,7 +331,7 @@
           "sugerencia": null
         },
         {
-          "campo": "fuente_actualizacion",
+          "campo": "descripcion_inicial",
           "nivel": "recomendado",
           "motivo": "Campo recomendado no encontrado",
           "sugerencia": null
@@ -299,6 +340,18 @@
           "campo": "fecha_vencimiento",
           "nivel": "recomendado",
           "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "clima_social_nota",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "causa_raiz",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
           "sugerencia": null
         },
         {
@@ -385,8 +438,8 @@
     {
       "clase": "compromiso",
       "accion_compromiso": "Gestionar las partidas de inversión para la mejora y modernización de los desembarcaderos pesqueros artesanales (DPA).",
-      "titulo": "Partidas de inversión para la mejora y modernización de los DPA",
-      "descripcion_inicial": "Compromiso asumido verbalmente durante la reunión de diálogo con la Federación Defensores de la Macrosur.",
+      "titulo": "Partidas de inversión para DPA",
+      "descripcion_inicial": null,
       "fecha_inicio": "2026-08-26",
       "fecha_vencimiento": null,
       "tipo_compromiso": "Proyectos e intervenciones",
@@ -407,9 +460,9 @@
       "atiende_brecha_genero": false,
       "asumido_ministro": true,
       "priorizado": false,
-      "clima_social_nota": "Los dirigentes denunciaron el estado deficitario de los DPA y la falta de respuesta a expedientes ante FONDEPES y el gobierno regional.",
-      "fuente_actualizacion": null,
-      "causa_raiz": "Deterioro y falta de mantenimiento de los desembarcaderos pesqueros artesanales.",
+      "clima_social_nota": null,
+      "fuente_actualizacion": "Relatoría de reunión de diálogo con la Federación Defensores de la Macrosur (2026-08-26)",
+      "causa_raiz": null,
       "medida_preventiva": null,
       "resultados_intangibles": null,
       "evidencia_recepcion_social": null,
@@ -426,6 +479,20 @@
       "reunion_texto": "Reunión de diálogo con la Federación Defensores de la Macrosur",
       "mesa_texto": "Mesa de trabajo",
       "documento_fuente_texto": "Relatoría de reunión de diálogo con la Federación Defensores de la Macrosur",
+      "origen": "tabla_compromisos",
+      "campos_inferidos": [
+        "nivel_gobierno",
+        "clasificacion_alcance",
+        "formal_verbal",
+        "madurez_probatoria",
+        "clima_social",
+        "respaldo_directivo",
+        "riesgo_recurrencia",
+        "expectativa_confianza",
+        "percepcion_actores",
+        "legitimidad_territorial",
+        "asumido_ministro"
+      ],
       "cita": "C3 Gestionar las partidas de inversión para la mejora y modernización de los desembarcaderos pesqueros artesanales (DPA).",
       "confianza": "alta",
       "notas": null,
@@ -449,7 +516,7 @@
           "sugerencia": null
         },
         {
-          "campo": "fuente_actualizacion",
+          "campo": "descripcion_inicial",
           "nivel": "recomendado",
           "motivo": "Campo recomendado no encontrado",
           "sugerencia": null
@@ -458,6 +525,18 @@
           "campo": "fecha_vencimiento",
           "nivel": "recomendado",
           "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "clima_social_nota",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "causa_raiz",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
           "sugerencia": null
         },
         {
@@ -545,7 +624,7 @@
       "clase": "compromiso",
       "accion_compromiso": "Impulsar acciones de mitigación frente al fenómeno del niño, incluyendo el subsidio de combustibles, el seguro paramétrico cofinanciado gestionados ante el MEF, y la canalización de alternativas de empleo temporal en articulación con el sector Trabajo y los gremios agroindustriales.",
       "titulo": "Acciones de mitigación frente al fenómeno del niño",
-      "descripcion_inicial": "Compromiso asumido verbalmente durante la reunión de diálogo con la Federación Defensores de la Macrosur.",
+      "descripcion_inicial": null,
       "fecha_inicio": "2026-08-26",
       "fecha_vencimiento": null,
       "tipo_compromiso": "Articulación y gestión",
@@ -566,9 +645,9 @@
       "atiende_brecha_genero": false,
       "asumido_ministro": true,
       "priorizado": false,
-      "clima_social_nota": "El sector reclamó que la declaratoria de emergencia no contempla subsidio y que las medidas habituales no alcanzan al sector artesanal.",
-      "fuente_actualizacion": null,
-      "causa_raiz": "Impacto del fenómeno del niño sobre la pesca artesanal y falta de plan de contingencia específico.",
+      "clima_social_nota": null,
+      "fuente_actualizacion": "Relatoría de reunión de diálogo con la Federación Defensores de la Macrosur (2026-08-26)",
+      "causa_raiz": null,
       "medida_preventiva": null,
       "resultados_intangibles": null,
       "evidencia_recepcion_social": null,
@@ -585,6 +664,20 @@
       "reunion_texto": "Reunión de diálogo con la Federación Defensores de la Macrosur",
       "mesa_texto": "Mesa de trabajo",
       "documento_fuente_texto": "Relatoría de reunión de diálogo con la Federación Defensores de la Macrosur",
+      "origen": "tabla_compromisos",
+      "campos_inferidos": [
+        "nivel_gobierno",
+        "clasificacion_alcance",
+        "formal_verbal",
+        "madurez_probatoria",
+        "clima_social",
+        "respaldo_directivo",
+        "riesgo_recurrencia",
+        "expectativa_confianza",
+        "percepcion_actores",
+        "legitimidad_territorial",
+        "asumido_ministro"
+      ],
       "cita": "C4 Impulsar acciones de mitigación frente al fenómeno del niño, incluyendo el subsidio de combustibles, el seguro paramétrico cofinanciado gestionados ante el MEF, y la canalización de alternativas de empleo temporal en articulación con el sector Trabajo y los gremios agroindustriales.",
       "confianza": "alta",
       "notas": null,
@@ -608,7 +701,7 @@
           "sugerencia": null
         },
         {
-          "campo": "fuente_actualizacion",
+          "campo": "descripcion_inicial",
           "nivel": "recomendado",
           "motivo": "Campo recomendado no encontrado",
           "sugerencia": null
@@ -617,6 +710,18 @@
           "campo": "fecha_vencimiento",
           "nivel": "recomendado",
           "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "clima_social_nota",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "causa_raiz",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
           "sugerencia": null
         },
         {
@@ -703,8 +808,8 @@
     {
       "clase": "compromiso",
       "accion_compromiso": "Revisar los expedientes que documenten los impactos de las ventanas de penetración de la flota industrial, respetando el marco correspondiente ante nuevos ingresos.",
-      "titulo": "Revisión de expedientes sobre ventanas de penetración de la flota industrial",
-      "descripcion_inicial": "Compromiso asumido verbalmente durante la reunión de diálogo con la Federación Defensores de la Macrosur.",
+      "titulo": "Revisión de expedientes de ventanas de penetración",
+      "descripcion_inicial": null,
       "fecha_inicio": "2026-08-26",
       "fecha_vencimiento": null,
       "tipo_compromiso": "Regulación y normativa",
@@ -725,9 +830,9 @@
       "atiende_brecha_genero": false,
       "asumido_ministro": true,
       "priorizado": false,
-      "clima_social_nota": "El sector rechazó el ingreso de la flota industrial dentro de las cinco millas y recordó el daño de las ventanas de penetración en Tacna.",
-      "fuente_actualizacion": null,
-      "causa_raiz": "Riesgo de ingreso de la flota industrial al borde costero y afectación a los procesos reproductivos.",
+      "clima_social_nota": null,
+      "fuente_actualizacion": "Relatoría de reunión de diálogo con la Federación Defensores de la Macrosur (2026-08-26)",
+      "causa_raiz": null,
       "medida_preventiva": null,
       "resultados_intangibles": null,
       "evidencia_recepcion_social": null,
@@ -744,6 +849,20 @@
       "reunion_texto": "Reunión de diálogo con la Federación Defensores de la Macrosur",
       "mesa_texto": "Mesa de trabajo",
       "documento_fuente_texto": "Relatoría de reunión de diálogo con la Federación Defensores de la Macrosur",
+      "origen": "tabla_compromisos",
+      "campos_inferidos": [
+        "nivel_gobierno",
+        "clasificacion_alcance",
+        "formal_verbal",
+        "madurez_probatoria",
+        "clima_social",
+        "respaldo_directivo",
+        "riesgo_recurrencia",
+        "expectativa_confianza",
+        "percepcion_actores",
+        "legitimidad_territorial",
+        "asumido_ministro"
+      ],
       "cita": "C5 Revisar los expedientes que documenten los impactos de las ventanas de penetración de la flota industrial, respetando el marco correspondiente ante nuevos ingresos.",
       "confianza": "alta",
       "notas": null,
@@ -767,7 +886,7 @@
           "sugerencia": null
         },
         {
-          "campo": "fuente_actualizacion",
+          "campo": "descripcion_inicial",
           "nivel": "recomendado",
           "motivo": "Campo recomendado no encontrado",
           "sugerencia": null
@@ -776,6 +895,18 @@
           "campo": "fecha_vencimiento",
           "nivel": "recomendado",
           "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "clima_social_nota",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "causa_raiz",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
           "sugerencia": null
         },
         {
@@ -863,7 +994,7 @@
       "clase": "compromiso",
       "accion_compromiso": "Implementar una fiscalización estratégica y transparente que acompañe al pescador formal y actúe con firmeza frente a la pesca ilegal y las prácticas fraudulentas.",
       "titulo": "Fiscalización estratégica y transparente",
-      "descripcion_inicial": "Compromiso asumido verbalmente durante la reunión de diálogo con la Federación Defensores de la Macrosur.",
+      "descripcion_inicial": null,
       "fecha_inicio": "2026-08-26",
       "fecha_vencimiento": null,
       "tipo_compromiso": "Regulación y normativa",
@@ -871,7 +1002,7 @@
       "cadencia_dias": null,
       "nivel_gobierno": "Nacional",
       "estado_seguimiento": "sin_informacion",
-      "clasificacion_alcance": "progresivo_parcial",
+      "clasificacion_alcance": "entendimiento_operativo",
       "formal_verbal": "verbal",
       "madurez_probatoria": "verbal",
       "clima_social": "tension_latente",
@@ -884,9 +1015,9 @@
       "atiende_brecha_genero": false,
       "asumido_ministro": true,
       "priorizado": false,
-      "clima_social_nota": "Los pescadores denunciaron multas impuestas por costumbre, detenciones fuera de zonas de veda y un trato desigual de fiscalización.",
-      "fuente_actualizacion": null,
-      "causa_raiz": "Fiscalización percibida como arbitraria y falta de control efectivo sobre la pesca ilegal y la flota de mayor escala.",
+      "clima_social_nota": null,
+      "fuente_actualizacion": "Relatoría de reunión de diálogo con la Federación Defensores de la Macrosur (2026-08-26)",
+      "causa_raiz": null,
       "medida_preventiva": null,
       "resultados_intangibles": null,
       "evidencia_recepcion_social": null,
@@ -903,6 +1034,20 @@
       "reunion_texto": "Reunión de diálogo con la Federación Defensores de la Macrosur",
       "mesa_texto": "Mesa de trabajo",
       "documento_fuente_texto": "Relatoría de reunión de diálogo con la Federación Defensores de la Macrosur",
+      "origen": "tabla_compromisos",
+      "campos_inferidos": [
+        "nivel_gobierno",
+        "clasificacion_alcance",
+        "formal_verbal",
+        "madurez_probatoria",
+        "clima_social",
+        "respaldo_directivo",
+        "riesgo_recurrencia",
+        "expectativa_confianza",
+        "percepcion_actores",
+        "legitimidad_territorial",
+        "asumido_ministro"
+      ],
       "cita": "C6 Implementar una fiscalización estratégica y transparente que acompañe al pescador formal y actúe con firmeza frente a la pesca ilegal y las prácticas fraudulentas.",
       "confianza": "alta",
       "notas": null,
@@ -926,7 +1071,7 @@
           "sugerencia": null
         },
         {
-          "campo": "fuente_actualizacion",
+          "campo": "descripcion_inicial",
           "nivel": "recomendado",
           "motivo": "Campo recomendado no encontrado",
           "sugerencia": null
@@ -935,6 +1080,18 @@
           "campo": "fecha_vencimiento",
           "nivel": "recomendado",
           "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "clima_social_nota",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "causa_raiz",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
           "sugerencia": null
         },
         {
@@ -1021,8 +1178,8 @@
     {
       "clase": "compromiso",
       "accion_compromiso": "Evaluar, en coordinación con el IMARPE y el equipo de pesca artesanal, el tratamiento diferenciado de los artes de pesca selectivos (cortina, pirulo).",
-      "titulo": "Tratamiento diferenciado de artes de pesca selectivos",
-      "descripcion_inicial": "Compromiso asumido verbalmente durante la reunión de diálogo con la Federación Defensores de la Macrosur.",
+      "titulo": "Tratamiento diferenciado de artes selectivos",
+      "descripcion_inicial": null,
       "fecha_inicio": "2026-08-26",
       "fecha_vencimiento": null,
       "tipo_compromiso": "Regulación y normativa",
@@ -1043,9 +1200,9 @@
       "atiende_brecha_genero": false,
       "asumido_ministro": true,
       "priorizado": false,
-      "clima_social_nota": "La pesca selectiva solicitó un tratamiento y espacios de reunión diferenciados, y que no se le asocie indebidamente a la pesca de cerco.",
-      "fuente_actualizacion": null,
-      "causa_raiz": "Asociación indebida de la pesca selectiva con la pesca de cerco y falta de tratamiento diferenciado.",
+      "clima_social_nota": null,
+      "fuente_actualizacion": "Relatoría de reunión de diálogo con la Federación Defensores de la Macrosur (2026-08-26)",
+      "causa_raiz": null,
       "medida_preventiva": null,
       "resultados_intangibles": null,
       "evidencia_recepcion_social": null,
@@ -1062,6 +1219,20 @@
       "reunion_texto": "Reunión de diálogo con la Federación Defensores de la Macrosur",
       "mesa_texto": "Mesa de trabajo",
       "documento_fuente_texto": "Relatoría de reunión de diálogo con la Federación Defensores de la Macrosur",
+      "origen": "tabla_compromisos",
+      "campos_inferidos": [
+        "nivel_gobierno",
+        "clasificacion_alcance",
+        "formal_verbal",
+        "madurez_probatoria",
+        "clima_social",
+        "respaldo_directivo",
+        "riesgo_recurrencia",
+        "expectativa_confianza",
+        "percepcion_actores",
+        "legitimidad_territorial",
+        "asumido_ministro"
+      ],
       "cita": "C7 Evaluar, en coordinación con el IMARPE y el equipo de pesca artesanal, el tratamiento diferenciado de los artes de pesca selectivos (cortina, pirulo).",
       "confianza": "alta",
       "notas": null,
@@ -1085,7 +1256,7 @@
           "sugerencia": null
         },
         {
-          "campo": "fuente_actualizacion",
+          "campo": "descripcion_inicial",
           "nivel": "recomendado",
           "motivo": "Campo recomendado no encontrado",
           "sugerencia": null
@@ -1094,6 +1265,18 @@
           "campo": "fecha_vencimiento",
           "nivel": "recomendado",
           "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "clima_social_nota",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "causa_raiz",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
           "sugerencia": null
         },
         {
@@ -1180,8 +1363,8 @@
     {
       "clase": "compromiso",
       "accion_compromiso": "Evaluar la ampliación de la lista de especies habilitadas bajo el régimen de pesca de oportunidad, incorporando las presentes en la zona sur.",
-      "titulo": "Ampliación de la lista de especies de pesca de oportunidad",
-      "descripcion_inicial": "Compromiso asumido verbalmente durante la reunión de diálogo con la Federación Defensores de la Macrosur.",
+      "titulo": "Ampliación de especies de pesca de oportunidad",
+      "descripcion_inicial": null,
       "fecha_inicio": "2026-08-26",
       "fecha_vencimiento": null,
       "tipo_compromiso": "Regulación y normativa",
@@ -1195,7 +1378,7 @@
       "clima_social": "tension_latente",
       "fuente_tipo": "relatoria",
       "respaldo_directivo": "alta_direccion",
-      "riesgo_recurrencia": "bajo",
+      "riesgo_recurrencia": "medio",
       "expectativa_confianza": "media",
       "percepcion_actores": "neutra",
       "legitimidad_territorial": "media",
@@ -1203,8 +1386,8 @@
       "asumido_ministro": true,
       "priorizado": false,
       "clima_social_nota": null,
-      "fuente_actualizacion": null,
-      "causa_raiz": "Lista de especies de pesca de oportunidad no incorpora las presentes en la zona sur.",
+      "fuente_actualizacion": "Relatoría de reunión de diálogo con la Federación Defensores de la Macrosur (2026-08-26)",
+      "causa_raiz": null,
       "medida_preventiva": null,
       "resultados_intangibles": null,
       "evidencia_recepcion_social": null,
@@ -1221,6 +1404,20 @@
       "reunion_texto": "Reunión de diálogo con la Federación Defensores de la Macrosur",
       "mesa_texto": "Mesa de trabajo",
       "documento_fuente_texto": "Relatoría de reunión de diálogo con la Federación Defensores de la Macrosur",
+      "origen": "tabla_compromisos",
+      "campos_inferidos": [
+        "nivel_gobierno",
+        "clasificacion_alcance",
+        "formal_verbal",
+        "madurez_probatoria",
+        "clima_social",
+        "respaldo_directivo",
+        "riesgo_recurrencia",
+        "expectativa_confianza",
+        "percepcion_actores",
+        "legitimidad_territorial",
+        "asumido_ministro"
+      ],
       "cita": "C8 Evaluar la ampliación de la lista de especies habilitadas bajo el régimen de pesca de oportunidad, incorporando las presentes en la zona sur.",
       "confianza": "alta",
       "notas": null,
@@ -1244,7 +1441,7 @@
           "sugerencia": null
         },
         {
-          "campo": "fuente_actualizacion",
+          "campo": "descripcion_inicial",
           "nivel": "recomendado",
           "motivo": "Campo recomendado no encontrado",
           "sugerencia": null
@@ -1257,6 +1454,12 @@
         },
         {
           "campo": "clima_social_nota",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "causa_raiz",
           "nivel": "opcional",
           "motivo": "Campo opcional no encontrado",
           "sugerencia": null
@@ -1346,7 +1549,7 @@
       "clase": "compromiso",
       "accion_compromiso": "Trabajar alternativas de menor costo que sustituyan el actual sistema de seguimiento satelital.",
       "titulo": "Alternativas de menor costo al seguimiento satelital",
-      "descripcion_inicial": "Compromiso asumido verbalmente durante la reunión de diálogo con la Federación Defensores de la Macrosur.",
+      "descripcion_inicial": null,
       "fecha_inicio": "2026-08-26",
       "fecha_vencimiento": null,
       "tipo_compromiso": "Regulación y normativa",
@@ -1367,9 +1570,9 @@
       "atiende_brecha_genero": false,
       "asumido_ministro": true,
       "priorizado": false,
-      "clima_social_nota": "Los pescadores manifestaron desacuerdo con la exigencia del seguimiento satelital para embarcaciones pequeñas y advirtieron el plazo al 31 de diciembre.",
-      "fuente_actualizacion": null,
-      "causa_raiz": "Costo elevado del sistema de seguimiento satelital (SISESAT) para la flota artesanal.",
+      "clima_social_nota": null,
+      "fuente_actualizacion": "Relatoría de reunión de diálogo con la Federación Defensores de la Macrosur (2026-08-26)",
+      "causa_raiz": null,
       "medida_preventiva": null,
       "resultados_intangibles": null,
       "evidencia_recepcion_social": null,
@@ -1386,6 +1589,20 @@
       "reunion_texto": "Reunión de diálogo con la Federación Defensores de la Macrosur",
       "mesa_texto": "Mesa de trabajo",
       "documento_fuente_texto": "Relatoría de reunión de diálogo con la Federación Defensores de la Macrosur",
+      "origen": "tabla_compromisos",
+      "campos_inferidos": [
+        "nivel_gobierno",
+        "clasificacion_alcance",
+        "formal_verbal",
+        "madurez_probatoria",
+        "clima_social",
+        "respaldo_directivo",
+        "riesgo_recurrencia",
+        "expectativa_confianza",
+        "percepcion_actores",
+        "legitimidad_territorial",
+        "asumido_ministro"
+      ],
       "cita": "C9 Trabajar alternativas de menor costo que sustituyan el actual sistema de seguimiento satelital.",
       "confianza": "alta",
       "notas": null,
@@ -1409,7 +1626,7 @@
           "sugerencia": null
         },
         {
-          "campo": "fuente_actualizacion",
+          "campo": "descripcion_inicial",
           "nivel": "recomendado",
           "motivo": "Campo recomendado no encontrado",
           "sugerencia": null
@@ -1418,6 +1635,18 @@
           "campo": "fecha_vencimiento",
           "nivel": "recomendado",
           "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "clima_social_nota",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "causa_raiz",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
           "sugerencia": null
         },
         {
@@ -1504,8 +1733,8 @@
     {
       "clase": "multisectorial",
       "accion_compromiso": "Convocar una mesa técnica interinstitucional, con el sector privado, el MINAM y el MINEM, para la sostenibilidad de la pesca del camarón.",
-      "titulo": "Mesa técnica interinstitucional para la sostenibilidad de la pesca del camarón",
-      "descripcion_inicial": "Compromiso asumido verbalmente durante la reunión de diálogo con la Federación Defensores de la Macrosur.",
+      "titulo": "Mesa técnica interinstitucional para la pesca del camarón",
+      "descripcion_inicial": null,
       "fecha_inicio": "2026-08-26",
       "fecha_vencimiento": null,
       "tipo_compromiso": "Articulación y gestión",
@@ -1526,9 +1755,9 @@
       "atiende_brecha_genero": false,
       "asumido_ministro": true,
       "priorizado": false,
-      "clima_social_nota": "Los camaroneros del valle de Tambo denunciaron la contaminación del río Tambo por relaves mineros y la mortandad del camarón que afecta a cerca de 800 familias.",
-      "fuente_actualizacion": null,
-      "causa_raiz": "Contaminación del río Tambo por relaves de la actividad minera en la parte alta (mina Aruntani) y mortandad del camarón.",
+      "clima_social_nota": null,
+      "fuente_actualizacion": "Relatoría de reunión de diálogo con la Federación Defensores de la Macrosur (2026-08-26)",
+      "causa_raiz": null,
       "medida_preventiva": null,
       "resultados_intangibles": null,
       "evidencia_recepcion_social": null,
@@ -1545,6 +1774,20 @@
       "reunion_texto": "Reunión de diálogo con la Federación Defensores de la Macrosur",
       "mesa_texto": "Mesa de trabajo",
       "documento_fuente_texto": "Relatoría de reunión de diálogo con la Federación Defensores de la Macrosur",
+      "origen": "tabla_compromisos",
+      "campos_inferidos": [
+        "nivel_gobierno",
+        "clasificacion_alcance",
+        "formal_verbal",
+        "madurez_probatoria",
+        "clima_social",
+        "respaldo_directivo",
+        "riesgo_recurrencia",
+        "expectativa_confianza",
+        "percepcion_actores",
+        "legitimidad_territorial",
+        "asumido_ministro"
+      ],
       "cita": "C10 Convocar una mesa técnica interinstitucional, con el sector privado, el MINAM y el MINEM, para la sostenibilidad de la pesca del camarón.",
       "confianza": "alta",
       "notas": null,
@@ -1568,7 +1811,7 @@
           "sugerencia": null
         },
         {
-          "campo": "fuente_actualizacion",
+          "campo": "descripcion_inicial",
           "nivel": "recomendado",
           "motivo": "Campo recomendado no encontrado",
           "sugerencia": null
@@ -1577,6 +1820,18 @@
           "campo": "fecha_vencimiento",
           "nivel": "recomendado",
           "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "clima_social_nota",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "causa_raiz",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
           "sugerencia": null
         },
         {
@@ -1663,8 +1918,8 @@
     {
       "clase": "compromiso",
       "accion_compromiso": "Retornar en un plazo de 45 días para rendir cuentas sobre avances.",
-      "titulo": "Retorno en 45 días para rendir cuentas",
-      "descripcion_inicial": "Compromiso asumido verbalmente durante la reunión de diálogo con la Federación Defensores de la Macrosur.",
+      "titulo": "Retorno en 45 días para rendición de cuentas",
+      "descripcion_inicial": null,
       "fecha_inicio": "2026-08-26",
       "fecha_vencimiento": "2026-10-10",
       "tipo_compromiso": "Articulación y gestión",
@@ -1686,7 +1941,7 @@
       "asumido_ministro": true,
       "priorizado": false,
       "clima_social_nota": null,
-      "fuente_actualizacion": null,
+      "fuente_actualizacion": "Relatoría de reunión de diálogo con la Federación Defensores de la Macrosur (2026-08-26)",
       "causa_raiz": null,
       "medida_preventiva": null,
       "resultados_intangibles": null,
@@ -1704,9 +1959,24 @@
       "reunion_texto": "Reunión de diálogo con la Federación Defensores de la Macrosur",
       "mesa_texto": "Mesa de trabajo",
       "documento_fuente_texto": "Relatoría de reunión de diálogo con la Federación Defensores de la Macrosur",
+      "origen": "tabla_compromisos",
+      "campos_inferidos": [
+        "fecha_vencimiento",
+        "nivel_gobierno",
+        "clasificacion_alcance",
+        "formal_verbal",
+        "madurez_probatoria",
+        "clima_social",
+        "respaldo_directivo",
+        "riesgo_recurrencia",
+        "expectativa_confianza",
+        "percepcion_actores",
+        "legitimidad_territorial",
+        "asumido_ministro"
+      ],
       "cita": "C11 Retornar en un plazo de 45 días para rendir cuentas sobre avances.",
       "confianza": "alta",
-      "notas": "Fecha de vencimiento calculada a partir de la fecha de la reunión (26 de agosto de 2026) más 45 días.",
+      "notas": "Fecha de vencimiento calculada a partir de la fecha de la reunión (26/08/2026) más 45 días.",
       "faltantes": [
         {
           "campo": "caso_id",
@@ -1727,7 +1997,1670 @@
           "sugerencia": null
         },
         {
-          "campo": "fuente_actualizacion",
+          "campo": "descripcion_inicial",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "clima_social_nota",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "causa_raiz",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "medida_preventiva",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "resultados_intangibles",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_recepcion_social",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "percepcion_actores_nota",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "punto_focal_texto",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_oficio",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_fecha",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_destinatario",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "proxima_revision_recurrencia",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_cumplimiento_uri",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "criterios_smart",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        }
+      ],
+      "solo_usuario": [
+        "unidad_responsable_id",
+        "caso_id",
+        "reunion_id",
+        "mesa_id",
+        "documento_origen_id",
+        "alcance_id",
+        "tematica_id",
+        "demanda_id",
+        "punto_focal_usuario_id",
+        "documento_fuente_id",
+        "estado_seguimiento_id"
+      ]
+    },
+    {
+      "clase": "compromiso",
+      "accion_compromiso": "Plantear la restitución de los ingresos por derechos de pesca al IMARPE a partir de marzo.",
+      "titulo": "Restitución de ingresos por derechos de pesca al IMARPE",
+      "descripcion_inicial": null,
+      "fecha_inicio": "2026-08-26",
+      "fecha_vencimiento": null,
+      "tipo_compromiso": "Articulación y gestión",
+      "cadencia_meses": null,
+      "cadencia_dias": null,
+      "nivel_gobierno": "Nacional",
+      "estado_seguimiento": "sin_informacion",
+      "clasificacion_alcance": "progresivo_parcial",
+      "formal_verbal": "verbal",
+      "madurez_probatoria": "verbal",
+      "clima_social": "tension_latente",
+      "fuente_tipo": "relatoria",
+      "respaldo_directivo": "alta_direccion",
+      "riesgo_recurrencia": "medio",
+      "expectativa_confianza": "media",
+      "percepcion_actores": "neutra",
+      "legitimidad_territorial": "media",
+      "atiende_brecha_genero": false,
+      "asumido_ministro": true,
+      "priorizado": false,
+      "clima_social_nota": null,
+      "fuente_actualizacion": "Relatoría de reunión de diálogo con la Federación Defensores de la Macrosur (2026-08-26)",
+      "causa_raiz": null,
+      "medida_preventiva": null,
+      "resultados_intangibles": null,
+      "evidencia_recepcion_social": null,
+      "percepcion_actores_nota": null,
+      "punto_focal_texto": null,
+      "requerimiento_oficio": null,
+      "requerimiento_fecha": null,
+      "requerimiento_destinatario": null,
+      "proxima_revision_recurrencia": null,
+      "evidencia_cumplimiento_uri": null,
+      "criterios_smart": null,
+      "unidad_responsable_texto": "PRODUCE",
+      "caso_texto": null,
+      "reunion_texto": "Reunión de diálogo con la Federación Defensores de la Macrosur",
+      "mesa_texto": "Mesa de trabajo",
+      "documento_fuente_texto": "Relatoría de reunión de diálogo con la Federación Defensores de la Macrosur",
+      "origen": "narrativa",
+      "campos_inferidos": [
+        "nivel_gobierno",
+        "clasificacion_alcance",
+        "formal_verbal",
+        "madurez_probatoria",
+        "clima_social",
+        "respaldo_directivo",
+        "riesgo_recurrencia",
+        "expectativa_confianza",
+        "percepcion_actores",
+        "legitimidad_territorial",
+        "asumido_ministro"
+      ],
+      "cita": "Indicó que el IMARPE no cuenta con los recursos necesarios, dado que los ingresos por derechos de pesca dejaron de asignársele, y se comprometió a plantear su restitución a partir de marzo.",
+      "confianza": "media",
+      "notas": "El documento no precisa el año de la fecha 'a partir de marzo'.",
+      "faltantes": [
+        {
+          "campo": "caso_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": null
+        },
+        {
+          "campo": "unidad_responsable_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": "PRODUCE"
+        },
+        {
+          "campo": "cadencia_meses",
+          "nivel": "bloqueante",
+          "motivo": "Campo obligatorio no encontrado en el documento",
+          "sugerencia": null
+        },
+        {
+          "campo": "descripcion_inicial",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "fecha_vencimiento",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "clima_social_nota",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "causa_raiz",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "medida_preventiva",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "resultados_intangibles",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_recepcion_social",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "percepcion_actores_nota",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "punto_focal_texto",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_oficio",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_fecha",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_destinatario",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "proxima_revision_recurrencia",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_cumplimiento_uri",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "criterios_smart",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        }
+      ],
+      "solo_usuario": [
+        "unidad_responsable_id",
+        "caso_id",
+        "reunion_id",
+        "mesa_id",
+        "documento_origen_id",
+        "alcance_id",
+        "tematica_id",
+        "demanda_id",
+        "punto_focal_usuario_id",
+        "documento_fuente_id",
+        "estado_seguimiento_id"
+      ]
+    },
+    {
+      "clase": "compromiso",
+      "accion_compromiso": "Emitir la resolución del calamar gigante hacia el viernes para reiniciar la actividad de la pota.",
+      "titulo": "Resolución del calamar gigante",
+      "descripcion_inicial": null,
+      "fecha_inicio": "2026-08-26",
+      "fecha_vencimiento": null,
+      "tipo_compromiso": "Regulación y normativa",
+      "cadencia_meses": null,
+      "cadencia_dias": null,
+      "nivel_gobierno": "Nacional",
+      "estado_seguimiento": "sin_informacion",
+      "clasificacion_alcance": "progresivo_parcial",
+      "formal_verbal": "verbal",
+      "madurez_probatoria": "verbal",
+      "clima_social": "tension_latente",
+      "fuente_tipo": "relatoria",
+      "respaldo_directivo": "alta_direccion",
+      "riesgo_recurrencia": "medio",
+      "expectativa_confianza": "media",
+      "percepcion_actores": "neutra",
+      "legitimidad_territorial": "media",
+      "atiende_brecha_genero": false,
+      "asumido_ministro": false,
+      "priorizado": false,
+      "clima_social_nota": null,
+      "fuente_actualizacion": "Relatoría de reunión de diálogo con la Federación Defensores de la Macrosur (2026-08-26)",
+      "causa_raiz": null,
+      "medida_preventiva": null,
+      "resultados_intangibles": null,
+      "evidencia_recepcion_social": null,
+      "percepcion_actores_nota": null,
+      "punto_focal_texto": null,
+      "requerimiento_oficio": null,
+      "requerimiento_fecha": null,
+      "requerimiento_destinatario": null,
+      "proxima_revision_recurrencia": null,
+      "evidencia_cumplimiento_uri": null,
+      "criterios_smart": null,
+      "unidad_responsable_texto": "PRODUCE",
+      "caso_texto": null,
+      "reunion_texto": "Reunión de diálogo con la Federación Defensores de la Macrosur",
+      "mesa_texto": "Mesa de trabajo",
+      "documento_fuente_texto": "Relatoría de reunión de diálogo con la Federación Defensores de la Macrosur",
+      "origen": "narrativa",
+      "campos_inferidos": [
+        "nivel_gobierno",
+        "clasificacion_alcance",
+        "formal_verbal",
+        "madurez_probatoria",
+        "clima_social",
+        "respaldo_directivo",
+        "riesgo_recurrencia",
+        "expectativa_confianza",
+        "percepcion_actores",
+        "legitimidad_territorial"
+      ],
+      "cita": "Señaló como primera meta la reactivación de la pota, con la exploración del calamar gigante concluida ese día y el objetivo de emitir la resolución hacia el viernes para reiniciar la actividad.",
+      "confianza": "media",
+      "notas": "El plazo 'hacia el viernes' no tiene fecha exacta en el documento.",
+      "faltantes": [
+        {
+          "campo": "caso_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": null
+        },
+        {
+          "campo": "unidad_responsable_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": "PRODUCE"
+        },
+        {
+          "campo": "cadencia_meses",
+          "nivel": "bloqueante",
+          "motivo": "Campo obligatorio no encontrado en el documento",
+          "sugerencia": null
+        },
+        {
+          "campo": "descripcion_inicial",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "fecha_vencimiento",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "clima_social_nota",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "causa_raiz",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "medida_preventiva",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "resultados_intangibles",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_recepcion_social",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "percepcion_actores_nota",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "punto_focal_texto",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_oficio",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_fecha",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_destinatario",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "proxima_revision_recurrencia",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_cumplimiento_uri",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "criterios_smart",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        }
+      ],
+      "solo_usuario": [
+        "unidad_responsable_id",
+        "caso_id",
+        "reunion_id",
+        "mesa_id",
+        "documento_origen_id",
+        "alcance_id",
+        "tematica_id",
+        "demanda_id",
+        "punto_focal_usuario_id",
+        "documento_fuente_id",
+        "estado_seguimiento_id"
+      ]
+    },
+    {
+      "clase": "compromiso",
+      "accion_compromiso": "Sostener una primera reunión con plantas de congelado del norte para atender el problema de precios.",
+      "titulo": "Reunión con plantas de congelado del norte",
+      "descripcion_inicial": null,
+      "fecha_inicio": "2026-08-26",
+      "fecha_vencimiento": null,
+      "tipo_compromiso": "Articulación y gestión",
+      "cadencia_meses": null,
+      "cadencia_dias": null,
+      "nivel_gobierno": "Nacional",
+      "estado_seguimiento": "sin_informacion",
+      "clasificacion_alcance": "progresivo_parcial",
+      "formal_verbal": "verbal",
+      "madurez_probatoria": "verbal",
+      "clima_social": "tension_latente",
+      "fuente_tipo": "relatoria",
+      "respaldo_directivo": "alta_direccion",
+      "riesgo_recurrencia": "medio",
+      "expectativa_confianza": "media",
+      "percepcion_actores": "neutra",
+      "legitimidad_territorial": "media",
+      "atiende_brecha_genero": false,
+      "asumido_ministro": false,
+      "priorizado": false,
+      "clima_social_nota": null,
+      "fuente_actualizacion": "Relatoría de reunión de diálogo con la Federación Defensores de la Macrosur (2026-08-26)",
+      "causa_raiz": null,
+      "medida_preventiva": null,
+      "resultados_intangibles": null,
+      "evidencia_recepcion_social": null,
+      "percepcion_actores_nota": null,
+      "punto_focal_texto": null,
+      "requerimiento_oficio": null,
+      "requerimiento_fecha": null,
+      "requerimiento_destinatario": null,
+      "proxima_revision_recurrencia": null,
+      "evidencia_cumplimiento_uri": null,
+      "criterios_smart": null,
+      "unidad_responsable_texto": "PRODUCE",
+      "caso_texto": null,
+      "reunion_texto": "Reunión de diálogo con la Federación Defensores de la Macrosur",
+      "mesa_texto": "Mesa de trabajo",
+      "documento_fuente_texto": "Relatoría de reunión de diálogo con la Federación Defensores de la Macrosur",
+      "origen": "narrativa",
+      "campos_inferidos": [
+        "nivel_gobierno",
+        "clasificacion_alcance",
+        "formal_verbal",
+        "madurez_probatoria",
+        "clima_social",
+        "respaldo_directivo",
+        "riesgo_recurrencia",
+        "expectativa_confianza",
+        "percepcion_actores",
+        "legitimidad_territorial"
+      ],
+      "cita": "Anunció una primera reunión con plantas de congelado del norte para atender el problema de precios.",
+      "confianza": "media",
+      "notas": null,
+      "faltantes": [
+        {
+          "campo": "caso_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": null
+        },
+        {
+          "campo": "unidad_responsable_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": "PRODUCE"
+        },
+        {
+          "campo": "cadencia_meses",
+          "nivel": "bloqueante",
+          "motivo": "Campo obligatorio no encontrado en el documento",
+          "sugerencia": null
+        },
+        {
+          "campo": "descripcion_inicial",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "fecha_vencimiento",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "clima_social_nota",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "causa_raiz",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "medida_preventiva",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "resultados_intangibles",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_recepcion_social",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "percepcion_actores_nota",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "punto_focal_texto",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_oficio",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_fecha",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_destinatario",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "proxima_revision_recurrencia",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_cumplimiento_uri",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "criterios_smart",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        }
+      ],
+      "solo_usuario": [
+        "unidad_responsable_id",
+        "caso_id",
+        "reunion_id",
+        "mesa_id",
+        "documento_origen_id",
+        "alcance_id",
+        "tematica_id",
+        "demanda_id",
+        "punto_focal_usuario_id",
+        "documento_fuente_id",
+        "estado_seguimiento_id"
+      ]
+    },
+    {
+      "clase": "compromiso",
+      "accion_compromiso": "Verificar el dato de que la flota artesanal del sur habría capturado solo el 13% de su cuota y mejorar la gestión del calamar.",
+      "titulo": "Verificación de captura de cuota y gestión del calamar",
+      "descripcion_inicial": null,
+      "fecha_inicio": "2026-08-26",
+      "fecha_vencimiento": null,
+      "tipo_compromiso": "Articulación y gestión",
+      "cadencia_meses": null,
+      "cadencia_dias": null,
+      "nivel_gobierno": "Nacional",
+      "estado_seguimiento": "sin_informacion",
+      "clasificacion_alcance": "progresivo_parcial",
+      "formal_verbal": "verbal",
+      "madurez_probatoria": "verbal",
+      "clima_social": "tension_latente",
+      "fuente_tipo": "relatoria",
+      "respaldo_directivo": "alta_direccion",
+      "riesgo_recurrencia": "medio",
+      "expectativa_confianza": "media",
+      "percepcion_actores": "neutra",
+      "legitimidad_territorial": "media",
+      "atiende_brecha_genero": false,
+      "asumido_ministro": true,
+      "priorizado": false,
+      "clima_social_nota": null,
+      "fuente_actualizacion": "Relatoría de reunión de diálogo con la Federación Defensores de la Macrosur (2026-08-26)",
+      "causa_raiz": null,
+      "medida_preventiva": null,
+      "resultados_intangibles": null,
+      "evidencia_recepcion_social": null,
+      "percepcion_actores_nota": null,
+      "punto_focal_texto": null,
+      "requerimiento_oficio": null,
+      "requerimiento_fecha": null,
+      "requerimiento_destinatario": null,
+      "proxima_revision_recurrencia": null,
+      "evidencia_cumplimiento_uri": null,
+      "criterios_smart": null,
+      "unidad_responsable_texto": "PRODUCE",
+      "caso_texto": null,
+      "reunion_texto": "Reunión de diálogo con la Federación Defensores de la Macrosur",
+      "mesa_texto": "Mesa de trabajo",
+      "documento_fuente_texto": "Relatoría de reunión de diálogo con la Federación Defensores de la Macrosur",
+      "origen": "narrativa",
+      "campos_inferidos": [
+        "nivel_gobierno",
+        "clasificacion_alcance",
+        "formal_verbal",
+        "madurez_probatoria",
+        "clima_social",
+        "respaldo_directivo",
+        "riesgo_recurrencia",
+        "expectativa_confianza",
+        "percepcion_actores",
+        "legitimidad_territorial",
+        "asumido_ministro"
+      ],
+      "cita": "Sobre el ordenamiento y la autorregulación de la flota artesanal del sur —que habría capturado solo el 13% de su cuota—, indicó que verificará dicho dato y a mejorar la gestión del calamar.",
+      "confianza": "media",
+      "notas": null,
+      "faltantes": [
+        {
+          "campo": "caso_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": null
+        },
+        {
+          "campo": "unidad_responsable_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": "PRODUCE"
+        },
+        {
+          "campo": "cadencia_meses",
+          "nivel": "bloqueante",
+          "motivo": "Campo obligatorio no encontrado en el documento",
+          "sugerencia": null
+        },
+        {
+          "campo": "descripcion_inicial",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "fecha_vencimiento",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "clima_social_nota",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "causa_raiz",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "medida_preventiva",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "resultados_intangibles",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_recepcion_social",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "percepcion_actores_nota",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "punto_focal_texto",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_oficio",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_fecha",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_destinatario",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "proxima_revision_recurrencia",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_cumplimiento_uri",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "criterios_smart",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        }
+      ],
+      "solo_usuario": [
+        "unidad_responsable_id",
+        "caso_id",
+        "reunion_id",
+        "mesa_id",
+        "documento_origen_id",
+        "alcance_id",
+        "tematica_id",
+        "demanda_id",
+        "punto_focal_usuario_id",
+        "documento_fuente_id",
+        "estado_seguimiento_id"
+      ]
+    },
+    {
+      "clase": "compromiso",
+      "accion_compromiso": "Sustituir el SISESAT por una alternativa más económica antes del plazo previsto.",
+      "titulo": "Sustitución del SISESAT por alternativa más económica",
+      "descripcion_inicial": null,
+      "fecha_inicio": "2026-08-26",
+      "fecha_vencimiento": null,
+      "tipo_compromiso": "Regulación y normativa",
+      "cadencia_meses": null,
+      "cadencia_dias": null,
+      "nivel_gobierno": "Nacional",
+      "estado_seguimiento": "sin_informacion",
+      "clasificacion_alcance": "progresivo_parcial",
+      "formal_verbal": "verbal",
+      "madurez_probatoria": "verbal",
+      "clima_social": "tension_latente",
+      "fuente_tipo": "relatoria",
+      "respaldo_directivo": "alta_direccion",
+      "riesgo_recurrencia": "medio",
+      "expectativa_confianza": "media",
+      "percepcion_actores": "neutra",
+      "legitimidad_territorial": "media",
+      "atiende_brecha_genero": false,
+      "asumido_ministro": true,
+      "priorizado": false,
+      "clima_social_nota": null,
+      "fuente_actualizacion": "Relatoría de reunión de diálogo con la Federación Defensores de la Macrosur (2026-08-26)",
+      "causa_raiz": null,
+      "medida_preventiva": null,
+      "resultados_intangibles": null,
+      "evidencia_recepcion_social": null,
+      "percepcion_actores_nota": null,
+      "punto_focal_texto": null,
+      "requerimiento_oficio": null,
+      "requerimiento_fecha": null,
+      "requerimiento_destinatario": null,
+      "proxima_revision_recurrencia": null,
+      "evidencia_cumplimiento_uri": null,
+      "criterios_smart": null,
+      "unidad_responsable_texto": "PRODUCE",
+      "caso_texto": null,
+      "reunion_texto": "Reunión de diálogo con la Federación Defensores de la Macrosur",
+      "mesa_texto": "Mesa de trabajo",
+      "documento_fuente_texto": "Relatoría de reunión de diálogo con la Federación Defensores de la Macrosur",
+      "origen": "narrativa",
+      "campos_inferidos": [
+        "nivel_gobierno",
+        "clasificacion_alcance",
+        "formal_verbal",
+        "madurez_probatoria",
+        "clima_social",
+        "respaldo_directivo",
+        "riesgo_recurrencia",
+        "expectativa_confianza",
+        "percepcion_actores",
+        "legitimidad_territorial",
+        "asumido_ministro"
+      ],
+      "cita": "Sobre el SISESAT planteó como tarea sustituirlo por una alternativa más económica antes del plazo previsto.",
+      "confianza": "media",
+      "notas": "El documento no precisa la fecha del 'plazo previsto'.",
+      "faltantes": [
+        {
+          "campo": "caso_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": null
+        },
+        {
+          "campo": "unidad_responsable_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": "PRODUCE"
+        },
+        {
+          "campo": "cadencia_meses",
+          "nivel": "bloqueante",
+          "motivo": "Campo obligatorio no encontrado en el documento",
+          "sugerencia": null
+        },
+        {
+          "campo": "descripcion_inicial",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "fecha_vencimiento",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "clima_social_nota",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "causa_raiz",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "medida_preventiva",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "resultados_intangibles",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_recepcion_social",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "percepcion_actores_nota",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "punto_focal_texto",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_oficio",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_fecha",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_destinatario",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "proxima_revision_recurrencia",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_cumplimiento_uri",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "criterios_smart",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        }
+      ],
+      "solo_usuario": [
+        "unidad_responsable_id",
+        "caso_id",
+        "reunion_id",
+        "mesa_id",
+        "documento_origen_id",
+        "alcance_id",
+        "tematica_id",
+        "demanda_id",
+        "punto_focal_usuario_id",
+        "documento_fuente_id",
+        "estado_seguimiento_id"
+      ]
+    },
+    {
+      "clase": "compromiso",
+      "accion_compromiso": "Ofrecer un canal directo con la dirección general para reportar cualquier posible arbitrariedad en la fiscalización, bajo un principio de confianza recíproca.",
+      "titulo": "Canal directo para reportar arbitrariedades",
+      "descripcion_inicial": null,
+      "fecha_inicio": "2026-08-26",
+      "fecha_vencimiento": null,
+      "tipo_compromiso": "Articulación y gestión",
+      "cadencia_meses": null,
+      "cadencia_dias": null,
+      "nivel_gobierno": "Nacional",
+      "estado_seguimiento": "sin_informacion",
+      "clasificacion_alcance": "entendimiento_operativo",
+      "formal_verbal": "verbal",
+      "madurez_probatoria": "verbal",
+      "clima_social": "tension_latente",
+      "fuente_tipo": "relatoria",
+      "respaldo_directivo": "alta_direccion",
+      "riesgo_recurrencia": "medio",
+      "expectativa_confianza": "media",
+      "percepcion_actores": "neutra",
+      "legitimidad_territorial": "media",
+      "atiende_brecha_genero": false,
+      "asumido_ministro": true,
+      "priorizado": false,
+      "clima_social_nota": null,
+      "fuente_actualizacion": "Relatoría de reunión de diálogo con la Federación Defensores de la Macrosur (2026-08-26)",
+      "causa_raiz": null,
+      "medida_preventiva": null,
+      "resultados_intangibles": null,
+      "evidencia_recepcion_social": null,
+      "percepcion_actores_nota": null,
+      "punto_focal_texto": null,
+      "requerimiento_oficio": null,
+      "requerimiento_fecha": null,
+      "requerimiento_destinatario": null,
+      "proxima_revision_recurrencia": null,
+      "evidencia_cumplimiento_uri": null,
+      "criterios_smart": null,
+      "unidad_responsable_texto": "DGSFS-PA",
+      "caso_texto": null,
+      "reunion_texto": "Reunión de diálogo con la Federación Defensores de la Macrosur",
+      "mesa_texto": "Mesa de trabajo",
+      "documento_fuente_texto": "Relatoría de reunión de diálogo con la Federación Defensores de la Macrosur",
+      "origen": "narrativa",
+      "campos_inferidos": [
+        "nivel_gobierno",
+        "clasificacion_alcance",
+        "formal_verbal",
+        "madurez_probatoria",
+        "clima_social",
+        "respaldo_directivo",
+        "riesgo_recurrencia",
+        "expectativa_confianza",
+        "percepcion_actores",
+        "legitimidad_territorial",
+        "asumido_ministro"
+      ],
+      "cita": "Precisó firmeza para las embarcaciones que incurren en prácticas fraudulentas, y ofreció un canal directo con la dirección general para reportar cualquier posible arbitrariedad, bajo un principio de confianza recíproca.",
+      "confianza": "media",
+      "notas": null,
+      "faltantes": [
+        {
+          "campo": "caso_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": null
+        },
+        {
+          "campo": "unidad_responsable_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": "DGSFS-PA"
+        },
+        {
+          "campo": "cadencia_meses",
+          "nivel": "bloqueante",
+          "motivo": "Campo obligatorio no encontrado en el documento",
+          "sugerencia": null
+        },
+        {
+          "campo": "descripcion_inicial",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "fecha_vencimiento",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "clima_social_nota",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "causa_raiz",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "medida_preventiva",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "resultados_intangibles",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_recepcion_social",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "percepcion_actores_nota",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "punto_focal_texto",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_oficio",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_fecha",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_destinatario",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "proxima_revision_recurrencia",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_cumplimiento_uri",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "criterios_smart",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        }
+      ],
+      "solo_usuario": [
+        "unidad_responsable_id",
+        "caso_id",
+        "reunion_id",
+        "mesa_id",
+        "documento_origen_id",
+        "alcance_id",
+        "tematica_id",
+        "demanda_id",
+        "punto_focal_usuario_id",
+        "documento_fuente_id",
+        "estado_seguimiento_id"
+      ]
+    },
+    {
+      "clase": "compromiso",
+      "accion_compromiso": "Tramitar ante el MEF un expediente de subsidio de combustibles para las flotas afectadas por el fenómeno del niño, así como un seguro paramétrico cofinanciado por el Estado de activación automática.",
+      "titulo": "Subsidio de combustibles y seguro paramétrico ante el MEF",
+      "descripcion_inicial": null,
+      "fecha_inicio": "2026-08-26",
+      "fecha_vencimiento": null,
+      "tipo_compromiso": "Articulación y gestión",
+      "cadencia_meses": null,
+      "cadencia_dias": null,
+      "nivel_gobierno": "Nacional",
+      "estado_seguimiento": "en_proceso",
+      "clasificacion_alcance": "progresivo_parcial",
+      "formal_verbal": "verbal",
+      "madurez_probatoria": "verbal",
+      "clima_social": "tension_latente",
+      "fuente_tipo": "relatoria",
+      "respaldo_directivo": "alta_direccion",
+      "riesgo_recurrencia": "medio",
+      "expectativa_confianza": "media",
+      "percepcion_actores": "neutra",
+      "legitimidad_territorial": "media",
+      "atiende_brecha_genero": false,
+      "asumido_ministro": true,
+      "priorizado": false,
+      "clima_social_nota": null,
+      "fuente_actualizacion": "Relatoría de reunión de diálogo con la Federación Defensores de la Macrosur (2026-08-26)",
+      "causa_raiz": null,
+      "medida_preventiva": null,
+      "resultados_intangibles": null,
+      "evidencia_recepcion_social": null,
+      "percepcion_actores_nota": null,
+      "punto_focal_texto": null,
+      "requerimiento_oficio": null,
+      "requerimiento_fecha": null,
+      "requerimiento_destinatario": null,
+      "proxima_revision_recurrencia": null,
+      "evidencia_cumplimiento_uri": null,
+      "criterios_smart": null,
+      "unidad_responsable_texto": "PRODUCE",
+      "caso_texto": null,
+      "reunion_texto": "Reunión de diálogo con la Federación Defensores de la Macrosur",
+      "mesa_texto": "Mesa de trabajo",
+      "documento_fuente_texto": "Relatoría de reunión de diálogo con la Federación Defensores de la Macrosur",
+      "origen": "narrativa",
+      "campos_inferidos": [
+        "nivel_gobierno",
+        "clasificacion_alcance",
+        "formal_verbal",
+        "madurez_probatoria",
+        "clima_social",
+        "respaldo_directivo",
+        "riesgo_recurrencia",
+        "expectativa_confianza",
+        "percepcion_actores",
+        "legitimidad_territorial",
+        "asumido_ministro"
+      ],
+      "cita": "Informó que se tramita ante el MEF un expediente de subsidio de combustibles para las flotas afectadas por el fenómeno del niño, así como un seguro paramétrico cofinanciado por el Estado de activación automática ante determinados criterios.",
+      "confianza": "media",
+      "notas": null,
+      "faltantes": [
+        {
+          "campo": "caso_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": null
+        },
+        {
+          "campo": "unidad_responsable_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": "PRODUCE"
+        },
+        {
+          "campo": "cadencia_meses",
+          "nivel": "bloqueante",
+          "motivo": "Campo obligatorio no encontrado en el documento",
+          "sugerencia": null
+        },
+        {
+          "campo": "descripcion_inicial",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "fecha_vencimiento",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "clima_social_nota",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "causa_raiz",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "medida_preventiva",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "resultados_intangibles",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_recepcion_social",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "percepcion_actores_nota",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "punto_focal_texto",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_oficio",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_fecha",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_destinatario",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "proxima_revision_recurrencia",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_cumplimiento_uri",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "criterios_smart",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        }
+      ],
+      "solo_usuario": [
+        "unidad_responsable_id",
+        "caso_id",
+        "reunion_id",
+        "mesa_id",
+        "documento_origen_id",
+        "alcance_id",
+        "tematica_id",
+        "demanda_id",
+        "punto_focal_usuario_id",
+        "documento_fuente_id",
+        "estado_seguimiento_id"
+      ]
+    },
+    {
+      "clase": "compromiso",
+      "accion_compromiso": "Buscar alternativas de empleo temporal, con reuniones avanzadas con el sector Trabajo y demanda de personal de los gremios agroindustriales, para canalizar oportunidades hacia el sector según convenga regionalmente.",
+      "titulo": "Alternativas de empleo temporal para el sector pesquero",
+      "descripcion_inicial": null,
+      "fecha_inicio": "2026-08-26",
+      "fecha_vencimiento": null,
+      "tipo_compromiso": "Articulación y gestión",
+      "cadencia_meses": null,
+      "cadencia_dias": null,
+      "nivel_gobierno": "Nacional",
+      "estado_seguimiento": "en_proceso",
+      "clasificacion_alcance": "progresivo_parcial",
+      "formal_verbal": "verbal",
+      "madurez_probatoria": "verbal",
+      "clima_social": "tension_latente",
+      "fuente_tipo": "relatoria",
+      "respaldo_directivo": "alta_direccion",
+      "riesgo_recurrencia": "medio",
+      "expectativa_confianza": "media",
+      "percepcion_actores": "neutra",
+      "legitimidad_territorial": "media",
+      "atiende_brecha_genero": false,
+      "asumido_ministro": true,
+      "priorizado": false,
+      "clima_social_nota": null,
+      "fuente_actualizacion": "Relatoría de reunión de diálogo con la Federación Defensores de la Macrosur (2026-08-26)",
+      "causa_raiz": null,
+      "medida_preventiva": null,
+      "resultados_intangibles": null,
+      "evidencia_recepcion_social": null,
+      "percepcion_actores_nota": null,
+      "punto_focal_texto": null,
+      "requerimiento_oficio": null,
+      "requerimiento_fecha": null,
+      "requerimiento_destinatario": null,
+      "proxima_revision_recurrencia": null,
+      "evidencia_cumplimiento_uri": null,
+      "criterios_smart": null,
+      "unidad_responsable_texto": "PRODUCE",
+      "caso_texto": null,
+      "reunion_texto": "Reunión de diálogo con la Federación Defensores de la Macrosur",
+      "mesa_texto": "Mesa de trabajo",
+      "documento_fuente_texto": "Relatoría de reunión de diálogo con la Federación Defensores de la Macrosur",
+      "origen": "narrativa",
+      "campos_inferidos": [
+        "nivel_gobierno",
+        "clasificacion_alcance",
+        "formal_verbal",
+        "madurez_probatoria",
+        "clima_social",
+        "respaldo_directivo",
+        "riesgo_recurrencia",
+        "expectativa_confianza",
+        "percepcion_actores",
+        "legitimidad_territorial",
+        "asumido_ministro"
+      ],
+      "cita": "Señaló que se buscan alternativas de empleo temporal, con reuniones avanzadas con el sector Trabajo y demanda de personal de los gremios agroindustriales, para canalizar oportunidades hacia el sector según convenga regionalmente.",
+      "confianza": "media",
+      "notas": null,
+      "faltantes": [
+        {
+          "campo": "caso_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": null
+        },
+        {
+          "campo": "unidad_responsable_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": "PRODUCE"
+        },
+        {
+          "campo": "cadencia_meses",
+          "nivel": "bloqueante",
+          "motivo": "Campo obligatorio no encontrado en el documento",
+          "sugerencia": null
+        },
+        {
+          "campo": "descripcion_inicial",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "fecha_vencimiento",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "clima_social_nota",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "causa_raiz",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "medida_preventiva",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "resultados_intangibles",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_recepcion_social",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "percepcion_actores_nota",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "punto_focal_texto",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_oficio",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_fecha",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "requerimiento_destinatario",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "proxima_revision_recurrencia",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "evidencia_cumplimiento_uri",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "criterios_smart",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        }
+      ],
+      "solo_usuario": [
+        "unidad_responsable_id",
+        "caso_id",
+        "reunion_id",
+        "mesa_id",
+        "documento_origen_id",
+        "alcance_id",
+        "tematica_id",
+        "demanda_id",
+        "punto_focal_usuario_id",
+        "documento_fuente_id",
+        "estado_seguimiento_id"
+      ]
+    },
+    {
+      "clase": "compromiso",
+      "accion_compromiso": "Convocar a los actores pertinentes para asegurar la sostenibilidad de la pesca del camarón, en el marco de la mesa técnica solicitada.",
+      "titulo": "Convocatoria de actores para la pesca del camarón",
+      "descripcion_inicial": null,
+      "fecha_inicio": "2026-08-26",
+      "fecha_vencimiento": null,
+      "tipo_compromiso": "Articulación y gestión",
+      "cadencia_meses": null,
+      "cadencia_dias": null,
+      "nivel_gobierno": "Nacional",
+      "estado_seguimiento": "sin_informacion",
+      "clasificacion_alcance": "progresivo_parcial",
+      "formal_verbal": "verbal",
+      "madurez_probatoria": "verbal",
+      "clima_social": "tension_latente",
+      "fuente_tipo": "relatoria",
+      "respaldo_directivo": "alta_direccion",
+      "riesgo_recurrencia": "medio",
+      "expectativa_confianza": "media",
+      "percepcion_actores": "neutra",
+      "legitimidad_territorial": "media",
+      "atiende_brecha_genero": false,
+      "asumido_ministro": true,
+      "priorizado": false,
+      "clima_social_nota": null,
+      "fuente_actualizacion": "Relatoría de reunión de diálogo con la Federación Defensores de la Macrosur (2026-08-26)",
+      "causa_raiz": null,
+      "medida_preventiva": null,
+      "resultados_intangibles": null,
+      "evidencia_recepcion_social": null,
+      "percepcion_actores_nota": null,
+      "punto_focal_texto": null,
+      "requerimiento_oficio": null,
+      "requerimiento_fecha": null,
+      "requerimiento_destinatario": null,
+      "proxima_revision_recurrencia": null,
+      "evidencia_cumplimiento_uri": null,
+      "criterios_smart": null,
+      "unidad_responsable_texto": "PRODUCE",
+      "caso_texto": null,
+      "reunion_texto": "Reunión de diálogo con la Federación Defensores de la Macrosur",
+      "mesa_texto": "Mesa de trabajo",
+      "documento_fuente_texto": "Relatoría de reunión de diálogo con la Federación Defensores de la Macrosur",
+      "origen": "narrativa",
+      "campos_inferidos": [
+        "nivel_gobierno",
+        "clasificacion_alcance",
+        "formal_verbal",
+        "madurez_probatoria",
+        "clima_social",
+        "respaldo_directivo",
+        "riesgo_recurrencia",
+        "expectativa_confianza",
+        "percepcion_actores",
+        "legitimidad_territorial",
+        "asumido_ministro"
+      ],
+      "cita": "Recogió el pedido de una mesa técnica para la pesca del camarón y se comprometió a convocar a los actores pertinentes para asegurar su sostenibilidad, señalando estar al lado de los pescadores frente a los agentes contaminantes.",
+      "confianza": "media",
+      "notas": "Duplica parcialmente el compromiso C10 de la tabla.",
+      "faltantes": [
+        {
+          "campo": "caso_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": null
+        },
+        {
+          "campo": "unidad_responsable_id",
+          "nivel": "bloqueante",
+          "motivo": "FK que debe confirmar el usuario",
+          "sugerencia": "PRODUCE"
+        },
+        {
+          "campo": "cadencia_meses",
+          "nivel": "bloqueante",
+          "motivo": "Campo obligatorio no encontrado en el documento",
+          "sugerencia": null
+        },
+        {
+          "campo": "descripcion_inicial",
+          "nivel": "recomendado",
+          "motivo": "Campo recomendado no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "fecha_vencimiento",
           "nivel": "recomendado",
           "motivo": "Campo recomendado no encontrado",
           "sugerencia": null
@@ -1830,130 +3763,91 @@
     {
       "texto": "Retornar en un plazo de 45 días para rendir cuentas sobre avances.",
       "campo_sugerido": "fecha_vencimiento",
-      "motivo": "El documento expresa el plazo en días sin fecha calendario; se calculó el vencimiento a partir de la fecha de la reunión."
+      "motivo": "El documento expresa el plazo en días sin fecha calendario; se calculó 2026-10-10 a partir de la fecha de la reunión."
     },
     {
-      "texto": "El proyecto de nuevo desembarcadero de Lomas (CUI 2749-6) corre riesgo de perder vigencia a fin de diciembre por la falta de pago de 9.000 soles comprometidos por el gobierno regional.",
+      "texto": "se comprometió a plantear su restitución a partir de marzo",
+      "campo_sugerido": "fecha_inicio",
+      "motivo": "No se precisa el año de la fecha 'a partir de marzo'."
+    },
+    {
+      "texto": "el objetivo de emitir la resolución hacia el viernes para reiniciar la actividad",
+      "campo_sugerido": "fecha_vencimiento",
+      "motivo": "Plazo relativo ('hacia el viernes') sin fecha exacta en el documento."
+    },
+    {
+      "texto": "sustituirlo por una alternativa más económica antes del plazo previsto",
+      "campo_sugerido": "fecha_vencimiento",
+      "motivo": "El documento no precisa la fecha del 'plazo previsto'."
+    },
+    {
+      "texto": "el proyecto de nuevo desembarcadero de Lomas (CUI 2749-6), transferido al gobierno regional, corre riesgo de perder vigencia a fin de diciembre por la falta de pago de 9.000 soles comprometidos por el gobierno regional",
       "campo_sugerido": null,
-      "motivo": "Demanda y monto pendiente de pago por el gobierno regional; no corresponde a un compromiso asumido por PRODUCE."
+      "motivo": "Demanda no atendida con monto (9.000 soles) y plazo (fin de diciembre) que no se mapea a un compromiso asumido."
     },
     {
-      "texto": "El DPA de Morro Sama recibió más de 23 millones de soles bajo administración del gobierno regional con escasa inversión efectiva.",
+      "texto": "el DPA de Morro Sama recibió más de 23 millones de soles bajo administración del gobierno regional con escasa inversión efectiva",
       "campo_sugerido": null,
       "motivo": "Monto mencionado en la narrativa sin compromiso asociado."
     },
     {
-      "texto": "La exigencia del control satelital (SISESAT) a embarcaciones pequeñas, con plazo al 31 de diciembre, es desproporcionada.",
+      "texto": "la exigencia del control satelital (SISESAT) a embarcaciones pequeñas, con plazo al 31 de diciembre, es desproporcionada",
       "campo_sugerido": "fecha_vencimiento",
-      "motivo": "Plazo mencionado en la narrativa que no corresponde a un compromiso asumido en la reunión."
+      "motivo": "Fecha límite mencionada en la demanda, no en un compromiso asumido."
     },
     {
-      "texto": "El inicio de la temporada del perico (1 de septiembre) exponía a los pescadores a la fiscalización antes de una respuesta del Ministerio.",
-      "campo_sugerido": null,
+      "texto": "el inicio de la temporada del perico (1 de septiembre) exponía a los pescadores a la fiscalización antes de una respuesta del Ministerio",
+      "campo_sugerido": "fecha_inicio",
       "motivo": "Fecha mencionada en la narrativa sin compromiso asociado."
     },
     {
-      "texto": "Solicitó una cuota del 28% de pota para el sur, administrada regionalmente.",
-      "campo_sugerido": null,
-      "motivo": "Demanda del sector no asumida como compromiso en la tabla IV."
-    },
-    {
-      "texto": "Solicitó que el bonito y la pinta de jurel de la pesca selectiva queden fuera de las cuotas de cerco y de menor escala, con topes por embarcación fijados mediante Resolución Ministerial (700 a 800 kg de pirulo y 1,5 toneladas de cortina por salida).",
-      "campo_sugerido": null,
-      "motivo": "Demanda del sector con topes numéricos no asumida como compromiso."
-    },
-    {
-      "texto": "Solicitó que a las embarcaciones de 10 a 20 toneladas se les considere al menos tres salidas mensuales de pota.",
-      "campo_sugerido": null,
-      "motivo": "Demanda del sector no asumida como compromiso."
-    },
-    {
-      "texto": "Pidió que el subsidio de combustible reconozca el mayor consumo de los altureros (hasta 800-1000 galones por salida) frente al esquema del transporte terrestre.",
-      "campo_sugerido": null,
-      "motivo": "Demanda del sector con cifras no asumida como compromiso."
-    },
-    {
-      "texto": "Solicitó la instalación de una mesa técnica en el distrito de Cocachacra, con el equipo del Ministerio, para atender la problemática y evitar la desaparición del recurso.",
-      "campo_sugerido": "mesa_texto",
-      "motivo": "Solicitud de mesa técnica en Cocachacra; el compromiso C10 se refiere a una mesa técnica interinstitucional para la pesca del camarón sin especificar lugar."
-    },
-    {
-      "texto": "Solicitó una reunión en Lima y una respuesta con plazos establecidos.",
-      "campo_sugerido": null,
-      "motivo": "Solicitud del sector sin compromiso asociado."
-    },
-    {
-      "texto": "Solicitó la revisión del expediente 372 y la derogación de la resolución cuestionada.",
-      "campo_sugerido": null,
-      "motivo": "Solicitud del sector sin compromiso asociado."
-    },
-    {
-      "texto": "Solicitó una investigación a la gestión de FONDEPES por el estado de los desembarcaderos del sur.",
-      "campo_sugerido": null,
-      "motivo": "Solicitud del sector sin compromiso asociado."
-    },
-    {
-      "texto": "Solicitó que el IMARPE se independice presupuestalmente para garantizar investigación real.",
-      "campo_sugerido": null,
-      "motivo": "Demanda del sector; el Ministro se comprometió a plantear la restitución de ingresos por derechos de pesca a partir de marzo, sin compromiso formal en la tabla IV."
-    },
-    {
-      "texto": "Se comprometió a plantear su restitución a partir de marzo.",
-      "campo_sugerido": "fecha_inicio",
-      "motivo": "Compromiso verbal del Ministro sobre la restitución de ingresos por derechos de pesca al IMARPE a partir de marzo, sin año explícito y no incluido en la tabla IV."
-    },
-    {
-      "texto": "El objetivo de emitir la resolución hacia el viernes para reiniciar la actividad.",
+      "texto": "la gestión de recursos para mantenimiento —con el caso del Faro Matarani, cuya entrega proyectó hacia marzo—",
       "campo_sugerido": "fecha_vencimiento",
-      "motivo": "Plazo verbal del Viceministro para emitir la resolución del calamar gigante, sin fecha calendario explícita."
+      "motivo": "Proyección de entrega sin año explícito y sin compromiso formal en la tabla."
     },
     {
-      "texto": "Anunció una primera reunión con plantas de congelado del norte para atender el problema de precios.",
+      "texto": "el Ministro presentó el balance de sus primeros 28 días de gestión",
       "campo_sugerido": null,
-      "motivo": "Anuncio del Viceministro sin compromiso formal en la tabla IV."
+      "motivo": "Dato de contexto sin compromiso asociado."
     },
     {
-      "texto": "Las primeras medidas de las siguientes dos semanas se orientarían a ver las cuotas de pota y bonito, y luego el perico.",
-      "campo_sugerido": "fecha_vencimiento",
-      "motivo": "Plazo verbal del Viceministro sin fecha calendario explícita."
-    },
-    {
-      "texto": "Mencionó, además, reuniones pendientes con el subsector de macroalgas por su problemática particular.",
+      "texto": "la carta de nueve puntos remitida sin respuesta",
       "campo_sugerido": null,
-      "motivo": "Anuncio del Ministro sin compromiso formal en la tabla IV."
+      "motivo": "Antecedente de demanda no atendida."
     },
     {
-      "texto": "Sobre el SISESAT planteó como tarea sustituirlo por una alternativa más económica antes del plazo previsto.",
-      "campo_sugerido": "fecha_vencimiento",
-      "motivo": "Plazo no especificado; se relaciona con el compromiso C9."
+      "texto": "se adjunta lista de asistentes en el Anexo 1",
+      "campo_sugerido": null,
+      "motivo": "Anexo no transcrito en el documento."
     }
   ],
   "advertencias": [
-    "La relatoría indica que los compromisos fueron asumidos verbalmente durante la reunión; no se adjuntan documentos formales de respaldo.",
-    "La fecha de vencimiento del compromiso C11 se calculó como 45 días calendario desde la fecha de la reunión (2026-08-26), conforme a la regla de fechas del esquema.",
-    "El documento menciona múltiples demandas del sector que no fueron asumidas como compromisos en la tabla IV; se registraron en campos_no_parseados.",
-    "Algunos plazos verbales (marzo, viernes, dos semanas, 31 de diciembre) no tienen año explícito o no corresponden a compromisos formales."
+    "El documento no asigna cadencia periódica a los compromisos de la tabla IV; se dejó cadencia_meses y cadencia_dias en null.",
+    "Los campos de clima social, respaldo directivo, riesgo de recurrencia, expectativa de confianza, percepción de actores y legitimidad territorial fueron inferidos del contexto de la reunión y no están explícitos en el documento.",
+    "El compromiso C11 fija un plazo único de 45 días, no una cadencia; se registró como fecha_vencimiento calculada.",
+    "Algunos compromisos narrativos (resolución del calamar gigante, reunión con plantas de congelado, verificación del 13% de captura) provienen de intervenciones del Viceministro y del Ministro sin código C# en la tabla IV.",
+    "La fecha de vencimiento de C11 (2026-10-10) es un cálculo a partir de la fecha de la reunión y debe validarse."
   ],
   "errores_validacion": [],
   "meta": {
     "modelo": "deepseek/deepseek-v4.1-flash-1214",
     "provider": "PrimaLabs",
     "usage": {
-      "prompt_tokens": 14309,
-      "completion_tokens": 10904,
-      "total_tokens": 25213,
-      "cost": 0.001894172,
+      "prompt_tokens": 14638,
+      "completion_tokens": 14346,
+      "total_tokens": 28984,
+      "cost": 0.002415844,
       "is_byok": false,
       "prompt_tokens_details": {
-        "cached_tokens": 14208,
+        "cached_tokens": 14592,
         "cache_write_tokens": 0,
         "audio_tokens": 0,
         "video_tokens": 0
       },
       "cost_details": {
-        "upstream_inference_cost": 0.001894172,
-        "upstream_inference_prompt_cost": 0.000258572,
-        "upstream_inference_completions_cost": 0.0016356
+        "upstream_inference_cost": 0.002415844,
+        "upstream_inference_prompt_cost": 0.000263944,
+        "upstream_inference_completions_cost": 0.0021519
       },
       "completion_tokens_details": {
         "reasoning_tokens": 0,
@@ -1961,7 +3855,7 @@
         "audio_tokens": 0
       }
     },
-    "id": "gen-1798685737-PNIszxbivspvfbmSqavw"
+    "id": "gen-1798686471-swcT2H3rBPqSsrOByPMY"
   },
   "campos_solo_usuario": [
     "unidad_responsable_id",
@@ -1991,5 +3885,5 @@
     "ia_extraccion_id",
     "ia_campos_aprobados"
   ],
-  "generado_en": "2026-12-30T21:56:15"
+  "generado_en": "2026-12-30T22:08:44"
 }

@@ -45,8 +45,8 @@
     {
       "clase": "compromiso",
       "accion_compromiso": "El Ministro de la Producción se compromete a volver a la región Tacna en un plazo de un mes a mes y medio para realizar seguimiento a los temas planteados en la reunión.",
-      "titulo": "Retorno a Tacna para seguimiento de temas",
-      "descripcion_inicial": "Compromiso asumido verbalmente por el Señor Ministro de la Producción durante la reunión.",
+      "titulo": "Retorno a Tacna para seguimiento",
+      "descripcion_inicial": "Compromiso asumido verbalmente por el Ministro de la Producción durante la reunión.",
       "fecha_inicio": "2026-09-17",
       "fecha_vencimiento": null,
       "tipo_compromiso": "Articulación y gestión",
@@ -61,16 +61,16 @@
       "fuente_tipo": "relatoria",
       "respaldo_directivo": "alta_direccion",
       "riesgo_recurrencia": "medio",
-      "expectativa_confianza": "alta",
+      "expectativa_confianza": "media",
       "percepcion_actores": "favorable",
       "legitimidad_territorial": "alta",
       "atiende_brecha_genero": false,
       "asumido_ministro": true,
       "priorizado": true,
-      "clima_social_nota": "Reunión desarrollada en un espacio de diálogo convocado por PRODUCE con participación de organizaciones de pescadores artesanales de Tacna.",
-      "fuente_actualizacion": null,
-      "causa_raiz": "Necesidad de seguimiento a los temas planteados por las organizaciones de pescadores artesanales de Tacna.",
-      "medida_preventiva": "Retorno del Ministro a la región para revisar avances.",
+      "clima_social_nota": null,
+      "fuente_actualizacion": "Relatoría de reunión Artes Selectivas y Cerco del Sur (2026-09-17)",
+      "causa_raiz": null,
+      "medida_preventiva": null,
       "resultados_intangibles": null,
       "evidencia_recepcion_social": null,
       "percepcion_actores_nota": null,
@@ -80,21 +80,27 @@
       "requerimiento_destinatario": null,
       "proxima_revision_recurrencia": null,
       "evidencia_cumplimiento_uri": null,
-      "criterios_smart": {
-        "especifico": "Volver a la región Tacna para realizar seguimiento a los temas planteados en la reunión.",
-        "medible": null,
-        "alcanzable": null,
-        "relevante": "Seguimiento de los temas planteados por los pescadores artesanales.",
-        "temporal": "En un plazo de un mes a mes y medio."
-      },
+      "criterios_smart": null,
       "unidad_responsable_texto": "DM",
       "caso_texto": null,
       "reunion_texto": "Reunión Artes Selectivas y Cerco del Sur",
       "mesa_texto": null,
-      "documento_fuente_texto": "Relatoría de reunión Artes Selectivas y Cerco del Sur",
-      "cita": "C1: Volver a la región Tacna en un plazo de un mes a mes y medio para realizar seguimiento a los temas planteados en la reunión. Responsable: DM.",
+      "documento_fuente_texto": "17SET2026 RELATORIA - Relatoría de reunión Artes Selectivas y Cerco del Sur..pdf",
+      "origen": "tabla_compromisos",
+      "campos_inferidos": [
+        "nivel_gobierno",
+        "clasificacion_alcance",
+        "clima_social",
+        "respaldo_directivo",
+        "riesgo_recurrencia",
+        "expectativa_confianza",
+        "percepcion_actores",
+        "legitimidad_territorial",
+        "priorizado"
+      ],
+      "cita": "C1 | Volver a la región Tacna en un plazo de un mes a mes y medio para realizar seguimiento a los temas planteados en la reunión. | DM",
       "confianza": "alta",
-      "notas": "El plazo de un mes a mes y medio no se registra como cadencia sino como plazo único; no se consigna fecha de vencimiento porque el documento no fija una fecha exacta.",
+      "notas": "El plazo de un mes a mes y medio no se registra como fecha de vencimiento por ser un rango aproximado.",
       "faltantes": [
         {
           "campo": "caso_id",
@@ -115,15 +121,27 @@
           "sugerencia": null
         },
         {
-          "campo": "fuente_actualizacion",
+          "campo": "fecha_vencimiento",
           "nivel": "recomendado",
           "motivo": "Campo recomendado no encontrado",
           "sugerencia": null
         },
         {
-          "campo": "fecha_vencimiento",
-          "nivel": "recomendado",
-          "motivo": "Campo recomendado no encontrado",
+          "campo": "clima_social_nota",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "causa_raiz",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "medida_preventiva",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
           "sugerencia": null
         },
         {
@@ -176,6 +194,12 @@
         },
         {
           "campo": "evidencia_cumplimiento_uri",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "criterios_smart",
           "nivel": "opcional",
           "motivo": "Campo opcional no encontrado",
           "sugerencia": null
@@ -198,7 +222,7 @@
     {
       "clase": "compromiso",
       "accion_compromiso": "La DGSFS-PA se compromete a disponer el acompañamiento y capacitación de los fiscalizadores para mejorar el conocimiento del detalle y la aplicación de las normas en el sector.",
-      "titulo": "Acompañamiento y capacitación de fiscalizadores",
+      "titulo": "Capacitación de fiscalizadores",
       "descripcion_inicial": "Compromiso asumido verbalmente durante la reunión.",
       "fecha_inicio": "2026-09-17",
       "fecha_vencimiento": null,
@@ -214,16 +238,16 @@
       "fuente_tipo": "relatoria",
       "respaldo_directivo": "alta_direccion",
       "riesgo_recurrencia": "medio",
-      "expectativa_confianza": "alta",
+      "expectativa_confianza": "media",
       "percepcion_actores": "favorable",
       "legitimidad_territorial": "alta",
       "atiende_brecha_genero": false,
       "asumido_ministro": false,
       "priorizado": true,
-      "clima_social_nota": "Los pescadores plantearon la necesidad de que la fiscalización considere las características reales de las artes de pesca.",
-      "fuente_actualizacion": null,
-      "causa_raiz": "Limitaciones de los fiscalizadores en el conocimiento de las artes de pesca y aplicación de las normas.",
-      "medida_preventiva": "Capacitación y acompañamiento a fiscalizadores.",
+      "clima_social_nota": null,
+      "fuente_actualizacion": "Relatoría de reunión Artes Selectivas y Cerco del Sur (2026-09-17)",
+      "causa_raiz": null,
+      "medida_preventiva": null,
       "resultados_intangibles": null,
       "evidencia_recepcion_social": null,
       "percepcion_actores_nota": null,
@@ -233,19 +257,25 @@
       "requerimiento_destinatario": null,
       "proxima_revision_recurrencia": null,
       "evidencia_cumplimiento_uri": null,
-      "criterios_smart": {
-        "especifico": "Disponer el acompañamiento y capacitación de los fiscalizadores.",
-        "medible": null,
-        "alcanzable": null,
-        "relevante": "Mejorar el conocimiento del detalle y la aplicación de las normas en el sector.",
-        "temporal": null
-      },
+      "criterios_smart": null,
       "unidad_responsable_texto": "DGSFS-PA",
       "caso_texto": null,
       "reunion_texto": "Reunión Artes Selectivas y Cerco del Sur",
       "mesa_texto": null,
-      "documento_fuente_texto": "Relatoría de reunión Artes Selectivas y Cerco del Sur",
-      "cita": "C2: Disponer el acompañamiento y capacitación de los fiscalizadores para mejorar el conocimiento del detalle y la aplicación de las normas en el sector. Responsable: DGSFS-PA.",
+      "documento_fuente_texto": "17SET2026 RELATORIA - Relatoría de reunión Artes Selectivas y Cerco del Sur..pdf",
+      "origen": "tabla_compromisos",
+      "campos_inferidos": [
+        "nivel_gobierno",
+        "clasificacion_alcance",
+        "clima_social",
+        "respaldo_directivo",
+        "riesgo_recurrencia",
+        "expectativa_confianza",
+        "percepcion_actores",
+        "legitimidad_territorial",
+        "priorizado"
+      ],
+      "cita": "C2 | Disponer el acompañamiento y capacitación de los fiscalizadores para mejorar el conocimiento del detalle y la aplicación de las normas en el sector. | DGSFS-PA",
       "confianza": "alta",
       "notas": null,
       "faltantes": [
@@ -268,15 +298,27 @@
           "sugerencia": null
         },
         {
-          "campo": "fuente_actualizacion",
+          "campo": "fecha_vencimiento",
           "nivel": "recomendado",
           "motivo": "Campo recomendado no encontrado",
           "sugerencia": null
         },
         {
-          "campo": "fecha_vencimiento",
-          "nivel": "recomendado",
-          "motivo": "Campo recomendado no encontrado",
+          "campo": "clima_social_nota",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "causa_raiz",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "medida_preventiva",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
           "sugerencia": null
         },
         {
@@ -329,6 +371,12 @@
         },
         {
           "campo": "evidencia_cumplimiento_uri",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "criterios_smart",
           "nivel": "opcional",
           "motivo": "Campo opcional no encontrado",
           "sugerencia": null
@@ -351,7 +399,7 @@
     {
       "clase": "compromiso",
       "accion_compromiso": "PRODUCE, DGPA, FONDEPES y DGSFS-PA se comprometen a atender de manera oportuna las consultas y solicitudes de los pescadores a través de FONDEPES, Pesca Artesanal y Fiscalización.",
-      "titulo": "Atención oportuna de consultas y solicitudes de pescadores",
+      "titulo": "Atención oportuna de consultas y solicitudes",
       "descripcion_inicial": "Compromiso asumido verbalmente durante la reunión.",
       "fecha_inicio": "2026-09-17",
       "fecha_vencimiento": null,
@@ -367,16 +415,16 @@
       "fuente_tipo": "relatoria",
       "respaldo_directivo": "alta_direccion",
       "riesgo_recurrencia": "medio",
-      "expectativa_confianza": "alta",
+      "expectativa_confianza": "media",
       "percepcion_actores": "favorable",
       "legitimidad_territorial": "alta",
       "atiende_brecha_genero": false,
       "asumido_ministro": false,
       "priorizado": true,
-      "clima_social_nota": "El Ministro señaló la necesidad de mejorar la atención de las consultas que los pescadores realizan ante FONDEPES, pesca artesanal y fiscalización.",
-      "fuente_actualizacion": null,
-      "causa_raiz": "Consultas y solicitudes de los pescadores que requieren atención oportuna.",
-      "medida_preventiva": "Atención oportuna a través de las áreas competentes.",
+      "clima_social_nota": null,
+      "fuente_actualizacion": "Relatoría de reunión Artes Selectivas y Cerco del Sur (2026-09-17)",
+      "causa_raiz": null,
+      "medida_preventiva": null,
       "resultados_intangibles": null,
       "evidencia_recepcion_social": null,
       "percepcion_actores_nota": null,
@@ -386,19 +434,25 @@
       "requerimiento_destinatario": null,
       "proxima_revision_recurrencia": null,
       "evidencia_cumplimiento_uri": null,
-      "criterios_smart": {
-        "especifico": "Atender de manera oportuna las consultas y solicitudes de los pescadores.",
-        "medible": null,
-        "alcanzable": null,
-        "relevante": "Mejorar la atención de los pescadores.",
-        "temporal": null
-      },
+      "criterios_smart": null,
       "unidad_responsable_texto": "PRODUCE /DGPA FONDEPES / DGSFS-PA",
       "caso_texto": null,
       "reunion_texto": "Reunión Artes Selectivas y Cerco del Sur",
       "mesa_texto": null,
-      "documento_fuente_texto": "Relatoría de reunión Artes Selectivas y Cerco del Sur",
-      "cita": "C3: Atender de manera oportuna las consultas y solicitudes de los pescadores a través de FONDEPES, Pesca Artesanal y Fiscalización. Responsable: PRODUCE /DGPA FONDEPES / DGSFS-PA.",
+      "documento_fuente_texto": "17SET2026 RELATORIA - Relatoría de reunión Artes Selectivas y Cerco del Sur..pdf",
+      "origen": "tabla_compromisos",
+      "campos_inferidos": [
+        "nivel_gobierno",
+        "clasificacion_alcance",
+        "clima_social",
+        "respaldo_directivo",
+        "riesgo_recurrencia",
+        "expectativa_confianza",
+        "percepcion_actores",
+        "legitimidad_territorial",
+        "priorizado"
+      ],
+      "cita": "C3 | Atender de manera oportuna las consultas y solicitudes de los pescadores a través de FONDEPES, Pesca Artesanal y Fiscalización. | PRODUCE /DGPA FONDEPES / DGSFS-PA",
       "confianza": "alta",
       "notas": null,
       "faltantes": [
@@ -421,15 +475,27 @@
           "sugerencia": null
         },
         {
-          "campo": "fuente_actualizacion",
+          "campo": "fecha_vencimiento",
           "nivel": "recomendado",
           "motivo": "Campo recomendado no encontrado",
           "sugerencia": null
         },
         {
-          "campo": "fecha_vencimiento",
-          "nivel": "recomendado",
-          "motivo": "Campo recomendado no encontrado",
+          "campo": "clima_social_nota",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "causa_raiz",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "medida_preventiva",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
           "sugerencia": null
         },
         {
@@ -482,6 +548,12 @@
         },
         {
           "campo": "evidencia_cumplimiento_uri",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "criterios_smart",
           "nivel": "opcional",
           "motivo": "Campo opcional no encontrado",
           "sugerencia": null
@@ -520,16 +592,16 @@
       "fuente_tipo": "relatoria",
       "respaldo_directivo": "alta_direccion",
       "riesgo_recurrencia": "medio",
-      "expectativa_confianza": "alta",
+      "expectativa_confianza": "media",
       "percepcion_actores": "favorable",
       "legitimidad_territorial": "alta",
       "atiende_brecha_genero": false,
       "asumido_ministro": true,
       "priorizado": true,
-      "clima_social_nota": "Los pescadores de Morro Sama solicitaron mantener el acompañamiento y apoyo institucional.",
-      "fuente_actualizacion": null,
-      "causa_raiz": "Condiciones actuales de los desembarcaderos y problemática local en Morro Sama.",
-      "medida_preventiva": "Visita de verificación al DPA Morro Sama.",
+      "clima_social_nota": null,
+      "fuente_actualizacion": "Relatoría de reunión Artes Selectivas y Cerco del Sur (2026-09-17)",
+      "causa_raiz": null,
+      "medida_preventiva": null,
       "resultados_intangibles": null,
       "evidencia_recepcion_social": null,
       "percepcion_actores_nota": null,
@@ -539,21 +611,27 @@
       "requerimiento_destinatario": null,
       "proxima_revision_recurrencia": null,
       "evidencia_cumplimiento_uri": null,
-      "criterios_smart": {
-        "especifico": "Realizar visita al DPA Morro Sama.",
-        "medible": null,
-        "alcanzable": null,
-        "relevante": "Verificar las condiciones actuales de los desembarcaderos y la problemática local.",
-        "temporal": null
-      },
+      "criterios_smart": null,
       "unidad_responsable_texto": "DM",
       "caso_texto": null,
       "reunion_texto": "Reunión Artes Selectivas y Cerco del Sur",
       "mesa_texto": null,
-      "documento_fuente_texto": "Relatoría de reunión Artes Selectivas y Cerco del Sur",
-      "cita": "C5: Realizar visita al DPA Morro Sama para verificar las condiciones actuales de los desembarcaderos y la problemática local. Responsable: DM.",
+      "documento_fuente_texto": "17SET2026 RELATORIA - Relatoría de reunión Artes Selectivas y Cerco del Sur..pdf",
+      "origen": "tabla_compromisos",
+      "campos_inferidos": [
+        "nivel_gobierno",
+        "clasificacion_alcance",
+        "clima_social",
+        "respaldo_directivo",
+        "riesgo_recurrencia",
+        "expectativa_confianza",
+        "percepcion_actores",
+        "legitimidad_territorial",
+        "priorizado"
+      ],
+      "cita": "C5 | Realizar visita al DPA Morro Sama para verificar las condiciones actuales de los desembarcaderos y la problemática local. | DM",
       "confianza": "alta",
-      "notas": null,
+      "notas": "La numeración de la tabla salta de C3 a C5.",
       "faltantes": [
         {
           "campo": "caso_id",
@@ -574,15 +652,27 @@
           "sugerencia": null
         },
         {
-          "campo": "fuente_actualizacion",
+          "campo": "fecha_vencimiento",
           "nivel": "recomendado",
           "motivo": "Campo recomendado no encontrado",
           "sugerencia": null
         },
         {
-          "campo": "fecha_vencimiento",
-          "nivel": "recomendado",
-          "motivo": "Campo recomendado no encontrado",
+          "campo": "clima_social_nota",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "causa_raiz",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "medida_preventiva",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
           "sugerencia": null
         },
         {
@@ -635,6 +725,12 @@
         },
         {
           "campo": "evidencia_cumplimiento_uri",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "criterios_smart",
           "nivel": "opcional",
           "motivo": "Campo opcional no encontrado",
           "sugerencia": null
@@ -656,8 +752,8 @@
     },
     {
       "clase": "compromiso",
-      "accion_compromiso": "El Viceministro de Pesca y Acuicultura se compromete a evaluar la implementación de una mesa de trabajo con participación del Ejecutivo y el Legislativo para abordar los principales temas planteados por los pescadores de cerco sobre la Ley N.° 31749.",
-      "titulo": "Evaluación de mesa de trabajo Ejecutivo-Legislativo sobre Ley N.° 31749",
+      "accion_compromiso": "La DVPA se compromete a evaluar la implementación de una mesa de trabajo con participación del Ejecutivo y el Legislativo para abordar los principales temas planteados por los pescadores de cerco sobre la Ley N.° 31749.",
+      "titulo": "Evaluar mesa de trabajo Ejecutivo-Legislativo",
       "descripcion_inicial": "Compromiso asumido verbalmente durante la reunión.",
       "fecha_inicio": "2026-09-17",
       "fecha_vencimiento": null,
@@ -672,17 +768,17 @@
       "clima_social": "tension_latente",
       "fuente_tipo": "relatoria",
       "respaldo_directivo": "alta_direccion",
-      "riesgo_recurrencia": "alto",
+      "riesgo_recurrencia": "medio",
       "expectativa_confianza": "media",
-      "percepcion_actores": "favorable",
+      "percepcion_actores": "neutra",
       "legitimidad_territorial": "media",
       "atiende_brecha_genero": false,
       "asumido_ministro": false,
       "priorizado": true,
-      "clima_social_nota": "El sector cerco expresó cuestionamientos a la Ley N.° 31749 y a su proceso de elaboración; se planteó la necesidad de una mesa técnica nacional y descentralizada.",
-      "fuente_actualizacion": null,
-      "causa_raiz": "Cuestionamientos del sector cerco a la Ley N.° 31749 y a la interpretación del predominio manual.",
-      "medida_preventiva": "Evaluación de una mesa de trabajo con participación del Ejecutivo y el Legislativo.",
+      "clima_social_nota": null,
+      "fuente_actualizacion": "Relatoría de reunión Artes Selectivas y Cerco del Sur (2026-09-17)",
+      "causa_raiz": null,
+      "medida_preventiva": null,
       "resultados_intangibles": null,
       "evidencia_recepcion_social": null,
       "percepcion_actores_nota": null,
@@ -692,21 +788,27 @@
       "requerimiento_destinatario": null,
       "proxima_revision_recurrencia": null,
       "evidencia_cumplimiento_uri": null,
-      "criterios_smart": {
-        "especifico": "Evaluar la implementación de una mesa de trabajo con participación del Ejecutivo y el Legislativo.",
-        "medible": null,
-        "alcanzable": null,
-        "relevante": "Abordar los principales temas planteados por los pescadores de cerco sobre la Ley N.° 31749.",
-        "temporal": null
-      },
+      "criterios_smart": null,
       "unidad_responsable_texto": "DVPA",
       "caso_texto": null,
       "reunion_texto": "Reunión Artes Selectivas y Cerco del Sur",
       "mesa_texto": null,
-      "documento_fuente_texto": "Relatoría de reunión Artes Selectivas y Cerco del Sur",
-      "cita": "C7: Evaluar la implementación de una mesa de trabajo con participación del Ejecutivo y el Legislativo para abordar los principales temas planteados por los pescadores de cerco sobre la Ley N.° 31749. Responsable: DVPA.",
+      "documento_fuente_texto": "17SET2026 RELATORIA - Relatoría de reunión Artes Selectivas y Cerco del Sur..pdf",
+      "origen": "tabla_compromisos",
+      "campos_inferidos": [
+        "nivel_gobierno",
+        "clasificacion_alcance",
+        "clima_social",
+        "respaldo_directivo",
+        "riesgo_recurrencia",
+        "expectativa_confianza",
+        "percepcion_actores",
+        "legitimidad_territorial",
+        "priorizado"
+      ],
+      "cita": "C7 | Evaluar la implementación de una mesa de trabajo con participación del Ejecutivo y el Legislativo para abordar los principales temas planteados por los pescadores de cerco sobre la Ley N.° 31749. | DVPA",
       "confianza": "alta",
-      "notas": null,
+      "notas": "La numeración de la tabla salta de C5 a C7.",
       "faltantes": [
         {
           "campo": "caso_id",
@@ -727,15 +829,27 @@
           "sugerencia": null
         },
         {
-          "campo": "fuente_actualizacion",
+          "campo": "fecha_vencimiento",
           "nivel": "recomendado",
           "motivo": "Campo recomendado no encontrado",
           "sugerencia": null
         },
         {
-          "campo": "fecha_vencimiento",
-          "nivel": "recomendado",
-          "motivo": "Campo recomendado no encontrado",
+          "campo": "clima_social_nota",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "causa_raiz",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "medida_preventiva",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
           "sugerencia": null
         },
         {
@@ -788,6 +902,12 @@
         },
         {
           "campo": "evidencia_cumplimiento_uri",
+          "nivel": "opcional",
+          "motivo": "Campo opcional no encontrado",
+          "sugerencia": null
+        },
+        {
+          "campo": "criterios_smart",
           "nivel": "opcional",
           "motivo": "Campo opcional no encontrado",
           "sugerencia": null
@@ -812,59 +932,32 @@
     {
       "texto": "Volver a la región Tacna en un plazo de un mes a mes y medio",
       "campo_sugerido": "fecha_vencimiento",
-      "motivo": "El documento expresa un plazo aproximado (un mes a mes y medio) sin fecha exacta; no se puede fijar fecha de vencimiento."
+      "motivo": "Plazo expresado como rango aproximado, no como fecha exacta."
     },
     {
-      "texto": "El memorial todavía no había sido presentado formalmente y se encontraba pendiente su entrega a la autoridad",
+      "texto": "El memorial todavía no había sido presentado formalmente y que se encontraba pendiente su entrega a la autoridad",
       "campo_sugerido": null,
-      "motivo": "Se menciona un memorial pendiente de presentación formal, sin datos de fecha, destinatario ni número de documento."
+      "motivo": "Documento pendiente de presentación, sin compromiso formal asociado."
     },
     {
-      "texto": "Solicitó que se realice un nuevo estudio técnico sobre este tipo de aparejo, considerando directamente la experiencia de los pescadores y la forma en que se configura el trasmallo.",
-      "campo_sugerido": "accion_compromiso",
-      "motivo": "Demanda de los pescadores sobre un nuevo estudio técnico; no se consigna como compromiso formal de una entidad en la tabla IV."
-    },
-    {
-      "texto": "Solicitó que se considere la situación particular de los pescadores no embarcados dentro de las medidas de ordenamiento y apoyo del sector.",
-      "campo_sugerido": "accion_compromiso",
-      "motivo": "Demanda de los pescadores no embarcados sin compromiso formal asignado a una entidad."
-    },
-    {
-      "texto": "Solicitó apoyo institucional para abordar la situación de los terrenos y evitar que los pescadores pierdan los espacios donde históricamente han desarrollado sus actividades.",
-      "campo_sugerido": "accion_compromiso",
-      "motivo": "Demanda sobre saneamiento y titulación de terrenos sin compromiso formal asignado."
-    },
-    {
-      "texto": "Solicitó que las medidas que se adopten en materia técnica y de fiscalización sean previamente explicadas y discutidas con los usuarios.",
-      "campo_sugerido": "accion_compromiso",
-      "motivo": "Demanda de socialización previa de medidas técnicas y de fiscalización sin compromiso formal asignado."
-    },
-    {
-      "texto": "Solicitó precisar qué embarcaciones se encuentran actualmente autorizadas para pescar sardina.",
-      "campo_sugerido": "accion_compromiso",
-      "motivo": "Consulta específica sobre autorizaciones para pesca de sardina sin respuesta ni compromiso consignado."
-    },
-    {
-      "texto": "Se adjunta lista de asistentes en el Anexo 2.",
+      "texto": "La numeración de los compromisos en la tabla salta de C3 a C5 y de C5 a C7",
       "campo_sugerido": null,
-      "motivo": "El Anexo 2 con la lista de asistentes no contiene texto legible en el documento entregado."
+      "motivo": "Posible omisión de compromisos C4 y C6 en el documento."
     }
   ],
   "advertencias": [
-    "La tabla IV de compromisos presenta códigos C1, C2, C3, C5 y C7; no aparecen C4 ni C6 en el documento.",
-    "Los compromisos de la tabla IV se describen como asumidos verbalmente durante la reunión.",
-    "El documento no consigna fechas de vencimiento ni cadencias para los compromisos de la tabla IV.",
-    "Las páginas 18 a 27 corresponden a anexos sin texto legible (panel fotográfico y lista de asistentes)."
+    "La tabla «IV. COMPROMISOS» solo contiene cinco compromisos (C1, C2, C3, C5 y C7); no se encontraron compromisos adicionales redactados con verbos de compromiso en la narrativa.",
+    "Los campos de clima social, riesgo, percepción y legitimidad fueron inferidos del contexto de la reunión y no están explícitos en el documento."
   ],
   "errores_validacion": [],
   "meta": {
     "modelo": "deepseek/deepseek-v4.1-flash-1214",
     "provider": "PrimaLabs",
     "usage": {
-      "prompt_tokens": 16422,
-      "completion_tokens": 5530,
-      "total_tokens": 21952,
-      "cost": 0.001289316,
+      "prompt_tokens": 16751,
+      "completion_tokens": 4813,
+      "total_tokens": 21564,
+      "cost": 0.001190978,
       "is_byok": false,
       "prompt_tokens_details": {
         "cached_tokens": 0,
@@ -873,9 +966,9 @@
         "video_tokens": 0
       },
       "cost_details": {
-        "upstream_inference_cost": 0.001289316,
-        "upstream_inference_prompt_cost": 0.000459816,
-        "upstream_inference_completions_cost": 0.0008295
+        "upstream_inference_cost": 0.001190978,
+        "upstream_inference_prompt_cost": 0.000469028,
+        "upstream_inference_completions_cost": 0.00072195
       },
       "completion_tokens_details": {
         "reasoning_tokens": 0,
@@ -883,7 +976,7 @@
         "audio_tokens": 0
       }
     },
-    "id": "gen-1798685544-upSX9PbI3yzRZi1MXhFK"
+    "id": "gen-1798686173-8UPvv2N0JAQ5pNCUKEh5"
   },
   "campos_solo_usuario": [
     "unidad_responsable_id",
@@ -913,5 +1006,5 @@
     "ia_extraccion_id",
     "ia_campos_aprobados"
   ],
-  "generado_en": "2026-12-30T21:52:46"
+  "generado_en": "2026-12-30T22:03:09"
 }

@@ -31,22 +31,21 @@ RELATORIAS_DIR = REPO_ROOT / "scripts" / "relatorias"
 SALIDA_DIR = BASE_DIR / "relatorias_txt"
 
 MESES = {
-    "ENE": 1,
-    "FEB": 2,
-    "MAR": 3,
-    "ABR": 4,
-    "MAY": 5,
-    "JUN": 6,
-    "JUL": 7,
-    "AGO": 8,
-    "SET": 9,
-    "SEP": 9,
-    "OCT": 10,
-    "NOV": 11,
-    "DIC": 12,
+    "ENE": 1, "ENERO": 1,
+    "FEB": 2, "FEBRERO": 2,
+    "MAR": 3, "MARZO": 3,
+    "ABR": 4, "ABRIL": 4,
+    "MAY": 5, "MAYO": 5,
+    "JUN": 6, "JUNIO": 6,
+    "JUL": 7, "JULIO": 7,
+    "AGO": 8, "AGOSTO": 8,
+    "SET": 9, "SEP": 9, "SETIEMBRE": 9, "SEPTIEMBRE": 9,
+    "OCT": 10, "OCTUBRE": 10,
+    "NOV": 11, "NOVIEMBRE": 11,
+    "DIC": 12, "DICIEMBRE": 12,
 }
 
-FECHA_RE = re.compile(r"^(\d{1,2})([A-Z]{3})(\d{4})", re.IGNORECASE)
+FECHA_RE = re.compile(r"^(\d{1,2})([A-Z]{3,})(\d{4})", re.IGNORECASE)
 GT_RE = re.compile(r"\bGRUPO\s+DE\s+TRABAJO\b|\bGT\b", re.IGNORECASE)
 
 

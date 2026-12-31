@@ -121,6 +121,8 @@ import { PanelEstadoService } from './panel-estado.service';
 import { VinculosPanelComponent } from '../seguimiento/vinculos-panel.component';
 import {
   ALCANCES,
+  CLASIFICACIONES_ALCANCE,
+  FORMAS_VERBALES,
   NIVELES_GOBIERNO,
   TIPOS_COMPROMISO,
   aCatalogosCompromiso,
@@ -173,6 +175,8 @@ type FormularioCompromiso = {
   descripcionInicial: string;
   fechaInicio: string;
   fechaVencimiento: string;
+  cadenciaMeses: number | null;
+  cadenciaDias: number | null;
   tipo: string;
   clasificacionAlcance: string;
   formalVerbal: string;
@@ -345,6 +349,8 @@ function formularioVacio(): FormularioCompromiso {
     descripcionInicial: '',
     fechaInicio: '',
     fechaVencimiento: '',
+    cadenciaMeses: null,
+    cadenciaDias: null,
     tipo: 'Articulación y gestión',
     clasificacionAlcance: '',
     formalVerbal: '',
@@ -991,6 +997,11 @@ export class CompromisoPanelComponent {
   readonly casoInicial = input<Caso | null>(null);
   /** Reunión preseleccionada al abrir el alta desde la ficha de la reunión. */
   readonly reunionInicial = input<ReunionOpcion | null>(null);
+  /** Propuesta de extracción masiva (PDF) para prellenar el alta. */
+  readonly borradorIa = input<{
+    extraccionId: string;
+    compromiso: Record<string, unknown>;
+  } | null>(null);
 
   readonly cerrado = output<void>();
   readonly actualizado = output<void>();
@@ -999,6 +1010,8 @@ export class CompromisoPanelComponent {
   readonly compartir = output<void>();
 
   readonly nivelesGobierno: readonly string[] = NIVELES_GOBIERNO;
+  readonly clasificacionesAlcance = CLASIFICACIONES_ALCANCE;
+  readonly formasVerbales = FORMAS_VERBALES;
   /** Lecturas legibles de los vínculos nuevos; las plantillas no repiten reglas. */
   readonly etiquetaDemanda = etiquetaDemandaVinculada;
   /** Texto de hito compartido con las demás vistas (`shared/hito-texto`). */
@@ -1080,7 +1093,25 @@ export class CompromisoPanelComponent {
     this.flags.activo(FEATURE_FLAGS_COMPROMISOS.sesionMediacion),
   );
   readonly extIa = computed(() => this.flags.activo(FEATURE_FLAGS_COMPROMISOS.ia));
-  readonly camposIaAlta = ['accion', 'descripcionInicial', 'unidad'] as const;
+  readonly camposIaAlta = [
+    'accion',
+    'descripcionInicial',
+    'unidad',
+    'tipo',
+    'fechaInicio',
+    'fechaVencimiento',
+    'cadenciaMeses',
+    'cadenciaDias',
+    'nivelGobierno',
+    'clasificacionAlcance',
+    'formalVerbal',
+    'asumidoMinistro',
+    'atiendeBrechaGenero',
+    'criteriosSmart',
+    'evidenciaUri',
+    'puntoFocalTexto',
+    'priorizado',
+  ] as const;
 
   readonly extVinculoActores = computed(() =>
     this.flags.activo(FEATURE_FLAGS_BACKEND.vinculoActores),
@@ -1153,6 +1184,7 @@ export class CompromisoPanelComponent {
 
   /** Último compromiso cuyo historial se pintó; sirve para reiniciar la UI. */
   private ultimoCompromisoId = '';
+  private ultimoBorradorIa = '';
   /** Compromiso cuyo estado en caché ya se intentó restaurar. */
   private estadoRestauradoId = '';
 
@@ -1985,6 +2017,69 @@ export class CompromisoPanelComponent {
       this.destino.set('reunion');
       this.reunionElegida.set(inicial);
       this.busquedaReunion.set(inicial.codigo ?? '');
+    });
+
+    // Alta desde una propuesta de extracción masiva (PDF): prellena el primer
+    // borrador con los valores propuestos. Las FKs y lo faltante los completa
+    // el usuario; nunca se guarda solo.
+    effect(() => {
+      const borrador = this.borradorIa();
+      if (!borrador || !this.modoAlta()) return;
+      if (this.ultimoBorradorIa === borrador.extraccionId) return;
+      this.ultimoBorradorIa = borrador.extraccionId;
+      const c = borrador.compromiso;
+      const texto = (clave: string): string => {
+        const valor = c[clave];
+        return typeof valor === 'string' ? valor.trim() : '';
+      };
+      const booleano = (clave: string): boolean => c[clave] === true;
+      const smart = c['criterios_smart'];
+      const smartTexto =
+        smart && typeof smart === 'object' ? JSON.stringify(smart) : '';
+      this.compromisosBorrador.update((lista) => {
+        const [primero, ...resto] = lista;
+        if (!primero) return lista;
+        const siguiente = { ...primero };
+        if (texto('accion_compromiso')) siguiente.accion = texto('accion_compromiso');
+        if (texto('descripcion_inicial')) {
+          siguiente.descripcionInicial = texto('descripcion_inicial');
+        }
+        if (texto('fecha_inicio')) siguiente.fechaInicio = texto('fecha_inicio');
+        if (texto('fecha_vencimiento')) {
+          siguiente.fechaVencimiento = texto('fecha_vencimiento');
+        }
+        if (texto('tipo_compromiso')) siguiente.tipo = texto('tipo_compromiso');
+        if (texto('clasificacion_alcance')) {
+          siguiente.clasificacionAlcance = texto('clasificacion_alcance');
+        }
+        if (texto('formal_verbal')) siguiente.formalVerbal = texto('formal_verbal');
+        if (texto('nivel_gobierno')) {
+          const nivel = texto('nivel_gobierno');
+          siguiente.nivelGobierno = nivel === 'Sociedad_Civil' ? 'Sociedad Civil' : nivel;
+        }
+        if (texto('unidad_responsable_texto')) {
+          const buscado = texto('unidad_responsable_texto').toLowerCase();
+          const unidad = this.unidadesFormulario().find(
+            (opcion) =>
+              opcion.valor.toLowerCase() === buscado ||
+              opcion.etiqueta.toLowerCase() === buscado ||
+              opcion.etiqueta.toLowerCase().includes(buscado),
+          );
+          if (unidad) siguiente.unidad = unidad.valor;
+        }
+        if (smartTexto) siguiente.criteriosSmart = smartTexto;
+        if (texto('evidencia_cumplimiento_uri')) {
+          siguiente.evidenciaUri = texto('evidencia_cumplimiento_uri');
+        }
+        if (texto('punto_focal_texto')) {
+          siguiente.puntoFocalTexto = texto('punto_focal_texto');
+        }
+        siguiente.asumidoMinistro = booleano('asumido_ministro');
+        siguiente.atiendeGenero = booleano('atiende_brecha_genero');
+        siguiente.priorizado = booleano('priorizado');
+        siguiente.iaExtraccionId = borrador.extraccionId;
+        return [siguiente, ...resto];
+      });
     });
 
     // Escape cierra el panel aunque el foco esté dentro de un campo de texto.
@@ -3216,11 +3311,44 @@ export class CompromisoPanelComponent {
     );
   }
 
+  valorEvento(evento: Event): string {
+    return (
+      evento.target as HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
+    ).value;
+  }
+
   actualizarCompromisoBorradorTexto(
     indice: number,
-    campo: 'accion' | 'descripcionInicial' | 'unidad' | 'tipo',
+    campo:
+      | 'accion'
+      | 'descripcionInicial'
+      | 'unidad'
+      | 'tipo'
+      | 'fechaInicio'
+      | 'fechaVencimiento'
+      | 'nivelGobierno'
+      | 'clasificacionAlcance'
+      | 'formalVerbal'
+      | 'criteriosSmart'
+      | 'evidenciaUri'
+      | 'puntoFocalTexto',
     valor: string,
   ): void {
+    this.compromisosBorrador.update((lista) =>
+      lista.map((borrador, pos) =>
+        pos === indice ? { ...borrador, [campo]: valor } : borrador,
+      ),
+    );
+  }
+
+  actualizarCompromisoBorradorNumero(
+    indice: number,
+    campo: 'cadenciaMeses' | 'cadenciaDias',
+    evento: Event,
+  ): void {
+    const crudo = (evento.target as HTMLInputElement).value.trim();
+    const numero = crudo === '' ? null : Number(crudo);
+    const valor = numero !== null && Number.isFinite(numero) ? Math.trunc(numero) : null;
     this.compromisosBorrador.update((lista) =>
       lista.map((borrador, pos) =>
         pos === indice ? { ...borrador, [campo]: valor } : borrador,
@@ -3256,6 +3384,41 @@ export class CompromisoPanelComponent {
           );
           if (unidad) siguiente.unidad = unidad.valor;
         }
+        if (valores['tipo']) siguiente.tipo = valores['tipo'];
+        if (valores['fechaInicio']) siguiente.fechaInicio = valores['fechaInicio'];
+        if (valores['fechaVencimiento']) {
+          siguiente.fechaVencimiento = valores['fechaVencimiento'];
+        }
+        if (valores['cadenciaMeses']) {
+          const meses = Number(valores['cadenciaMeses']);
+          if (Number.isFinite(meses)) siguiente.cadenciaMeses = Math.trunc(meses);
+        }
+        if (valores['cadenciaDias']) {
+          const dias = Number(valores['cadenciaDias']);
+          if (Number.isFinite(dias)) siguiente.cadenciaDias = Math.trunc(dias);
+        }
+        if (valores['nivelGobierno']) {
+          siguiente.nivelGobierno =
+            valores['nivelGobierno'] === 'Sociedad_Civil'
+              ? 'Sociedad Civil'
+              : valores['nivelGobierno'];
+        }
+        if (valores['clasificacionAlcance']) {
+          siguiente.clasificacionAlcance = valores['clasificacionAlcance'];
+        }
+        if (valores['formalVerbal']) siguiente.formalVerbal = valores['formalVerbal'];
+        if (valores['asumidoMinistro'] === 'true') siguiente.asumidoMinistro = true;
+        if (valores['atiendeBrechaGenero'] === 'true') siguiente.atiendeGenero = true;
+        if (valores['criteriosSmart']) {
+          siguiente.criteriosSmart = valores['criteriosSmart'];
+        }
+        if (valores['evidenciaUri']) siguiente.evidenciaUri = valores['evidenciaUri'];
+        if (valores['puntoFocalTexto']) {
+          siguiente.puntoFocalTexto = valores['puntoFocalTexto'];
+        }
+        if (valores['priorizado'] === 'true' && this.puedePriorizar()) {
+          siguiente.priorizado = true;
+        }
         siguiente.iaExtraccionId = evento.extraccionId;
         siguiente.iaCamposAprobados = evento.camposAprobados;
         return siguiente;
@@ -3263,7 +3426,79 @@ export class CompromisoPanelComponent {
     );
   }
 
-  actualizarBooleanoBorrador(indice: number, campo: 'atiendeGenero', evento: Event): void {
+  /** Agrega una cita de «no parseado» como nota en la descripción inicial. */
+  agregarNotaIaBorrador(indice: number, texto: string): void {
+    const nota = texto.trim();
+    if (!nota) return;
+    this.compromisosBorrador.update((lista) =>
+      lista.map((borrador, pos) =>
+        pos === indice
+          ? {
+              ...borrador,
+              descripcionInicial: [borrador.descripcionInicial, nota]
+                .filter((parte) => parte.trim().length > 0)
+                .join('\n'),
+            }
+          : borrador,
+      ),
+    );
+  }
+
+  /** Mapea un campo sugerido de «no parseado» al campo del borrador. */
+  mapearCampoIaBorrador(
+    indice: number,
+    evento: { campo: string; texto: string },
+  ): void {
+    const texto = evento.texto.trim();
+    if (!texto) return;
+    if (evento.campo === 'unidad_responsable_texto') {
+      const buscado = texto.toLowerCase();
+      const unidad = this.unidadesFormulario().find(
+        (opcion) =>
+          opcion.valor.toLowerCase() === buscado ||
+          opcion.etiqueta.toLowerCase() === buscado ||
+          opcion.etiqueta.toLowerCase().includes(buscado),
+      );
+      if (unidad) {
+        this.compromisosBorrador.update((lista) =>
+          lista.map((borrador, pos) =>
+            pos === indice ? { ...borrador, unidad: unidad.valor } : borrador,
+          ),
+        );
+        return;
+      }
+      this.agregarNotaIaBorrador(indice, texto);
+      return;
+    }
+    const mapa: Record<string, keyof FormularioCompromiso> = {
+      fecha_vencimiento: 'fechaVencimiento',
+      fecha_inicio: 'fechaInicio',
+      descripcion_inicial: 'descripcionInicial',
+      criterios_smart: 'criteriosSmart',
+      evidencia_cumplimiento_uri: 'evidenciaUri',
+      punto_focal_texto: 'puntoFocalTexto',
+      nivel_gobierno: 'nivelGobierno',
+      clasificacion_alcance: 'clasificacionAlcance',
+      formal_verbal: 'formalVerbal',
+      tipo_compromiso: 'tipo',
+    };
+    const campo = mapa[evento.campo];
+    if (!campo) {
+      this.agregarNotaIaBorrador(indice, texto);
+      return;
+    }
+    this.compromisosBorrador.update((lista) =>
+      lista.map((borrador, pos) =>
+        pos === indice ? { ...borrador, [campo]: texto } : borrador,
+      ),
+    );
+  }
+
+  actualizarBooleanoBorrador(
+    indice: number,
+    campo: 'atiendeGenero' | 'asumidoMinistro' | 'priorizado',
+    evento: Event,
+  ): void {
     const marcado = (evento.target as HTMLInputElement).checked;
     this.compromisosBorrador.update((lista) =>
       lista.map((borrador, pos) =>
@@ -3479,6 +3714,22 @@ export class CompromisoPanelComponent {
         this.editError.set('El tipo de compromiso no es válido.');
         return;
       }
+      if (!borrador.unidad.trim()) {
+        this.editError.set('Seleccione la unidad responsable del compromiso.');
+        return;
+      }
+      if (!borrador.fechaInicio) {
+        this.editError.set('Indique la fecha de inicio del compromiso.');
+        return;
+      }
+      if (
+        borrador.cadenciaMeses === null ||
+        borrador.cadenciaMeses < 1 ||
+        borrador.cadenciaMeses > 10
+      ) {
+        this.editError.set('Indique la cadencia en meses (1–10).');
+        return;
+      }
       if (
         destino !== 'reunion' &&
         this.demandasCaso().length > 0 &&
@@ -3572,6 +3823,38 @@ export class CompromisoPanelComponent {
           cuerpo['descripcionInicial'] = borrador.descripcionInicial.trim();
         }
         if (borrador.unidad.trim()) cuerpo['unidad'] = borrador.unidad.trim();
+        if (borrador.fechaInicio) cuerpo['fechaInicio'] = borrador.fechaInicio;
+        if (borrador.fechaVencimiento) {
+          cuerpo['fechaVencimiento'] = borrador.fechaVencimiento;
+        }
+        if (borrador.cadenciaMeses !== null) {
+          cuerpo['cadenciaMeses'] = borrador.cadenciaMeses;
+        }
+        if (borrador.cadenciaDias !== null) {
+          cuerpo['cadenciaDias'] = borrador.cadenciaDias;
+        }
+        if (borrador.nivelGobierno) cuerpo['nivelGobierno'] = borrador.nivelGobierno;
+        if (borrador.clasificacionAlcance) {
+          cuerpo['clasificacionAlcance'] = borrador.clasificacionAlcance;
+        }
+        if (borrador.formalVerbal) cuerpo['formalVerbal'] = borrador.formalVerbal;
+        if (borrador.asumidoMinistro) cuerpo['asumidoMinistro'] = true;
+        if (borrador.criteriosSmart.trim()) {
+          try {
+            cuerpo['criteriosSmart'] = JSON.parse(borrador.criteriosSmart);
+          } catch {
+            cuerpo['criteriosSmart'] = borrador.criteriosSmart.trim();
+          }
+        }
+        if (borrador.evidenciaUri.trim()) {
+          cuerpo['evidenciaUri'] = borrador.evidenciaUri.trim();
+        }
+        if (borrador.puntoFocalTexto.trim()) {
+          cuerpo['puntoFocalTexto'] = borrador.puntoFocalTexto.trim();
+        }
+        if (borrador.priorizado && this.puedePriorizar()) {
+          cuerpo['priorizado'] = true;
+        }
         if (borrador.demandaId) cuerpo['demandaId'] = borrador.demandaId;
         if (borrador.iaExtraccionId) {
           cuerpo['iaExtraccionId'] = borrador.iaExtraccionId;

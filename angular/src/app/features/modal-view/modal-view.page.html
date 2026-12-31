@@ -21,6 +21,7 @@
       @case ('compromiso') {
         <app-compromiso-panel
           [compromiso]="null"
+          [borradorIa]="borradorIa()"
           (cerrado)="volver()"
           (creado)="alGuardar()"
         />

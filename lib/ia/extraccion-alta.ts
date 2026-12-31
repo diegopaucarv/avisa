@@ -29,6 +29,13 @@ import {
   type PropuestaCampoIa,
 } from "./extraccion-actualizacion.ts";
 import type { EntornoIa } from "./proveedor.ts";
+import {
+  calcularFaltantes,
+  extraerCompromisosDocumentoIa,
+  mapearPropuestasCampo,
+  type CampoFaltante,
+  type CampoNoParseado,
+} from "./extraccion-compromisos.ts";
 
 export type EntradaExtraccionAlta = {
   clase: ClaseCompromiso;
@@ -48,6 +55,16 @@ export type ResultadoExtraccionAlta = {
   modelo: string;
   versionModelo: string | null;
   generadoEn: string;
+  /** Campos faltantes con nivel HITL (bloqueante/recomendado/opcional). */
+  faltantes?: CampoFaltante[];
+  /** Datos del documento que no cupieron en el esquema. */
+  camposNoParseados?: CampoNoParseado[];
+  /** Advertencias del documento (p. ej. páginas sin texto). */
+  advertencias?: string[];
+  /** Campos que el LLM dedujo en lugar de leer. */
+  camposInferidos?: string[];
+  origen?: string;
+  confianza?: ConfianzaIa;
 };
 
 const CAMPOS_ALTA: Record<ClaseCompromiso, ReadonlySet<string>> = {
@@ -207,9 +224,67 @@ export async function extraerAltaIa(
     usarIa?: boolean;
     env?: EntornoIa;
     ahora?: Date;
+    fetchImpl?: typeof fetch;
+    maxTokens?: number;
+    proveedorOrden?: string | null;
+    reasoningEffort?: string | null;
   } = {},
 ): Promise<ResultadoExtraccionAlta> {
   const politica = politicaFuente(entrada.clase);
+
+  // 0 · Camino LLM con structured output (si hay proveedor configurado).
+  if (opciones.usarIa !== false && entrada.fuentes.length > 0) {
+    const texto = entrada.fuentes
+      .map((fuente) => `### ${fuente.titulo}\n${fuente.texto}`)
+      .join("\n\n");
+    const documento = {
+      titulo: entrada.fuentes[0]?.titulo ?? "Documento",
+      texto,
+      fecha: entrada.fuentes[0]?.fecha ?? null,
+      documentoId: entrada.fuentes[0]?.documentoId ?? null,
+    };
+    const llm = await extraerCompromisosDocumentoIa(
+      {
+        clase: entrada.clase,
+        instruccion: entrada.instruccion ?? null,
+        documento,
+      },
+      {
+        usarIa: true,
+        env: opciones.env,
+        ahora: opciones.ahora,
+        fetchImpl: opciones.fetchImpl,
+        maxTokens: opciones.maxTokens,
+        proveedorOrden: opciones.proveedorOrden,
+        reasoningEffort: opciones.reasoningEffort,
+      },
+    );
+    if (llm && llm.propuestas.length > 0) {
+      const propuestas = mapearPropuestasCampo(llm, entrada.clase);
+      const primera = llm.propuestas[0];
+      if (primera) {
+        // El alta individual tiene una clase fija elegida por el usuario.
+        primera.compromiso.clase = entrada.clase;
+        primera.faltantes = calcularFaltantes(primera.compromiso);
+      }
+      return {
+        clase: entrada.clase,
+        politicaFuente: politica,
+        propuestas,
+        fuentes: dedupeCitas(propuestas.flatMap((p) => p.citas)),
+        modelo: llm.modelo,
+        versionModelo: llm.versionModelo,
+        generadoEn: llm.generadoEn,
+        faltantes: primera?.faltantes ?? [],
+        camposNoParseados: llm.camposNoParseados,
+        advertencias: llm.advertencias,
+        camposInferidos: primera?.camposInferidos ?? [],
+        origen: primera?.origen,
+        confianza: primera?.confianza,
+      };
+    }
+  }
+
   const base = await extraerActualizacionIa(
     {
       clase: entrada.clase,

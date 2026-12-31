@@ -221,7 +221,7 @@ function extraerTextoPdfSimple(buffer: Buffer): string {
   return partes.join(" ");
 }
 
-function textoDeBuffer(buffer: Buffer, mime: string | null): string {
+export function textoDeBuffer(buffer: Buffer, mime: string | null): string {
   const tipo = (mime ?? "").toLowerCase();
   if (
     tipo.includes("text") ||
@@ -285,6 +285,26 @@ export async function cargarDocumentoFuente(
   client: PoolClient,
   ref: string,
 ): Promise<FuenteIaResuelta> {
+  return cargarDocumentoFuenteConLimite(client, ref, MAX_TEXTO_FUENTE);
+}
+
+/**
+ * Igual que `cargarDocumentoFuente` pero con un límite mayor para relatorías
+ * completas (la extracción masiva necesita el documento entero).
+ */
+export async function cargarDocumentoFuenteLargo(
+  client: PoolClient,
+  ref: string,
+  maxChars = 200_000,
+): Promise<FuenteIaResuelta> {
+  return cargarDocumentoFuenteConLimite(client, ref, maxChars);
+}
+
+async function cargarDocumentoFuenteConLimite(
+  client: PoolClient,
+  ref: string,
+  maxChars: number,
+): Promise<FuenteIaResuelta> {
   const result = await client.query(
     `select d.id::text as id,
             d.codigo,
@@ -324,7 +344,7 @@ export async function cargarDocumentoFuente(
     agregar(row.contenido);
   }
 
-  const texto = partes.join("\n").slice(0, MAX_TEXTO_FUENTE);
+  const texto = partes.join("\n").slice(0, maxChars);
   return {
     tipo: "documento",
     documentoId: row.id,

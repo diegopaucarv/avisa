@@ -292,6 +292,13 @@ export class ModalViewPage {
   readonly propuestaId = computed(() => this.query?.get('propuesta')?.trim() || null);
   readonly datosPropuesta = signal<Record<string, unknown> | null>(null);
 
+  /** Propuesta de extracción masiva de compromisos (`?extraccion=<id>`). */
+  readonly extraccionId = computed(() => this.query?.get('extraccion')?.trim() || null);
+  readonly borradorIa = signal<{
+    extraccionId: string;
+    compromiso: Record<string, unknown>;
+  } | null>(null);
+
   readonly borradorAlerta = computed(() => {
     const datos = this.datosPropuesta();
     if (!datos) return null;
@@ -380,6 +387,31 @@ export class ModalViewPage {
             const datos = bruto?.propuesta?.datosJson;
             if (datos && typeof datos === 'object' && !Array.isArray(datos)) {
               this.datosPropuesta.set(datos);
+            }
+          },
+          error: () => undefined,
+        });
+    }
+
+    const extraccionId = this.extraccionId();
+    if (extraccionId) {
+      this.http
+        .get<{ items?: unknown[] }>(urlApi('/v1/commitments/ia/extraer-pdf'), {
+          params: { extraccionId },
+        })
+        .pipe(takeUntilDestroyed(this.destruccion))
+        .subscribe({
+          next: (bruto) => {
+            const items = Array.isArray(bruto?.items) ? bruto.items : [];
+            const item = items[0] as Record<string, unknown> | undefined;
+            if (!item) return;
+            const propuesta = item['propuesta'] as Record<string, unknown> | undefined;
+            const compromiso = propuesta?.['compromiso'];
+            if (compromiso && typeof compromiso === 'object' && !Array.isArray(compromiso)) {
+              this.borradorIa.set({
+                extraccionId,
+                compromiso: compromiso as Record<string, unknown>,
+              });
             }
           },
           error: () => undefined,

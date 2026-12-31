@@ -77,6 +77,7 @@ CAMPOS_BLOQUEANTES = {
     "accion_sensible": [
         "clase", "unidad_responsable_id", "fecha_inicio",
         "accion_compromiso", "tipo_compromiso", "cadencia_dias",
+        "madurez_probatoria",
     ],
     "multisectorial": [
         "clase", "mesa_id", "unidad_responsable_id", "fecha_inicio",
@@ -426,7 +427,11 @@ def calcular_faltantes(compromiso: dict) -> list[dict]:
                 {
                     "campo": campo,
                     "nivel": NIVEL_BLOQUEANTE,
-                    "motivo": "FK que debe confirmar el usuario",
+                    "motivo": (
+                        "Caso o reunión (FK) que debe confirmar el usuario"
+                        if campo == "caso_id"
+                        else "FK que debe confirmar el usuario"
+                    ),
                     "sugerencia": texto if isinstance(texto, str) and texto.strip() else None,
                 }
             )
