@@ -157,6 +157,14 @@ export const routes: Routes = [
           import('./features/compromisos/compromisos.page').then((m) => m.CompromisosPage),
       },
       {
+        path: 'entrada/compromisos/propuestas',
+        data: { titulo: 'Propuestas de compromisos' },
+        loadComponent: () =>
+          import('./features/compromisos/propuestas-compromisos.page').then(
+            (m) => m.PropuestasCompromisosPage,
+          ),
+      },
+      {
         path: 'entrada/compromisos/nuevo',
         data: {
           titulo: 'Nuevo compromiso',

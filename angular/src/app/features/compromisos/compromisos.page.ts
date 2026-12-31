@@ -12,7 +12,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { map } from 'rxjs';
 
 import { urlApi } from '../../core/config/entorno';
@@ -120,7 +120,9 @@ import {
   etiquetaRiesgoNivel,
   type ClimaSocial,
   type EstadoSeguimiento,
+  type PropuestaCompromisoBulk,
 } from '../seguimiento/seguimiento.mapeo';
+import { SeguimientoService } from '../seguimiento/seguimiento.service';
 import {
   FEATURE_FLAGS_BACKEND,
   FEATURE_FLAGS_COMPROMISOS,
@@ -303,6 +305,7 @@ function isoAyer(): string {
     TablaComponent,
     CeldaTablaDirectiva,
     OrdenListadoComponent,
+    RouterLink,
   ],
   templateUrl: './compromisos.page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -1083,13 +1086,75 @@ function isoAyer(): string {
       white-space: normal;
       overflow-wrap: anywhere;
     }
+    .propuestas-pendientes {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      border: 1px solid var(--line);
+      border-left: 3px solid var(--blue, #1f5597);
+      border-radius: 10px;
+      background: var(--paper);
+    }
+    .propuestas-pendientes-cabecera {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 6px 10px;
+      font-size: 12.5px;
+    }
+    .propuestas-pendientes-lista {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .propuesta-pendiente {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 6px 8px;
+      width: 100%;
+      padding: 6px 8px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--paper);
+      color: var(--ink);
+      font: inherit;
+      font-size: 12px;
+      text-align: left;
+      cursor: pointer;
+    }
+    .propuesta-pendiente:hover {
+      background: var(--canvas);
+    }
+    .propuesta-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--blue-pale);
+      color: #1f5597;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
   `,
 })
 export class CompromisosPage {
   private readonly ruta = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly seguimiento = inject(SeguimientoService);
   private readonly registroSolicitado = toSignal(
     this.ruta.queryParamMap.pipe(map((params) => params.get('registrar'))),
+    { initialValue: null },
+  );
+  private readonly tituloSolicitado = toSignal(
+    this.ruta.queryParamMap.pipe(map((params) => params.get('titulo'))),
     { initialValue: null },
   );
 
@@ -1153,10 +1218,24 @@ export class CompromisosPage {
 
   /** Alta abierta en el panel; el panel sin compromiso es el modo alta. */
   readonly altaAbierta = signal(false);
+  readonly tituloInicial = signal('');
   /** Modo «buscar o crear»: el buscador queda enfocado y listo para escribir. */
   readonly modoCrear = signal(false);
-  readonly tituloInicial = signal('');
   readonly buscarInput = viewChild<ElementRef<HTMLInputElement>>('buscarCompromiso');
+  /** Propuestas IA en borrador para revisar desde el buscador. */
+  readonly propuestasPendientes = signal<readonly PropuestaCompromisoBulk[]>([]);
+  readonly propuestasFiltradas = computed(() => {
+    const q = this.filtros().q.trim().toLowerCase();
+    const lista = this.propuestasPendientes();
+    if (!q) return lista.slice(0, 8);
+    return lista
+      .filter((propuesta) => {
+        const c = propuesta.compromiso;
+        const texto = `${c['accion_compromiso'] ?? ''} ${c['titulo'] ?? ''} ${c['unidad_responsable_texto'] ?? ''}`.toLowerCase();
+        return texto.includes(q);
+      })
+      .slice(0, 8);
+  });
 
   /** Panel de filtros adicionales de la barra de búsqueda. */
   readonly busquedaAvanzadaAbierta = signal(false);
@@ -2284,19 +2363,25 @@ export class CompromisosPage {
     });
 
     effect(() => {
+      if (!this.modoCrear()) return;
+      void this.cargarPropuestasPendientes();
+    });
+
+    effect(() => {
       if (this.registroSolicitado() !== 'compromiso') return;
       // «Crear» no abre el modal de golpe: lleva arriba, enfoca el buscador y
       // deja escribir para buscar un compromiso existente o crear uno nuevo.
+      const titulo = this.tituloSolicitado()?.trim() ?? '';
       this.modoCrear.set(true);
-      this.tituloInicial.set('');
-      void this.actualizar({ q: '', pagina: 1 });
+      this.tituloInicial.set(titulo);
+      void this.actualizar({ q: titulo, pagina: 1 });
       setTimeout(() => {
         window.scrollTo({ top: 0, behavior: 'smooth' });
         this.buscarInput()?.nativeElement.focus();
       }, 0);
       void this.router.navigate([], {
         relativeTo: this.ruta,
-        queryParams: { registrar: null },
+        queryParams: { registrar: null, titulo: null },
         queryParamsHandling: 'merge',
         replaceUrl: true,
       });
@@ -2364,13 +2449,22 @@ export class CompromisosPage {
     }, 0);
   }
 
-  abrirAlta(titulo = ''): void {
-    if (!this.puedeRegistrar()) return;
-    this.cerrarPanel();
-    this.cerrarAnulacion();
-    this.avisoCreacion.set(null);
-    this.tituloInicial.set(titulo.trim());
-    this.altaAbierta.set(true);
+  async cargarPropuestasPendientes(): Promise<void> {
+    try {
+      const items = await this.seguimiento.listarExtraccionesPdf({
+        estado: 'borrador',
+        limite: 200,
+      });
+      this.propuestasPendientes.set(items);
+    } catch {
+      // La búsqueda de compromisos sigue funcionando aunque falle la carga.
+    }
+  }
+
+  abrirPropuesta(propuesta: PropuestaCompromisoBulk): void {
+    void this.router.navigate(['/entrada/compromisos/nuevo'], {
+      queryParams: { extraccion: propuesta.extraccionId },
+    });
   }
 
   /** Enter en el buscador: abre la coincidencia exacta o crea con el texto. */
@@ -2378,6 +2472,17 @@ export class CompromisosPage {
     const texto = (evento.target as HTMLInputElement).value.trim();
     if (!texto) return;
     const norm = texto.toLowerCase();
+    const propuesta = this.propuestasFiltradas().find((item) => {
+      const c = item.compromiso;
+      return (
+        String(c['accion_compromiso'] ?? '').toLowerCase() === norm ||
+        String(c['titulo'] ?? '').toLowerCase() === norm
+      );
+    });
+    if (propuesta) {
+      this.abrirPropuesta(propuesta);
+      return;
+    }
     const exacto = this.compromisos().find(
       (compromiso) =>
         (compromiso.codigo ?? '').toLowerCase() === norm ||
@@ -2389,6 +2494,16 @@ export class CompromisosPage {
     }
     this.abrirAlta(texto);
   }
+
+  abrirAlta(titulo = ''): void {
+    if (!this.puedeRegistrar()) return;
+    this.cerrarPanel();
+    this.cerrarAnulacion();
+    this.avisoCreacion.set(null);
+    this.tituloInicial.set(titulo.trim());
+    this.altaAbierta.set(true);
+  }
+
 
   cerrarAlta(): void {
     this.altaAbierta.set(false);

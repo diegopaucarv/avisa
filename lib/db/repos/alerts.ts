@@ -77,6 +77,7 @@ const ALERT_SELECT = `
   a.acciones_sugeridas_json as acciones_sugeridas,
   a.actores_clave,
   a.demandas_inmediatas,
+  a.territorios_json as territorios,
   a.plantilla_whatsapp,
   (coalesce(nr.codigo, nrc.codigo) = 'Alto' or pa.codigo = 'Crítica inmediata') as priorizado,
   a.fuente_tipo,
@@ -304,6 +305,8 @@ export type AlertItem = {
   actoresClave: unknown;
   /** Demandas inmediatas recogidas en campo (`jsonb` → lista de textos). */
   demandasInmediatas: unknown;
+  /** Territorios declarados (regiones, provincias y distritos). */
+  territorios: unknown;
   /** Plantilla de WhatsApp editada a mano; `null` usa la generada. */
   plantillaWhatsapp: string | null;
   /** Marca derivada: riesgo Alto o prioridad Crítica inmediata. */
@@ -517,6 +520,7 @@ function mapAlert(row: Record<string, any>): AlertItem {
     accionesSugeridas: row.acciones_sugeridas,
     actoresClave: row.actores_clave,
     demandasInmediatas: row.demandas_inmediatas,
+    territorios: row.territorios,
     plantillaWhatsapp: row.plantilla_whatsapp,
     priorizado: row.priorizado === true,
     fuenteTipo: row.fuente_tipo,
@@ -853,6 +857,7 @@ const ALERT_WRITE_COLUMNS = [
   "acciones_sugeridas_json",
   "actores_clave",
   "demandas_inmediatas",
+  "territorios_json",
   "plantilla_whatsapp",
   "fuente_tipo",
   "fuente_descripcion",
@@ -1438,6 +1443,15 @@ export async function createAlert(
     });
   }
 
+  const territorios = readField(body, ["territorios", "territorios_json"]);
+  if (territorios.present) {
+    fields.push({
+      column: "territorios_json",
+      value: jsonValue(territorios.value),
+      cast: "jsonb",
+    });
+  }
+
   const plantilla = readField(body, [
     "plantillaWhatsapp",
     "plantilla_whatsapp",
@@ -1821,6 +1835,11 @@ export async function updateAlert(
   ]);
   if (demandasInmediatas.present) {
     add("demandas_inmediatas", jsonValue(demandasInmediatas.value), "jsonb");
+  }
+
+  const territorios = readField(body, ["territorios", "territorios_json"]);
+  if (territorios.present) {
+    add("territorios_json", jsonValue(territorios.value), "jsonb");
   }
 
   const plantilla = readField(body, [

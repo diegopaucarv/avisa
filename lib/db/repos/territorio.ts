@@ -42,9 +42,23 @@ export type DistritoTerritorio = {
   ubigeo: string;
   nombre: string;
   provincia: string;
+  provinciaId: number;
   region: string;
+  regionId: number;
   /** «Distrito · Provincia · Región»: desambigua los 15 «Santa Rosa». */
   ruta: string;
+};
+
+export type RegionTerritorio = {
+  id: number;
+  nombre: string;
+};
+
+export type ProvinciaTerritorio = {
+  id: number;
+  nombre: string;
+  region: string;
+  regionId: number;
 };
 
 export type LugarTerritorio = {
@@ -63,6 +77,8 @@ export type TerritorioResult = {
   q: string;
   /** `false` cuando la consulta es más corta que `TERRITORIO_Q_MIN`. */
   aplicada: boolean;
+  regiones: RegionTerritorio[];
+  provincias: ProvinciaTerritorio[];
   distritos: DistritoTerritorio[];
   lugares: LugarTerritorio[];
 };
@@ -96,7 +112,7 @@ export async function buscarTerritorio(
   const limite = limiteDe(query.limite);
 
   if (crudo.length < TERRITORIO_Q_MIN) {
-    return { q: crudo, aplicada: false, distritos: [], lugares: [] };
+    return { q: crudo, aplicada: false, regiones: [], provincias: [], distritos: [], lugares: [] };
   }
 
   // El ubigeo se busca por prefijo sólo si lo tecleado son dígitos; así «04»
@@ -110,18 +126,57 @@ export async function buscarTerritorio(
   const patrones = palabrasDe(crudo).map((palabra) => `%${palabra}%`);
   const empieza = `${crudo}%`;
 
+  const regiones = await client.query<{ id: number; nombre: string }>(
+    `select r.id, r.nombre
+       from core.regiones r
+      where coalesce((select bool_and(
+                        core.normalizar_ref(r.nombre) like core.normalizar_ref(pal))
+                    from unnest($1::text[]) as t(pal)), true)
+      order by (core.normalizar_ref(r.nombre) like core.normalizar_ref($2)) desc,
+               r.nombre asc
+      limit $3`,
+    [patrones, empieza, limite],
+  );
+
+  const provincias = await client.query<{
+    id: number;
+    nombre: string;
+    region: string;
+    region_id: number;
+  }>(
+    `select p.id,
+            p.nombre,
+            r.nombre as region,
+            r.id as region_id
+       from core.provincias p
+       join core.regiones r on r.id = p.region_id
+      where coalesce((select bool_and(
+                        core.normalizar_ref(p.nombre) like core.normalizar_ref(pal)
+                     or core.normalizar_ref(r.nombre) like core.normalizar_ref(pal))
+                    from unnest($1::text[]) as t(pal)), true)
+      order by (core.normalizar_ref(p.nombre) like core.normalizar_ref($2)) desc,
+               p.nombre asc,
+               r.nombre asc
+      limit $3`,
+    [patrones, empieza, limite],
+  );
+
   const distritos = await client.query<{
     id: number;
     ubigeo: string;
     nombre: string;
     provincia: string;
+    provincia_id: number;
     region: string;
+    region_id: number;
   }>(
     `select d.id,
             d.ubigeo,
             d.nombre,
             p.nombre as provincia,
-            r.nombre as region
+            p.id as provincia_id,
+            r.nombre as region,
+            r.id as region_id
        from core.distritos d
        join core.provincias p on p.id = d.provincia_id
        join core.regiones r on r.id = p.region_id
@@ -173,12 +228,24 @@ export async function buscarTerritorio(
   return {
     q: crudo,
     aplicada: true,
+    regiones: regiones.rows.map((row) => ({
+      id: Number(row.id),
+      nombre: row.nombre,
+    })),
+    provincias: provincias.rows.map((row) => ({
+      id: Number(row.id),
+      nombre: row.nombre,
+      region: row.region,
+      regionId: Number(row.region_id),
+    })),
     distritos: distritos.rows.map((row) => ({
       id: Number(row.id),
       ubigeo: row.ubigeo,
       nombre: row.nombre,
       provincia: row.provincia,
+      provinciaId: Number(row.provincia_id),
       region: row.region,
+      regionId: Number(row.region_id),
       ruta: rutaDistrito(row.nombre, row.provincia, row.region),
     })),
     lugares: lugares.rows.map((row) => ({

@@ -5,7 +5,7 @@
     </div>
     <div class="view-actions">
       @if (puedeRegistrar()) {
-      <button type="button" class="button-primary" (click)="activarBuscarOCrear()">
+      <button type="button" class="button-primary" (click)="abrirAlta()">
         Nuevo documento
       </button>
       } @if (!verPapelera()) {
@@ -63,20 +63,14 @@
   }
 
   <div class="filter-bar filter-bar-wrap">
-    <label class="search-field" [class.search-field--crear]="modoCrear()">
+    <label class="search-field">
       <app-icono nombre="buscar" [tamano]="14" />
       <input
-        #buscarDocumento
         type="search"
-        [placeholder]="
-          modoCrear()
-            ? 'Escriba para buscar un documento o pulse Enter para crear uno nuevo…'
-            : 'Buscar por código, título o resumen'
-        "
+        placeholder="Buscar por código, título o resumen"
         [value]="filtros().q"
         aria-label="Buscar documentos"
         (input)="buscar($event)"
-        (keydown.enter)="alEnterBuscar($event)"
       />
     </label>
 
@@ -392,11 +386,6 @@
   }
 </section>
 
-@if (modoCrear()) {
-<p class="form-hint modo-crear-hint" role="status">
-  Escriba para buscar un documento existente o pulse Enter para crear uno nuevo con ese título.
-</p>
-}
 
 @if (altaAbierta()) {
 <app-documento-panel

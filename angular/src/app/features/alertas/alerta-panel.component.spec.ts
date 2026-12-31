@@ -126,7 +126,7 @@ describe('AlertaPanelComponent: procesar reporte', () => {
         (campo) => campo.value,
       );
     expect(valores('textarea[aria-label="Hecho reciente"]')).toContain('Hecho de prueba');
-    expect(valores('textarea[aria-label="Actor clave"]')).toContain('Actor de prueba');
+    expect(valores('input[aria-label="Actor clave"]')).toContain('Actor de prueba');
     expect(valores('textarea[aria-label="Demanda"]')).toContain('Demanda de prueba');
     expect(valores('textarea[aria-label="Descripción del riesgo"]')).toContain('Riesgo de prueba');
     expect(valores('textarea[aria-label="Acción sugerida"]')).toContain('Acción de prueba');

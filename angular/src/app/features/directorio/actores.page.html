@@ -5,7 +5,7 @@
     </div>
     <div class="view-actions">
       @if (capacidades.puedeEditar()) {
-        <button type="button" class="button-primary" (click)="activarBuscarOCrear()">
+        <button type="button" class="button-primary" (click)="abrirAlta('persona')">
           Nuevo actor
         </button>
       }
@@ -36,20 +36,14 @@
   }
 
   <div class="filter-bar filter-bar-wrap">
-    <label class="search-field" [class.search-field--crear]="modoCrear()">
+    <label class="search-field">
       <app-icono nombre="buscar" [tamano]="14" />
       <input
-        #buscarActor
         type="search"
-        [placeholder]="
-          modoCrear()
-            ? 'Escriba para buscar un actor o pulse Enter para crear uno nuevo…'
-            : 'Buscar por nombre, cargo, región, organización…'
-        "
+        placeholder="Buscar por nombre, cargo, región, organización…"
         [value]="filtros().q"
         [attr.aria-label]="'Buscar ' + sustantivo()"
         (input)="buscar($event)"
-        (keydown.enter)="alEnterBuscar($event)"
       />
     </label>
 
@@ -289,10 +283,6 @@
     (solicitarRestaurar)="abrirBaja(actorAbierto, 'restaurar')"
     (solicitarFusion)="abrirFusion()"
   />
-  } @if (modoCrear()) {
-  <p class="form-hint modo-crear-hint" role="status">
-    Escriba para buscar un actor existente o pulse Enter para crear uno nuevo con ese nombre.
-  </p>
   } @if (altaNaturaleza(); as naturaleza) {
   <app-actor-panel-alta
     [naturalezaInicial]="naturaleza"

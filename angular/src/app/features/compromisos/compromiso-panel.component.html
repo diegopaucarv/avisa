@@ -1167,6 +1167,16 @@
       }
 
       @if (formularioVisible() && modoAlta()) {
+        @if (borradorIa(); as borrador) {
+          <app-campos-faltantes
+            [faltantes]="borrador.faltantes ?? []"
+            [camposInferidos]="borrador.camposInferidos ?? []"
+          />
+          <app-campos-no-parseados
+            [campos]="borrador.camposNoParseados ?? []"
+            [advertencias]="borrador.advertencias ?? []"
+          />
+        }
         <app-seccion-vinculos
           titulo="Vínculos"
           [vinculos]="vinculosAlta()"
@@ -1709,6 +1719,47 @@
                       type="text"
                       [value]="borrador.puntoFocalTexto"
                       (input)="actualizarCompromisoBorradorTexto($index, 'puntoFocalTexto', valorEvento($event))"
+                    />
+                  </div>
+                  <div class="form-field form-campo">
+                    <label class="form-label" [attr.for]="'comp-borrador-fuente-tipo-' + $index">
+                      Tipo de fuente
+                    </label>
+                    <select
+                      [id]="'comp-borrador-fuente-tipo-' + $index"
+                      class="form-input"
+                      (change)="actualizarCompromisoBorradorTexto($index, 'fuenteTipo', valorEvento($event))"
+                    >
+                      <option value="" [selected]="!borrador.fuenteTipo">Sin especificar</option>
+                      @for (opcion of fuentesTipo; track opcion.valor) {
+                        <option [value]="opcion.valor" [selected]="opcion.valor === borrador.fuenteTipo">
+                          {{ opcion.etiqueta }}
+                        </option>
+                      }
+                    </select>
+                  </div>
+                  <div class="form-field form-campo">
+                    <label class="form-label" [attr.for]="'comp-borrador-fuente-ref-' + $index">
+                      Fuente (referencia)
+                    </label>
+                    <input
+                      [id]="'comp-borrador-fuente-ref-' + $index"
+                      class="form-input"
+                      type="text"
+                      [value]="borrador.fuenteActualizacion"
+                      (input)="actualizarCompromisoBorradorTexto($index, 'fuenteActualizacion', valorEvento($event))"
+                    />
+                  </div>
+                  <div class="form-field form-campo">
+                    <label class="form-label" [attr.for]="'comp-borrador-doc-fuente-' + $index">
+                      Documento fuente (UUID)
+                    </label>
+                    <input
+                      [id]="'comp-borrador-doc-fuente-' + $index"
+                      class="form-input"
+                      type="text"
+                      [value]="borrador.documentoFuenteId"
+                      (input)="actualizarCompromisoBorradorTexto($index, 'documentoFuenteId', valorEvento($event))"
                     />
                   </div>
                   <div class="form-field form-campo">

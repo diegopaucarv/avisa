@@ -21,6 +21,10 @@ import {
   AlertaPanelComponent,
   type CasoOpcion as CasoOpcionAlerta,
 } from '../alertas/alerta-panel.component';
+import type {
+  CampoFaltante,
+  CampoNoParseado,
+} from '../seguimiento/seguimiento.mapeo';
 import type { AltaAlerta } from '../alertas/alerta.mapeo';
 import { CasoPanelComponent, type CuerpoCasoAlta } from '../casos/caso-panel.component';
 import {
@@ -300,6 +304,11 @@ export class ModalViewPage {
   readonly borradorIa = signal<{
     extraccionId: string;
     compromiso: Record<string, unknown>;
+    documentoId?: string | null;
+    faltantes?: readonly CampoFaltante[];
+    camposInferidos?: readonly string[];
+    camposNoParseados?: readonly CampoNoParseado[];
+    advertencias?: readonly string[];
   } | null>(null);
 
   readonly borradorAlerta = computed(() => {
@@ -413,9 +422,26 @@ export class ModalViewPage {
             const propuesta = item['propuesta'] as Record<string, unknown> | undefined;
             const compromiso = propuesta?.['compromiso'];
             if (compromiso && typeof compromiso === 'object' && !Array.isArray(compromiso)) {
+              const documento = propuesta?.['documento'] as Record<string, unknown> | undefined;
               this.borradorIa.set({
                 extraccionId,
                 compromiso: compromiso as Record<string, unknown>,
+                documentoId:
+                  (item['documentoId'] as string | null | undefined) ??
+                  (documento?.['documentoId'] as string | null | undefined) ??
+                  null,
+                faltantes: Array.isArray(propuesta?.['faltantes'])
+                  ? (propuesta?.['faltantes'] as CampoFaltante[])
+                  : [],
+                camposInferidos: Array.isArray(propuesta?.['camposInferidos'])
+                  ? (propuesta?.['camposInferidos'] as string[])
+                  : [],
+                camposNoParseados: Array.isArray(propuesta?.['camposNoParseados'])
+                  ? (propuesta?.['camposNoParseados'] as CampoNoParseado[])
+                  : [],
+                advertencias: Array.isArray(propuesta?.['advertencias'])
+                  ? (propuesta?.['advertencias'] as string[])
+                  : [],
               });
             }
           },

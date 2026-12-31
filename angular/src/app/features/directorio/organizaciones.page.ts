@@ -876,7 +876,6 @@ export class OrganizacionesPage {
 
   buscar(evento: Event): void {
     const valor = (evento.target as HTMLInputElement).value;
-    this.modoCrear.set(valor.trim().length > 0);
     clearTimeout(this.temporizadorBusqueda);
     this.temporizadorBusqueda = setTimeout(() => {
       void this.actualizar({ q: valor, pagina: 1 });
@@ -1035,21 +1034,7 @@ export class OrganizacionesPage {
     });
   }
 
-  /** Modo «buscar o crear»: el buscador queda enfocado y listo para escribir. */
-  readonly modoCrear = signal(false);
   readonly tituloInicial = signal('');
-  readonly buscarInput = viewChild<ElementRef<HTMLInputElement>>('buscarOrganizacion');
-
-  activarBuscarOCrear(): void {
-    if (!this.capacidades.puedeEditar()) return;
-    this.modoCrear.set(true);
-    this.tituloInicial.set('');
-    void this.actualizar({ q: '', pagina: 1 });
-    setTimeout(() => {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      this.buscarInput()?.nativeElement.focus();
-    }, 0);
-  }
 
   abrirAltaOrganizacion(nombre = ''): void {
     if (!this.capacidades.puedeEditar()) return;
@@ -1058,22 +1043,6 @@ export class OrganizacionesPage {
     this.altaTipo.set('');
   }
 
-  /** Enter en el buscador: abre la coincidencia exacta o crea con el texto. */
-  alEnterBuscar(evento: Event): void {
-    const texto = (evento.target as HTMLInputElement).value.trim();
-    if (!texto) return;
-    const norm = texto.toLowerCase();
-    const exacta = this.organizaciones().find(
-      (organizacion) =>
-        (organizacion.nombre ?? '').toLowerCase() === norm ||
-        (organizacion.codigo ?? '').toLowerCase() === norm,
-    );
-    if (exacta) {
-      this.abrir(exacta);
-      return;
-    }
-    this.abrirAltaOrganizacion(texto);
-  }
 
   cerrarAlta(): void {
     this.altaNaturaleza.set(null);

@@ -368,6 +368,10 @@ export class DocumentosPage {
     this.ruta.queryParamMap.pipe(map((params) => params.get('registrar'))),
     { initialValue: null },
   );
+  private readonly tituloSolicitado = toSignal(
+    this.ruta.queryParamMap.pipe(map((params) => params.get('titulo'))),
+    { initialValue: null },
+  );
   /** `?abrir=<id>`: documento que la búsqueda global pide abrir en el panel. */
   private readonly documentoAbiertoSolicitado = toSignal(
     this.ruta.queryParamMap.pipe(map((params) => params.get('abrir'))),
@@ -681,10 +685,7 @@ export class DocumentosPage {
 
   /** Alta abierta en el panel; sin documento, el panel entra en modo alta. */
   readonly altaAbierta = signal(false);
-  /** Modo «buscar o crear»: el buscador queda enfocado y listo para escribir. */
-  readonly modoCrear = signal(false);
   readonly tituloInicial = signal('');
-  readonly buscarInput = viewChild<ElementRef<HTMLInputElement>>('buscarDocumento');
   readonly borradorDocumento = computed(() =>
     this.tituloInicial() ? { titulo: this.tituloInicial() } : null,
   );
@@ -830,18 +831,10 @@ export class DocumentosPage {
     });
     effect(() => {
       if (this.registroSolicitado() !== 'documento') return;
-      // «Crear» no abre el modal de golpe: lleva arriba, enfoca el buscador y
-      // deja escribir para buscar un documento existente o crear uno nuevo.
-      this.modoCrear.set(true);
-      this.tituloInicial.set('');
-      void this.actualizar({ q: '', pagina: 1 });
-      setTimeout(() => {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-        this.buscarInput()?.nativeElement.focus();
-      }, 0);
+      this.abrirAlta(this.tituloSolicitado()?.trim() ?? '');
       void this.router.navigate([], {
         relativeTo: this.ruta,
-        queryParams: { registrar: null },
+        queryParams: { registrar: null, titulo: null },
         queryParamsHandling: 'merge',
         replaceUrl: true,
       });
@@ -887,18 +880,6 @@ export class DocumentosPage {
     this.seleccionadaId.set(documento.id);
   }
 
-  /** Botón «Nuevo documento»: lleva arriba y enfoca el buscador en modo crear. */
-  activarBuscarOCrear(): void {
-    if (!this.puedeRegistrar()) return;
-    this.modoCrear.set(true);
-    this.tituloInicial.set('');
-    void this.actualizar({ q: '', pagina: 1 });
-    setTimeout(() => {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      this.buscarInput()?.nativeElement.focus();
-    }, 0);
-  }
-
   abrirAlta(titulo = ''): void {
     if (!this.puedeRegistrar()) return;
     this.cerrarPanel();
@@ -908,22 +889,6 @@ export class DocumentosPage {
     this.altaAbierta.set(true);
   }
 
-  /** Enter en el buscador: abre la coincidencia exacta o crea con el texto. */
-  alEnterBuscar(evento: Event): void {
-    const texto = (evento.target as HTMLInputElement).value.trim();
-    if (!texto) return;
-    const norm = texto.toLowerCase();
-    const exacto = this.documentos().find(
-      (documento) =>
-        (documento.codigo ?? '').toLowerCase() === norm ||
-        (documento.titulo ?? '').toLowerCase() === norm,
-    );
-    if (exacto) {
-      this.abrir(exacto);
-      return;
-    }
-    this.abrirAlta(texto);
-  }
 
   cerrarAlta(): void {
     this.altaAbierta.set(false);
@@ -1090,7 +1055,6 @@ export class DocumentosPage {
 
   buscar(evento: Event): void {
     const valor = (evento.target as HTMLInputElement).value;
-    this.modoCrear.set(valor.trim().length > 0);
     clearTimeout(this.temporizador);
     this.temporizador = setTimeout(() => {
       void this.actualizar({ q: valor, pagina: 1 });

@@ -117,6 +117,12 @@ import {
   type ValorHistorial,
   type VersionHistorial,
 } from './historial-puntos.component';
+import { CamposFaltantesComponent } from '../seguimiento/campos-faltantes.component';
+import { CamposNoParseadosComponent } from '../seguimiento/campos-no-parseados.component';
+import type {
+  CampoFaltante,
+  CampoNoParseado,
+} from '../seguimiento/seguimiento.mapeo';
 import { PanelEstadoService } from './panel-estado.service';
 import { VinculosPanelComponent } from '../seguimiento/vinculos-panel.component';
 import {
@@ -188,6 +194,10 @@ type FormularioCompromiso = {
   atiendeGenero: boolean;
   criteriosSmart: string;
   evidenciaUri: string;
+  /** Fuente verificable del compromiso (relatoría, ayuda memoria, oficio, acta). */
+  fuenteTipo: string;
+  fuenteActualizacion: string;
+  documentoFuenteId: string;
   /** Demanda del caso elegido en el alta; obligatoria si el caso tiene demandas. */
   demandaId: string;
   /** Usuario del directorio elegido como punto focal; vacío si es texto libre. */
@@ -362,6 +372,9 @@ function formularioVacio(): FormularioCompromiso {
     atiendeGenero: false,
     criteriosSmart: '',
     evidenciaUri: '',
+    fuenteTipo: '',
+    fuenteActualizacion: '',
+    documentoFuenteId: '',
     demandaId: '',
     puntoFocalUsuarioId: '',
     puntoFocalTexto: '',
@@ -396,6 +409,8 @@ const COMPROMISO_VACIO: Compromiso = aCompromiso({});
     ClimaReportesHistorialComponent,
     EscalamientoModalComponent,
     IaAltaComponent,
+    CamposFaltantesComponent,
+    CamposNoParseadosComponent,
     PercepcionActoresComponent,
     RendicionCuentasComponent,
     SensemakingPanelComponent,
@@ -1001,6 +1016,11 @@ export class CompromisoPanelComponent {
   readonly borradorIa = input<{
     extraccionId: string;
     compromiso: Record<string, unknown>;
+    documentoId?: string | null;
+    faltantes?: readonly CampoFaltante[];
+    camposInferidos?: readonly string[];
+    camposNoParseados?: readonly CampoNoParseado[];
+    advertencias?: readonly string[];
   } | null>(null);
   /** Acción/título con el que se abre el alta desde el buscador «buscar o crear». */
   readonly accionInicial = input('');
@@ -1112,6 +1132,8 @@ export class CompromisoPanelComponent {
     'criteriosSmart',
     'evidenciaUri',
     'puntoFocalTexto',
+    'fuenteTipo',
+    'fuenteActualizacion',
     'priorizado',
   ] as const;
 
@@ -2095,6 +2117,13 @@ export class CompromisoPanelComponent {
         }
         if (texto('punto_focal_texto')) {
           siguiente.puntoFocalTexto = texto('punto_focal_texto');
+        }
+        if (texto('fuente_tipo')) siguiente.fuenteTipo = texto('fuente_tipo');
+        if (texto('fuente_actualizacion')) {
+          siguiente.fuenteActualizacion = texto('fuente_actualizacion');
+        }
+        if (borrador.documentoId) {
+          siguiente.documentoFuenteId = borrador.documentoId;
         }
         siguiente.asumidoMinistro = booleano('asumido_ministro');
         siguiente.atiendeGenero = booleano('atiende_brecha_genero');
@@ -3409,7 +3438,10 @@ export class CompromisoPanelComponent {
       | 'formalVerbal'
       | 'criteriosSmart'
       | 'evidenciaUri'
-      | 'puntoFocalTexto',
+      | 'puntoFocalTexto'
+      | 'fuenteTipo'
+      | 'fuenteActualizacion'
+      | 'documentoFuenteId',
     valor: string,
   ): void {
     this.compromisosBorrador.update((lista) =>
@@ -3493,6 +3525,10 @@ export class CompromisoPanelComponent {
         if (valores['evidenciaUri']) siguiente.evidenciaUri = valores['evidenciaUri'];
         if (valores['puntoFocalTexto']) {
           siguiente.puntoFocalTexto = valores['puntoFocalTexto'];
+        }
+        if (valores['fuenteTipo']) siguiente.fuenteTipo = valores['fuenteTipo'];
+        if (valores['fuenteActualizacion']) {
+          siguiente.fuenteActualizacion = valores['fuenteActualizacion'];
         }
         if (valores['priorizado'] === 'true' && this.puedePriorizar()) {
           siguiente.priorizado = true;
@@ -3955,6 +3991,13 @@ export class CompromisoPanelComponent {
         }
         if (borrador.puntoFocalTexto.trim()) {
           cuerpo['puntoFocalTexto'] = borrador.puntoFocalTexto.trim();
+        }
+        if (borrador.fuenteTipo) cuerpo['fuenteTipo'] = borrador.fuenteTipo;
+        if (borrador.fuenteActualizacion.trim()) {
+          cuerpo['fuenteActualizacion'] = borrador.fuenteActualizacion.trim();
+        }
+        if (borrador.documentoFuenteId.trim()) {
+          cuerpo['documentoFuenteId'] = borrador.documentoFuenteId.trim();
         }
         if (borrador.priorizado && this.puedePriorizar()) {
           cuerpo['priorizado'] = true;

@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  OnInit,
   computed,
   effect,
   inject,
@@ -87,6 +88,30 @@ function leerBase64(archivo: File): Promise<string> {
         <span class="cpdf-badge">Propuestas · borrador</span>
       </header>
 
+      @if (modo() === 'revisar') {
+        <div class="cpdf-config">
+          <p class="cpdf-ayuda">
+            Se muestran todas las propuestas en borrador (compromisos, acciones
+            sensibles y compromisos multisectoriales).
+          </p>
+          <div class="cpdf-acciones">
+            <button
+              type="button"
+              class="button-secondary"
+              [disabled]="cargandoHistorial()"
+              (click)="cargarHistorial()"
+            >
+              {{ cargandoHistorial() ? 'Cargando…' : 'Recargar propuestas' }}
+            </button>
+          </div>
+          @if (error(); as mensaje) {
+            <p class="form-error" role="alert">{{ mensaje }}</p>
+          }
+          @if (aviso(); as mensaje) {
+            <p class="form-hint" role="status">{{ mensaje }}</p>
+          }
+        </div>
+      } @else {
       <div class="cpdf-config">
         <div class="cpdf-campo">
           <label class="form-label" for="cpdf-clase">Clase destino</label>
@@ -212,6 +237,7 @@ function leerBase64(archivo: File): Promise<string> {
           <p class="form-hint" role="status">{{ mensaje }}</p>
         }
       </div>
+      }
 
       @if (propuestas().length > 0) {
         <div class="cpdf-resultados">
@@ -647,7 +673,7 @@ function leerBase64(archivo: File): Promise<string> {
     }
   `,
 })
-export class CompromisosPdfComponent {
+export class CompromisosPdfComponent implements OnInit {
   private readonly servicio = inject(SeguimientoService);
   private readonly router = inject(Router);
   private readonly avisos = inject(AvisosService);
@@ -655,6 +681,8 @@ export class CompromisosPdfComponent {
   readonly claseInicial = input<ClaseCompromiso | string>('compromiso');
   readonly puedeGenerar = input(true);
   readonly puedeAplicar = input(true);
+  /** `extraer`: configurar y lanzar la extracción. `revisar`: cola de propuestas guardadas. */
+  readonly modo = input<'extraer' | 'revisar'>('extraer');
 
   readonly clases = CLASES;
   readonly maxArchivos = MAX_ARCHIVOS;
@@ -681,6 +709,12 @@ export class CompromisosPdfComponent {
     effect(() => {
       this.clase.set(claseDe(this.claseInicial()));
     });
+  }
+
+  ngOnInit(): void {
+    if (this.modo() === 'revisar') {
+      void this.cargarHistorial();
+    }
   }
 
   readonly hayDocumentos = computed(
@@ -834,9 +868,9 @@ export class CompromisosPdfComponent {
     this.error.set(null);
     try {
       const items = await this.servicio.listarExtraccionesPdf({
-        clase: this.clase(),
+        clase: this.modo() === 'revisar' ? undefined : this.clase(),
         estado: 'borrador',
-        limite: 100,
+        limite: 500,
       });
       this.resultado.set(null);
       this.propuestas.set(items);
@@ -844,7 +878,7 @@ export class CompromisosPdfComponent {
       this.aviso.set(
         items.length > 0
           ? `Se cargaron ${items.length} propuesta(s) guardada(s).`
-          : 'No hay propuestas guardadas para esta clase.',
+          : 'No hay propuestas guardadas.',
       );
     } catch (fallo) {
       const api = aErrorApi(fallo, 'No se pudieron cargar las propuestas.');
@@ -874,13 +908,14 @@ export class CompromisosPdfComponent {
 
   revisar(item: PropuestaCompromisoBulk): void {
     const extraccion = item.extraccionId;
-    if (this.clase() === 'compromiso') {
+    const clasePropuesta = claseDe(String(item.compromiso['clase'] ?? ''));
+    if (clasePropuesta === 'compromiso') {
       void this.router.navigate(['/entrada/compromisos/nuevo'], {
         queryParams: { extraccion },
       });
       return;
     }
-    if (this.clase() === 'accion_sensible') {
+    if (clasePropuesta === 'accion_sensible') {
       void this.router.navigate(['/entrada/acciones-sensibles'], {
         queryParams: { registrar: 'accion-sensible', extraccion },
       });

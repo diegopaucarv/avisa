@@ -21,6 +21,7 @@ import {
 import { REGIONES_UBIGEO } from '../../core/territorio/ubigeo';
 import { IconoComponent } from '../../shared/ui/icono.component';
 import { BuscadorFlotanteComponent } from '../../shared/ui/buscador-flotante.component';
+import { BuscadorGlobalService } from '../../shared/ui/buscador-global.service';
 import {
   BuscadorEntidadComponent,
   type OpcionEntidadVinculo,
@@ -58,6 +59,15 @@ type GrupoVista = {
 };
 
 const FILTROS_INICIALES = { q: '' };
+
+const GRUPO_POR_TIPO: Record<TipoBusqueda, ClaveGrupo> = {
+  case: 'casos',
+  alert: 'alertas',
+  commitment: 'compromisos',
+  document: 'documentos',
+  actor: 'actores',
+  demanda: 'demandas',
+};
 
 /**
  * Búsqueda global.
@@ -318,6 +328,7 @@ export class BusquedaPage {
   private readonly router = inject(Router);
   private readonly destruccion = inject(DestroyRef);
   private readonly sector = inject(SectorService);
+  private readonly buscador = inject(BuscadorGlobalService);
 
   readonly topePorGrupo = TOPE_POR_GRUPO;
 
@@ -383,6 +394,17 @@ export class BusquedaPage {
 
   readonly filtros = computed(() => this.parametros());
 
+  /** Filtro activo de la barra de búsqueda global (badge de entidad). */
+  readonly filtroActivo = this.buscador.filtro;
+
+  /** Grupos que se consultan y muestran según el filtro activo. */
+  readonly gruposVisibles = computed(() => {
+    const tipo = this.buscador.filtro()?.tipo ?? null;
+    if (!tipo) return GRUPOS;
+    const clave = GRUPO_POR_TIPO[tipo];
+    return GRUPOS.filter((grupo) => grupo.clave === clave);
+  });
+
   /** Término efectivo; la API compara sin espacios en los extremos. */
   readonly termino = computed(() => this.parametros().q.trim());
 
@@ -411,6 +433,11 @@ export class BusquedaPage {
    * Índice de región/código de `GET /api/v1/search`. Es opcional: si falla o no
    * cubre una fila, la tarjeta pinta «—» en lo que falte.
    */
+  private readonly consultasVisibles = computed(() => {
+    const visibles = new Set(this.gruposVisibles().map((grupo) => grupo.clave));
+    return this.consultas.filter(({ definicion }) => visibles.has(definicion.clave));
+  });
+
   private readonly indice = consulta<IndiceBusqueda>({
     fuente: () => {
       const termino = this.termino();
@@ -430,7 +457,7 @@ export class BusquedaPage {
     const termino = this.termino();
     const indice: IndiceBusqueda = this.indice.valor() ?? new Map();
 
-    return this.consultas.map(({ definicion, fuente }) => {
+    return this.consultasVisibles().map(({ definicion, fuente }) => {
       // Mientras llega una consulta nueva no se reutilizan filas del término
       // anterior: sus enlaces ya se construirían con el término vigente.
       const coleccion = fuente.estado() === 'listo' ? fuente.valor() : undefined;
@@ -467,21 +494,21 @@ export class BusquedaPage {
   readonly total = computed(() => this.grupos().reduce((suma, grupo) => suma + grupo.total, 0));
 
   readonly gruposFallidos = computed(() =>
-    this.consultas
+    this.consultasVisibles()
       .filter(({ fuente }) => fuente.estado() === 'error')
       .map(({ definicion }) => definicion.tituloGrupo),
   );
 
   readonly cargando = computed(() =>
-    this.consultas.some(({ fuente }) => fuente.estado() === 'cargando'),
+    this.consultasVisibles().some(({ fuente }) => fuente.estado() === 'cargando'),
   );
 
   readonly todosConError = computed(() =>
-    this.consultas.every(({ fuente }) => fuente.estado() === 'error'),
+    this.consultasVisibles().every(({ fuente }) => fuente.estado() === 'error'),
   );
 
   readonly errorListado = computed(
-    () => this.consultas.find(({ fuente }) => fuente.error())?.fuente.error() ?? null,
+    () => this.consultasVisibles().find(({ fuente }) => fuente.error())?.fuente.error() ?? null,
   );
 
   private temporizador?: ReturnType<typeof setTimeout>;
@@ -536,6 +563,7 @@ export class BusquedaPage {
   limpiar(): void {
     clearTimeout(this.temporizador);
     this.ficha.set(null);
+    this.buscador.limpiar();
     void this.router.navigate([], {
       relativeTo: this.ruta,
       queryParams: {},

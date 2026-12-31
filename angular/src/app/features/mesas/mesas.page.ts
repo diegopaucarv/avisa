@@ -134,13 +134,14 @@ export class MesasPage {
   /** Modal canónico de alta/edición de mesa. */
   readonly mesaModalAbierta = signal(false);
   readonly mesaEdicion = signal<MesaFicha | null>(null);
-  /** Modo «buscar o crear»: el buscador queda enfocado y listo para escribir. */
-  readonly modoCrear = signal(false);
   readonly tituloInicial = signal('');
-  readonly buscarInput = viewChild<ElementRef<HTMLInputElement>>('buscarMesa');
 
   private readonly registroSolicitado = toSignal(
     this.ruta.queryParamMap.pipe(map((params) => params.get('registrar'))),
+    { initialValue: null },
+  );
+  private readonly tituloSolicitado = toSignal(
+    this.ruta.queryParamMap.pipe(map((params) => params.get('titulo'))),
     { initialValue: null },
   );
   readonly tipoSolicitado = toSignal(
@@ -313,18 +314,12 @@ export class MesasPage {
 
     effect(() => {
       if (this.registroSolicitado() !== 'mesa') return;
-      // «Crear» no abre el modal de golpe: lleva arriba, enfoca el buscador y
-      // deja escribir para buscar una mesa existente o crear una nueva.
-      this.modoCrear.set(true);
-      this.tituloInicial.set('');
-      void this.actualizar({ q: '', pagina: 1 });
-      setTimeout(() => {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-        this.buscarInput()?.nativeElement.focus();
-      }, 0);
+      if (this.puedeEditar()) {
+        this.abrirAltaMesa(this.tituloSolicitado()?.trim() ?? '');
+      }
       void this.router.navigate([], {
         relativeTo: this.ruta,
-        queryParams: { registrar: null, tipo: null },
+        queryParams: { registrar: null, titulo: null, tipo: null },
         queryParamsHandling: 'merge',
         replaceUrl: true,
       });
@@ -333,29 +328,12 @@ export class MesasPage {
 
   buscar(evento: Event): void {
     const valor = (evento.target as HTMLInputElement).value;
-    this.modoCrear.set(valor.trim().length > 0);
     clearTimeout(this.temporizador);
     this.temporizador = setTimeout(() => {
       void this.actualizar({ q: valor, pagina: 1 });
     }, 300);
   }
 
-  /** Enter en el buscador: abre la coincidencia exacta o crea con el texto. */
-  alEnterBuscar(evento: Event): void {
-    const texto = (evento.target as HTMLInputElement).value.trim();
-    if (!texto) return;
-    const norm = texto.toLowerCase();
-    const exacta = this.mesas().find(
-      (mesa) =>
-        (mesa.codigo ?? '').toLowerCase() === norm ||
-        (mesa.titulo ?? '').toLowerCase() === norm,
-    );
-    if (exacta) {
-      this.seleccionada.set(exacta.codigo);
-      return;
-    }
-    this.abrirAltaMesa(texto);
-  }
 
   filtrarVigencia(evento: Event): void {
     void this.actualizar({ vigencia: this.valorDe(evento), pagina: 1 });
@@ -415,18 +393,6 @@ export class MesasPage {
 
   cerrarPanel(): void {
     this.seleccionada.set(null);
-  }
-
-  /** Botón «Nueva mesa»: lleva arriba y enfoca el buscador en modo crear. */
-  activarBuscarOCrear(): void {
-    if (!this.puedeEditar()) return;
-    this.modoCrear.set(true);
-    this.tituloInicial.set('');
-    void this.actualizar({ q: '', pagina: 1 });
-    setTimeout(() => {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      this.buscarInput()?.nativeElement.focus();
-    }, 0);
   }
 
   abrirAltaMesa(titulo = ''): void {

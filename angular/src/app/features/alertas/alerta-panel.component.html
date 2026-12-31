@@ -222,17 +222,20 @@
 
           @if (
             esAlta() &&
-            (verificandoDuplicados() || duplicadosAlta().length > 0 || errorDuplicados())
+            verificandoDuplicados() &&
+            duplicadosAlta().length === 0 &&
+            !errorDuplicados()
           ) {
+            <p class="form-hint" role="status">Buscando alertas parecidas…</p>
+          }
+
+          @if (esAlta() && (duplicadosAlta().length > 0 || errorDuplicados())) {
             <section class="duplicados-aviso" aria-labelledby="alta-duplicados-titulo">
               <h3 id="alta-duplicados-titulo">Posibles alertas duplicadas</h3>
               <p class="form-hint">
                 Revise estas alertas antes de registrar. El aviso no bloquea el alta: puede
                 registrar igualmente.
               </p>
-              @if (verificandoDuplicados()) {
-                <p class="form-hint" role="status">Buscando alertas parecidas…</p>
-              }
               @if (errorDuplicados(); as falloDuplicados) {
                 <p class="form-hint" role="alert">{{ falloDuplicados }}</p>
               }
@@ -269,80 +272,28 @@
             </section>
           }
 
-          <div class="rejilla-dos">
-            <div class="form-field">
-              <label class="form-label campo-obligatorio" for="alta-riesgo">{{ emoji.riesgo }} Riesgo de escalamiento</label>
-              <select
-                id="alta-riesgo"
-                [value]="borradorAlta().riesgo"
-                (change)="cambiarRiesgoAlta($event)"
-              >
-                <option value="">Seleccione</option>
-                @for (opcion of riesgos; track opcion.valor) {
-                  <option [value]="opcion.valor">{{ opcion.etiqueta }}</option>
-                }
-              </select>
-            </div>
-
-            <div class="form-field">
-              <label class="form-label campo-obligatorio" for="alta-alcance">Alcance geográfico</label>
-              <select
-                id="alta-alcance"
-                [value]="borradorAlta().alcance"
-                (change)="cambiarAlcanceAlta($event)"
-              >
-                <option value="">Seleccione</option>
-                @for (alcance of alcances; track alcance) {
-                  <option [value]="alcance">{{ alcance }}</option>
-                }
-              </select>
-            </div>
+          <div class="form-field">
+            <label class="form-label campo-obligatorio" for="alta-riesgo">{{ emoji.riesgo }} Riesgo de escalamiento</label>
+            <select
+              id="alta-riesgo"
+              [value]="borradorAlta().riesgo"
+              (change)="cambiarRiesgoAlta($event)"
+            >
+              <option value="">Seleccione</option>
+              @for (opcion of riesgos; track opcion.valor) {
+                <option [value]="opcion.valor">{{ opcion.etiqueta }}</option>
+              }
+            </select>
           </div>
 
-
-          @if (borradorAlta().alcance === 'Región') {
-            <div class="form-field">
-              <label class="form-label" for="alta-region">Región</label>
-              <select
-                id="alta-region"
-                [value]="borradorAlta().region"
-                (change)="campoAlta('region', $event)"
-              >
-                <option value="">Seleccione una región</option>
-                @for (region of regiones; track region) {
-                  <option [value]="region">{{ region }}</option>
-                }
-              </select>
-            </div>
-          }
-
-          @if (borradorAlta().alcance === 'Distrito') {
-            <div class="form-field">
-              <span class="form-label">Distrito</span>
-              <app-territorio-buscador
-                etiqueta="Distrito"
-                marcador="Distrito: Islay, Piura…"
-                [soloDistritos]="true"
-                [compacto]="true"
-                [inicial]="inicialDistritoAlta()"
-                (elegido)="alElegirDistritoAlta($event)"
-              />
-            </div>
-            <div class="form-field">
-              <span class="form-label">Provincia</span>
-              <app-territorio-buscador
-                etiqueta="Provincia"
-                marcador="Provincia: Islay, Maynas…"
-                [soloDistritos]="true"
-                [compacto]="true"
-                [inicial]="inicialProvinciaAlta()"
-                (elegido)="alElegirProvinciaAlta($event)"
-              />
-              <p class="form-hint">
-                Busque cualquier distrito de la provincia; se guarda la provincia.
-              </p>
-            </div>
-          }
+          <div class="form-field">
+            <app-territorio-multiple
+              etiqueta="Territorios"
+              marcador="Buscar región, provincia o distrito…"
+              [inicial]="borradorAlta().territorios"
+              (cambiado)="alCambiarTerritorios($event)"
+            />
+          </div>
 
           <div class="form-field">
             <label class="form-label" for="alta-situacion">{{ emoji.situacion }} Situación actual</label>
@@ -427,13 +378,82 @@
           <div class="bloque-lista">
             <span class="form-label">{{ emoji.actores }} Actores clave</span>
             @for (linea of borradorAlta().actoresClave; track linea.id) {
-              <div class="linea-fila">
-                <textarea
-                  rows="2"
-                  aria-label="Actor clave"
-                  [value]="linea.texto"
-                  (input)="editarLinea('actoresClave', linea.id, $event)"
-                ></textarea>
+              <div class="actor-linea">
+                <div class="actor-linea-campo">
+                  <input
+                    type="search"
+                    class="actor-linea-input"
+                    autocomplete="off"
+                    aria-label="Actor clave"
+                    placeholder="Buscar actor en el Directorio…"
+                    [value]="linea.texto"
+                    (input)="editarLinea('actoresClave', linea.id, $event)"
+                    (focus)="activarLineaActor(linea.id)"
+                    (blur)="cerrarSugerenciasActor(linea.id)"
+                    (keydown.escape)="cerrarSugerenciasActor(linea.id)"
+                  />
+                  @if (actorLineaActiva() === linea.id && sugerenciasDeLinea(linea.id).length) {
+                    <ul class="actor-resultados actor-linea-lista">
+                      @for (actor of sugerenciasDeLinea(linea.id); track actor.id) {
+                        <li>
+                          <button
+                            type="button"
+                            class="actor-opcion"
+                            (click)="elegirActorLinea(linea.id, actor)"
+                          >
+                            <span class="actor-nombre">{{ actor.nombre }}</span>
+                            <span class="actor-meta">
+                              @if (actor.tipo) {
+                                {{ actor.tipo }}
+                              }
+                              @if (actor.tipo && actor.institucion) {
+                                ·
+                              }
+                              {{ actor.institucion }}
+                            </span>
+                          </button>
+                        </li>
+                      }
+                    </ul>
+                  }
+                </div>
+                @if (matchActor(linea.id); as match) {
+                  <span
+                    class="actor-match"
+                    [class.actor-match--total]="match.estado === 'total'"
+                    [class.actor-match--parcial]="match.estado === 'parcial'"
+                    [class.actor-match--ninguno]="match.estado === 'ninguno'"
+                    [class.actor-match--buscando]="match.estado === 'buscando'"
+                    [attr.title]="
+                      match.estado === 'total'
+                        ? 'Hallado en el Directorio: ' + (match.actor?.nombre ?? '')
+                        : match.estado === 'parcial'
+                          ? 'Posible coincidencia: ' + (match.actor?.nombre ?? '')
+                          : match.estado === 'ninguno'
+                            ? 'No hallado en el Directorio'
+                            : 'Buscando en el Directorio…'
+                    "
+                  >
+                    @if (match.estado === 'total') {
+                      <app-icono nombre="check" [tamano]="13" />
+                    } @else if (match.estado === 'parcial') {
+                      <app-icono nombre="alerta" [tamano]="13" />
+                    } @else if (match.estado === 'ninguno') {
+                      <app-icono nombre="cerrar" [tamano]="13" />
+                    } @else {
+                      <span aria-hidden="true">…</span>
+                    }
+                  </span>
+                }
+                @if (matchActor(linea.id)?.estado === 'ninguno') {
+                  <button
+                    type="button"
+                    class="button-secondary actor-crear-btn"
+                    (click)="abrirAltaActorParaLinea(linea)"
+                  >
+                    ＋ Añadir actor
+                  </button>
+                }
                 <button
                   type="button"
                   class="icon-button"
@@ -444,76 +464,51 @@
                 </button>
               </div>
             }
-            <p class="form-hint">Nombre – Gremio/Institución, Cargo · Teléfono (texto libre).</p>
-            <div class="actor-acciones">
-              <button type="button" class="button-secondary" (click)="alternarBuscadorActor()">
-                Elegir del directorio
-              </button>
-              <button type="button" class="button-secondary" (click)="escribirActorNuevo()">
-                Escribir actor nuevo
-              </button>
-            </div>
-
-            @if (buscandoActor()) {
-              <div class="actor-buscador">
-                <div class="actor-buscador-input">
-                  <app-icono nombre="buscar" [tamano]="15" />
-                  <input
-                    type="text"
-                    placeholder="Buscar actor por nombre…"
-                    aria-label="Buscar actor en el Directorio"
-                    [value]="consultaActor()"
-                    (input)="alBuscarActor($event)"
-                  />
-                </div>
-                @if (buscandoDirectorio()) {
-                  <p class="form-hint" role="status">Buscando en el Directorio…</p>
-                }
-                @if (errorActor(); as falloActor) {
-                  <p class="form-error" role="alert">{{ falloActor }}</p>
-                }
-                @if (resultadosActor().length) {
-                  <ul class="actor-resultados">
-                    @for (actor of resultadosActor(); track actor.id) {
-                      <li>
-                        <button
-                          type="button"
-                          class="actor-opcion"
-                          (click)="elegirActorDirectorio(actor)"
-                        >
-                          <span class="actor-nombre">{{ actor.nombre }}</span>
-                          <span class="actor-meta">
-                            @if (actor.tipo) {
-                              {{ actor.tipo }}
-                            }
-                            @if (actor.tipo && actor.institucion) {
-                              ·
-                            }
-                            {{ actor.institucion }}
-                          </span>
-                        </button>
-                      </li>
-                    }
-                  </ul>
-                }
-                <button type="button" class="button-secondary" (click)="cerrarBuscadorActor()">
-                  Cerrar buscador
-                </button>
-              </div>
-            }
+            <p class="form-hint">
+              Escriba para buscar en el Directorio; el icono indica si el actor existe (✓), es una
+              coincidencia parcial (⚠) o no se halló (✕).
+            </p>
+            <button type="button" class="alerta-agregar" (click)="agregarLinea('actoresClave')">
+              ＋ Agregar
+            </button>
           </div>
 
           <div class="bloque-lista">
             <span class="form-label">{{ emoji.demandas }} Demandas inmediatas</span>
             @for (fila of borradorAlta().demandasInmediatas; track fila.id) {
               <div class="demanda-fila">
-                <input
-                  type="text"
-                  aria-label="Organización solicitante"
-                  placeholder="Organización solicitante"
-                  [value]="fila.organizacion"
-                  (input)="editarDemanda(fila.id, 'organizacion', $event)"
-                />
+                <div class="demanda-actor-campo">
+                  <input
+                    type="text"
+                    aria-label="Actor solicitante"
+                    placeholder="Buscar actor aceptado…"
+                    [value]="fila.organizacion"
+                    (input)="alEscribirOrganizacionDemanda(fila.id, $event)"
+                    (focus)="activarDemandaActor(fila.id)"
+                    (blur)="cerrarDemandaActor(fila.id)"
+                    (keydown.escape)="cerrarDemandaActor(fila.id)"
+                  />
+                  @if (demandaActorActiva() === fila.id && sugerenciasDemanda(fila.id).length) {
+                    <ul class="actor-resultados demanda-actor-lista">
+                      @for (actor of sugerenciasDemanda(fila.id); track actor.id) {
+                        <li>
+                          <button
+                            type="button"
+                            class="actor-opcion"
+                            (click)="elegirActorDemanda(fila.id, actor)"
+                          >
+                            <span class="actor-nombre">{{ actor.nombre }}</span>
+                            <span class="actor-meta">
+                              @if (actor.institucion) {
+                                {{ actor.institucion }}
+                              }
+                            </span>
+                          </button>
+                        </li>
+                      }
+                    </ul>
+                  }
+                </div>
                 <textarea
                   rows="2"
                   aria-label="Demanda"
@@ -538,7 +533,7 @@
 
           <div class="bloque-lista">
             <span class="form-label">{{ emoji.riesgo }} Descripción del riesgo</span>
-            @for (linea of borradorAlta().descripcionRiesgo; track linea.id) {
+            @for (linea of borradorAlta().descripcionRiesgo; track linea.id; let i = $index) {
               <div class="linea-fila">
                 <textarea
                   rows="2"
@@ -546,6 +541,17 @@
                   [value]="linea.texto"
                   (input)="editarLinea('descripcionRiesgo', linea.id, $event)"
                 ></textarea>
+                @if (i > 0) {
+                  <button
+                    type="button"
+                    class="icon-button"
+                    aria-label="Unir con la línea anterior"
+                    title="Unir con la línea anterior"
+                    (click)="fusionarLinea('descripcionRiesgo', linea.id)"
+                  >
+                    <app-icono nombre="unir" [tamano]="14" />
+                  </button>
+                }
                 <button
                   type="button"
                   class="icon-button"
@@ -567,7 +573,7 @@
 
           <div class="bloque-lista">
             <span class="form-label">{{ emoji.acciones }} Acciones sugeridas</span>
-            @for (linea of borradorAlta().accionesSugeridas; track linea.id) {
+            @for (linea of borradorAlta().accionesSugeridas; track linea.id; let i = $index) {
               <div class="linea-fila">
                 <textarea
                   rows="2"
@@ -575,6 +581,17 @@
                   [value]="linea.texto"
                   (input)="editarLinea('accionesSugeridas', linea.id, $event)"
                 ></textarea>
+                @if (i > 0) {
+                  <button
+                    type="button"
+                    class="icon-button"
+                    aria-label="Unir con la línea anterior"
+                    title="Unir con la línea anterior"
+                    (click)="fusionarLinea('accionesSugeridas', linea.id)"
+                  >
+                    <app-icono nombre="unir" [tamano]="14" />
+                  </button>
+                }
                 <button
                   type="button"
                   class="icon-button"
@@ -1324,5 +1341,15 @@
     [punto]="punto"
     [contexto]="{ caso: alerta()?.casoCodigo ?? undefined }"
     (cerrar)="cerrarProcesar()"
+  />
+}
+
+@if (altaActorAbierta()) {
+  <app-actor-panel-alta
+    [compacto]="true"
+    [regionCaso]="borradorAlta().region"
+    [nombreInicial]="actorParaAlta()?.nombre ?? ''"
+    (cerrar)="cerrarAltaActor()"
+    (creado)="alCrearActor($event)"
   />
 }

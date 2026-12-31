@@ -15,6 +15,7 @@ import {
 } from '@angular/core';
 
 import { firstValueFrom } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import { Router, RouterLink } from '@angular/router';
 
@@ -48,12 +49,12 @@ import type {
 } from '../../shared/ui/vinculo-entidad.component';
 import { EMOJI_SECCION, rutaCrearEntidad } from '../../shared/ui/entidad-emojis';
 import { esDialogoSuperior, salirModal } from '../../shared/ui/modal-salida';
-import {
-  TerritorioBuscadorComponent,
-  type OpcionTerritorio,
-} from '../../shared/ui/territorio-buscador.component';
+import type { OpcionTerritorio } from '../../shared/ui/territorio-buscador.component';
+import { TerritorioMultipleComponent } from '../../shared/ui/territorio-multiple.component';
 import { aOpciones } from '../casos/vincular-actor.component';
 import type { ActorOpcion } from '../casos/vincular-actor.component';
+import { ActorPanelAltaComponent } from '../directorio/actor-panel-alta.component';
+import type { ActorDirectorio } from '../directorio/directorio.mapeo';
 import { EtlProcesarModalComponent } from '../etl/etl-procesar-modal.component';
 import type { PuntoProcesar } from '../etl/etl.procesar';
 import {
@@ -75,6 +76,7 @@ import {
   type HechoLinea,
   type PatchAlerta,
   type PrioridadAlerta,
+  type TerritorioAlerta,
 } from './alerta.mapeo';
 import {
   aDuplicadosAlerta,
@@ -127,6 +129,15 @@ type CampoLinea =
 /** Fila de «Demandas inmediatas»: organización solicitante + demanda. */
 type DemandaBorrador = { id: number; organizacion: string; demanda: string };
 
+/** Grado de coincidencia de una línea de actor con el Directorio. */
+type EstadoMatchActor = 'buscando' | 'total' | 'parcial' | 'ninguno';
+
+type MatchActor = {
+  estado: EstadoMatchActor;
+  actor: ActorOpcion | null;
+  puntaje: number;
+};
+
 /** Campos del borrador que siguen siendo texto o selección simple. */
 type CampoAlta = 'titulo' | 'region' | 'provincia';
 
@@ -137,6 +148,7 @@ type BorradorAlta = {
   alcance: AlcanceAlerta | '';
   region: string;
   provincia: string;
+  territorios: TerritorioAlerta[];
   casoCode: string;
   descripcionRiesgo: Linea[];
   hechosRecientes: Linea[];
@@ -155,6 +167,7 @@ export type BorradorAlertaInicial = {
   alcance?: string;
   region?: string;
   provincia?: string;
+  territorios?: readonly TerritorioAlerta[];
   casoCode?: string;
   situacionActual?: string;
   hechosRecientes?: string;
@@ -176,9 +189,10 @@ function borradorAltaVacio(): BorradorAlta {
     titulo: '',
     riesgo: '',
     prioridad: '',
-    alcance: '',
+    alcance: 'Nacional',
     region: '',
     provincia: '',
+    territorios: [],
     casoCode: '',
     descripcionRiesgo: [],
     hechosRecientes: [],
@@ -206,6 +220,156 @@ function lineaActorDirectorio(actor: ActorOpcion): string {
   const telefono = (actor.telefono ?? '').trim();
   const base = cola ? `${actor.nombre} – ${cola}` : actor.nombre;
   return telefono ? `${base} · Tel. ${telefono}` : base;
+}
+
+/** Nombre del actor al inicio de una línea libre («Nombre – Gremio, Cargo · Tel»). */
+function nombreDeLineaActor(linea: string): string {
+  const limpio = linea.trim();
+  if (!limpio) return '';
+  const corte = limpio.search(/(?:\s[–—-]\s*|[–—-]\s+)|·|,/);
+  return (corte > 0 ? limpio.slice(0, corte) : limpio).trim();
+}
+
+/** Nombre normalizado, sin tildes y con las palabras ordenadas (orden-invariante). */
+function normalizarNombreActor(valor: string): string {
+  return valor
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9\s]/g, ' ')
+    .split(/\s+/)
+    .filter(Boolean)
+    .sort()
+    .join(' ');
+}
+
+function bigramas(texto: string): Map<string, number> {
+  const mapa = new Map<string, number>();
+  for (let i = 0; i < texto.length - 1; i += 1) {
+    const par = texto.slice(i, i + 2);
+    mapa.set(par, (mapa.get(par) ?? 0) + 1);
+  }
+  return mapa;
+}
+
+/**
+ * Similitud rápida entre dos nombres: Dice sobre bigramas de caracteres del
+ * nombre normalizado y ordenado. Es la misma idea del dedup de OCR (n-gramas
+ * de caracteres + coseno) sin depender de un servicio externo.
+ */
+function similitudNombreActor(a: string, b: string): number {
+  const na = normalizarNombreActor(a);
+  const nb = normalizarNombreActor(b);
+  if (!na || !nb) return 0;
+  if (na === nb) return 1;
+  const ba = bigramas(na);
+  const bb = bigramas(nb);
+  let interseccion = 0;
+  let total = 0;
+  for (const [par, cuenta] of ba) {
+    total += cuenta;
+    const otra = bb.get(par);
+    if (otra) interseccion += Math.min(cuenta, otra);
+  }
+  for (const cuenta of bb.values()) total += cuenta;
+  return total > 0 ? (2 * interseccion) / total : 0;
+}
+
+/** Etiqueta del solicitante de una demanda: organización y nombre del actor. */
+function etiquetaSolicitante(actor: ActorOpcion): string {
+  const organizacion = (actor.institucion ?? '').trim();
+  return organizacion ? `${organizacion} – ${actor.nombre}` : actor.nombre;
+}
+
+/**
+ * Territorio principal de la alerta: el más específico (distrito > provincia >
+ * región). Alimenta las columnas simples `region_id`, `provincia_id` y
+ * `distrito_id` para no romper listados ni filtros existentes.
+ */
+function territorioPrincipal(territorios: readonly TerritorioAlerta[]): {
+  alcance: AlcanceAlerta;
+  region: string;
+  provincia: string;
+  distrito: TerritorioAlerta | null;
+} {
+  if (territorios.length === 0) {
+    return { alcance: 'Nacional', region: '', provincia: '', distrito: null };
+  }
+  const distrito = territorios.find((t) => t.nivel === 'distrito') ?? null;
+  if (distrito) {
+    return {
+      alcance: 'Distrito',
+      region: distrito.region ?? '',
+      provincia: distrito.provincia ?? '',
+      distrito,
+    };
+  }
+  const provincia = territorios.find((t) => t.nivel === 'provincia');
+  if (provincia) {
+    return {
+      alcance: 'Distrito',
+      region: provincia.region ?? '',
+      provincia: provincia.nombre,
+      distrito: null,
+    };
+  }
+  const region = territorios.find((t) => t.nivel === 'region');
+  return {
+    alcance: 'Región',
+    region: region?.nombre ?? '',
+    provincia: '',
+    distrito: null,
+  };
+}
+
+/** Territorios de una alerta guardada; sintetiza desde las columnas simples si falta el arreglo. */
+function territoriosDeAlerta(alerta: Alerta): TerritorioAlerta[] {
+  if (alerta.territorios.length > 0) return [...alerta.territorios];
+  if (alerta.distritoId !== null && alerta.distrito) {
+    return [
+      {
+        nivel: 'distrito',
+        id: alerta.distritoId,
+        nombre: alerta.distrito,
+        provincia: alerta.provincia ?? undefined,
+        region: alerta.region ?? undefined,
+        ubigeo: null,
+      },
+    ];
+  }
+  if (alerta.provincia) {
+    return [
+      {
+        nivel: 'provincia',
+        id: 0,
+        nombre: alerta.provincia,
+        region: alerta.region ?? undefined,
+      },
+    ];
+  }
+  if (alerta.region) {
+    return [{ nivel: 'region', id: 0, nombre: alerta.region }];
+  }
+  return [];
+}
+
+/** Territorios iniciales de una propuesta ETL (sin ids de catálogo). */
+function territoriosDeInicial(inicial: BorradorAlertaInicial): TerritorioAlerta[] {
+  if (inicial.territorios?.length) return [...inicial.territorios];
+  if (inicial.provincia) {
+    return [
+      {
+        nivel: 'provincia',
+        id: 0,
+        nombre: inicial.provincia,
+        region: inicial.region ?? undefined,
+      },
+    ];
+  }
+  if (inicial.region) {
+    return [{ nivel: 'region', id: 0, nombre: inicial.region }];
+  }
+  return [];
 }
 
 /** `Distrito · Provincia · Región` → provincia y región. */
@@ -531,11 +695,12 @@ function claveProvincia(nombre: string): number {
     IconoComponent,
     BotonAccionComponent,
     RouterLink,
-    TerritorioBuscadorComponent,
+    TerritorioMultipleComponent,
     AdjuntosPanelComponent,
     SeccionVinculosComponent,
     BuscadorEntidadComponent,
     EtlProcesarModalComponent,
+    ActorPanelAltaComponent,
   ],
   templateUrl: './alerta-panel.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -909,6 +1074,7 @@ function claveProvincia(nombre: string): number {
     .form-field textarea,
     .form-field input,
     .linea-fila textarea,
+    .actor-linea-input,
     .hecho-fila textarea,
     .hecho-fila input,
     .demanda-fila textarea,
@@ -992,6 +1158,86 @@ function claveProvincia(nombre: string): number {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
+    }
+
+    .actor-linea {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .actor-linea-campo {
+      position: relative;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .actor-linea-input {
+      width: 100%;
+      min-width: 0;
+    }
+
+    .actor-linea-lista,
+    .demanda-actor-lista {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      right: 0;
+      z-index: 30;
+      max-height: 220px;
+      overflow-y: auto;
+      padding: 4px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--paper);
+      box-shadow: 0 10px 24px color-mix(in srgb, var(--ink) 16%, transparent);
+    }
+
+    .actor-match {
+      display: inline-grid;
+      place-items: center;
+      width: 24px;
+      height: 24px;
+      flex: none;
+      border-radius: 50%;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .actor-match--total {
+      background: #e6f4ea;
+      color: #1e7e34;
+    }
+
+    .actor-match--parcial {
+      background: #fff4e5;
+      color: #b26a00;
+    }
+
+    .actor-match--ninguno {
+      background: #fdecea;
+      color: #c0392b;
+    }
+
+    .actor-match--buscando {
+      background: var(--blue-pale);
+      color: var(--blue);
+    }
+
+    .actor-crear-btn {
+      padding: 4px 8px;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .demanda-actor-campo {
+      position: relative;
+      grid-column: 1;
+      min-width: 0;
+    }
+
+    .demanda-actor-campo input {
+      width: 100%;
     }
 
     .actor-buscador {
@@ -1374,12 +1620,18 @@ export class AlertaPanelComponent {
   private secuenciaHecho = 0;
   private turnoHechos = 0;
 
-  /** Búsqueda en el Directorio de actores para «Elegir del directorio». */
-  readonly buscandoActor = signal(false);
-  readonly consultaActor = signal('');
-  readonly resultadosActor = signal<readonly ActorOpcion[]>([]);
-  readonly buscandoDirectorio = signal(false);
-  readonly errorActor = signal<string | null>(null);
+  /** Grado de coincidencia de cada línea de actor con el Directorio. */
+  readonly matchesActor = signal<ReadonlyMap<number, MatchActor>>(new Map());
+  /** Candidatos del Directorio para el desplegable de cada línea de actor. */
+  readonly sugerenciasActor = signal<ReadonlyMap<number, readonly ActorOpcion[]>>(new Map());
+  /** Línea de actor cuyo desplegable está abierto. */
+  readonly actorLineaActiva = signal<number | null>(null);
+  /** Alta rápida de actor abierta desde una línea sin coincidencia. */
+  readonly altaActorAbierta = signal(false);
+  readonly actorParaAlta = signal<{ lineaId: number; nombre: string } | null>(null);
+  /** Fila de demanda cuyo buscador de actores aceptados está abierto. */
+  readonly demandaActorActiva = signal<number | null>(null);
+  readonly demandaActorFiltro = signal<ReadonlyMap<number, string>>(new Map());
 
   /** `alerta === null` significa alta; en sólo lectura nunca se da de alta. */
   readonly esAlta = computed(() => !this.soloLectura() && this.alerta() === null);
@@ -1664,8 +1916,9 @@ export class AlertaPanelComponent {
   readonly quitandoDerivacion = signal(false);
 
   private secuenciaLinea = 0;
-  private timerActor: ReturnType<typeof setTimeout> | null = null;
-  private turnoActor = 0;
+  private readonly timersActor = new Map<number, ReturnType<typeof setTimeout>>();
+  private readonly turnosActor = new Map<number, number>();
+  private readonly ultimoTextoActor = new Map<number, string>();
 
   constructor() {
     afterNextRender(() => this.panel()?.nativeElement.focus({ preventScroll: true }));
@@ -1684,7 +1937,8 @@ export class AlertaPanelComponent {
 
     this.destruccion.onDestroy(() => {
       this.focoPrevio?.focus?.();
-      if (this.timerActor) clearTimeout(this.timerActor);
+      for (const timer of this.timersActor.values()) clearTimeout(timer);
+      this.timersActor.clear();
       if (this.timerDuplicados) clearTimeout(this.timerDuplicados);
       if (this.timerRegion) clearTimeout(this.timerRegion);
       if (this.timerMesa) clearTimeout(this.timerMesa);
@@ -1694,7 +1948,7 @@ export class AlertaPanelComponent {
     effect(() => {
       if (!this.aviso()) return;
       this.editando.set(false);
-      this.cerrarBuscadorActor();
+      this.limpiarBusquedaActores();
     });
 
     // El caso leído se recuerda para no volver a pedirlo al reabrir la alerta.
@@ -1728,14 +1982,20 @@ export class AlertaPanelComponent {
       if (!this.esAlta()) return;
       const inicial = this.borradorInicial();
       if (inicial) {
+        const territorios = territoriosDeInicial(inicial);
+        const principal = territorioPrincipal(territorios);
         this.borradorAlta.set({
           ...borradorAltaVacio(),
           titulo: inicial.titulo ?? '',
           riesgo: (inicial.riesgo as Riesgo) ?? '',
           prioridad: (inicial.prioridad as PrioridadAlerta) ?? '',
-          alcance: (inicial.alcance as AlcanceAlerta) ?? '',
-          region: inicial.region ?? '',
-          provincia: inicial.provincia ?? '',
+          alcance:
+            territorios.length > 0
+              ? principal.alcance
+              : ((inicial.alcance as AlcanceAlerta) ?? 'Nacional'),
+          region: principal.region || (inicial.region ?? ''),
+          provincia: principal.provincia || (inicial.provincia ?? ''),
+          territorios,
           casoCode: inicial.casoCode ?? this.casoInicial().trim(),
           situacionActual: this.lineasDesdeTexto(inicial.situacionActual ?? ''),
           hechosRecientes: this.lineasDesdeTexto(inicial.hechosRecientes ?? ''),
@@ -1744,12 +2004,41 @@ export class AlertaPanelComponent {
           demandasInmediatas: this.demandasDesdeArray(inicial.demandasInmediatas ?? []),
           accionesSugeridas: this.lineasDesdeArray(inicial.accionesSugeridas ?? []),
         });
+        this.distritoAlta.set(
+          principal.distrito
+            ? {
+                tipo: 'distrito',
+                id: principal.distrito.id,
+                nombre: principal.distrito.nombre,
+                region: principal.distrito.region ?? '',
+                ruta: principal.distrito.nombre,
+              }
+            : null,
+        );
       } else {
         this.borradorAlta.set({ ...borradorAltaVacio(), casoCode: this.casoInicial().trim() });
+        this.distritoAlta.set(null);
       }
-      this.distritoAlta.set(null);
       this.mensajeLocal.set(null);
       this.limpiarDuplicados();
+      this.limpiarMatchesActor();
+    });
+
+    // Cada línea de actor se contrasta con el Directorio cuando cambia su texto.
+    effect(() => {
+      if (!this.esFormulario()) return;
+      const lineas = this.borradorAlta().actoresClave;
+      const ids = new Set(lineas.map((linea) => linea.id));
+      for (const linea of lineas) {
+        if (this.ultimoTextoActor.get(linea.id) === linea.texto) continue;
+        this.ultimoTextoActor.set(linea.id, linea.texto);
+        this.programarMatchActor(linea);
+      }
+      for (const id of [...this.ultimoTextoActor.keys()]) {
+        if (ids.has(id)) continue;
+        this.ultimoTextoActor.delete(id);
+        this.limpiarMatchActor(id);
+      }
     });
 
     // Cuando responden los hechos del servidor se reemplazan las filas del
@@ -1776,13 +2065,16 @@ export class AlertaPanelComponent {
       Boolean(alerta.region && caso?.region && alerta.region !== caso.region),
     );
     this.avisoRegion.set(null);
+    const territorios = territoriosDeAlerta(alerta);
+    const principal = territorioPrincipal(territorios);
     this.borradorAlta.set({
       titulo: alerta.titulo ?? '',
       riesgo: alerta.riesgo,
       prioridad: alerta.prioridad ?? '',
-      alcance: alerta.alcance,
-      region: alerta.region ?? '',
-      provincia: alerta.provincia ?? '',
+      alcance: principal.alcance,
+      region: principal.region || (alerta.region ?? ''),
+      provincia: principal.provincia || (alerta.provincia ?? ''),
+      territorios,
       casoCode: alerta.casoCodigo ?? '',
       situacionActual: this.lineasDesdeTexto(alerta.situacionActual),
       hechosRecientes: this.lineasDesdeTexto(alerta.hechosRecientes),
@@ -1792,18 +2084,19 @@ export class AlertaPanelComponent {
       accionesSugeridas: this.lineasDesdeArray(alerta.accionesSugeridas),
     });
     this.distritoAlta.set(
-      alerta.distritoId !== null && alerta.distrito
+      principal.distrito
         ? {
             tipo: 'distrito',
-            id: alerta.distritoId,
-            nombre: alerta.distrito,
-            region: alerta.region ?? '',
-            ruta: alerta.distritoRuta ?? alerta.distrito,
+            id: principal.distrito.id,
+            nombre: principal.distrito.nombre,
+            region: principal.distrito.region ?? '',
+            ruta: principal.distrito.nombre,
           }
         : null,
     );
     this.sembrarHechos(alerta);
-    this.cerrarBuscadorActor();
+    this.limpiarBusquedaActores();
+    this.limpiarMatchesActor();
     this.mensajeLocal.set(null);
   }
 
@@ -1878,6 +2171,32 @@ export class AlertaPanelComponent {
     const valor = (evento.target as HTMLSelectElement).value as Riesgo;
     this.borradorAlta.update((actual) => ({ ...actual, riesgo: valor }));
     this.mensajeLocal.set(null);
+  }
+
+  /** Cambia los territorios declarados y deriva alcance/región/provincia/distrito. */
+  alCambiarTerritorios(territorios: readonly TerritorioAlerta[]): void {
+    const lista = [...territorios];
+    const principal = territorioPrincipal(lista);
+    this.borradorAlta.update((actual) => ({
+      ...actual,
+      territorios: lista,
+      alcance: principal.alcance,
+      region: principal.region,
+      provincia: principal.provincia,
+    }));
+    this.distritoAlta.set(
+      principal.distrito
+        ? {
+            tipo: 'distrito',
+            id: principal.distrito.id,
+            nombre: principal.distrito.nombre,
+            region: principal.distrito.region ?? '',
+            ruta: principal.distrito.nombre,
+          }
+        : null,
+    );
+    this.mensajeLocal.set(null);
+    this.programarDuplicados();
   }
 
   cambiarAlcanceAlta(evento: Event): void {
@@ -2166,8 +2485,28 @@ export class AlertaPanelComponent {
     this.actualizarLineas(campo, (lineas) => lineas.filter((linea) => linea.id !== id));
   }
 
+  /**
+   * Une la línea con la anterior: concatena su texto con un salto de línea y
+   * elimina la fila actual. La primera fila no se puede unir hacia arriba.
+   */
+  fusionarLinea(campo: CampoLinea, id: number): void {
+    this.actualizarLineas(campo, (lineas) => {
+      const indice = lineas.findIndex((linea) => linea.id === id);
+      if (indice <= 0) return lineas;
+      const anterior = lineas[indice - 1];
+      const actual = lineas[indice];
+      const texto = [anterior.texto.trim(), actual.texto.trim()]
+        .filter((parte) => parte.length > 0)
+        .join('\n');
+      const siguiente = [...lineas];
+      siguiente[indice - 1] = { ...anterior, texto };
+      siguiente.splice(indice, 1);
+      return siguiente;
+    });
+  }
+
   editarLinea(campo: CampoLinea, id: number, evento: Event): void {
-    const texto = (evento.target as HTMLTextAreaElement).value;
+    const texto = (evento.target as HTMLInputElement | HTMLTextAreaElement).value;
     this.actualizarLineas(campo, (lineas) =>
       lineas.map((linea) => (linea.id === id ? { ...linea, texto } : linea)),
     );
@@ -2194,6 +2533,11 @@ export class AlertaPanelComponent {
       ...actual,
       demandasInmediatas: actual.demandasInmediatas.filter((fila) => fila.id !== id),
     }));
+    this.demandaActorFiltro.update((actual) => {
+      const siguiente = new Map(actual);
+      siguiente.delete(id);
+      return siguiente;
+    });
     this.mensajeLocal.set(null);
   }
 
@@ -2412,89 +2756,235 @@ export class AlertaPanelComponent {
   }
 
   /* ---------------------------------------------------------------------- *
-   * Actores clave desde el Directorio
+   * Actores clave: búsqueda por fila y grado de coincidencia
    *
-   * AVISO: `core.alertas_tempranas.actores_clave` es `jsonb` de texto libre y
-   * la API no escribe `core.alertas_actores`, así que no hay FK. Convertirlo en
-   * vínculo real exigiría escribir `core.alertas_actores` (sólo roles
-   * `sectorista`/`administrador`) y los permisos `crear`/`pii` al dar de alta
-   * actores. Por eso aquí se sigue guardando texto libre.
+   * `core.alertas_tempranas.actores_clave` sigue siendo `jsonb` de texto libre;
+   * el match con el Directorio es una ayuda visual y no un vínculo con FK.
    * ---------------------------------------------------------------------- */
 
-  alternarBuscadorActor(): void {
-    if (this.buscandoActor()) {
-      this.cerrarBuscadorActor();
+  matchActor(lineaId: number): MatchActor | null {
+    return this.matchesActor().get(lineaId) ?? null;
+  }
+
+  sugerenciasDeLinea(lineaId: number): readonly ActorOpcion[] {
+    return this.sugerenciasActor().get(lineaId) ?? [];
+  }
+
+  activarLineaActor(lineaId: number): void {
+    this.actorLineaActiva.set(lineaId);
+  }
+
+  cerrarSugerenciasActor(lineaId: number): void {
+    setTimeout(() => {
+      if (this.actorLineaActiva() === lineaId) this.actorLineaActiva.set(null);
+    }, 150);
+  }
+
+  limpiarBusquedaActores(): void {
+    this.actorLineaActiva.set(null);
+    this.demandaActorActiva.set(null);
+  }
+
+  private programarMatchActor(linea: Linea): void {
+    const nombre = nombreDeLineaActor(linea.texto);
+    if (!nombre) {
+      this.limpiarMatchActor(linea.id);
       return;
     }
-    this.buscandoActor.set(true);
-    this.errorActor.set(null);
+    const timer = this.timersActor.get(linea.id);
+    if (timer) clearTimeout(timer);
+    this.timersActor.set(
+      linea.id,
+      setTimeout(() => {
+        this.timersActor.delete(linea.id);
+        this.buscarMatchActor(linea.id, nombre);
+      }, 300),
+    );
   }
 
-  cerrarBuscadorActor(): void {
-    if (this.timerActor) {
-      clearTimeout(this.timerActor);
-      this.timerActor = null;
-    }
-    this.buscandoActor.set(false);
-    this.consultaActor.set('');
-    this.resultadosActor.set([]);
-    this.buscandoDirectorio.set(false);
-    this.errorActor.set(null);
-  }
+  private buscarMatchActor(lineaId: number, nombre: string): void {
+    const turno = (this.turnosActor.get(lineaId) ?? 0) + 1;
+    this.turnosActor.set(lineaId, turno);
+    this.actualizarMatchActor(lineaId, { estado: 'buscando', actor: null, puntaje: 0 });
 
-  alBuscarActor(evento: Event): void {
-    const valor = (evento.target as HTMLInputElement).value;
-    this.consultaActor.set(valor);
-    this.errorActor.set(null);
-    if (this.timerActor) clearTimeout(this.timerActor);
-
-    const consulta = valor.trim();
-    if (consulta.length < 2) {
-      this.resultadosActor.set([]);
-      this.buscandoDirectorio.set(false);
-      return;
-    }
-
-    this.buscandoDirectorio.set(true);
-    this.timerActor = setTimeout(() => this.buscarActorEnDirectorio(consulta), 300);
-  }
-
-  private buscarActorEnDirectorio(consulta: string): void {
-    const turno = ++this.turnoActor;
-    const url = urlApi(`/v1/actors?q=${encodeURIComponent(consulta)}&pageSize=20`);
-
-    this.http.get<unknown>(url).subscribe({
+    const url = urlConParametros(urlApi('/v1/actors'), { q: nombre, pageSize: '10' });
+    this.http
+      .get<unknown>(url)
+      .pipe(takeUntilDestroyed(this.destruccion))
+      .subscribe({
       next: (bruto) => {
-        if (turno !== this.turnoActor) return;
-        this.resultadosActor.set(aOpciones(bruto));
-        this.buscandoDirectorio.set(false);
+        if (this.turnosActor.get(lineaId) !== turno) return;
+        const candidatos = aOpciones(bruto);
+        let mejor: ActorOpcion | null = null;
+        let mejorPuntaje = 0;
+        for (const candidato of candidatos) {
+          const puntaje = similitudNombreActor(nombre, candidato.nombre);
+          if (puntaje > mejorPuntaje) {
+            mejorPuntaje = puntaje;
+            mejor = candidato;
+          }
+        }
+        const estado: EstadoMatchActor =
+          mejor && mejorPuntaje >= 0.9
+            ? 'total'
+            : mejor && mejorPuntaje >= 0.65
+              ? 'parcial'
+              : 'ninguno';
+        this.actualizarMatchActor(lineaId, { estado, actor: mejor, puntaje: mejorPuntaje });
+        this.actualizarSugerenciasActor(lineaId, candidatos);
       },
       error: () => {
-        if (turno !== this.turnoActor) return;
-        this.resultadosActor.set([]);
-        this.buscandoDirectorio.set(false);
-        this.errorActor.set('No se pudo consultar el Directorio de actores.');
+        if (this.turnosActor.get(lineaId) !== turno) return;
+        this.actualizarMatchActor(lineaId, { estado: 'ninguno', actor: null, puntaje: 0 });
+        this.actualizarSugerenciasActor(lineaId, []);
       },
     });
   }
 
-  /**
-   * Añade una línea de «Actores clave» a partir del Directorio, con la forma
-   * «Nombre – Gremio/Institución, Cargo · Tel. 9xxxxxxxx». Los fragmentos que
-   * faltan se omiten; el teléfono sólo entra si el actor lo tiene.
-   */
-  elegirActorDirectorio(actor: ActorOpcion): void {
-    this.actualizarLineas('actoresClave', (lineas) => [
-      ...lineas,
-      this.nuevaLinea(lineaActorDirectorio(actor)),
-    ]);
-    this.cerrarBuscadorActor();
+  private actualizarMatchActor(lineaId: number, match: MatchActor): void {
+    this.matchesActor.update((actual) => {
+      const siguiente = new Map(actual);
+      siguiente.set(lineaId, match);
+      return siguiente;
+    });
   }
 
-  /** Añade una línea vacía editable, sin pasar por el Directorio. */
-  escribirActorNuevo(): void {
-    this.agregarLinea('actoresClave');
-    this.cerrarBuscadorActor();
+  private actualizarSugerenciasActor(lineaId: number, candidatos: readonly ActorOpcion[]): void {
+    this.sugerenciasActor.update((actual) => {
+      const siguiente = new Map(actual);
+      siguiente.set(lineaId, candidatos);
+      return siguiente;
+    });
+  }
+
+  private limpiarMatchActor(lineaId: number): void {
+    const timer = this.timersActor.get(lineaId);
+    if (timer) clearTimeout(timer);
+    this.timersActor.delete(lineaId);
+    this.turnosActor.set(lineaId, (this.turnosActor.get(lineaId) ?? 0) + 1);
+    this.matchesActor.update((actual) => {
+      const siguiente = new Map(actual);
+      siguiente.delete(lineaId);
+      return siguiente;
+    });
+    this.sugerenciasActor.update((actual) => {
+      const siguiente = new Map(actual);
+      siguiente.delete(lineaId);
+      return siguiente;
+    });
+  }
+
+  private limpiarMatchesActor(): void {
+    for (const timer of this.timersActor.values()) clearTimeout(timer);
+    this.timersActor.clear();
+    this.turnosActor.clear();
+    this.ultimoTextoActor.clear();
+    this.matchesActor.set(new Map());
+    this.sugerenciasActor.set(new Map());
+    this.actorLineaActiva.set(null);
+  }
+
+  /** Selecciona un actor del Directorio para una línea concreta. */
+  elegirActorLinea(lineaId: number, actor: ActorOpcion): void {
+    const texto = lineaActorDirectorio(actor);
+    this.ultimoTextoActor.set(lineaId, texto);
+    this.actualizarLineas('actoresClave', (lineas) =>
+      lineas.map((linea) => (linea.id === lineaId ? { ...linea, texto } : linea)),
+    );
+    this.actualizarMatchActor(lineaId, { estado: 'total', actor, puntaje: 1 });
+    this.actualizarSugerenciasActor(lineaId, []);
+    this.actorLineaActiva.set(null);
+  }
+
+  abrirAltaActorParaLinea(linea: Linea): void {
+    this.actorParaAlta.set({ lineaId: linea.id, nombre: nombreDeLineaActor(linea.texto) });
+    this.altaActorAbierta.set(true);
+  }
+
+  cerrarAltaActor(): void {
+    this.altaActorAbierta.set(false);
+    this.actorParaAlta.set(null);
+  }
+
+  /** El alta rápida ya guardó el actor: la línea queda con match total. */
+  alCrearActor(actor: ActorDirectorio): void {
+    const pendiente = this.actorParaAlta();
+    this.altaActorAbierta.set(false);
+    this.actorParaAlta.set(null);
+    if (!pendiente) return;
+    const opcion: ActorOpcion = {
+      id: actor.id,
+      nombre: actor.nombre,
+      tipo: actor.tipo,
+      institucion: actor.organizacionAncla ?? actor.distrito ?? null,
+      cargo: actor.cargo,
+      telefono: actor.telefono ?? null,
+    };
+    this.elegirActorLinea(pendiente.lineaId, opcion);
+  }
+
+  /** Actores de «Actores clave» con coincidencia total, para las demandas. */
+  readonly actoresAceptados = computed<readonly ActorOpcion[]>(() => {
+    const matches = this.matchesActor();
+    const actores: ActorOpcion[] = [];
+    const vistos = new Set<string>();
+    for (const linea of this.borradorAlta().actoresClave) {
+      const match = matches.get(linea.id);
+      if (!match?.actor || match.estado !== 'total') continue;
+      if (vistos.has(match.actor.id)) continue;
+      vistos.add(match.actor.id);
+      actores.push(match.actor);
+    }
+    return actores;
+  });
+
+  activarDemandaActor(id: number): void {
+    this.demandaActorActiva.set(id);
+  }
+
+  cerrarDemandaActor(id: number): void {
+    setTimeout(() => {
+      if (this.demandaActorActiva() === id) this.demandaActorActiva.set(null);
+    }, 150);
+  }
+
+  alEscribirOrganizacionDemanda(id: number, evento: Event): void {
+    const valor = (evento.target as HTMLInputElement).value;
+    this.demandaActorFiltro.update((actual) => {
+      const siguiente = new Map(actual);
+      siguiente.set(id, valor);
+      return siguiente;
+    });
+    this.editarDemanda(id, 'organizacion', evento);
+  }
+
+  sugerenciasDemanda(id: number): readonly ActorOpcion[] {
+    const filtro = (this.demandaActorFiltro().get(id) ?? '').trim();
+    const actores = this.actoresAceptados();
+    if (!filtro) return actores.slice(0, 8);
+    const norm = normalizarNombreActor(filtro);
+    return actores
+      .filter((actor) =>
+        normalizarNombreActor(`${actor.nombre} ${actor.institucion ?? ''}`).includes(norm),
+      )
+      .slice(0, 8);
+  }
+
+  elegirActorDemanda(id: number, actor: ActorOpcion): void {
+    const texto = etiquetaSolicitante(actor);
+    this.borradorAlta.update((actual) => ({
+      ...actual,
+      demandasInmediatas: actual.demandasInmediatas.map((fila) =>
+        fila.id === id ? { ...fila, organizacion: texto } : fila,
+      ),
+    }));
+    this.demandaActorFiltro.update((actual) => {
+      const siguiente = new Map(actual);
+      siguiente.delete(id);
+      return siguiente;
+    });
+    this.demandaActorActiva.set(null);
+    this.mensajeLocal.set(null);
   }
 
   /* ---------------------------------------------------------------------- *
@@ -2531,6 +3021,7 @@ export class AlertaPanelComponent {
         titulo,
         riesgo: borrador.riesgo,
         alcance: borrador.alcance,
+        territorios: borrador.territorios,
       };
 
       const fechaReporte = this.borradorInicial()?.fechaReporte?.trim();
@@ -2631,6 +3122,10 @@ export class AlertaPanelComponent {
     const distrito = this.distritoAlta();
     const distritoId = distrito?.tipo === 'distrito' ? distrito.id : null;
     if (distritoId !== alerta.distritoId) patch.distritoId = distritoId;
+
+    if (JSON.stringify(borrador.territorios) !== JSON.stringify(alerta.territorios)) {
+      patch.territorios = borrador.territorios;
+    }
 
     const situacion = diferenciaTexto(
       this.textoDesdeLineas(borrador.situacionActual),
@@ -3191,7 +3686,7 @@ export class AlertaPanelComponent {
 
   cancelarEdicion(): void {
     this.editando.set(false);
-    this.cerrarBuscadorActor();
+    this.limpiarBusquedaActores();
     this.errorHechos.set(null);
     this.mensajeLocal.set(null);
   }
