@@ -5,7 +5,7 @@
     </div>
     <div class="view-actions">
       @if (capacidades.puedeEditar()) {
-        <button type="button" class="button-primary" (click)="abrirAltaOrganizacion()">
+        <button type="button" class="button-primary" (click)="activarBuscarOCrear()">
           Nueva organización
         </button>
       }
@@ -25,14 +25,20 @@
   }
 
   <div class="filter-bar filter-bar-wrap">
-    <label class="search-field">
+    <label class="search-field" [class.search-field--crear]="modoCrear()">
       <app-icono nombre="buscar" [tamano]="14" />
       <input
+        #buscarOrganizacion
         type="search"
-        placeholder="Buscar por nombre, código, razón social o siglas"
+        [placeholder]="
+          modoCrear()
+            ? 'Escriba para buscar una organización o pulse Enter para crear una nueva…'
+            : 'Buscar por nombre, código, razón social o siglas'
+        "
         [value]="filtros().q"
         aria-label="Buscar organizaciones"
         (input)="buscar($event)"
+        (keydown.enter)="alEnterBuscar($event)"
       />
     </label>
 
@@ -449,10 +455,15 @@
     (solicitarBaja)="abrirBaja('anular')"
     (solicitarRestaurar)="abrirBaja('restaurar')"
   />
+  } @if (modoCrear()) {
+  <p class="form-hint modo-crear-hint" role="status">
+    Escriba para buscar una organización existente o pulse Enter para crear una nueva con ese nombre.
+  </p>
   } @if (altaNaturaleza(); as naturaleza) {
   <app-actor-panel-alta
     [naturalezaInicial]="naturaleza"
     [tipoInicial]="altaTipo()"
+    [nombreInicial]="tituloInicial()"
     [regionCaso]="filtros().region"
     (cerrar)="cerrarAlta()"
     (creado)="alCrearOrganizacion($event)"

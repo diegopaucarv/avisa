@@ -468,15 +468,6 @@ export const SECCIONES_LAUNCHER: readonly SeccionNav[] = [
             descripcion: 'Consultar y editar la base de alertas tempranas.',
             tipo: 'ver',
           },
-          {
-            etiqueta: 'Alerta temprana',
-            ruta: '/repositorios/alertas',
-            queryParams: { registrar: 'alerta' },
-            icono: 'alertas',
-            descripcion: 'Buscar o registrar una alerta temprana.',
-            tipo: 'nuevo',
-            soloSiPuedeEditar: true,
-          },
         ],
       },
       {
@@ -689,6 +680,26 @@ export const SECCIONES_LAUNCHER: readonly SeccionNav[] = [
     etiqueta: 'Productos',
     descripcion: 'Revisar y difundir las salidas: clima social, reportes y exportaciones.',
     filas: [
+      {
+        etiqueta: 'Alertas tempranas',
+        acciones: [
+          {
+            etiqueta: 'Nueva alerta',
+            ruta: '/productos/alertas/nueva',
+            icono: 'alertas',
+            descripcion: 'Registrar una nueva alerta temprana.',
+            tipo: 'nuevo',
+            soloSiPuedeEditar: true,
+          },
+          {
+            etiqueta: 'Base de alertas tempranas',
+            ruta: '/repositorios/alertas',
+            icono: 'alertas',
+            descripcion: 'Consultar y editar la base de alertas tempranas.',
+            tipo: 'ver',
+          },
+        ],
+      },
       {
         etiqueta: 'Salidas',
         acciones: [

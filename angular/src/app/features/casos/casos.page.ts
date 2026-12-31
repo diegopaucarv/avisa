@@ -4,9 +4,11 @@ import {
   Component,
   computed,
   DestroyRef,
+  ElementRef,
   effect,
   inject,
   signal,
+  viewChild,
 } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -335,6 +337,17 @@ function aConteos(bruto: unknown): ConteosCasos {
       font-size: 13.5px;
     }
 
+    .search-field--crear {
+      border-color: var(--blue, #1f5597);
+      box-shadow: 0 0 0 2px var(--blue-pale);
+    }
+
+    .modo-crear-hint {
+      margin: 0 0 8px;
+      color: var(--blue, #1f5597);
+      font-size: 12.5px;
+    }
+
     .ayuda-ambito {
       margin: 0 0 8px;
       color: #4a5568;
@@ -652,6 +665,10 @@ export class CasosPage {
   /** Alta de caso: el panel emite el cuerpo y esta página hace el `POST`. */
   readonly panelAbierto = signal(false);
   readonly modoAlta = signal<'minimo' | 'prioridad' | null>(null);
+  /** Modo «buscar o crear»: el buscador queda enfocado y listo para escribir. */
+  readonly modoCrear = signal(false);
+  readonly tituloInicial = signal('');
+  readonly buscarInput = viewChild<ElementRef<HTMLInputElement>>('buscarCaso');
   readonly guardando = signal(false);
   readonly errorAlta = signal<string | null>(null);
 
@@ -974,6 +991,7 @@ export class CasosPage {
 
   buscar(evento: Event): void {
     const valor = (evento.target as HTMLInputElement).value;
+    this.modoCrear.set(valor.trim().length > 0);
     clearTimeout(this.temporizador);
     this.temporizador = setTimeout(() => {
       void this.actualizar({ q: valor, pagina: 1 });
@@ -1193,7 +1211,16 @@ export class CasosPage {
       if (this.registroSolicitado() !== 'caso') return;
       const modo = this.modoSolicitado();
       const modoAlta = modo === 'minimo' || modo === 'prioridad' ? modo : null;
-      this.abrirAlta(modoAlta);
+      // «Crear» no abre el modal de golpe: lleva arriba, enfoca el buscador y
+      // deja escribir para buscar un caso existente o crear uno nuevo.
+      this.modoAlta.set(modoAlta);
+      this.modoCrear.set(true);
+      this.tituloInicial.set('');
+      void this.actualizar({ q: '', pagina: 1 });
+      setTimeout(() => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        this.buscarInput()?.nativeElement.focus();
+      }, 0);
       void this.router.navigate([], {
         relativeTo: this.ruta,
         queryParams: {
@@ -1217,13 +1244,44 @@ export class CasosPage {
     });
   }
 
-  abrirAlta(modo: 'minimo' | 'prioridad' | null = null): void {
+  /** Botón «Nuevo caso»: lleva arriba y enfoca el buscador en modo crear. */
+  activarBuscarOCrear(): void {
+    if (!this.capacidades.puedeEditar()) return;
+    this.modoAlta.set(null);
+    this.modoCrear.set(true);
+    this.tituloInicial.set('');
+    void this.actualizar({ q: '', pagina: 1 });
+    setTimeout(() => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      this.buscarInput()?.nativeElement.focus();
+    }, 0);
+  }
+
+  abrirAlta(modo: 'minimo' | 'prioridad' | null = null, titulo = ''): void {
     if (!this.capacidades.puedeEditar()) return;
     this.modoAlta.set(modo);
+    this.tituloInicial.set(titulo.trim());
     this.errorAlta.set(null);
     this.aviso.set(null);
     this.limpiarDuplicados();
     this.panelAbierto.set(true);
+  }
+
+  /** Enter en el buscador: abre la coincidencia exacta o crea con el texto. */
+  alEnterBuscar(evento: Event): void {
+    const texto = (evento.target as HTMLInputElement).value.trim();
+    if (!texto) return;
+    const norm = texto.toLowerCase();
+    const exacto = this.casos().find(
+      (caso) =>
+        (caso.codigo ?? '').toLowerCase() === norm ||
+        (caso.titulo ?? '').toLowerCase() === norm,
+    );
+    if (exacto) {
+      this.abrirVistaPrevia(exacto);
+      return;
+    }
+    this.abrirAlta(this.modoAlta(), texto);
   }
 
   cerrarAlta(): void {

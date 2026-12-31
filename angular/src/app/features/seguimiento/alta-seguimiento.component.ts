@@ -359,6 +359,8 @@ export class AltaSeguimientoComponent {
     extraccionId: string;
     compromiso: Record<string, unknown>;
   } | null>(null);
+  /** Acción/título con el que se abre el alta desde el buscador «buscar o crear». */
+  readonly accionInicial = input('');
   readonly cerrado = output<void>();
   readonly creado = output<void>();
 
@@ -435,6 +437,12 @@ export class AltaSeguimientoComponent {
 
   constructor() {
     void this.flags.cargar();
+
+    effect(() => {
+      const inicial = this.accionInicial().trim();
+      if (!inicial) return;
+      if (!this.accion()) this.accion.set(inicial);
+    });
 
     effect(() => {
       const borrador = this.borradorIa();

@@ -958,10 +958,13 @@ function visibilidadValue(value: unknown): string {
   return normalized;
 }
 
-function jsonValue(value: unknown): unknown {
+function jsonValue(value: unknown): string | null {
   if (value === null || value === undefined) return null;
   if (typeof value !== "object") invalid();
-  return value;
+  // `pg` serializa los arreglos como literales de arreglo de PostgreSQL
+  // (`{...}`), no como JSON, y `::jsonb` los rechaza con 22P02. Se serializa
+  // aquí para que objetos y arreglos viajen como texto JSON.
+  return JSON.stringify(value);
 }
 
 function pick(

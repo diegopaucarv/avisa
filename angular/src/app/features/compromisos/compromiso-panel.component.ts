@@ -1002,6 +1002,8 @@ export class CompromisoPanelComponent {
     extraccionId: string;
     compromiso: Record<string, unknown>;
   } | null>(null);
+  /** Acción/título con el que se abre el alta desde el buscador «buscar o crear». */
+  readonly accionInicial = input('');
 
   readonly cerrado = output<void>();
   readonly actualizado = output<void>();
@@ -2118,6 +2120,18 @@ export class CompromisoPanelComponent {
           'priorizado',
         ];
         return [siguiente, ...resto];
+      });
+    });
+
+    // Alta desde el buscador «buscar o crear»: prellena la acción con el texto
+    // escrito por el usuario.
+    effect(() => {
+      const inicial = this.accionInicial().trim();
+      if (!inicial || !this.modoAlta()) return;
+      this.compromisosBorrador.update((lista) => {
+        const [primero, ...resto] = lista;
+        if (!primero || primero.accion.trim()) return lista;
+        return [{ ...primero, accion: inicial }, ...resto];
       });
     });
 

@@ -9,7 +9,7 @@
     </div>
     <div class="view-actions">
       @if (puedeEditar()) {
-        <button type="button" class="button-primary" (click)="abrirAlta()">
+        <button type="button" class="button-primary" (click)="activarBuscarOCrear()">
           <app-icono nombre="documentos" [tamano]="14" />
           Nueva institución
         </button>
@@ -18,14 +18,20 @@
   </header>
 
   <div class="filter-bar filter-bar-wrap">
-    <label class="search-field">
+    <label class="search-field" [class.search-field--crear]="modoCrear()">
       <app-icono nombre="buscar" [tamano]="14" />
       <input
+        #buscarInstitucion
         type="search"
-        placeholder="Buscar por siglas o nombre"
+        [placeholder]="
+          modoCrear()
+            ? 'Escriba para buscar una institución o pulse Enter para crear una nueva…'
+            : 'Buscar por siglas o nombre'
+        "
         aria-label="Buscar instituciones"
         [value]="filtros().q"
         (input)="buscar($event)"
+        (keydown.enter)="alEnterBuscar($event)"
       />
     </label>
 
@@ -191,11 +197,17 @@
       </aside>
     </div>
   }
+  @if (modoCrear()) {
+    <p class="form-hint modo-crear-hint" role="status">
+      Escriba para buscar una institución existente o pulse Enter para crear una nueva con ese nombre.
+    </p>
+  }
 </section>
 
 @if (modalAbierto()) {
   <app-institucion-modal
     [institucion]="institucionEdicion()"
+    [nombreInicial]="tituloInicial()"
     (cerrar)="cerrarModal()"
     (guardado)="alGuardarInstitucion()"
   />
