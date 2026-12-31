@@ -600,7 +600,30 @@ describe('ExtractoresPage', () => {
     expect(host.textContent).toContain('1 aplicada(s)');
   });
 
-  it('bloquea aplicar una alerta sin caso y muestra el aviso antes de llamar a la API', async () => {
+  it('bloquea aplicar una alerta sin título y muestra el aviso antes de llamar a la API', async () => {
+    const sinTitulo = {
+      items: [
+        propuesta('p1', 'alertas_tempranas', {
+          datosJson: { titulo: '', tipo: 'alertas_tempranas', casoCode: '' },
+        }),
+      ],
+      total: 1,
+      page: 1,
+      pageSize: 25,
+      pagina: 1,
+      tamanoPagina: 25,
+    };
+    const { fixture, http } = await montar('administrador', { propuestas: sinTitulo });
+    const host = fixture.nativeElement as HTMLElement;
+
+    expect(host.textContent).toContain('Falta título para aplicar la propuesta');
+    const aplicar = textoBoton(host, 'Aplicar');
+    expect(aplicar?.disabled).toBe(true);
+    expect(aplicar?.getAttribute('title')).toContain('Falta título');
+    http.expectNone('/api/v1/etl/propuestas/aplicar');
+  });
+
+  it('permite aplicar una alerta sin caso', async () => {
     const sinCaso = {
       items: [
         propuesta('p1', 'alertas_tempranas', {
@@ -613,14 +636,11 @@ describe('ExtractoresPage', () => {
       pagina: 1,
       tamanoPagina: 25,
     };
-    const { fixture, http } = await montar('administrador', { propuestas: sinCaso });
+    const { fixture } = await montar('administrador', { propuestas: sinCaso });
     const host = fixture.nativeElement as HTMLElement;
 
-    expect(host.textContent).toContain('Falta caso para aplicar la propuesta');
     const aplicar = textoBoton(host, 'Aplicar');
-    expect(aplicar?.disabled).toBe(true);
-    expect(aplicar?.getAttribute('title')).toContain('Falta caso');
-    http.expectNone('/api/v1/etl/propuestas/aplicar');
+    expect(aplicar?.disabled).toBe(false);
   });
 
   it('aplica las propuestas seleccionadas en lote', async () => {
