@@ -103,7 +103,7 @@ describe('navegación por intención', () => {
       'Casos',
       'Alertas tempranas',
       'Compromisos / Seguimiento',
-      'Reuniones',
+      'Reuniones y registros de asistencia',
       'Actores / Directorio',
       'Fuentes / Documentos',
     ]);
@@ -111,11 +111,13 @@ describe('navegación por intención', () => {
     const casos = entrada?.filas.find((fila) => fila.etiqueta === 'Casos');
     expect(casos?.acciones.map((accion) => accion.etiqueta)).toEqual([
       'Caso mínimo',
+      'Caso priorizado',
       'Matriz de casos prioridad',
       'Casos',
     ]);
     expect(casos?.bulk).toBeUndefined();
-    expect(casos?.acciones[1]?.queryParams).toEqual({ importar: 'matriz-prioridad' });
+    expect(casos?.acciones[1]?.queryParams).toEqual({ registrar: 'caso', modo: 'prioridad' });
+    expect(casos?.acciones[2]?.queryParams).toEqual({ importar: 'matriz-prioridad' });
 
     const alertas = entrada?.filas.find((fila) => fila.etiqueta === 'Alertas tempranas');
     expect(alertas?.acciones.map((accion) => accion.etiqueta)).toEqual([
@@ -154,8 +156,16 @@ describe('navegación por intención', () => {
       { clase: 'multisectorial' },
     ]);
 
-    const reuniones = entrada?.filas.find((fila) => fila.etiqueta === 'Reuniones');
-    expect(reuniones?.bulk?.map((accion) => accion.ruta)).toEqual(['/repositorios/reuniones']);
+    const reuniones = entrada?.filas.find(
+      (fila) => fila.etiqueta === 'Reuniones y registros de asistencia',
+    );
+    expect(reuniones?.bulk).toBeUndefined();
+    expect(reuniones?.acciones.map((accion) => accion.etiqueta)).toContain(
+      'Ver todas las reuniones',
+    );
+    expect(
+      reuniones?.acciones.find((accion) => accion.etiqueta === 'Ver todas las reuniones')?.ruta,
+    ).toBe('/repositorios/reuniones');
 
     const fuentes = entrada?.filas.find((fila) => fila.etiqueta === 'Fuentes / Documentos');
     expect(fuentes?.acciones.map((accion) => accion.etiqueta)).toEqual([

@@ -156,6 +156,15 @@ export const SECCIONES_LAUNCHER: readonly SeccionNav[] = [
             soloSiPuedeEditar: true,
           },
           {
+            etiqueta: 'Caso priorizado',
+            ruta: '/repositorios/casos',
+            queryParams: { registrar: 'caso', modo: 'prioridad' },
+            icono: 'casos',
+            descripcion: 'Buscar o crear un caso priorizado.',
+            tipo: 'nuevo',
+            soloSiPuedeEditar: true,
+          },
+          {
             etiqueta: 'Matriz de casos prioridad',
             ruta: '/repositorios/casos',
             queryParams: { importar: 'matriz-prioridad' },
@@ -272,7 +281,7 @@ export const SECCIONES_LAUNCHER: readonly SeccionNav[] = [
         ],
       },
       {
-        etiqueta: 'Reuniones',
+        etiqueta: 'Reuniones y registros de asistencia',
         acciones: [
           {
             etiqueta: 'Reunión',
@@ -311,21 +320,11 @@ export const SECCIONES_LAUNCHER: readonly SeccionNav[] = [
             soloSiPuedeEditar: true,
           },
           {
-            etiqueta: 'Reuniones',
+            etiqueta: 'Ver todas las reuniones',
             ruta: '/repositorios/reuniones',
             icono: 'reloj',
-            descripcion: 'Abrir la base de reuniones y eventos.',
+            descripcion: 'Abrir la base completa de reuniones y eventos.',
             tipo: 'ir',
-          },
-        ],
-        bulk: [
-          {
-            etiqueta: 'Acta / lista de asistencia',
-            ruta: '/repositorios/reuniones',
-            icono: 'compromisos',
-            descripcion: 'Abrir reuniones para procesar un acta, ayuda memoria, relatoría o lista de asistencia.',
-            tipo: 'bulk',
-            soloSiPuedeEditar: true,
           },
         ],
       },
