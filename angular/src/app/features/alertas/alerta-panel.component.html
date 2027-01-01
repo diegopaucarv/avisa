@@ -88,9 +88,6 @@
         <p class="form-hint" role="status">{{ local }}</p>
       }
 
-      @if (avisoRegion(); as avisoRegion) {
-        <p class="form-hint" role="status">{{ avisoRegion }}</p>
-      }
 
       <section class="vinculos-form" aria-label="Vínculos de la alerta">
         <app-seccion-vinculos
@@ -387,10 +384,12 @@
           </div>
 
           <div class="form-field">
-            <app-territorio-multiple
+            <app-ambito-geografico
               etiqueta="Territorios"
               marcador="Buscar región, provincia o distrito…"
               [inicial]="borradorAlta().territorios"
+              [regionCaso]="regionCasoAlerta()"
+              sujetoAviso="de la alerta"
               (cambiado)="alCambiarTerritorios($event)"
             />
           </div>
@@ -579,37 +578,14 @@
             @for (fila of borradorAlta().demandasInmediatas; track fila.id) {
               <div class="demanda-fila">
                 <div class="demanda-actor-campo">
-                  <input
-                    type="text"
-                    aria-label="Actor solicitante"
-                    placeholder="Buscar actor aceptado…"
-                    [value]="fila.organizacion"
-                    (input)="alEscribirOrganizacionDemanda(fila.id, $event)"
-                    (focus)="activarDemandaActor(fila.id)"
-                    (blur)="cerrarDemandaActor(fila.id)"
-                    (keydown.escape)="cerrarDemandaActor(fila.id)"
+                  <app-actor-multiple
+                    [actores]="actoresAceptados()"
+                    [seleccionados]="fila.organizaciones"
+                    [permitirTodos]="true"
+                    etiqueta="Actores solicitantes"
+                    marcador="Buscar actor…"
+                    (cambiado)="alCambiarActoresDemanda(fila.id, $event)"
                   />
-                  @if (demandaActorActiva() === fila.id && sugerenciasDemanda(fila.id).length) {
-                    <ul class="actor-resultados demanda-actor-lista">
-                      @for (actor of sugerenciasDemanda(fila.id); track actor.id) {
-                        <li>
-                          <button
-                            type="button"
-                            class="actor-opcion"
-                            (mousedown)="$event.preventDefault()"
-                            (click)="elegirActorDemanda(fila.id, actor)"
-                          >
-                            <span class="actor-nombre">{{ actor.nombre }}</span>
-                            <span class="actor-meta">
-                              @if (actor.institucion) {
-                                {{ actor.institucion }}
-                              }
-                            </span>
-                          </button>
-                        </li>
-                      }
-                    </ul>
-                  }
                 </div>
                 <textarea
                   rows="2"

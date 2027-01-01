@@ -10,6 +10,11 @@ import {
 } from '@angular/core';
 
 import { aErrorApi } from '../../core/http/errores';
+import {
+  territoriosDeColumnas,
+  type AmbitoGeografico,
+} from '../../core/territorio/ambito';
+import { AmbitoGeograficoComponent } from '../../shared/ui/ambito-geografico.component';
 import { EMOJI_SECCION } from '../../shared/ui/entidad-emojis';
 import { copiarAlPortapapeles } from '../alertas/portapapeles';
 import {
@@ -53,6 +58,7 @@ function etiquetaTipo(valor: TipoReporteClima): string {
  */
 @Component({
   selector: 'app-clima-social-crear',
+  imports: [AmbitoGeograficoComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="modal-scrim" (click)="alFondo($event)">
@@ -151,19 +157,13 @@ function etiquetaTipo(valor: TipoReporteClima): string {
             </div>
 
             <div class="form-field">
-              <label class="form-label" for="clima-crear-region">Región / ámbito</label>
-              <select
-                id="clima-crear-region"
-                class="form-select"
-                [value]="region()"
-                [disabled]="documentoCreado() !== null"
-                (change)="region.set(valorDe($event))"
-              >
-                <option value="">Todas / Nacional</option>
-                @for (item of regiones(); track item) {
-                  <option [value]="item">{{ item }}</option>
-                }
-              </select>
+              <app-ambito-geografico
+                etiqueta="Región / ámbito"
+                marcador="Buscar región, provincia o distrito…"
+                [inicial]="territoriosIniciales()"
+                [mostrarAvisoRegion]="false"
+                (cambiado)="alCambiarAmbito($event)"
+              />
             </div>
 
             <div class="form-field">
@@ -441,6 +441,9 @@ export class ClimaSocialCrearComponent {
 
   readonly tipoEtiqueta = computed(() => etiquetaTipo(this.tipo()));
   readonly esEdicion = computed(() => this.documento() !== null);
+  readonly territoriosIniciales = computed(() =>
+    territoriosDeColumnas({ region: this.region() }),
+  );
 
   constructor() {
     effect(() => {
@@ -485,6 +488,10 @@ export class ClimaSocialCrearComponent {
 
   valorDe(evento: Event): string {
     return (evento.target as HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement).value;
+  }
+
+  alCambiarAmbito(ambito: AmbitoGeografico): void {
+    this.region.set(ambito.region || ambito.distrito || ambito.provincia);
   }
 
   cambiarTipo(evento: Event): void {

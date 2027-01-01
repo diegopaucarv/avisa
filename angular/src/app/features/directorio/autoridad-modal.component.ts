@@ -15,6 +15,11 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import { urlApi } from '../../core/config/entorno';
 import { aErrorApi } from '../../core/http/errores';
+import {
+  territoriosDeColumnas,
+  type AmbitoGeografico,
+} from '../../core/territorio/ambito';
+import { AmbitoGeograficoComponent } from '../../shared/ui/ambito-geografico.component';
 import { ModalPanelComponent } from '../../shared/ui/modal-panel.component';
 import {
   aActorDirectorio,
@@ -37,7 +42,7 @@ const NIVELES_GOBIERNO = ['', 'Nacional', 'Regional', 'Local'] as const;
  */
 @Component({
   selector: 'app-autoridad-modal',
-  imports: [ModalPanelComponent],
+  imports: [ModalPanelComponent, AmbitoGeograficoComponent],
   templateUrl: './autoridad-modal.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
@@ -129,6 +134,10 @@ export class AutoridadModalComponent {
   readonly enviando = signal(false);
   readonly error = signal<string | null>(null);
 
+  readonly territoriosIniciales = computed(() =>
+    territoriosDeColumnas({ region: this.region() }),
+  );
+
   readonly esEdicion = computed(() => this.autoridad() !== null);
   readonly tituloModal = computed(() =>
     this.esEdicion() ? 'Editar autoridad' : 'Nueva autoridad',
@@ -174,6 +183,10 @@ export class AutoridadModalComponent {
         }
       });
     });
+  }
+
+  alCambiarAmbito(ambito: AmbitoGeografico): void {
+    this.region.set(ambito.region || ambito.distrito || ambito.provincia);
   }
 
   guardar(evento: Event): void {

@@ -220,30 +220,62 @@ El alta rápida reutiliza `app-actor-panel-alta` en modo `compacto`:
 
 ---
 
-## 7. Lista de actores aceptados y demandas
+## 7. Lista de actores aceptados y demandas (varios actores)
 
 En Alertas, `actoresAceptados` es un `computed` que recorre
 `borradorAlta().actoresClave` y devuelve los actores con match `total`,
 **deduplicados por `id`** con un `Set<string>`.
 
-- Las «Demandas inmediatas» usan esa lista como catálogo de solicitantes:
-  - `activarDemandaActor(id)` / `cerrarDemandaActor(id)` abren y cierran el
-    desplegable de la fila.
-  - `alEscribirOrganizacionDemanda(id, evento)` guarda el filtro por fila en
-    `demandaActorFiltro` y actualiza el texto de la demanda.
-  - `sugerenciasDemanda(id)` filtra `actoresAceptados` por nombre o
-    institución normalizados y limita a 8 resultados.
-  - `elegirActorDemanda(id, actor)` escribe `etiquetaSolicitante(actor)`
-    («Organización – Nombre» o «Nombre») en la demanda y cierra la lista.
-- Esto evita que una demanda quede asociada a un texto libre que no coincide
-  con ningún actor clave aceptado.
+Una demanda puede tener **varios actores** asignados. El patrón se extrajo al
+componente reutilizable `app-actor-multiple`
+(`angular/src/app/shared/ui/actor-multiple.component.ts`):
+
+- **Entradas:** `actores` (lista disponible, p. ej. `actoresAceptados`),
+  `seleccionados` (etiquetas ya elegidas), `permitirTodos` (por defecto `true`),
+  `etiqueta`, `marcador`, `compacto`, `maxSugerencias`.
+- **Salida:** `cambiado` con las etiquetas seleccionadas.
+- **Por defecto «todos»:** si `permitirTodos` está activo y no llega una
+  selección explícita, el componente selecciona todos los actores disponibles y
+  emite la selección. Al crear una demanda, `agregarDemanda()` también la
+  inicializa con todos los `actoresAceptados`.
+- **Búsqueda y coincidencia:** reutiliza `normalizarNombre` y
+  `similitudNombre` de `core/actores/match-nombre.ts` (el helper se movió desde
+  `features/directorio/match-nombre.ts`, que lo reexporta).
+- **Chips y acciones:** quitar un chip, agregar desde la lista, «Todos» y
+  «Limpiar selección»; `Backspace` con la búsqueda vacía quita el último chip.
+- **Etiqueta canónica:** `etiquetaActorSolicitante(actor)` devuelve
+  «Organización – Nombre» o «Nombre».
+- **Persistencia:** `DemandaBorrador` guarda `organizaciones: string[]`; al
+  serializar se unen con ` | ` antes de `: demanda`
+  (`"Actor A | Actor B: demanda"`) y `demandasDesdeArray` vuelve a separarlas
+  por `|`. El contrato de la API (`demandas_inmediatas: string[]`) no cambia.
+
+Esto evita que una demanda quede asociada a un texto libre que no coincide con
+ningún actor clave aceptado y permite asignarle varios solicitantes.
+
+### 7.1 Demandas del caso (`demanda-panel`)
+
+El modal de demanda del expediente también usa `app-actor-multiple` para las
+«Organizaciones solicitantes» (antes distintivos de solo lectura):
+
+- `caso-detalle` pasa `[actores]="actoresOrganizacionDelCaso()"` (id + nombre)
+  y `[organizaciones]` como respaldo.
+- El selector arranca con **todos** los actores disponibles; el usuario puede
+  quitar o agregar.
+- El cuerpo (`CuerpoDemanda.actores`) envía los ids UUID seleccionados.
+- Backend: `lib/db/repos/demandas.ts` lee y escribe `core.demandas_actores`
+  (`rol_en_demanda` por defecto `Formulador`), y `lib/db/repos/cases.ts` incluye
+  los actores en las demandas del expediente. `GET/POST/PATCH /api/v1/demandas`
+  los devuelven/aceptan sin cambiar la ruta.
+
+
 
 ---
 
 ## 8. Dedupe
 
 - **Por línea/fila:** los mapas `matchesActor` y `sugerenciasActor` usan
-  `lineaId` como clave; `demandaActorFiltro` usa `filaId`.
+  `lineaId` como clave; `app-actor-multiple` deduplica por etiqueta y por id.
 - **Por actor:** `actoresAceptados` usa `Set<string>` con `actor.id`.
 - **En Reuniones:** `agregarParticipante` rechaza un `actorId` ya presente y no
   omitido; `verificarPropuestas` evita re-verificar filas ya vinculadas o
@@ -275,6 +307,7 @@ En Alertas, `actoresAceptados` es un `computed` que recorre
 | Vista | Búsqueda | Similitud | Estados | Alta inline | Lista aceptados |
 |---|---|---|---|---|---|
 | Alertas tempranas (`alerta-panel`) | `GET /v1/actors?q=` (300 ms) | `similitudNombreActor` | `total/parcial/ninguno/buscando` | `app-actor-panel-alta` | `actoresAceptados` |
+| Demandas inmediatas (`app-actor-multiple`) | filtro local sobre `actoresAceptados` | `similitudNombre` (core) | lista + «Todos» | — | selección múltiple (default: todos) |
 | Reuniones (`reunion-modal`) | `servicio.buscarActores` (250 ms) | normalización exacta + candidatos | `existente/duplicado/nuevo/sin_verificar` | `app-actor-panel-alta` | participantes |
 | Directorio · actores (`actor-panel-alta`) | `GET /v1/actors?q=` (350 ms) | — (aviso de duplicados) | `buscando` / lista | — | — |
 | Directorio · organizaciones (`actor-panel-alta`) | `GET /v1/actors?naturaleza=organizacion&q=` (300 ms) | `mejorMatch` (helper) | `total/parcial/ninguno/buscando` | mini alta inline | `opcionesOrganizacion` |

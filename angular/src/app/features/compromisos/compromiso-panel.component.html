@@ -1064,25 +1064,14 @@
                     </select>
                   </div>
                   <div class="form-field form-campo panel-campo-ancho">
-                    <label class="form-label" for="det-esp-lugar">
-                      Lugar (Región › Provincia › Distrito)
-                    </label>
-                    <app-territorio-buscador
-                      [soloDistritos]="true"
-                      [inicial]="lugarInicial()"
-                      (elegido)="alElegirLugar($event)"
+                    <app-ambito-geografico
+                      etiqueta="Lugar (Región › Provincia › Distrito)"
+                      marcador="Buscar región, provincia o distrito…"
+                      [inicial]="territoriosIniciales()"
+                      [regionCaso]="casoElegido()?.region ?? ''"
+                      sujetoAviso="del espacio"
+                      (cambiado)="alCambiarAmbito($event)"
                     />
-                    @if (formularioEspacio().region) {
-                      <p class="form-hint">
-                        {{ formularioEspacio().region }}
-                        @if (formularioEspacio().provincia) {
-                          › {{ formularioEspacio().provincia }}
-                        }
-                        @if (formularioEspacio().distrito) {
-                          › {{ formularioEspacio().distrito }}
-                        }
-                      </p>
-                    }
                   </div>
                   <div class="form-field form-campo">
                     <label class="form-label" for="det-esp-tipo-doc">
@@ -1411,22 +1400,14 @@
                     </select>
                   </div>
                   <div class="form-field form-campo panel-campo-ancho">
-                    <label class="form-label" for="esp-lugar">Lugar (Región › Provincia › Distrito)</label>
-                    <app-territorio-buscador
-                      [soloDistritos]="true"
-                      [inicial]="lugarInicial()"
-                      (elegido)="alElegirLugar($event)"
+                    <app-ambito-geografico
+                      etiqueta="Lugar (Región › Provincia › Distrito)"
+                      marcador="Buscar región, provincia o distrito…"
+                      [inicial]="territoriosIniciales()"
+                      [regionCaso]="casoElegido()?.region ?? ''"
+                      sujetoAviso="del espacio"
+                      (cambiado)="alCambiarAmbito($event)"
                     />
-                    @if (formularioEspacio().region) {
-                      <p class="form-hint">
-                        {{ formularioEspacio().region }}
-                        @if (formularioEspacio().provincia) { › {{ formularioEspacio().provincia }} }
-                        @if (formularioEspacio().distrito) { › {{ formularioEspacio().distrito }} }
-                      </p>
-                    }
-                    @if (avisoRegion(); as aviso) {
-                      <p class="form-hint" role="status">{{ aviso }}</p>
-                    }
                   </div>
                   <div class="form-field form-campo">
                     <label class="form-label campo-obligatorio" for="esp-tipo-doc">Tipo de documento de respaldo</label>

@@ -3313,6 +3313,20 @@ export class CasoDetallePage {
     return [...new Set(nombres)];
   });
 
+  /** Organizaciones del caso con id, para el selector múltiple de la demanda. */
+  readonly actoresOrganizacionDelCaso = computed<readonly { id: string; nombre: string }[]>(() => {
+    const vistos = new Set<string>();
+    const actores: { id: string; nombre: string }[] = [];
+    for (const actor of this.ficha()?.actores ?? []) {
+      if (actor.naturaleza !== 'organizacion') continue;
+      const nombre = this.nombreActor(actor).trim();
+      if (!nombre || vistos.has(actor.id)) continue;
+      vistos.add(actor.id);
+      actores.push({ id: actor.id, nombre });
+    }
+    return actores;
+  });
+
   /**
    * Nombre visible del actor. `core.actores` sólo guarda `nombre_actual`: hoy
    * `apellidos` y `nombres` llegan nulos y no se parten por espacios. Si alguna

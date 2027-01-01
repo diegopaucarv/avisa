@@ -1184,15 +1184,6 @@
           >
             Eliminar
           </button>
-          <button
-            type="button"
-            class="button-secondary extractor-mini"
-            [disabled]="!puedeEditar() || propuestaEnCurso() === idDeFila(fila)"
-            [attr.title]="!puedeEditar() ? 'Su rol no permite borrar propuestas.' : 'Borra la propuesta de la base de datos'"
-            (click)="eliminarPropuesta(fila)"
-          >
-            Borrar
-          </button>
         </div>
       </ng-template>
     </app-tabla>

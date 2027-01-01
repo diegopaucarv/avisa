@@ -41,16 +41,14 @@
       }
 
       <div class="demanda-organizaciones">
-        <p class="demanda-organizaciones-titulo">Organizaciones solicitantes</p>
-        @if (organizaciones().length > 0) {
-          <div class="demanda-badges">
-            @for (organizacion of organizaciones(); track organizacion) {
-              <span class="status-badge">{{ organizacion }}</span>
-            }
-          </div>
-        } @else {
-          <p class="form-hint">El caso no tiene organizaciones registradas como actores.</p>
-        }
+        <app-actor-multiple
+          [actores]="actoresDisponibles()"
+          [seleccionados]="actoresSeleccionados()"
+          [permitirTodos]="true"
+          etiqueta="Organizaciones solicitantes"
+          marcador="Buscar organización…"
+          (cambiado)="alCambiarActores($event)"
+        />
         <p class="form-hint">Las demandas siempre provienen de organizaciones.</p>
       </div>
 

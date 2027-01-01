@@ -17,6 +17,12 @@ import { Router } from '@angular/router';
 import { urlApi } from '../../core/config/entorno';
 import { aErrorApi } from '../../core/http/errores';
 import {
+  resumenTerritorios,
+  territoriosDeColumnas,
+  type AmbitoGeografico,
+} from '../../core/territorio/ambito';
+import { AmbitoGeograficoComponent } from '../../shared/ui/ambito-geografico.component';
+import {
   BuscadorEntidadComponent,
   type OpcionEntidadVinculo,
 } from '../../shared/ui/buscador-entidad.component';
@@ -54,7 +60,12 @@ import {
  */
 @Component({
   selector: 'app-mesa-modal',
-  imports: [ModalPanelComponent, SeccionVinculosComponent, BuscadorEntidadComponent],
+  imports: [
+    ModalPanelComponent,
+    AmbitoGeograficoComponent,
+    SeccionVinculosComponent,
+    BuscadorEntidadComponent,
+  ],
   templateUrl: './mesa-modal.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
@@ -179,6 +190,10 @@ export class MesaModalComponent {
   readonly enviando = signal(false);
   readonly error = signal<string | null>(null);
 
+  readonly territoriosIniciales = computed(() =>
+    this.esNacional() ? [] : territoriosDeColumnas({ region: this.ambito() }),
+  );
+
   readonly esEdicion = computed(() => this.mesa() !== null);
   readonly tituloModal = computed(() =>
     this.esEdicion() ? 'Editar mesa de diálogo' : 'Nueva mesa de diálogo',
@@ -262,6 +277,19 @@ export class MesaModalComponent {
         if (caso && !this.casoCodigo()) this.casoCodigo.set(caso);
       });
     });
+  }
+
+  alCambiarAmbito(ambito: AmbitoGeografico): void {
+    const nacional = ambito.territorios.length === 0;
+    this.esNacional.set(nacional);
+    this.ambito.set(
+      nacional
+        ? ''
+        : ambito.region ||
+            ambito.distrito ||
+            ambito.provincia ||
+            resumenTerritorios(ambito.territorios),
+    );
   }
 
   guardar(evento: Event): void {

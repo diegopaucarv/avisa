@@ -15,6 +15,11 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import { urlApi } from '../../core/config/entorno';
 import { aErrorApi } from '../../core/http/errores';
+import {
+  territoriosDeColumnas,
+  type AmbitoGeografico,
+} from '../../core/territorio/ambito';
+import { AmbitoGeograficoComponent } from '../../shared/ui/ambito-geografico.component';
 import { ModalPanelComponent } from '../../shared/ui/modal-panel.component';
 import { aLocalDirectorio, type LocalDirectorio } from './local.mapeo';
 
@@ -29,7 +34,7 @@ import { aLocalDirectorio, type LocalDirectorio } from './local.mapeo';
  */
 @Component({
   selector: 'app-local-modal',
-  imports: [ModalPanelComponent],
+  imports: [ModalPanelComponent, AmbitoGeograficoComponent],
   templateUrl: './local-modal.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
@@ -125,6 +130,7 @@ export class LocalModalComponent {
   readonly distrito = signal('');
   readonly provincia = signal('');
   readonly region = signal('');
+  readonly distritoId = signal<number | null>(null);
   readonly ubicacionRef = signal('');
   readonly aforo = signal('');
   readonly ingresos = signal('');
@@ -139,6 +145,15 @@ export class LocalModalComponent {
 
   readonly enviando = signal(false);
   readonly error = signal<string | null>(null);
+
+  readonly territoriosIniciales = computed(() =>
+    territoriosDeColumnas({
+      region: this.region(),
+      provincia: this.provincia(),
+      distrito: this.distrito(),
+      distritoId: this.distritoId() ?? this.local()?.distritoId ?? null,
+    }),
+  );
 
   readonly esEdicion = computed(() => this.local() !== null);
   readonly tituloModal = computed(() =>
@@ -176,6 +191,7 @@ export class LocalModalComponent {
           this.distrito.set(local.distrito ?? '');
           this.provincia.set(local.provincia ?? '');
           this.region.set(local.region ?? '');
+          this.distritoId.set(local.distritoId ?? null);
           this.ubicacionRef.set(local.ubicacionRef ?? '');
           this.aforo.set(local.aforo === null ? '' : String(local.aforo));
           this.ingresos.set(local.ingresos ?? '');
@@ -195,6 +211,13 @@ export class LocalModalComponent {
     });
   }
 
+  alCambiarAmbito(ambito: AmbitoGeografico): void {
+    this.region.set(ambito.region);
+    this.provincia.set(ambito.provincia);
+    this.distrito.set(ambito.distrito);
+    this.distritoId.set(ambito.distritoId);
+  }
+
   guardar(evento: Event): void {
     evento.preventDefault();
     if (this.enviando()) return;
@@ -211,6 +234,7 @@ export class LocalModalComponent {
       nombre: this.nombre().trim(),
       direccion: this.direccion().trim() || null,
       distrito: this.distrito().trim() || null,
+      distritoId: this.distritoId() ?? null,
       provincia: this.provincia().trim() || null,
       region: this.region().trim() || null,
       ubicacionRef: this.ubicacionRef().trim() || null,

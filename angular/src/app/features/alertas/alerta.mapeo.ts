@@ -14,6 +14,10 @@
  * `aAlerta` los deja vacíos y ninguna vista de `features/alertas` los usa.
  */
 
+import type {
+  NivelTerritorioAlerta,
+  TerritorioAlerta,
+} from '../../core/territorio/ambito';
 import {
   RIESGOS,
   booleano,
@@ -212,18 +216,7 @@ export type DemandaCaso = {
  */
 export type EstadoTriaje = 'pendiente' | 'en_triage' | 'confirmada' | 'descartada' | 'duplicada';
 
-export type NivelTerritorioAlerta = 'region' | 'provincia' | 'distrito';
-
-export type TerritorioAlerta = {
-  nivel: NivelTerritorioAlerta;
-  id: number;
-  nombre: string;
-  region?: string;
-  regionId?: number;
-  provincia?: string;
-  provinciaId?: number;
-  ubigeo?: string | null;
-};
+export type { NivelTerritorioAlerta, TerritorioAlerta };
 
 export type Alerta = {
   id: string;

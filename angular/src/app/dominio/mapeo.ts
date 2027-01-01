@@ -236,6 +236,12 @@ export type EventoCaso = {
   actor: string | null;
 };
 
+export type DemandaActorCaso = {
+  id: string;
+  nombre: string;
+  rol: string | null;
+};
+
 export type DemandaCaso = {
   id: string;
   problema: string | null;
@@ -250,6 +256,8 @@ export type DemandaCaso = {
   documentoOrigenTitulo: string | null;
   /** `true` cuando la demanda todavía no está vinculada a un caso. */
   sinCaso: boolean;
+  /** Actores que plantean o respaldan la demanda (`core.demandas_actores`). */
+  actores?: DemandaActorCaso[];
 };
 
 export type HitoCompromisoCaso = {
@@ -381,6 +389,15 @@ function aDemandaCaso(bruto: unknown): DemandaCaso {
     documentoOrigenCodigo: texto(registro, ['documento_origen_codigo', 'documentoOrigenCodigo']),
     documentoOrigenTitulo: texto(registro, ['documento_origen_titulo', 'documentoOrigenTitulo']),
     sinCaso: !texto(registro, ['casoCode', 'codigoCaso', 'caso_codigo']),
+    actores: lista(registro, ['actores'])
+      .map((item) => {
+        const actor = esRegistro(item) ? item : {};
+        const id = texto(actor, ['id', 'actorId', 'actor_id']);
+        const nombre = texto(actor, ['nombre']);
+        if (!id || !nombre) return null;
+        return { id, nombre, rol: texto(actor, ['rol', 'rolEnDemanda', 'rol_en_demanda']) };
+      })
+      .filter((actor): actor is DemandaActorCaso => actor !== null),
   };
 }
 

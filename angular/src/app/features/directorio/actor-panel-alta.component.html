@@ -342,30 +342,16 @@
               }
             </select>
           </label>
-          <label>
-            Región
-            <select [value]="region()" (change)="cambiarRegion($event)">
-              <option value="">Sin especificar</option>
-              @for (opcion of regiones(); track opcion.valor) {
-                <option [value]="opcion.valor">{{ opcion.etiqueta }}</option>
-              }
-            </select>
-            @if (avisoRegion(); as aviso) {
-              <span class="alta-pista" role="status">{{ aviso }}</span>
-            }
-          </label>
           <div class="ancho">
-            <app-territorio-buscador
-              etiqueta="Distrito"
-              marcador="Distrito: Castilla, Islay…"
-              [soloDistritos]="true"
-              (elegido)="alElegirDistrito($event)"
+            <app-ambito-geografico
+              etiqueta="Ámbito geográfico"
+              marcador="Buscar región, provincia o distrito…"
+              [inicial]="territoriosIniciales()"
+              [regionCaso]="regionCaso()"
+              [sujetoAviso]="esOrganizacion() ? 'de la organización' : 'del actor'"
+              (cambiado)="alCambiarAmbito($event)"
             />
           </div>
-          <label>
-            Provincia
-            <input type="text" [value]="provincia()" readonly />
-          </label>
           <label>
             Tipo de actor
             <select [value]="tipo()" (change)="tipo.set($any($event.target).value)">

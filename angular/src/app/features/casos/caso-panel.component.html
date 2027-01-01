@@ -139,42 +139,17 @@
           />
         </label>
 
-        <fieldset class="form-field caso-regiones">
-          <legend class="form-label campo-obligatorio">Regiones</legend>
-          @if (cargandoCatalogos() && regiones().length === 0) {
-            <p class="form-hint" role="status">Cargando regiones…</p>
-          } @else if (regiones().length === 0) {
-            <p class="form-error" role="alert">No se pudieron cargar las regiones del catálogo.</p>
-          } @else {
-            <div class="caso-regiones-lista" role="group" aria-label="Regiones del caso">
-              <label class="caso-region-opcion caso-region-nacional">
-                <input type="checkbox" [checked]="nacional()" (change)="alternarNacional($event)" />
-                <span>Nacional</span>
-              </label>
-              @for (region of regiones(); track region.valor) {
-                <label class="caso-region-opcion">
-                  <input
-                    type="checkbox"
-                    [checked]="estaRegion(region.valor)"
-                    [disabled]="nacional()"
-                    (change)="alternarRegion(region.valor, $event)"
-                  />
-                  <span>{{ region.etiqueta }}</span>
-                </label>
-              }
-            </div>
-          }
-          <p class="form-hint">
-            @if (nacional()) {
-              Caso de cobertura nacional: no se elige región ni ubicación.
-            } @else {
-              Obligatorio: seleccione al menos una región, o marque «Nacional».
-            }
-          </p>
-        </fieldset>
+        <div class="form-field">
+          <app-ambito-geografico
+            etiqueta="Ámbito geográfico"
+            marcador="Buscar región, provincia o distrito…"
+            [inicial]="territoriosIniciales()"
+            (cambiado)="alCambiarAmbito($event)"
+          />
+        </div>
 
         <app-territorio-buscador
-          etiqueta="Ubicación (distrito o lugar)"
+          etiqueta="Ubicación principal (distrito o lugar)"
           (elegido)="alElegirTerritorio($event)"
         />
 

@@ -103,38 +103,15 @@
               </div>
             }
           } @else {
-            <div class="form-grid">
-              <div class="form-field">
-                <label class="form-label campo-obligatorio" for="sug-region">Región</label>
-                <select
-                  id="sug-region"
-                  class="form-select"
-                  (change)="actualizar('regionId', $event)"
-                >
-                  <option value="" [selected]="!formulario().regionId">Sin región</option>
-                  @for (region of regiones(); track region.id) {
-                    <option
-                      [value]="region.id"
-                      [selected]="idTexto(region.id) === formulario().regionId"
-                    >
-                      {{ region.nombre }}
-                    </option>
-                  }
-                </select>
-              </div>
-
-              <div class="form-field">
-                <label class="form-label campo-obligatorio" for="sug-territorio">Territorio declarado</label>
-                <input
-                  id="sug-territorio"
-                  class="form-input"
-                  type="text"
-                  placeholder="Provincia, distrito, cuenca u otro ámbito"
-                  [value]="formulario().territorioTexto"
-                  (input)="actualizar('territorioTexto', $event)"
-                />
-                <p class="form-hint">Al menos una región o un texto de territorio.</p>
-              </div>
+            <div class="form-field">
+              <app-ambito-geografico
+                etiqueta="Ámbito geográfico"
+                marcador="Buscar región, provincia o distrito…"
+                [inicial]="territoriosIniciales()"
+                [mostrarAvisoRegion]="false"
+                (cambiado)="alCambiarAmbito($event)"
+              />
+              <p class="form-hint">Al menos una región o un territorio.</p>
             </div>
           }
         </section>

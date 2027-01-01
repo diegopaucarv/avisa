@@ -663,6 +663,8 @@ export type CaseDemanda = {
   documento_origen_id: string | null;
   documento_origen_codigo: string | null;
   documento_origen_titulo: string | null;
+  /** Actores que plantean o respaldan la demanda (`core.demandas_actores`). */
+  actores: { id: string; nombre: string; rol: string | null }[];
 };
 
 export type CaseHito = {
@@ -885,7 +887,20 @@ export async function getCaseByCode(
               te.nombre as "tematica",
               d.documento_origen_id as documento_origen_id,
               doc.codigo as documento_origen_codigo,
-              doc.titulo as documento_origen_titulo
+              doc.titulo as documento_origen_titulo,
+              coalesce((
+                select json_agg(
+                         json_build_object(
+                           'id', a.actor_uid::text,
+                           'nombre', a.nombre_actual,
+                           'rol', da.rol_en_demanda
+                         )
+                         order by a.nombre_actual
+                       )
+                  from core.demandas_actores da
+                  join core.actores a on a.actor_uid = da.actor_id
+                 where da.demanda_id = d.id
+              ), '[]'::json) as actores
          from core.demandas d
          left join core.documentos doc on doc.id = d.documento_origen_id
          left join core.cat_tematicas te on te.id = d.tematica_id

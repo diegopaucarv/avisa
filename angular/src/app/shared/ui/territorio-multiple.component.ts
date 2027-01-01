@@ -17,16 +17,17 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { urlApi } from '../../core/config/entorno';
 import { urlConParametros } from '../../core/http/coleccion';
 import { esRegistro, lista, numero, texto } from '../../dominio/mapeo';
-import type {
-  NivelTerritorioAlerta,
-  TerritorioAlerta,
-} from '../../features/alertas/alerta.mapeo';
+import {
+  etiquetaNivel as etiquetaNivelTerritorio,
+  type NivelTerritorio,
+  type TerritorioSeleccion,
+} from '../../core/territorio/ambito';
 import { IconoComponent } from './icono.component';
 
 type ResultadosTerritorio = {
-  regiones: TerritorioAlerta[];
-  provincias: TerritorioAlerta[];
-  distritos: TerritorioAlerta[];
+  regiones: TerritorioSeleccion[];
+  provincias: TerritorioSeleccion[];
+  distritos: TerritorioSeleccion[];
 };
 
 const RESULTADOS_VACIOS: ResultadosTerritorio = {
@@ -38,12 +39,12 @@ const RESULTADOS_VACIOS: ResultadosTerritorio = {
 const MINIMO_CARACTERES = 2;
 const ESPERA_TECLEO_MS = 250;
 
-function aTerritorio(bruto: unknown, nivel: NivelTerritorioAlerta): TerritorioAlerta | null {
+function aTerritorio(bruto: unknown, nivel: NivelTerritorio): TerritorioSeleccion | null {
   if (!esRegistro(bruto)) return null;
   const id = numero(bruto, ['id']);
   const nombre = texto(bruto, ['nombre']);
   if (id === null || !nombre) return null;
-  const territorio: TerritorioAlerta = { nivel, id, nombre };
+  const territorio: TerritorioSeleccion = { nivel, id, nombre };
   const region = texto(bruto, ['region']);
   if (region) territorio.region = region;
   const regionId = numero(bruto, ['regionId', 'region_id']);
@@ -59,10 +60,10 @@ function aTerritorio(bruto: unknown, nivel: NivelTerritorioAlerta): TerritorioAl
 
 function aResultados(bruto: unknown): ResultadosTerritorio {
   if (!esRegistro(bruto)) return RESULTADOS_VACIOS;
-  const mapear = (clave: string, nivel: NivelTerritorioAlerta): TerritorioAlerta[] =>
+  const mapear = (clave: string, nivel: NivelTerritorio): TerritorioSeleccion[] =>
     lista(bruto, [clave])
       .map((item) => aTerritorio(item, nivel))
-      .filter((item): item is TerritorioAlerta => item !== null);
+      .filter((item): item is TerritorioSeleccion => item !== null);
   return {
     regiones: mapear('regiones', 'region'),
     provincias: mapear('provincias', 'provincia'),
@@ -340,12 +341,12 @@ export class TerritorioMultipleComponent {
 
   readonly etiqueta = input('Territorio');
   readonly marcador = input('Buscar región, provincia o distrito…');
-  readonly inicial = input<readonly TerritorioAlerta[]>([]);
+  readonly inicial = input<readonly TerritorioSeleccion[]>([]);
   readonly compacto = input(false);
 
-  readonly cambiado = output<TerritorioAlerta[]>();
+  readonly cambiado = output<TerritorioSeleccion[]>();
 
-  readonly seleccion = signal<TerritorioAlerta[]>([]);
+  readonly seleccion = signal<TerritorioSeleccion[]>([]);
   readonly consulta = signal('');
   readonly resultados = signal<ResultadosTerritorio>(RESULTADOS_VACIOS);
   readonly buscando = signal(false);
@@ -373,15 +374,8 @@ export class TerritorioMultipleComponent {
     });
   }
 
-  etiquetaNivel(nivel: NivelTerritorioAlerta): string {
-    switch (nivel) {
-      case 'region':
-        return 'Región';
-      case 'provincia':
-        return 'Provincia';
-      case 'distrito':
-        return 'Distrito';
-    }
+  etiquetaNivel(nivel: NivelTerritorio): string {
+    return etiquetaNivelTerritorio(nivel);
   }
 
   enfocar(): void {
@@ -451,12 +445,12 @@ export class TerritorioMultipleComponent {
     }
   }
 
-  private primerResultado(): TerritorioAlerta | null {
+  private primerResultado(): TerritorioSeleccion | null {
     const r = this.resultados();
     return r.regiones[0] ?? r.provincias[0] ?? r.distritos[0] ?? null;
   }
 
-  agregar(territorio: TerritorioAlerta): void {
+  agregar(territorio: TerritorioSeleccion): void {
     if (this.seleccion().some((t) => t.nivel === territorio.nivel && t.id === territorio.id)) {
       this.consulta.set('');
       this.abierto.set(false);
@@ -470,7 +464,7 @@ export class TerritorioMultipleComponent {
     this.entrada()?.nativeElement.focus();
   }
 
-  quitar(territorio: TerritorioAlerta, evento: Event): void {
+  quitar(territorio: TerritorioSeleccion, evento: Event): void {
     evento.stopPropagation();
     this.seleccion.update((actual) =>
       actual.filter((t) => !(t.nivel === territorio.nivel && t.id === territorio.id)),

@@ -24,6 +24,11 @@ import { normalizarColeccion, urlConParametros } from '../../core/http/coleccion
 import { consulta } from '../../core/http/consulta';
 import { aErrorApi, type ErrorApi } from '../../core/http/errores';
 import {
+  territorioPrincipal,
+  territoriosDeInicial,
+  type AmbitoGeografico,
+} from '../../core/territorio/ambito';
+import {
   booleano,
   esRegistro,
   formatearFechaCorta,
@@ -50,7 +55,11 @@ import type {
 import { EMOJI_SECCION, rutaCrearEntidad } from '../../shared/ui/entidad-emojis';
 import { esDialogoSuperior, salirModal } from '../../shared/ui/modal-salida';
 import type { OpcionTerritorio } from '../../shared/ui/territorio-buscador.component';
-import { TerritorioMultipleComponent } from '../../shared/ui/territorio-multiple.component';
+import { AmbitoGeograficoComponent } from '../../shared/ui/ambito-geografico.component';
+import {
+  ActorMultipleComponent,
+  etiquetaActorSolicitante,
+} from '../../shared/ui/actor-multiple.component';
 import { aOpciones } from '../casos/vincular-actor.component';
 import type { ActorOpcion } from '../casos/vincular-actor.component';
 import { ActorPanelAltaComponent } from '../directorio/actor-panel-alta.component';
@@ -129,8 +138,8 @@ type CampoLinea =
   | 'actoresClave'
   | 'accionesSugeridas';
 
-/** Fila de «Demandas inmediatas»: organización solicitante + demanda. */
-type DemandaBorrador = { id: number; organizacion: string; demanda: string };
+/** Fila de «Demandas inmediatas»: actores solicitantes + demanda. */
+type DemandaBorrador = { id: number; organizaciones: string[]; demanda: string };
 
 /** Grado de coincidencia de una línea de actor con el Directorio. */
 type EstadoMatchActor = 'buscando' | 'total' | 'parcial' | 'ninguno';
@@ -278,111 +287,8 @@ function similitudNombreActor(a: string, b: string): number {
   return total > 0 ? (2 * interseccion) / total : 0;
 }
 
-/** Etiqueta del solicitante de una demanda: organización y nombre del actor. */
-function etiquetaSolicitante(actor: ActorOpcion): string {
-  const organizacion = (actor.institucion ?? '').trim();
-  return organizacion ? `${organizacion} – ${actor.nombre}` : actor.nombre;
-}
 
-/**
- * Territorio principal de la alerta: el más específico (distrito > provincia >
- * región). Alimenta las columnas simples `region_id`, `provincia_id` y
- * `distrito_id` para no romper listados ni filtros existentes.
- */
-function territorioPrincipal(territorios: readonly TerritorioAlerta[]): {
-  alcance: AlcanceAlerta;
-  region: string;
-  provincia: string;
-  distrito: TerritorioAlerta | null;
-} {
-  if (territorios.length === 0) {
-    return { alcance: 'Nacional', region: '', provincia: '', distrito: null };
-  }
-  const distrito = territorios.find((t) => t.nivel === 'distrito') ?? null;
-  if (distrito) {
-    return {
-      alcance: 'Distrito',
-      region: distrito.region ?? '',
-      provincia: distrito.provincia ?? '',
-      distrito,
-    };
-  }
-  const provincia = territorios.find((t) => t.nivel === 'provincia');
-  if (provincia) {
-    return {
-      alcance: 'Distrito',
-      region: provincia.region ?? '',
-      provincia: provincia.nombre,
-      distrito: null,
-    };
-  }
-  const region = territorios.find((t) => t.nivel === 'region');
-  return {
-    alcance: 'Región',
-    region: region?.nombre ?? '',
-    provincia: '',
-    distrito: null,
-  };
-}
 
-/** Territorios de una alerta guardada; sintetiza desde las columnas simples si falta el arreglo. */
-function territoriosDeAlerta(alerta: Alerta): TerritorioAlerta[] {
-  if (alerta.territorios.length > 0) return [...alerta.territorios];
-  if (alerta.distritoId !== null && alerta.distrito) {
-    return [
-      {
-        nivel: 'distrito',
-        id: alerta.distritoId,
-        nombre: alerta.distrito,
-        provincia: alerta.provincia ?? undefined,
-        region: alerta.region ?? undefined,
-        ubigeo: null,
-      },
-    ];
-  }
-  if (alerta.provincia) {
-    return [
-      {
-        nivel: 'provincia',
-        id: 0,
-        nombre: alerta.provincia,
-        region: alerta.region ?? undefined,
-      },
-    ];
-  }
-  if (alerta.region) {
-    return [{ nivel: 'region', id: 0, nombre: alerta.region }];
-  }
-  return [];
-}
-
-/** Territorios iniciales de una propuesta ETL (sin ids de catálogo). */
-function territoriosDeInicial(inicial: BorradorAlertaInicial): TerritorioAlerta[] {
-  if (inicial.territorios?.length) return [...inicial.territorios];
-  if (inicial.provincia) {
-    return [
-      {
-        nivel: 'provincia',
-        id: 0,
-        nombre: inicial.provincia,
-        region: inicial.region ?? undefined,
-      },
-    ];
-  }
-  if (inicial.region) {
-    return [{ nivel: 'region', id: 0, nombre: inicial.region }];
-  }
-  return [];
-}
-
-/** `Distrito · Provincia · Región` → provincia y región. */
-function partesDeRuta(ruta: string | null | undefined): { provincia: string; region: string } {
-  const partes = (ruta ?? '')
-    .split('·')
-    .map((parte) => parte.trim())
-    .filter((parte) => parte.length > 0);
-  return { provincia: partes[1] ?? '', region: partes[2] ?? '' };
-}
 
 /** Hecho tal como lo entrega `GET /v1/alerts/{id}/hechos`. */
 type HechoApi = { id: string; fecha: string | null; descripcion: string };
@@ -667,20 +573,6 @@ function derivacionBorradorVacio(): DerivacionBorrador {
   return { areaDestinoId: '', estadoAtencion: 'Pendiente', fechaLimite: '', fechaAtencion: '' };
 }
 
-/**
- * Hash estable y positivo por nombre de provincia.
- *
- * El buscador de territorio sólo reaplica `inicial` cuando cambia su `id`; como
- * la provincia se guarda por nombre, se deriva un id reproducible para forzar
- * el repinte cuando cambia (al sembrar la alerta o al elegir un distrito).
- */
-function claveProvincia(nombre: string): number {
-  let hash = 0;
-  for (let i = 0; i < nombre.length; i += 1) {
-    hash = (hash * 31 + nombre.charCodeAt(i)) | 0;
-  }
-  return Math.abs(hash) || 1;
-}
 
 /**
  * Panel lateral derecho de una alerta.
@@ -698,7 +590,8 @@ function claveProvincia(nombre: string): number {
     IconoComponent,
     BotonAccionComponent,
     RouterLink,
-    TerritorioMultipleComponent,
+    AmbitoGeograficoComponent,
+    ActorMultipleComponent,
     AdjuntosPanelComponent,
     SeccionVinculosComponent,
     BuscadorEntidadComponent,
@@ -1681,9 +1574,13 @@ export class AlertaPanelComponent {
   readonly distritoAlta = signal<OpcionTerritorio | null>(null);
   readonly mensajeLocal = signal<string | null>(null);
 
-  /** Aviso transitorio (4 s) cuando la región difiere de la del caso. */
-  readonly avisoRegion = signal<string | null>(null);
-  private timerRegion: ReturnType<typeof setTimeout> | null = null;
+  /** Región del caso vinculado en el borrador, para el aviso del ámbito. */
+  readonly regionCasoAlerta = computed(() => {
+    const codigo = this.borradorAlta().casoCode.trim();
+    if (!codigo) return '';
+    return this.casos().find((opcion) => opcion.codigo === codigo)?.region ?? '';
+  });
+
   /** `true` si el usuario editó la región a mano. */
   private readonly regionManual = signal(false);
 
@@ -1787,9 +1684,6 @@ export class AlertaPanelComponent {
   /** Alta rápida de actor abierta desde una línea sin coincidencia. */
   readonly altaActorAbierta = signal(false);
   readonly actorParaAlta = signal<{ lineaId: number; nombre: string } | null>(null);
-  /** Fila de demanda cuyo buscador de actores aceptados está abierto. */
-  readonly demandaActorActiva = signal<number | null>(null);
-  readonly demandaActorFiltro = signal<ReadonlyMap<number, string>>(new Map());
 
   /** `alerta === null` significa alta; en sólo lectura nunca se da de alta. */
   readonly esAlta = computed(() => !this.soloLectura() && this.alerta() === null);
@@ -1927,23 +1821,6 @@ export class AlertaPanelComponent {
   private timerMesa: ReturnType<typeof setTimeout> | null = null;
   private turnoMesa = 0;
 
-  readonly inicialDistritoAlta = computed(() => {
-    const distrito = this.distritoAlta();
-    if (distrito?.tipo !== 'distrito') return null;
-    return { id: distrito.id, nombre: distrito.nombre, ruta: distrito.ruta };
-  });
-
-  /**
-   * Provincia del borrador para el buscador. `app-territorio-buscador` no tiene
-   * un modo provincia propio: se busca un distrito y se guarda su provincia. El
-   * id es un hash estable del nombre para que el componente reaplique la
-   * etiqueta cuando el valor cambie (al sembrar o al elegir un distrito).
-   */
-  readonly inicialProvinciaAlta = computed(() => {
-    const provincia = this.borradorAlta().provincia.trim();
-    if (!provincia) return null;
-    return { id: claveProvincia(provincia), nombre: provincia, ruta: provincia };
-  });
 
   /* --------------------- Subentidades de la alerta --------------------- */
 
@@ -2098,7 +1975,6 @@ export class AlertaPanelComponent {
       for (const timer of this.timersActor.values()) clearTimeout(timer);
       this.timersActor.clear();
       if (this.timerDuplicados) clearTimeout(this.timerDuplicados);
-      if (this.timerRegion) clearTimeout(this.timerRegion);
       if (this.timerMesa) clearTimeout(this.timerMesa);
     });
 
@@ -2222,8 +2098,7 @@ export class AlertaPanelComponent {
     this.regionManual.set(
       Boolean(alerta.region && caso?.region && alerta.region !== caso.region),
     );
-    this.avisoRegion.set(null);
-    const territorios = territoriosDeAlerta(alerta);
+    const territorios = territoriosDeInicial(alerta);
     const principal = territorioPrincipal(territorios);
     this.borradorAlta.set({
       titulo: alerta.titulo ?? '',
@@ -2332,93 +2207,42 @@ export class AlertaPanelComponent {
   }
 
   /** Cambia los territorios declarados y deriva alcance/región/provincia/distrito. */
-  alCambiarTerritorios(territorios: readonly TerritorioAlerta[]): void {
-    const lista = [...territorios];
-    const principal = territorioPrincipal(lista);
+  alCambiarTerritorios(ambito: AmbitoGeografico): void {
     this.borradorAlta.update((actual) => ({
       ...actual,
-      territorios: lista,
-      alcance: principal.alcance,
-      region: principal.region,
-      provincia: principal.provincia,
+      territorios: ambito.territorios,
+      alcance: ambito.alcance,
+      region: ambito.region,
+      provincia: ambito.provincia,
     }));
     this.distritoAlta.set(
-      principal.distrito
+      ambito.distritoId !== null
         ? {
             tipo: 'distrito',
-            id: principal.distrito.id,
-            nombre: principal.distrito.nombre,
-            region: principal.distrito.region ?? '',
-            ruta: principal.distrito.nombre,
+            id: ambito.distritoId,
+            nombre: ambito.distrito,
+            region: ambito.region,
+            ruta: ambito.distrito,
           }
         : null,
     );
+    this.regionManual.set(ambito.territorios.length > 0);
     this.mensajeLocal.set(null);
     this.programarDuplicados();
-  }
-
-  cambiarAlcanceAlta(evento: Event): void {
-    const valor = (evento.target as HTMLSelectElement).value as AlcanceAlerta;
-    this.borradorAlta.update((actual) => ({ ...actual, alcance: valor }));
-    if (valor !== 'Distrito') this.distritoAlta.set(null);
-    if (valor === 'Nacional') {
-      this.regionManual.set(false);
-      this.borradorAlta.update((actual) => ({ ...actual, region: '', provincia: '' }));
-    }
-    this.mensajeLocal.set(null);
-    this.programarDuplicados();
-  }
-
-  alElegirDistritoAlta(opcion: OpcionTerritorio | null): void {
-    const distrito = opcion?.tipo === 'distrito' ? opcion : null;
-    this.distritoAlta.set(distrito);
-    if (distrito) {
-      const partes = partesDeRuta(distrito.ruta);
-      this.borradorAlta.update((actual) => ({
-        ...actual,
-        region: distrito.region || partes.region || actual.region,
-        provincia: partes.provincia || actual.provincia,
-      }));
-    }
-    this.mensajeLocal.set(null);
-    this.programarDuplicados();
-  }
-
-  /**
-   * El buscador de territorio no ofrece provincias sueltas: se elige un distrito
-   * de la provincia buscada y se guarda su provincia. Sin selección se limpia.
-   */
-  alElegirProvinciaAlta(opcion: OpcionTerritorio | null): void {
-    const distrito = opcion?.tipo === 'distrito' ? opcion : null;
-    const provincia = distrito
-      ? (distrito.provincia ?? '').trim() || partesDeRuta(distrito.ruta).provincia
-      : '';
-    this.borradorAlta.update((actual) => ({
-      ...actual,
-      provincia,
-      region: distrito?.region || actual.region,
-    }));
-    this.mensajeLocal.set(null);
   }
 
   cambiarCasoAlta(codigo: string): void {
     const caso = this.casos().find((opcion) => opcion.codigo === codigo);
     const regionCaso = (caso?.region ?? '').trim();
-    this.borradorAlta.update((actual) => ({
-      ...actual,
-      casoCode: codigo,
-      region: this.regionManual() ? actual.region : regionCaso || actual.region,
-    }));
+    this.borradorAlta.update((actual) => {
+      const region = this.regionManual() ? actual.region : regionCaso || actual.region;
+      const territorios =
+        !this.regionManual() && regionCaso && actual.territorios.length === 0
+          ? [{ nivel: 'region' as const, id: 0, nombre: regionCaso }]
+          : actual.territorios;
+      return { ...actual, casoCode: codigo, region, territorios };
+    });
     this.mensajeLocal.set(null);
-
-    const regionActual = this.borradorAlta().region.trim();
-    if (regionCaso && regionActual && regionActual !== regionCaso) {
-      this.mostrarAvisoRegion(
-        `La región de la alerta (${regionActual}) difiere de la del caso (${regionCaso}).`,
-      );
-    } else {
-      this.avisoRegion.set(null);
-    }
   }
 
   /* -------------------------- Vínculos UI --------------------------- */
@@ -2529,15 +2353,6 @@ export class AlertaPanelComponent {
     void this.router.navigateByUrl(rutaCrearEntidad(tipo));
   }
 
-  /** Muestra un aviso informativo que desaparece solo a los 4 segundos. */
-  private mostrarAvisoRegion(texto: string): void {
-    if (this.timerRegion) clearTimeout(this.timerRegion);
-    this.avisoRegion.set(texto);
-    this.timerRegion = setTimeout(() => {
-      this.timerRegion = null;
-      this.avisoRegion.set(null);
-    }, 4000);
-  }
 
   /**
    * Programa (con debounce) la consulta de duplicados del alta. Correr la
@@ -2676,7 +2491,7 @@ export class AlertaPanelComponent {
     this.secuenciaLinea += 1;
     const nueva: DemandaBorrador = {
       id: this.secuenciaLinea,
-      organizacion: '',
+      organizaciones: this.actoresAceptados().map(etiquetaActorSolicitante),
       demanda: '',
     };
     this.borradorAlta.update((actual) => ({
@@ -2691,20 +2506,26 @@ export class AlertaPanelComponent {
       ...actual,
       demandasInmediatas: actual.demandasInmediatas.filter((fila) => fila.id !== id),
     }));
-    this.demandaActorFiltro.update((actual) => {
-      const siguiente = new Map(actual);
-      siguiente.delete(id);
-      return siguiente;
-    });
     this.mensajeLocal.set(null);
   }
 
-  editarDemanda(id: number, campo: 'organizacion' | 'demanda', evento: Event): void {
+  editarDemanda(id: number, campo: 'demanda', evento: Event): void {
     const valor = (evento.target as HTMLInputElement).value;
     this.borradorAlta.update((actual) => ({
       ...actual,
       demandasInmediatas: actual.demandasInmediatas.map((fila) =>
         fila.id === id ? { ...fila, [campo]: valor } : fila,
+      ),
+    }));
+    this.mensajeLocal.set(null);
+  }
+
+  /** Actualiza los actores solicitantes de una demanda (selección múltiple). */
+  alCambiarActoresDemanda(id: number, organizaciones: readonly string[]): void {
+    this.borradorAlta.update((actual) => ({
+      ...actual,
+      demandasInmediatas: actual.demandasInmediatas.map((fila) =>
+        fila.id === id ? { ...fila, organizaciones: [...organizaciones] } : fila,
       ),
     }));
     this.mensajeLocal.set(null);
@@ -2914,7 +2735,7 @@ export class AlertaPanelComponent {
             this.secuenciaLinea += 1;
             return {
               id: this.secuenciaLinea,
-              organizacion: fila.organizacion ?? '',
+              organizaciones: fila.organizacion ? [fila.organizacion] : [],
               demanda: fila.demanda,
             };
           })
@@ -2999,7 +2820,11 @@ export class AlertaPanelComponent {
       actoresClave: datos.actores.map((linea) => this.nuevaLinea(linea)),
       demandasInmediatas: datos.demandas.map((fila) => {
         this.secuenciaLinea += 1;
-        return { id: this.secuenciaLinea, organizacion: fila.organizacion, demanda: fila.demanda };
+        return {
+          id: this.secuenciaLinea,
+          organizaciones: fila.organizacion ? [fila.organizacion] : [],
+          demanda: fila.demanda,
+        };
       }),
       accionesSugeridas: datos.acciones.map((linea) => this.nuevaLinea(linea)),
       hechosRecientes: enAlta
@@ -3083,13 +2908,18 @@ export class AlertaPanelComponent {
         this.secuenciaLinea += 1;
         const corte = valor.indexOf(':');
         if (corte > 0) {
+          const organizaciones = valor
+            .slice(0, corte)
+            .split('|')
+            .map((parte) => parte.trim())
+            .filter((parte) => parte.length > 0);
           return {
             id: this.secuenciaLinea,
-            organizacion: valor.slice(0, corte).trim(),
+            organizaciones,
             demanda: valor.slice(corte + 1).trim(),
           };
         }
-        return { id: this.secuenciaLinea, organizacion: '', demanda: valor };
+        return { id: this.secuenciaLinea, organizaciones: [], demanda: valor };
       });
   }
 
@@ -3101,7 +2931,10 @@ export class AlertaPanelComponent {
   private textoDesdeDemandas(demandas: readonly DemandaBorrador[]): string[] | null {
     const lineas = demandas
       .map((fila) => {
-        const organizacion = fila.organizacion.trim();
+        const organizacion = fila.organizaciones
+          .map((parte) => parte.trim())
+          .filter((parte) => parte.length > 0)
+          .join(' | ');
         const demanda = fila.demanda.trim();
         if (organizacion && demanda) return `${organizacion}: ${demanda}`;
         return demanda || organizacion;
@@ -3148,7 +2981,6 @@ export class AlertaPanelComponent {
 
   limpiarBusquedaActores(): void {
     this.actorLineaActiva.set(null);
-    this.demandaActorActiva.set(null);
   }
 
   private programarMatchActor(linea: Linea): void {
@@ -3304,54 +3136,6 @@ export class AlertaPanelComponent {
     return actores;
   });
 
-  activarDemandaActor(id: number): void {
-    this.demandaActorActiva.set(id);
-  }
-
-  cerrarDemandaActor(id: number): void {
-    setTimeout(() => {
-      if (this.demandaActorActiva() === id) this.demandaActorActiva.set(null);
-    }, 150);
-  }
-
-  alEscribirOrganizacionDemanda(id: number, evento: Event): void {
-    const valor = (evento.target as HTMLInputElement).value;
-    this.demandaActorFiltro.update((actual) => {
-      const siguiente = new Map(actual);
-      siguiente.set(id, valor);
-      return siguiente;
-    });
-    this.editarDemanda(id, 'organizacion', evento);
-  }
-
-  sugerenciasDemanda(id: number): readonly ActorOpcion[] {
-    const filtro = (this.demandaActorFiltro().get(id) ?? '').trim();
-    const actores = this.actoresAceptados();
-    if (!filtro) return actores.slice(0, 8);
-    const norm = normalizarNombreActor(filtro);
-    return actores
-      .filter((actor) =>
-        normalizarNombreActor(`${actor.nombre} ${actor.institucion ?? ''}`).includes(norm),
-      )
-      .slice(0, 8);
-  }
-
-  elegirActorDemanda(id: number, actor: ActorOpcion): void {
-    const texto = etiquetaSolicitante(actor);
-    this.borradorAlta.update((actual) => ({
-      ...actual,
-      demandasInmediatas: actual.demandasInmediatas.map((fila) =>
-        fila.id === id ? { ...fila, organizacion: texto } : fila,
-      ),
-    }));
-    this.demandaActorFiltro.update((actual) => {
-      const siguiente = new Map(actual);
-      siguiente.delete(id);
-      return siguiente;
-    });
-    this.demandaActorActiva.set(null);
-    this.mensajeLocal.set(null);
-  }
 
   /* ---------------------------------------------------------------------- *
    * Guardado
