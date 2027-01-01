@@ -1,55 +1,32 @@
-<div
-  class="drawer-scrim"
-  role="presentation"
-  (click)="alFondo($event)"
+<app-modal-panel
+  #panel
+  [titulo]="reunionActual()?.codigo || (esEdicion() ? 'Reunión' : 'Nueva reunión')"
+  [subtitulo]="reunionActual()?.titulo || titulo() || 'Completa la ficha y las listas de asistencia'"
+  etiquetaCerrar="Cerrar el panel de la reunión"
+  [bloqueado]="guardando()"
+  (cerrar)="cerrado.emit()"
 >
-  <aside
-    #panel
-    class="drawer reunion-drawer"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="titulo-reunion-panel"
-    tabindex="-1"
-  >
-    <header class="drawer-head">
-      <div>
-        <h2 id="titulo-reunion-panel">
-          {{ reunionActual()?.codigo || (esEdicion() ? 'Reunión' : 'Nueva reunión') }}
-        </h2>
-        <p>{{ reunionActual()?.titulo || titulo() || 'Completa la ficha y las listas de asistencia' }}</p>
-      </div>
-      <div class="reunion-acciones-fila">
-        @if (esEdicion() && puedeEditar()) {
-
-          <button
-            type="button"
-            class="button-secondary"
-            title="Extraer propuestas de la ficha, participantes y compromisos desde el acta con IA"
-            [disabled]="procesandoActa()"
-            (click)="procesarActaConIa()"
-          >
-            <app-icono nombre="compromisos" [tamano]="14" />
-            {{ procesandoActa() ? 'Procesando acta…' : 'Procesar acta con IA' }}
-          </button>
-        }
-        <button
-          type="button"
-          class="icon-button"
-          aria-label="Cerrar el panel de la reunión"
-          (click)="cerrar()"
-        >
-          <app-icono nombre="cerrar" [tamano]="18" />
-        </button>
-      </div>
-    </header>
-
-    <div class="drawer-body reunion-cuerpo">
+  @if (esEdicion() && puedeEditar()) {
+    <button
+      modal-acciones
+      type="button"
+      class="button-secondary"
+      title="Extraer propuestas de la ficha, participantes y compromisos desde el acta con IA"
+      [disabled]="procesandoActa()"
+      (click)="procesarActaConIa()"
+    >
+      <app-icono nombre="compromisos" [tamano]="14" />
+      {{ procesandoActa() ? 'Procesando acta…' : 'Procesar acta con IA' }}
+    </button>
+  }
       @if (cargando()) {
         <p class="reunion-nota" role="status">Cargando la reunión…</p>
       } @else if (error(); as fallo) {
         <div class="empty-state" role="alert">
           <p>{{ fallo }}</p>
-          <button type="button" class="button-secondary" (click)="cerrar()">Cerrar</button>
+          <button type="button" class="button-secondary" (click)="panel.cerrarConSalida()">
+            Cerrar
+          </button>
         </div>
       } @else {
         <section class="reunion-bloque" aria-label="Vínculos">
@@ -780,27 +757,25 @@
           }
         </section>
       }
-    </div>
-
-    <footer class="reunion-pie">
-      <button type="button" class="button-secondary" (click)="cerrar()">Cerrar</button>
-      <button
-        type="button"
-        class="button-primary"
-        [disabled]="!puedeGuardar()"
-        (click)="guardar()"
-      >
-        {{
-          guardando()
-            ? 'Guardando…'
-            : esEdicion()
-              ? 'Guardar cambios'
-              : 'Crear reunión'
-        }}
-      </button>
-    </footer>
-  </aside>
-</div>
+  <button modal-pie type="button" class="button-secondary" (click)="panel.cerrarConSalida()">
+    Cerrar
+  </button>
+  <button
+    modal-pie
+    type="button"
+    class="button-primary"
+    [disabled]="!puedeGuardar()"
+    (click)="guardar()"
+  >
+    {{
+      guardando()
+        ? 'Guardando…'
+        : esEdicion()
+          ? 'Guardar cambios'
+          : 'Crear reunión'
+    }}
+  </button>
+</app-modal-panel>
 
 
 @if (compromisoAbierto()) {

@@ -5,7 +5,7 @@
     </div>
     <div class="view-actions">
       @if (puedeEditar()) {
-        <button type="button" class="button-primary" (click)="abrirAltaLocal()">
+        <button type="button" class="button-primary" (click)="activarBuscarOCrear()">
           <app-icono nombre="documentos" [tamano]="14" />
           Nuevo local
         </button>
@@ -34,14 +34,20 @@
   }
 
   <div class="filter-bar filter-bar-wrap">
-    <label class="search-field">
+    <label class="search-field" [class.search-field--crear]="modoCrear()">
       <app-icono nombre="buscar" [tamano]="14" />
       <input
+        #buscarLocal
         type="search"
-        placeholder="Buscar por nombre, código, distrito o dirección"
+        [placeholder]="
+          modoCrear()
+            ? 'Escriba para buscar un local o pulse Enter para crear uno nuevo…'
+            : 'Buscar por nombre, código, distrito o dirección'
+        "
         [value]="filtros().q"
         aria-label="Buscar locales"
         (input)="buscar($event)"
+        (keydown.enter)="alEnterBuscar($event)"
       />
     </label>
 
@@ -82,6 +88,12 @@
       }
     </div>
   </div>
+
+  @if (modoCrear()) {
+    <p class="form-hint modo-crear-hint" role="status">
+      Escriba para buscar un local existente o pulse Enter para crear uno nuevo con ese nombre.
+    </p>
+  }
 
   @if (estado() === 'error') {
   <div class="empty-state" role="alert">
@@ -159,46 +171,30 @@
     (tamanoCambia)="cambiarTamano($event)"
   />
   } @if (seleccionado(); as local) { @if (!mensajeAbierto()) {
-  <div class="drawer-scrim" (click)="alFondo($event)" (keydown)="alTecla($event)">
-    <aside
-      #panel
-      class="drawer"
-      tabindex="-1"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="local-panel-titulo"
-    >
-      <header class="drawer-head">
-        <div class="ficha-cabecera">
-          <div class="ficha-badges">
-            <p class="ficha-etiqueta">{{ local.codigo || 'Sin código' }}</p>
-            @if (local.disponible) {
-            <span class="status-badge ficha-disponible">
-              <app-icono nombre="check" [tamano]="11" />
-              Disponible
-            </span>
-            } @else {
-            <span class="status-badge ficha-no-disponible">
-              <app-icono nombre="reloj" [tamano]="11" />
-              No disponible
-            </span>
-            }
-          </div>
-          <h2 id="local-panel-titulo">{{ local.nombre }}</h2>
-        </div>
+  <app-modal-panel
+    variante="drawer"
+    [titulo]="local.nombre"
+    [codigo]="local.codigo || 'Sin código'"
+    etiquetaCerrar="Cerrar la ficha del local"
+    (cerrar)="cerrarPanel()"
+  >
+    <ng-container ngProjectAs="[modal-cabecera]">
+      <div class="ficha-badges">
+        @if (local.disponible) {
+        <span class="status-badge ficha-disponible">
+          <app-icono nombre="check" [tamano]="11" />
+          Disponible
+        </span>
+        } @else {
+        <span class="status-badge ficha-no-disponible">
+          <app-icono nombre="reloj" [tamano]="11" />
+          No disponible
+        </span>
+        }
+      </div>
+    </ng-container>
 
-        <button
-          type="button"
-          class="icon-button"
-          aria-label="Cerrar la ficha del local"
-          (click)="cerrarPanel()"
-        >
-          <app-icono nombre="cerrar" [tamano]="18" />
-        </button>
-      </header>
-
-      <div class="drawer-body">
-        <div class="ficha-acciones">
+    <div class="ficha-acciones">
           <button
             type="button"
             class="button-secondary whatsapp-boton"
@@ -514,39 +510,19 @@
           </dl>
         </section>
         }
-      </div>
-    </aside>
-  </div>
+  </app-modal-panel>
   } } @if (whatsappLocal(); as local) {
-  <div class="modal-scrim" (click)="alFondoWhatsapp($event)" (keydown)="alTeclaWhatsapp($event)">
-    <section
-      #whatsappDialogo
-      class="modal"
-      tabindex="-1"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="whatsapp-titulo"
-      (click)="$event.stopPropagation()"
-    >
-      <header class="modal-head">
-        <div class="modal-cabecera">
-          <span class="modal-icono"><app-icono nombre="bandeja" [tamano]="18" /></span>
-          <div>
-            <h2 id="whatsapp-titulo">Mensaje para WhatsApp</h2>
-            <p class="modal-subtitulo">{{ local.nombre }} · Vista previa de envío institucional</p>
-          </div>
-        </div>
-        <button
-          type="button"
-          class="icon-button"
-          aria-label="Cerrar la ventana de WhatsApp"
-          (click)="cerrarWhatsapp()"
-        >
-          <app-icono nombre="cerrar" [tamano]="18" />
-        </button>
-      </header>
+  <app-modal-panel
+    variante="centrado"
+    tamano="ancho"
+    titulo="Mensaje para WhatsApp"
+    [subtitulo]="local.nombre + ' · Vista previa de envío institucional'"
+    etiquetaCerrar="Cerrar la ventana de WhatsApp"
+    (cerrar)="cerrarWhatsapp()"
+  >
+    <span modal-icono class="modal-icono"><app-icono nombre="bandeja" [tamano]="18" /></span>
 
-      <div class="modal-cuerpo">
+    <div class="modal-cuerpo">
         <div class="modal-foto">
           <span class="modal-etiqueta">Fotografía del local</span>
           <div class="modal-foto-caja">
@@ -580,31 +556,34 @@
           ></textarea>
           <p class="modal-nota">Las líneas sin dato no se incluyen.</p>
         </div>
-      </div>
+    </div>
 
-      <footer class="modal-pie">
-        @if (avisoCopia(); as aviso) {
-        <p class="modal-aviso" role="status">{{ aviso }}</p>
-        }
-        <div class="modal-pie-grupo">
-          <button type="button" class="button-secondary" (click)="descargarFoto(local)">
-            <app-icono nombre="documentos" [tamano]="14" />
-            Descargar foto
-          </button>
-          <button type="button" class="button-secondary" (click)="compartirWhatsapp()">
-            <app-icono nombre="salir" [tamano]="14" />
-            Compartir en WhatsApp
-          </button>
-        </div>
-        <div class="modal-pie-grupo">
-          <button type="button" class="button-primary" (click)="copiarMensaje()">
-            <app-icono nombre="documentos" [tamano]="14" />
-            Copiar texto
-          </button>
-        </div>
-      </footer>
-    </section>
-  </div>
+    @if (avisoCopia(); as aviso) {
+    <p class="modal-aviso" role="status">{{ aviso }}</p>
+    }
+    <button
+      modal-pie
+      type="button"
+      class="button-secondary"
+      (click)="descargarFoto(local)"
+    >
+      <app-icono nombre="documentos" [tamano]="14" />
+      Descargar foto
+    </button>
+    <button
+      modal-pie
+      type="button"
+      class="button-secondary"
+      (click)="compartirWhatsapp()"
+    >
+      <app-icono nombre="salir" [tamano]="14" />
+      Compartir en WhatsApp
+    </button>
+    <button modal-pie type="button" class="button-primary" (click)="copiarMensaje()">
+      <app-icono nombre="documentos" [tamano]="14" />
+      Copiar texto
+    </button>
+  </app-modal-panel>
   } @if (mensajeAbierto()) {
   <app-mensaje-panel
     [abierto]="true"

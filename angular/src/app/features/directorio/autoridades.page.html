@@ -9,7 +9,7 @@
     </div>
     <div class="view-actions">
       @if (capacidades.puedeEditar()) {
-        <button type="button" class="button-primary" (click)="abrirAlta()">
+        <button type="button" class="button-primary" (click)="activarBuscarOCrear()">
           <app-icono nombre="documentos" [tamano]="14" />
           Nueva autoridad
         </button>
@@ -31,14 +31,20 @@
   }
 
   <div class="filter-bar filter-bar-wrap">
-    <label class="search-field">
+    <label class="search-field" [class.search-field--crear]="modoCrear()">
       <app-icono nombre="buscar" [tamano]="14" />
       <input
+        #buscarAutoridad
         type="search"
-        placeholder="Buscar por nombre, cargo o correo"
+        [placeholder]="
+          modoCrear()
+            ? 'Escriba para buscar una autoridad o pulse Enter para crear una nueva…'
+            : 'Buscar por nombre, cargo o correo'
+        "
         aria-label="Buscar autoridades y agentes"
         [value]="filtros().q"
         (input)="buscar($event)"
+        (keydown.enter)="alEnterBuscar($event)"
       />
     </label>
 
@@ -115,7 +121,13 @@
     </div>
   </div>
 
-  @if (estado() === "error") {
+  @if (modoCrear()) {
+    <p class="form-hint modo-crear-hint" role="status">
+      Escriba para buscar una autoridad existente o pulse Enter para crear una nueva con ese nombre.
+    </p>
+  }
+
+  @if (estado() === 'error') {
   <div class="empty-state" role="alert">
     <strong>No se pudieron cargar las autoridades</strong>
     <p>{{ error()?.message }}</p>
@@ -279,57 +291,40 @@
 </section>
 
 @if (seleccionada(); as ficha) {
-<div
-  class="drawer-scrim"
-  (click)="alFondo($event)"
-  (document:keydown.escape)="cerrarFichaConEscape()"
+<app-modal-panel
+  variante="drawer"
+  [titulo]="ficha.nombre"
+  [subtitulo]="ficha.cargo || ('Cargo ' + sinDato)"
+  etiquetaCerrar="Cerrar la ficha"
+  (cerrar)="cerrarFicha()"
 >
-  <aside #fichaPanel class="drawer" role="dialog" aria-modal="true" aria-labelledby="ficha-titulo">
-    <header class="drawer-head">
-      <div class="ficha-cabecera">
-        <span class="ficha-avatar" aria-hidden="true">{{ inicialesDe(ficha.nombre) }}</span>
-        <div class="ficha-identidad">
-          <h2 id="ficha-titulo" [attr.title]="ficha.nombre">{{ ficha.nombre }}</h2>
-          @if (ficha.cargo) {
-          <p [attr.title]="ficha.cargo">{{ ficha.cargo }}</p>
-          } @else {
-          <p class="sin-dato">Cargo {{ sinDato }}</p>
-          }
-          <span
-            class="badge"
-            [class.badge-autoridad]="ficha.tipo === 'autoridad'"
-            [class.badge-agente]="ficha.tipo === 'agente'"
-          >
-            {{ etiquetaTipo(ficha.tipo) }}
-          </span>
-          @if (!ficha.activo) {
-          <span class="badge badge-inactivo">Inactivo</span>
-          }
-        </div>
-      </div>
+  <span modal-icono class="ficha-avatar" aria-hidden="true">{{ inicialesDe(ficha.nombre) }}</span>
+  <ng-container ngProjectAs="[modal-cabecera]">
+    <div class="ficha-badges">
+      <span
+        class="badge"
+        [class.badge-autoridad]="ficha.tipo === 'autoridad'"
+        [class.badge-agente]="ficha.tipo === 'agente'"
+      >
+        {{ etiquetaTipo(ficha.tipo) }}
+      </span>
+      @if (!ficha.activo) {
+      <span class="badge badge-inactivo">Inactivo</span>
+      }
+    </div>
+  </ng-container>
+  <ng-container ngProjectAs="[modal-acciones]">
+    <app-boton-accion
+      icono="lapiz"
+      etiqueta="Editar"
+      [deshabilitado]="!capacidades.puedeModificar(ficha.clasificacion)"
+      [ariaLabel]="'Editar a ' + ficha.nombre"
+      [titulo]="'Editar a ' + ficha.nombre"
+      (accion)="editar(ficha, $event)"
+    />
+  </ng-container>
 
-      <div class="ficha-cabecera-acciones">
-        <app-boton-accion
-          icono="lapiz"
-          etiqueta="Editar"
-          [deshabilitado]="!capacidades.puedeModificar(ficha.clasificacion)"
-          [ariaLabel]="'Editar a ' + ficha.nombre"
-          [titulo]="'Editar a ' + ficha.nombre"
-          (accion)="editar(ficha, $event)"
-        />
-        <button
-          type="button"
-          class="icon-button"
-          aria-label="Cerrar la ficha"
-          (click)="cerrarFicha()"
-        >
-          <app-icono nombre="cerrar" [tamano]="18" />
-        </button>
-      </div>
-    </header>
-
-    <div class="drawer-body">
-      <dl class="ficha-grid">
+  <dl class="ficha-grid">
         <div class="ficha-campo">
           <dt>Institución</dt>
           <dd>
@@ -511,9 +506,7 @@
         </ul>
         }
       </section>
-    </div>
-  </aside>
-</div>
+</app-modal-panel>
 } @if (cargandoEdicion()) {
 <p class="actualizando" role="status">Cargando la ficha editable…</p>
 } @if (actorEdicion(); as actor) {

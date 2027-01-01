@@ -135,6 +135,9 @@ export class MesasPage {
   readonly mesaModalAbierta = signal(false);
   readonly mesaEdicion = signal<MesaFicha | null>(null);
   readonly tituloInicial = signal('');
+  /** Modo «buscar o crear»: el buscador queda enfocado y listo para escribir. */
+  readonly modoCrear = signal(false);
+  readonly buscarInput = viewChild<ElementRef<HTMLInputElement>>('buscarMesa');
 
   private readonly registroSolicitado = toSignal(
     this.ruta.queryParamMap.pipe(map((params) => params.get('registrar'))),
@@ -314,9 +317,13 @@ export class MesasPage {
 
     effect(() => {
       if (this.registroSolicitado() !== 'mesa') return;
-      if (this.puedeEditar()) {
-        this.abrirAltaMesa(this.tituloSolicitado()?.trim() ?? '');
-      }
+      this.modoCrear.set(true);
+      this.tituloInicial.set(this.tituloSolicitado()?.trim() ?? '');
+      void this.actualizar({ q: '', pagina: 1 });
+      setTimeout(() => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        this.buscarInput()?.nativeElement.focus();
+      }, 0);
       void this.router.navigate([], {
         relativeTo: this.ruta,
         queryParams: { registrar: null, titulo: null, tipo: null },
@@ -393,6 +400,35 @@ export class MesasPage {
 
   cerrarPanel(): void {
     this.seleccionada.set(null);
+  }
+
+  /** Botón «Nueva mesa»: lleva arriba y enfoca el buscador en modo crear. */
+  activarBuscarOCrear(): void {
+    if (!this.puedeEditar()) return;
+    this.modoCrear.set(true);
+    this.tituloInicial.set('');
+    void this.actualizar({ q: '', pagina: 1 });
+    setTimeout(() => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      this.buscarInput()?.nativeElement.focus();
+    }, 0);
+  }
+
+  /** Enter en el buscador: abre la coincidencia exacta o crea con el texto. */
+  alEnterBuscar(evento: Event): void {
+    const texto = (evento.target as HTMLInputElement).value.trim();
+    if (!texto) return;
+    const norm = texto.toLowerCase();
+    const exacta = this.mesas().find(
+      (mesa) =>
+        (mesa.codigo ?? '').toLowerCase() === norm ||
+        (mesa.titulo ?? '').toLowerCase() === norm,
+    );
+    if (exacta) {
+      this.seleccionada.set(exacta.codigo);
+      return;
+    }
+    this.abrirAltaMesa(texto);
   }
 
   abrirAltaMesa(titulo = ''): void {

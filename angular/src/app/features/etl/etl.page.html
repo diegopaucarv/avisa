@@ -132,7 +132,7 @@
               type="button"
               class="etl-mini"
               disabled
-              title="Falta el endpoint de administración de fuentes."
+              title="Los enlaces de integración no tienen endpoint de edición."
             >
               Editar
             </button>
@@ -148,18 +148,6 @@
         </ng-template>
       </app-tabla>
       }
-
-      <div class="etl-row">
-        <button
-          type="button"
-          class="button-secondary"
-          disabled
-          title="Las fuentes autorizadas se gestionan en el repositorio de fuentes de Documentos."
-        >
-          Agregar fuente
-        </button>
-        <span class="etl-tag off">Sin endpoint</span>
-      </div>
 
       <p class="etl-hint">
         El mockup pedía las columnas «Formatos» y «Autorizada por»; <code>core.integraciones</code>
@@ -177,7 +165,7 @@
             mensajes.
           </p>
         </div>
-        <a class="button-secondary etl-enlace-boton" routerLink="/entrada/extraccion">
+        <a class="button-secondary etl-enlace-boton" routerLink="/entrada/extractores">
           <app-icono nombre="correo" [tamano]="14" />
           Configurar accesos
         </a>
@@ -289,9 +277,10 @@
     <div class="etl-banner">
       <span class="mk" aria-hidden="true">▲</span>
       <div>
-        <b>No hay historial de corridas de extracción.</b> No existe tabla de corridas ni de
-        reintentos; <code>staging.lote</code> y <code>staging.registro</code> existen pero están
-        vacías. La bitácora de migraciones se consulta en Administración.
+        <b>El historial de corridas vive en Extractores automáticos.</b> Las tablas
+        <code>core.etl_corrida</code> y <code>core.etl_propuesta</code> ya existen (migración 127);
+        <code>staging.lote</code> y <code>staging.registro</code> existen pero están vacías. La
+        bitácora de migraciones se consulta en Administración.
       </div>
     </div>
 
@@ -493,8 +482,9 @@
 
       <p class="etl-hint">
         Donde la columna de estado dice «no existe», la interfaz no dibuja el bloque: lo declara.
-        La validación por fragmento y el OCR con página y offset dependen de
-        <code>core.documento_fragmento</code>, que hoy no existe.
+        La validación por fragmento y el OCR con página y offset usan
+        <code>core.documento_fragmento</code> (migración 127); el motor de extracción aún no está
+        conectado.
       </p>
     </article>
   </section>

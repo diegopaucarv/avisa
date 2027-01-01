@@ -15,6 +15,7 @@ export const TIPOS_EXTRACCION = [
   'actas',
   'listas_asistencia',
   'normativas',
+  'reportes_rapidos',
 ] as const;
 
 export type TipoExtraccion = (typeof TIPOS_EXTRACCION)[number];

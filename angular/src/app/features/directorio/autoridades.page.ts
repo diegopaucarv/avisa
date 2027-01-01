@@ -31,7 +31,7 @@ import {
 import { BarraSeleccionComponent } from '../../shared/ui/barra-seleccion.component';
 import { BotonAccionComponent } from '../../shared/ui/boton-accion.component';
 import { IconoComponent } from '../../shared/ui/icono.component';
-import { esDialogoSuperior } from '../../shared/ui/modal-salida';
+import { ModalPanelComponent } from '../../shared/ui/modal-panel.component';
 import {
   OrdenListadoComponent,
   ordenListadoDeSort,
@@ -303,6 +303,7 @@ function aDatosPersonales(bruto: unknown): { tieneFicha: boolean; datos: DatosPe
   imports: [
     IconoComponent,
     BotonAccionComponent,
+    ModalPanelComponent,
     PaginacionComponent,
     BarraSeleccionComponent,
     ActorPanelComponent,
@@ -324,8 +325,6 @@ export class AutoridadesPage {
   private readonly http = inject(HttpClient);
   private readonly destruccion = inject(DestroyRef);
 
-  /** Ficha lateral: la guarda de Escape distingue si está debajo de otro modal. */
-  private readonly fichaPanel = viewChild<ElementRef<HTMLElement>>('fichaPanel');
 
   /** Permisos de la sesión: sólo se muestra PII a quien puede descifrarla. */
   readonly capacidades = inject(CapacidadesService);
@@ -358,6 +357,12 @@ export class AutoridadesPage {
     ...this.parametros(),
     sort: resolverLista(this.parametros().sort, this.prefsLista.orden(), ''),
   }));
+
+  /** `?registrar=autoridad`: alta solicitada desde Inicio/Entrada. */
+  private readonly registrarSolicitado = toSignal(
+    this.ruta.queryParamMap.pipe(map((params) => params.get('registrar'))),
+    { initialValue: null },
+  );
 
   private readonly listado = consulta<PaginaAutoridades>({
     fuente: () => {
@@ -514,6 +519,17 @@ export class AutoridadesPage {
       clearTimeout(this.temporizadorCopiado);
       this.senalRecienCreado.limpiar();
     });
+
+    effect(() => {
+      if (this.registrarSolicitado() !== 'autoridad') return;
+      this.activarBuscarOCrear();
+      void this.router.navigate([], {
+        relativeTo: this.ruta,
+        queryParams: { registrar: null, titulo: null },
+        queryParamsHandling: 'merge',
+        replaceUrl: true,
+      });
+    });
   }
 
   etiquetaTipo(tipo: TipoAutoridad): string {
@@ -534,6 +550,38 @@ export class AutoridadesPage {
   }
 
   readonly tituloInicial = signal('');
+  /** Modo «buscar o crear»: el buscador queda enfocado y listo para escribir. */
+  readonly modoCrear = signal(false);
+  readonly buscarInput = viewChild<ElementRef<HTMLInputElement>>('buscarAutoridad');
+
+  /** Botón «Nueva autoridad»: lleva arriba y enfoca el buscador en modo crear. */
+  activarBuscarOCrear(): void {
+    if (!this.capacidades.puedeEditar()) return;
+    this.modoCrear.set(true);
+    this.tituloInicial.set('');
+    void this.actualizar({ q: '', pagina: 1 });
+    setTimeout(() => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      this.buscarInput()?.nativeElement.focus();
+    }, 0);
+  }
+
+  /** Enter en el buscador: abre la coincidencia exacta o crea con el texto. */
+  alEnterBuscar(evento: Event): void {
+    const texto = (evento.target as HTMLInputElement).value.trim();
+    if (!texto) return;
+    const norm = texto.toLowerCase();
+    const exacto = this.filas().find(
+      (fila) =>
+        (fila.nombre ?? '').toLowerCase() === norm ||
+        (fila.abreviatura ?? '').toLowerCase() === norm,
+    );
+    if (exacto) {
+      this.abrir(exacto);
+      return;
+    }
+    this.abrirAlta(texto);
+  }
 
   abrirAlta(nombre = ''): void {
     if (!this.capacidades.puedeEditar()) return;
@@ -560,18 +608,6 @@ export class AutoridadesPage {
   cerrarFicha(): void {
     this.reiniciarPii();
     this.seleccionada.set(null);
-  }
-
-  /** Escape sólo cierra la ficha si no hay un panel abierto encima. */
-  cerrarFichaConEscape(): void {
-    if (!this.seleccionada()) return;
-    if (!esDialogoSuperior(this.fichaPanel()?.nativeElement)) return;
-    this.cerrarFicha();
-  }
-
-  /** El clic fuera cierra; arrastrar dentro del contenido no. */
-  alFondo(evento: MouseEvent): void {
-    if (evento.target === evento.currentTarget) this.cerrarFicha();
   }
 
   /** Ids de la página visible, para «seleccionar todos». */

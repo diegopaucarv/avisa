@@ -117,6 +117,7 @@ function montar<T>(componente: Type<T>, params: Record<string, string> = {}): Mo
 function responderPendientes(
   http: HttpTestingController,
   fixture: ComponentFixture<unknown>,
+  items: readonly unknown[] = [],
 ): void {
   for (let ronda = 0; ronda < 12; ronda += 1) {
     const pendientes = http.match(() => true);
@@ -125,6 +126,8 @@ function responderPendientes(
       const url = req.request.url;
       if (url.includes('/v1/catalogs')) {
         req.flush(CATALOGOS);
+      } else if (url.includes('/v1/actors/membresias')) {
+        req.flush({ items: [], total: 0 });
       } else if (
         url.includes('/v1/actors') ||
         url.includes('/v1/organizaciones') ||
@@ -133,7 +136,7 @@ function responderPendientes(
         url.includes('/v1/locales') ||
         url.includes('/v1/media')
       ) {
-        req.flush({ items: [], total: 0 });
+        req.flush({ items, total: items.length });
       } else {
         req.flush({});
       }
@@ -194,7 +197,10 @@ const PAGINAS: readonly {
 ];
 
 describe('Directorio · listados principales', () => {
-  afterEach(() => TestBed.resetTestingModule());
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    TestBed.resetTestingModule();
+  });
 
   for (const pagina of PAGINAS) {
     describe(pagina.nombre, () => {
@@ -272,6 +278,361 @@ describe('Directorio · listados principales', () => {
       });
     });
   }
+
+  describe('buscar o crear', () => {
+    it('actores: Nuevo enfoca el buscador en modo crear sin abrir el alta', async () => {
+      const { fixture, http } = montar(ActoresPage);
+      responderPendientes(http, fixture);
+
+      const page = fixture.componentInstance;
+      const boton = Array.from(
+        (fixture.nativeElement as HTMLElement).querySelectorAll('button'),
+      ).find((elemento) => elemento.textContent?.includes('Nuevo actor')) as HTMLButtonElement;
+      boton.click();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      fixture.detectChanges();
+
+      expect(page.modoCrear()).toBe(true);
+      expect(page.altaNaturaleza()).toBeNull();
+      const input = (fixture.nativeElement as HTMLElement).querySelector(
+        '.filter-bar input[type="search"]',
+      ) as HTMLInputElement;
+      expect(document.activeElement).toBe(input);
+    });
+
+    it('actores: Enter con coincidencia exacta abre el actor existente', () => {
+      const { fixture, http } = montar(ActoresPage);
+      responderPendientes(http, fixture, [
+        { id: 'a1', nombre: 'Actor Uno', naturaleza: 'Persona', activo: true },
+      ]);
+
+      const page = fixture.componentInstance;
+      const input = (fixture.nativeElement as HTMLElement).querySelector(
+        '.filter-bar input[type="search"]',
+      ) as HTMLInputElement;
+      input.value = 'Actor Uno';
+      input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+      fixture.detectChanges();
+
+      expect(page.seleccionado()?.id).toBe('a1');
+      expect(page.altaNaturaleza()).toBeNull();
+    });
+
+    it('actores: Enter sin coincidencia abre el alta con el texto como nombre', () => {
+      const { fixture, http } = montar(ActoresPage);
+      responderPendientes(http, fixture);
+
+      const page = fixture.componentInstance;
+      const input = (fixture.nativeElement as HTMLElement).querySelector(
+        '.filter-bar input[type="search"]',
+      ) as HTMLInputElement;
+      input.value = 'Actor Nuevo';
+      input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+      fixture.detectChanges();
+
+      expect(page.altaNaturaleza()).toBe('persona');
+      expect(page.tituloInicial()).toBe('Actor Nuevo');
+    });
+
+    it('actores: ?registrar=actor-alta activa el modo crear y enfoca el buscador', () => {
+      const { fixture, http } = montar(ActoresPage, { registrar: 'actor-alta' });
+      responderPendientes(http, fixture);
+
+      const page = fixture.componentInstance;
+      expect(page.modoCrear()).toBe(true);
+      expect(page.altaNaturaleza()).toBeNull();
+    });
+
+    it('organizaciones: Nueva enfoca el buscador en modo crear sin abrir el alta', async () => {
+      const { fixture, http } = montar(OrganizacionesPage);
+      responderPendientes(http, fixture);
+
+      const page = fixture.componentInstance;
+      const boton = Array.from(
+        (fixture.nativeElement as HTMLElement).querySelectorAll('button'),
+      ).find((elemento) =>
+        elemento.textContent?.includes('Nueva organización'),
+      ) as HTMLButtonElement;
+      boton.click();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      fixture.detectChanges();
+
+      expect(page.modoCrear()).toBe(true);
+      expect(page.altaNaturaleza()).toBeNull();
+      const input = (fixture.nativeElement as HTMLElement).querySelector(
+        '.filter-bar input[type="search"]',
+      ) as HTMLInputElement;
+      expect(document.activeElement).toBe(input);
+    });
+
+    it('organizaciones: Enter con coincidencia exacta abre la organización existente', () => {
+      const { fixture, http } = montar(OrganizacionesPage);
+      responderPendientes(http, fixture, [
+        { id: 'o1', codigo: 'ORG-1', nombre: 'Organización Uno', activo: true },
+      ]);
+
+      const page = fixture.componentInstance;
+      const input = (fixture.nativeElement as HTMLElement).querySelector(
+        '.filter-bar input[type="search"]',
+      ) as HTMLInputElement;
+      input.value = 'ORG-1';
+      input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+      fixture.detectChanges();
+
+      expect(page.seleccionado()?.id).toBe('o1');
+      expect(page.altaNaturaleza()).toBeNull();
+    });
+
+    it('organizaciones: Enter sin coincidencia abre el alta con el texto como nombre', () => {
+      const { fixture, http } = montar(OrganizacionesPage);
+      responderPendientes(http, fixture);
+
+      const page = fixture.componentInstance;
+      const input = (fixture.nativeElement as HTMLElement).querySelector(
+        '.filter-bar input[type="search"]',
+      ) as HTMLInputElement;
+      input.value = 'Organización Nueva';
+      input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+      fixture.detectChanges();
+
+      expect(page.altaNaturaleza()).toBe('organizacion');
+      expect(page.tituloInicial()).toBe('Organización Nueva');
+    });
+
+    it('organizaciones: ?alta=organizacion activa el modo crear sin navegar a /nueva', () => {
+      const { fixture, navigate, http } = montar(OrganizacionesPage, { alta: 'organizacion' });
+      responderPendientes(http, fixture);
+
+      const page = fixture.componentInstance;
+      expect(page.modoCrear()).toBe(true);
+      expect(page.altaNaturaleza()).toBeNull();
+      expect(navigate).not.toHaveBeenCalledWith(
+        ['/repositorios/directorio/organizaciones/nueva'],
+        expect.anything(),
+      );
+    });
+
+    it('instituciones: Nueva enfoca el buscador en modo crear sin abrir el alta', async () => {
+      const { fixture, http } = montar(InstitucionesPage);
+      responderPendientes(http, fixture);
+
+      const page = fixture.componentInstance;
+      const boton = Array.from(
+        (fixture.nativeElement as HTMLElement).querySelectorAll('button'),
+      ).find((elemento) =>
+        elemento.textContent?.includes('Nueva institución'),
+      ) as HTMLButtonElement;
+      boton.click();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      fixture.detectChanges();
+
+      expect(page.modoCrear()).toBe(true);
+      expect(page.modalAbierto()).toBe(false);
+      const input = (fixture.nativeElement as HTMLElement).querySelector(
+        '.filter-bar input[type="search"]',
+      ) as HTMLInputElement;
+      expect(document.activeElement).toBe(input);
+    });
+
+    it('instituciones: Enter con coincidencia exacta abre la institución existente', () => {
+      vi.stubGlobal(
+        'fetch',
+        vi.fn().mockResolvedValue({ ok: true, json: async () => ({ contactos: [] }) }),
+      );
+      const { fixture, http } = montar(InstitucionesPage);
+      responderPendientes(http, fixture, [
+        {
+          id: 'i1',
+          clave: 'MIN-1',
+          siglas: 'MIN',
+          nombre: 'Ministerio Uno',
+          tipo: 'entidad',
+          estado: 'Activo',
+          contactos: 0,
+        },
+      ]);
+
+      const page = fixture.componentInstance;
+      const input = (fixture.nativeElement as HTMLElement).querySelector(
+        '.filter-bar input[type="search"]',
+      ) as HTMLInputElement;
+      input.value = 'MIN';
+      input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+      fixture.detectChanges();
+
+      expect(page.seleccionada()?.id).toBe('i1');
+      expect(page.modalAbierto()).toBe(false);
+    });
+
+    it('instituciones: Enter sin coincidencia abre el alta con el texto como nombre', () => {
+      const { fixture, http } = montar(InstitucionesPage);
+      responderPendientes(http, fixture);
+
+      const page = fixture.componentInstance;
+      const input = (fixture.nativeElement as HTMLElement).querySelector(
+        '.filter-bar input[type="search"]',
+      ) as HTMLInputElement;
+      input.value = 'Institución Nueva';
+      input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+      fixture.detectChanges();
+
+      expect(page.modalAbierto()).toBe(true);
+      expect(page.tituloInicial()).toBe('Institución Nueva');
+    });
+
+    it('instituciones: ?registrar=institucion activa el modo crear y enfoca el buscador', () => {
+      const { fixture, navigate, http } = montar(InstitucionesPage, {
+        registrar: 'institucion',
+      });
+      responderPendientes(http, fixture);
+
+      const page = fixture.componentInstance;
+      expect(page.modoCrear()).toBe(true);
+      expect(page.modalAbierto()).toBe(false);
+      expect(navigate).toHaveBeenCalledWith(
+        [],
+        expect.objectContaining({ queryParams: expect.objectContaining({ registrar: null }) }),
+      );
+    });
+
+    it('locales: Nuevo enfoca el buscador en modo crear sin abrir el alta', async () => {
+      const { fixture, http } = montar(LocalesPage);
+      responderPendientes(http, fixture);
+
+      const page = fixture.componentInstance;
+      const boton = Array.from(
+        (fixture.nativeElement as HTMLElement).querySelectorAll('button'),
+      ).find((elemento) => elemento.textContent?.includes('Nuevo local')) as HTMLButtonElement;
+      boton.click();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      fixture.detectChanges();
+
+      expect(page.modoCrear()).toBe(true);
+      expect(page.localModalAbierta()).toBe(false);
+      const input = (fixture.nativeElement as HTMLElement).querySelector(
+        '.filter-bar input[type="search"]',
+      ) as HTMLInputElement;
+      expect(document.activeElement).toBe(input);
+    });
+
+    it('locales: Enter con coincidencia exacta abre el local existente', () => {
+      const { fixture, http } = montar(LocalesPage);
+      responderPendientes(http, fixture, [
+        { id: 'l1', codigo: 'LOC-1', nombre: 'Local Uno', activo: true },
+      ]);
+
+      const page = fixture.componentInstance;
+      const input = (fixture.nativeElement as HTMLElement).querySelector(
+        '.filter-bar input[type="search"]',
+      ) as HTMLInputElement;
+      input.value = 'LOC-1';
+      input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+      fixture.detectChanges();
+
+      expect(page.seleccionado()?.id).toBe('l1');
+      expect(page.localModalAbierta()).toBe(false);
+    });
+
+    it('locales: Enter sin coincidencia abre el alta con el texto como nombre', () => {
+      const { fixture, http } = montar(LocalesPage);
+      responderPendientes(http, fixture);
+
+      const page = fixture.componentInstance;
+      const input = (fixture.nativeElement as HTMLElement).querySelector(
+        '.filter-bar input[type="search"]',
+      ) as HTMLInputElement;
+      input.value = 'Local Nuevo';
+      input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+      fixture.detectChanges();
+
+      expect(page.localModalAbierta()).toBe(true);
+      expect(page.tituloInicial()).toBe('Local Nuevo');
+    });
+
+    it('locales: ?registrar=local activa el modo crear y enfoca el buscador', () => {
+      const { fixture, navigate, http } = montar(LocalesPage, { registrar: 'local' });
+      responderPendientes(http, fixture);
+
+      const page = fixture.componentInstance;
+      expect(page.modoCrear()).toBe(true);
+      expect(page.localModalAbierta()).toBe(false);
+      expect(navigate).toHaveBeenCalledWith(
+        [],
+        expect.objectContaining({ queryParams: expect.objectContaining({ registrar: null }) }),
+      );
+    });
+
+    it('autoridades: Nueva enfoca el buscador en modo crear sin abrir el alta', async () => {
+      const { fixture, http } = montar(AutoridadesPage);
+      responderPendientes(http, fixture);
+
+      const page = fixture.componentInstance;
+      const boton = Array.from(
+        (fixture.nativeElement as HTMLElement).querySelectorAll('button'),
+      ).find((elemento) =>
+        elemento.textContent?.includes('Nueva autoridad'),
+      ) as HTMLButtonElement;
+      boton.click();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      fixture.detectChanges();
+
+      expect(page.modoCrear()).toBe(true);
+      expect(page.altaAbierta()).toBe(false);
+      const input = (fixture.nativeElement as HTMLElement).querySelector(
+        '.filter-bar input[type="search"]',
+      ) as HTMLInputElement;
+      expect(document.activeElement).toBe(input);
+    });
+
+    it('autoridades: Enter con coincidencia exacta abre la autoridad existente', () => {
+      const { fixture, http } = montar(AutoridadesPage);
+      responderPendientes(http, fixture, [
+        { id: 'au1', nombre: 'Autoridad Uno', tipo: 'autoridad', activo: true },
+      ]);
+
+      const page = fixture.componentInstance;
+      const input = (fixture.nativeElement as HTMLElement).querySelector(
+        '.filter-bar input[type="search"]',
+      ) as HTMLInputElement;
+      input.value = 'Autoridad Uno';
+      input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+      fixture.detectChanges();
+
+      expect(page.seleccionada()?.id).toBe('au1');
+      expect(page.altaAbierta()).toBe(false);
+    });
+
+    it('autoridades: Enter sin coincidencia abre el alta con el texto como nombre', () => {
+      const { fixture, http } = montar(AutoridadesPage);
+      responderPendientes(http, fixture);
+
+      const page = fixture.componentInstance;
+      const input = (fixture.nativeElement as HTMLElement).querySelector(
+        '.filter-bar input[type="search"]',
+      ) as HTMLInputElement;
+      input.value = 'Autoridad Nueva';
+      input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+      fixture.detectChanges();
+
+      expect(page.altaAbierta()).toBe(true);
+      expect(page.tituloInicial()).toBe('Autoridad Nueva');
+    });
+
+    it('autoridades: ?registrar=autoridad activa el modo crear y enfoca el buscador', () => {
+      const { fixture, navigate, http } = montar(AutoridadesPage, {
+        registrar: 'autoridad',
+      });
+      responderPendientes(http, fixture);
+
+      const page = fixture.componentInstance;
+      expect(page.modoCrear()).toBe(true);
+      expect(page.altaAbierta()).toBe(false);
+      expect(navigate).toHaveBeenCalledWith(
+        [],
+        expect.objectContaining({ queryParams: expect.objectContaining({ registrar: null }) }),
+      );
+    });
+  });
 
   describe('elemento recién creado', () => {
     it('actores marca la primera fila tras un alta', () => {

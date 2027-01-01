@@ -1,67 +1,44 @@
-<div class="drawer-scrim" (click)="alFondo($event)" (keydown)="alTecla($event)">
-  <aside
-    #panel
-    class="drawer"
-    tabindex="-1"
-    role="dialog"
-    aria-modal="true"
-    aria-label="Ficha de la alerta temprana"
-    (click)="$event.stopPropagation()"
-  >
-    <header class="drawer-head">
-      @if (esAlta()) {
-        <div class="alerta-cabecera">
-          <p class="alerta-codigo">Nueva alerta</p>
-          <h2 class="alerta-titulo">Registrar alerta temprana</h2>
+<app-modal-panel
+  #panel
+  variante="drawer"
+  tamano="ancho"
+  [titulo]="tituloCabecera()"
+  [subtitulo]="subtituloCabecera()"
+  [codigo]="codigoCabecera()"
+  etiquetaCerrar="Cerrar la ficha de la alerta"
+  [bloqueado]="guardando() || guardandoHechos()"
+  (cerrar)="cerrar.emit()"
+>
+  <ng-container ngProjectAs="[modal-cabecera]">
+    @if (!esAlta()) {
+      @if (alerta(); as a) {
+        <div class="alerta-insignias">
+          @if (a.priorizado) {
+            <span class="alerta-priorizada">Priorizado</span>
+          }
+          <span class="alerta-geografia">{{ geografia(a) }}</span>
+          <span aria-hidden="true">·</span>
+          <span [class]="claseRiesgoTexto(a.riesgo)"
+            >Riesgo de escalamiento {{ etiquetaRiesgo(a.riesgo) }}</span
+          >
+          <span aria-hidden="true">·</span>
+          <span class="alerta-fecha">Fecha de reporte: {{ fecha(a.fechaReporte) }}</span>
         </div>
-      } @else {
-        @if (alerta(); as a) {
-          <div class="alerta-cabecera">
-            <p class="alerta-codigo">
-              <span>{{ a.codigo || 'Sin código' }}</span>
-              <span class="alerta-modificacion"
-                >{{ emoji.reloj }} Última modificación: {{ fecha(a.ultimaModificacion) }}</span
-              >
-            </p>
-            <h2 class="alerta-titulo">{{ tituloVisible(a) }}</h2>
-            <div class="alerta-insignias">
-              @if (a.priorizado) {
-                <span class="alerta-priorizada">Priorizado</span>
-              }
-              <span class="alerta-geografia">{{ geografia(a) }}</span>
-              <span aria-hidden="true">·</span>
-              <span [class]="claseRiesgoTexto(a.riesgo)"
-                >Riesgo de escalamiento {{ etiquetaRiesgo(a.riesgo) }}</span
-              >
-              <span aria-hidden="true">·</span>
-              <span class="alerta-fecha">Fecha de reporte: {{ fecha(a.fechaReporte) }}</span>
-            </div>
-          </div>
-        }
       }
-      <div class="panel-cabecera-acciones">
-        @if (!soloLectura() && !esAlta() && !editando() && puedeModificar()) {
-          <app-boton-accion
-            icono="lapiz"
-            etiqueta="Modificar contenido"
-            ariaLabel="Modificar el contenido de la alerta"
-            titulo="Modificar el contenido de la alerta"
-            (accion)="iniciarEdicion()"
-          />
+    }
+  </ng-container>
 
-        }
-        <button
-          type="button"
-          class="icon-button"
-          aria-label="Cerrar la ficha de la alerta"
-          (click)="cerrarConSalida()"
-        >
-          <app-icono nombre="cerrar" [tamano]="18" />
-        </button>
-      </div>
-    </header>
-
-    <div class="drawer-body">
+  <ng-container ngProjectAs="[modal-acciones]">
+    @if (!soloLectura() && !esAlta() && !editando() && puedeModificar()) {
+      <app-boton-accion
+        icono="lapiz"
+        etiqueta="Modificar contenido"
+        ariaLabel="Modificar el contenido de la alerta"
+        titulo="Modificar el contenido de la alerta"
+        (accion)="iniciarEdicion()"
+      />
+    }
+  </ng-container>
       @if (cargando()) {
         <p class="form-hint" role="status">Cargando la alerta…</p>
       }
@@ -526,9 +503,9 @@
                     [class.actor-match--buscando]="match.estado === 'buscando'"
                     [attr.title]="
                       match.estado === 'total'
-                        ? 'Hallado en el Directorio: ' + (match.actor?.nombre ?? '')
+                        ? 'Hallado en el Directorio: ' + (match.candidato?.nombre ?? '')
                         : match.estado === 'parcial'
-                          ? 'Posible coincidencia: ' + (match.actor?.nombre ?? '')
+                          ? 'Posible coincidencia: ' + (match.candidato?.nombre ?? '')
                           : match.estado === 'ninguno'
                             ? 'No hallado en el Directorio'
                             : 'Buscando en el Directorio…'
@@ -1369,49 +1346,60 @@
           </div>
         }
       }
-    </div>
-
+  <ng-container ngProjectAs="[modal-pie]">
     @if (!soloLectura()) {
-      <footer class="drawer-foot">
-        @if (esAlta()) {
-          <button type="button" class="button-secondary" (click)="cerrarConSalida()">
-            Cancelar
-          </button>
-          <button
-            type="button"
-            class="button-primary"
-            [disabled]="guardando()"
-            (click)="guardarAlta()"
-          >
-            {{ textoRegistrar() }}
-          </button>
-        } @else if (editando()) {
-          <button type="button" class="button-secondary" (click)="cancelarEdicion()">
-            Cancelar
-          </button>
-          <button
-            type="button"
-            class="button-primary"
-            [disabled]="guardando() || guardandoHechos()"
-            (click)="guardarAlta()"
-          >
-            {{ guardando() || guardandoHechos() ? 'Guardando…' : 'Guardar cambios' }}
-          </button>
-        } @else {
-          @if (puedeModificar()) {
-            @if (puedeDifundirActual()) {
-              <button type="button" class="button-secondary" (click)="enviarWhatsapp()">
-                Enviar por WhatsApp
-              </button>
-            } @else {
-              <span class="form-hint">Requiere aprobación de la Dirección para difundir.</span>
-            }
+      @if (esAlta()) {
+        <button
+          type="button"
+          class="button-secondary"
+          (click)="panel.cerrarConSalida()"
+        >
+          Cancelar
+        </button>
+        <button
+          type="button"
+          class="button-primary"
+          [disabled]="guardando()"
+          (click)="guardarAlta()"
+        >
+          {{ textoRegistrar() }}
+        </button>
+      } @else if (editando()) {
+        <button
+          type="button"
+          class="button-secondary"
+          (click)="cancelarEdicion()"
+        >
+          Cancelar
+        </button>
+        <button
+          type="button"
+          class="button-primary"
+          [disabled]="guardando() || guardandoHechos()"
+          (click)="guardarAlta()"
+        >
+          {{ guardando() || guardandoHechos() ? 'Guardando…' : 'Guardar cambios' }}
+        </button>
+      } @else {
+        @if (puedeModificar()) {
+          @if (puedeDifundirActual()) {
+            <button
+              type="button"
+              class="button-secondary"
+              (click)="enviarWhatsapp()"
+            >
+              Enviar por WhatsApp
+            </button>
+          } @else {
+            <span class="form-hint"
+              >Requiere aprobación de la Dirección para difundir.</span
+            >
           }
         }
-      </footer>
+      }
     }
-  </aside>
-</div>
+  </ng-container>
+</app-modal-panel>
 
 
 @if (altaActorAbierta()) {

@@ -95,4 +95,43 @@ describe('ModalViewPage', () => {
       expect(fixture.nativeElement.querySelector(selector)).not.toBeNull();
     });
   }
+
+  it('registrarCaso aplica los vínculos tras crear el caso', async () => {
+    const fixture = await montar('caso');
+    const http = TestBed.inject(HttpTestingController);
+    const router = TestBed.inject(Router) as unknown as {
+      navigateByUrl: ReturnType<typeof vi.fn>;
+    };
+
+    fixture.componentInstance.registrarCaso({
+      titulo: 'Caso con vínculos',
+      regiones: ['Piura'],
+      vinculos: { mesaCodigo: 'MESA-1', reunionId: 'reu-1', compromisoId: 'comp-1' },
+    });
+
+    const reqPost = http.expectOne(
+      (req) => req.method === 'POST' && req.url.endsWith('/v1/cases'),
+    );
+    reqPost.flush({ caso: { codigo: 'CAS-1' } });
+
+    const reqMesa = http.expectOne(
+      (req) => req.method === 'PATCH' && req.url === '/api/v1/mesas/MESA-1',
+    );
+    expect(reqMesa.request.body).toEqual({ casoCodigo: 'CAS-1' });
+    reqMesa.flush({});
+
+    const reqReunion = http.expectOne(
+      (req) => req.method === 'PATCH' && req.url === '/api/v1/reuniones/reu-1',
+    );
+    expect(reqReunion.request.body).toEqual({ casoCodigo: 'CAS-1' });
+    reqReunion.flush({});
+
+    const reqCompromiso = http.expectOne(
+      (req) => req.method === 'PATCH' && req.url === '/api/v1/commitments/comp-1',
+    );
+    expect(reqCompromiso.request.body).toEqual({ casoCode: 'CAS-1' });
+    reqCompromiso.flush({});
+
+    expect(router.navigateByUrl).toHaveBeenCalled();
+  });
 });

@@ -619,35 +619,20 @@
     }
   </section>
   } @if (fichaDistrito(); as distrito) {
-  <div class="casos-drawer-scrim" (click)="alFondoFicha($event)" (keydown)="alTeclaFicha($event)">
-    <aside
-      #ficha
-      class="casos-drawer"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="ficha-distrito-titulo"
-      tabindex="-1"
-    >
-      <header class="casos-drawer-cabeza">
-        <div>
-          <h3 id="ficha-distrito-titulo">{{ distrito.nombre }}</h3>
-          <p class="casos-drawer-sub">
-            {{ distrito.provincia || 'Provincia sin declarar' }} · {{ distrito.region || 'Región sin
-            declarar' }} · ubigeo {{ distrito.ubigeo }}
-          </p>
-        </div>
-        <button
-          type="button"
-          class="icon-button"
-          aria-label="Cerrar la ficha distrital"
-          (click)="cerrarFichaDistrito()"
-        >
-          <app-icono nombre="cerrar" [tamano]="18" />
-        </button>
-      </header>
-
-      <div class="casos-drawer-cuerpo">
-        <table class="data-table ficha-tabla" aria-label="Datos del distrito">
+  <app-modal-panel
+    variante="drawer"
+    [titulo]="distrito.nombre"
+    [subtitulo]="
+      (distrito.provincia || 'Provincia sin declarar') +
+      ' · ' +
+      (distrito.region || 'Región sin declarar') +
+      ' · ubigeo ' +
+      distrito.ubigeo
+    "
+    etiquetaCerrar="Cerrar la ficha distrital"
+    (cerrar)="cerrarFichaDistrito()"
+  >
+    <table class="data-table ficha-tabla" aria-label="Datos del distrito">
           <caption class="ficha-motivo">
             Procedencia: capa distrital censal 2025 (límites y población) y casos abiertos del
             recorte vigente.
@@ -689,8 +674,6 @@
             </tr>
           </tbody>
         </table>
-      </div>
-    </aside>
-  </div>
+  </app-modal-panel>
   } }
 </section>

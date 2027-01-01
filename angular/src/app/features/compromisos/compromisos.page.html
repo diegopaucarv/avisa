@@ -9,17 +9,9 @@
         Nuevo compromiso
       </button>
       }
-      <a
-        class="button-secondary"
-        routerLink="/entrada/extraccion"
-        [queryParams]="{ tipo: 'compromisos' }"
-      >
-        <app-icono nombre="documentos" [tamano]="14" />
-        Extraer desde PDFs
-      </a>
       <a class="button-secondary" routerLink="/entrada/compromisos/propuestas">
         <app-icono nombre="documentos" [tamano]="14" />
-        Propuestas
+        Extraer desde PDFs
       </a>
       @if (extEnlacesExternos() && seleccion.ids().size > 0) {
       <button type="button" class="button-secondary" (click)="abrirCompartirSeleccion()">
@@ -515,27 +507,7 @@
     }
   </div>
   }
-  @if (modoCrear() && propuestasFiltradas().length > 0) {
-  <section class="propuestas-pendientes" aria-label="Propuestas pendientes de compromisos">
-    <header class="propuestas-pendientes-cabecera">
-      <strong>Propuestas pendientes ({{ propuestasFiltradas().length }})</strong>
-      <span class="form-hint">Seleccione una propuesta para revisarla y completarla en el alta.</span>
-    </header>
-    <ul class="propuestas-pendientes-lista">
-      @for (propuesta of propuestasFiltradas(); track propuesta.extraccionId) {
-      <li>
-        <button type="button" class="propuesta-pendiente" (click)="abrirPropuesta(propuesta)">
-          <span class="propuesta-badge">Propuesta</span>
-          <strong>
-            {{ propuesta.compromiso['accion_compromiso'] || propuesta.compromiso['titulo'] }}
-          </strong>
-          <small>{{ propuesta.documento.titulo || 'Documento' }}</small>
-        </button>
-      </li>
-      }
-    </ul>
-  </section>
-  }
+
   @if (modoCrear()) {
   <p class="form-hint modo-crear-hint" role="status">
     Escriba para buscar un compromiso existente o pulse Enter para crear uno nuevo con ese título.

@@ -1,10 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  DestroyRef,
-  ElementRef,
   OnInit,
-  afterNextRender,
   computed,
   inject,
   input,
@@ -17,7 +14,7 @@ import { formatearFechaHora } from '../../core/fecha/zona-horaria';
 import { aErrorApi } from '../../core/http/errores';
 import { AvisosService } from '../../shared/ui/avisos.service';
 import { IconoComponent } from '../../shared/ui/icono.component';
-import { esDialogoSuperior, salirModal } from '../../shared/ui/modal-salida';
+import { ModalPanelComponent } from '../../shared/ui/modal-panel.component';
 import { ExtraccionService } from './extraccion.service';
 import {
   contarPalabras,
@@ -77,75 +74,13 @@ function abreviarId(id: string): string {
  */
 @Component({
   selector: 'app-extraccion-importar-modal',
-  imports: [IconoComponent],
+  imports: [IconoComponent, ModalPanelComponent],
   templateUrl: './extraccion-importar-modal.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
     :host {
       display: contents;
-    }
-
-    .modal-scrim {
-      position: fixed;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      background: var(--modal-velo, rgb(17 32 45 / 45%));
-    }
-
-    .modal {
-      display: flex;
-      flex-direction: column;
-      width: min(980px, 100%);
-      max-height: calc(100vh - 40px);
-      border-radius: 14px;
-      background: var(--paper, #fff);
-      color: var(--ink, #17283a);
-      box-shadow: 0 24px 60px rgb(16 28 40 / 28%);
-      overflow: hidden;
-    }
-
-    .modal-head {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 18px 20px 14px;
-      border-bottom: 1px solid var(--line, #e8edf1);
-    }
-
-    .modal-head h2 {
-      margin: 0 0 6px;
-      font-size: 16px;
-      font-weight: 700;
-    }
-
-    .modal-head p {
-      margin: 0;
-      color: var(--muted, #5d6d7c);
-      font-size: 12.5px;
-      line-height: 1.5;
-    }
-
-    .modal-body {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      padding: 16px 20px;
-      overflow-y: auto;
-    }
-
-    .modal-foot {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: flex-end;
-      align-items: center;
-      gap: 8px;
-      padding: 14px 20px;
-      border-top: 1px solid var(--line, #e8edf1);
-      background: var(--canvas, #f7f9fb);
+      --modal-panel-cuerpo-gap: 14px;
     }
 
     .extraccion-bloque {
@@ -492,14 +427,6 @@ function abreviarId(id: string): string {
     }
 
     @media (max-width: 760px) {
-      .modal-scrim {
-        padding: 10px;
-      }
-
-      .modal {
-        max-height: calc(100vh - 20px);
-      }
-
       .extraccion-filtros {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
@@ -516,8 +443,7 @@ export class ExtraccionImportarModalComponent implements OnInit {
 
   private readonly servicio = inject(ExtraccionService);
   private readonly avisos = inject(AvisosService);
-  private readonly destruccion = inject(DestroyRef);
-  private readonly dialogo = viewChild<ElementRef<HTMLElement>>('dialogo');
+  private readonly panel = viewChild(ModalPanelComponent);
 
   readonly cargandoOpciones = signal(false);
   readonly errorOpciones = signal<string | null>(null);
@@ -712,20 +638,6 @@ export class ExtraccionImportarModalComponent implements OnInit {
     () =>
       `Se muestran los últimos ${this.mensajes().length} mensajes; acote el rango para ver más.`,
   );
-
-  constructor() {
-    afterNextRender(() => this.dialogo()?.nativeElement.focus({ preventScroll: true }));
-
-    const alEscape = (evento: KeyboardEvent): void => {
-      if (evento.key !== 'Escape') return;
-      if (!esDialogoSuperior(this.dialogo()?.nativeElement)) return;
-      if (this.importando()) return;
-      evento.preventDefault();
-      this.cerrarConSalida();
-    };
-    document.addEventListener('keydown', alEscape);
-    this.destruccion.onDestroy(() => document.removeEventListener('keydown', alEscape));
-  }
 
   ngOnInit(): void {
     void this.cargarKeywords();
@@ -978,7 +890,7 @@ export class ExtraccionImportarModalComponent implements OnInit {
       );
       this.seleccionados.set(new Set());
       this.importando.set(false);
-      this.cerrarConSalida();
+      this.panel()?.cerrarConSalida();
     } catch (error) {
       const api = aErrorApi(error);
       this.errorImportar.set(api.message);
@@ -989,15 +901,6 @@ export class ExtraccionImportarModalComponent implements OnInit {
 
   irAConfig(): void {
     this.abrirConfig.emit();
-  }
-
-  cerrarConSalida(): void {
-    if (this.importando()) return;
-    salirModal(this.dialogo()?.nativeElement, () => this.cerrar.emit());
-  }
-
-  alFondo(evento: MouseEvent): void {
-    if (evento.target === evento.currentTarget) this.cerrarConSalida();
   }
 
   private limpiarMensajes(): void {

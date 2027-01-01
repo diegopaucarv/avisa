@@ -1,15 +1,10 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  DestroyRef,
-  ElementRef,
-  afterNextRender,
   computed,
-  inject,
   input,
   output,
   signal,
-  viewChild,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
@@ -17,7 +12,7 @@ import { formatearFecha } from '../../shared/formato-fecha';
 import type { Caso } from '../../dominio/modelos';
 import { IconoComponent } from '../../shared/ui/icono.component';
 import { EMOJI_SECCION } from '../../shared/ui/entidad-emojis';
-import { salirModal } from '../../shared/ui/modal-salida';
+import { ModalPanelComponent } from '../../shared/ui/modal-panel.component';
 
 /**
  * Vista previa del caso (item 101).
@@ -35,39 +30,12 @@ import { salirModal } from '../../shared/ui/modal-salida';
  */
 @Component({
   selector: 'app-caso-vista-previa',
-  imports: [RouterLink, IconoComponent],
+  imports: [RouterLink, IconoComponent, ModalPanelComponent],
   templateUrl: './caso-vista-previa.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
     :host {
       display: contents;
-    }
-
-    .previa-codigo {
-      margin: 0;
-      color: #8a98a5;
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-    }
-
-    .previa-sub {
-      margin: 4px 0 0;
-      color: #647487;
-      font-size: 12.5px;
-    }
-
-    .previa-cabecera {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: baseline;
-      gap: 2px 12px;
-    }
-
-    .previa-actualizacion {
-      color: var(--muted);
-      font-size: 12.5px;
     }
 
     .previa-resumen-titulo {
@@ -225,10 +193,6 @@ export class CasoVistaPreviaComponent {
   readonly puedeEditar = input(false);
   readonly cerrar = output<void>();
 
-  /** Cierra con la animación de salida y luego avisa al contenedor. */
-  cerrarConSalida(): void {
-    salirModal(this.panel()?.nativeElement, () => this.cerrar.emit());
-  }
   /** URL del tablero de Canva que el contenedor persiste con `PATCH`. */
   readonly guardarEnlace = output<string>();
 
@@ -241,29 +205,6 @@ export class CasoVistaPreviaComponent {
   readonly claseRiesgo = computed(() =>
     this.estaArchivado() ? 'status-badge' : 'status-badge risk-' + this.caso().riesgo.toLowerCase(),
   );
-
-  private readonly panel = viewChild<ElementRef<HTMLElement>>('panel');
-  private readonly destruccion = inject(DestroyRef);
-  private focoPrevio: HTMLElement | null = null;
-
-  constructor() {
-    afterNextRender(() => {
-      this.focoPrevio = document.activeElement as HTMLElement | null;
-      this.panel()?.nativeElement.focus({ preventScroll: true });
-    });
-
-    // Escape cierra la vista previa aunque el foco esté en un enlace interno.
-    const alEscape = (evento: KeyboardEvent): void => {
-      if (evento.key !== 'Escape') return;
-      evento.preventDefault();
-      this.cerrarConSalida();
-    };
-    document.addEventListener('keydown', alEscape);
-    this.destruccion.onDestroy(() => {
-      document.removeEventListener('keydown', alEscape);
-      this.focoPrevio?.focus?.();
-    });
-  }
 
   /** Fecha en formato compacto (`02NOV2025`). */
   fechaTexto(valor: string | null | undefined): string {
@@ -296,39 +237,4 @@ export class CasoVistaPreviaComponent {
     this.cancelarCanva();
   }
 
-  alTecla(evento: KeyboardEvent): void {
-    if (evento.key === 'Tab') this.atraparFoco(evento);
-  }
-
-  /** El clic fuera cierra; arrastrar dentro del contenido no. */
-  alFondo(evento: MouseEvent): void {
-    if (evento.target === evento.currentTarget) this.cerrarConSalida();
-  }
-
-  /** Mantiene el tabulador dentro del panel mientras está abierto. */
-  private atraparFoco(evento: KeyboardEvent): void {
-    const panel = this.panel()?.nativeElement;
-    if (!panel) return;
-
-    const enfocables = Array.from(
-      panel.querySelectorAll<HTMLElement>(
-        'a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])',
-      ),
-    ).filter((elemento) => elemento.offsetParent !== null);
-    if (enfocables.length === 0) return;
-
-    const primero = enfocables[0];
-    const ultimo = enfocables[enfocables.length - 1];
-    const activo = document.activeElement;
-
-    if (!evento.shiftKey && activo === ultimo) {
-      evento.preventDefault();
-      primero.focus();
-      return;
-    }
-    if (evento.shiftKey && activo === primero) {
-      evento.preventDefault();
-      ultimo.focus();
-    }
-  }
 }

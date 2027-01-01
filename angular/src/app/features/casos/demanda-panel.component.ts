@@ -2,9 +2,6 @@ import { HttpClient } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
   Component,
-  DestroyRef,
-  ElementRef,
-  afterNextRender,
   computed,
   effect,
   inject,
@@ -12,7 +9,6 @@ import {
   output,
   signal,
   untracked,
-  viewChild,
 } from '@angular/core';
 
 import { urlApi } from '../../core/config/entorno';
@@ -26,8 +22,7 @@ import {
   etiquetaActorSolicitante,
   type ActorSeleccion,
 } from '../../shared/ui/actor-multiple.component';
-import { IconoComponent } from '../../shared/ui/icono.component';
-import { salirModal } from '../../shared/ui/modal-salida';
+import { ModalPanelComponent } from '../../shared/ui/modal-panel.component';
 import { ESTADOS_DEMANDA } from './demanda-sin-caso.mapeo';
 
 /** Opción del catálogo de temáticas. El `id` es lo que viaja como `tematicaId`. */
@@ -155,35 +150,12 @@ type CampoBorrador = keyof BorradorDemanda;
  */
 @Component({
   selector: 'app-demanda-panel',
-  imports: [IconoComponent, ActorMultipleComponent],
+  imports: [ModalPanelComponent, ActorMultipleComponent],
   templateUrl: './demanda-panel.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
     :host {
       display: contents;
-    }
-
-    .demanda-panel-cabecera {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-      min-width: 0;
-    }
-
-    .demanda-panel-codigo {
-      margin: 0;
-      color: #8a98a5;
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.7px;
-      text-transform: uppercase;
-    }
-
-    .demanda-panel-sub {
-      margin: 4px 0 0;
-      color: #647487;
-      font-size: 13px;
-      line-height: 1.5;
     }
 
     .demanda-formulario {
@@ -250,11 +222,6 @@ export class DemandaPanelComponent {
   readonly errorGuardado = input<string | null>(null);
 
   readonly cerrar = output<void>();
-
-  /** Cierra con la animación de salida y luego avisa al contenedor. */
-  cerrarConSalida(): void {
-    salirModal(this.panel()?.nativeElement, () => this.cerrar.emit());
-  }
   readonly guardar = output<CuerpoDemanda>();
 
   readonly borrador = signal<BorradorDemanda>({
@@ -323,11 +290,9 @@ export class DemandaPanelComponent {
 
   private readonly http = inject(HttpClient);
   private readonly capacidades = inject(CapacidadesService);
-  private readonly panel = viewChild<ElementRef<HTMLElement>>('panel');
 
   /** `core.demandas_evidencias` exige `puede_eliminar` en la RLS. */
   readonly puedeEliminar = computed(() => this.capacidades.puedeEliminar());
-  private readonly destruccion = inject(DestroyRef);
 
   /* -------- Evidencias de la demanda (`core.demandas_evidencias`) -------- */
 
@@ -371,26 +336,7 @@ export class DemandaPanelComponent {
   readonly evidenciaPorQuitar = signal<string | null>(null);
   private demandaIdAnterior: string | null = null;
 
-  /** Elemento que tenía el foco al abrir, para devolvérselo al cerrar. */
-  private readonly focoPrevio =
-    typeof document === 'undefined' ? null : (document.activeElement as HTMLElement | null);
-
   constructor() {
-    afterNextRender(() => this.panel()?.nativeElement.focus({ preventScroll: true }));
-
-    // El panel se cierra con Escape, con el clic fuera o con la ✕: ya no hay
-    // guarda por cambios escritos.
-    const alEscape = (evento: KeyboardEvent): void => {
-      if (evento.key !== 'Escape') return;
-      evento.preventDefault();
-      this.cerrarConSalida();
-    };
-    document.addEventListener('keydown', alEscape);
-    this.destruccion.onDestroy(() => {
-      document.removeEventListener('keydown', alEscape);
-      this.focoPrevio?.focus?.();
-    });
-
     // El borrador se precarga con la demanda abierta (vacío en el alta) y se
     // reinicia si el contenedor cambia de demanda. La ficha heredada puede
     // traer el texto en `problema` (3P del legado): se toma como semilla.
@@ -687,41 +633,4 @@ export class DemandaPanelComponent {
       });
   }
 
-  alTecla(evento: KeyboardEvent): void {
-    if (evento.key === 'Tab') this.atraparFoco(evento);
-  }
-
-  /** El clic fuera cierra; arrastrar dentro del contenido no. */
-  alFondo(evento: MouseEvent): void {
-    if (evento.target === evento.currentTarget) this.cerrarConSalida();
-  }
-
-  /** El panel es modal: Tab y Shift+Tab ciclan dentro de él. */
-  private atraparFoco(evento: KeyboardEvent): void {
-    const panel = this.panel()?.nativeElement;
-    if (!panel) return;
-
-    const enfocables = Array.from(
-      panel.querySelectorAll<HTMLElement>(
-        'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])',
-      ),
-    );
-
-    const primero = enfocables[0];
-    const ultimo = enfocables[enfocables.length - 1];
-    if (!primero || !ultimo) return;
-
-    const activo = document.activeElement;
-
-    if (!evento.shiftKey && activo === ultimo) {
-      evento.preventDefault();
-      primero.focus();
-      return;
-    }
-
-    if (evento.shiftKey && (activo === primero || !panel.contains(activo))) {
-      evento.preventDefault();
-      ultimo.focus();
-    }
-  }
 }

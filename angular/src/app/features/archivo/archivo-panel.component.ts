@@ -1,20 +1,8 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  DestroyRef,
-  ElementRef,
-  afterNextRender,
-  computed,
-  inject,
-  input,
-  output,
-  viewChild,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 
 import { formatearFechaHora } from '../../shared/formato-fecha';
 import { BotonAccionComponent } from '../../shared/ui/boton-accion.component';
-import { IconoComponent } from '../../shared/ui/icono.component';
-import { salirModal } from '../../shared/ui/modal-salida';
+import { ModalPanelComponent } from '../../shared/ui/modal-panel.component';
 import type { FilaArchivo } from './archivo.tipos';
 
 /**
@@ -30,40 +18,12 @@ import type { FilaArchivo } from './archivo.tipos';
  */
 @Component({
   selector: 'app-archivo-panel',
-  imports: [IconoComponent, BotonAccionComponent],
+  imports: [BotonAccionComponent, ModalPanelComponent],
   templateUrl: './archivo-panel.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
     :host {
       display: contents;
-    }
-
-    /* El drawer global mide 600 px; la ficha de una fila anulada es más breve. */
-    .drawer {
-      width: min(540px, 100%);
-    }
-
-    .panel-cabecera {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-      min-width: 0;
-    }
-
-    .panel-cabecera-acciones {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      margin-left: auto;
-    }
-
-    .panel-codigo {
-      margin: 0;
-      color: #8a98a5;
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.7px;
-      text-transform: uppercase;
     }
 
     .panel-badges {
@@ -95,18 +55,18 @@ import type { FilaArchivo } from './archivo.tipos';
       line-height: 1.55;
     }
 
-    .drawer-body .detail-section {
+    .detail-section {
       padding: 14px 0;
       border-top: 1px solid #eef2f6;
     }
 
-    .drawer-body .detail-section:first-of-type {
+    .detail-section:first-of-type {
       padding-top: 0;
       border-top: 0;
     }
 
     /* Los títulos de subsección del panel modal van en mayúsculas. */
-    .drawer-body .detail-section h3 {
+    .detail-section h3 {
       text-transform: uppercase;
     }
 
@@ -162,8 +122,6 @@ import type { FilaArchivo } from './archivo.tipos';
   `,
 })
 export class ArchivoPanelComponent {
-  private readonly destruccion = inject(DestroyRef);
-
   readonly fila = input.required<FilaArchivo>();
   /** Etiqueta singular de la entidad («Caso», «Alerta», …). */
   readonly entidad = input.required<string>();
@@ -187,73 +145,7 @@ export class ArchivoPanelComponent {
 
   readonly lote = computed(() => this.fila().anulacionId || '—');
 
-  private readonly panel = viewChild<ElementRef<HTMLElement>>('panel');
-
-  /** Elemento que tenía el foco al abrir, para devolvérselo al cerrar. */
-  private readonly focoPrevio =
-    typeof document === 'undefined' ? null : (document.activeElement as HTMLElement | null);
-
-  constructor() {
-    afterNextRender(() => this.panel()?.nativeElement.focus({ preventScroll: true }));
-
-    if (typeof document !== 'undefined') {
-      // Escape cierra el panel aunque el foco se haya ido a un bloque de texto.
-      const alEscape = (evento: KeyboardEvent): void => {
-        if (evento.key !== 'Escape') return;
-        evento.preventDefault();
-        this.cerrarConSalida();
-      };
-      document.addEventListener('keydown', alEscape);
-      this.destruccion.onDestroy(() => {
-        document.removeEventListener('keydown', alEscape);
-        this.focoPrevio?.focus?.();
-      });
-    }
-  }
-
   formatearFechaHora(valor: string | null | undefined): string {
     return formatearFechaHora(valor);
-  }
-
-  alFondo(evento: MouseEvent): void {
-    if (evento.target === evento.currentTarget) this.cerrarConSalida();
-  }
-
-  /** Cierra con la animación de salida y luego avisa al contenedor. */
-  cerrarConSalida(): void {
-    salirModal(this.panel()?.nativeElement, () => this.cerrado.emit());
-  }
-
-  alTecla(evento: KeyboardEvent): void {
-    if (evento.key === 'Tab') this.atraparFoco(evento);
-  }
-
-  /** El panel es modal: Tab y Shift+Tab ciclan dentro de él. */
-  private atraparFoco(evento: KeyboardEvent): void {
-    const panel = this.panel()?.nativeElement;
-    if (!panel) return;
-
-    const enfocables = Array.from(
-      panel.querySelectorAll<HTMLElement>(
-        'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])',
-      ),
-    );
-
-    const primero = enfocables[0];
-    const ultimo = enfocables[enfocables.length - 1];
-    if (!primero || !ultimo) return;
-
-    const activo = document.activeElement;
-
-    if (!evento.shiftKey && activo === ultimo) {
-      evento.preventDefault();
-      primero.focus();
-      return;
-    }
-
-    if (evento.shiftKey && (activo === primero || !panel.contains(activo))) {
-      evento.preventDefault();
-      ultimo.focus();
-    }
   }
 }

@@ -1,52 +1,31 @@
-<div class="drawer-scrim" (click)="alFondo($event)">
-  <aside
-    #panel
-    class="drawer producto-drawer"
-    tabindex="-1"
-    role="dialog"
-    aria-modal="true"
-    aria-label="Ficha del producto del diálogo"
+<app-modal-panel
+  [codigo]="producto() ? (producto()?.codigo || 'Sin código') : 'Producto del diálogo'"
+  [titulo]="producto() ? (producto()?.titulo || 'Sin título') : 'Ficha del producto'"
+  etiquetaCerrar="Cerrar la ficha del producto"
+  [bloqueado]="guardando()"
+  [cerrarAlFondo]="accionPendiente() === null"
+  (cerrar)="cerrar.emit()"
+>
+  <button
+    modal-acciones
+    type="button"
+    class="icon-button"
+    aria-label="Editar el producto"
+    (click)="editar.emit()"
   >
-    <header class="drawer-head">
-      @if (producto(); as p) {
-        <div class="producto-cabecera">
-          <p class="producto-codigo">{{ p.codigo || 'Sin código' }}</p>
-          <h2 class="producto-titulo">{{ p.titulo || 'Sin título' }}</h2>
-          <div class="producto-insignias">
-            <span class="producto-tipo">{{ p.tipoNombre || p.tipo || 'Sin tipo' }}</span>
-            <span aria-hidden="true">·</span>
-            <span>{{ formatearFecha(p.fecha) }}</span>
-            @if (p.casoCode) {
-              <span aria-hidden="true">·</span>
-              <span>{{ p.casoCode }}</span>
-            }
-          </div>
-        </div>
-      } @else {
-        <div class="producto-cabecera">
-          <p class="producto-codigo">Producto del diálogo</p>
-          <h2 class="producto-titulo">Ficha del producto</h2>
-        </div>
+    <app-icono nombre="lapiz" [tamano]="18" />
+  </button>
+  @if (producto(); as p) {
+    <div class="producto-insignias" modal-cabecera>
+      <span class="producto-tipo">{{ p.tipoNombre || p.tipo || 'Sin tipo' }}</span>
+      <span aria-hidden="true">·</span>
+      <span>{{ formatearFecha(p.fecha) }}</span>
+      @if (p.casoCode) {
+        <span aria-hidden="true">·</span>
+        <span>{{ p.casoCode }}</span>
       }
-      <button
-        type="button"
-        class="icon-button"
-        aria-label="Editar el producto"
-        (click)="editar.emit()"
-      >
-        <app-icono nombre="lapiz" [tamano]="18" />
-      </button>
-      <button
-        type="button"
-        class="icon-button"
-        aria-label="Cerrar la ficha del producto"
-        (click)="cerrarConSalida()"
-      >
-        <app-icono nombre="cerrar" [tamano]="18" />
-      </button>
-    </header>
-
-    <div class="drawer-body">
+    </div>
+  }
       @if (cargando()) {
         <p class="form-hint" role="status">Cargando el producto…</p>
       }
@@ -157,13 +136,19 @@
           <p class="producto-texto">
             Genere un borrador de este tipo de producto con IA a partir de una transcripción.
           </p>
-          <a
-            class="button-secondary"
-            routerLink="/productos/redaccion"
-            [queryParams]="{ tipo: p.tipo || 'acta' }"
-          >
-            Redactar con IA
-          </a>
+          @if (p.tipo === 'reporte_rapido') {
+            <a class="button-secondary" routerLink="/productos/reporte-rapido">
+              Abrir reporte rápido
+            </a>
+          } @else {
+            <a
+              class="button-secondary"
+              routerLink="/productos/redaccion"
+              [queryParams]="{ tipo: p.tipo || 'acta' }"
+            >
+              Redactar con IA
+            </a>
+          }
         </section>
 
         <section class="producto-seccion" aria-labelledby="producto-contenido">
@@ -201,38 +186,36 @@
           </dl>
         </section>
       }
-    </div>
-
-    <footer class="drawer-foot">
-      @if (accionPendiente(); as pendiente) {
-        <button
-          type="button"
-          class="button-secondary"
-          [disabled]="guardando()"
-          (click)="cancelarAccion()"
-        >
-          Cancelar
-        </button>
-        <button
-          type="button"
-          class="button-primary"
-          [disabled]="guardando()"
-          (click)="confirmarAccion()"
-        >
-          {{ guardando() ? 'Guardando…' : 'Confirmar' }}
-        </button>
-      } @else {
-        @for (accion of acciones(); track accion.paso) {
-          <button
-            type="button"
-            [class]="esAvance(accion) ? 'button-primary' : 'button-secondary'"
-            [disabled]="guardando()"
-            (click)="pedirAccion(accion)"
-          >
-            {{ accion.etiqueta }}
-          </button>
-        }
-      }
-    </footer>
-  </aside>
-</div>
+  @if (accionPendiente(); as pendiente) {
+    <ng-container ngProjectAs="[modal-pie]">
+      <button
+        type="button"
+        class="button-secondary"
+        [disabled]="guardando()"
+        (click)="cancelarAccion()"
+      >
+        Cancelar
+      </button>
+      <button
+        type="button"
+        class="button-primary"
+        [disabled]="guardando()"
+        (click)="confirmarAccion()"
+      >
+        {{ guardando() ? 'Guardando…' : 'Confirmar' }}
+      </button>
+    </ng-container>
+  } @else {
+    @for (accion of acciones(); track accion.paso) {
+      <button
+        modal-pie
+        type="button"
+        [class]="esAvance(accion) ? 'button-primary' : 'button-secondary'"
+        [disabled]="guardando()"
+        (click)="pedirAccion(accion)"
+      >
+        {{ accion.etiqueta }}
+      </button>
+    }
+  }
+</app-modal-panel>

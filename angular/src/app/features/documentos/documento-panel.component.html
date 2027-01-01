@@ -1,30 +1,13 @@
-<div class="drawer-scrim" (click)="alFondo($event)" (keydown)="alTecla($event)">
-  <aside
-    #panel
-    class="drawer"
-    tabindex="-1"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="documento-panel-titulo"
-  >
-    @if (modoAlta()) {
-      <header class="drawer-head">
-        <div class="panel-cabecera">
-          <h2 id="documento-panel-titulo">Registrar documento</h2>
-        </div>
-
-        <button
-          type="button"
-          class="icon-button"
-          aria-label="Cerrar el panel del documento"
-          (click)="cerrarConSalida()"
-        >
-          <app-icono nombre="cerrar" [tamano]="18" />
-        </button>
-      </header>
-
-      <div class="drawer-body panel-cuerpo">
-        <div class="panel-vinculos">
+<app-modal-panel
+  #panel
+  [codigo]="modoAlta() ? null : (cabecera()?.codigo || 'Sin código')"
+  [titulo]="modoAlta() ? 'Registrar documento' : (cabecera()?.titulo || 'Documento sin título')"
+  etiquetaCerrar="Cerrar el panel del documento"
+  [bloqueado]="guardando() || guardandoEstado() || guardandoActor() || subiendoArchivo()"
+  (cerrar)="cerrado.emit()"
+>
+  @if (modoAlta()) {
+    <div class="panel-vinculos">
           <app-seccion-vinculos
             titulo="Vínculos"
             [vinculos]="vinculos()"
@@ -163,74 +146,14 @@
               type="button"
               class="button-secondary"
               [disabled]="guardando()"
-              (click)="cerrarConSalida()"
+              (click)="panel.cerrarConSalida()"
             >
               Cancelar
             </button>
           </div>
         </form>
-      </div>
     } @else if (cabecera(); as d) {
-      <header class="drawer-head">
-        <div class="panel-cabecera">
-          <p class="panel-codigo">{{ d.codigo || 'Sin código' }}</p>
-          <h2 id="documento-panel-titulo">{{ d.titulo || 'Documento sin título' }}</h2>
-          <div class="panel-badges">
-            @if (d.tipoNombre || d.tipo) {
-              <span class="status-badge panel-tipo">{{ d.tipoNombre || d.tipo }}</span>
-            }
-            @if (d.anexoNumero !== null) {
-              <span class="status-badge panel-anexo">{{ etiquetaAnexo(d.anexoNumero) }}</span>
-            }
-            <span [class]="'status-badge ' + claseEstado(d.estadoUi)">
-              <span class="status-dot"></span>
-              {{ d.estadoUi }}
-            </span>
-            @if (d.validado) {
-              <span class="status-badge panel-validado">
-                <app-icono nombre="check" [tamano]="11" />
-                Validado
-              </span>
-            }
-          </div>
-        </div>
-
-        <div class="panel-cabecera-acciones">
-          @if (!editando()) {
-            @if (puedeModificar()) {
-              <app-boton-accion
-                icono="lapiz"
-                etiqueta="Modificar"
-                [ariaLabel]="'Modificar el documento ' + d.codigo"
-                [titulo]="'Modificar el documento ' + d.codigo"
-                (accion)="iniciarEdicion()"
-              />
-            }
-            @if (puedeAnular()) {
-              <app-boton-accion
-                icono="papelera"
-                etiqueta="Anular"
-                tono="peligro"
-                [ariaLabel]="'Anular el documento ' + d.codigo"
-                [titulo]="'Anular el documento ' + d.codigo"
-                (accion)="anular.emit()"
-              />
-            }
-
-          }
-          <button
-            type="button"
-            class="icon-button"
-            aria-label="Cerrar el panel del documento"
-            (click)="cerrarConSalida()"
-          >
-            <app-icono nombre="cerrar" [tamano]="18" />
-          </button>
-        </div>
-      </header>
-
-      <div class="drawer-body panel-cuerpo">
-        <div class="panel-vinculos">
+      <div class="panel-vinculos">
           <app-seccion-vinculos
             titulo="Vínculos"
             [vinculos]="vinculos()"
@@ -1044,8 +967,51 @@
             </ol>
           </section>
         }
-      </div>
     }
-  </aside>
-</div>
+  @if (!modoAlta() && cabecera(); as d) {
+    @if (!editando() && puedeModificar()) {
+      <app-boton-accion
+        modal-acciones
+        icono="lapiz"
+        etiqueta="Modificar"
+        [ariaLabel]="'Modificar el documento ' + d.codigo"
+        [titulo]="'Modificar el documento ' + d.codigo"
+        (accion)="iniciarEdicion()"
+      />
+    }
+  }
+  @if (!modoAlta() && cabecera(); as d) {
+    @if (!editando() && puedeAnular()) {
+      <app-boton-accion
+        modal-acciones
+        icono="papelera"
+        etiqueta="Anular"
+        tono="peligro"
+        [ariaLabel]="'Anular el documento ' + d.codigo"
+        [titulo]="'Anular el documento ' + d.codigo"
+        (accion)="anular.emit()"
+      />
+    }
+  }
+  @if (!modoAlta() && cabecera(); as d) {
+    <div class="panel-badges" modal-cabecera>
+      @if (d.tipoNombre || d.tipo) {
+        <span class="status-badge panel-tipo">{{ d.tipoNombre || d.tipo }}</span>
+      }
+      @if (d.anexoNumero !== null) {
+        <span class="status-badge panel-anexo">{{ etiquetaAnexo(d.anexoNumero) }}</span>
+      }
+      <span [class]="'status-badge ' + claseEstado(d.estadoUi)">
+        <span class="status-dot"></span>
+        {{ d.estadoUi }}
+      </span>
+      @if (d.validado) {
+        <span class="status-badge panel-validado">
+          <app-icono nombre="check" [tamano]="11" />
+          Validado
+        </span>
+      }
+    </div>
+  }
+</app-modal-panel>
 

@@ -489,31 +489,15 @@
   </article>
 </section>
 } @if (codigoDetalle()) {
-<div class="drawer-scrim no-print" (click)="alFondo($event)">
-  <aside
-    class="drawer"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="detalle-titulo"
-    (click)="$event.stopPropagation()"
-  >
-    <header class="drawer-head">
-      <div>
-        <p class="detalle-codigo">{{ detalleValor()?.codigoCaso ?? codigoDetalle() }}</p>
-        <h2 id="detalle-titulo">{{ detalleValor()?.nombreCaso ?? 'Detalle del caso' }}</h2>
-      </div>
-      <button
-        type="button"
-        class="icon-button"
-        aria-label="Cerrar el detalle"
-        (click)="cerrarDetalle()"
-      >
-        <app-icono nombre="cerrar" [tamano]="18" />
-      </button>
-    </header>
-
-    <div class="drawer-body">
-      @if (detalleCargando()) {
+<app-modal-panel
+  class="no-print"
+  variante="drawer"
+  [titulo]="detalleValor()?.nombreCaso ?? 'Detalle del caso'"
+  [codigo]="detalleValor()?.codigoCaso ?? codigoDetalle()"
+  etiquetaCerrar="Cerrar el detalle"
+  (cerrar)="cerrarDetalle()"
+>
+  @if (detalleCargando()) {
       <p class="form-hint" role="status">Cargando ficha…</p>
       } @else if (detalleError(); as error) {
       <p class="form-error" role="alert">{{ error.message }}</p>
@@ -573,7 +557,5 @@
         Abrir ficha completa del caso
       </a>
       }
-    </div>
-  </aside>
-</div>
+</app-modal-panel>
 }

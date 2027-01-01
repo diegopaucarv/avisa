@@ -183,32 +183,17 @@
 </section>
 
 @if (demandaElegida(); as demandaActual) {
-<div class="drawer-scrim" #vinculoScrim (click)="alFondo($event)">
-  <aside
-    class="drawer drawer-narrow"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="titulo-vincular"
-    (click)="$event.stopPropagation()"
-  >
-    <header class="drawer-head">
-      <div>
-        <p class="micro-label">Demanda sin caso</p>
-        <h2 id="titulo-vincular">Vincular a un caso</h2>
-        <p>{{ demandaActual.descripcion || 'Sin descripción registrada' }}</p>
-      </div>
-      <button
-        type="button"
-        class="icon-button"
-        aria-label="Cerrar el panel de vinculación"
-        (click)="cerrarVinculo()"
-      >
-        <app-icono nombre="cerrar" [tamano]="18" />
-      </button>
-    </header>
-
-    <div class="drawer-body">
-      <label class="search-field">
+<app-modal-panel
+  #panel
+  variante="drawer"
+  titulo="Vincular a un caso"
+  codigo="Demanda sin caso"
+  [subtitulo]="demandaActual.descripcion || 'Sin descripción registrada'"
+  etiquetaCerrar="Cerrar el panel de vinculación"
+  [bloqueado]="guardando()"
+  (cerrar)="cerrarVinculo()"
+>
+  <label class="search-field">
         <app-icono nombre="buscar" [tamano]="14" />
         <input
           type="search"
@@ -259,11 +244,14 @@
         (tamanoCambia)="cambiarTamanoCasos($event)"
       />
       } }
-    </div>
 
-    <footer class="drawer-foot">
-      <button type="button" class="button-secondary" (click)="cerrarVinculo()">Cancelar</button>
-    </footer>
-  </aside>
-</div>
+  <button
+    modal-pie
+    type="button"
+    class="button-secondary"
+    (click)="panel.cerrarConSalida()"
+  >
+    Cancelar
+  </button>
+</app-modal-panel>
 }

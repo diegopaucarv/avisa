@@ -45,10 +45,6 @@ import {
 } from '../../shared/ui/orden-listado.component';
 import { crearOrdenServidorUrl } from '../../shared/ui/orden-tabla';
 import { ModalPanelComponent } from '../../shared/ui/modal-panel.component';
-import {
-  FuenteBuscadorComponent,
-  type FuenteBuscadorOpcion,
-} from '../../shared/ui/fuente-buscador.component';
 import { ExtractoresService } from '../extraccion/extractores.service';
 import type { FuenteAutorizada } from '../extraccion/extractores.tipos';
 import { resolverLista, usarPreferenciasLista } from '../../shared/ui/preferencias-lista';
@@ -164,7 +160,6 @@ function esBolsaOtros(opcion: OpcionCatalogo): boolean {
     TablaComponent,
     CeldaTablaDirectiva,
     ModalPanelComponent,
-    FuenteBuscadorComponent,
   ],
   templateUrl: './documentos.page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -212,9 +207,6 @@ function esBolsaOtros(opcion: OpcionCatalogo): boolean {
       font-size: 13.5px;
     }
 
-    .fuentes-buscador {
-      max-width: 520px;
-    }
 
     .fuente-form {
       display: flex;
@@ -426,7 +418,6 @@ export class DocumentosPage {
   readonly tiposFuente = ['rss', 'whatsapp', 'correo', 'repositorio', 'manual'];
   readonly estadosFuente = ['activa', 'suspendida'];
   readonly puedeGestionarFuentes = this.capacidades.esAdmin;
-  readonly fuenteBuscadorSeleccionada = signal<FuenteAutorizada | null>(null);
 
   readonly fuentesFiltradas = computed<readonly FuenteAutorizada[]>(() => {
     const q = this.busquedaFuente().trim().toLowerCase();
@@ -790,6 +781,9 @@ export class DocumentosPage {
   /** Alta abierta en el panel; sin documento, el panel entra en modo alta. */
   readonly altaAbierta = signal(false);
   readonly tituloInicial = signal('');
+  /** Modo «buscar o crear»: el buscador queda enfocado y listo para escribir. */
+  readonly modoCrear = signal(false);
+  readonly buscarInput = viewChild<ElementRef<HTMLInputElement>>('buscarDocumento');
   readonly borradorDocumento = computed(() =>
     this.tituloInicial() ? { titulo: this.tituloInicial() } : null,
   );
@@ -935,7 +929,7 @@ export class DocumentosPage {
     });
     effect(() => {
       if (this.registroSolicitado() !== 'documento') return;
-      this.abrirAlta(this.tituloSolicitado()?.trim() ?? '');
+      this.activarBuscarOCrear();
       void this.router.navigate([], {
         relativeTo: this.ruta,
         queryParams: { registrar: null, titulo: null },
@@ -1017,21 +1011,6 @@ export class DocumentosPage {
     this.busquedaFuente.set('');
     this.tipoFuente.set('');
     this.estadoFuente.set('');
-    this.fuenteBuscadorSeleccionada.set(null);
-    this.paginaFuentes.set(1);
-  }
-
-  alElegirFuenteBuscador(opcion: FuenteBuscadorOpcion): void {
-    this.busquedaFuente.set(opcion.origen);
-    this.fuenteBuscadorSeleccionada.set(
-      this.fuentes().find((fuente) => fuente.id === opcion.id) ?? null,
-    );
-    this.paginaFuentes.set(1);
-  }
-
-  alQuitarFuenteBuscador(): void {
-    this.fuenteBuscadorSeleccionada.set(null);
-    this.busquedaFuente.set('');
     this.paginaFuentes.set(1);
   }
 
@@ -1179,6 +1158,35 @@ export class DocumentosPage {
     this.cerrarAlta();
     this.respaldo.set(documento);
     this.seleccionadaId.set(documento.id);
+  }
+
+  /** Botón «Nuevo documento»: lleva arriba y enfoca el buscador en modo crear. */
+  activarBuscarOCrear(): void {
+    if (!this.puedeRegistrar()) return;
+    this.modoCrear.set(true);
+    this.tituloInicial.set('');
+    void this.actualizar({ q: '', pagina: 1 });
+    setTimeout(() => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      this.buscarInput()?.nativeElement.focus();
+    }, 0);
+  }
+
+  /** Enter en el buscador: abre la coincidencia exacta o crea con el texto. */
+  alEnterBuscar(evento: Event): void {
+    const texto = (evento.target as HTMLInputElement).value.trim();
+    if (!texto) return;
+    const norm = texto.toLowerCase();
+    const exacto = this.documentos().find(
+      (documento) =>
+        (documento.codigo ?? '').toLowerCase() === norm ||
+        (documento.titulo ?? '').toLowerCase() === norm,
+    );
+    if (exacto) {
+      this.abrir(exacto);
+      return;
+    }
+    this.abrirAlta(texto);
   }
 
   abrirAlta(titulo = ''): void {

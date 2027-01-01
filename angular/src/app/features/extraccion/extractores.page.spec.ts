@@ -26,6 +26,7 @@ const PALABRAS_CLAVE = {
   actas: ['acta'],
   listas_asistencia: ['lista de asistencia'],
   normativas: ['decreto'],
+  reportes_rapidos: ['reporte rápido', 'para revisión'],
 };
 
 const EMOJIS = {
@@ -35,6 +36,7 @@ const EMOJIS = {
   actas: [],
   listas_asistencia: [],
   normativas: [],
+  reportes_rapidos: ['🔔'],
 };
 
 const CATEGORIAS = {
@@ -67,6 +69,11 @@ const CATEGORIAS = {
     nombre: 'Normativas',
     tablaDestino: 'core.documentos',
     traduccion: { titulo: 'titulo' },
+  },
+  reportes_rapidos: {
+    nombre: 'Reportes rápidos',
+    tablaDestino: 'core.documentos',
+    traduccion: { titulo: 'titulo', fecha: 'fecha', resumen: 'resumen' },
   },
 };
 
@@ -392,7 +399,7 @@ describe('ExtractoresPage', () => {
     const etiquetas = Array.from(host.querySelectorAll('.extractor-tipo')).map(
       (label) => label.textContent?.trim(),
     );
-    expect(etiquetas).toEqual(['Alertas tempranas', 'Climas sociales']);
+    expect(etiquetas).toEqual(['Alertas tempranas', 'Climas sociales', 'Reportes rápidos']);
 
     const marcados = Array.from(
       host.querySelectorAll<HTMLInputElement>('.extractor-tipo input'),
@@ -711,7 +718,7 @@ describe('ExtractoresPage', () => {
 
     expect(host.textContent).toContain('No configurado');
     expect(host.textContent).toContain('El acceso a WhatsApp no está configurado.');
-    expect(host.querySelector('a[href="/entrada/extraccion"]')).not.toBeNull();
+    expect(host.querySelector('a[href="/entrada/extraccion"]')).toBeNull();
 
     const extraer = textoBoton(host, 'Extraer ahora');
     expect(extraer?.disabled).toBe(true);

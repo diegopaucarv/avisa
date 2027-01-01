@@ -4,7 +4,6 @@ import {
   Component,
   DestroyRef,
   ElementRef,
-  afterNextRender,
   computed,
   effect,
   inject,
@@ -47,7 +46,7 @@ import {
   MensajePanelComponent,
   type DestinatarioMensaje,
 } from '../../shared/ui/mensaje-panel.component';
-import { esDialogoSuperior, salirModal } from '../../shared/ui/modal-salida';
+import { ModalPanelComponent } from '../../shared/ui/modal-panel.component';
 import {
   ActorPanelAltaComponent,
   type NaturalezaAlta,
@@ -62,10 +61,11 @@ import type { ActorDirectorio } from '../directorio/directorio.mapeo';
 import type { LocalDirectorio } from '../directorio/local.mapeo';
 import {
   mejorMatch,
+  normalizarTexto,
   similitudNombre,
   type EstadoMatchNombre,
   type MatchNombre,
-} from '../directorio/match-nombre';
+} from '../../core/actores/match-nombre';
 import {
   type ActorOpcion,
   type AsistentePropuesto,
@@ -228,15 +228,6 @@ const MIN_BUSQUEDA = 2;
 const TAMANO_BUSQUEDA = 8;
 /** Tope de propuestas que se contrastan con el directorio al extraer. */
 const MAX_VERIFICACION = 30;
-
-function normalizarTexto(valor: string): string {
-  return valor
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .trim()
-    .toLowerCase()
-    .replace(/\s+/g, ' ');
-}
 
 function formatearTamano(bytes: number): string {
   if (!Number.isFinite(bytes) || bytes <= 0) return '0 KB';
@@ -509,6 +500,7 @@ function aExtraccionExt(bruto: unknown): ExtraccionExt {
     ProgramarReunionComponent,
     SeccionVinculosComponent,
     BuscadorEntidadComponent,
+    ModalPanelComponent,
   ],
   templateUrl: './reunion-modal.component.html',
   styleUrl: './reunion-modal.component.css',
@@ -524,9 +516,6 @@ function aExtraccionExt(bruto: unknown): ExtraccionExt {
     }
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: {
-    '(document:keydown.escape)': 'alEscape()',
-  },
 })
 export class ReunionModalComponent {
   private readonly http = inject(HttpClient);
@@ -555,7 +544,6 @@ export class ReunionModalComponent {
   readonly cerrado = output<void>();
   readonly actualizado = output<void>();
 
-  private readonly panel = viewChild<ElementRef<HTMLElement>>('panel');
   private readonly archivoInput = viewChild<ElementRef<HTMLInputElement>>('archivoInput');
 
   readonly reunionActual = signal<ReunionDetalle | null>(null);
@@ -801,8 +789,6 @@ export class ReunionModalComponent {
 
 
   constructor() {
-    afterNextRender(() => this.panel()?.nativeElement.focus({ preventScroll: true }));
-
     effect(() => {
       const resumen = this.reunion();
       const id = this.reunionId() ?? resumen?.id ?? null;
@@ -2404,24 +2390,6 @@ export class ReunionModalComponent {
       extraccion: this.extraccion(),
       programacion: this.programacion(),
     });
-  }
-
-  /* ----------------------------- Ventana ----------------------------- */
-
-  alFondo(evento: MouseEvent): void {
-    if (evento.target !== evento.currentTarget) return;
-    if (this.mostrandoAltaActor() || this.mostrandoProgramar() || this.mensajeAbierto()) return;
-    this.cerrar();
-  }
-
-  alEscape(): void {
-    if (this.mostrandoAltaActor() || this.mostrandoProgramar() || this.mensajeAbierto()) return;
-    if (!esDialogoSuperior(this.panel()?.nativeElement)) return;
-    this.cerrar();
-  }
-
-  cerrar(): void {
-    salirModal(this.panel()?.nativeElement, () => this.cerrado.emit());
   }
 
 }

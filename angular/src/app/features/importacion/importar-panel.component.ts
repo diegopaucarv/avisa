@@ -1,16 +1,7 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  DestroyRef,
-  ElementRef,
-  computed,
-  inject,
-  viewChild,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 
-import { IconoComponent } from '../../shared/ui/icono.component';
 import { AyudaColumnaComponent } from '../../shared/ui/ayuda-columna.component';
-import { salirModal } from '../../shared/ui/modal-salida';
+import { ModalPanelComponent } from '../../shared/ui/modal-panel.component';
 import { ImportacionService } from './importacion.service';
 import { TIPOS_IMPORTACION, tiposPorGrupo } from './importacion.tipos';
 
@@ -30,7 +21,7 @@ const LIMITE_VISIBLE = 40;
  */
 @Component({
   selector: 'app-importar-panel',
-  imports: [IconoComponent, AyudaColumnaComponent],
+  imports: [AyudaColumnaComponent, ModalPanelComponent],
   templateUrl: './importar-panel.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
@@ -186,20 +177,6 @@ const LIMITE_VISIBLE = 40;
 export class ImportarPanelComponent {
   readonly importacion = inject(ImportacionService);
 
-  private readonly panel = viewChild<ElementRef<HTMLElement>>('panel');
-  private readonly destruccion = inject(DestroyRef);
-
-  constructor() {
-    // Escape cierra el asistente aunque el foco esté en un campo del paso actual.
-    const alEscape = (evento: KeyboardEvent): void => {
-      if (evento.key !== 'Escape') return;
-      evento.preventDefault();
-      this.cerrar();
-    };
-    document.addEventListener('keydown', alEscape);
-    this.destruccion.onDestroy(() => document.removeEventListener('keydown', alEscape));
-  }
-
   readonly grupos = tiposPorGrupo();
   readonly tipos = TIPOS_IMPORTACION;
   readonly limiteVisible = LIMITE_VISIBLE;
@@ -264,13 +241,6 @@ export class ImportarPanelComponent {
   }
 
   cerrar(): void {
-    // El estado vive en el servicio; se espera la salida para que la animación
-    // se vea antes de que el shell desmonte el panel.
-    salirModal(this.panel()?.nativeElement, () => this.importacion.cerrar());
-  }
-
-  /** El clic fuera cierra; arrastrar dentro del contenido no. */
-  alFondo(evento: MouseEvent): void {
-    if (evento.target === evento.currentTarget) this.cerrar();
+    this.importacion.cerrar();
   }
 }

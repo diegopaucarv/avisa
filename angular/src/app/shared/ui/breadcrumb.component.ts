@@ -45,7 +45,6 @@ const ETIQUETAS: Record<string, string> = {
   notificaciones: 'Notificaciones',
   administracion: 'Administración',
   etl: 'Configuración ETL',
-  procesar: 'Procesar documentos',
   'gobierno-sugerencias': 'Archivo de sugerencias',
   preferencias: 'Preferencias',
   ayuda: 'Ayuda',

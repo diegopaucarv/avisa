@@ -17,8 +17,8 @@ import { esDialogoSuperior, salirModal } from './modal-salida';
 /** `drawer` se pega al borde derecho; `centrado` es un diálogo con velo. */
 export type VarianteModal = 'drawer' | 'centrado';
 
-/** Ancho del diálogo centrado. El drawer conserva su ancho lateral. */
-export type TamanoModal = 'normal' | 'compacto';
+/** Ancho del diálogo o drawer. `ancho` sirve para fichas con muchas secciones. */
+export type TamanoModal = 'normal' | 'compacto' | 'ancho';
 
 let siguienteId = 0;
 
@@ -98,6 +98,14 @@ let siguienteId = 0;
 
     .modal--compacto {
       width: min(560px, 100%);
+    }
+
+    .modal--ancho {
+      width: min(900px, 100%);
+    }
+
+    .drawer--ancho {
+      width: min(760px, 100%);
     }
 
     .modal-panel-cabecera {
@@ -229,8 +237,12 @@ export class ModalPanelComponent {
   );
 
   readonly clasePanel = computed(() => {
-    if (this.variante() === 'drawer') return 'drawer';
-    return this.tamano() === 'compacto' ? 'modal modal--compacto' : 'modal';
+    if (this.variante() === 'drawer') {
+      return this.tamano() === 'ancho' ? 'drawer drawer--ancho' : 'drawer';
+    }
+    if (this.tamano() === 'compacto') return 'modal modal--compacto';
+    if (this.tamano() === 'ancho') return 'modal modal--ancho';
+    return 'modal';
   });
 
   private readonly panel = viewChild<ElementRef<HTMLElement>>('panel');

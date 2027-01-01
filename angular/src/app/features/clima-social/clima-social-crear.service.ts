@@ -37,6 +37,10 @@ export type EntradaReporteClima = {
   nivelRiesgo: NivelRiesgoClima | null;
   resumen: string | null;
   contenido: string | null;
+  /** Código del caso vinculado (`core.documentos.caso_id`). */
+  casoCode?: string | null;
+  /** Id del compromiso vinculado (`core.documentos.compromiso_id`). */
+  compromisoId?: string | null;
 };
 
 export type MensajeCorreoClima = {
@@ -64,6 +68,12 @@ export function cuerpoCreacionReporte(entrada: EntradaReporteClima): Record<stri
 
   const fecha = entrada.fecha?.trim();
   if (fecha) cuerpo['fecha'] = fecha;
+
+  const casoCode = entrada.casoCode?.trim();
+  if (casoCode) cuerpo['casoCode'] = casoCode;
+
+  const compromisoId = entrada.compromisoId?.trim();
+  if (compromisoId) cuerpo['compromisoId'] = compromisoId;
 
   const resumen = entrada.resumen?.trim();
   if (resumen) cuerpo['resumen'] = resumen;
@@ -106,6 +116,12 @@ export function cuerpoActualizacionReporte(
 
   const fecha = entrada.fecha?.trim();
   if (fecha) cuerpo['fecha'] = fecha;
+
+  const casoCode = entrada.casoCode?.trim();
+  if (casoCode) cuerpo['casoCode'] = casoCode;
+
+  const compromisoId = entrada.compromisoId?.trim();
+  if (compromisoId) cuerpo['compromisoId'] = compromisoId;
 
   const resumen = entrada.resumen?.trim();
   cuerpo['resumen'] = resumen || null;

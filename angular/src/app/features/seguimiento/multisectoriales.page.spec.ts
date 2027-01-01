@@ -5,6 +5,8 @@ import {
 } from '@angular/common/http/testing';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
+import { of } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { SesionStore } from '../../core/auth/sesion.store';
@@ -52,12 +54,22 @@ const FLAGS = [
 async function montar(
   flags = FLAGS,
   roles: readonly string[] = ['administrador'],
+  params: Record<string, string> = {},
 ) {
+  const paramMap = convertToParamMap(params);
   TestBed.configureTestingModule({
     providers: [
       provideHttpClient(),
       provideHttpClientTesting(),
       { provide: SesionStore, useValue: { roles: signal(roles) } },
+      {
+        provide: ActivatedRoute,
+        useValue: {
+          queryParamMap: of(paramMap),
+          snapshot: { queryParamMap: paramMap },
+        },
+      },
+      { provide: Router, useValue: { navigate: vi.fn() } },
     ],
   });
   const fixture = TestBed.createComponent(MultisectorialesPage);
@@ -89,6 +101,67 @@ async function montar(
 
 describe('MultisectorialesPage: modal alineado y sin duplicados', () => {
   afterEach(() => TestBed.resetTestingModule());
+
+  describe('buscar o crear', () => {
+    it('Nuevo compromiso multisectorial enfoca el buscador en modo crear sin abrir el alta', async () => {
+      const { fixture } = await montar();
+      const host = fixture.nativeElement as HTMLElement;
+      const page = fixture.componentInstance;
+
+      const boton = Array.from(host.querySelectorAll('button')).find((elemento) =>
+        elemento.textContent?.includes('Nuevo compromiso multisectorial'),
+      ) as HTMLButtonElement;
+      boton.click();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      fixture.detectChanges();
+
+      expect(page.modoCrear()).toBe(true);
+      expect(page.altaAbierta()).toBe(false);
+      const input = host.querySelector('.filter-bar input[type="search"]') as HTMLInputElement;
+      expect(document.activeElement).toBe(input);
+    });
+
+    it('Enter con coincidencia exacta abre el compromiso multisectorial existente', async () => {
+      const { fixture } = await montar();
+      const host = fixture.nativeElement as HTMLElement;
+      const page = fixture.componentInstance;
+
+      const input = host.querySelector('.filter-bar input[type="search"]') as HTMLInputElement;
+      input.value = 'MS-2026-0001';
+      input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+      fixture.detectChanges();
+
+      expect(page.seleccionado()?.id).toBe('ms-1');
+      expect(page.altaAbierta()).toBe(false);
+    });
+
+    it('Enter sin coincidencia abre el alta con el texto como título', async () => {
+      const { fixture } = await montar();
+      const host = fixture.nativeElement as HTMLElement;
+      const page = fixture.componentInstance;
+
+      const input = host.querySelector('.filter-bar input[type="search"]') as HTMLInputElement;
+      input.value = 'Compromiso multisectorial nuevo';
+      input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+      fixture.detectChanges();
+
+      expect(page.altaAbierta()).toBe(true);
+      expect(page.tituloInicial()).toBe('Compromiso multisectorial nuevo');
+    });
+
+    it('?registrar=compromiso-multisectorial activa el modo crear y enfoca el buscador', async () => {
+      const { fixture } = await montar(FLAGS, ['administrador'], {
+        registrar: 'compromiso-multisectorial',
+      });
+      const host = fixture.nativeElement as HTMLElement;
+      const page = fixture.componentInstance;
+
+      expect(page.modoCrear()).toBe(true);
+      expect(page.altaAbierta()).toBe(false);
+      const input = host.querySelector('.filter-bar input[type="search"]') as HTMLInputElement;
+      expect(document.activeElement).toBe(input);
+    });
+  });
 
   it('muestra resumen sin campos duplicados, información previa plegable y una sola extensión', async () => {
     const { fixture, http } = await montar();

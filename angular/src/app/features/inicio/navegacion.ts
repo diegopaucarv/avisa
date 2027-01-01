@@ -17,11 +17,12 @@
  */
 
 import type { FiltroBuscador } from '../../shared/ui/buscador-global.service';
+import { emojiEntidad } from '../../shared/ui/entidad-emojis';
 
 export type ModoId = 'entrada' | 'repositorios' | 'analisis' | 'productos';
 
 /** Intención visual del botón en el launcher. */
-export type TipoAccionNav = 'nuevo' | 'ver' | 'analizar' | 'bulk' | 'ir' | 'procesar';
+export type TipoAccionNav = 'nuevo' | 'ver' | 'analizar' | 'bulk' | 'ir';
 
 export type AccesoNav = {
   etiqueta: string;
@@ -100,7 +101,7 @@ export const MODOS_INFO: readonly Omit<ModoNav, 'enlaces'>[] = [
     etiqueta: 'Entrada',
     ruta: '/entrada',
     icono: 'bandeja',
-    descripcion: 'Registrar reuniones, procesar documentos y dar seguimiento a acuerdos.',
+    descripcion: 'Registrar reuniones, fuentes y dar seguimiento a acuerdos.',
   },
   {
     id: 'repositorios',
@@ -140,7 +141,7 @@ export const SECCIONES_LAUNCHER: readonly SeccionNav[] = [
   {
     id: 'entrada',
     etiqueta: 'Entrada',
-    descripcion: 'Registrar reuniones, procesar documentos y dar seguimiento a acuerdos.',
+    descripcion: 'Registrar reuniones, fuentes y dar seguimiento a acuerdos.',
     filas: [
       {
         etiqueta: 'Casos',
@@ -155,25 +156,6 @@ export const SECCIONES_LAUNCHER: readonly SeccionNav[] = [
             soloSiPuedeEditar: true,
           },
           {
-            etiqueta: 'Caso prioridad',
-            ruta: '/repositorios/casos',
-            queryParams: { registrar: 'caso', modo: 'prioridad' },
-            icono: 'casos',
-            descripcion: 'Buscar o crear un caso prioridad; cambia el estado y abre el detalle.',
-            tipo: 'nuevo',
-            soloSiPuedeEditar: true,
-          },
-          {
-            etiqueta: 'Casos (tabla)',
-            ruta: '/repositorios/casos',
-            queryParams: { modo: 'tabla' },
-            icono: 'casos',
-            descripcion: 'Abrir la vista de tabla de casos.',
-            tipo: 'ir',
-          },
-        ],
-        bulk: [
-          {
             etiqueta: 'Matriz de casos prioridad',
             ruta: '/repositorios/casos',
             queryParams: { importar: 'matriz-prioridad' },
@@ -182,13 +164,20 @@ export const SECCIONES_LAUNCHER: readonly SeccionNav[] = [
             tipo: 'bulk',
             soloSiPuedeEditar: true,
           },
+          {
+            etiqueta: 'Casos',
+            ruta: '/repositorios/casos',
+            icono: 'casos',
+            descripcion: 'Abrir la base de casos.',
+            tipo: 'ir',
+          },
         ],
       },
       {
         etiqueta: 'Alertas tempranas',
         acciones: [
           {
-            etiqueta: 'Reporte rápido / alerta',
+            etiqueta: 'Nueva alerta',
             ruta: '/repositorios/alertas',
             queryParams: { registrar: 'alerta' },
             icono: 'alertas',
@@ -197,15 +186,6 @@ export const SECCIONES_LAUNCHER: readonly SeccionNav[] = [
             soloSiPuedeEditar: true,
           },
           {
-            etiqueta: 'Alertas tempranas',
-            ruta: '/repositorios/alertas',
-            icono: 'alertas',
-            descripcion: 'Abrir la base de alertas tempranas.',
-            tipo: 'ver',
-          },
-        ],
-        bulk: [
-          {
             etiqueta: 'Extraer alertas tempranas de WhatsApp',
             ruta: '/entrada/extractores',
             queryParams: { extractor: 'whatsapp', tipo: 'alertas_tempranas' },
@@ -213,6 +193,13 @@ export const SECCIONES_LAUNCHER: readonly SeccionNav[] = [
             descripcion: 'Extraer alertas tempranas desde los grupos de WhatsApp.',
             tipo: 'bulk',
             soloSiPuedeEditar: true,
+          },
+          {
+            etiqueta: 'Alertas tempranas',
+            ruta: '/repositorios/alertas',
+            icono: 'alertas',
+            descripcion: 'Abrir la base de alertas tempranas.',
+            tipo: 'ver',
           },
         ],
       },
@@ -257,8 +244,8 @@ export const SECCIONES_LAUNCHER: readonly SeccionNav[] = [
         bulk: [
           {
             etiqueta: 'Extracción masiva · Compromisos PRODUCE',
-            ruta: '/entrada/extraccion',
-            queryParams: { tipo: 'compromisos' },
+            ruta: '/entrada/compromisos/propuestas',
+            queryParams: { clase: 'compromiso' },
             icono: 'bandeja',
             descripcion: 'Extraer en lote compromisos PRODUCE.',
             tipo: 'bulk',
@@ -266,8 +253,8 @@ export const SECCIONES_LAUNCHER: readonly SeccionNav[] = [
           },
           {
             etiqueta: 'Extracción masiva · Acciones sensibles',
-            ruta: '/entrada/extraccion',
-            queryParams: { tipo: 'acciones-sensibles' },
+            ruta: '/entrada/compromisos/propuestas',
+            queryParams: { clase: 'accion_sensible' },
             icono: 'bandeja',
             descripcion: 'Extraer en lote acciones sensibles.',
             tipo: 'bulk',
@@ -275,8 +262,8 @@ export const SECCIONES_LAUNCHER: readonly SeccionNav[] = [
           },
           {
             etiqueta: 'Extracción masiva · Compromisos multisectoriales',
-            ruta: '/entrada/extraccion',
-            queryParams: { tipo: 'compromisos-multisectoriales' },
+            ruta: '/entrada/compromisos/propuestas',
+            queryParams: { clase: 'multisectorial' },
             icono: 'bandeja',
             descripcion: 'Extraer en lote compromisos multisectoriales.',
             tipo: 'bulk',
@@ -333,18 +320,10 @@ export const SECCIONES_LAUNCHER: readonly SeccionNav[] = [
         ],
         bulk: [
           {
-            etiqueta: 'Acta / ayuda memoria',
+            etiqueta: 'Acta / lista de asistencia',
             ruta: '/repositorios/reuniones',
             icono: 'compromisos',
-            descripcion: 'Abrir reuniones para procesar un acta, ayuda memoria o relatoría con IA.',
-            tipo: 'bulk',
-            soloSiPuedeEditar: true,
-          },
-          {
-            etiqueta: 'Lista de asistencia / padrón',
-            ruta: '/repositorios/reuniones',
-            icono: 'actores',
-            descripcion: 'Abrir reuniones para extraer una lista de asistencia o padrón.',
+            descripcion: 'Abrir reuniones para procesar un acta, ayuda memoria, relatoría o lista de asistencia.',
             tipo: 'bulk',
             soloSiPuedeEditar: true,
           },
@@ -354,33 +333,46 @@ export const SECCIONES_LAUNCHER: readonly SeccionNav[] = [
         etiqueta: 'Actores / Directorio',
         acciones: [
           {
-            etiqueta: 'Actor',
+            etiqueta: 'Nuevo actor',
             ruta: '/repositorios/directorio/actores',
             queryParams: { registrar: 'actor-alta' },
             icono: 'actores',
-            descripcion: 'Buscar o crear un actor.',
+            descripcion: 'Crear un actor (persona) en el Directorio.',
             tipo: 'nuevo',
             soloSiPuedeEditar: true,
           },
           {
-            etiqueta: 'Actores',
+            etiqueta: 'Nueva organización',
+            ruta: '/repositorios/directorio/organizaciones',
+            queryParams: { alta: 'organizacion' },
+            icono: 'organizaciones',
+            descripcion: 'Crear una organización en el Directorio.',
+            tipo: 'nuevo',
+            soloSiPuedeEditar: true,
+          },
+          {
+            etiqueta: 'Nueva institución',
+            ruta: '/repositorios/directorio/instituciones',
+            queryParams: { registrar: 'institucion' },
+            icono: 'instituciones',
+            descripcion: 'Crear una institución en el Directorio.',
+            tipo: 'nuevo',
+            soloSiPuedeEditar: true,
+          },
+          {
+            etiqueta: 'Muchos actores',
+            ruta: '/entrada/extractores',
+            queryParams: { extractor: 'whatsapp', tipo: 'listas_asistencia' },
+            icono: 'actores',
+            descripcion: 'Extraer actores en lote desde una lista de asistencia o padrón.',
+            tipo: 'bulk',
+            soloSiPuedeEditar: true,
+          },
+          {
+            etiqueta: 'Directorio de actores',
             ruta: '/repositorios/directorio/actores',
             icono: 'actores',
             descripcion: 'Abrir el directorio de actores.',
-            tipo: 'ver',
-          },
-          {
-            etiqueta: 'Organizaciones',
-            ruta: '/repositorios/directorio/organizaciones',
-            icono: 'organizaciones',
-            descripcion: 'Abrir el directorio de organizaciones.',
-            tipo: 'ver',
-          },
-          {
-            etiqueta: 'Instituciones',
-            ruta: '/repositorios/directorio/instituciones',
-            icono: 'instituciones',
-            descripcion: 'Abrir el directorio de instituciones.',
             tipo: 'ver',
           },
         ],
@@ -389,46 +381,28 @@ export const SECCIONES_LAUNCHER: readonly SeccionNav[] = [
         etiqueta: 'Fuentes / Documentos',
         acciones: [
           {
-            etiqueta: 'Documento',
+            etiqueta: 'Importar fuente',
             ruta: '/repositorios/documentos',
             queryParams: { registrar: 'documento' },
             icono: 'documentos',
-            descripcion: 'Buscar o crear un documento.',
+            descripcion: 'Registrar una fuente o documento individual.',
             tipo: 'nuevo',
+            soloSiPuedeEditar: true,
+          },
+          {
+            etiqueta: 'Importar en lote',
+            ruta: '/entrada/extractores',
+            icono: 'actividad',
+            descripcion: 'Importar fuentes en lote con los extractores automáticos.',
+            tipo: 'bulk',
             soloSiPuedeEditar: true,
           },
           {
             etiqueta: 'Documentos / Fuentes',
             ruta: '/repositorios/documentos',
             icono: 'documentos',
-            descripcion: 'Abrir la base de documentos y fuentes.',
+            descripcion: 'Abrir el repositorio de documentos y fuentes.',
             tipo: 'ver',
-          },
-          {
-            etiqueta: 'Normativas',
-            ruta: '/repositorios/documentos',
-            queryParams: { tipo: 'normativa' },
-            icono: 'documentos',
-            descripcion: 'Normativas y marco legal.',
-            tipo: 'ver',
-          },
-        ],
-        bulk: [
-          {
-            etiqueta: 'Extractores automáticos',
-            ruta: '/entrada/extractores',
-            icono: 'actividad',
-            descripcion: 'Configurar y ejecutar los extractores automáticos.',
-            tipo: 'bulk',
-          },
-          {
-            etiqueta: 'Normativas (FEN)',
-            ruta: '/entrada/extractores',
-            queryParams: { extractor: 'normativas' },
-            icono: 'documentos',
-            descripcion: 'Revisar el extractor de normativas y emergencias FEN.',
-            tipo: 'bulk',
-            soloSiPuedeEditar: true,
           },
         ],
       },
@@ -740,15 +714,13 @@ export const SECCIONES_LAUNCHER: readonly SeccionNav[] = [
             soloSiPuedeEditar: true,
           },
           {
-            etiqueta: 'Nueva alerta desde reporte (IA)',
-            ruta: '/repositorios/alertas',
-            queryParams: { registrar: 'alerta' },
+            etiqueta: 'Reporte rápido',
+            ruta: '/productos/reporte-rapido',
             icono: 'alertas',
-            descripcion: 'Generar una alerta desde un reporte con IA.',
+            descripcion: 'Registrar un reporte rápido desde el formato de WhatsApp.',
             tipo: 'nuevo',
             sinBuscador: true,
             soloSiPuedeEditar: true,
-            proximamente: true,
           },
         ],
       },
@@ -898,6 +870,9 @@ export function filtroDeAccion(accion: AccesoNav): FiltroBuscador | null {
       ? accion.queryParams['registrar']
       : '';
   const base = { rutaCrear: accion.ruta, queryParams: accion.queryParams };
+  if (accion.queryParams?.['alta'] === 'organizacion') {
+    return { ...base, tipo: 'actor', etiqueta: 'Organización', emoji: emojiEntidad('organizacion') };
+  }
   switch (registrar) {
     case 'caso':
       return { ...base, tipo: 'case', etiqueta: 'Caso', emoji: '📁' };
@@ -917,6 +892,8 @@ export function filtroDeAccion(accion: AccesoNav): FiltroBuscador | null {
     case 'actor':
     case 'actor-alta':
       return { ...base, tipo: 'actor', etiqueta: 'Actor', emoji: '👤' };
+    case 'institucion':
+      return { ...base, tipo: 'actor', etiqueta: 'Institución', emoji: emojiEntidad('institucion') };
     case 'demanda':
       return { ...base, tipo: 'demanda', etiqueta: 'Demanda', emoji: '📌' };
     case 'reunion':

@@ -6,7 +6,7 @@
     @if (!verPapelera()) {
       <div class="view-actions">
         @if (capacidades.puedeEditar()) {
-          <button type="button" class="button-primary" (click)="abrirAlta()">
+          <button type="button" class="button-primary" (click)="activarBuscarOCrear()">
             Nuevo caso
           </button>
         }
@@ -31,14 +31,20 @@
   }
 
   <div class="filter-bar filter-bar-wrap barra-filtros-casos">
-    <label class="search-field search-field--compacta">
+    <label class="search-field search-field--compacta" [class.search-field--crear]="modoCrear()">
       <app-icono nombre="buscar" [tamano]="14" />
       <input
+        #buscarCaso
         type="search"
-        placeholder="Buscar por palabra clave..."
+        [placeholder]="
+          modoCrear()
+            ? 'Escriba para buscar un caso o pulse Enter para crear uno nuevo…'
+            : 'Buscar por palabra clave...'
+        "
         [value]="filtros().q"
         aria-label="Buscar casos"
         (input)="buscar($event)"
+        (keydown.enter)="alEnterBuscar($event)"
       />
     </label>
 
@@ -228,6 +234,11 @@
     </ul>
     } }
   </section>-->
+  }
+  @if (modoCrear()) {
+    <p class="form-hint modo-crear-hint" role="status">
+      Escriba para buscar un caso existente o pulse Enter para crear uno nuevo con ese título.
+    </p>
   }
   @if (estado() === 'cargando') {
     <div class="empty-state" role="status">Cargando casos…</div>

@@ -68,9 +68,13 @@ Repositorio: `lib/db/repos/etl-fuentes.ts` (`listarFuentes`, `obtenerFuente`,
     correos son la fuente de las normativas.
   - **Clasificar mensajes en fuentes**: carga mensajes de un grupo, los clasifica
     y registra categorías elegidas como fuentes (`tipo: 'whatsapp'`).
-  - **Compromisos desde PDFs** (`app-compromisos-pdf`, sin cambios).
   - **Normativas (FEN)**: estado, fuentes RSS, propuesta de parsers y prueba de
     parsers.
+
+  La extracción masiva de **Compromisos desde PDFs** ya no vive en
+  `/entrada/extractores`: su vista canónica es
+  `/entrada/compromisos/propuestas` (pestañas «Extraer» y «Propuestas»), que
+  reutiliza `app-compromisos-pdf`.
 
 ---
 

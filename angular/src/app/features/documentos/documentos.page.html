@@ -6,7 +6,7 @@
     <div class="view-actions">
       @if (seccion() === 'documentos') {
         @if (puedeRegistrar()) {
-        <button type="button" class="button-primary" (click)="abrirAlta()">
+        <button type="button" class="button-primary" (click)="activarBuscarOCrear()">
           Nuevo documento
         </button>
         } @if (!verPapelera()) {
@@ -88,14 +88,20 @@
   }
 
   <div class="filter-bar filter-bar-wrap">
-    <label class="search-field">
+    <label class="search-field" [class.search-field--crear]="modoCrear()">
       <app-icono nombre="buscar" [tamano]="14" />
       <input
+        #buscarDocumento
         type="search"
-        placeholder="Buscar por código, título o resumen"
+        [placeholder]="
+          modoCrear()
+            ? 'Escriba para buscar un documento o pulse Enter para crear uno nuevo…'
+            : 'Buscar por código, título o resumen'
+        "
         [value]="filtros().q"
         aria-label="Buscar documentos"
         (input)="buscar($event)"
+        (keydown.enter)="alEnterBuscar($event)"
       />
     </label>
 
@@ -131,6 +137,12 @@
       }
     </button>
   </div>
+
+  @if (modoCrear()) {
+  <p class="form-hint modo-crear-hint" role="status">
+    Escriba para buscar un documento existente o pulse Enter para crear uno nuevo con ese título.
+  </p>
+  }
 
   @if (avanzadaAbierta()) {
     <div
@@ -471,15 +483,6 @@
   </div>
   }
 
-  <div class="fuentes-buscador">
-    <app-fuente-buscador
-      etiqueta="Buscar y vincular una fuente autorizada"
-      placeholder="Escriba el origen de la fuente…"
-      [seleccionada]="fuenteBuscadorSeleccionada()"
-      (fuenteElegida)="alElegirFuenteBuscador($event)"
-      (fuenteQuitada)="alQuitarFuenteBuscador()"
-    />
-  </div>
 
   @if (avisoFuente(); as aviso) {
   <p class="form-hint aviso-ok" role="status">{{ aviso }}</p>

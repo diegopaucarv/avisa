@@ -24,13 +24,19 @@ import {
   type PatchDocumento,
 } from '../documentos/documento.mapeo';
 
-type TipoProducto = 'acta' | 'ayuda_memoria' | 'relatoria' | 'reporte_actividad';
+type TipoProducto =
+  | 'acta'
+  | 'ayuda_memoria'
+  | 'relatoria'
+  | 'reporte_actividad'
+  | 'reporte_rapido';
 
 const TIPOS_PRODUCTO: readonly { valor: TipoProducto; etiqueta: string }[] = [
   { valor: 'acta', etiqueta: 'Acta' },
   { valor: 'ayuda_memoria', etiqueta: 'Ayuda memoria' },
   { valor: 'relatoria', etiqueta: 'Relatoría' },
   { valor: 'reporte_actividad', etiqueta: 'Reporte de actividad' },
+  { valor: 'reporte_rapido', etiqueta: 'Reporte rápido' },
 ];
 
 /** Estados que acepta `updateDocument` (incluye los pasos 3 y 4 del flujo). */
@@ -53,9 +59,7 @@ const ESTADOS_PRODUCTO = [
  * `POST /api/v1/documents` y la edición `PATCH /api/v1/documents/{id}`.
  *
  * La generación con IA vive en `RedaccionPage` (`/productos/redaccion`): este
- * modal ofrece el acceso directo y conserva el alta/edición canónica. El botón
- * de extracción desde archivo queda deshabilitado («Próximamente») para no
- * simular una capacidad que no existe.
+ * modal ofrece el acceso directo y conserva el alta/edición canónica.
  */
 @Component({
   selector: 'app-producto-modal',
@@ -110,24 +114,7 @@ const ESTADOS_PRODUCTO = [
       font-weight: 400;
       line-height: 1.4;
     }
-    .producto-archivo {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-      padding: 10px;
-      border: 1px dashed var(--line, #dbe3ea);
-      border-radius: 8px;
-      background: var(--canvas, #f7fafc);
-    }
-    .producto-archivo strong {
-      color: var(--ink, #17283a);
-      font-size: 12.5px;
-    }
-    .producto-archivo small {
-      color: var(--muted, #5d6d7c);
-      font-size: 11.5px;
-    }
+
     .producto-ia {
       display: flex;
       flex-wrap: wrap;
@@ -159,7 +146,7 @@ const ESTADOS_PRODUCTO = [
       padding: 8px 10px;
       border-radius: 8px;
       background: var(--red-pale);
-      color: #a3402f;
+      color: var(--red);
       font-size: 12.5px;
     }
     @media (max-width: 640px) {
@@ -206,8 +193,6 @@ export class ProductoModalComponent {
   readonly resumen = signal('');
   readonly estado = signal<string>('Cargado');
 
-  readonly archivoNombre = signal<string | null>(null);
-
   readonly enviando = signal(false);
   readonly error = signal<string | null>(null);
 
@@ -218,7 +203,7 @@ export class ProductoModalComponent {
   readonly subtituloModal = computed(() =>
     this.esEdicion()
       ? 'Actualice los metadatos del resultado sin salir de la vista.'
-      : 'Registre un acta, ayuda memoria, relatoría o reporte de actividad.',
+      : 'Registre un acta, ayuda memoria, relatoría, reporte de actividad o reporte rápido.',
   );
 
   private ultimoId: string | null = null;
@@ -270,16 +255,11 @@ export class ProductoModalComponent {
     return (ESTADOS_PRODUCTO as readonly string[]).includes(valor) ? valor : 'Cargado';
   }
 
-  elegirArchivo(evento: Event): void {
-    const entrada = evento.target as HTMLInputElement;
-    this.archivoNombre.set(entrada.files?.[0]?.name ?? null);
-  }
-
-  limpiarArchivo(): void {
-    this.archivoNombre.set(null);
-  }
-
   irARedaccion(): void {
+    if (this.tipo() === 'reporte_rapido') {
+      void this.router?.navigate(['/productos/reporte-rapido']);
+      return;
+    }
     void this.router?.navigate(['/productos/redaccion'], {
       queryParams: { tipo: this.tipo() },
     });

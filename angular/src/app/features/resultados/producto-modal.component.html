@@ -107,36 +107,6 @@
       </button>
     </div>
 
-    <div class="producto-archivo">
-      <input
-        type="file"
-        accept=".pdf,.doc,.docx,.txt"
-        aria-label="Archivo del resultado"
-        (change)="elegirArchivo($event)"
-      />
-      <strong>{{ archivoNombre() || 'Sin archivo seleccionado' }}</strong>
-      <small>
-        PDF, DOCX o TXT. La extracción automática desde archivo todavía no está disponible;
-        use Redacción con IA para generar un borrador.
-      </small>
-      <button
-        type="button"
-        class="button-secondary"
-        disabled
-        title="Próximamente"
-        aria-disabled="true"
-      >
-        Procesar con IA (próximamente)
-      </button>
-      <button
-        type="button"
-        class="button-secondary"
-        [disabled]="!archivoNombre()"
-        (click)="limpiarArchivo()"
-      >
-        Quitar archivo
-      </button>
-    </div>
 
     @if (error(); as mensaje) {
       <p class="producto-error" role="alert">{{ mensaje }}</p>

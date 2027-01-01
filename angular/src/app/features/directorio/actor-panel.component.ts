@@ -5,7 +5,6 @@ import {
   DestroyRef,
   computed,
   ElementRef,
-  afterNextRender,
   effect,
   inject,
   input,
@@ -38,7 +37,6 @@ import {
 import { BotonAccionComponent } from '../../shared/ui/boton-accion.component';
 import { IconoComponent } from '../../shared/ui/icono.component';
 import { ModalPanelComponent } from '../../shared/ui/modal-panel.component';
-import { esDialogoSuperior, salirModal } from '../../shared/ui/modal-salida';
 import {
   SeccionVinculosComponent,
   type ItemVinculoSeccion,
@@ -244,17 +242,6 @@ function aAliasDeActor(bruto: unknown): AliasActor[] {
       display: contents;
     }
 
-    /* El drawer global mide 600 px; la ficha se lee mejor algo más estrecha. */
-    .drawer {
-      width: min(560px, 100%);
-    }
-
-    /* El cuerpo cede el alto justo para que el pie quede anclado abajo. */
-    .drawer-body {
-      flex: 1 1 auto;
-      min-height: 0;
-    }
-
     .vinculo-buscador {
       display: flex;
       flex-direction: column;
@@ -270,21 +257,6 @@ function aAliasDeActor(bruto: unknown): AliasActor[] {
       flex-wrap: wrap;
       justify-content: flex-end;
       gap: 8px;
-    }
-
-    /* Cabecera: foto cuadrada pequeña + identidad, sin insignias. */
-    .panel-cabecera {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      min-width: 0;
-    }
-
-    .panel-cabecera-acciones {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      margin-left: auto;
     }
 
     .panel-foto {
@@ -338,21 +310,6 @@ function aAliasDeActor(bruto: unknown): AliasActor[] {
       width: 100%;
       height: 100%;
       object-fit: cover;
-    }
-
-    .panel-identidad {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      min-width: 0;
-    }
-
-    .panel-identidad h2 {
-      overflow: hidden;
-      margin: 0;
-      color: #1c2a38;
-      font: 700 17px/1.3 var(--font-display);
-      text-overflow: ellipsis;
     }
 
     /* Cargo y organización: máximo dos líneas cada uno. */
@@ -1094,11 +1051,6 @@ export class ActorPanelComponent {
 
   readonly cerrar = output<void>();
 
-  /** Cierra con la animación de salida y luego avisa al contenedor. */
-  cerrarConSalida(): void {
-    salirModal(this.panel()?.nativeElement, () => this.cerrar.emit());
-  }
-
   readonly actualizado = output<ActorDirectorio>();
   readonly alternarLista = output<void>();
   /** El contenedor abre el panel de baja lógica con el motivo. */
@@ -1185,8 +1137,6 @@ export class ActorPanelComponent {
   /** Confirmación efímera de «Copiar plantilla» en la ficha en edición. */
   readonly plantillaCopiada = signal(false);
   private temporizadorPlantilla?: ReturnType<typeof setTimeout>;
-
-  private readonly panel = viewChild<ElementRef<HTMLElement>>('panel');
 
   /** Fotografía principal del actor; `null` pinta las iniciales. */
   private readonly media = consulta<Foto[]>({
@@ -1800,28 +1750,12 @@ export class ActorPanelComponent {
     return 'pos-sin';
   });
 
-  /** Elemento que tenía el foco al abrir, para devolvérselo al cerrar. */
-  private readonly focoPrevio =
-    typeof document === 'undefined' ? null : (document.activeElement as HTMLElement | null);
-
   /** Identificador de la ficha cuyos datos personales se están mostrando. */
   private actorVigente: string | null = null;
   /** Evita reabrir la edición en cada recálculo del efecto. */
   private edicionForzadaAplicada = false;
 
   constructor() {
-    afterNextRender(() => this.panel()?.nativeElement.focus({ preventScroll: true }));
-
-    // Escape cierra la ficha aunque el foco esté en un campo de texto. La guarda
-    // de pila evita cerrarla cuando la anulación o el alta están encima.
-    const alEscape = (evento: KeyboardEvent): void => {
-      if (evento.key !== 'Escape') return;
-      if (!esDialogoSuperior(this.panel()?.nativeElement)) return;
-      evento.preventDefault();
-      this.cerrarConSalida();
-    };
-    document.addEventListener('keydown', alEscape);
-
     // Al cambiar de fila se descarta cualquier PII del actor anterior: la ficha
     // no debe arrastrar datos de una selección previa.
     effect(() => {
@@ -1850,13 +1784,11 @@ export class ActorPanelComponent {
       this.iniciarEdicion();
     });
 
-    // El panel se cierra con Escape, con el clic fuera o con la ✕.
     this.destruccion.onDestroy(() => {
       clearTimeout(this.temporizadorCopiado);
       clearTimeout(this.temporizadorPlantilla);
       clearTimeout(this.temporizadorOrg);
       clearTimeout(this.temporizadorSugerencias);
-      this.focoPrevio?.focus?.();
       this.reiniciarPii();
     });
   }
@@ -2268,47 +2200,10 @@ export class ActorPanelComponent {
     this.temporizadorPlantilla = setTimeout(() => this.plantillaCopiada.set(false), 1600);
   }
 
-  alTecla(evento: KeyboardEvent): void {
-    if (evento.key === 'Tab') this.atraparFoco(evento);
-  }
-
-  /** El clic fuera cierra; arrastrar dentro del contenido no. */
-  alFondo(evento: MouseEvent): void {
-    if (evento.target === evento.currentTarget) this.cerrarConSalida();
-  }
-
   private reiniciarPii(): void {
     this.datos.set(null);
     this.errorPii.set(null);
     this.estadoPii.set('inactivo');
   }
 
-  /** El panel es modal: Tab y Shift+Tab ciclan dentro de él. */
-  private atraparFoco(evento: KeyboardEvent): void {
-    const panel = this.panel()?.nativeElement;
-    if (!panel) return;
-
-    const enfocables = Array.from(
-      panel.querySelectorAll<HTMLElement>(
-        'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])',
-      ),
-    );
-
-    const primero = enfocables[0];
-    const ultimo = enfocables[enfocables.length - 1];
-    if (!primero || !ultimo) return;
-
-    const activo = document.activeElement;
-
-    if (!evento.shiftKey && activo === ultimo) {
-      evento.preventDefault();
-      primero.focus();
-      return;
-    }
-
-    if (evento.shiftKey && (activo === primero || !panel.contains(activo))) {
-      evento.preventDefault();
-      ultimo.focus();
-    }
-  }
 }

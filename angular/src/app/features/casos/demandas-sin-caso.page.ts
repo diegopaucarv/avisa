@@ -3,11 +3,9 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
-  ElementRef,
   computed,
   inject,
   signal,
-  viewChild,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -29,7 +27,7 @@ import type { Caso } from '../../dominio/modelos';
 import { BarraSeleccionComponent } from '../../shared/ui/barra-seleccion.component';
 
 import { IconoComponent } from '../../shared/ui/icono.component';
-import { salirModal } from '../../shared/ui/modal-salida';
+import { ModalPanelComponent } from '../../shared/ui/modal-panel.component';
 import {
   OrdenListadoComponent,
   ordenListadoDeSort,
@@ -85,6 +83,7 @@ const FILTROS_INICIALES: FiltrosDemandas = {
   selector: 'app-demandas-sin-caso',
   imports: [
     IconoComponent,
+    ModalPanelComponent,
     PaginacionComponent,
     BarraSeleccionComponent,
     ThOrdenDirective,
@@ -222,14 +221,6 @@ const FILTROS_INICIALES: FiltrosDemandas = {
       line-height: 1.45;
     }
 
-    .micro-label {
-      margin: 0 0 4px;
-      color: #8a98a5;
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.9px;
-      text-transform: uppercase;
-    }
 
     .avanzado-enlace {
       white-space: nowrap;
@@ -376,24 +367,12 @@ export class DemandasSinCasoPage {
 
   private temporizador?: ReturnType<typeof setTimeout>;
   private temporizadorCaso?: ReturnType<typeof setTimeout>;
-  private readonly vinculoScrim = viewChild<ElementRef<HTMLElement>>('vinculoScrim');
 
   constructor() {
     this.destruccion.onDestroy(() => {
       clearTimeout(this.temporizador);
       clearTimeout(this.temporizadorCaso);
     });
-
-    // Escape cierra la vinculación sólo si está abierta: la página vive siempre
-    // montada, así que la señal de estado es la que manda.
-    const alEscape = (evento: KeyboardEvent): void => {
-      if (evento.key !== 'Escape') return;
-      if (!this.demandaElegida()) return;
-      evento.preventDefault();
-      this.cerrarVinculo();
-    };
-    document.addEventListener('keydown', alEscape);
-    this.destruccion.onDestroy(() => document.removeEventListener('keydown', alEscape));
   }
 
   /* ------------------------------------------------------------------ *
@@ -470,19 +449,10 @@ export class DemandasSinCasoPage {
   }
 
   cerrarVinculo(): void {
-    // La animación de salida se espera aquí; los datos siguen intactos.
-    const scrim = this.vinculoScrim()?.nativeElement;
-    salirModal(scrim, () => {
-      clearTimeout(this.temporizadorCaso);
-      this.demandaElegida.set(null);
-      this.paginaCasos.set(1);
-      this.errorVinculo.set(null);
-    });
-  }
-
-  /** El clic fuera cierra; arrastrar dentro del contenido no. */
-  alFondo(evento: MouseEvent): void {
-    if (evento.target === evento.currentTarget) this.cerrarVinculo();
+    clearTimeout(this.temporizadorCaso);
+    this.demandaElegida.set(null);
+    this.paginaCasos.set(1);
+    this.errorVinculo.set(null);
   }
 
   buscarCaso(evento: Event): void {

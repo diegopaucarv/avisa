@@ -1,30 +1,13 @@
-<div class="modal-scrim" (click)="alFondo($event)">
-  <section
-    #dialogo
-    class="modal"
-    tabindex="-1"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="extraccion-importar-titulo"
-    (click)="$event.stopPropagation()"
-  >
-    <header class="modal-head">
-      <div>
-        <h2 id="extraccion-importar-titulo">{{ titulo() }}</h2>
-        <p>{{ subtitulo() }}</p>
-      </div>
-      <button
-        type="button"
-        class="icon-button"
-        aria-label="Cerrar la ventana de importación"
-        [disabled]="importando()"
-        (click)="cerrarConSalida()"
-      >
-        <app-icono nombre="cerrar" [tamano]="18" />
-      </button>
-    </header>
-
-    <div class="modal-body">
+<app-modal-panel
+  #panel
+  variante="centrado"
+  tamano="ancho"
+  [titulo]="titulo()"
+  [subtitulo]="subtitulo()"
+  etiquetaCerrar="Cerrar la ventana de importación"
+  [bloqueado]="importando()"
+  (cerrar)="cerrar.emit()"
+>
       @if (!configurado()) {
         <div class="extraccion-aviso" role="alert">
           <app-icono nombre="alerta" [tamano]="18" />
@@ -365,30 +348,28 @@
         </section>
       }
 
-      @if (errorImportar(); as error) {
-        <p class="form-error" role="alert">{{ error }}</p>
-      }
-    </div>
+  @if (errorImportar(); as error) {
+    <p class="form-error" role="alert">{{ error }}</p>
+  }
 
-    <footer class="modal-foot">
-      <button
-        type="button"
-        class="button-secondary"
-        [disabled]="importando()"
-        (click)="cerrarConSalida()"
-      >
-        Cerrar
-      </button>
-      @if (configurado()) {
-        <button
-          type="button"
-          class="button-primary"
-          [disabled]="cantidadSeleccionados() === 0 || importando() || excedeLote()"
-          (click)="importar()"
-        >
-          {{ importando() ? 'Importando…' : etiquetaImportar() }}
-        </button>
-      }
-    </footer>
-  </section>
-</div>
+  <button
+    modal-pie
+    type="button"
+    class="button-secondary"
+    [disabled]="importando()"
+    (click)="panel.cerrarConSalida()"
+  >
+    Cerrar
+  </button>
+  @if (configurado()) {
+    <button
+      modal-pie
+      type="button"
+      class="button-primary"
+      [disabled]="cantidadSeleccionados() === 0 || importando() || excedeLote()"
+      (click)="importar()"
+    >
+      {{ importando() ? 'Importando…' : etiquetaImportar() }}
+    </button>
+  }
+</app-modal-panel>

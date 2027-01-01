@@ -213,7 +213,7 @@ export const routes: Routes = [
       },
       {
         path: 'entrada/compromisos/propuestas',
-        data: { titulo: 'Propuestas de compromisos' },
+        data: { titulo: 'Compromisos desde PDFs' },
         loadComponent: () =>
           import('./features/compromisos/propuestas-compromisos.page').then(
             (m) => m.PropuestasCompromisosPage,
@@ -573,6 +573,12 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/resultados/redaccion.page').then((m) => m.RedaccionPage),
       },
+      {
+        path: 'productos/reporte-rapido',
+        data: { titulo: 'Reporte rápido' },
+        loadComponent: () =>
+          import('./features/resultados/reporte-rapido.page').then((m) => m.ReporteRapidoPage),
+      },
 
       /* ------------------------------------------------------------------ */
       /* Transversal                                                         */
@@ -743,7 +749,7 @@ export const routes: Routes = [
         redirectTo: redirigir('entrada/compromisos-multisectoriales'),
         pathMatch: 'full',
       },
-      { path: 'extraccion', redirectTo: redirigir('entrada/extraccion'), pathMatch: 'full' },
+      { path: 'extraccion', redirectTo: redirigir('entrada/extractores'), pathMatch: 'full' },
     ],
   },
   { path: '**', redirectTo: '' },

@@ -11,7 +11,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, type Data } from '@angular/router';
-import { of, type Observable } from 'rxjs';
+import { catchError, forkJoin, map, of, type Observable } from 'rxjs';
 
 import { urlApi } from '../../core/config/entorno';
 import { aErrorApi } from '../../core/http/errores';
@@ -163,6 +163,14 @@ function listaDe(datos: Record<string, unknown>, clave: string): string[] {
   return Array.isArray(valor)
     ? valor.filter((item): item is string => typeof item === 'string')
     : [];
+}
+
+function codigoDeCasoCreado(bruto: unknown): string | null {
+  const registro = esRegistro(bruto) ? bruto : {};
+  const detalle = registro['caso'] ?? registro['case'];
+  const fila = esRegistro(detalle) ? detalle : registro;
+  const codigo = fila['codigo'] ?? fila['code'] ?? fila['codigoCaso'];
+  return typeof codigo === 'string' && codigo.trim() ? codigo.trim() : null;
 }
 
 function normalizarEntidad(valor: string): EntidadModal | null {
@@ -588,7 +596,90 @@ export class ModalViewPage {
 
   registrarCaso(cuerpo: CuerpoCasoAlta): void {
     if (this.guardando()) return;
-    this.enviar('/v1/cases', cuerpo, 'No se pudo registrar el caso.');
+    this.guardando.set(true);
+    this.errorGuardado.set(null);
+    this.aviso.set(null);
+    this.http
+      .post<unknown>(urlApi('/v1/cases'), cuerpo)
+      .pipe(takeUntilDestroyed(this.destruccion))
+      .subscribe({
+        next: (bruto) => {
+          const codigo = codigoDeCasoCreado(bruto);
+          const peticiones =
+            codigo && cuerpo.vinculos
+              ? this.peticionesVinculos(codigo, cuerpo.vinculos)
+              : [];
+          if (peticiones.length === 0) {
+            this.guardando.set(false);
+            this.alGuardar();
+            return;
+          }
+          forkJoin(peticiones).subscribe((resultados) => {
+            const fallo = resultados.find(
+              (resultado): resultado is string => resultado !== null,
+            );
+            this.guardando.set(false);
+            if (fallo) {
+              this.errorGuardado.set(
+                `Caso ${codigo} registrado, pero no se guardaron todos los vínculos: ${fallo}`,
+              );
+              return;
+            }
+            this.alGuardar();
+          });
+        },
+        error: (fallo: unknown) => {
+          this.guardando.set(false);
+          this.errorGuardado.set(
+            aErrorApi(fallo, 'No se pudo registrar el caso.').message,
+          );
+        },
+      });
+  }
+
+  private peticionesVinculos(
+    codigo: string,
+    vinculos: NonNullable<CuerpoCasoAlta['vinculos']>,
+  ): Observable<string | null>[] {
+    const peticiones: Observable<string | null>[] = [];
+    if (vinculos.mesaCodigo) {
+      peticiones.push(
+        this.capturarPeticion(
+          this.http.patch<unknown>(
+            urlApi(`/v1/mesas/${encodeURIComponent(vinculos.mesaCodigo)}`),
+            { casoCodigo: codigo },
+          ),
+        ),
+      );
+    }
+    if (vinculos.reunionId) {
+      peticiones.push(
+        this.capturarPeticion(
+          this.http.patch<unknown>(
+            urlApi(`/v1/reuniones/${encodeURIComponent(vinculos.reunionId)}`),
+            { casoCodigo: codigo },
+          ),
+        ),
+      );
+    }
+    if (vinculos.compromisoId) {
+      peticiones.push(
+        this.capturarPeticion(
+          this.http.patch<unknown>(
+            urlApi(`/v1/commitments/${encodeURIComponent(vinculos.compromisoId)}`),
+            { casoCode: codigo },
+          ),
+        ),
+      );
+    }
+    return peticiones;
+  }
+
+  private capturarPeticion(peticion: Observable<unknown>): Observable<string | null> {
+    return peticion.pipe(
+      map(() => null),
+      catchError((fallo: unknown) => of(aErrorApi(fallo).message)),
+    );
   }
 
   guardarDemanda(cuerpo: CuerpoDemanda): void {

@@ -1,65 +1,58 @@
-<div class="drawer-scrim" (click)="alFondo($event)" (keydown)="alTecla($event)">
-  <aside
-    #panel
-    class="drawer"
-    tabindex="-1"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="actor-panel-titulo"
-  >
     @if (actor(); as a) {
-      <header class="drawer-head">
-        <div class="panel-cabecera">
-          <span class="panel-foto">
-            @if (foto(); as f) {
-              <img
-                [src]="f.url"
-                [alt]="f.alt || f.titulo || a.nombre"
-                loading="lazy"
-                decoding="async"
-                referrerpolicy="no-referrer"
-              />
-            } @else {
-              {{ iniciales() }}
-            }
-            @if (editando()) {
-              <button
-                type="button"
-                class="panel-foto-editar"
-                aria-label="Cambiar la fotografía del actor"
-                title="Cambiar la fotografía"
-                (click)="abrirSelectorFoto()"
-              >
-                <app-icono nombre="lapiz" [tamano]="16" />
-              </button>
-            }
-          </span>
-          <input
-            #fotoInput
-            class="foto-input"
-            type="file"
-            accept="image/*"
-            aria-hidden="true"
-            tabindex="-1"
-            (change)="alSeleccionarFoto($event)"
-          />
-          <div class="panel-identidad">
-            <h2 id="actor-panel-titulo" [attr.title]="a.nombre">{{ a.nombre }}</h2>
-            @if (a.cargo) {
-              <span class="panel-linea" [attr.title]="a.cargo">{{ a.cargo }}</span>
-            }
-            @if (a.organizacionAncla) {
-              <span class="panel-linea" [attr.title]="a.organizacionAncla">
-                {{ a.organizacionAncla }}
-              </span>
-            }
-            @if (!a.activo) {
-              <span class="panel-linea panel-inactivo">Dado de baja lógica</span>
-            }
-          </div>
-        </div>
+      <app-modal-panel
+        variante="drawer"
+        [titulo]="a.nombre"
+        [subtitulo]="a.cargo ?? ''"
+        etiquetaCerrar="Cerrar la ficha del actor"
+        [bloqueado]="guardandoEdicion()"
+        (cerrar)="cerrar.emit()"
+      >
+        <span modal-icono class="panel-foto">
+          @if (foto(); as f) {
+            <img
+              [src]="f.url"
+              [alt]="f.alt || f.titulo || a.nombre"
+              loading="lazy"
+              decoding="async"
+              referrerpolicy="no-referrer"
+            />
+          } @else {
+            {{ iniciales() }}
+          }
+          @if (editando()) {
+            <button
+              type="button"
+              class="panel-foto-editar"
+              aria-label="Cambiar la fotografía del actor"
+              title="Cambiar la fotografía"
+              (click)="abrirSelectorFoto()"
+            >
+              <app-icono nombre="lapiz" [tamano]="16" />
+            </button>
+          }
+        </span>
+        <input
+          #fotoInput
+          class="foto-input"
+          type="file"
+          accept="image/*"
+          aria-hidden="true"
+          tabindex="-1"
+          (change)="alSeleccionarFoto($event)"
+        />
 
-        <div class="panel-cabecera-acciones">
+        <ng-container ngProjectAs="[modal-cabecera]">
+          @if (a.organizacionAncla) {
+            <span class="panel-linea" [attr.title]="a.organizacionAncla">
+              {{ a.organizacionAncla }}
+            </span>
+          }
+          @if (!a.activo) {
+            <span class="panel-linea panel-inactivo">Dado de baja lógica</span>
+          }
+        </ng-container>
+
+        <ng-container ngProjectAs="[modal-acciones]">
           @if (puedeEditar() && !editando()) {
             <app-boton-accion
               icono="lapiz"
@@ -95,20 +88,8 @@
                 (accion)="solicitarRestaurar.emit()"
               />
             }
-
           }
-          <button
-            type="button"
-            class="icon-button"
-            aria-label="Cerrar la ficha del actor"
-            (click)="cerrarConSalida()"
-          >
-            <app-icono nombre="cerrar" [tamano]="18" />
-          </button>
-        </div>
-      </header>
-
-      <div class="drawer-body">
+        </ng-container>
         <app-seccion-vinculos
           titulo="Vínculos"
           [vinculos]="vinculos()"
@@ -822,21 +803,21 @@
             {{ a.posicionamiento || 'Sin posicionamiento registrado' }}
           </span>
         }
-      </div>
-
-      @if (!editando()) {
-        <footer class="drawer-foot panel-pie">
-          <button type="button" class="button-secondary" (click)="alternarLista.emit()">
+        @if (!editando()) {
+          <button
+            modal-pie
+            type="button"
+            class="button-secondary"
+            (click)="alternarLista.emit()"
+          >
             <app-icono nombre="reloj-mas" [tamano]="14" />
             {{
               enLista() ? 'Quitar de la lista de asistencia' : 'Agregar a la lista de asistencia'
             }}
           </button>
-        </footer>
-      }
+        }
+      </app-modal-panel>
     }
-  </aside>
-</div>
 
 
 @if (aliasModalAbierto()) {

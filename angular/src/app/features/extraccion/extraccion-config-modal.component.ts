@@ -1,10 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  DestroyRef,
-  ElementRef,
   OnInit,
-  afterNextRender,
   computed,
   inject,
   input,
@@ -15,8 +12,7 @@ import {
 
 import { aErrorApi } from '../../core/http/errores';
 import { AvisosService } from '../../shared/ui/avisos.service';
-import { IconoComponent } from '../../shared/ui/icono.component';
-import { esDialogoSuperior, salirModal } from '../../shared/ui/modal-salida';
+import { ModalPanelComponent } from '../../shared/ui/modal-panel.component';
 import {
   LIMITES_CONFIG,
   validarBaseUrl,
@@ -66,73 +62,13 @@ function etiquetaOrigen(origen: OrigenConfig | undefined): string {
  */
 @Component({
   selector: 'app-extraccion-config-modal',
-  imports: [IconoComponent],
+  imports: [ModalPanelComponent],
   templateUrl: './extraccion-config-modal.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
     :host {
       display: contents;
-    }
-
-    .modal-scrim {
-      position: fixed;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      background: var(--modal-velo, rgb(17 32 45 / 45%));
-    }
-
-    .modal {
-      display: flex;
-      flex-direction: column;
-      width: min(760px, 100%);
-      max-height: calc(100vh - 40px);
-      border-radius: 14px;
-      background: var(--paper, #fff);
-      color: var(--ink, #17283a);
-      box-shadow: 0 24px 60px rgb(16 28 40 / 28%);
-      overflow: hidden;
-    }
-
-    .modal-head {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 18px 20px 14px;
-      border-bottom: 1px solid var(--line, #e8edf1);
-    }
-
-    .modal-head h2 {
-      margin: 0 0 6px;
-      font-size: 16px;
-      font-weight: 700;
-    }
-
-    .modal-head p {
-      margin: 0;
-      color: var(--muted, #5d6d7c);
-      font-size: 12.5px;
-      line-height: 1.5;
-    }
-
-    .modal-body {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      padding: 16px 20px;
-      overflow-y: auto;
-    }
-
-    .modal-foot {
-      display: flex;
-      justify-content: flex-end;
-      gap: 8px;
-      padding: 14px 20px;
-      border-top: 1px solid var(--line, #e8edf1);
-      background: var(--canvas, #f7f9fb);
+      --modal-panel-cuerpo-gap: 14px;
     }
 
     .config-seccion {
@@ -207,14 +143,6 @@ function etiquetaOrigen(origen: OrigenConfig | undefined): string {
     }
 
     @media (max-width: 640px) {
-      .modal-scrim {
-        padding: 10px;
-      }
-
-      .modal {
-        max-height: calc(100vh - 20px);
-      }
-
       .config-campos {
         grid-template-columns: 1fr;
       }
@@ -229,8 +157,7 @@ export class ExtraccionConfigModalComponent implements OnInit {
 
   private readonly servicio = inject(ExtraccionService);
   private readonly avisos = inject(AvisosService);
-  private readonly destruccion = inject(DestroyRef);
-  private readonly dialogo = viewChild<ElementRef<HTMLElement>>('dialogo');
+  private readonly panel = viewChild(ModalPanelComponent);
 
   readonly whatsappBaseUrl = signal('');
   readonly whatsappSession = signal('');
@@ -280,20 +207,6 @@ export class ExtraccionConfigModalComponent implements OnInit {
     if (!secreto?.configurado) return 'Sin configurar';
     return secreto.enmascarado ?? '••••';
   });
-
-  constructor() {
-    afterNextRender(() => this.dialogo()?.nativeElement.focus({ preventScroll: true }));
-
-    const alEscape = (evento: KeyboardEvent): void => {
-      if (evento.key !== 'Escape') return;
-      if (!esDialogoSuperior(this.dialogo()?.nativeElement)) return;
-      if (this.guardando()) return;
-      evento.preventDefault();
-      this.cerrarConSalida();
-    };
-    document.addEventListener('keydown', alEscape);
-    this.destruccion.onDestroy(() => document.removeEventListener('keydown', alEscape));
-  }
 
   ngOnInit(): void {
     const config = this.config();
@@ -377,21 +290,12 @@ export class ExtraccionConfigModalComponent implements OnInit {
       this.avisos.exito('Configuración guardada', 'Los accesos de extracción se actualizaron.');
       this.guardando.set(false);
       this.guardado.emit(respuesta);
-      this.cerrarConSalida();
+      this.panel()?.cerrarConSalida();
     } catch (error) {
       const api = aErrorApi(error);
       this.errorGuardar.set(api.message);
       this.guardando.set(false);
     }
-  }
-
-  cerrarConSalida(): void {
-    if (this.guardando()) return;
-    salirModal(this.dialogo()?.nativeElement, () => this.cerrar.emit());
-  }
-
-  alFondo(evento: MouseEvent): void {
-    if (evento.target === evento.currentTarget) this.cerrarConSalida();
   }
 
   private validar(): boolean {

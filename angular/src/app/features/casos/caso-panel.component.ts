@@ -1,22 +1,23 @@
+import { HttpClient } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
-  ElementRef,
-  afterNextRender,
   computed,
   effect,
   inject,
   input,
   output,
   signal,
-  viewChild,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 
 import { urlApi } from '../../core/config/entorno';
+import { paramsDePagina, urlConParametros } from '../../core/http/coleccion';
 import { consulta } from '../../core/http/consulta';
+import { aErrorApi } from '../../core/http/errores';
 import {
   distritoPrincipal,
   regionesDeTerritorios,
@@ -27,12 +28,29 @@ import {
 } from '../../core/territorio/ambito';
 import { esRegistro, leer, lista, texto } from '../../dominio/mapeo';
 import { AmbitoGeograficoComponent } from '../../shared/ui/ambito-geografico.component';
-import { IconoComponent } from '../../shared/ui/icono.component';
-import { salirModal } from '../../shared/ui/modal-salida';
+import {
+  BuscadorEntidadComponent,
+  type OpcionEntidadVinculo,
+} from '../../shared/ui/buscador-entidad.component';
+import { rutaCrearEntidad } from '../../shared/ui/entidad-emojis';
+import { ModalPanelComponent } from '../../shared/ui/modal-panel.component';
+import {
+  SeccionVinculosComponent,
+  type ItemVinculoSeccion,
+} from '../../shared/ui/seccion-vinculos.component';
 import {
   TerritorioBuscadorComponent,
   type OpcionTerritorio,
 } from '../../shared/ui/territorio-buscador.component';
+import type {
+  TipoEntidadVinculo,
+  VinculoEntidad,
+} from '../../shared/ui/vinculo-entidad.component';
+import {
+  aOpcionesCompromiso,
+  aOpcionesMesa,
+  aOpcionesReunion,
+} from '../documentos/documento.mapeo';
 
 import {
   etiquetaCriterio as etiquetaDeCriterio,
@@ -63,6 +81,12 @@ export type CuerpoCasoAlta = {
   cronologiaIa?: { descripcion: string; fecha?: string }[];
   demandasIa?: { descripcion: string; tematica?: string }[];
   compromisosIa?: { accion: string; fechaVencimiento?: string; responsable?: string }[];
+  /** Vínculos inversos que el contenedor aplica tras crear el caso. */
+  vinculos?: {
+    mesaCodigo?: string;
+    reunionId?: string;
+    compromisoId?: string;
+  };
 };
 
 /** Opción de un catálogo simple (`codigo` = valor que valida la API). */
@@ -138,10 +162,12 @@ const CATALOGOS_VACIOS: CatalogosAlta = {
   selector: 'app-caso-panel',
   imports: [
     RouterLink,
-    IconoComponent,
+    ModalPanelComponent,
     AmbitoGeograficoComponent,
     TerritorioBuscadorComponent,
     ExtraccionIaComponent,
+    SeccionVinculosComponent,
+    BuscadorEntidadComponent,
   ],
   templateUrl: './caso-panel.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -150,27 +176,83 @@ const CATALOGOS_VACIOS: CatalogosAlta = {
       display: contents;
     }
 
-    .caso-panel-cabecera {
+    .caso-vinculos {
       display: flex;
       flex-direction: column;
-      gap: 3px;
-      min-width: 0;
+      gap: 8px;
+      margin-bottom: 12px;
     }
 
-    .caso-panel-codigo {
-      margin: 0;
-      color: #8a98a5;
+    .caso-vinculos-buscador {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--paper);
+    }
+
+    .cadena-pertenencia {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 10px;
+      padding: 8px 12px;
+      border: 1px dashed var(--line);
+      border-radius: 10px;
+      background: var(--canvas);
       font-size: 12px;
+    }
+
+    .cadena-etiqueta {
+      color: var(--muted);
+      font-size: 11px;
       font-weight: 700;
-      letter-spacing: 0.7px;
+      letter-spacing: 0.04em;
       text-transform: uppercase;
     }
 
-    .caso-panel-sub {
-      margin: 4px 0 0;
-      color: #647487;
-      font-size: 13px;
-      line-height: 1.5;
+    .cadena-pertenencia ol {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .cadena-pertenencia li {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 5px;
+      padding: 3px 8px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--paper);
+    }
+
+    .cadena-pertenencia li span {
+      color: var(--muted);
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .cadena-pertenencia li strong {
+      color: var(--ink);
+      font-size: 12px;
+    }
+
+    .cadena-pertenencia li em {
+      color: var(--muted);
+      font-size: 11px;
+      font-style: normal;
+      max-width: 220px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .caso-formulario {
@@ -233,12 +315,6 @@ const CATALOGOS_VACIOS: CatalogosAlta = {
     }
 
 
-    .caso-formulario-acciones {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 2px;
-    }
 
     /* Aviso de duplicados: se lee antes de confirmar, no después. */
     .duplicados-aviso {
@@ -345,6 +421,10 @@ const CATALOGOS_VACIOS: CatalogosAlta = {
   `,
 })
 export class CasoPanelComponent {
+  private readonly http = inject(HttpClient);
+  private readonly router = inject(Router);
+  private readonly destruccion = inject(DestroyRef);
+
   readonly guardando = input(false);
   readonly errorGuardado = input<string | null>(null);
   /** Variante del alta pedida por el launcher (`?modo=minimo|prioridad`). */
@@ -375,11 +455,6 @@ export class CasoPanelComponent {
   readonly errorDuplicados = input<string | null>(null);
 
   readonly cerrar = output<void>();
-
-  /** Cierra con la animación de salida y luego avisa al contenedor. */
-  cerrarConSalida(): void {
-    salirModal(this.panel()?.nativeElement, () => this.cerrar.emit());
-  }
   readonly guardar = output<CuerpoCasoAlta>();
   /** Pide registrar que el candidato (por código) no es un duplicado. */
   readonly descartar = output<string>();
@@ -395,6 +470,29 @@ export class CasoPanelComponent {
     fechaInicio: '',
   });
   readonly mensajeLocal = signal<string | null>(null);
+
+  /** Vínculos inversos del caso: mesa, reunión y compromiso. */
+  readonly mesaVinculada = signal<VinculoEntidad | null>(null);
+  readonly reunionVinculada = signal<VinculoEntidad | null>(null);
+  readonly compromisoVinculado = signal<VinculoEntidad | null>(null);
+  readonly vinculos = computed<readonly ItemVinculoSeccion[]>(() => [
+    { tipo: 'mesa', vinculo: this.mesaVinculada() },
+    { tipo: 'reunion', vinculo: this.reunionVinculada() },
+    { tipo: 'compromiso', vinculo: this.compromisoVinculado() },
+  ]);
+  readonly hayVinculos = computed(
+    () =>
+      this.mesaVinculada() !== null ||
+      this.reunionVinculada() !== null ||
+      this.compromisoVinculado() !== null,
+  );
+
+  readonly buscadorVinculo = signal<TipoEntidadVinculo | null>(null);
+  readonly resultadosVinculo = signal<readonly OpcionEntidadVinculo[]>([]);
+  readonly buscandoVinculo = signal(false);
+  readonly errorVinculo = signal<string | null>(null);
+  private timerVinculo: ReturnType<typeof setTimeout> | null = null;
+  private turnoVinculo = 0;
 
   /** Procesador de documento con IA (aplica secciones al borrador). */
   readonly panelIaAbierto = signal(false);
@@ -483,15 +581,10 @@ export class CasoPanelComponent {
   readonly unidades = computed(() => this.catalogos().unidades);
   readonly cargandoCatalogos = computed(() => this.catalogoRecurso.estado() === 'cargando');
 
-  private readonly panel = viewChild<ElementRef<HTMLElement>>('panel');
-  private readonly destruccion = inject(DestroyRef);
-
-  /** Elemento que tenía el foco al abrir, para devolvérselo al cerrar. */
-  private readonly focoPrevio =
-    typeof document === 'undefined' ? null : (document.activeElement as HTMLElement | null);
-
   constructor() {
-    afterNextRender(() => this.panel()?.nativeElement.focus({ preventScroll: true }));
+    this.destruccion.onDestroy(() => {
+      if (this.timerVinculo) clearTimeout(this.timerVinculo);
+    });
 
     effect(() => {
       const inicial = this.tituloInicial().trim();
@@ -499,24 +592,6 @@ export class CasoPanelComponent {
       this.borrador.update((actual) =>
         actual.titulo ? actual : { ...actual, titulo: inicial },
       );
-    });
-
-    // El panel se cierra con Escape, con el clic fuera o con la ✕: ya no hay
-    // guarda por cambios escritos, que dejaría el alta sin salida rápida.
-    const alEscape = (evento: KeyboardEvent): void => {
-      if (evento.key !== 'Escape') return;
-      if (this.panelIaAbierto()) {
-        evento.preventDefault();
-        this.panelIaAbierto.set(false);
-        return;
-      }
-      evento.preventDefault();
-      this.cerrarConSalida();
-    };
-    document.addEventListener('keydown', alEscape);
-    this.destruccion.onDestroy(() => {
-      document.removeEventListener('keydown', alEscape);
-      this.focoPrevio?.focus?.();
     });
   }
 
@@ -648,18 +723,152 @@ export class CasoPanelComponent {
       }
     }
 
+    const vinculos: NonNullable<CuerpoCasoAlta['vinculos']> = {};
+    const mesa = this.mesaVinculada();
+    if (mesa?.codigo) vinculos.mesaCodigo = mesa.codigo;
+    const reunion = this.reunionVinculada();
+    if (reunion?.id) vinculos.reunionId = reunion.id;
+    const compromiso = this.compromisoVinculado();
+    if (compromiso?.id) vinculos.compromisoId = compromiso.id;
+    if (Object.keys(vinculos).length > 0) cuerpo.vinculos = vinculos;
+
     this.mensajeLocal.set(null);
     this.guardar.emit(cuerpo);
   }
 
-  alTecla(evento: KeyboardEvent): void {
-    if (evento.key === 'Tab') this.atraparFoco(evento);
+  /* ------------------------------ Vínculos ------------------------------ */
+
+  etiquetaBuscador(tipo: TipoEntidadVinculo): string {
+    if (tipo === 'mesa') return 'Buscar mesa de diálogo';
+    if (tipo === 'reunion') return 'Buscar reunión';
+    return 'Buscar compromiso';
   }
 
-  /** El clic fuera cierra; arrastrar dentro del contenido no. */
-  alFondo(evento: MouseEvent): void {
-    if (evento.target === evento.currentTarget) this.cerrarConSalida();
+  placeholderBuscador(tipo: TipoEntidadVinculo): string {
+    if (tipo === 'mesa') return 'Buscar mesa por código o título…';
+    if (tipo === 'reunion') return 'Buscar reunión por código o título…';
+    return 'Buscar compromiso por código o acción…';
   }
+
+  alVincular(tipo: TipoEntidadVinculo): void {
+    if (tipo !== 'mesa' && tipo !== 'reunion' && tipo !== 'compromiso') return;
+    this.buscadorVinculo.set(tipo);
+    this.resultadosVinculo.set([]);
+    this.errorVinculo.set(null);
+    this.buscarVinculoTexto('');
+  }
+
+  alBuscarVinculo(termino: string): void {
+    if (this.timerVinculo) clearTimeout(this.timerVinculo);
+    this.timerVinculo = setTimeout(() => {
+      this.timerVinculo = null;
+      this.buscarVinculoTexto(termino);
+    }, 300);
+  }
+
+  private buscarVinculoTexto(termino: string): void {
+    const tipo = this.buscadorVinculo();
+    if (!tipo) return;
+    const turno = ++this.turnoVinculo;
+    this.buscandoVinculo.set(true);
+    this.errorVinculo.set(null);
+    const ruta =
+      tipo === 'mesa'
+        ? '/v1/mesas'
+        : tipo === 'reunion'
+          ? '/v1/reuniones'
+          : '/v1/commitments';
+    const url = urlConParametros(urlApi(ruta), {
+      ...paramsDePagina({ pagina: 1, tamano: 8 }),
+      q: termino.trim() || undefined,
+    });
+    this.http
+      .get<unknown>(url)
+      .pipe(takeUntilDestroyed(this.destruccion))
+      .subscribe({
+        next: (bruto) => {
+          if (turno !== this.turnoVinculo) return;
+          this.buscandoVinculo.set(false);
+          this.resultadosVinculo.set(
+            tipo === 'mesa'
+              ? aOpcionesMesa(bruto)
+              : tipo === 'reunion'
+                ? aOpcionesReunion(bruto)
+                : aOpcionesCompromiso(bruto),
+          );
+        },
+        error: (fallo: unknown) => {
+          if (turno !== this.turnoVinculo) return;
+          this.buscandoVinculo.set(false);
+          this.resultadosVinculo.set([]);
+          this.errorVinculo.set(
+            aErrorApi(
+              fallo,
+              tipo === 'mesa'
+                ? 'No se pudieron buscar mesas.'
+                : tipo === 'reunion'
+                  ? 'No se pudieron buscar reuniones.'
+                  : 'No se pudieron buscar compromisos.',
+            ).message,
+          );
+        },
+      });
+  }
+
+  elegirVinculo(opcion: OpcionEntidadVinculo): void {
+    const tipo = this.buscadorVinculo();
+    if (!tipo) return;
+    const vinculo: VinculoEntidad = {
+      tipo,
+      id: opcion.id,
+      codigo: opcion.codigo ?? null,
+      titulo: opcion.titulo ?? null,
+    };
+    if (tipo === 'mesa') this.mesaVinculada.set(vinculo);
+    else if (tipo === 'reunion') this.reunionVinculada.set(vinculo);
+    else if (tipo === 'compromiso') this.compromisoVinculado.set(vinculo);
+    this.cerrarBuscadorVinculo();
+  }
+
+  alQuitarVinculo(item: ItemVinculoSeccion): void {
+    if (item.tipo === 'mesa') this.mesaVinculada.set(null);
+    else if (item.tipo === 'reunion') this.reunionVinculada.set(null);
+    else if (item.tipo === 'compromiso') this.compromisoVinculado.set(null);
+  }
+
+  alAbrirVinculo(item: ItemVinculoSeccion): void {
+    if (item.tipo === 'mesa') {
+      void this.router.navigate(['/repositorios/mesas']);
+    } else if (item.tipo === 'reunion') {
+      const id = item.vinculo?.id;
+      if (id) {
+        void this.router.navigate(['/repositorios/reuniones'], {
+          queryParams: { abrir: id },
+        });
+      }
+    } else if (item.tipo === 'compromiso') {
+      const id = item.vinculo?.id;
+      if (id) {
+        void this.router.navigate(['/entrada/compromisos'], { queryParams: { abrir: id } });
+      }
+    }
+  }
+
+  cerrarBuscadorVinculo(): void {
+    if (this.timerVinculo) {
+      clearTimeout(this.timerVinculo);
+      this.timerVinculo = null;
+    }
+    this.buscadorVinculo.set(null);
+    this.resultadosVinculo.set([]);
+    this.errorVinculo.set(null);
+  }
+
+  crearEntidad(tipo: TipoEntidadVinculo): void {
+    this.cerrarBuscadorVinculo();
+    void this.router.navigateByUrl(rutaCrearEntidad(tipo));
+  }
+
 
   /**
    * Elegir la ubicación principal agrega su distrito (o su región, si es un
@@ -693,32 +902,4 @@ export class CasoPanelComponent {
     }));
   }
 
-  /** El panel es modal: Tab y Shift+Tab ciclan dentro de él. */
-  private atraparFoco(evento: KeyboardEvent): void {
-    const panel = this.panel()?.nativeElement;
-    if (!panel) return;
-
-    const enfocables = Array.from(
-      panel.querySelectorAll<HTMLElement>(
-        'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])',
-      ),
-    );
-
-    const primero = enfocables[0];
-    const ultimo = enfocables[enfocables.length - 1];
-    if (!primero || !ultimo) return;
-
-    const activo = document.activeElement;
-
-    if (!evento.shiftKey && activo === ultimo) {
-      evento.preventDefault();
-      primero.focus();
-      return;
-    }
-
-    if (evento.shiftKey && (activo === primero || !panel.contains(activo))) {
-      evento.preventDefault();
-      ultimo.focus();
-    }
-  }
 }

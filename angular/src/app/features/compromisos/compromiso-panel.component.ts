@@ -3,15 +3,12 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
-  ElementRef,
-  afterNextRender,
   computed,
   effect,
   inject,
   input,
   output,
   signal,
-  viewChild,
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
@@ -65,7 +62,7 @@ import type {
   VinculoEntidad,
 } from '../../shared/ui/vinculo-entidad.component';
 import { rutaCrearEntidad } from '../../shared/ui/entidad-emojis';
-import { esDialogoSuperior, salirModal } from '../../shared/ui/modal-salida';
+import { ModalPanelComponent } from '../../shared/ui/modal-panel.component';
 import { AdjuntosPanelComponent } from '../../shared/ui/adjuntos-panel.component';
 import {
   CampoInlineComponent,
@@ -411,6 +408,7 @@ const COMPROMISO_VACIO: Compromiso = aCompromiso({});
   imports: [
     RouterLink,
     IconoComponent,
+    ModalPanelComponent,
     BotonAccionComponent,
     BuscadorEntidadComponent,
     SeccionVinculosComponent,
@@ -443,26 +441,15 @@ const COMPROMISO_VACIO: Compromiso = aCompromiso({});
     :host {
       display: contents;
     }
-    .drawer-head {
-      position: sticky;
-      top: 0;
-      z-index: 4;
-      flex: 0 0 auto;
-      background: var(--paper);
-    }
-    .drawer-body {
-      flex: 1;
-      min-height: 0;
-    }
-    .drawer-body .detail-section {
+    .detail-section {
       padding: 14px 0;
       border-top: 1px solid #eef2f6;
     }
-    .drawer-body .detail-section:first-of-type {
+    .detail-section:first-of-type {
       padding-top: 0;
       border-top: 0;
     }
-    .drawer-body .detail-section h3 {
+    .detail-section h3 {
       text-transform: uppercase;
       letter-spacing: 0.04em;
     }
@@ -918,18 +905,6 @@ const COMPROMISO_VACIO: Compromiso = aCompromiso({});
       color: var(--ink-2);
       line-height: 1.45;
     }
-    .panel-titulo {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 20px;
-      line-height: 1.3;
-      font-weight: 700;
-      color: var(--ink, #17283a);
-    }
-    .panel-titulo-editar {
-      flex: 0 0 auto;
-    }
     .panel-titulo-edicion {
       display: flex;
       flex-wrap: wrap;
@@ -1223,12 +1198,7 @@ export class CompromisoPanelComponent {
   readonly errorCasoVinculo = signal<string | null>(null);
   private temporizadorCasoVinculo?: ReturnType<typeof setTimeout>;
 
-  private readonly panel = viewChild<ElementRef<HTMLElement>>('panel');
   private readonly destruccion = inject(DestroyRef);
-
-  /** Elemento que tenía el foco al abrir, para devolvérselo al cerrar. */
-  private readonly focoPrevio =
-    typeof document === 'undefined' ? null : (document.activeElement as HTMLElement | null);
 
   /** Último compromiso cuyo historial se pintó; sirve para reiniciar la UI. */
   private ultimoCompromisoId = '';
@@ -2021,8 +1991,6 @@ export class CompromisoPanelComponent {
   });
 
   constructor() {
-    afterNextRender(() => this.panel()?.nativeElement.focus({ preventScroll: true }));
-
     // Al cambiar de compromiso se limpia el borrador de evento; el recurso de
     // historial ya se refresca por la URL, así que aquí sólo se restablece la UI.
     effect(() => {
@@ -2249,32 +2217,18 @@ export class CompromisoPanelComponent {
       );
     });
 
-    // Escape cierra el panel aunque el foco esté dentro de un campo de texto.
-    // La guarda de pila evita cerrar el compromiso cuando la anulación está
-    // encima.
-    const alEscape = (evento: KeyboardEvent): void => {
-      if (evento.key !== 'Escape') return;
-      if (!esDialogoSuperior(this.panel()?.nativeElement)) return;
-      evento.preventDefault();
-      this.cerrar();
-    };
-    document.addEventListener('keydown', alEscape);
     this.destruccion.onDestroy(() => {
-      document.removeEventListener('keydown', alEscape);
       clearTimeout(this.temporizadorCaso);
       clearTimeout(this.temporizadorCasoVinculo);
       clearTimeout(this.temporizadorReunion);
       clearTimeout(this.temporizadorReunionVinculo);
-      this.focoPrevio?.focus?.();
     });
 
     void this.flags.cargar();
   }
 
   cerrar(): void {
-    // El panel se desmonta en el acto: la animación de salida se espera aquí,
-    // mientras los datos siguen intactos.
-    salirModal(this.panel()?.nativeElement, () => this.cerrado.emit());
+    this.cerrado.emit();
   }
 
   /** En el alta cancela el panel. */
@@ -4287,43 +4241,6 @@ export class CompromisoPanelComponent {
     return uri ? /^https?:\/\//i.test(uri) : false;
   }
 
-  alFondo(evento: MouseEvent): void {
-    // Sin guarda por cambios: el clic fuera cierra también en edición y alta.
-    if (evento.target === evento.currentTarget) this.cerrar();
-  }
-
-  alTecla(evento: KeyboardEvent): void {
-    if (evento.key === 'Tab') this.atraparFoco(evento);
-  }
-
-  /** El panel es modal: Tab y Shift+Tab ciclan dentro de él. */
-  private atraparFoco(evento: KeyboardEvent): void {
-    const panel = this.panel()?.nativeElement;
-    if (!panel) return;
-
-    const enfocables = Array.from(
-      panel.querySelectorAll<HTMLElement>(
-        'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])',
-      ),
-    );
-
-    const primero = enfocables[0];
-    const ultimo = enfocables[enfocables.length - 1];
-    if (!primero || !ultimo) return;
-
-    const activo = document.activeElement;
-
-    if (!evento.shiftKey && activo === ultimo) {
-      evento.preventDefault();
-      primero.focus();
-      return;
-    }
-
-    if (evento.shiftKey && (activo === primero || !panel.contains(activo))) {
-      evento.preventDefault();
-      ultimo.focus();
-    }
-  }
 
 
   /** `plazo_entrega` / `plazoEntrega` → «Plazo entrega», sin jerga en la ficha. */

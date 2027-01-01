@@ -140,8 +140,8 @@ Archivos: `angular/src/app/features/extraccion/extractores.page.ts` y `.html`,
   «Revisar», «Copiar texto», «Eliminar» (en realidad descarta con estado
   `descartada`) y «Borrar» (elimina físicamente).
 - «Revisar» abre `app-alerta-panel` o `app-clima-social-crear` para alertas y
-  climas; para el resto navega a `RUTA_POR_TIPO` o a `/entrada/procesar/:punto`
-  con `?propuesta=[id]`.
+  climas; para el resto navega a `RUTA_POR_TIPO` (o al destino de
+  `RUTA_PUNTO_LEGADO` para puntos legados) con `?propuesta=[id]`.
 - «Aplicar seleccionadas» llama a `POST /api/v1/etl/propuestas/aplicar`, que
   exige selección explícita para aplicar propuestas en estado `pendiente`
   (`seleccionExplicita && propuesta.estado === 'pendiente'`).

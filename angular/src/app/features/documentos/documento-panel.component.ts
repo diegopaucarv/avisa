@@ -3,15 +3,12 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
-  ElementRef,
-  afterNextRender,
   computed,
   effect,
   inject,
   input,
   output,
   signal,
-  viewChild,
 } from '@angular/core';
 import { DomSanitizer, type SafeResourceUrl, type SafeUrl } from '@angular/platform-browser';
 import { Router } from '@angular/router';
@@ -29,7 +26,7 @@ import {
 } from '../../shared/ui/buscador-entidad.component';
 import { IconoComponent } from '../../shared/ui/icono.component';
 import { EMOJI_SECCION, rutaCrearEntidad } from '../../shared/ui/entidad-emojis';
-import { esDialogoSuperior, salirModal } from '../../shared/ui/modal-salida';
+import { ModalPanelComponent } from '../../shared/ui/modal-panel.component';
 import { AdjuntosPanelComponent } from '../../shared/ui/adjuntos-panel.component';
 import {
   SeccionVinculosComponent,
@@ -205,40 +202,13 @@ function diferenciaId(
     AdjuntosPanelComponent,
     SeccionVinculosComponent,
     BuscadorEntidadComponent,
+    ModalPanelComponent,
   ],
   templateUrl: './documento-panel.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
     :host {
       display: contents;
-    }
-
-    /* El drawer global mide 600 px; la ficha necesita algo más de aire. */
-    .drawer {
-      width: min(640px, 100%);
-    }
-
-    .panel-cabecera {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-      min-width: 0;
-    }
-
-    .panel-cabecera-acciones {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      margin-left: auto;
-    }
-
-    .panel-codigo {
-      margin: 0;
-      color: #8a98a5;
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.7px;
-      text-transform: uppercase;
     }
 
     .panel-badges {
@@ -264,21 +234,17 @@ function diferenciaId(
       color: #52806a;
     }
 
-    .panel-cuerpo {
-      gap: 16px;
-    }
-
-    .drawer-body .detail-section {
+    .detail-section {
       padding: 14px 0;
       border-top: 1px solid #eef2f6;
     }
 
-    .drawer-body .detail-section:first-of-type {
+    .detail-section:first-of-type {
       padding-top: 0;
       border-top: 0;
     }
 
-    .drawer-body .detail-section h3 {
+    .detail-section h3 {
       text-transform: uppercase;
       letter-spacing: 0.04em;
     }
@@ -1113,33 +1079,10 @@ export class DocumentoPanelComponent {
     }
   });
 
-  private readonly panel = viewChild<ElementRef<HTMLElement>>('panel');
-
-  /** Elemento que tenía el foco al abrir, para devolvérselo al cerrar. */
-  private readonly focoPrevio =
-    typeof document === 'undefined' ? null : (document.activeElement as HTMLElement | null);
-
   private idAnterior: string | null = null;
 
   constructor() {
-    afterNextRender(() => this.panel()?.nativeElement.focus({ preventScroll: true }));
-
-    if (typeof document !== 'undefined') {
-      // Escape cierra el panel aunque el foco se haya ido a un bloque de texto.
-      const alEscape = (evento: KeyboardEvent): void => {
-        if (evento.key !== 'Escape') return;
-        // La guarda de pila evita cerrar el panel cuando la anulación está encima.
-        if (!esDialogoSuperior(this.panel()?.nativeElement)) return;
-        evento.preventDefault();
-        this.cerrarConSalida();
-      };
-      document.addEventListener('keydown', alEscape);
-      this.destruccion.onDestroy(() => {
-        document.removeEventListener('keydown', alEscape);
-        this.limpiarTemporizadores();
-        this.focoPrevio?.focus?.();
-      });
-    }
+    this.destruccion.onDestroy(() => this.limpiarTemporizadores());
 
     // Prellenado del alta desde una propuesta ETL.
     effect(() => {
@@ -1759,20 +1702,6 @@ export class DocumentoPanelComponent {
       });
   }
 
-  alFondo(evento: MouseEvent): void {
-    if (evento.target === evento.currentTarget) this.cerrarConSalida();
-  }
-
-  /** Cierra con la animación de salida y luego avisa al contenedor. */
-  cerrarConSalida(): void {
-    salirModal(this.panel()?.nativeElement, () => this.cerrado.emit());
-  }
-
-
-  alTecla(evento: KeyboardEvent): void {
-    if (evento.key === 'Tab') this.atraparFoco(evento);
-  }
-
   /* -------- Archivo binario: visor, versiones y extracciones -------- */
 
   /** Cierra el visor y revoca el object URL vigente. */
@@ -2279,34 +2208,5 @@ export class DocumentoPanelComponent {
     }
 
     return error.message;
-  }
-
-  /** El panel es modal: Tab y Shift+Tab ciclan dentro de él. */
-  private atraparFoco(evento: KeyboardEvent): void {
-    const panel = this.panel()?.nativeElement;
-    if (!panel) return;
-
-    const enfocables = Array.from(
-      panel.querySelectorAll<HTMLElement>(
-        'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])',
-      ),
-    );
-
-    const primero = enfocables[0];
-    const ultimo = enfocables[enfocables.length - 1];
-    if (!primero || !ultimo) return;
-
-    const activo = document.activeElement;
-
-    if (!evento.shiftKey && activo === ultimo) {
-      evento.preventDefault();
-      primero.focus();
-      return;
-    }
-
-    if (evento.shiftKey && (activo === primero || !panel.contains(activo))) {
-      evento.preventDefault();
-      ultimo.focus();
-    }
   }
 }

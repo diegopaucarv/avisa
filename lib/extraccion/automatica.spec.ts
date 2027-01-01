@@ -650,6 +650,125 @@ test("parsearReporte limpia la región del ámbito", () => {
   }
 });
 
+const REPORTE_RAPIDO_EJEMPLO = [
+  "Para revisión:",
+  "",
+  "🔔 *REPORTE RÁPIDO | OAIPCS - Reunión de articulación — Concurso para la administración de DPA en Piura*",
+  "",
+  "🗓️ *Fecha*: 28.10.2026 | Hora: [HH:MM]",
+  "📍 *Lugar:* [Lugar o modalidad]",
+  "",
+  "🔍 *Resumen*",
+  "Reunión convocada por la DIREPRO Piura para tratar la convocatoria del concurso para la administración del DPA [nombre-DPA], solicitada por las OSPA ante el cierre de la gestión regional. PRODUCE participó para dar seguimiento y orientar el proceso. Siguientes pasos: resolución ejecutiva regional que conforma el comité de selección (próxima semana); luego, elaboración de bases y convocatoria (fecha por confirmar). La DIREPRO proyecta concluir el proceso antes de la segunda semana de diciembre.",
+  "",
+  "👥 *Participantes*",
+  "- PRODUCE - OAIPCS: Edith Bautista / Directora",
+  "- PRODUCE - OAIPCS: Peggy Contreras / Especialista",
+  "- PCM - SGSD: Jaime Rocío",
+  "- GORE Piura - DIREPRO: [Nombre por confirmar] / Director Regional de la Producción",
+  "- GORE Piura - DIREPRO: Pablo Espinoza / Dirección de Pesca Artesanal",
+  "- GORE Piura - Gerencia Regional de Desarrollo Económico: Elena Peña / Asesoría legal",
+  "- OSPA Cabo Blanco: [Nombre por confirmar]",
+  "- OSPA Lobitos: [Nombre por confirmar]",
+  "- OSPA Máncora: [Nombre por confirmar]",
+  "- OSPA Talara: [Nombre por confirmar]",
+  "- OSPA Yacila: [Nombre por confirmar]",
+  "- OSPA El Ñuro: [Nombre por confirmar]",
+  "",
+  "📋 *Desarrollo de la reunión*",
+  "- PRODUCE recomendó dos medidas para evitar que las OSPA sean descalificadas del concurso: una lista de verificación con los requisitos documentales que exigen las bases y un punto focal en la DIREPRO para absolver consultas durante la elaboración de los expedientes.",
+  "- Cabo Blanco: el convenio de administración del DPA tiene visaciones pendientes y la DIREPRO prevé culminarlas la próxima semana. Luego pasa a FONDEPES (Lima) para revisión legal. La DIREPRO coordinará el levantamiento directo de observaciones para evitar demoras.",
+  "- ⚠️ Riesgo: las OSPA temen que el concurso no concluya antes del fin de la gestión regional. En la convocatoria anterior, la OSPA de Lobitos fue descalificada por no presentar su padrón de socios legalizado en la primera y última hoja, y por entregar el expediente fuera de horario. La DIREPRO precisó que el cronograma de las bases no se modificará.",
+  "- Las OSPA que operan DPA sin convenio de administración no cuentan con un documento que las acredite ante terceros. Ejemplo: en Lobitos robaron el cableado del sistema de iluminación solar del muelle y la Fiscalía no admitió la denuncia porque la OSPA no acreditó ser administradora del DPA.",
+  "- Ante El Niño, las OSPA reportaron daños por lluvias y pidieron enrocado de defensa en los muelles. La DIREPRO informó que elaboró fichas técnicas de protección para los DPA y que hay techados en ejecución en Talara y Yacila. PRODUCE informó que un decreto supremo aprueba 12 proyectos de infraestructura pesquera priorizados ante El Niño; en Piura incluye los DPA de Máncora, Los Órganos, Talara y Parachique.",
+  "- Ante el paro convocado para el sábado y lunes, el subprefecto de Talara actuó como actor puente y canalizó el reclamo por las vías del diálogo.",
+  "",
+  "✅ *Conclusiones y acuerdos alcanzados*",
+  "- Acuerdo 1: PRODUCE (OAIPCS) dará seguimiento al concurso y a los convenios, compartirá el decreto supremo de los 12 proyectos priorizados y mantendrá comunicación permanente con las OSPA.",
+  "- Acuerdo 2: El GORE emitirá la resolución ejecutiva regional que conforma el comité de selección (próxima semana). El comité elaborará las bases y convocará el concurso (fecha por confirmar; cierre proyectado antes de la segunda semana de diciembre).",
+  "- Acuerdo 3: La DIREPRO gestionará la firma conjunta de los tres convenios de administración pendientes: Cabo Blanco, [DPA por confirmar] y [DPA por confirmar].",
+  "- Acuerdo 4: Las OSPA que postularán al concurso (Lobitos, Máncora y Talara, por confirmar) prepararán sus expedientes en paralelo y los entregarán a la DIREPRO 2 a 3 días antes del plazo para revisión previa.",
+  "- Acuerdo 5: La DIREPRO evaluará emitir un acta de custodia a las OSPA que operan DPA sin convenio, para acreditarlas en gestiones de mantenimiento, denuncias y financiamiento. Plazo: [por confirmar].",
+  "- Aclaración: el cumplimiento de requisitos y plazos corresponde a las OSPA; el Estado promueve y orienta el proceso.",
+  "",
+  "📡 *Seguimiento*",
+  "OAIPCS realizará seguimiento a las acciones y acuerdos tomados. Se mantendrá coordinación con la PCM - SGSD y la DIREPRO Piura.",
+].join("\n");
+
+test("parsearReporte reconoce el reporte rápido y normaliza la fecha dd.mm.yyyy", () => {
+  const reporte = parsearReporte(REPORTE_RAPIDO_EJEMPLO);
+  assert.equal(reporte.tipo, "reportes_rapidos");
+  assert.equal(
+    reporte.titulo,
+    "Reunión de articulación — Concurso para la administración de DPA en Piura",
+  );
+  assert.equal(reporte.fecha, "2026-10-28");
+  assert.equal(reporte.hora, "[HH:MM]");
+  assert.equal(reporte.lugar, "[Lugar o modalidad]");
+  assert.match(reporte.resumen ?? "", /Reunión convocada por la DIREPRO Piura/);
+  assert.match(reporte.participantes ?? "", /Edith Bautista/);
+  assert.match(reporte.participantes ?? "", /OSPA El Ñuro/);
+  assert.match(reporte.desarrollo ?? "", /Cabo Blanco/);
+  assert.match(reporte.desarrollo ?? "", /Riesgo: las OSPA temen/);
+  assert.match(reporte.conclusiones ?? "", /Acuerdo 5/);
+  assert.match(reporte.conclusiones ?? "", /Aclaración/);
+  assert.match(reporte.seguimiento ?? "", /OAIPCS realizará seguimiento/);
+
+  const conBarras = parsearReporte(
+    [
+      "🔔 REPORTE RÁPIDO | OAIPCS - Prueba",
+      "Fecha: 28/10/2026 | Hora: 09:30",
+      "Lugar: Piura",
+    ].join("\n"),
+  );
+  assert.equal(conBarras.fecha, "2026-10-28");
+  assert.equal(conBarras.hora, "09:30");
+  assert.equal(conBarras.lugar, "Piura");
+});
+
+test("propuestasDeMensaje extrae el reporte rápido como documento reporte_rapido", () => {
+  const grupo = { id: "1203630@g.us", nombre: "Mesa Piura" };
+  const mensaje = {
+    id: "msg-rr",
+    fecha: "2026-10-28T15:00:00.000Z",
+    autor: "Ana",
+    texto: REPORTE_RAPIDO_EJEMPLO,
+    tieneAdjuntos: false,
+    payload: {},
+  };
+  const propuestas = propuestasDeMensaje(mensaje, grupo, ["reportes_rapidos"]);
+  assert.equal(propuestas.length, 1);
+  assert.equal(propuestas[0].punto, "documento");
+  assert.equal(propuestas[0].tablaDestino, "core.documentos");
+  const datos = propuestas[0].datosJson;
+  assert.equal(datos.tipo, "reporte_rapido");
+  assert.equal(datos.origenDato, "WHATSAPP");
+  assert.equal(
+    datos.titulo,
+    "Reunión de articulación — Concurso para la administración de DPA en Piura",
+  );
+  assert.equal(datos.fecha, "2026-10-28");
+  assert.match(String(datos.resumen), /Reunión convocada por la DIREPRO Piura/);
+  const contenido = datos.contenido as Record<string, unknown>;
+  assert.equal(contenido.hora, "[HH:MM]");
+  assert.equal(contenido.lugar, "[Lugar o modalidad]");
+  assert.ok(Array.isArray(contenido.participantes));
+  assert.match(String(contenido.desarrollo), /Cabo Blanco/);
+  assert.match(String(contenido.conclusiones), /Acuerdo 5/);
+  assert.match(String(contenido.seguimiento), /OAIPCS realizará seguimiento/);
+});
+
+test("reportes rápidos tiene palabras clave, emoji y categoría por defecto", () => {
+  assert.ok(PALABRAS_CLAVE_POR_DEFECTO.reportes_rapidos.includes("reporte rapido"));
+  assert.ok(PALABRAS_CLAVE_POR_DEFECTO.reportes_rapidos.includes("para revision"));
+  assert.ok(
+    PALABRAS_CLAVE_POR_DEFECTO.reportes_rapidos.includes("conclusiones y acuerdos"),
+  );
+  assert.deepEqual(EMOJIS_POR_DEFECTO.reportes_rapidos, ["🔔"]);
+  assert.equal(CATEGORIAS_POR_DEFECTO.reportes_rapidos.tablaDestino, "core.documentos");
+  assert.equal(CATEGORIAS_POR_DEFECTO.reportes_rapidos.traduccion.titulo, "titulo");
+});
+
 test("un reporte de clima social no se propone como alerta temprana", () => {
   const grupo = { id: "1203630@g.us", nombre: "Mesa Piura" };
   const mensaje = {

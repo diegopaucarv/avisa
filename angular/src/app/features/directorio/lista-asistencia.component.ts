@@ -7,6 +7,7 @@ import { normalizarColeccion, paramsDePagina, urlConParametros } from '../../cor
 import { aErrorApi } from '../../core/http/errores';
 import { CapacidadesService } from '../../core/permisos/capacidades.service';
 import { IconoComponent } from '../../shared/ui/icono.component';
+import { ModalPanelComponent } from '../../shared/ui/modal-panel.component';
 import {
   aActorDirectorio,
   aPiiLote,
@@ -50,7 +51,7 @@ type PiiPadron = { dni: string | null; telefono: string | null };
  */
 @Component({
   selector: 'app-lista-asistencia',
-  imports: [IconoComponent],
+  imports: [IconoComponent, ModalPanelComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <button
@@ -68,35 +69,14 @@ type PiiPadron = { dni: string | null; telefono: string | null };
     </button>
 
     @if (abierto()) {
-      <div
-        class="drawer-scrim"
-        role="presentation"
-        (click)="alFondo($event)"
-        (document:keydown.escape)="cerrar()"
+      <app-modal-panel
+        variante="drawer"
+        titulo="Generar listas de asistencia"
+        subtitulo="Selección de la sesión; se conserva al cambiar entre actores y organizaciones."
+        etiquetaCerrar="Cerrar las listas de asistencia"
+        (cerrar)="cerrar()"
       >
-        <aside
-          class="drawer lista-asistencia-drawer"
-          id="lista-asistencia-cajon"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="titulo-lista-asistencia"
-        >
-          <header class="drawer-head">
-            <div>
-              <h2 id="titulo-lista-asistencia">Generar listas de asistencia</h2>
-              <p>Selección de la sesión; se conserva al cambiar entre actores y organizaciones.</p>
-            </div>
-            <button
-              type="button"
-              class="icon-button"
-              aria-label="Cerrar las listas de asistencia"
-              (click)="cerrar()"
-            >
-              <app-icono nombre="cerrar" [tamano]="18" />
-            </button>
-          </header>
-
-          <div class="drawer-body lista-asistencia-cuerpo">
+        <div id="lista-asistencia-cajon" class="lista-asistencia-cuerpo">
             <div class="lista-asistencia-campos">
               <label class="lista-asistencia-campo">
                 Título de la sesión
@@ -195,9 +175,8 @@ type PiiPadron = { dni: string | null; telefono: string | null };
             @if (notaIlegibles(); as mensaje) {
               <p class="lista-asistencia-nota" role="status">{{ mensaje }}</p>
             }
-          </div>
-        </aside>
-      </div>
+        </div>
+      </app-modal-panel>
     }
   `,
   styles: `
@@ -265,10 +244,6 @@ type PiiPadron = { dni: string | null; telefono: string | null };
     }
 
     /* El cajón de la lista no necesita los 600 px de una ficha. */
-    .lista-asistencia-drawer {
-      width: min(460px, 100%);
-    }
-
     .lista-asistencia-cuerpo {
       gap: 14px;
     }
@@ -484,12 +459,6 @@ export class ListaAsistenciaComponent {
       this.generando.set(false);
     }
     this.abierto.set(false);
-  }
-
-  /** El clic dentro del cajón también burbujea: sólo cierra si nació en el velo. */
-  alFondo(evento: Event): void {
-    if (evento.target !== evento.currentTarget) return;
-    this.cerrar();
   }
 
   cambiar(campo: 'titulo' | 'lugar' | 'fecha', evento: Event): void {

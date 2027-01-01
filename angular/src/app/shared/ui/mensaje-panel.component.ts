@@ -17,6 +17,7 @@ import { normalizarColeccion, paramsDePagina, urlConParametros } from '../../cor
 import { aErrorApi } from '../../core/http/errores';
 import { CapacidadesService } from '../../core/permisos/capacidades.service';
 import { IconoComponent } from './icono.component';
+import { ModalPanelComponent } from './modal-panel.component';
 
 /** Motivo auditado del descifrado en lote (Ley 29733). */
 const MOTIVO_PII = 'Enviar mensaje';
@@ -99,38 +100,18 @@ function digitosTelefono(telefono: string): string {
  */
 @Component({
   selector: 'app-mensaje-panel',
-  imports: [IconoComponent],
+  imports: [IconoComponent, ModalPanelComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (abierto()) {
-      <div
-        class="drawer-scrim"
-        role="presentation"
-        (click)="alFondo($event)"
-        (document:keydown.escape)="intentarCerrar()"
+      <app-modal-panel
+        variante="drawer"
+        titulo="Enviar mensaje"
+        [subtitulo]="resumenContexto()"
+        etiquetaCerrar="Cerrar el panel de mensaje"
+        (cerrar)="cerrarPanel()"
       >
-        <aside
-          class="drawer mensaje-drawer"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="titulo-mensaje-panel"
-        >
-          <header class="drawer-head">
-            <div>
-              <h2 id="titulo-mensaje-panel">Enviar mensaje</h2>
-              <p>{{ resumenContexto() }}</p>
-            </div>
-            <button
-              type="button"
-              class="icon-button"
-              aria-label="Cerrar el panel de mensaje"
-              (click)="cerrarPanel()"
-            >
-              <app-icono nombre="cerrar" [tamano]="18" />
-            </button>
-          </header>
-
-          <div class="drawer-body mensaje-cuerpo">
+        <div class="mensaje-cuerpo">
             <section class="mensaje-bloque" aria-labelledby="mensaje-destinatarios">
               <div class="mensaje-bloque-cabecera">
                 <h3 id="mensaje-destinatarios">Destinatarios</h3>
@@ -341,18 +322,13 @@ function digitosTelefono(telefono: string): string {
                 contacto o cambia de canal; no se simula ningún envío.
               </p>
             }
-          </div>
-        </aside>
-      </div>
+        </div>
+      </app-modal-panel>
     }
   `,
   styles: `
     :host {
       display: contents;
-    }
-
-    .mensaje-drawer {
-      width: min(540px, 100%);
     }
 
     .mensaje-cuerpo {
@@ -798,18 +774,6 @@ export class MensajePanelComponent {
 
   cerrarPanel(): void {
     this.cerrar.emit();
-  }
-
-  /** Escape cierra sólo si no hay cambios. */
-  intentarCerrar(): void {
-    if (this.hayCambios()) return;
-    this.cerrar.emit();
-  }
-
-  /** El clic dentro del cajón también burbujea: sólo cierra si nació en el velo. */
-  alFondo(evento: Event): void {
-    if (evento.target !== evento.currentTarget) return;
-    this.intentarCerrar();
   }
 
   estadoEnvio(clave: string): 'enviando' | 'enviado' | 'error' | null {

@@ -1,29 +1,12 @@
-<div class="drawer-scrim" (click)="alFondo($event)" (keydown)="alTecla($event)">
-  <aside
-    #panel
-    class="drawer"
-    tabindex="-1"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="caso-panel-titulo"
-  >
-    <header class="drawer-head">
-      <div class="caso-panel-cabecera">
-        <p class="caso-panel-codigo">Nuevo caso</p>
-        <h2 id="caso-panel-titulo">{{ tituloPanel() }}</h2>
-      </div>
-
-      <button
-        type="button"
-        class="icon-button"
-        aria-label="Cerrar el panel de alta de caso"
-        (click)="cerrarConSalida()"
-      >
-        <app-icono nombre="cerrar" [tamano]="18" />
-      </button>
-    </header>
-
-    <div class="drawer-body">
+<app-modal-panel
+  #panel
+  variante="drawer"
+  [titulo]="tituloPanel()"
+  codigo="Nuevo caso"
+  etiquetaCerrar="Cerrar el panel de alta de caso"
+  [bloqueado]="guardando() || verificando()"
+  (cerrar)="cerrar.emit()"
+>
       @if (errorGuardado(); as fallo) {
         <p class="form-error" role="alert">{{ fallo }}</p>
       }
@@ -33,6 +16,73 @@
       @if (errorDuplicados(); as fallo) {
         <p class="form-error" role="alert">{{ fallo }}</p>
       }
+
+      <section class="caso-vinculos" aria-label="Vínculos del caso">
+        <app-seccion-vinculos
+          titulo="Vínculos"
+          [vinculos]="vinculos()"
+          [editable]="!guardando()"
+          (vincular)="alVincular($event)"
+          (quitar)="alQuitarVinculo($event)"
+          (abrir)="alAbrirVinculo($event)"
+        />
+
+        @if (buscadorVinculo(); as tipoBuscador) {
+          <div class="caso-vinculos-buscador">
+            <app-buscador-entidad
+              [tipo]="tipoBuscador"
+              [etiqueta]="etiquetaBuscador(tipoBuscador)"
+              [placeholder]="placeholderBuscador(tipoBuscador)"
+              [resultados]="resultadosVinculo()"
+              [cargando]="buscandoVinculo()"
+              [error]="errorVinculo()"
+              (buscar)="alBuscarVinculo($event)"
+              (elegir)="elegirVinculo($event)"
+              (cerrar)="cerrarBuscadorVinculo()"
+              (crear)="crearEntidad($event)"
+            />
+          </div>
+        }
+
+        @if (hayVinculos()) {
+          <div class="cadena-pertenencia">
+            <span class="cadena-etiqueta">Cadena de pertenencia</span>
+            <ol>
+              <li>
+                <span>Caso</span>
+                <strong>{{ borrador().titulo || 'Nuevo caso' }}</strong>
+              </li>
+              @if (mesaVinculada(); as mesa) {
+                <li>
+                  <span>Mesa</span>
+                  <strong>{{ mesa.codigo || mesa.titulo || 'Mesa de diálogo' }}</strong>
+                  @if (mesa.codigo && mesa.titulo) {
+                    <em>{{ mesa.titulo }}</em>
+                  }
+                </li>
+              }
+              @if (reunionVinculada(); as reunion) {
+                <li>
+                  <span>Reunión</span>
+                  <strong>{{ reunion.codigo || reunion.titulo || 'Reunión' }}</strong>
+                  @if (reunion.codigo && reunion.titulo) {
+                    <em>{{ reunion.titulo }}</em>
+                  }
+                </li>
+              }
+              @if (compromisoVinculado(); as compromiso) {
+                <li>
+                  <span>Compromiso</span>
+                  <strong>{{ compromiso.codigo || compromiso.titulo || 'Compromiso' }}</strong>
+                  @if (compromiso.codigo && compromiso.titulo) {
+                    <em>{{ compromiso.titulo }}</em>
+                  }
+                </li>
+              }
+            </ol>
+          </div>
+        }
+      </section>
 
       @if (verificando()) {
         <p class="form-hint" role="status">Buscando posibles duplicados…</p>
@@ -126,7 +176,7 @@
         }
       </section>
 
-      <form class="caso-formulario" (submit)="alEnviarFormulario($event)">
+      <form id="caso-form" class="caso-formulario" (submit)="alEnviarFormulario($event)">
         <label class="form-campo">
           <span class="campo-obligatorio">Título</span>
           <input
@@ -237,30 +287,34 @@
         </label>
         }
 
-        <div class="caso-formulario-acciones">
-          <button type="submit" class="button-primary" [disabled]="guardando() || verificando()">
-            {{ textoEnviar() }}
-          </button>
-          <button
-            type="button"
-            class="button-secondary"
-            [disabled]="guardando()"
-            (click)="cerrarConSalida()"
-          >
-            Cancelar
-          </button>
-        </div>
       </form>
-    </div>
 
-    @if (panelIaAbierto()) {
-      <app-extraccion-ia
-        [documentos]="[]"
-        [codigoCaso]="''"
-        [regionCaso]="borrador().regiones[0] ?? ''"
-        (cerrar)="cerrarProcesadorIa()"
-        (aplicarSecciones)="aplicarSeccionesIa($event)"
-      />
-    }
-  </aside>
-</div>
+      @if (panelIaAbierto()) {
+        <app-extraccion-ia
+          [documentos]="[]"
+          [codigoCaso]="''"
+          [regionCaso]="borrador().regiones[0] ?? ''"
+          (cerrar)="cerrarProcesadorIa()"
+          (aplicarSecciones)="aplicarSeccionesIa($event)"
+        />
+      }
+
+  <button
+    modal-pie
+    type="button"
+    class="button-secondary"
+    [disabled]="guardando()"
+    (click)="panel.cerrarConSalida()"
+  >
+    Cancelar
+  </button>
+  <button
+    modal-pie
+    type="submit"
+    form="caso-form"
+    class="button-primary"
+    [disabled]="guardando() || verificando()"
+  >
+    {{ textoEnviar() }}
+  </button>
+</app-modal-panel>

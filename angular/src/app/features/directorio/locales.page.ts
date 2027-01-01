@@ -4,10 +4,9 @@ import {
   Component,
   DestroyRef,
   ElementRef,
-  Injector,
-  afterNextRender,
   afterRenderEffect,
   computed,
+  effect,
   inject,
   signal,
   viewChild,
@@ -45,7 +44,6 @@ import {
   MensajePanelComponent,
   type DestinatarioMensaje,
 } from '../../shared/ui/mensaje-panel.component';
-import { salirModal } from '../../shared/ui/modal-salida';
 import {
   OrdenListadoComponent,
   ordenListadoDeSort,
@@ -238,26 +236,6 @@ function aResponsablesDeLocal(bruto: unknown): ResponsableLocal[] {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-    }
-
-    .drawer {
-      width: min(560px, 100%);
-    }
-
-    .ficha-cabecera {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-      min-width: 0;
-    }
-
-    .ficha-etiqueta {
-      margin: 0;
-      color: #8a98a5;
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.7px;
-      text-transform: uppercase;
     }
 
     .ficha-badges {
@@ -589,42 +567,6 @@ function aResponsablesDeLocal(bruto: unknown): ResponsableLocal[] {
 
     /* ── Ventana «mensaje para WhatsApp» ─────────────────────────────────── */
 
-    .modal-scrim {
-      position: fixed;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
-
-    .modal {
-      display: flex;
-      flex-direction: column;
-      width: min(900px, 100%);
-      max-height: calc(100vh - 40px);
-      border-radius: 14px;
-      background: var(--paper);
-      box-shadow: 0 24px 60px rgb(16 28 40 / 28%);
-      overflow: hidden;
-    }
-
-    .modal-head {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 18px 20px 14px;
-      border-bottom: 1px solid #e8edf1;
-    }
-
-    .modal-cabecera {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-    }
-
     .modal-icono {
       display: inline-flex;
       flex: none;
@@ -637,28 +579,10 @@ function aResponsablesDeLocal(bruto: unknown): ResponsableLocal[] {
       color: #1f7a58;
     }
 
-    .modal-head h2 {
-      margin: 0;
-      color: #1a2b3e;
-      font-size: 16px;
-      font-weight: 700;
-    }
-
-    .modal-subtitulo {
-      margin: 3px 0 0;
-      color: #647487;
-      font-size: 12.5px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
     .modal-cuerpo {
       display: grid;
       grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
       gap: 16px;
-      padding: 16px 20px;
-      overflow-y: auto;
     }
 
     .modal-foto,
@@ -732,31 +656,7 @@ function aResponsablesDeLocal(bruto: unknown): ResponsableLocal[] {
       font-size: 11.5px;
     }
 
-    .modal-pie {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 14px 20px;
-      border-top: 1px solid #e8edf1;
-      background: var(--paper);
-    }
-
-    .modal-pie-grupo {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .modal-pie button {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
     .modal-aviso {
-      flex-basis: 100%;
       margin: 0;
       color: #2f6f52;
       font-size: 12.5px;
@@ -810,7 +710,6 @@ export class LocalesPage {
   private readonly router = inject(Router);
   private readonly http = inject(HttpClient);
   private readonly destruccion = inject(DestroyRef);
-  private readonly injector = inject(Injector);
   private readonly capacidades = inject(CapacidadesService);
   private readonly sanitizador = inject(DomSanitizer);
 
@@ -838,6 +737,12 @@ export class LocalesPage {
     ...this.parametros(),
     sort: resolverLista(this.parametros().sort, this.prefsLista.orden(), ''),
   }));
+
+  /** `?registrar=local`: alta solicitada desde Inicio/Entrada. */
+  private readonly registrarSolicitado = toSignal(
+    this.ruta.queryParamMap.pipe(map((params) => params.get('registrar'))),
+    { initialValue: null },
+  );
 
   private readonly listado = consulta<Coleccion<LocalDirectorio>>({
     fuente: () => {
@@ -1114,15 +1019,6 @@ export class LocalesPage {
   /** Último fallo del botón de exportación; vacío si no hubo. */
   readonly exportarError = signal<string | null>(null);
 
-  private readonly panel = viewChild<ElementRef<HTMLElement>>('panel');
-  private readonly whatsappDialogo = viewChild<ElementRef<HTMLElement>>('whatsappDialogo');
-
-  /** Elemento que tenía el foco al abrir, para devolvérselo al cerrar. */
-  private focoPrevio: HTMLElement | null = null;
-
-  /** Elemento que abrió la ventana de WhatsApp, para devolverle el foco. */
-  private focoWhatsapp: HTMLElement | null = null;
-
   private temporizadorBusqueda?: ReturnType<typeof setTimeout>;
 
   constructor() {
@@ -1145,36 +1041,51 @@ export class LocalesPage {
       host.querySelector('tbody tr')?.classList.add('item-nuevo');
     });
 
-    if (typeof document !== 'undefined') {
-      const alEscape = (evento: KeyboardEvent): void => {
-        if (evento.key !== 'Escape') return;
-
-        // Con el compositor abierto, su propio guard manda: Escape no cierra si
-        // hay texto escrito. El panel emite `cerrar` y sólo entonces seguimos.
-        if (this.mensajeAbierto()) return;
-
-        // Los modales de responsables viven encima de la ficha y gestionan su
-        // propio Escape; no deben cerrar también el panel de fondo.
-        if (this.responsableModalAbierto() || this.responsableAEliminar()) return;
-
-        // Las dos ventanas viven en el mismo componente: WhatsApp, que siempre
-        // va encima, se cierra antes que la ficha.
-        if (this.whatsappLocal()) {
-          evento.preventDefault();
-          this.cerrarWhatsapp();
-          return;
-        }
-
-        if (!this.seleccionado()) return;
-        evento.preventDefault();
-        this.cerrarPanel();
-      };
-      document.addEventListener('keydown', alEscape);
-      this.destruccion.onDestroy(() => document.removeEventListener('keydown', alEscape));
-    }
+    effect(() => {
+      if (this.registrarSolicitado() !== 'local') return;
+      this.activarBuscarOCrear();
+      void this.router.navigate([], {
+        relativeTo: this.ruta,
+        queryParams: { registrar: null, titulo: null },
+        queryParamsHandling: 'merge',
+        replaceUrl: true,
+      });
+    });
   }
 
   readonly tituloInicial = signal('');
+  /** Modo «buscar o crear»: el buscador queda enfocado y listo para escribir. */
+  readonly modoCrear = signal(false);
+  readonly buscarInput = viewChild<ElementRef<HTMLInputElement>>('buscarLocal');
+
+  /** Botón «Nuevo local»: lleva arriba y enfoca el buscador en modo crear. */
+  activarBuscarOCrear(): void {
+    if (!this.puedeEditar()) return;
+    this.modoCrear.set(true);
+    this.tituloInicial.set('');
+    void this.actualizar({ q: '', pagina: 1 });
+    setTimeout(() => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      this.buscarInput()?.nativeElement.focus();
+    }, 0);
+  }
+
+  /** Enter en el buscador: abre la coincidencia exacta o crea con el texto. */
+  alEnterBuscar(evento: Event): void {
+    const texto = (evento.target as HTMLInputElement).value.trim();
+    if (!texto) return;
+    const norm = texto.toLowerCase();
+    const exacto = this.locales().find(
+      (local) =>
+        (local.codigo ?? '').toLowerCase() === norm ||
+        (local.nombre ?? '').toLowerCase() === norm,
+    );
+    if (exacto) {
+      this.abrir(exacto);
+      return;
+    }
+    this.abrirAltaLocal(texto);
+  }
 
   abrirAltaLocal(nombre = ''): void {
     if (!this.puedeEditar()) return;
@@ -1385,18 +1296,9 @@ export class LocalesPage {
   }
 
   abrir(local: LocalDirectorio): void {
-    const estabaCerrado = this.seleccionado() === null;
-    if (estabaCerrado && typeof document !== 'undefined') {
-      const activo = document.activeElement;
-      this.focoPrevio = activo instanceof HTMLElement ? activo : null;
-    }
-
     this.responsableModalAbierto.set(false);
     this.responsableAEliminar.set(null);
     this.seleccionado.set(local);
-    afterNextRender(() => this.panel()?.nativeElement.focus({ preventScroll: true }), {
-      injector: this.injector,
-    });
   }
 
   cerrarPanel(): void {
@@ -1406,12 +1308,8 @@ export class LocalesPage {
     this.responsableAEliminar.set(null);
     if (this.seleccionado() === null) return;
 
-    // El panel se desmonta en el acto: el mensaje no debe esperar animación.
     this.cerrarWhatsappAhora();
     this.seleccionado.set(null);
-    const previo = this.focoPrevio;
-    this.focoPrevio = null;
-    afterNextRender(() => previo?.focus(), { injector: this.injector });
   }
 
   alternarFiltrosAvanzados(): void {
@@ -1524,13 +1422,6 @@ export class LocalesPage {
 
   cerrarMensaje(): void {
     this.mensajeAbierto.set(false);
-
-    // Al volver a la ficha, el foco no debe quedarse en el `body`.
-    if (this.seleccionado()) {
-      afterNextRender(() => this.panel()?.nativeElement.focus({ preventScroll: true }), {
-        injector: this.injector,
-      });
-    }
   }
 
   alCambiarDestinatarios(lista: DestinatarioMensaje[]): void {
@@ -1561,33 +1452,20 @@ export class LocalesPage {
 
   /** Abre la ventana con el mensaje de WhatsApp ya generado. */
   abrirWhatsapp(local: LocalDirectorio): void {
-    if (typeof document !== 'undefined') {
-      const activo = document.activeElement;
-      this.focoWhatsapp = activo instanceof HTMLElement ? activo : null;
-    }
-
     this.avisoCopia.set(null);
     this.mensajeWhatsapp.set(this.mensajeDeWhatsapp(local));
     this.whatsappLocal.set(local);
-    afterNextRender(() => this.whatsappDialogo()?.nativeElement.focus({ preventScroll: true }), {
-      injector: this.injector,
-    });
   }
 
-  /** Cierra la ventana de WhatsApp con la animación de salida. */
+  /** Cierra la ventana de WhatsApp. */
   cerrarWhatsapp(): void {
-    if (this.whatsappLocal() === null) return;
-    salirModal(this.whatsappDialogo()?.nativeElement, () => this.cerrarWhatsappAhora());
+    this.cerrarWhatsappAhora();
   }
 
   private cerrarWhatsappAhora(): void {
     if (this.whatsappLocal() === null) return;
-
     this.whatsappLocal.set(null);
     this.avisoCopia.set(null);
-    const previo = this.focoWhatsapp;
-    this.focoWhatsapp = null;
-    afterNextRender(() => previo?.focus(), { injector: this.injector });
   }
 
   editarMensaje(evento: Event): void {
@@ -1626,50 +1504,6 @@ export class LocalesPage {
     enlace.download = (local.codigo || local.nombre).trim().replace(/\s+/g, '-').toLowerCase();
     enlace.rel = 'noopener';
     enlace.click();
-  }
-
-  alFondo(evento: MouseEvent): void {
-    if (evento.target === evento.currentTarget) this.cerrarPanel();
-  }
-
-  alFondoWhatsapp(evento: MouseEvent): void {
-    if (evento.target === evento.currentTarget) this.cerrarWhatsapp();
-  }
-
-  alTecla(evento: KeyboardEvent): void {
-    if (evento.key === 'Tab') this.atraparFoco(evento, this.panel()?.nativeElement);
-  }
-
-  alTeclaWhatsapp(evento: KeyboardEvent): void {
-    if (evento.key === 'Tab') this.atraparFoco(evento, this.whatsappDialogo()?.nativeElement);
-  }
-
-  /** La ventana abierta es modal: Tab y Shift+Tab ciclan dentro de ella. */
-  private atraparFoco(evento: KeyboardEvent, contenedor: HTMLElement | undefined): void {
-    if (!contenedor) return;
-
-    const enfocables = Array.from(
-      contenedor.querySelectorAll<HTMLElement>(
-        'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])',
-      ),
-    );
-
-    const primero = enfocables[0];
-    const ultimo = enfocables[enfocables.length - 1];
-    if (!primero || !ultimo) return;
-
-    const activo = typeof document === 'undefined' ? null : document.activeElement;
-
-    if (!evento.shiftKey && activo === ultimo) {
-      evento.preventDefault();
-      primero.focus();
-      return;
-    }
-
-    if (evento.shiftKey && (activo === primero || !contenedor.contains(activo))) {
-      evento.preventDefault();
-      ultimo.focus();
-    }
   }
 
   /**

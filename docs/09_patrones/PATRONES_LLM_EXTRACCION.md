@@ -299,6 +299,15 @@ parseados se muestran como pistas para el usuario.
 
 ---
 
+## 7.1 Reporte rápido de WhatsApp
+
+La extracción automática de WhatsApp reconoce además el tipo
+`reportes_rapidos` (formato `REPORTE RÁPIDO | OAIPCS - …`). El parser
+determinista y el mapeo a `core.documentos` tipo `reporte_rapido` se documentan
+en `PATRONES_REPORTE_RAPIDO.md`.
+
+---
+
 ## 8. Checklist para una nueva extracción con LLM
 
 1. Definir el esquema en `lib/ia/esquema-*.json` (estricto, enums, nullable).

@@ -46,12 +46,12 @@ function montar(params: Record<string, string> = {}) {
 }
 
 /** Responde el listado de reuniones y el de eventos. */
-function responder(http: HttpTestingController): string[] {
+function responder(http: HttpTestingController, reuniones: unknown[] = []): string[] {
   const urls: string[] = [];
   for (const req of http.match(() => true)) {
     urls.push(req.request.urlWithParams);
     if (req.request.url.includes('/v1/resultados/reuniones')) {
-      req.flush({ items: [], total: 0 });
+      req.flush({ items: reuniones, total: reuniones.length });
     } else if (req.request.url.includes('/v1/eventos')) {
       req.flush({ items: [], total: 0 });
     } else {
@@ -61,8 +61,16 @@ function responder(http: HttpTestingController): string[] {
   return urls;
 }
 
+function pulsarEnter(input: HTMLInputElement, texto: string): void {
+  input.value = texto;
+  input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+}
+
 describe('ReunionesPage: vista, barra, búsqueda avanzada y orden', () => {
-  afterEach(() => TestBed.resetTestingModule());
+  afterEach(() => {
+    vi.restoreAllMocks();
+    TestBed.resetTestingModule();
+  });
 
   it('no muestra el interruptor Eventos / Espacios de diálogo y abre reuniones por defecto', () => {
     const { fixture, http } = montar();
@@ -153,5 +161,69 @@ describe('ReunionesPage: vista, barra, búsqueda avanzada y orden', () => {
     const listado = urls.find((url) => url.includes('/v1/resultados/reuniones'));
     expect(listado).toContain('sort=titulo%3Aasc');
     expect(fixture.componentInstance.ordenListado()).toBe('alfabetico');
+  });
+});
+
+describe('ReunionesPage: buscar o crear', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    TestBed.resetTestingModule();
+  });
+
+  it('el botón Nueva reunión enfoca el buscador en modo crear sin abrir el modal', async () => {
+    const { fixture, http } = montar();
+    responder(http);
+    fixture.detectChanges();
+
+    const input = fixture.nativeElement.querySelector('input[type="search"]') as HTMLInputElement;
+    const focus = vi.spyOn(input, 'focus');
+    fixture.componentInstance.activarBuscarOCrear();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.modoCrear()).toBe(true);
+    expect(fixture.componentInstance.modalReunionAbierto()).toBe(false);
+    expect(focus).toHaveBeenCalled();
+    expect(input.closest('label')?.classList.contains('search-field--crear')).toBe(true);
+    expect(fixture.nativeElement.querySelector('.modo-crear-hint')).not.toBeNull();
+  });
+
+  it('Enter con coincidencia exacta abre la reunión existente', () => {
+    const { fixture, http } = montar();
+    responder(http, [{ id: 'r1', codigo: 'REU-1', titulo: 'Reunión uno' }]);
+    fixture.detectChanges();
+
+    const input = fixture.nativeElement.querySelector('input[type="search"]') as HTMLInputElement;
+    pulsarEnter(input, 'REU-1');
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.modalReunionAbierto()).toBe(true);
+    expect(fixture.componentInstance.reunionSeleccionada()?.codigo).toBe('REU-1');
+  });
+
+  it('Enter sin coincidencia abre el alta con el texto como título', () => {
+    const { fixture, http } = montar();
+    responder(http);
+    fixture.detectChanges();
+
+    const input = fixture.nativeElement.querySelector('input[type="search"]') as HTMLInputElement;
+    pulsarEnter(input, 'Reunión nueva');
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.modalReunionAbierto()).toBe(true);
+    expect(fixture.componentInstance.tituloInicial()).toBe('Reunión nueva');
+  });
+
+  it('?registrar=reunion activa el buscador en modo crear y limpia el parámetro', () => {
+    const { fixture, navigate, http } = montar({ registrar: 'reunion' });
+    responder(http);
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.modoCrear()).toBe(true);
+    expect(fixture.componentInstance.modalReunionAbierto()).toBe(false);
+    expect(navigate).toHaveBeenCalledWith(
+      [],
+      expect.objectContaining({ queryParams: expect.objectContaining({ registrar: null }) }),
+    );
   });
 });

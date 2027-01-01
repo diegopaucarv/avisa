@@ -28,7 +28,7 @@ import type { AnpGeo, DistritoGeo, RegionGeo } from '../../core/territorio/terri
 import { formatearFechaHora } from '../../shared/formato-fecha';
 import { GlosarioComponent } from '../../shared/ui/glosario.component';
 import { IconoComponent } from '../../shared/ui/icono.component';
-import { salirModal } from '../../shared/ui/modal-salida';
+import { ModalPanelComponent } from '../../shared/ui/modal-panel.component';
 import { OrdenTabla } from '../../shared/ui/orden-tabla';
 import { ThOrdenDirective } from '../../shared/ui/th-orden.directive';
 import { formatearFechaCorta } from '../../dominio/mapeo';
@@ -232,6 +232,7 @@ function compararInicio(a: string | null, b: string | null): number {
   imports: [
     RouterLink,
     IconoComponent,
+    ModalPanelComponent,
     ThOrdenDirective,
     GlosarioComponent,
     PanoramaDistribucionComponent,
@@ -600,57 +601,6 @@ function compararInicio(a: string | null, b: string | null): number {
       color: var(--red);
     }
 
-    /* Cajón de la ficha distrital: entra desde el borde derecho, como el resto
-       de modales de la aplicación. */
-    .casos-drawer-scrim {
-      position: fixed;
-      inset: 0;
-      display: flex;
-      justify-content: flex-end;
-      overflow: clip;
-    }
-
-    .casos-drawer {
-      display: flex;
-      flex-direction: column;
-      width: min(52%, 620px);
-      height: 100%;
-      border-left: 1px solid #dbe3ea;
-      background: var(--paper);
-      box-shadow: -18px 0 44px rgba(17, 32, 45, 0.2);
-      outline: none;
-    }
-
-    .casos-drawer-cabeza {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 14px;
-      padding: 18px 20px 13px;
-      border-bottom: 1px solid #eef2f6;
-    }
-
-    .casos-drawer-cabeza h3 {
-      margin: 0;
-      color: #1c2a38;
-      font: 700 16px/1.3 var(--font-display);
-    }
-
-    .casos-drawer-sub {
-      margin: 4px 0 0;
-      color: #59697a;
-      font-size: 13px;
-      line-height: 1.5;
-    }
-
-    .casos-drawer-cuerpo {
-      flex: 1;
-      min-height: 0;
-      padding: 12px 20px 16px;
-      overflow-y: auto;
-      overscroll-behavior: contain;
-    }
-
     .punto-situacion {
       display: inline-block;
       width: 9px;
@@ -910,9 +860,7 @@ function compararInicio(a: string | null, b: string | null): number {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
 
-      .casos-drawer {
-        width: 100%;
-      }
+
     }
 
     @media (max-width: 480px) {
@@ -937,7 +885,6 @@ export class MapaPage {
 
   private readonly lienzo = viewChild<ElementRef<HTMLElement>>('lienzo');
   private readonly panelCapas = viewChild<ElementRef<HTMLElement>>('panelCapas');
-  private readonly ficha = viewChild<ElementRef<HTMLElement>>('ficha');
 
   /** Clave normalizada de la región seleccionada en el mapa. */
   private readonly claveSeleccionada = signal<string | null>(null);
@@ -947,8 +894,6 @@ export class MapaPage {
   /** Panel deslizante de capas opcionales. */
   readonly panelCapasAbierto = signal(false);
   private focoPanelPrevio: HTMLElement | null = null;
-  private cerrandoFicha = false;
-  private focoFichaPrevio: HTMLElement | null = null;
 
   /** Conmutadores del panel de capas; todo apagado por omisión. */
   readonly capasOpcionales = signal<CapasOpcionales>({
@@ -1311,22 +1256,12 @@ export class MapaPage {
       if (panel && this.panelCapasAbierto()) panel.focus();
     });
 
-    effect(() => {
-      const panel = this.ficha()?.nativeElement;
-      if (panel && this.distritoActivo()) panel.focus();
-    });
-
     if (typeof document !== 'undefined') {
       const alEscape = (evento: KeyboardEvent): void => {
         if (evento.key !== 'Escape') return;
         if (this.panelCapasAbierto()) {
           evento.preventDefault();
           this.cerrarPanelCapas();
-          return;
-        }
-        if (this.distritoActivo()) {
-          evento.preventDefault();
-          this.cerrarFichaDistrito();
         }
       };
       document.addEventListener('keydown', alEscape);
@@ -1901,25 +1836,10 @@ export class MapaPage {
   // ── Ficha distrital ───────────────────────────────────────────────────────
 
   cerrarFichaDistrito(): void {
-    if (!this.distritoActivo() || this.cerrandoFicha) return;
-    this.cerrandoFicha = true;
-    // La ficha se desmonta en el acto: se espera la salida con los datos vivos.
-    salirModal(this.ficha()?.nativeElement, () => {
-      this.cerrandoFicha = false;
-      this.distritoActivo.set(null);
-      this.distritoSeleccionadoUbigeo = null;
-      this.refrescarDistritos(this.casosPorUbigeo());
-      this.focoFichaPrevio?.focus?.();
-      this.focoFichaPrevio = null;
-    });
-  }
-
-  alFondoFicha(evento: MouseEvent): void {
-    if (evento.target === evento.currentTarget) this.cerrarFichaDistrito();
-  }
-
-  alTeclaFicha(evento: KeyboardEvent): void {
-    if (evento.key === 'Tab') this.atraparFoco(this.ficha()?.nativeElement, evento);
+    if (!this.distritoActivo()) return;
+    this.distritoActivo.set(null);
+    this.distritoSeleccionadoUbigeo = null;
+    this.refrescarDistritos(this.casosPorUbigeo());
   }
 
   quitarSeleccion(): void {
@@ -2398,12 +2318,6 @@ export class MapaPage {
   }
 
   private abrirFichaDistrito(distrito: DistritoGeo, ruta: L.Path): void {
-    const activo = document.activeElement;
-    this.focoFichaPrevio =
-      activo instanceof HTMLElement && activo !== document.body
-        ? activo
-        : (this.lienzo()?.nativeElement ?? null);
-
     this.distritoSeleccionadoUbigeo = distrito.ubigeo;
     ruta.bringToFront();
     this.refrescarDistritos(this.casosPorUbigeo());

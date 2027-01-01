@@ -4,9 +4,11 @@ import {
   Component,
   computed,
   DestroyRef,
+  ElementRef,
   effect,
   inject,
   signal,
+  viewChild,
 } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -658,6 +660,11 @@ export class CasosPage {
   readonly panelAbierto = signal(false);
   readonly modoAlta = signal<'minimo' | 'prioridad' | null>(null);
   readonly tituloInicial = signal('');
+  /** Modo «buscar o crear»: el buscador queda enfocado y listo para escribir. */
+  readonly modoCrear = signal(false);
+  readonly buscarInput = viewChild<ElementRef<HTMLInputElement>>('buscarCaso');
+  /** Variante de alta pedida por el launcher, pendiente hasta que se pulse Enter. */
+  private modoAltaPendiente: 'minimo' | 'prioridad' | null = null;
   readonly guardando = signal(false);
   readonly errorAlta = signal<string | null>(null);
 
@@ -1199,7 +1206,14 @@ export class CasosPage {
       if (this.registroSolicitado() !== 'caso') return;
       const modo = this.modoSolicitado();
       const modoAlta = modo === 'minimo' || modo === 'prioridad' ? modo : null;
-      this.abrirAlta(modoAlta, this.tituloSolicitado()?.trim() ?? '');
+      this.modoAltaPendiente = modoAlta;
+      this.modoCrear.set(true);
+      this.tituloInicial.set(this.tituloSolicitado()?.trim() ?? '');
+      void this.actualizar({ q: '', pagina: 1 });
+      setTimeout(() => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        this.buscarInput()?.nativeElement.focus();
+      }, 0);
       void this.router.navigate([], {
         relativeTo: this.ruta,
         queryParams: {
@@ -1222,6 +1236,36 @@ export class CasosPage {
         replaceUrl: true,
       });
     });
+  }
+
+  /** Botón «Nuevo caso»: lleva arriba y enfoca el buscador en modo crear. */
+  activarBuscarOCrear(): void {
+    if (!this.capacidades.puedeEditar()) return;
+    this.modoAltaPendiente = null;
+    this.modoCrear.set(true);
+    this.tituloInicial.set('');
+    void this.actualizar({ q: '', pagina: 1 });
+    setTimeout(() => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      this.buscarInput()?.nativeElement.focus();
+    }, 0);
+  }
+
+  /** Enter en el buscador: abre la coincidencia exacta o crea con el texto. */
+  alEnterBuscar(evento: Event): void {
+    const texto = (evento.target as HTMLInputElement).value.trim();
+    if (!texto) return;
+    const norm = texto.toLowerCase();
+    const exacto = this.casos().find(
+      (caso) =>
+        (caso.codigo ?? '').toLowerCase() === norm ||
+        (caso.titulo ?? '').toLowerCase() === norm,
+    );
+    if (exacto) {
+      this.abrirVistaPrevia(exacto);
+      return;
+    }
+    this.abrirAlta(this.modoAltaPendiente, texto);
   }
 
   abrirAlta(modo: 'minimo' | 'prioridad' | null = null, titulo = ''): void {
@@ -1332,6 +1376,7 @@ export class CasosPage {
         const peticiones = [
           ...this.peticionesDescartes(codigo, descartes),
           ...this.peticionesSeccionesIa(codigo, cuerpo),
+          ...this.peticionesVinculos(codigo, cuerpo),
         ];
         if (peticiones.length === 0) {
           void this.router.navigate(['/casos', codigo]);
@@ -1433,6 +1478,51 @@ export class CasosPage {
       }
       peticiones.push(
         this.capturarPeticion(this.http.post<unknown>(urlApi('/v1/commitments'), body)),
+      );
+    }
+    return peticiones;
+  }
+
+  /**
+   * Aplica, tras crear el caso, los vínculos inversos elegidos en el panel
+   * (mesa, reunión y compromiso). Es best-effort: un fallo se informa sin
+   * deshacer el alta del caso.
+   */
+  private peticionesVinculos(
+    codigo: string,
+    cuerpo: CuerpoCasoAlta,
+  ): Observable<string | null>[] {
+    const vinculos = cuerpo.vinculos;
+    if (!vinculos) return [];
+    const peticiones: Observable<string | null>[] = [];
+    if (vinculos.mesaCodigo) {
+      peticiones.push(
+        this.capturarPeticion(
+          this.http.patch<unknown>(
+            urlApi(`/v1/mesas/${encodeURIComponent(vinculos.mesaCodigo)}`),
+            { casoCodigo: codigo },
+          ),
+        ),
+      );
+    }
+    if (vinculos.reunionId) {
+      peticiones.push(
+        this.capturarPeticion(
+          this.http.patch<unknown>(
+            urlApi(`/v1/reuniones/${encodeURIComponent(vinculos.reunionId)}`),
+            { casoCodigo: codigo },
+          ),
+        ),
+      );
+    }
+    if (vinculos.compromisoId) {
+      peticiones.push(
+        this.capturarPeticion(
+          this.http.patch<unknown>(
+            urlApi(`/v1/commitments/${encodeURIComponent(vinculos.compromisoId)}`),
+            { casoCode: codigo },
+          ),
+        ),
       );
     }
     return peticiones;

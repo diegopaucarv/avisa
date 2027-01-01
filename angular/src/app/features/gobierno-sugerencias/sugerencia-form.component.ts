@@ -3,15 +3,12 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
-  ElementRef,
-  afterNextRender,
   computed,
   effect,
   inject,
   input,
   output,
   signal,
-  viewChild,
 } from '@angular/core';
 
 import { urlApi } from '../../core/config/entorno';
@@ -30,8 +27,7 @@ import {
   type TerritorioSeleccion,
 } from '../../core/territorio/ambito';
 import { AmbitoGeograficoComponent } from '../../shared/ui/ambito-geografico.component';
-import { IconoComponent } from '../../shared/ui/icono.component';
-import { salirModal } from '../../shared/ui/modal-salida';
+import { ModalPanelComponent } from '../../shared/ui/modal-panel.component';
 
 import {
   ORIGENES_SUGERENCIA,
@@ -125,15 +121,15 @@ function casoDe(sugerencia: Sugerencia): CasoOpcion | null {
 
 @Component({
   selector: 'app-sugerencia-form',
-  imports: [IconoComponent, AmbitoGeograficoComponent],
+  imports: [AmbitoGeograficoComponent, ModalPanelComponent],
   templateUrl: './sugerencia-form.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
     :host {
       display: contents;
     }
-    .drawer-body {
-      gap: 16px;
+    app-modal-panel {
+      --modal-panel-cuerpo-gap: 16px;
     }
     .panel-aviso {
       margin: 0;
@@ -258,7 +254,6 @@ export class SugerenciaFormComponent {
   readonly busquedaCaso = signal('');
   private temporizadorCaso?: ReturnType<typeof setTimeout>;
 
-  private readonly panel = viewChild<ElementRef<HTMLElement>>('panel');
   private readonly destruccion = inject(DestroyRef);
   private ultimaSugerenciaId = '';
 
@@ -310,8 +305,6 @@ export class SugerenciaFormComponent {
   );
 
   constructor() {
-    afterNextRender(() => this.panel()?.nativeElement.focus({ preventScroll: true }));
-
     // El formulario se rellena cuando cambia la sugerencia de entrada (alta o
     // edición). No se lee `formulario()` aquí para no reabrir el ciclo.
     effect(() => {
@@ -325,21 +318,7 @@ export class SugerenciaFormComponent {
       this.error.set(null);
     });
 
-    const alEscape = (evento: KeyboardEvent): void => {
-      if (evento.key !== 'Escape') return;
-      evento.preventDefault();
-      this.cerrar();
-    };
-    document.addEventListener('keydown', alEscape);
-    this.destruccion.onDestroy(() => {
-      document.removeEventListener('keydown', alEscape);
-      clearTimeout(this.temporizadorCaso);
-    });
-  }
-
-  cerrar(): void {
-    // La animación de salida se espera aquí, mientras los datos siguen intactos.
-    salirModal(this.panel()?.nativeElement, () => this.cerrado.emit());
+    this.destruccion.onDestroy(() => clearTimeout(this.temporizadorCaso));
   }
 
   actualizar(campo: keyof FormularioSugerencia, evento: Event): void {
@@ -485,40 +464,4 @@ export class SugerenciaFormComponent {
     });
   }
 
-  alFondo(evento: MouseEvent): void {
-    if (evento.target === evento.currentTarget) this.cerrar();
-  }
-
-  alTecla(evento: KeyboardEvent): void {
-    if (evento.key === 'Tab') this.atraparFoco(evento);
-  }
-
-  /** El panel es modal: Tab y Shift+Tab ciclan dentro de él. */
-  private atraparFoco(evento: KeyboardEvent): void {
-    const panel = this.panel()?.nativeElement;
-    if (!panel) return;
-
-    const enfocables = Array.from(
-      panel.querySelectorAll<HTMLElement>(
-        'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])',
-      ),
-    );
-
-    const primero = enfocables[0];
-    const ultimo = enfocables[enfocables.length - 1];
-    if (!primero || !ultimo) return;
-
-    const activo = document.activeElement;
-
-    if (!evento.shiftKey && activo === ultimo) {
-      evento.preventDefault();
-      primero.focus();
-      return;
-    }
-
-    if (evento.shiftKey && (activo === primero || !panel.contains(activo))) {
-      evento.preventDefault();
-      ultimo.focus();
-    }
-  }
 }

@@ -47,11 +47,12 @@ const PESTANAS: readonly { valor: PestanaEtl; etiqueta: string; icono: string }[
  *
  * Las tablas que ya viven en Administración (lista blanca, catálogos de tipos
  * de documento y migraciones) no se duplican: se enlazan con `?tab=`. El
- * procesamiento de documentos se trasladó a `/entrada/procesar`; cada fila del
- * inventario «Dónde aplica en AVISA» enlaza a su punto.
+ * procesamiento de documentos se retiró del launcher: `/entrada/procesar`
+ * redirige a `/entrada` y el inventario «Dónde aplica en AVISA» conserva su
+ * contrato sin enlaces legados.
  *
- * Los botones sin backend («Agregar fuente», «Editar», «Suspender») quedan
- * deshabilitados con un `title` que explica qué falta.
+ * Los botones sin backend («Editar», «Suspender») quedan deshabilitados con un
+ * `title` que explica qué falta.
  */
 @Component({
   selector: 'app-etl-page',

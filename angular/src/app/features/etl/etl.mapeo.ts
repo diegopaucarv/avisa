@@ -490,10 +490,6 @@ export const DESTINOS: readonly FilaDestino[] = [
   },
 ];
 
-/** Ruta de la vista de procesamiento de un punto del inventario. */
-export function rutaProcesar(clave: string): string {
-  return `/entrada/procesar/${encodeURIComponent(clave)}`;
-}
 
 export type ConteoIndexado = {
   esquema: string;
