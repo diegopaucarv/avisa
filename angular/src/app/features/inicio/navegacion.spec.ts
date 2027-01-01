@@ -101,7 +101,7 @@ describe('navegación por intención', () => {
     const entrada = seccionDeModo('entrada');
     expect(entrada?.filas.map((fila) => fila.etiqueta)).toEqual([
       'Casos',
-      'Alertas tempranas',
+      'Prevención',
       'Compromisos / Seguimiento',
       'Reuniones y registros de asistencia',
       'Actores / Directorio',
@@ -119,14 +119,16 @@ describe('navegación por intención', () => {
     expect(casos?.acciones[1]?.queryParams).toEqual({ registrar: 'caso', modo: 'prioridad' });
     expect(casos?.acciones[2]?.queryParams).toEqual({ importar: 'matriz-prioridad' });
 
-    const alertas = entrada?.filas.find((fila) => fila.etiqueta === 'Alertas tempranas');
-    expect(alertas?.acciones.map((accion) => accion.etiqueta)).toEqual([
-      'Nueva alerta',
-      'Extraer alertas tempranas de WhatsApp',
-      'Alertas tempranas',
+    const prevencion = entrada?.filas.find((fila) => fila.etiqueta === 'Prevención');
+    expect(prevencion?.acciones.map((accion) => accion.etiqueta)).toEqual([
+      'Crear alerta, clima social o reporte rápido',
+      'Extraer alertas, climas sociales o reportes rápidos',
     ]);
-    expect(alertas?.bulk).toBeUndefined();
-    expect(alertas?.acciones[1]?.queryParams).toEqual({
+    expect(prevencion?.bulk).toBeUndefined();
+    expect(prevencion?.acciones[0]?.ruta).toBe('/');
+    expect(prevencion?.acciones[0]?.queryParams).toEqual({ seccion: 'productos' });
+    expect(prevencion?.acciones[1]?.ruta).toBe('/entrada/extractores');
+    expect(prevencion?.acciones[1]?.queryParams).toEqual({
       extractor: 'whatsapp',
       tipo: 'alertas_tempranas',
     });

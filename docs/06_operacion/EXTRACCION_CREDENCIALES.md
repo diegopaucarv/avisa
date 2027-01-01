@@ -113,7 +113,8 @@ GOOGLE_USER_ID=me
 
 La configuración del cron vive en `avisa.extraccion_automatica` (fila única
 `id = 1`) y se administra con `GET/PATCH /api/v1/extraccion/automatica` (PATCH
-sólo `administrador`). Campos: `activo`, `cadaHoras` (1–168), `grupos` (array de
+para roles con `puede_editar`; la vista autoguarda cada cambio del formulario).
+Campos: `activo`, `cadaHoras` (1–168), `grupos` (array de
 `{ id, nombre }` o strings), `tipos`, `desde` y `hasta`.
 
 **Los cron jobs están desactivados por ahora** (`vercel.json` con `crons: []` y

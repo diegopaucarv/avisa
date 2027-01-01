@@ -225,7 +225,7 @@ Endpoints Fase 2 implementados:
 - `GET/POST /api/v1/etl/corridas` (filtros `punto`/`estado`, paginado).
 - `GET/POST /api/v1/etl/fragmentos` (`documentoId`).
 - `GET/POST /api/v1/etl/propuestas`; `PATCH /api/v1/etl/propuestas/{id}`; `POST /api/v1/etl/propuestas/aplicar`.
-- `GET/PATCH /api/v1/extraccion/automatica` (PATCH sólo admin).
+- `GET/PATCH /api/v1/extraccion/automatica` (PATCH para roles con `puede_editar`).
 - `GET/POST /api/v1/extraccion/whatsapp/sincronizar` (cron; `Authorization: Bearer $CRON_SECRET` o sesión admin; `?forzar=1`).
 - `GET /api/v1/extraccion/corridas` (atajo de `/api/v1/etl/corridas?punto=whatsapp`).
 
