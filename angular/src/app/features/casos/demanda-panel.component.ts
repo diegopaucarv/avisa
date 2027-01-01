@@ -21,6 +21,11 @@ import { consulta } from '../../core/http/consulta';
 import { aErrorApi } from '../../core/http/errores';
 import { CapacidadesService } from '../../core/permisos/capacidades.service';
 import type { DemandaCaso } from '../../dominio/mapeo';
+import {
+  ActorMultipleComponent,
+  etiquetaActorSolicitante,
+  type ActorSeleccion,
+} from '../../shared/ui/actor-multiple.component';
 import { IconoComponent } from '../../shared/ui/icono.component';
 import { salirModal } from '../../shared/ui/modal-salida';
 import { ESTADOS_DEMANDA } from './demanda-sin-caso.mapeo';
@@ -54,7 +59,11 @@ export type CuerpoDemanda = {
   estado?: string;
   tematicaId?: number | null;
   tematica?: string | null;
+  /** Ids de actores (`core.actores.actor_uid`) que plantean o respaldan la demanda. */
+  actores?: string[];
 };
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Compara nombres de temática sin tildes ni mayúsculas. */
 function normalizarTematica(valor: string): string {
@@ -146,7 +155,7 @@ type CampoBorrador = keyof BorradorDemanda;
  */
 @Component({
   selector: 'app-demanda-panel',
-  imports: [IconoComponent],
+  imports: [IconoComponent, ActorMultipleComponent],
   templateUrl: './demanda-panel.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
@@ -231,6 +240,8 @@ export class DemandaPanelComponent {
   readonly demanda = input<DemandaConTematica | null>(null);
   readonly codigoCaso = input<string>('');
   readonly organizaciones = input<readonly string[]>([]);
+  /** Organizaciones del caso con id (para el selector múltiple de actores). */
+  readonly actores = input<readonly ActorSeleccion[]>([]);
   /** Catálogo de temáticas (`id` + nombre) que resuelve el contenedor. */
   readonly tematicas = input<readonly OpcionTematicaDemanda[]>([]);
   readonly cargandoTematicas = input(false);
@@ -251,6 +262,29 @@ export class DemandaPanelComponent {
     estado: 'Pendiente',
   });
   readonly mensajeLocal = signal<string | null>(null);
+
+  /** Actores disponibles: los del caso o, si no llegan, los nombres heredados. */
+  readonly actoresDisponibles = computed<readonly ActorSeleccion[]>(() => {
+    if (this.actores().length > 0) return this.actores();
+    return this.organizaciones().map((nombre) => ({ id: nombre, nombre }));
+  });
+
+  /** Etiquetas de los actores seleccionados para la demanda. */
+  readonly actoresSeleccionados = signal<readonly string[]>([]);
+
+  alCambiarActores(etiquetas: readonly string[]): void {
+    this.actoresSeleccionados.set([...etiquetas]);
+    this.mensajeLocal.set(null);
+  }
+
+  /** Ids reales (UUID) de los actores seleccionados; descarta ids sintéticos. */
+  private actoresIdsSeleccionados(): string[] {
+    const seleccion = new Set(this.actoresSeleccionados());
+    return this.actoresDisponibles()
+      .filter((actor) => seleccion.has(etiquetaActorSolicitante(actor)))
+      .map((actor) => actor.id)
+      .filter((id) => UUID.test(id));
+  }
 
   /** Temática elegida; `null` hasta que el usuario o la carga inicial la fijen. */
   readonly tematicaId = signal<number | null>(null);
@@ -366,6 +400,7 @@ export class DemandaPanelComponent {
         demanda: (demanda?.descripcion ?? demanda?.problema ?? '').trim(),
         estado: demanda?.estado?.trim() || 'Pendiente',
       });
+      this.actoresSeleccionados.set((demanda?.actores ?? []).map((actor) => actor.nombre));
     });
 
     // La temática inicial se resuelve con el catálogo ya cargado, sin pisar una
@@ -450,12 +485,14 @@ export class DemandaPanelComponent {
       }
 
       // Alta: `POST /api/v1/demandas` exige `descripcion` no vacía y temática.
+      const actores = this.actoresIdsSeleccionados();
       const cambios: CuerpoDemanda = {
         casoCode,
         descripcion: texto,
         estado: estado || 'Pendiente',
         tematicaId,
         ...(tematica ? { tematica } : {}),
+        ...(this.actoresDisponibles().length > 0 ? { actores } : {}),
       };
 
       this.mensajeLocal.set(null);
@@ -470,8 +507,13 @@ export class DemandaPanelComponent {
     const cambiaDemanda = texto !== anterior;
     const cambiaEstado = Boolean(estado) && estado !== (actual.estado ?? '');
     const cambiaTematica = tematicaId !== this.tematicaInicial();
+    const actores = this.actoresIdsSeleccionados();
+    const actoresActuales = (actual.actores ?? []).map((actor) => actor.id).sort();
+    const cambiaActores =
+      this.actoresDisponibles().length > 0 &&
+      JSON.stringify([...actores].sort()) !== JSON.stringify(actoresActuales);
 
-    if (!cambiaDemanda && !cambiaEstado && !cambiaTematica) {
+    if (!cambiaDemanda && !cambiaEstado && !cambiaTematica && !cambiaActores) {
       this.mensajeLocal.set('No hay cambios que guardar.');
       return;
     }
@@ -482,6 +524,7 @@ export class DemandaPanelComponent {
     };
     if (cambiaDemanda) cambios.descripcion = texto;
     if (cambiaEstado) cambios.estado = estado;
+    if (cambiaActores) cambios.actores = actores;
 
     this.mensajeLocal.set(null);
     this.guardar.emit(cambios);

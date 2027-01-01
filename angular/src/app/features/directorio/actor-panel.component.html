@@ -231,12 +231,6 @@
               </p>
             }
 
-            @if (avisoRegion(); as aviso) {
-              <p class="panel-nota" role="status">
-                <app-icono nombre="info" [tamano]="12" />
-                <span>{{ aviso }}</span>
-              </p>
-            }
 
             <section class="actor-bloque" aria-labelledby="bloque-datos">
               <h3 id="bloque-datos">Datos personales y filiación</h3>
@@ -414,52 +408,16 @@
 
             <section class="actor-bloque" aria-labelledby="bloque-clasificacion">
               <h3 id="bloque-clasificacion">Clasificación territorial y rol</h3>
-              <label>
-                Región
-                @if (regionesCargando()) {
-                  <select disabled aria-label="Cargando regiones">
-                    <option value="">Cargando regiones…</option>
-                  </select>
-                } @else {
-                  <select (change)="actualizarTexto('region', $event)">
-                    <option [selected]="!borrador().region" value="">Sin región</option>
-                    @for (region of regiones(); track region.valor) {
-                      <option
-                        [selected]="borrador().region === region.valor"
-                        [value]="region.valor"
-                      >
-                        {{ region.etiqueta }}
-                      </option>
-                    }
-                  </select>
-                }
-                @if (!borrador().region && regionesDerivadas().length > 0) {
-                  <span class="actor-pista"
-                    >Derivada de sus casos: {{ regionDerivadaTexto() }}</span
-                  >
-                }
-              </label>
               <div class="ancho">
-                <app-territorio-buscador
-                  etiqueta="Distrito"
-                  marcador="Distrito: Castilla, Islay…"
-                  [soloDistritos]="true"
-                  [inicial]="
-                    borrador().distritoId
-                      ? {
-                          id: borrador().distritoId ?? 0,
-                          nombre: borrador().distritoNombre,
-                          ruta: borrador().distritoNombre
-                        }
-                      : null
-                  "
-                  (elegido)="alElegirDistrito($event)"
+                <app-ambito-geografico
+                  etiqueta="Ámbito geográfico"
+                  marcador="Buscar región, provincia o distrito…"
+                  [inicial]="territoriosIniciales()"
+                  [regionCaso]="regionCaso()"
+                  sujetoAviso="del actor"
+                  (cambiado)="alCambiarAmbito($event)"
                 />
               </div>
-              <label>
-                Provincia
-                <input [value]="borrador().provincia" readonly />
-              </label>
               <label>
                 Tipo de actor
                 <select [value]="borrador().tipo" (change)="actualizarTexto('tipo', $event)">

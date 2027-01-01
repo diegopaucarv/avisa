@@ -34,10 +34,11 @@ import {
   aActorDirectorio,
   type ActorDirectorio,
 } from '../directorio/directorio.mapeo';
+import { AmbitoGeograficoComponent } from '../../shared/ui/ambito-geografico.component';
 import {
-  TerritorioBuscadorComponent,
-  type OpcionTerritorio,
-} from '../../shared/ui/territorio-buscador.component';
+  territoriosDeColumnas,
+  type AmbitoGeografico,
+} from '../../core/territorio/ambito';
 import {
   aCaso,
   aDetalleCaso,
@@ -415,7 +416,7 @@ const COMPROMISO_VACIO: Compromiso = aCompromiso({});
     SeccionVinculosComponent,
     AdjuntosPanelComponent,
     ActorPanelAltaComponent,
-    TerritorioBuscadorComponent,
+    AmbitoGeograficoComponent,
     CampoInlineComponent,
     CampoClasificacionComponent,
     CampoDescripcionesComponent,
@@ -1424,22 +1425,16 @@ export class CompromisoPanelComponent {
     () => this.catalogoRecurso.valor()?.regiones ?? [],
   );
 
-  /** Selección inicial del buscador territorial cuando ya hay distrito. */
-  readonly lugarInicial = computed(() => {
+  /** Territorios iniciales del ámbito geográfico derivados del formulario. */
+  readonly territoriosIniciales = computed(() => {
     const form = this.formularioEspacio();
-    if (form.distritoId === null || !form.distrito) return null;
-    return {
-      id: form.distritoId,
-      nombre: form.distrito,
-      ruta: [form.region, form.provincia, form.distrito]
-        .filter(Boolean)
-        .join(' › '),
-    };
+    return territoriosDeColumnas({
+      region: form.region,
+      provincia: form.provincia,
+      distrito: form.distrito,
+      distritoId: form.distritoId,
+    });
   });
-
-  /** Aviso transitorio (4 s) cuando la región del espacio difiere de la del caso. */
-  readonly avisoRegion = signal<string | null>(null);
-  private temporizadorRegion?: ReturnType<typeof setTimeout>;
 
   /** Bloque 2: actores participantes. */
   readonly actorConsulta = signal('');
@@ -2270,7 +2265,6 @@ export class CompromisoPanelComponent {
       clearTimeout(this.temporizadorCasoVinculo);
       clearTimeout(this.temporizadorReunion);
       clearTimeout(this.temporizadorReunionVinculo);
-      clearTimeout(this.temporizadorRegion);
       this.focoPrevio?.focus?.();
     });
 
@@ -3286,7 +3280,6 @@ export class CompromisoPanelComponent {
     this.busquedaCaso.set('');
     // La demanda pertenece al caso: al cambiarlo, la anterior deja de valer.
     this.limpiarDemandasBorrador();
-    this.comprobarAvisoRegion(this.formularioEspacio().region);
     this.editError.set(null);
   }
 
@@ -3294,7 +3287,6 @@ export class CompromisoPanelComponent {
     this.casoElegido.set(null);
     this.busquedaCaso.set('');
     this.limpiarDemandasBorrador();
-    this.avisoRegion.set(null);
   }
 
   /* ------------------------------------------------------------------ */
@@ -3476,7 +3468,6 @@ export class CompromisoPanelComponent {
         this.http.get<unknown>(urlApi(`/v1/cases/${encodeURIComponent(codigoConflicto)}`)),
       );
       this.casoElegido.set(aDetalleCaso(bruto).caso);
-      this.comprobarAvisoRegion(this.formularioEspacio().region);
     } catch {
       // El espacio ya quedó elegido; si el caso de conflicto no se puede leer,
       // el selector de demandas queda vacío sin inventar demandas.
@@ -3493,33 +3484,17 @@ export class CompromisoPanelComponent {
   actualizarEspacio(campo: Exclude<keyof FormularioEspacio, 'distritoId'>, evento: Event): void {
     const valor = leerValor(evento);
     this.formularioEspacio.update((actual) => ({ ...actual, [campo]: valor }));
-    if (campo === 'region') this.comprobarAvisoRegion(valor);
   }
 
-  alElegirLugar(opcion: OpcionTerritorio | null): void {
-    if (!opcion) {
-      this.formularioEspacio.update((actual) => ({
-        ...actual,
-        region: '',
-        provincia: '',
-        distrito: '',
-        distritoId: null,
-      }));
-      this.avisoRegion.set(null);
-      return;
-    }
-    const esDistrito = opcion.tipo === 'distrito';
-    const region = opcion.region ?? '';
-    const provincia = esDistrito ? (opcion.provincia ?? '') : '';
-    const distrito = esDistrito ? opcion.nombre : opcion.distrito;
+  /** Deriva las columnas simples del espacio desde el territorio principal. */
+  alCambiarAmbito(ambito: AmbitoGeografico): void {
     this.formularioEspacio.update((actual) => ({
       ...actual,
-      region,
-      provincia,
-      distrito,
-      distritoId: esDistrito ? opcion.id : null,
+      region: ambito.region,
+      provincia: ambito.provincia,
+      distrito: ambito.distrito,
+      distritoId: ambito.distritoId,
     }));
-    this.comprobarAvisoRegion(region);
   }
 
   alCambiarArchivo(evento: Event): void {
@@ -3545,27 +3520,6 @@ export class CompromisoPanelComponent {
     );
   }
 
-  /** Aviso transitorio de región (4 s), igual que en alertas y actores. */
-  private comprobarAvisoRegion(region: string): void {
-    const regionCaso = (this.casoElegido()?.region ?? '').trim();
-    const actual = region.trim();
-    if (regionCaso && actual && actual !== regionCaso) {
-      this.mostrarAvisoRegion(
-        `La región del espacio (${actual}) difiere de la del caso (${regionCaso}).`,
-      );
-    } else {
-      this.avisoRegion.set(null);
-    }
-  }
-
-  private mostrarAvisoRegion(texto: string): void {
-    if (this.temporizadorRegion) clearTimeout(this.temporizadorRegion);
-    this.avisoRegion.set(texto);
-    this.temporizadorRegion = setTimeout(() => {
-      this.temporizadorRegion = undefined;
-      this.avisoRegion.set(null);
-    }, 4000);
-  }
 
   /* ------------------------------------------------------------------ */
   /* Bloque 2 · Actores participantes                                     */

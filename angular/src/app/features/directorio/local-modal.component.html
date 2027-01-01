@@ -62,33 +62,14 @@
         />
       </label>
 
-      <label>
-        Distrito
-        <input
-          type="text"
-          maxlength="120"
-          [value]="distrito()"
-          (input)="distrito.set($any($event.target).value)"
+      <div class="local-ancho">
+        <app-ambito-geografico
+          [inicial]="territoriosIniciales()"
+          [regionCaso]="regionCaso()"
+          sujetoAviso="del local"
+          (cambiado)="alCambiarAmbito($event)"
         />
-      </label>
-      <label>
-        Provincia
-        <input
-          type="text"
-          maxlength="120"
-          [value]="provincia()"
-          (input)="provincia.set($any($event.target).value)"
-        />
-      </label>
-      <label>
-        Región
-        <input
-          type="text"
-          maxlength="120"
-          [value]="region()"
-          (input)="region.set($any($event.target).value)"
-        />
-      </label>
+      </div>
       <label>
         Referencia de ubicación
         <input

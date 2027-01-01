@@ -587,7 +587,7 @@ function leerProgreso(payload: Record<string, unknown>): ProgresoExtraccion | nu
 
     /* Límites de columna y ajuste de texto en la tabla de resultados. */
     :host ::ng-deep .extractor-propuestas-tabla .tabla {
-      table-layout: fixed;
+      table-layout: auto;
       width: 100%;
     }
 
@@ -606,22 +606,7 @@ function leerProgreso(payload: Record<string, unknown>): ProgresoExtraccion | nu
     :host ::ng-deep .extractor-propuestas-tabla .tabla thead th:last-child,
     :host ::ng-deep .extractor-propuestas-tabla .tabla tbody td:last-child {
       border-right: 0 !important;
-    }
-
-    :host ::ng-deep .extractor-propuestas-tabla .tabla thead th:nth-child(2) {
-      width: 140px;
-    }
-
-    :host ::ng-deep .extractor-propuestas-tabla .tabla thead th:nth-child(3) {
-      width: 420px;
-    }
-
-    :host ::ng-deep .extractor-propuestas-tabla .tabla thead th:nth-child(4) {
-      width: 100px;
-    }
-
-    :host ::ng-deep .extractor-propuestas-tabla .tabla thead th:nth-child(5) {
-      width: auto;
+      white-space: nowrap !important;
     }
 
     .extractor-dato strong,
@@ -1536,17 +1521,20 @@ export class ExtractoresPage implements OnInit, OnDestroy {
     {
       clave: 'punto',
       titulo: 'Tipo',
+      ancho: '140px',
       formato: (_valor, fila) =>
         etiquetaPuntoPropuesta(fila as unknown as PropuestaEtl),
     },
     {
       clave: 'datos',
       titulo: 'Datos',
+      // Ocupa el ancho restante de la tabla; el contenido se ajusta en varias líneas.
+      ancho: 'auto',
       formato: (_valor, fila) =>
         resumenDatos((fila as unknown as PropuestaEtl).datosJson),
     },
-    { clave: 'estado', titulo: 'Estado' },
-    { clave: 'acciones', titulo: 'Acciones' },
+    { clave: 'estado', titulo: 'Estado', ancho: '110px' },
+    { clave: 'acciones', titulo: 'Acciones', ancho: 'fit-content' },
   ];
 
   constructor() {
@@ -2215,25 +2203,6 @@ export class ExtractoresPage implements OnInit, OnDestroy {
     }
   }
 
-  async eliminarPropuesta(fila: FilaTabla): Promise<void> {
-    if (!this.puedeEditar()) return;
-    const propuesta = fila as unknown as PropuestaEtl;
-    this.errorPropuestasAccion.set(null);
-    try {
-      await this.servicio.eliminarPropuesta(propuesta.id);
-      this.propuestasSeleccionadas.update((ids) => ids.filter((id) => id !== propuesta.id));
-      this.avisos.exito('Propuesta eliminada', 'La propuesta se eliminó de la corrida.');
-      await Promise.all([this.cargarPropuestas(), this.cargarCorridas()]);
-    } catch (error) {
-      const api = aErrorApi(error);
-      this.errorPropuestasAccion.set(api.message);
-      this.avisos.error(
-        'No se pudo eliminar la propuesta',
-        api.message,
-        api.codigo,
-      );
-    }
-  }
 
   seleccionarCorrida(evento: ClicFila): void {
     const corrida = evento.fila as unknown as CorridaEtl;

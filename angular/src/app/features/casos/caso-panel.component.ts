@@ -17,7 +17,16 @@ import { RouterLink } from '@angular/router';
 
 import { urlApi } from '../../core/config/entorno';
 import { consulta } from '../../core/http/consulta';
+import {
+  distritoPrincipal,
+  regionesDeTerritorios,
+  territorioDesdeOpcion,
+  territoriosDeColumnas,
+  type AmbitoGeografico,
+  type TerritorioSeleccion,
+} from '../../core/territorio/ambito';
 import { esRegistro, leer, lista, texto } from '../../dominio/mapeo';
+import { AmbitoGeograficoComponent } from '../../shared/ui/ambito-geografico.component';
 import { IconoComponent } from '../../shared/ui/icono.component';
 import { salirModal } from '../../shared/ui/modal-salida';
 import {
@@ -127,7 +136,13 @@ const CATALOGOS_VACIOS: CatalogosAlta = {
  */
 @Component({
   selector: 'app-caso-panel',
-  imports: [RouterLink, IconoComponent, TerritorioBuscadorComponent, ExtraccionIaComponent],
+  imports: [
+    RouterLink,
+    IconoComponent,
+    AmbitoGeograficoComponent,
+    TerritorioBuscadorComponent,
+    ExtraccionIaComponent,
+  ],
   templateUrl: './caso-panel.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
@@ -217,56 +232,6 @@ const CATALOGOS_VACIOS: CatalogosAlta = {
       color: var(--ink);
     }
 
-    .caso-regiones {
-      margin: 0;
-      padding: 0;
-      border: 0;
-      min-width: 0;
-    }
-
-    .caso-regiones-lista {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 4px 10px;
-      max-height: 190px;
-      overflow-y: auto;
-      padding: 6px 8px;
-      border: 1px solid #dbe3ea;
-      border-radius: 6px;
-      background: var(--paper);
-      text-align: left;
-    }
-
-    .caso-region-opcion {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      color: #22303f;
-      font-size: 13.5px;
-      line-height: 1.4;
-    }
-
-    .caso-region-opcion input {
-      flex: none;
-      margin: 0;
-    }
-
-    /* «Nacional» no es una región más: cubre todo el país y anula la elección
-       territorial, así que ocupa la fila entera y se distingue del resto. */
-    .caso-region-nacional {
-      grid-column: 1 / -1;
-      padding: 4px 6px;
-      border: 1px solid #dbe3ea;
-      border-radius: 6px;
-      background: rgba(100, 116, 135, 0.06);
-      font-weight: 600;
-    }
-
-    /* Con «Nacional» marcado las regiones quedan inertes: se atenúan para que
-       se vea que no cuentan. */
-    .caso-region-opcion input:disabled ~ span {
-      opacity: 0.45;
-    }
 
     .caso-formulario-acciones {
       display: flex;
@@ -465,11 +430,38 @@ export class CasoPanelComponent {
   }
 
   /**
-   * Cobertura nacional: la API exige al menos una región y deriva el alcance de
-   * ellas, así que «Nacional» se representa enviando todo el catálogo de
-   * regiones (ver `guardarCambios`). La marca sólo vive en el formulario.
+   * Territorios del ámbito geográfico. Sin territorios = Nacional; la API exige
+   * al menos una región y deriva el alcance de ellas, así que «Nacional» se
+   * representa enviando todo el catálogo de regiones (ver `guardarCambios`).
    */
-  readonly nacional = signal(false);
+  readonly territorios = signal<TerritorioSeleccion[]>([]);
+
+  /** Cobertura nacional derivada: ningún territorio seleccionado. */
+  readonly nacional = computed(() => this.territorios().length === 0);
+
+  /**
+   * Territorios iniciales para `app-ambito-geografico`: los ya elegidos o, si
+   * aún no hay, los sintetizados desde las regiones del borrador y la ubicación
+   * principal (distrito).
+   */
+  readonly territoriosIniciales = computed<TerritorioSeleccion[]>(() => {
+    const actuales = this.territorios();
+    if (actuales.length > 0) return actuales;
+
+    const sintetizados: TerritorioSeleccion[] = [];
+    for (const region of this.borrador().regiones) {
+      sintetizados.push(...territoriosDeColumnas({ region }));
+    }
+    const opcion = this.territorio();
+    const distrito = opcion?.tipo === 'distrito' ? territorioDesdeOpcion(opcion) : null;
+    if (
+      distrito &&
+      !sintetizados.some((t) => t.nivel === 'distrito' && t.id === distrito.id)
+    ) {
+      sintetizados.push(distrito);
+    }
+    return sintetizados;
+  });
 
   /**
    * Ubicación elegida: distrito del INEI o lugar operativo. Se guarda aparte
@@ -492,7 +484,6 @@ export class CasoPanelComponent {
   readonly cargandoCatalogos = computed(() => this.catalogoRecurso.estado() === 'cargando');
 
   private readonly panel = viewChild<ElementRef<HTMLElement>>('panel');
-  private readonly buscadorTerritorio = viewChild(TerritorioBuscadorComponent);
   private readonly destruccion = inject(DestroyRef);
 
   /** Elemento que tenía el foco al abrir, para devolvérselo al cerrar. */
@@ -536,37 +527,14 @@ export class CasoPanelComponent {
     this.mensajeLocal.set(null);
   }
 
-  estaRegion(valor: string): boolean {
-    return this.borrador().regiones.includes(valor);
-  }
-
-  alternarRegion(valor: string, evento: Event): void {
-    const marcado = (evento.target as HTMLInputElement).checked;
+  /** Cambia el ámbito geográfico y sincroniza las regiones del borrador. */
+  alCambiarAmbito(ambito: AmbitoGeografico): void {
+    this.territorios.set([...ambito.territorios]);
     this.borrador.update((actual) => ({
       ...actual,
-      regiones: marcado
-        ? [...actual.regiones, valor]
-        : actual.regiones.filter((region) => region !== valor),
+      regiones: regionesDeTerritorios(ambito.territorios),
     }));
     this.mensajeLocal.set(null);
-  }
-
-  /**
-   * Marcar «Nacional» limpia territorios y regiones: el alcance deja de venir
-   * de una selección concreta. Desmarcarlo devuelve la elección a las regiones.
-   */
-  alternarNacional(evento: Event): void {
-    const marcado = (evento.target as HTMLInputElement).checked;
-    this.nacional.set(marcado);
-    this.mensajeLocal.set(null);
-    if (!marcado) return;
-
-    // Limpia la ubicación elegida también en el buscador (mantiene su propio
-    // estado visual); su `limpiar()` emite `elegido(null)`, que aquí no rearma
-    // «Nacional» porque el handler sale antes con `!opcion`.
-    this.buscadorTerritorio()?.limpiar();
-    this.territorio.set(null);
-    this.borrador.update((actual) => ({ ...actual, regiones: [] }));
   }
 
   /**
@@ -602,8 +570,11 @@ export class CasoPanelComponent {
       return;
     }
 
-    if (!this.nacional() && borrador.regiones.length === 0) {
-      this.mensajeLocal.set('Seleccione al menos una región o marque «Nacional».');
+    if (
+      this.territorios().length > 0 &&
+      regionesDeTerritorios(this.territorios()).length === 0
+    ) {
+      this.mensajeLocal.set('Seleccione al menos una región o territorio.');
       return;
     }
 
@@ -619,7 +590,7 @@ export class CasoPanelComponent {
     // vinculado a las 25 regiones.
     const regiones = this.nacional()
       ? this.regiones().map((region) => region.valor)
-      : [...borrador.regiones];
+      : regionesDeTerritorios(this.territorios());
     const cuerpo: CuerpoCasoAlta = {
       titulo,
       regiones,
@@ -634,7 +605,12 @@ export class CasoPanelComponent {
     if (borrador.fechaInicio) cuerpo.fechaInicio = borrador.fechaInicio;
 
     const territorio = this.territorio();
-    if (territorio?.tipo === 'distrito') cuerpo.distritoPrincipalId = territorio.id;
+    if (territorio?.tipo === 'distrito') {
+      cuerpo.distritoPrincipalId = territorio.id;
+    } else {
+      const distrito = distritoPrincipal(this.territorios());
+      if (distrito) cuerpo.distritoPrincipalId = distrito.id;
+    }
     if (territorio?.tipo === 'lugar') cuerpo.lugarId = territorio.id;
 
     const aplicadas = this.propuestasIa();
@@ -686,24 +662,34 @@ export class CasoPanelComponent {
   }
 
   /**
-   * Elegir un distrito marca su región si no estaba: un caso no debería quedar
-   * con un distrito de una región que no figura entre las regiones del
-   * expediente, y exigir que se marque a mano invita al descuadre.
+   * Elegir la ubicación principal agrega su distrito (o su región, si es un
+   * lugar) al ámbito si no estaba: un caso no debería quedar con un distrito de
+   * una región que no figura entre las regiones del expediente.
    */
   alElegirTerritorio(opcion: OpcionTerritorio | null): void {
     this.territorio.set(opcion);
     this.mensajeLocal.set(null);
     if (!opcion) return;
 
-    // Elegir un territorio concreto implica alcance territorial: se deja de
-    // estar en «Nacional» para que la selección de regiones vuelva a mandar.
-    this.nacional.set(false);
+    const agregado: TerritorioSeleccion | null =
+      opcion.tipo === 'distrito'
+        ? territorioDesdeOpcion(opcion)
+        : opcion.region.trim()
+          ? { nivel: 'region', id: 0, nombre: opcion.region.trim() }
+          : null;
+    if (!agregado) return;
 
-    const region = opcion.region.trim();
-    if (!region || this.borrador().regiones.includes(region)) return;
+    const actuales = this.territorios();
+    const yaEsta = actuales.some((t) =>
+      agregado.nivel === 'region'
+        ? t.nivel === 'region' && t.nombre.toLowerCase() === agregado.nombre.toLowerCase()
+        : t.nivel === agregado.nivel && t.id === agregado.id,
+    );
+    const siguientes = yaEsta ? actuales : [...actuales, agregado];
+    this.territorios.set(siguientes);
     this.borrador.update((actual) => ({
       ...actual,
-      regiones: [...actual.regiones, region],
+      regiones: regionesDeTerritorios(siguientes),
     }));
   }
 

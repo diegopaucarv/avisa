@@ -33,7 +33,20 @@ const DEMANDA_SELECT = `
   d.motivo_anulacion as motivo_anulacion,
   d.anulado_por as anulado_por,
   ua.nombre as anulado_por_nombre,
-  d.anulacion_id as anulacion_id
+  d.anulacion_id as anulacion_id,
+  coalesce((
+    select json_agg(
+             json_build_object(
+               'id', a.actor_uid::text,
+               'nombre', a.nombre_actual,
+               'rol', da.rol_en_demanda
+             )
+             order by a.nombre_actual
+           )
+      from core.demandas_actores da
+      join core.actores a on a.actor_uid = da.actor_id
+     where da.demanda_id = d.id
+  ), '[]'::json) as actores
 `;
 
 const DEMANDA_FROM = `
@@ -73,6 +86,12 @@ export type DemandaListQuery = {
   incluirAnulados?: boolean;
   page?: number;
   pageSize?: number;
+};
+
+export type DemandaActor = {
+  id: string;
+  nombre: string;
+  rol: string | null;
 };
 
 export type DemandaListItem = {
@@ -115,6 +134,8 @@ export type DemandaListItem = {
   anuladoPorNombre: string | null;
   /** Lote de anulación al que pertenece la fila. */
   anulacionId: string | null;
+  /** Actores que plantean o respaldan la demanda (`core.demandas_actores`). */
+  actores: DemandaActor[];
 };
 
 export type DemandaListResult = {
@@ -184,7 +205,26 @@ function mapDemanda(row: Record<string, unknown>): DemandaListItem {
     anuladoPor: row.anulado_por as string | null,
     anuladoPorNombre: row.anulado_por_nombre as string | null,
     anulacionId: row.anulacion_id as string | null,
+    actores: mapActoresDemanda(row.actores),
   };
+}
+
+function mapActoresDemanda(valor: unknown): DemandaActor[] {
+  if (!Array.isArray(valor)) return [];
+  const actores: DemandaActor[] = [];
+  for (const item of valor) {
+    if (!item || typeof item !== "object" || Array.isArray(item)) continue;
+    const fila = item as Record<string, unknown>;
+    const id = typeof fila.id === "string" ? fila.id : null;
+    const nombre = typeof fila.nombre === "string" ? fila.nombre : null;
+    if (!id || !nombre) continue;
+    actores.push({
+      id,
+      nombre,
+      rol: typeof fila.rol === "string" ? fila.rol : null,
+    });
+  }
+  return actores;
 }
 
 /**
@@ -407,6 +447,104 @@ function validateEstadoAtencion(value: string): string {
   return normalized;
 }
 
+const ROLES_DEMANDA = [
+  "Formulador",
+  "Coadyuvante",
+  "Opositor",
+  "Afectado",
+] as const;
+
+type ActorDemandaInput = { id: string; rol: string };
+
+/** Lee `actores` del cuerpo: ids sueltos o `{ id, rol? }`. `undefined` si no llega. */
+function leerActoresDemanda(
+  body: Record<string, unknown>,
+): ActorDemandaInput[] | undefined {
+  if (!has(body, "actores")) return undefined;
+  const value = body["actores"];
+  if (value === null) return [];
+  if (!Array.isArray(value)) invalid();
+  const vistos = new Set<string>();
+  const actores: ActorDemandaInput[] = [];
+  for (const item of value) {
+    let id: string | null = null;
+    let rol = "Formulador";
+    if (typeof item === "string") {
+      id = item.trim();
+    } else if (item && typeof item === "object" && !Array.isArray(item)) {
+      const fila = item as Record<string, unknown>;
+      const rawId = fila["id"] ?? fila["actorId"] ?? fila["actor_id"];
+      if (typeof rawId === "string") id = rawId.trim();
+      const rawRol = fila["rol"] ?? fila["rolEnDemanda"] ?? fila["rol_en_demanda"];
+      if (typeof rawRol === "string" && rawRol.trim()) rol = rawRol.trim();
+    }
+    if (!id || !UUID.test(id)) invalid();
+    if (!(ROLES_DEMANDA as readonly string[]).includes(rol)) invalid();
+    const clave = id.toLowerCase();
+    if (vistos.has(clave)) continue;
+    vistos.add(clave);
+    actores.push({ id, rol });
+  }
+  return actores;
+}
+
+async function validarActoresDemanda(
+  client: PoolClient,
+  actores: readonly ActorDemandaInput[],
+): Promise<void> {
+  if (actores.length === 0) return;
+  const ids = actores.map((actor) => actor.id);
+  const result = await client.query<{ id: string }>(
+    `select actor_uid::text as id from core.actores where actor_uid = any($1::uuid[])`,
+    [ids],
+  );
+  if (result.rows.length !== ids.length) {
+    throw new ApiError(
+      422,
+      "Uno o más actores indicados no existen en el Directorio.",
+      "ACTOR_NO_ENCONTRADO",
+    );
+  }
+}
+
+async function insertarActoresDemanda(
+  client: PoolClient,
+  demandaId: string,
+  actores: readonly ActorDemandaInput[],
+): Promise<void> {
+  if (actores.length === 0) return;
+  await client.query(
+    `insert into core.demandas_actores (demanda_id, actor_id, rol_en_demanda)
+     select $1::uuid, v.id, v.rol
+       from unnest($2::uuid[], $3::text[]) as v(id, rol)
+     on conflict (demanda_id, actor_id)
+     do update set rol_en_demanda = excluded.rol_en_demanda`,
+    [demandaId, actores.map((a) => a.id), actores.map((a) => a.rol)],
+  );
+}
+
+async function reemplazarActoresDemanda(
+  client: PoolClient,
+  demandaId: string,
+  actores: readonly ActorDemandaInput[],
+): Promise<void> {
+  await validarActoresDemanda(client, actores);
+  if (actores.length === 0) {
+    await client.query(
+      `delete from core.demandas_actores where demanda_id = $1::uuid`,
+      [demandaId],
+    );
+    return;
+  }
+  await client.query(
+    `delete from core.demandas_actores
+      where demanda_id = $1::uuid
+        and not (actor_id = any($2::uuid[]))`,
+    [demandaId, actores.map((a) => a.id)],
+  );
+  await insertarActoresDemanda(client, demandaId, actores);
+}
+
 async function resolveCasoId(client: PoolClient, ref: string): Promise<string> {
   const result = await client.query<{ id: string }>(
     `select id from core.casos where codigo_caso = $1 or id::text = $1 limit 1`,
@@ -498,6 +636,7 @@ export async function createDemanda(
   const tematicaId = await resolveTematica(client, tematicaRef);
 
   const afectaMujeres = optionalBoolean(input, "afectaMujeres") ?? false;
+  const actores = leerActoresDemanda(input);
 
   const inserted = (
     await client.query(
@@ -534,6 +673,11 @@ export async function createDemanda(
     rolCodigo: ctx.rolCodigo,
     despues: inserted,
   });
+
+  if (actores && actores.length > 0) {
+    await validarActoresDemanda(client, actores);
+    await insertarActoresDemanda(client, inserted.id as string, actores);
+  }
 
   const detail = await getDemandaById(client, inserted.id as string);
   if (!detail) throw new Error("No se pudo leer la demanda recién creada.");
@@ -622,20 +766,25 @@ export async function updateDemanda(
     add("afecta_diferenciadamente_mujeres", afectaMujeres);
   }
 
-  if (sets.length === 0) invalid();
+  const actores = leerActoresDemanda(input);
 
-  params.push(current.id);
-  const updated = (
-    await client.query(
-      `update core.demandas
-          set ${sets.join(", ")}
-        where id = $${params.length}
-        returning *`,
-      params,
-    )
-  ).rows[0] as Record<string, any> | undefined;
-  if (!updated) {
-    throw new ApiError(404, "La demanda no existe.", "NOT_FOUND");
+  if (sets.length === 0 && actores === undefined) invalid();
+
+  let updated: Record<string, any> | undefined = current;
+  if (sets.length > 0) {
+    params.push(current.id);
+    updated = (
+      await client.query(
+        `update core.demandas
+            set ${sets.join(", ")}
+          where id = $${params.length}
+          returning *`,
+        params,
+      )
+    ).rows[0] as Record<string, any> | undefined;
+    if (!updated) {
+      throw new ApiError(404, "La demanda no existe.", "NOT_FOUND");
+    }
   }
 
   await auditChange(client, {
@@ -647,6 +796,10 @@ export async function updateDemanda(
     antes: current,
     despues: updated,
   });
+
+  if (actores !== undefined) {
+    await reemplazarActoresDemanda(client, current.id as string, actores);
+  }
 
   const detail = await getDemandaById(client, current.id as string);
   if (!detail) throw new Error("No se pudo leer la demanda actualizada.");

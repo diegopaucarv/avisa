@@ -18,6 +18,11 @@ import { urlApi } from '../../core/config/entorno';
 import { normalizarColeccion, urlConParametros } from '../../core/http/coleccion';
 import { consulta } from '../../core/http/consulta';
 import { aErrorApi } from '../../core/http/errores';
+import {
+  territoriosDeColumnas,
+  type AmbitoGeografico,
+} from '../../core/territorio/ambito';
+import { AmbitoGeograficoComponent } from '../../shared/ui/ambito-geografico.component';
 import type { OpcionEntidadVinculo } from '../../shared/ui/buscador-entidad.component';
 import { IconoComponent } from '../../shared/ui/icono.component';
 import { ModalPanelComponent } from '../../shared/ui/modal-panel.component';
@@ -26,10 +31,6 @@ import {
   SeccionVinculosComponent,
   type ItemVinculoSeccion,
 } from '../../shared/ui/seccion-vinculos.component';
-import {
-  TerritorioBuscadorComponent,
-  type OpcionTerritorio,
-} from '../../shared/ui/territorio-buscador.component';
 import {
   type TipoEntidadVinculo,
   type VinculoEntidad,
@@ -83,10 +84,10 @@ const MOTIVO_DUPLICADOS = 5;
 @Component({
   selector: 'app-actor-panel-alta',
   imports: [
+    AmbitoGeograficoComponent,
     IconoComponent,
     ModalPanelComponent,
     SeccionVinculosComponent,
-    TerritorioBuscadorComponent,
   ],
   templateUrl: './actor-panel-alta.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -487,11 +488,17 @@ export class ActorPanelAltaComponent {
   readonly buscandoDuplicados = signal(false);
   private temporizadorDuplicados?: ReturnType<typeof setTimeout>;
 
-  /** Aviso transitorio (4 s) cuando la región difiere de la del caso. */
-  readonly avisoRegion = signal<string | null>(null);
-  private temporizadorRegion?: ReturnType<typeof setTimeout>;
-
   readonly esOrganizacion = computed(() => this.naturaleza() === 'organizacion');
+
+  /** Territorios iniciales derivados de las columnas simples del formulario. */
+  readonly territoriosIniciales = computed(() =>
+    territoriosDeColumnas({
+      region: this.region(),
+      provincia: this.provincia(),
+      distrito: this.distritoNombre(),
+      distritoId: this.distritoId(),
+    }),
+  );
 
   /**
    * Rótulo de la cabecera. «Institución» es la palabra de la interfaz para una
@@ -649,7 +656,6 @@ export class ActorPanelAltaComponent {
 
     this.destruccion.onDestroy(() => {
       clearTimeout(this.temporizadorDuplicados);
-      clearTimeout(this.temporizadorRegion);
       clearTimeout(this.temporizadorOrganizacion);
     });
   }
@@ -834,53 +840,12 @@ export class ActorPanelAltaComponent {
     void this.router.navigateByUrl(nombre ? `${ruta}?nombre=${encodeURIComponent(nombre)}` : ruta);
   }
 
-  cambiarRegion(evento: Event): void {
-    const valor = (evento.target as HTMLSelectElement).value;
-    this.region.set(valor);
-    this.comprobarAvisoRegion(valor);
-    if (this.nombre().trim().length >= 3) this.buscarDuplicados(this.nombre());
-  }
-
-  /**
-   * Avisa durante 4 s cuando la región del actor u organización difiere de la
-   * del caso. La comparación sólo aplica si el contenedor conoce esa región.
-   */
-  private comprobarAvisoRegion(region: string): void {
-    const regionCaso = this.regionCaso().trim();
-    const actual = region.trim();
-    if (regionCaso && actual && actual !== regionCaso) {
-      const sujeto = this.esOrganizacion() ? 'de la organización' : 'del actor';
-      this.mostrarAvisoRegion(
-        `La región ${sujeto} (${actual}) difiere de la del caso (${regionCaso}).`,
-      );
-    } else {
-      this.avisoRegion.set(null);
-    }
-  }
-
-  private mostrarAvisoRegion(texto: string): void {
-    if (this.temporizadorRegion) clearTimeout(this.temporizadorRegion);
-    this.avisoRegion.set(texto);
-    this.temporizadorRegion = setTimeout(() => {
-      this.temporizadorRegion = undefined;
-      this.avisoRegion.set(null);
-    }, 4000);
-  }
-
-  alElegirDistrito(opcion: OpcionTerritorio | null): void {
-    if (!opcion || opcion.tipo !== 'distrito') {
-      this.distritoId.set(null);
-      this.distritoNombre.set('');
-      this.provincia.set('');
-      return;
-    }
-    this.distritoId.set(opcion.id);
-    this.distritoNombre.set(opcion.nombre);
-    this.provincia.set(opcion.provincia ?? '');
-    if (opcion.region) {
-      this.region.set(opcion.region);
-      this.comprobarAvisoRegion(opcion.region);
-    }
+  /** Cambia el ámbito geográfico y deriva región, provincia y distrito. */
+  alCambiarAmbito(ambito: AmbitoGeografico): void {
+    this.region.set(ambito.region);
+    this.provincia.set(ambito.provincia);
+    this.distritoId.set(ambito.distritoId);
+    this.distritoNombre.set(ambito.distrito);
     if (this.nombre().trim().length >= 3) this.buscarDuplicados(this.nombre());
   }
 

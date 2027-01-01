@@ -89,15 +89,14 @@
         />
       </label>
 
-      <label>
-        Región
-        <input
-          type="text"
-          maxlength="120"
-          [value]="region()"
-          (input)="region.set($any($event.target).value)"
+      <div class="autoridad-ancho">
+        <app-ambito-geografico
+          [inicial]="territoriosIniciales()"
+          [regionCaso]="regionCaso()"
+          sujetoAviso="de la autoridad"
+          (cambiado)="alCambiarAmbito($event)"
         />
-      </label>
+      </div>
       <label>
         Estado
         <select [value]="activo() ? 'activo' : 'inactivo'" (change)="activo.set($any($event.target).value === 'activo')">

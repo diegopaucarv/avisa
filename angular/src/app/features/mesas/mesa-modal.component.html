@@ -118,16 +118,14 @@
           }
         </select>
       </label>
-      <label>
-        Ámbito
-        <input
-          type="text"
-          maxlength="255"
-          placeholder="Nacional, Loreto…"
-          [value]="ambito()"
-          (input)="ambito.set($any($event.target).value)"
+      <div class="mesa-ancho">
+        <app-ambito-geografico
+          [inicial]="territoriosIniciales()"
+          [regionCaso]="regionCaso()"
+          sujetoAviso="de la mesa"
+          (cambiado)="alCambiarAmbito($event)"
         />
-      </label>
+      </div>
 
       <label>
         Fecha de instalación
@@ -203,14 +201,6 @@
         />
       </label>
 
-      <label class="mesa-check">
-        <input
-          type="checkbox"
-          [checked]="esNacional()"
-          (change)="esNacional.set($any($event.target).checked)"
-        />
-        <span>Alcance nacional</span>
-      </label>
       <label class="mesa-check">
         <input
           type="checkbox"

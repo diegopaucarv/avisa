@@ -23,9 +23,14 @@ import { consulta } from '../../core/http/consulta';
 import { aErrorApi } from '../../core/http/errores';
 import { resolverUrlMedia } from '../../core/http/url-media';
 import { CapacidadesService } from '../../core/permisos/capacidades.service';
+import {
+  territoriosDeColumnas,
+  type AmbitoGeografico,
+} from '../../core/territorio/ambito';
 
 import { aFoto, esFotoPintable, fotoPrincipal, urlFoto, type Foto } from '../../dominio/medios';
 import { booleano, esRegistro, lista, numero, texto } from '../../dominio/mapeo';
+import { AmbitoGeograficoComponent } from '../../shared/ui/ambito-geografico.component';
 import {
   BuscadorEntidadComponent,
   type OpcionEntidadVinculo,
@@ -38,10 +43,7 @@ import {
   SeccionVinculosComponent,
   type ItemVinculoSeccion,
 } from '../../shared/ui/seccion-vinculos.component';
-import {
-  TerritorioBuscadorComponent,
-  type OpcionTerritorio,
-} from '../../shared/ui/territorio-buscador.component';
+
 import {
   type TipoEntidadVinculo,
   type VinculoEntidad,
@@ -228,12 +230,12 @@ function aAliasDeActor(bruto: unknown): AliasActor[] {
 @Component({
   selector: 'app-actor-panel',
   imports: [
+    AmbitoGeograficoComponent,
     IconoComponent,
     BotonAccionComponent,
     BuscadorEntidadComponent,
     ModalPanelComponent,
     SeccionVinculosComponent,
-    TerritorioBuscadorComponent,
   ],
   templateUrl: './actor-panel.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -1161,9 +1163,16 @@ export class ActorPanelComponent {
   readonly buscandoSugerencias = signal(false);
   private temporizadorSugerencias?: ReturnType<typeof setTimeout>;
 
-  /** Aviso transitorio (4 s) cuando la región difiere de la del caso. */
-  readonly avisoRegion = signal<string | null>(null);
-  private temporizadorRegion?: ReturnType<typeof setTimeout>;
+  /** Territorios iniciales derivados de las columnas simples del borrador. */
+  readonly territoriosIniciales = computed(() => {
+    const borrador = this.borrador();
+    return territoriosDeColumnas({
+      region: borrador.region,
+      provincia: borrador.provincia,
+      distrito: borrador.distritoNombre,
+      distritoId: borrador.distritoId,
+    });
+  });
 
   readonly estadoPii = signal<EstadoPii>('inactivo');
   readonly errorPii = signal<string | null>(null);
@@ -1847,7 +1856,6 @@ export class ActorPanelComponent {
       clearTimeout(this.temporizadorPlantilla);
       clearTimeout(this.temporizadorOrg);
       clearTimeout(this.temporizadorSugerencias);
-      clearTimeout(this.temporizadorRegion);
       this.focoPrevio?.focus?.();
       this.reiniciarPii();
     });
@@ -1892,8 +1900,6 @@ export class ActorPanelComponent {
     this.buscandoSugerencias.set(false);
     this.errorEdicion.set(null);
     this.avisoFoto.set(null);
-    this.avisoRegion.set(null);
-    this.comprobarAvisoRegion(actor.region ?? '');
     this.cerrarComboOrganizacion();
     this.editando.set(true);
     // El DNI sólo se edita con la PII descifrada. Al abrir la edición se pide una
@@ -1905,35 +1911,8 @@ export class ActorPanelComponent {
   cancelarEdicion(): void {
     this.errorEdicion.set(null);
     this.avisoFoto.set(null);
-    this.avisoRegion.set(null);
-    clearTimeout(this.temporizadorRegion);
     this.cerrarComboOrganizacion();
     this.editando.set(false);
-  }
-
-  /**
-   * Avisa durante 4 s cuando la región del actor difiere de la del caso. La
-   * comparación sólo aplica si el contenedor conoce la región del caso.
-   */
-  private comprobarAvisoRegion(region: string): void {
-    const regionCaso = this.regionCaso().trim();
-    const actual = region.trim();
-    if (regionCaso && actual && actual !== regionCaso) {
-      this.mostrarAvisoRegion(
-        `La región del actor (${actual}) difiere de la del caso (${regionCaso}).`,
-      );
-    } else {
-      this.avisoRegion.set(null);
-    }
-  }
-
-  private mostrarAvisoRegion(texto: string): void {
-    if (this.temporizadorRegion) clearTimeout(this.temporizadorRegion);
-    this.avisoRegion.set(texto);
-    this.temporizadorRegion = setTimeout(() => {
-      this.temporizadorRegion = undefined;
-      this.avisoRegion.set(null);
-    }, 4000);
   }
 
   /**
@@ -1994,7 +1973,6 @@ export class ActorPanelComponent {
     const valor = (evento.target as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement)
       .value;
     this.borrador.update((actual) => ({ ...actual, [campo]: valor }));
-    if (campo === 'region') this.comprobarAvisoRegion(valor);
   }
 
   actualizarActivo(evento: Event): void {
@@ -2060,26 +2038,15 @@ export class ActorPanelComponent {
     this.sugerenciasNombre.set([]);
   }
 
-  /** Distrito elegido en el buscador territorial (A-S5). */
-  alElegirDistrito(opcion: OpcionTerritorio | null): void {
-    if (!opcion || opcion.tipo !== 'distrito') {
-      this.borrador.update((actual) => ({
-        ...actual,
-        distritoId: null,
-        distritoNombre: '',
-        provincia: '',
-      }));
-      return;
-    }
-    const region = opcion.region || this.borrador().region;
+  /** Cambia el ámbito geográfico y deriva región, provincia y distrito. */
+  alCambiarAmbito(ambito: AmbitoGeografico): void {
     this.borrador.update((actual) => ({
       ...actual,
-      distritoId: opcion.id,
-      distritoNombre: opcion.nombre,
-      provincia: opcion.provincia ?? actual.provincia,
-      region: opcion.region || actual.region,
+      region: ambito.region,
+      provincia: ambito.provincia,
+      distritoNombre: ambito.distrito,
+      distritoId: ambito.distritoId,
     }));
-    this.comprobarAvisoRegion(region);
   }
 
   guardarEdicion(evento: Event): void {

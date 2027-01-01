@@ -23,6 +23,13 @@ import {
 } from '../../core/http/coleccion';
 import { consulta } from '../../core/http/consulta';
 import { aErrorApi } from '../../core/http/errores';
+import {
+  resumenTerritorios,
+  territoriosDeColumnas,
+  type AmbitoGeografico,
+  type TerritorioSeleccion,
+} from '../../core/territorio/ambito';
+import { AmbitoGeograficoComponent } from '../../shared/ui/ambito-geografico.component';
 import { IconoComponent } from '../../shared/ui/icono.component';
 import { salirModal } from '../../shared/ui/modal-salida';
 
@@ -118,7 +125,7 @@ function casoDe(sugerencia: Sugerencia): CasoOpcion | null {
 
 @Component({
   selector: 'app-sugerencia-form',
-  imports: [IconoComponent],
+  imports: [IconoComponent, AmbitoGeograficoComponent],
   templateUrl: './sugerencia-form.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
@@ -234,6 +241,16 @@ export class SugerenciaFormComponent {
   readonly error = signal<string | null>(null);
   readonly formulario = signal<FormularioSugerencia>(formularioVacio());
 
+  readonly territoriosIniciales = computed<TerritorioSeleccion[]>(() => {
+    const form = this.formulario();
+    const region = this.regiones().find((opcion) => String(opcion.id) === form.regionId);
+    if (region) {
+      return [{ nivel: 'region', id: region.id, nombre: region.nombre }];
+    }
+    const texto = form.territorioTexto.trim();
+    return texto ? territoriosDeColumnas({ region: texto }) : [];
+  });
+
   readonly origenes = ORIGENES_SUGERENCIA as readonly string[];
 
   /** Caso elegido; en territorio queda `null`. */
@@ -330,6 +347,21 @@ export class SugerenciaFormComponent {
       .value;
     const siguiente: FormularioSugerencia = { ...this.formulario() };
     siguiente[campo] = valor;
+    this.formulario.set(siguiente);
+  }
+
+  alCambiarAmbito(ambito: AmbitoGeografico): void {
+    const nombreRegion = ambito.region.trim().toLowerCase();
+    const region = nombreRegion
+      ? this.regiones().find((opcion) => opcion.nombre.trim().toLowerCase() === nombreRegion)
+      : undefined;
+    const siguiente: FormularioSugerencia = {
+      ...this.formulario(),
+      regionId: region ? String(region.id) : '',
+      territorioTexto: ambito.territorios.length
+        ? resumenTerritorios(ambito.territorios)
+        : '',
+    };
     this.formulario.set(siguiente);
   }
 
