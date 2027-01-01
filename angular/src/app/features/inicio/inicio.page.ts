@@ -276,15 +276,7 @@ export class InicioPage {
       filas: seccion.filas
         .map((fila) => ({
           ...fila,
-          acciones: fila.acciones.filter(
-            (accion) =>
-              enlaceVisible(accion, this.capacidades) &&
-              !(
-                seccion.id === 'entrada' &&
-                accion.tipo === 'ir' &&
-                accion.ruta.startsWith('/repositorios/')
-              ),
-          ),
+          acciones: fila.acciones.filter((accion) => enlaceVisible(accion, this.capacidades)),
           bulk: (fila.bulk ?? []).filter((accion) => enlaceVisible(accion, this.capacidades)),
           analizar: undefined,
         }))

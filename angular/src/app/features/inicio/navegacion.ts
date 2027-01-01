@@ -452,13 +452,28 @@ export const SECCIONES_LAUNCHER: readonly SeccionNav[] = [
         },
       },
       {
-        etiqueta: 'Alertas tempranas',
+        etiqueta: 'Prevención',
         acciones: [
           {
             etiqueta: 'Base de alertas tempranas',
             ruta: '/repositorios/alertas',
             icono: 'alertas',
             descripcion: 'Consultar y editar la base de alertas tempranas.',
+            tipo: 'ver',
+          },
+          {
+            etiqueta: 'Base de reportes rápidos',
+            ruta: '/repositorios/resultados',
+            queryParams: { tipo: 'reporte_rapido' },
+            icono: 'alertas',
+            descripcion: 'Consultar y editar la base de reportes rápidos.',
+            tipo: 'ver',
+          },
+          {
+            etiqueta: 'Base de climas sociales',
+            ruta: '/productos/clima-social',
+            icono: 'analisis',
+            descripcion: 'Consultar y editar la base de climas sociales.',
             tipo: 'ver',
           },
         ],
