@@ -196,7 +196,7 @@ describe('navegación por intención', () => {
     const repositorios = seccionDeModo('repositorios');
     expect(repositorios?.filas.map((fila) => fila.etiqueta)).toEqual([
       'Casos',
-      'Alertas tempranas',
+      'Prevención',
       'Reuniones',
       'Seguimiento',
       'Directorios',
@@ -210,6 +210,19 @@ describe('navegación por intención', () => {
       'Analizar actores',
       'Analizar documentos',
     ]);
+    const prevencion = repositorios?.filas.find((fila) => fila.etiqueta === 'Prevención');
+    expect(prevencion?.acciones.map((accion) => accion.etiqueta)).toEqual([
+      'Base de alertas tempranas',
+      'Base de reportes rápidos',
+      'Base de climas sociales',
+    ]);
+    expect(prevencion?.acciones.map((accion) => accion.ruta)).toEqual([
+      '/repositorios/alertas',
+      '/repositorios/resultados',
+      '/productos/clima-social',
+    ]);
+    expect(prevencion?.acciones[1]?.queryParams).toEqual({ tipo: 'reporte_rapido' });
+
     const seguimiento = repositorios?.filas.find((fila) => fila.etiqueta === 'Seguimiento');
     expect(seguimiento?.acciones.map((accion) => accion.ruta)).toEqual([
       '/entrada/acciones-sensibles',

@@ -872,12 +872,25 @@ export class ResultadosPage {
     { initialValue: null },
   );
 
+  /** `?tipo=reporte_rapido|acta|...` abre la pestaña indicada desde el launcher. */
+  private readonly tipoSolicitado = toSignal(
+    this.ruta?.queryParamMap.pipe(map((params) => params.get('tipo'))) ?? of(null),
+    { initialValue: null },
+  );
+
   constructor() {
     if (this.ruta) {
       this.ruta.queryParamMap
         .pipe(takeUntilDestroyed(this.destruccion))
         .subscribe((params) => this.ordenUrl.set(params.get('sort') ?? ''));
     }
+    effect(() => {
+      const tipo = this.tipoSolicitado();
+      if (!tipo) return;
+      if (PESTANAS.some((pestana) => pestana.codigo === tipo)) {
+        this.activa.set(tipo as Pestana);
+      }
+    });
     effect(() => {
       if (this.registroSolicitado() !== 'producto') return;
       this.activarBuscarOCrear();
