@@ -111,18 +111,20 @@ describe('navegación por intención', () => {
     const casos = entrada?.filas.find((fila) => fila.etiqueta === 'Casos');
     expect(casos?.acciones.map((accion) => accion.etiqueta)).toEqual([
       'Caso mínimo',
-      'Caso prioridad',
-      'Casos (tabla)',
+      'Matriz de casos prioridad',
+      'Casos',
     ]);
-    expect(casos?.bulk?.map((accion) => accion.etiqueta)).toEqual(['Matriz de casos prioridad']);
-    expect(casos?.bulk?.[0]?.queryParams).toEqual({ importar: 'matriz-prioridad' });
+    expect(casos?.bulk).toBeUndefined();
+    expect(casos?.acciones[1]?.queryParams).toEqual({ importar: 'matriz-prioridad' });
 
     const alertas = entrada?.filas.find((fila) => fila.etiqueta === 'Alertas tempranas');
-    expect(alertas?.acciones.map((accion) => accion.ruta)).toEqual([
-      '/repositorios/alertas',
-      '/repositorios/alertas',
+    expect(alertas?.acciones.map((accion) => accion.etiqueta)).toEqual([
+      'Nueva alerta',
+      'Extraer alertas tempranas de WhatsApp',
+      'Alertas tempranas',
     ]);
-    expect(alertas?.bulk?.[0]?.queryParams).toEqual({
+    expect(alertas?.bulk).toBeUndefined();
+    expect(alertas?.acciones[1]?.queryParams).toEqual({
       extractor: 'whatsapp',
       tipo: 'alertas_tempranas',
     });
@@ -141,18 +143,37 @@ describe('navegación por intención', () => {
       'Extracción masiva · Acciones sensibles',
       'Extracción masiva · Compromisos multisectoriales',
     ]);
+    expect(seguimiento?.bulk?.map((accion) => accion.ruta)).toEqual([
+      '/entrada/compromisos/propuestas',
+      '/entrada/compromisos/propuestas',
+      '/entrada/compromisos/propuestas',
+    ]);
+    expect(seguimiento?.bulk?.map((accion) => accion.queryParams)).toEqual([
+      { clase: 'compromiso' },
+      { clase: 'accion_sensible' },
+      { clase: 'multisectorial' },
+    ]);
 
     const reuniones = entrada?.filas.find((fila) => fila.etiqueta === 'Reuniones');
-    expect(reuniones?.bulk?.map((accion) => accion.ruta)).toEqual([
-      '/repositorios/reuniones',
-      '/repositorios/reuniones',
-    ]);
+    expect(reuniones?.bulk?.map((accion) => accion.ruta)).toEqual(['/repositorios/reuniones']);
 
     const fuentes = entrada?.filas.find((fila) => fila.etiqueta === 'Fuentes / Documentos');
-    expect(fuentes?.bulk?.map((accion) => accion.ruta)).toEqual([
-      '/entrada/extractores',
-      '/entrada/extractores',
+    expect(fuentes?.acciones.map((accion) => accion.etiqueta)).toEqual([
+      'Importar fuente',
+      'Importar en lote',
+      'Documentos / Fuentes',
     ]);
+    expect(fuentes?.bulk).toBeUndefined();
+
+    const actores = entrada?.filas.find((fila) => fila.etiqueta === 'Actores / Directorio');
+    expect(actores?.acciones.map((accion) => accion.etiqueta)).toEqual([
+      'Nuevo actor',
+      'Nueva organización',
+      'Nueva institución',
+      'Muchos actores',
+      'Directorio de actores',
+    ]);
+    expect(actores?.bulk).toBeUndefined();
 
     const rutas = entrada?.filas.flatMap((fila) => [
       ...fila.acciones.map((accion) => accion.ruta),
@@ -192,9 +213,9 @@ describe('navegación por intención', () => {
     const alertas = productos?.filas.find((fila) => fila.etiqueta === 'Alertas tempranas');
     expect(alertas?.acciones.map((accion) => accion.etiqueta)).toEqual([
       'Nueva alerta',
-      'Nueva alerta desde reporte (IA)',
+      'Reporte rápido',
     ]);
-    expect(alertas?.acciones[1]?.proximamente).toBe(true);
+    expect(alertas?.acciones[1]?.ruta).toBe('/productos/reporte-rapido');
 
     const salidas = productos?.filas.find((fila) => fila.etiqueta === 'Salidas');
     expect(salidas?.acciones.map((accion) => accion.ruta)).toContain('/productos/redaccion');

@@ -623,3 +623,29 @@ Para la columna «Destino nuevo» de las tablas se usan estas etiquetas:
 ---
 
 *Fin de la auditoría. No se modificó código; solo se creó este documento.*
+
+---
+
+## 13. Advertencia: endpoints sin referencia en la UI (2026-12-31)
+
+Auditoría automática de las 238 rutas de `app/api/v1` contra `angular/src/app`
+y `app`/`lib`/`scripts`. Quedan **sin llamada desde la UI** (y sin uso en
+backend/scripts) los siguientes endpoints; se conservan por compatibilidad pero
+conviene decidir si se retiran o se conectan:
+
+| Endpoint | Estado | Recomendación |
+|---|---|---|
+| `GET /api/v1/etl/ejecuciones` | Sólo comentario en `etl.mapeo.ts`; lee `core.migracion_log`. | El diagnóstico vive en Administración; mantener por compatibilidad o retirar. |
+| `GET/POST /api/v1/etl/fragmentos` | Sin llamada en la UI; el punto `fragmento` está bloqueado (501). | Mantener por compatibilidad o retirar. |
+| `GET /api/v1/export/caso/:codigo/analisis` | Sin llamada en la UI ni scripts. | Exportación legada; conectar o retirar. |
+| `GET /api/v1/export/clima-social/mensajeria` | Sin llamada en la UI ni scripts. | Exportación legada; conectar o retirar. |
+| `GET /api/v1/territorio/distritos/:ubigeo` | Sin llamada en la UI; el mapa usa `/v1/territorio?recurso=distritos`. | Mantener por compatibilidad o retirar. |
+
+Endpoints operativos que **no son UI** y deben conservarse:
+
+- `GET /api/v1/health/db` — salud de la base para monitoreo.
+- `GET/POST /api/v1/pesca/sincronizar` — usado por `scripts/pesca_mayorista_sync.ts`.
+
+El resto de rutas (231) tienen referencia en la UI o en scripts/backend. Los
+endpoints legados de `/entrada/procesar/*` y `/entrada/extraccion` se conservan
+como redirects de compatibilidad; la UI ya no los enlaza.

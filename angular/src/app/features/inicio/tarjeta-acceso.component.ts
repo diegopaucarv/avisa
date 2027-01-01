@@ -220,8 +220,6 @@ export class TarjetaAccesoComponent {
         return 'Analizar';
       case 'bulk':
         return 'Cargar en lote';
-      case 'procesar':
-        return 'Procesar';
       case 'ir':
         return 'Ir';
       default:

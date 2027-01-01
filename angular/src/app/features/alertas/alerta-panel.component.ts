@@ -3,15 +3,12 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
-  ElementRef,
-  afterNextRender,
   computed,
   effect,
   inject,
   input,
   output,
   signal,
-  viewChild,
 } from '@angular/core';
 
 import { firstValueFrom } from 'rxjs';
@@ -53,7 +50,12 @@ import type {
   VinculoEntidad,
 } from '../../shared/ui/vinculo-entidad.component';
 import { EMOJI_SECCION, rutaCrearEntidad } from '../../shared/ui/entidad-emojis';
-import { esDialogoSuperior, salirModal } from '../../shared/ui/modal-salida';
+import { ModalPanelComponent } from '../../shared/ui/modal-panel.component';
+import {
+  estadoDePuntaje,
+  similitudNombre,
+  type MatchNombre,
+} from '../../core/actores/match-nombre';
 import type { OpcionTerritorio } from '../../shared/ui/territorio-buscador.component';
 import { AmbitoGeograficoComponent } from '../../shared/ui/ambito-geografico.component';
 import {
@@ -141,14 +143,6 @@ type CampoLinea =
 /** Fila de «Demandas inmediatas»: actores solicitantes + demanda. */
 type DemandaBorrador = { id: number; organizaciones: string[]; demanda: string };
 
-/** Grado de coincidencia de una línea de actor con el Directorio. */
-type EstadoMatchActor = 'buscando' | 'total' | 'parcial' | 'ninguno';
-
-type MatchActor = {
-  estado: EstadoMatchActor;
-  actor: ActorOpcion | null;
-  puntaje: number;
-};
 
 /** Campos del borrador que siguen siendo texto o selección simple. */
 type CampoAlta = 'titulo' | 'region' | 'provincia';
@@ -241,53 +235,6 @@ function nombreDeLineaActor(linea: string): string {
   const corte = limpio.search(/(?:\s[–—-]\s*|[–—-]\s+)|·|,/);
   return (corte > 0 ? limpio.slice(0, corte) : limpio).trim();
 }
-
-/** Nombre normalizado, sin tildes y con las palabras ordenadas (orden-invariante). */
-function normalizarNombreActor(valor: string): string {
-  return valor
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9\s]/g, ' ')
-    .split(/\s+/)
-    .filter(Boolean)
-    .sort()
-    .join(' ');
-}
-
-function bigramas(texto: string): Map<string, number> {
-  const mapa = new Map<string, number>();
-  for (let i = 0; i < texto.length - 1; i += 1) {
-    const par = texto.slice(i, i + 2);
-    mapa.set(par, (mapa.get(par) ?? 0) + 1);
-  }
-  return mapa;
-}
-
-/**
- * Similitud rápida entre dos nombres: Dice sobre bigramas de caracteres del
- * nombre normalizado y ordenado. Es la misma idea del dedup de OCR (n-gramas
- * de caracteres + coseno) sin depender de un servicio externo.
- */
-function similitudNombreActor(a: string, b: string): number {
-  const na = normalizarNombreActor(a);
-  const nb = normalizarNombreActor(b);
-  if (!na || !nb) return 0;
-  if (na === nb) return 1;
-  const ba = bigramas(na);
-  const bb = bigramas(nb);
-  let interseccion = 0;
-  let total = 0;
-  for (const [par, cuenta] of ba) {
-    total += cuenta;
-    const otra = bb.get(par);
-    if (otra) interseccion += Math.min(cuenta, otra);
-  }
-  for (const cuenta of bb.values()) total += cuenta;
-  return total > 0 ? (2 * interseccion) / total : 0;
-}
-
-
 
 
 /** Hecho tal como lo entrega `GET /v1/alerts/{id}/hechos`. */
@@ -588,6 +535,7 @@ function derivacionBorradorVacio(): DerivacionBorrador {
   selector: 'app-alerta-panel',
   imports: [
     IconoComponent,
+    ModalPanelComponent,
     BotonAccionComponent,
     RouterLink,
     AmbitoGeograficoComponent,
@@ -604,55 +552,6 @@ function derivacionBorradorVacio(): DerivacionBorrador {
   styles: `
     :host {
       display: contents;
-    }
-
-    .drawer {
-      width: min(680px, 100%);
-    }
-
-    .alerta-cabecera {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      min-width: 0;
-    }
-
-    .panel-cabecera-acciones {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      margin-left: auto;
-    }
-
-    .alerta-codigo {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 4px 10px;
-      margin: 0;
-      color: #8a98a5;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-    }
-
-    .alerta-modificacion {
-      color: #8a98a5;
-      font-size: 11px;
-      font-weight: 600;
-      letter-spacing: normal;
-      text-transform: none;
-    }
-
-    .alerta-titulo {
-      margin: 0;
-      color: #17283a;
-      font-size: 17px;
-      font-weight: 700;
-      line-height: 1.35;
-      letter-spacing: -0.2px;
     }
 
     .alerta-insignias {
@@ -1545,11 +1444,6 @@ export class AlertaPanelComponent {
 
   readonly cerrar = output<void>();
 
-  /** Cierra con la animación de salida y luego avisa al contenedor. */
-  cerrarConSalida(): void {
-    salirModal(this.panel()?.nativeElement, () => this.cerrar.emit());
-  }
-
   readonly reintentar = output<void>();
   readonly guardar = output<PatchAlerta>();
   readonly registrar = output<AltaAlerta>();
@@ -1562,12 +1456,25 @@ export class AlertaPanelComponent {
 
   private readonly http = inject(HttpClient);
   private readonly router = inject(Router);
-  private readonly panel = viewChild<ElementRef<HTMLElement>>('panel');
   private readonly destruccion = inject(DestroyRef);
 
-  /** Elemento que tenía el foco al abrir, para devolvérselo al cerrar. */
-  private readonly focoPrevio =
-    typeof document === 'undefined' ? null : (document.activeElement as HTMLElement | null);
+  /** Cabecera del modal canónico. */
+  readonly tituloCabecera = computed(() => {
+    if (this.esAlta()) return 'Registrar alerta temprana';
+    const alerta = this.alerta();
+    return alerta ? this.tituloVisible(alerta) : 'Alerta temprana';
+  });
+  readonly codigoCabecera = computed(() => {
+    if (this.esAlta()) return 'Nueva alerta';
+    return this.alerta()?.codigo || 'Sin código';
+  });
+  readonly subtituloCabecera = computed(() => {
+    if (this.esAlta()) return '';
+    const alerta = this.alerta();
+    return alerta
+      ? `${this.emoji.reloj} Última modificación: ${this.fecha(alerta.ultimaModificacion)}`
+      : '';
+  });
 
   readonly editando = signal(false);
   readonly borradorAlta = signal<BorradorAlta>(borradorAltaVacio());
@@ -1676,7 +1583,7 @@ export class AlertaPanelComponent {
   private turnoHechos = 0;
 
   /** Grado de coincidencia de cada línea de actor con el Directorio. */
-  readonly matchesActor = signal<ReadonlyMap<number, MatchActor>>(new Map());
+  readonly matchesActor = signal<ReadonlyMap<number, MatchNombre<ActorOpcion>>>(new Map());
   /** Candidatos del Directorio para el desplegable de cada línea de actor. */
   readonly sugerenciasActor = signal<ReadonlyMap<number, readonly ActorOpcion[]>>(new Map());
   /** Línea de actor cuyo desplegable está abierto. */
@@ -1956,22 +1863,7 @@ export class AlertaPanelComponent {
   private readonly ultimoTextoActor = new Map<number, string>();
 
   constructor() {
-    afterNextRender(() => this.panel()?.nativeElement.focus({ preventScroll: true }));
-
-    // Escape cierra la ficha aunque el foco esté dentro de un campo de texto.
-    // La guarda de pila evita cerrar la ficha cuando encima hay WhatsApp,
-    // triaje, archivo o la anulación.
-    const alEscape = (evento: KeyboardEvent): void => {
-      if (evento.key !== 'Escape') return;
-      if (!esDialogoSuperior(this.panel()?.nativeElement)) return;
-      evento.preventDefault();
-      this.cerrarConSalida();
-    };
-    document.addEventListener('keydown', alEscape);
-    this.destruccion.onDestroy(() => document.removeEventListener('keydown', alEscape));
-
     this.destruccion.onDestroy(() => {
-      this.focoPrevio?.focus?.();
       for (const timer of this.timersActor.values()) clearTimeout(timer);
       this.timersActor.clear();
       if (this.timerDuplicados) clearTimeout(this.timerDuplicados);
@@ -2961,7 +2853,7 @@ export class AlertaPanelComponent {
    * el match con el Directorio es una ayuda visual y no un vínculo con FK.
    * ---------------------------------------------------------------------- */
 
-  matchActor(lineaId: number): MatchActor | null {
+  matchActor(lineaId: number): MatchNombre<ActorOpcion> | null {
     return this.matchesActor().get(lineaId) ?? null;
   }
 
@@ -3003,7 +2895,7 @@ export class AlertaPanelComponent {
   private buscarMatchActor(lineaId: number, nombre: string): void {
     const turno = (this.turnosActor.get(lineaId) ?? 0) + 1;
     this.turnosActor.set(lineaId, turno);
-    this.actualizarMatchActor(lineaId, { estado: 'buscando', actor: null, puntaje: 0 });
+    this.actualizarMatchActor(lineaId, { estado: 'buscando', candidato: null, puntaje: 0 });
 
     const url = urlConParametros(urlApi('/v1/actors'), { q: nombre, pageSize: '10' });
     this.http
@@ -3016,30 +2908,29 @@ export class AlertaPanelComponent {
         let mejor: ActorOpcion | null = null;
         let mejorPuntaje = 0;
         for (const candidato of candidatos) {
-          const puntaje = similitudNombreActor(nombre, candidato.nombre);
+          const puntaje = similitudNombre(nombre, candidato.nombre);
           if (puntaje > mejorPuntaje) {
             mejorPuntaje = puntaje;
             mejor = candidato;
           }
         }
-        const estado: EstadoMatchActor =
-          mejor && mejorPuntaje >= 0.9
-            ? 'total'
-            : mejor && mejorPuntaje >= 0.65
-              ? 'parcial'
-              : 'ninguno';
-        this.actualizarMatchActor(lineaId, { estado, actor: mejor, puntaje: mejorPuntaje });
+        const estado = mejor ? estadoDePuntaje(mejorPuntaje) : 'ninguno';
+        this.actualizarMatchActor(lineaId, {
+          estado,
+          candidato: mejor,
+          puntaje: mejorPuntaje,
+        });
         this.actualizarSugerenciasActor(lineaId, candidatos);
       },
       error: () => {
         if (this.turnosActor.get(lineaId) !== turno) return;
-        this.actualizarMatchActor(lineaId, { estado: 'ninguno', actor: null, puntaje: 0 });
+        this.actualizarMatchActor(lineaId, { estado: 'ninguno', candidato: null, puntaje: 0 });
         this.actualizarSugerenciasActor(lineaId, []);
       },
     });
   }
 
-  private actualizarMatchActor(lineaId: number, match: MatchActor): void {
+  private actualizarMatchActor(lineaId: number, match: MatchNombre<ActorOpcion>): void {
     this.matchesActor.update((actual) => {
       const siguiente = new Map(actual);
       siguiente.set(lineaId, match);
@@ -3089,7 +2980,7 @@ export class AlertaPanelComponent {
     this.actualizarLineas('actoresClave', (lineas) =>
       lineas.map((linea) => (linea.id === lineaId ? { ...linea, texto } : linea)),
     );
-    this.actualizarMatchActor(lineaId, { estado: 'total', actor, puntaje: 1 });
+    this.actualizarMatchActor(lineaId, { estado: 'total', candidato: actor, puntaje: 1 });
     this.actualizarSugerenciasActor(lineaId, []);
     this.actorLineaActiva.set(null);
   }
@@ -3128,10 +3019,10 @@ export class AlertaPanelComponent {
     const vistos = new Set<string>();
     for (const linea of this.borradorAlta().actoresClave) {
       const match = matches.get(linea.id);
-      if (!match?.actor || match.estado !== 'total') continue;
-      if (vistos.has(match.actor.id)) continue;
-      vistos.add(match.actor.id);
-      actores.push(match.actor);
+      if (!match?.candidato || match.estado !== 'total') continue;
+      if (vistos.has(match.candidato.id)) continue;
+      vistos.add(match.candidato.id);
+      actores.push(match.candidato);
     }
     return actores;
   });
@@ -3847,45 +3738,4 @@ export class AlertaPanelComponent {
     if (alerta && puedeDifundirAlerta(alerta)) this.whatsapp.emit(alerta);
   }
 
-  /* ---------------------------------------------------------------------- *
-   * Diálogo
-   * ---------------------------------------------------------------------- */
-
-  alTecla(evento: KeyboardEvent): void {
-    if (evento.key === 'Tab') this.atraparFoco(evento);
-  }
-
-  /** El clic fuera cierra; arrastrar dentro del contenido no. */
-  alFondo(evento: MouseEvent): void {
-    if (evento.target === evento.currentTarget) this.cerrarConSalida();
-  }
-
-  /** El panel es modal: Tab y Shift+Tab ciclan dentro de él. */
-  private atraparFoco(evento: KeyboardEvent): void {
-    const panel = this.panel()?.nativeElement;
-    if (!panel) return;
-
-    const enfocables = Array.from(
-      panel.querySelectorAll<HTMLElement>(
-        'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])',
-      ),
-    );
-
-    const primero = enfocables[0];
-    const ultimo = enfocables[enfocables.length - 1];
-    if (!primero || !ultimo) return;
-
-    const activo = document.activeElement;
-
-    if (!evento.shiftKey && activo === ultimo) {
-      evento.preventDefault();
-      primero.focus();
-      return;
-    }
-
-    if (evento.shiftKey && (activo === primero || !panel.contains(activo))) {
-      evento.preventDefault();
-      ultimo.focus();
-    }
-  }
 }

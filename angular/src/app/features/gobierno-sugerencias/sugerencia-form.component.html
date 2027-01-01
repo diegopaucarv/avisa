@@ -1,29 +1,12 @@
-<div class="drawer-scrim" (click)="alFondo($event)" (keydown)="alTecla($event)">
-  <aside
-    #panel
-    class="drawer"
-    tabindex="-1"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="panel-sugerencia-titulo"
-  >
-    <header class="drawer-head">
-      <div>
-        <p class="micro-label">{{ etiquetaCabecera() }}</p>
-        <h2 id="panel-sugerencia-titulo">{{ tituloCabecera() }}</h2>
-      </div>
-      <button
-        type="button"
-        class="button-secondary"
-        aria-label="Cerrar el formulario de la sugerencia"
-        (click)="cerrar()"
-      >
-        <app-icono nombre="cerrar" [tamano]="14" />
-      </button>
-    </header>
-
-    <form class="drawer-form" (submit)="$event.preventDefault()">
-      <div class="drawer-body">
+<app-modal-panel
+  #panel
+  [codigo]="etiquetaCabecera()"
+  [titulo]="tituloCabecera()"
+  etiquetaCerrar="Cerrar el formulario de la sugerencia"
+  [bloqueado]="guardando()"
+  (cerrar)="cerrado.emit()"
+>
+  <form class="drawer-form" (submit)="$event.preventDefault()">
         @if (error(); as mensaje) {
           <p class="panel-aviso" role="alert">{{ mensaje }}</p>
         }
@@ -358,16 +341,19 @@
             ></textarea>
           </div>
         </section>
-      </div>
-
-      <footer class="drawer-foot">
-        <button type="button" class="button-secondary" (click)="cerrar()">Cancelar</button>
-        <button type="button" class="button-primary" [disabled]="guardando()" (click)="guardar()">
-          {{
-            guardando() ? 'Guardando…' : esEdicion() ? 'Guardar cambios' : 'Registrar sugerencia'
-          }}
-        </button>
-      </footer>
-    </form>
-  </aside>
-</div>
+  </form>
+  <button modal-pie type="button" class="button-secondary" (click)="panel.cerrarConSalida()">
+    Cancelar
+  </button>
+  <button
+    modal-pie
+    type="button"
+    class="button-primary"
+    [disabled]="guardando()"
+    (click)="guardar()"
+  >
+    {{
+      guardando() ? 'Guardando…' : esEdicion() ? 'Guardar cambios' : 'Registrar sugerencia'
+    }}
+  </button>
+</app-modal-panel>

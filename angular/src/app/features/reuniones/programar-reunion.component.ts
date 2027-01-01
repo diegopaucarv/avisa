@@ -1,24 +1,19 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  DestroyRef,
-  ElementRef,
-  afterNextRender,
   computed,
   effect,
-  inject,
   input,
   output,
   signal,
   untracked,
-  viewChild,
 } from '@angular/core';
 
 import { hoyIso } from '../../core/fecha/zona-horaria';
 import { formatearFechaLarga } from '../../shared/formato-fecha';
 import { IconoComponent } from '../../shared/ui/icono.component';
 import type { DestinatarioMensaje } from '../../shared/ui/mensaje-panel.component';
-import { esDialogoSuperior, salirModal } from '../../shared/ui/modal-salida';
+import { ModalPanelComponent } from '../../shared/ui/modal-panel.component';
 import { RuedaSelectorComponent } from '../../shared/ui/rueda-selector.component';
 
 export type CanalAvisoReunion = 'correo' | 'whatsapp';
@@ -103,13 +98,10 @@ function horaDeInicial(valor: string | null): number {
  */
 @Component({
   selector: 'app-programar-reunion',
-  imports: [IconoComponent, RuedaSelectorComponent],
+  imports: [IconoComponent, ModalPanelComponent, RuedaSelectorComponent],
   templateUrl: './programar-reunion.component.html',
   styleUrl: './programar-reunion.component.css',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: {
-    '(document:keydown.escape)': 'alEscape()',
-  },
 })
 export class ProgramarReunionComponent {
   readonly titulo = input('Reunión');
@@ -122,9 +114,6 @@ export class ProgramarReunionComponent {
 
   readonly volver = output<void>();
   readonly confirmado = output<ProgramacionReunion>();
-
-  private readonly panel = viewChild<ElementRef<HTMLElement>>('panel');
-  private readonly destruir = inject(DestroyRef);
 
   readonly dias = Array.from({ length: 31 }, (_, indice) => indice + 1);
   readonly meses = Array.from({ length: 12 }, (_, indice) => indice + 1);
@@ -177,8 +166,6 @@ export class ProgramarReunionComponent {
   );
 
   constructor() {
-    afterNextRender(() => this.panel()?.nativeElement.focus({ preventScroll: true }));
-
     effect(() => {
       const fechaInicial = this.fechaInicial();
       const horaInicial = this.horaInicial();
@@ -208,10 +195,6 @@ export class ProgramarReunionComponent {
       if (!this.inicializado || this.mensajeTocado()) return;
       untracked(() => this.mensaje.set(this.mensajePorDefecto()));
     });
-
-    this.destruir.onDestroy(() => {
-      // El foco previo lo devuelve el contenedor al desmontar el modal.
-    });
   }
 
   cambiarMensaje(evento: Event): void {
@@ -222,10 +205,6 @@ export class ProgramarReunionComponent {
   restablecerMensaje(): void {
     this.mensajeTocado.set(false);
     this.mensaje.set(this.mensajePorDefecto());
-  }
-
-  volverAtras(): void {
-    salirModal(this.panel()?.nativeElement, () => this.volver.emit());
   }
 
   confirmar(): void {
@@ -240,46 +219,6 @@ export class ProgramarReunionComponent {
       asunto: this.asunto().trim() || ASUNTO_DEFECTO,
       mensaje: this.mensaje().trim(),
     });
-  }
-
-  alFondo(evento: MouseEvent): void {
-    if (evento.target !== evento.currentTarget) return;
-    this.volverAtras();
-  }
-
-  alEscape(): void {
-    if (!esDialogoSuperior(this.panel()?.nativeElement)) return;
-    this.volverAtras();
-  }
-
-  alTecla(evento: KeyboardEvent): void {
-    if (evento.key !== 'Tab') return;
-    this.atraparFoco(evento);
-  }
-
-  private atraparFoco(evento: KeyboardEvent): void {
-    const panel = this.panel()?.nativeElement;
-    if (!panel) return;
-
-    const enfocables = Array.from(
-      panel.querySelectorAll<HTMLElement>(
-        'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])',
-      ),
-    );
-    const primero = enfocables[0];
-    const ultimo = enfocables[enfocables.length - 1];
-    if (!primero || !ultimo) return;
-
-    const activo = document.activeElement;
-    if (!evento.shiftKey && activo === ultimo) {
-      evento.preventDefault();
-      primero.focus();
-      return;
-    }
-    if (evento.shiftKey && (activo === primero || !panel.contains(activo))) {
-      evento.preventDefault();
-      ultimo.focus();
-    }
   }
 
   private mensajePorDefecto(): string {

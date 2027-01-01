@@ -1,122 +1,103 @@
-<div class="drawer-scrim" (click)="alFondo($event)" (keydown)="alTecla($event)">
-  <aside
-    #panel
-    class="drawer"
-    tabindex="-1"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="panel-compromiso-titulo"
-  >
-    <header class="drawer-head">
-      <div>
-        @if (modoAlta()) {
-          <p class="micro-label">Nuevo compromiso</p>
-          <h2 id="panel-compromiso-titulo">Registrar compromiso</h2>
-        } @else {
-          <p class="micro-label">Redacción</p>
-          @if (editandoTitulo()) {
-            <div class="panel-titulo-edicion">
-              <input
-                id="panel-compromiso-titulo-input"
-                class="form-input panel-titulo-input"
-                type="text"
-                aria-label="Título del compromiso"
-                [value]="tituloBorrador()"
-                (input)="actualizarTituloBorrador($event)"
-                (keydown)="alTeclaTitulo($event)"
-              />
-              <button
-                type="button"
-                class="button-secondary"
-                [disabled]="guardandoTitulo()"
-                (click)="guardarTitulo()"
-              >
-                {{ guardandoTitulo() ? 'Guardando…' : 'Guardar' }}
-              </button>
-              <button
-                type="button"
-                class="button-secondary"
-                [disabled]="guardandoTitulo()"
-                (click)="cancelarEdicionTitulo()"
-              >
-                Cancelar
-              </button>
-            </div>
-          } @else {
-            <h2 id="panel-compromiso-titulo" class="panel-titulo">
-              {{ tituloActual() }}
-              @if (puedeModificar()) {
-                <button
-                  type="button"
-                  class="icon-button panel-titulo-editar"
-                  aria-label="Editar título"
-                  title="Editar título"
-                  (click)="iniciarEdicionTitulo()"
-                >
-                  <app-icono nombre="lapiz" [tamano]="16" />
-                </button>
-              }
-            </h2>
-          }
-          @if (tituloError(); as errorTitulo) {
-            <p class="form-error" role="alert">{{ errorTitulo }}</p>
-          }
-          <p class="micro-label">{{ cabecera().codigo }}</p>
-        }
-      </div>
-      <div class="panel-cabecera-acciones">
-        @if (puedeModificar()) {
-          <button
-            type="button"
-            class="button-secondary"
-            title="Extraer campos desde un documento o texto con IA"
-            [attr.aria-expanded]="extraccionIaAbierta()"
-            (click)="alternarExtraccionIa()"
-          >
-            <app-icono nombre="documentos" [tamano]="14" />
-            {{ extraccionIaAbierta() ? 'Ocultar IA' : 'Extraer con IA' }}
-          </button>
-          <button
-            type="button"
-            class="button-secondary"
-            title="Procesar un texto en prosa y proponer un compromiso"
-            (click)="alternarExtraccionIa()"
-          >
-            Procesar texto en prosa
-          </button>
-        }
-        @if (!formularioVisible()) {
-          @if (puedeAnular()) {
-            <app-boton-accion
-              icono="papelera"
-              etiqueta="Anular"
-              tono="peligro"
-              [ariaLabel]="'Anular el compromiso ' + cabecera().codigo"
-              [titulo]="'Anular el compromiso ' + cabecera().codigo"
-              (accion)="anular.emit()"
-            />
-          }
-          <app-boton-accion
-            icono="compartir"
-            etiqueta="Compartir"
-            [ariaLabel]="'Compartir el compromiso ' + cabecera().codigo"
-            [titulo]="'Compartir el compromiso ' + cabecera().codigo"
-            (accion)="compartir.emit()"
+<app-modal-panel
+  #panel
+  variante="drawer"
+  tamano="ancho"
+  [titulo]="editandoTitulo() ? 'Editar título' : (modoAlta() ? 'Registrar compromiso' : tituloActual())"
+  [subtitulo]="modoAlta() ? '' : cabecera().codigo"
+  [codigo]="modoAlta() ? 'Nuevo compromiso' : 'Redacción'"
+  etiquetaCerrar="Cerrar el panel del compromiso"
+  [bloqueado]="guardando()"
+  (cerrar)="cerrar()"
+>
+  <ng-container ngProjectAs="[modal-cabecera]">
+    @if (!modoAlta()) {
+      @if (editandoTitulo()) {
+        <div class="panel-titulo-edicion">
+          <input
+            id="panel-compromiso-titulo-input"
+            class="form-input panel-titulo-input"
+            type="text"
+            aria-label="Título del compromiso"
+            [value]="tituloBorrador()"
+            (input)="actualizarTituloBorrador($event)"
+            (keydown)="alTeclaTitulo($event)"
           />
+          <button
+            type="button"
+            class="button-secondary"
+            [disabled]="guardandoTitulo()"
+            (click)="guardarTitulo()"
+          >
+            {{ guardandoTitulo() ? 'Guardando…' : 'Guardar' }}
+          </button>
+          <button
+            type="button"
+            class="button-secondary"
+            [disabled]="guardandoTitulo()"
+            (click)="cancelarEdicionTitulo()"
+          >
+            Cancelar
+          </button>
+        </div>
+      }
+      @if (tituloError(); as errorTitulo) {
+        <p class="form-error" role="alert">{{ errorTitulo }}</p>
+      }
+    }
+  </ng-container>
 
-        }
-        <button
-          type="button"
-          class="icon-button"
-          aria-label="Cerrar el panel del compromiso"
-          (click)="cerrar()"
-        >
-          <app-icono nombre="cerrar" [tamano]="18" />
-        </button>
-      </div>
-    </header>
-
-    <div class="drawer-body">
+  <ng-container ngProjectAs="[modal-acciones]">
+    @if (!modoAlta() && !editandoTitulo() && puedeModificar()) {
+      <button
+        type="button"
+        class="icon-button"
+        aria-label="Editar título"
+        title="Editar título"
+        (click)="iniciarEdicionTitulo()"
+      >
+        <app-icono nombre="lapiz" [tamano]="16" />
+      </button>
+    }
+    @if (puedeModificar()) {
+      <button
+        type="button"
+        class="button-secondary"
+        title="Extraer campos desde un documento o texto con IA"
+        [attr.aria-expanded]="extraccionIaAbierta()"
+        (click)="alternarExtraccionIa()"
+      >
+        <app-icono nombre="documentos" [tamano]="14" />
+        {{ extraccionIaAbierta() ? 'Ocultar IA' : 'Extraer con IA' }}
+      </button>
+      <button
+        type="button"
+        class="button-secondary"
+        title="Procesar un texto en prosa y proponer un compromiso"
+        (click)="alternarExtraccionIa()"
+      >
+        Procesar texto en prosa
+      </button>
+    }
+    @if (!formularioVisible()) {
+      @if (puedeAnular()) {
+        <app-boton-accion
+          icono="papelera"
+          etiqueta="Anular"
+          tono="peligro"
+          [ariaLabel]="'Anular el compromiso ' + cabecera().codigo"
+          [titulo]="'Anular el compromiso ' + cabecera().codigo"
+          (accion)="anular.emit()"
+        />
+      }
+      <app-boton-accion
+        icono="compartir"
+        etiqueta="Compartir"
+        [ariaLabel]="'Compartir el compromiso ' + cabecera().codigo"
+        [titulo]="'Compartir el compromiso ' + cabecera().codigo"
+        (accion)="compartir.emit()"
+      />
+    }
+  </ng-container>
       @if (extraccionIaAbierta()) {
         <section class="detail-section panel-extraccion-ia" aria-labelledby="extraccion-ia-modal">
           <div class="detail-section-title">
@@ -1938,30 +1919,30 @@
 
 
 
-    </div>
-
+  <ng-container ngProjectAs="[modal-pie]">
     @if (modoAlta()) {
-      <footer class="drawer-foot">
-        @if (!puedeModificar()) {
-          <p class="form-hint panel-permiso">Su rol no permite registrar compromisos.</p>
-        }
-        <button
-          type="button"
-          class="button-secondary"
-          [disabled]="guardando()"
-          (click)="cancelar()"
-        >
-          Cancelar
-        </button>
-        <button type="button" class="button-primary" [disabled]="guardando()" (click)="guardar()">
-          {{ guardando() ? 'Guardando…' : 'Registrar compromiso' }}
-        </button>
-      </footer>
+      @if (!puedeModificar()) {
+        <p class="form-hint panel-permiso">Su rol no permite registrar compromisos.</p>
+      }
+      <button
+        type="button"
+        class="button-secondary"
+        [disabled]="guardando()"
+        (click)="panel.cerrarConSalida()"
+      >
+        Cancelar
+      </button>
+      <button
+        type="button"
+        class="button-primary"
+        [disabled]="guardando()"
+        (click)="guardar()"
+      >
+        {{ guardando() ? 'Guardando…' : 'Registrar compromiso' }}
+      </button>
     }
-
-
-  </aside>
-</div>
+  </ng-container>
+</app-modal-panel>
 
 
 @if (nuevoActorAbierto()) {

@@ -1,10 +1,12 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
   computed,
   effect,
   inject,
   signal,
+  viewChild,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -38,6 +40,7 @@ import {
   nuevoIdempotencyKey,
 } from '../../shared/ui/campo-inline.component';
 import { IconoComponent } from '../../shared/ui/icono.component';
+import { ModalPanelComponent } from '../../shared/ui/modal-panel.component';
 import { PaginacionComponent } from '../../shared/ui/paginacion.component';
 import { type ColumnaTabla } from '../../shared/ui/tabla.component';
 import {
@@ -172,6 +175,7 @@ function valoresDescripcion(
     SesionMediacionComponent,
     VinculoActoresComponent,
     VinculosPanelComponent,
+    ModalPanelComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -194,7 +198,7 @@ function valoresDescripcion(
             Extraer desde PDFs
           </button>
           @if (puedeEscribir()) {
-            <button type="button" class="button-primary" (click)="abrirAlta()">
+            <button type="button" class="button-primary" (click)="activarBuscarOCrear()">
               Nueva acción sensible
             </button>
           }
@@ -202,14 +206,20 @@ function valoresDescripcion(
       </header>
 
       <div class="filter-bar filter-bar-wrap">
-        <label class="search-field">
+        <label class="search-field" [class.search-field--crear]="modoCrear()">
           <app-icono nombre="buscar" [tamano]="14" />
           <input
+            #buscarAccionSensible
             type="search"
-            placeholder="Buscar por código o título"
+            [placeholder]="
+              modoCrear()
+                ? 'Escriba para buscar una acción sensible o pulse Enter para crear una nueva…'
+                : 'Buscar por código o título'
+            "
             aria-label="Buscar acciones sensibles"
             [value]="q()"
             (input)="q.set(valorDe($event))"
+            (keydown.enter)="alEnterBuscar($event)"
           />
         </label>
 
@@ -370,6 +380,12 @@ function valoresDescripcion(
 
         <button type="button" class="button-secondary" (click)="limpiar()">Limpiar filtros</button>
       </div>
+
+      @if (modoCrear()) {
+        <p class="form-hint modo-crear-hint" role="status">
+          Escriba para buscar una acción sensible existente o pulse Enter para crear una nueva con ese título.
+        </p>
+      }
 
       @if (error(); as mensaje) {
         <div class="empty-state" role="alert">
@@ -574,67 +590,61 @@ function valoresDescripcion(
     </section>
 
     @if (seleccionado(); as accion) {
-      <div class="drawer-scrim" (click)="alFondo($event)">
-        <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="panel-accion-titulo">
-          <header class="drawer-head">
-            <div>
-              <p class="micro-label">{{ accion.codigo }}</p>
-              @if (editandoTitulo()) {
-                <div class="panel-titulo-edicion">
-                  <input
-                    id="panel-accion-titulo-input"
-                    class="form-input panel-titulo-input"
-                    type="text"
-                    aria-label="Título de la acción sensible"
-                    [value]="tituloBorrador()"
-                    (input)="actualizarTituloBorrador($event)"
-                  />
-                  <button
-                    type="button"
-                    class="button-secondary"
-                    [disabled]="guardandoTitulo()"
-                    (click)="guardarTitulo()"
-                  >
-                    {{ guardandoTitulo() ? 'Guardando…' : 'Guardar' }}
-                  </button>
-                  <button
-                    type="button"
-                    class="button-secondary"
-                    [disabled]="guardandoTitulo()"
-                    (click)="cancelarEdicionTitulo()"
-                  >
-                    Cancelar
-                  </button>
-                </div>
-                @if (tituloError(); as errorTitulo) {
-                  <p class="form-error" role="alert">{{ errorTitulo }}</p>
-                }
-              } @else {
-                <h2 id="panel-accion-titulo" class="panel-titulo">
-                  {{ tituloActual() }}
-                  @if (puedeModificar()) {
-                    <button
-                      type="button"
-                      class="icon-button panel-titulo-editar"
-                      aria-label="Editar título"
-                      title="Editar título"
-                      (click)="iniciarEdicionTitulo()"
-                    >
-                      <app-icono nombre="lapiz" [tamano]="16" />
-                    </button>
-                  }
-                </h2>
-              }
-            </div>
-            <div class="drawer-head-acciones">
-              <button type="button" class="icon-button" aria-label="Cerrar panel" (click)="cerrar()">
-                <app-icono nombre="cerrar" [tamano]="18" />
+      <app-modal-panel
+        variante="drawer"
+        [titulo]="tituloActual()"
+        [codigo]="accion.codigo"
+        etiquetaCerrar="Cerrar panel"
+        (cerrar)="cerrar()"
+      >
+        <ng-container ngProjectAs="[modal-cabecera]">
+          @if (editandoTitulo()) {
+            <div class="panel-titulo-edicion">
+              <input
+                id="panel-accion-titulo-input"
+                class="form-input panel-titulo-input"
+                type="text"
+                aria-label="Título de la acción sensible"
+                [value]="tituloBorrador()"
+                (input)="actualizarTituloBorrador($event)"
+              />
+              <button
+                type="button"
+                class="button-secondary"
+                [disabled]="guardandoTitulo()"
+                (click)="guardarTitulo()"
+              >
+                {{ guardandoTitulo() ? 'Guardando…' : 'Guardar' }}
+              </button>
+              <button
+                type="button"
+                class="button-secondary"
+                [disabled]="guardandoTitulo()"
+                (click)="cancelarEdicionTitulo()"
+              >
+                Cancelar
               </button>
             </div>
-          </header>
+            @if (tituloError(); as errorTitulo) {
+              <p class="form-error" role="alert">{{ errorTitulo }}</p>
+            }
+          }
+        </ng-container>
+        <ng-container ngProjectAs="[modal-acciones]">
+          @if (!editandoTitulo() && puedeModificar()) {
+            <button
+              type="button"
+              class="icon-button panel-titulo-editar"
+              aria-label="Editar título"
+              title="Editar título"
+              (click)="iniciarEdicionTitulo()"
+            >
+              <app-icono nombre="lapiz" [tamano]="16" />
+            </button>
+          }
+        </ng-container>
 
-          <div class="drawer-body">
-            @if (detalle(); as datos) {
+        @if (detalle(); as datos) {
               <section class="detail-section panel-cabecera-datos" aria-label="Cabecera de la acción sensible">
                 <div class="detail-data-row">
                   <div>
@@ -1183,9 +1193,7 @@ function valoresDescripcion(
             } @else {
               <p class="form-hint" role="status">Cargando detalle…</p>
             }
-          </div>
-        </aside>
-      </div>
+      </app-modal-panel>
     }
 
     @if (seleccionado(); as accionEscalar) {
@@ -1215,11 +1223,7 @@ function valoresDescripcion(
     :host {
       display: block;
     }
-    .drawer-head-acciones {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
+
     .view-sub {
       margin: 4px 0 0;
       color: var(--muted, #5d6d7c);
@@ -1672,6 +1676,9 @@ export class AccionesSensiblesPage {
     compromiso: Record<string, unknown>;
   } | null>(null);
   readonly tituloInicial = signal('');
+  /** Modo «buscar o crear»: el buscador queda enfocado y listo para escribir. */
+  readonly modoCrear = signal(false);
+  readonly buscarInput = viewChild<ElementRef<HTMLInputElement>>('buscarAccionSensible');
   readonly hitoIaId = signal<string | null>(null);
   readonly iaAbierto = signal(false);
   readonly escalamientoAbierto = signal(false);
@@ -1926,11 +1933,12 @@ export class AccionesSensiblesPage {
     void this.flags.cargar();
     effect(() => {
       if (this.registroSolicitado() !== 'accion-sensible') return;
-      if (this.puedeEscribir()) {
-        this.abrirAlta(this.tituloSolicitado()?.trim() ?? '');
-      }
+      this.activarBuscarOCrear();
       const extraccion = this.extraccionSolicitada();
       if (extraccion) {
+        if (this.puedeEscribir()) {
+          this.abrirAlta(this.tituloSolicitado()?.trim() ?? '');
+        }
         void this.servicio
           .obtenerExtraccionPdf(extraccion)
           .then((propuesta) => {
@@ -2464,9 +2472,39 @@ export class AccionesSensiblesPage {
   }
 
   abrirExtraccionPdf(): void {
-    void this.router.navigate(['/entrada/extraccion'], {
-      queryParams: { tipo: 'acciones-sensibles' },
+    void this.router.navigate(['/entrada/compromisos/propuestas'], {
+      queryParams: { clase: 'accion_sensible' },
     });
+  }
+
+  /** Botón «Nueva acción sensible»: lleva arriba y enfoca el buscador en modo crear. */
+  activarBuscarOCrear(): void {
+    if (!this.puedeEscribir()) return;
+    this.modoCrear.set(true);
+    this.tituloInicial.set('');
+    this.q.set('');
+    this.pagina.set(1);
+    setTimeout(() => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      this.buscarInput()?.nativeElement.focus();
+    }, 0);
+  }
+
+  /** Enter en el buscador: abre la coincidencia exacta o crea con el texto. */
+  alEnterBuscar(evento: Event): void {
+    const texto = (evento.target as HTMLInputElement).value.trim();
+    if (!texto) return;
+    const norm = texto.toLowerCase();
+    const exacto = this.filas().find(
+      (fila) =>
+        (fila.codigo ?? '').toLowerCase() === norm ||
+        (fila.titulo ?? fila.accion ?? '').toLowerCase() === norm,
+    );
+    if (exacto) {
+      this.abrirFila(exacto);
+      return;
+    }
+    this.abrirAlta(texto);
   }
 
   abrirAlta(titulo = ''): void {
@@ -2487,9 +2525,6 @@ export class AccionesSensiblesPage {
     this.recurso.recargar();
   }
 
-  alFondo(evento: MouseEvent): void {
-    if (evento.target === evento.currentTarget) this.cerrar();
-  }
 
   recargar(): void {
     this.recurso.recargar();

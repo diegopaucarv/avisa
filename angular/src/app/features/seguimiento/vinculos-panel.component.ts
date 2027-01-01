@@ -1,6 +1,8 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
+  computed,
   effect,
   inject,
   input,
@@ -9,27 +11,59 @@ import {
   untracked,
 } from '@angular/core';
 
+import { urlApi } from '../../core/config/entorno';
+import {
+  normalizarColeccion,
+  paramsDePagina,
+  urlConParametros,
+} from '../../core/http/coleccion';
+import { consulta } from '../../core/http/consulta';
 import { aErrorApi } from '../../core/http/errores';
+import { esRegistro, texto } from '../../dominio/mapeo';
 import { formatearFecha } from '../../shared/formato-fecha';
 import { ModalPanelComponent } from '../../shared/ui/modal-panel.component';
 import {
   VINCULOS_TIPO,
+  claseDe,
   claseEstadoSeguimiento,
   etiquetaClase,
   etiquetaEstadoSeguimiento,
   etiquetaVinculo,
   vinculoTipoDe,
+  type ClaseCompromiso,
   type Vinculo,
   type VinculoTipo,
 } from './seguimiento.mapeo';
 import { SeguimientoService } from './seguimiento.service';
 
+type DestinoOpcion = {
+  id: string;
+  codigo: string | null;
+  titulo: string | null;
+  clase: ClaseCompromiso;
+};
+
+function aDestinos(bruto: unknown): DestinoOpcion[] {
+  return normalizarColeccion<unknown>(bruto)
+    .elementos.map((item) => {
+      const registro = esRegistro(item) ? item : {};
+      return {
+        id: texto(registro, ['id']) ?? '',
+        codigo: texto(registro, ['codigo']),
+        titulo: texto(registro, ['accion', 'titulo']),
+        clase: claseDe(texto(registro, ['clase'])),
+      };
+    })
+    .filter((opcion) => Boolean(opcion.id));
+}
+
 /**
  * Panel de vínculos suaves (`deriva_de` / `vinculado_a`).
  *
- * Lista los vínculos salientes y entrantes, permite crear uno nuevo por UUID o
- * código y anularlo. No bloquea el borrado del compromiso ni crea relación 1:1
- * con casos.
+ * Lista los vínculos salientes y entrantes, permite crear uno nuevo buscando
+ * el destino por código o título (compromisos, acciones sensibles o
+ * multisectoriales) y anularlo. No bloquea el borrado del compromiso ni crea
+ * relación 1:1 con casos.
  */
 @Component({
   selector: 'app-vinculos-panel',
@@ -115,16 +149,75 @@ import { SeguimientoService } from './seguimiento.service';
           (cerrar)="cerrarFormulario()"
         >
           <div class="form-grid">
-            <div class="form-field">
-              <label class="form-label" for="vinculo-destino">Destino (UUID o código)</label>
-              <input
-                id="vinculo-destino"
-                class="form-input"
-                type="text"
-                placeholder="CS-2026-0001_COMP001"
-                [value]="destinoId()"
-                (input)="destinoId.set(valorDe($event))"
-              />
+            <div class="form-field vinculo-destino-campo">
+              <label class="form-label campo-obligatorio" for="vinculo-destino">Destino</label>
+              @if (destinoElegido(); as elegido) {
+                <div class="vinculo-destino-elegido">
+                  <span class="vinculo-destino-chip">
+                    <strong>{{ elegido.codigo || elegido.titulo || 'Sin código' }}</strong>
+                    @if (elegido.codigo && elegido.titulo) {
+                      <span>{{ elegido.titulo }}</span>
+                    }
+                    <small>{{ etiquetaClase(elegido.clase) }}</small>
+                  </span>
+                  <button
+                    type="button"
+                    class="button-secondary"
+                    [disabled]="guardando()"
+                    (click)="quitarDestino()"
+                  >
+                    Quitar
+                  </button>
+                </div>
+              } @else {
+                <input
+                  id="vinculo-destino"
+                  class="form-input"
+                  type="search"
+                  role="combobox"
+                  autocomplete="off"
+                  aria-autocomplete="list"
+                  aria-controls="vinculo-destino-resultados"
+                  [attr.aria-expanded]="resultadosDestino().length > 0"
+                  aria-label="Buscar destino por código o título"
+                  placeholder="Buscar por código o título…"
+                  [value]="busquedaDestino()"
+                  (input)="buscarDestino(valorDe($event))"
+                  (keydown)="alTeclaDestino($event)"
+                />
+                @if (cargandoDestino()) {
+                  <p class="form-hint" role="status">Buscando…</p>
+                }
+                @if (errorDestino(); as mensaje) {
+                  <p class="form-error" role="alert">{{ mensaje }}</p>
+                }
+                @if (resultadosDestino().length > 0) {
+                  <ul
+                    id="vinculo-destino-resultados"
+                    class="vinculo-resultados"
+                    role="listbox"
+                    aria-label="Resultados de destino"
+                  >
+                    @for (opcion of resultadosDestino(); track opcion.id) {
+                      <li role="option" [attr.aria-selected]="false">
+                        <button
+                          type="button"
+                          class="vinculo-resultado"
+                          (click)="elegirDestino(opcion)"
+                        >
+                          <span class="vinculo-resultado-texto">
+                            <strong>{{ opcion.codigo || 'Sin código' }}</strong>
+                            <span>{{ opcion.titulo || '—' }}</span>
+                          </span>
+                          <small>{{ etiquetaClase(opcion.clase) }}</small>
+                        </button>
+                      </li>
+                    }
+                  </ul>
+                } @else if (busquedaDestino().trim() && !cargandoDestino()) {
+                  <p class="form-hint">Sin resultados.</p>
+                }
+              }
             </div>
             <div class="form-field">
               <label class="form-label" for="vinculo-tipo">Tipo</label>
@@ -166,7 +259,7 @@ import { SeguimientoService } from './seguimiento.service';
             modal-pie
             type="button"
             class="button-primary"
-            [disabled]="guardando() || !destinoId().trim()"
+            [disabled]="guardando() || !destinoElegido()"
             (click)="agregar()"
           >
             {{ guardando() ? 'Guardando…' : 'Crear vínculo' }}
@@ -265,6 +358,85 @@ import { SeguimientoService } from './seguimiento.service';
     .vinculos-form .form-field {
       flex: 1 1 160px;
     }
+    .vinculo-destino-campo {
+      grid-column: 1 / -1;
+    }
+    .vinculo-destino-elegido {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .vinculo-destino-chip {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 6px;
+      padding: 6px 10px;
+      border: 1px solid var(--line, #dbe3ea);
+      border-radius: 999px;
+      background: var(--blue-pale, #e8f0fb);
+      color: var(--ink, #17283a);
+      font-size: 12px;
+    }
+    .vinculo-destino-chip span {
+      color: var(--ink-2, #33475b);
+    }
+    .vinculo-destino-chip small {
+      color: var(--muted, #5d6d7c);
+      font-size: 11px;
+    }
+    .vinculo-resultados {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-height: 220px;
+      margin: 6px 0 0;
+      padding: 0;
+      overflow-y: auto;
+      list-style: none;
+    }
+    .vinculo-resultado {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--line, #dbe3ea);
+      border-radius: 8px;
+      background: var(--paper, #fff);
+      color: var(--ink, #17283a);
+      cursor: pointer;
+      font: inherit;
+      text-align: left;
+    }
+    .vinculo-resultado:hover,
+    .vinculo-resultado:focus-visible {
+      border-color: var(--blue, #2455a2);
+      background: var(--blue-pale, #e8f0fb);
+    }
+    .vinculo-resultado-texto {
+      display: inline-flex;
+      flex-direction: column;
+      min-width: 0;
+      line-height: 1.25;
+    }
+    .vinculo-resultado-texto strong {
+      font-size: 12.5px;
+    }
+    .vinculo-resultado-texto span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      color: var(--muted, #5d6d7c);
+      font-size: 12px;
+    }
+    .vinculo-resultado small {
+      flex: none;
+      color: var(--muted, #5d6d7c);
+      font-size: 11px;
+    }
   `,
 })
 export class VinculosPanelComponent {
@@ -282,13 +454,38 @@ export class VinculosPanelComponent {
   readonly error = signal<string | null>(null);
   readonly aviso = signal<string | null>(null);
   readonly formularioAbierto = signal(false);
-  readonly destinoId = signal('');
+  readonly busquedaDestino = signal('');
+  readonly destinoElegido = signal<DestinoOpcion | null>(null);
   readonly tipo = signal<VinculoTipo>('deriva_de');
   readonly nota = signal('');
 
+  private readonly destruccion = inject(DestroyRef);
+  private temporizadorDestino?: ReturnType<typeof setTimeout>;
   private ultimoId = '';
 
+  private readonly destinosRecurso = consulta<readonly DestinoOpcion[]>({
+    fuente: () => {
+      if (!this.formularioAbierto()) return null;
+      const q = this.busquedaDestino().trim();
+      if (!q) return null;
+      return urlConParametros(urlApi('/v1/commitments'), {
+        ...paramsDePagina({ pagina: 1, tamano: 6 }),
+        q,
+        clase: 'all',
+      });
+    },
+    esquema: aDestinos,
+  });
+
+  readonly resultadosDestino = computed(() => {
+    const actual = this.compromisoId();
+    return (this.destinosRecurso.valor() ?? []).filter((opcion) => opcion.id !== actual);
+  });
+  readonly cargandoDestino = computed(() => this.destinosRecurso.estado() === 'cargando');
+  readonly errorDestino = computed(() => this.destinosRecurso.error()?.message ?? null);
+
   constructor() {
+    this.destruccion.onDestroy(() => clearTimeout(this.temporizadorDestino));
     effect(() => {
       const id = this.compromisoId();
       if (!id || id === this.ultimoId) return;
@@ -317,11 +514,43 @@ export class VinculosPanelComponent {
   abrirFormulario(): void {
     this.error.set(null);
     this.aviso.set(null);
+    this.busquedaDestino.set('');
+    this.destinoElegido.set(null);
+    clearTimeout(this.temporizadorDestino);
     this.formularioAbierto.set(true);
   }
 
   cerrarFormulario(): void {
     this.formularioAbierto.set(false);
+    this.busquedaDestino.set('');
+    this.destinoElegido.set(null);
+    clearTimeout(this.temporizadorDestino);
+  }
+
+  buscarDestino(valor: string): void {
+    clearTimeout(this.temporizadorDestino);
+    this.temporizadorDestino = setTimeout(() => this.busquedaDestino.set(valor), 300);
+  }
+
+  elegirDestino(opcion: DestinoOpcion): void {
+    if (!opcion.id) return;
+    this.destinoElegido.set(opcion);
+    this.busquedaDestino.set('');
+    clearTimeout(this.temporizadorDestino);
+  }
+
+  quitarDestino(): void {
+    this.destinoElegido.set(null);
+    this.busquedaDestino.set('');
+    clearTimeout(this.temporizadorDestino);
+  }
+
+  alTeclaDestino(evento: KeyboardEvent): void {
+    if (evento.key === 'Escape' && this.busquedaDestino().trim()) {
+      evento.stopPropagation();
+      this.busquedaDestino.set('');
+      clearTimeout(this.temporizadorDestino);
+    }
   }
 
   async cargar(): Promise<void> {
@@ -340,7 +569,8 @@ export class VinculosPanelComponent {
 
   async agregar(): Promise<void> {
     if (this.guardando()) return;
-    const destinoId = this.destinoId().trim();
+    const destino = this.destinoElegido();
+    const destinoId = destino?.id || destino?.codigo || '';
     if (!destinoId) return;
     this.guardando.set(true);
     this.error.set(null);
@@ -351,7 +581,9 @@ export class VinculosPanelComponent {
         tipo: this.tipo(),
         nota: this.nota().trim() || null,
       });
-      this.destinoId.set('');
+      this.destinoElegido.set(null);
+      this.busquedaDestino.set('');
+      clearTimeout(this.temporizadorDestino);
       this.nota.set('');
       this.aviso.set('Vínculo creado.');
       this.formularioAbierto.set(false);

@@ -1,24 +1,12 @@
-<div class="drawer-scrim" (click)="alFondo($event)">
-  <aside #panel class="drawer" role="dialog" aria-modal="true" aria-labelledby="importar-titulo">
-    <header class="drawer-head">
-      <div>
-        <h2 id="importar-titulo">Importar</h2>
-        <p>
-          Lea una hoja (CSV, TSV, .xlsx o celdas pegadas de Excel), revísela y confirme. Nada se
-          escribe en la base hasta que pulse el botón de importar.
-        </p>
-      </div>
-      <button
-        type="button"
-        class="icon-button"
-        aria-label="Cerrar la importación"
-        (click)="cerrar()"
-      >
-        <app-icono nombre="cerrar" [tamano]="18" />
-      </button>
-    </header>
-
-    <div class="drawer-body importar-cuerpo">
+<app-modal-panel
+  variante="drawer"
+  titulo="Importar"
+  subtitulo="Lea una hoja (CSV, TSV, .xlsx o celdas pegadas de Excel), revísela y confirme. Nada se escribe en la base hasta que pulse el botón de importar."
+  etiquetaCerrar="Cerrar la importación"
+  [bloqueado]="importacion.aplicando()"
+  (cerrar)="cerrar()"
+>
+  <div class="importar-cuerpo">
       <div class="importar-tipo">
         <label class="form-label" for="importar-tipo">Tipo de importación</label>
         <select id="importar-tipo" [value]="importacion.tipo().id" (change)="alElegirTipo($event)">
@@ -279,6 +267,5 @@
           }
         </div>
       }
-    </div>
-  </aside>
-</div>
+  </div>
+</app-modal-panel>

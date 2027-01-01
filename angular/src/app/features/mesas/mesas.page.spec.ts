@@ -64,8 +64,16 @@ function responder(
   return urls;
 }
 
+function pulsarEnter(input: HTMLInputElement, texto: string): void {
+  input.value = texto;
+  input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+}
+
 describe('MesasPage: barra, búsqueda avanzada y orden', () => {
-  afterEach(() => TestBed.resetTestingModule());
+  afterEach(() => {
+    vi.restoreAllMocks();
+    TestBed.resetTestingModule();
+  });
 
   it('deja en la barra solo búsqueda, orden y Búsqueda avanzada', () => {
     const { fixture, http } = montar({ vigencia: 'Vigente' });
@@ -153,5 +161,69 @@ describe('MesasPage: barra, búsqueda avanzada y orden', () => {
       'app-orden-listado select',
     ) as HTMLSelectElement;
     expect(selector.value).toBe('alfabetico');
+  });
+});
+
+describe('MesasPage: buscar o crear', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    TestBed.resetTestingModule();
+  });
+
+  it('el botón Nueva mesa enfoca el buscador en modo crear sin abrir el modal', async () => {
+    const { fixture, http } = montar();
+    responder(http);
+    fixture.detectChanges();
+
+    const input = fixture.nativeElement.querySelector('input[type="search"]') as HTMLInputElement;
+    const focus = vi.spyOn(input, 'focus');
+    fixture.componentInstance.activarBuscarOCrear();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.modoCrear()).toBe(true);
+    expect(fixture.componentInstance.mesaModalAbierta()).toBe(false);
+    expect(focus).toHaveBeenCalled();
+    expect(input.closest('label')?.classList.contains('search-field--crear')).toBe(true);
+    expect(fixture.nativeElement.querySelector('.modo-crear-hint')).not.toBeNull();
+  });
+
+  it('Enter con coincidencia exacta abre la mesa existente', () => {
+    const { fixture, http } = montar();
+    responder(http, [{ id: 'm1', codigo: 'MESA-1', titulo: 'Mesa uno' }]);
+    fixture.detectChanges();
+
+    const input = fixture.nativeElement.querySelector('input[type="search"]') as HTMLInputElement;
+    pulsarEnter(input, 'MESA-1');
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.seleccionada()).toBe('MESA-1');
+    expect(fixture.componentInstance.mesaModalAbierta()).toBe(false);
+  });
+
+  it('Enter sin coincidencia abre el alta con el texto como título', () => {
+    const { fixture, http } = montar();
+    responder(http);
+    fixture.detectChanges();
+
+    const input = fixture.nativeElement.querySelector('input[type="search"]') as HTMLInputElement;
+    pulsarEnter(input, 'Mesa nueva');
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.mesaModalAbierta()).toBe(true);
+    expect(fixture.componentInstance.tituloInicial()).toBe('Mesa nueva');
+  });
+
+  it('?registrar=mesa activa el buscador en modo crear y limpia el parámetro', () => {
+    const { fixture, navigate, http } = montar({ registrar: 'mesa' });
+    responder(http);
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.modoCrear()).toBe(true);
+    expect(fixture.componentInstance.mesaModalAbierta()).toBe(false);
+    expect(navigate).toHaveBeenCalledWith(
+      [],
+      expect.objectContaining({ queryParams: expect.objectContaining({ registrar: null }) }),
+    );
   });
 });

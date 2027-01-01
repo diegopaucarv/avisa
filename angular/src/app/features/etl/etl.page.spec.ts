@@ -136,18 +136,17 @@ describe('EtlPage: Configuración ETL', () => {
     expect(host.querySelector('a[href="/entrada/procesar"]')).toBeNull();
   });
 
-  it('en Fuentes conserva los orígenes, el banner de fuentes autorizadas y enlaza a extracción', () => {
+  it('en Fuentes conserva los orígenes, el banner de fuentes autorizadas y enlaza a extractores', () => {
     const { fixture } = montar();
     const host = fixture.nativeElement as HTMLElement;
 
     expect(host.textContent).toContain('Orígenes de integración registrados');
     expect(host.textContent).toContain('Las fuentes autorizadas viven en');
     expect(host.textContent).toContain('pide');
-    expect(host.querySelector('a[href="/entrada/extraccion"]')).not.toBeNull();
+    expect(host.querySelector('a[href="/entrada/extractores"]')).not.toBeNull();
+    expect(host.querySelector('a[href="/entrada/extraccion"]')).toBeNull();
 
-    const agregar = textoBoton(host, 'Agregar fuente');
-    expect(agregar).toBeTruthy();
-    expect(agregar?.disabled).toBe(true);
+    expect(textoBoton(host, 'Agregar fuente')).toBeUndefined();
 
     const editar = textoBoton(host, 'Editar');
     const suspender = textoBoton(host, 'Suspender');

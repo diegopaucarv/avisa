@@ -5,7 +5,7 @@
     </div>
     <div class="view-actions">
       @if (capacidades.puedeEditar()) {
-        <button type="button" class="button-primary" (click)="abrirAltaOrganizacion()">
+        <button type="button" class="button-primary" (click)="activarBuscarOCrear()">
           Nueva organización
         </button>
       }
@@ -25,14 +25,20 @@
   }
 
   <div class="filter-bar filter-bar-wrap">
-    <label class="search-field">
+    <label class="search-field" [class.search-field--crear]="modoCrear()">
       <app-icono nombre="buscar" [tamano]="14" />
       <input
+        #buscarOrganizacion
         type="search"
-        placeholder="Buscar por nombre, código, razón social o siglas"
+        [placeholder]="
+          modoCrear()
+            ? 'Escriba para buscar una organización o pulse Enter para crear una nueva…'
+            : 'Buscar por nombre, código, razón social o siglas'
+        "
         [value]="filtros().q"
         aria-label="Buscar organizaciones"
         (input)="buscar($event)"
+        (keydown.enter)="alEnterBuscar($event)"
       />
     </label>
 
@@ -114,6 +120,12 @@
       }
     </div>
   </div>
+
+  @if (modoCrear()) {
+  <p class="form-hint modo-crear-hint" role="status">
+    Escriba para buscar una organización existente o pulse Enter para crear una nueva con ese nombre.
+  </p>
+  }
 
   <app-lista-asistencia />
 
@@ -215,78 +227,62 @@
     (tamanoCambia)="cambiarTamano($event)"
   />
   } @if (seleccionado(); as org) {
-  <div class="drawer-scrim" (click)="alFondo($event)" (keydown)="alTecla($event)">
-    <aside
-      #panel
-      class="drawer"
-      tabindex="-1"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="organizacion-panel-titulo"
-    >
-      <header class="drawer-head">
-        <div class="ficha-cabecera">
-          <p class="ficha-etiqueta">{{ org.tipo || "Sin tipo registrado" }}</p>
-          <h2 id="organizacion-panel-titulo">{{ org.nombre }}</h2>
-          <div class="ficha-badges">
-            @if (org.abreviatura) {
-            <span class="status-badge ficha-chip">{{ org.abreviatura }}</span>
-            } @if (org.codigo) {
-            <span class="status-badge ficha-chip">{{ org.codigo }}</span>
-            } @if (org.activo) {
-            <span class="status-badge ficha-activo">
-              <app-icono nombre="check" [tamano]="11" />
-              Activa
-            </span>
-            } @else {
-            <span class="status-badge ficha-inactivo">
-              <app-icono nombre="reloj" [tamano]="11" />
-              Inactiva
-            </span>
-            }
-          </div>
-        </div>
+  <app-modal-panel
+    variante="drawer"
+    [titulo]="org.nombre"
+    [codigo]="org.tipo || 'Sin tipo registrado'"
+    etiquetaCerrar="Cerrar la ficha de la organización"
+    (cerrar)="cerrarPanel()"
+  >
+    <ng-container ngProjectAs="[modal-cabecera]">
+      <div class="ficha-badges">
+        @if (org.abreviatura) {
+        <span class="status-badge ficha-chip">{{ org.abreviatura }}</span>
+        } @if (org.codigo) {
+        <span class="status-badge ficha-chip">{{ org.codigo }}</span>
+        } @if (org.activo) {
+        <span class="status-badge ficha-activo">
+          <app-icono nombre="check" [tamano]="11" />
+          Activa
+        </span>
+        } @else {
+        <span class="status-badge ficha-inactivo">
+          <app-icono nombre="reloj" [tamano]="11" />
+          Inactiva
+        </span>
+        }
+      </div>
+    </ng-container>
+    <ng-container ngProjectAs="[modal-acciones]">
+      @if (capacidades.puedeEditar()) {
+      <app-boton-accion
+        icono="lapiz"
+        etiqueta="Editar"
+        [ariaLabel]="'Editar la organización ' + org.nombre"
+        [titulo]="'Editar la organización ' + org.nombre"
+        (accion)="editar(org)"
+      />
+      @if (org.activo) {
+      <app-boton-accion
+        icono="papelera"
+        etiqueta="Eliminar"
+        tono="peligro"
+        [ariaLabel]="'Eliminar la organización ' + org.nombre"
+        [titulo]="'Eliminar la organización ' + org.nombre"
+        (accion)="abrirBaja('anular')"
+      />
+      } @else {
+      <app-boton-accion
+        icono="papelera"
+        etiqueta="Restaurar"
+        [ariaLabel]="'Restaurar la organización ' + org.nombre"
+        [titulo]="'Restaurar la organización ' + org.nombre"
+        (accion)="abrirBaja('restaurar')"
+      />
+      } }
+    </ng-container>
 
-        <div class="ficha-cabecera-acciones">
-          @if (capacidades.puedeEditar()) {
-          <app-boton-accion
-            icono="lapiz"
-            etiqueta="Editar"
-            [ariaLabel]="'Editar la organización ' + org.nombre"
-            [titulo]="'Editar la organización ' + org.nombre"
-            (accion)="editar(org)"
-          />
-          @if (org.activo) {
-          <app-boton-accion
-            icono="papelera"
-            etiqueta="Eliminar"
-            tono="peligro"
-            [ariaLabel]="'Eliminar la organización ' + org.nombre"
-            [titulo]="'Eliminar la organización ' + org.nombre"
-            (accion)="abrirBaja('anular')"
-          />
-          } @else {
-          <app-boton-accion
-            icono="papelera"
-            etiqueta="Restaurar"
-            [ariaLabel]="'Restaurar la organización ' + org.nombre"
-            [titulo]="'Restaurar la organización ' + org.nombre"
-            (accion)="abrirBaja('restaurar')"
-          />
-          } }
-          <button
-            type="button"
-            class="icon-button"
-            aria-label="Cerrar la ficha de la organización"
-            (click)="cerrarPanel()"
-          >
-            <app-icono nombre="cerrar" [tamano]="18" />
-          </button>
-        </div>
-      </header>
-
-      <div class="drawer-body">
-        @if (org.fotoUrl) {
+    @if (org.fotoUrl) {
         <!-- `core.organizaciones.foto_url`: el modal la ignoraba y sólo usaba la galería. -->
         <app-foto-ficha [src]="org.fotoUrl" [alt]="org.nombre" />
         }
@@ -433,9 +429,7 @@
           <p class="ficha-vacio">Sin descripción de perfil registrada.</p>
           }
         </section>
-      </div>
-    </aside>
-  </div>
+  </app-modal-panel>
   } @if (cargandoEdicion()) {
   <p class="org-actualizando" role="status">Cargando la ficha editable…</p>
   } @if (actorEdicion(); as actor) {

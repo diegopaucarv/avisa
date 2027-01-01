@@ -3,8 +3,6 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
-  ElementRef,
-  afterNextRender,
   computed,
   inject,
   input,
@@ -17,7 +15,7 @@ import { firstValueFrom } from 'rxjs';
 import { urlApi } from '../../core/config/entorno';
 import { aErrorApi } from '../../core/http/errores';
 import { IconoComponent } from '../../shared/ui/icono.component';
-import { esDialogoSuperior, salirModal } from '../../shared/ui/modal-salida';
+import { ModalPanelComponent } from '../../shared/ui/modal-panel.component';
 
 type RespuestaFormulario = {
   id: string;
@@ -87,70 +85,13 @@ async function copiarTexto(texto: string): Promise<boolean> {
  */
 @Component({
   selector: 'app-compartir-formulario',
-  imports: [IconoComponent],
+  imports: [IconoComponent, ModalPanelComponent],
   templateUrl: './compartir-formulario.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
     :host {
       display: contents;
-    }
-
-    .modal-scrim {
-      position: fixed;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      background: var(--modal-velo, rgb(17 32 45 / 45%));
-    }
-
-    .modal {
-      display: flex;
-      flex-direction: column;
-      width: min(620px, 100%);
-      max-height: calc(100vh - 40px);
-      border-radius: 14px;
-      background: var(--paper, #fff);
-      color: var(--ink, #17283a);
-      box-shadow: 0 24px 60px rgb(16 28 40 / 28%);
-      overflow: hidden;
-    }
-
-    .modal-head {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 18px 20px 14px;
-      border-bottom: 1px solid var(--line, #e6ebef);
-    }
-
-    .modal-head h2 {
-      margin: 0;
-      color: var(--ink, #17283a);
-      font-size: 16px;
-      font-weight: 700;
-    }
-
-    .compartir-sub {
-      margin: 5px 0 0;
-      color: var(--muted, #5d6d7c);
-      font-size: 13px;
-      line-height: 1.5;
-    }
-
-    .icon-button:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
-
-    .modal-body {
-      display: flex;
-      flex-direction: column;
-      gap: 13px;
-      padding: 16px 20px 20px;
-      overflow-y: auto;
+      --modal-panel-cuerpo-gap: 13px;
     }
 
     .compartir-formulario {
@@ -259,38 +200,7 @@ async function copiarTexto(texto: string): Promise<boolean> {
       color: var(--ink, #17283a);
     }
 
-    .modal-foot {
-      display: flex;
-      justify-content: flex-end;
-      gap: 8px;
-      padding: 14px 20px;
-      border-top: 1px solid var(--line, #e6ebef);
-    }
-
     @media (max-width: 560px) {
-      .modal-scrim {
-        align-items: flex-end;
-        padding: 10px;
-      }
-
-      .modal {
-        width: 100%;
-        max-height: calc(100vh - 20px);
-        border-radius: 14px 14px 0 0;
-      }
-
-      .modal-head {
-        padding: 16px 16px 12px;
-      }
-
-      .modal-body {
-        padding: 14px 16px 18px;
-      }
-
-      .modal-foot {
-        padding: 12px 16px;
-      }
-
       .compartir-enlace-fila {
         flex-direction: column;
       }
@@ -351,31 +261,11 @@ export class CompartirFormularioComponent {
     return `${origen}/formulario-compromisos/${token}`;
   });
 
-  private readonly dialogo = viewChild<ElementRef<HTMLElement>>('dialogo');
+  private readonly panel = viewChild(ModalPanelComponent);
   private temporizadorCopiado?: ReturnType<typeof setTimeout>;
 
-  /** Elemento que tenía el foco al abrir, para devolvérselo al cerrar. */
-  private readonly focoPrevio =
-    typeof document === 'undefined' ? null : (document.activeElement as HTMLElement | null);
-
   constructor() {
-    afterNextRender(() => this.dialogo()?.nativeElement.focus({ preventScroll: true }));
-
-    // Escape cierra la ventana salvo mientras se envía; la guarda de pila evita
-    // cerrar el modal que esté debajo.
-    const alEscape = (evento: KeyboardEvent): void => {
-      if (evento.key !== 'Escape') return;
-      if (!esDialogoSuperior(this.dialogo()?.nativeElement)) return;
-      if (this.enviando()) return;
-      evento.preventDefault();
-      this.cerrar();
-    };
-    document.addEventListener('keydown', alEscape);
-    this.destruccion.onDestroy(() => {
-      document.removeEventListener('keydown', alEscape);
-      clearTimeout(this.temporizadorCopiado);
-      this.focoPrevio?.focus?.();
-    });
+    this.destruccion.onDestroy(() => clearTimeout(this.temporizadorCopiado));
   }
 
   alEscribirTitulo(evento: Event): void {
@@ -474,50 +364,6 @@ export class CompartirFormularioComponent {
 
   seleccionarEnlace(evento: Event): void {
     (evento.target as HTMLInputElement).select();
-  }
-
-  /** Cierra con la animación de salida; nunca mientras se envía. */
-  cerrar(): void {
-    if (this.enviando()) return;
-    salirModal(this.dialogo()?.nativeElement, () => this.cerrado.emit());
-  }
-
-  /** El clic fuera cierra; arrastrar dentro del contenido no. */
-  alFondo(evento: MouseEvent): void {
-    if (evento.target === evento.currentTarget) this.cerrar();
-  }
-
-  alTecla(evento: KeyboardEvent): void {
-    if (evento.key === 'Tab') this.atraparFoco(evento);
-  }
-
-  /** El modal es modal: Tab y Shift+Tab ciclan dentro de él. */
-  private atraparFoco(evento: KeyboardEvent): void {
-    const panel = this.dialogo()?.nativeElement;
-    if (!panel) return;
-
-    const enfocables = Array.from(
-      panel.querySelectorAll<HTMLElement>(
-        'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])',
-      ),
-    );
-
-    const primero = enfocables[0];
-    const ultimo = enfocables[enfocables.length - 1];
-    if (!primero || !ultimo) return;
-
-    const activo = document.activeElement;
-
-    if (!evento.shiftKey && activo === ultimo) {
-      evento.preventDefault();
-      primero.focus();
-      return;
-    }
-
-    if (evento.shiftKey && (activo === primero || !panel.contains(activo))) {
-      evento.preventDefault();
-      ultimo.focus();
-    }
   }
 
   /** Fecha `YYYY-MM-DD` legible en español; si no se puede interpretar, la deja igual. */

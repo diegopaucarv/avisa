@@ -34,6 +34,8 @@ export type DocumentoClima = {
   responsableNombre: string | null;
   casoCode: string | null;
   casoTitulo: string | null;
+  /** Compromiso vinculado (`core.documentos.compromiso_id`), si la API lo trae. */
+  compromisoId?: string | null;
 };
 
 export type DetalleReporte = {
@@ -98,6 +100,7 @@ export function aDocumentoClima(bruto: unknown): DocumentoClima {
     responsableNombre: texto(registro, ['responsableNombre', 'responsable_nombre']),
     casoCode: texto(registro, ['casoCode', 'caso_code']),
     casoTitulo: texto(registro, ['casoTitulo', 'caso_titulo']),
+    compromisoId: texto(registro, ['compromisoId', 'compromiso_id']),
   };
 }
 

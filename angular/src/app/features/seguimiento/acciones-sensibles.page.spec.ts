@@ -5,7 +5,9 @@ import {
 } from '@angular/common/http/testing';
 import { signal } from '@angular/core';
 import { TestBed, type ComponentFixture } from '@angular/core/testing';
-import { afterEach, describe, expect, it } from 'vitest';
+import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
+import { of } from 'rxjs';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { SesionStore } from '../../core/auth/sesion.store';
 import { AccionesSensiblesPage } from './acciones-sensibles.page';
@@ -83,12 +85,22 @@ const FLAGS_APAGADOS = [
 async function montar(
   flags = FLAGS_APAGADOS,
   roles: readonly string[] = ['administrador'],
+  params: Record<string, string> = {},
 ) {
+  const paramMap = convertToParamMap(params);
   TestBed.configureTestingModule({
     providers: [
       provideHttpClient(),
       provideHttpClientTesting(),
       { provide: SesionStore, useValue: { roles: signal(roles) } },
+      {
+        provide: ActivatedRoute,
+        useValue: {
+          queryParamMap: of(paramMap),
+          snapshot: { queryParamMap: paramMap },
+        },
+      },
+      { provide: Router, useValue: { navigate: vi.fn() } },
     ],
   });
   const fixture = TestBed.createComponent(AccionesSensiblesPage);
@@ -152,6 +164,67 @@ async function abrirDetalle(
 
 describe('AccionesSensiblesPage: fila expandible de hitos', () => {
   afterEach(() => TestBed.resetTestingModule());
+
+  describe('buscar o crear', () => {
+    it('Nueva acción sensible enfoca el buscador en modo crear sin abrir el alta', async () => {
+      const { fixture } = await montar();
+      const host = fixture.nativeElement as HTMLElement;
+      const page = fixture.componentInstance;
+
+      const boton = Array.from(host.querySelectorAll('button')).find((elemento) =>
+        elemento.textContent?.includes('Nueva acción sensible'),
+      ) as HTMLButtonElement;
+      boton.click();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      fixture.detectChanges();
+
+      expect(page.modoCrear()).toBe(true);
+      expect(page.altaAbierta()).toBe(false);
+      const input = host.querySelector('.filter-bar input[type="search"]') as HTMLInputElement;
+      expect(document.activeElement).toBe(input);
+    });
+
+    it('Enter con coincidencia exacta abre la acción sensible existente', async () => {
+      const { fixture } = await montar();
+      const host = fixture.nativeElement as HTMLElement;
+      const page = fixture.componentInstance;
+
+      const input = host.querySelector('.filter-bar input[type="search"]') as HTMLInputElement;
+      input.value = 'AS-2026-0001';
+      input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+      fixture.detectChanges();
+
+      expect(page.seleccionado()?.id).toBe('as-1');
+      expect(page.altaAbierta()).toBe(false);
+    });
+
+    it('Enter sin coincidencia abre el alta con el texto como título', async () => {
+      const { fixture } = await montar();
+      const host = fixture.nativeElement as HTMLElement;
+      const page = fixture.componentInstance;
+
+      const input = host.querySelector('.filter-bar input[type="search"]') as HTMLInputElement;
+      input.value = 'Acción sensible nueva';
+      input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+      fixture.detectChanges();
+
+      expect(page.altaAbierta()).toBe(true);
+      expect(page.tituloInicial()).toBe('Acción sensible nueva');
+    });
+
+    it('?registrar=accion-sensible activa el modo crear y enfoca el buscador', async () => {
+      const { fixture } = await montar(FLAGS_APAGADOS, ['administrador'], {
+        registrar: 'accion-sensible',
+      });
+      const host = fixture.nativeElement as HTMLElement;
+      const page = fixture.componentInstance;
+
+      expect(page.modoCrear()).toBe(true);
+      expect(page.altaAbierta()).toBe(false);
+      const input = host.querySelector('.filter-bar input[type="search"]') as HTMLInputElement;
+      expect(document.activeElement).toBe(input);
+    });
+  });
 
   it('expande los hitos debajo de la fila y mantiene una sola fila abierta', async () => {
     const { fixture, http } = await montar();

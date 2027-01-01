@@ -133,4 +133,69 @@ describe('ResultadosPage: barra, búsqueda avanzada y orden', () => {
     const primeraFila = fixture.nativeElement.querySelector('tbody tr') as HTMLElement;
     expect(primeraFila?.classList.contains('item-nuevo')).toBe(true);
   });
+
+  it('Nuevo producto enfoca el buscador en modo crear sin abrir el modal', async () => {
+    const { fixture, http } = montar();
+    responder(http);
+    fixture.detectChanges();
+
+    const page = fixture.componentInstance;
+    const boton = Array.from(
+      (fixture.nativeElement as HTMLElement).querySelectorAll('button'),
+    ).find((elemento) => elemento.textContent?.includes('Nuevo producto')) as HTMLButtonElement;
+    boton.click();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    fixture.detectChanges();
+
+    expect(page.modoCrear()).toBe(true);
+    expect(page.productoModalAbierto()).toBe(false);
+    const input = (fixture.nativeElement as HTMLElement).querySelector(
+      '.filter-bar input[type="search"]',
+    ) as HTMLInputElement;
+    expect(document.activeElement).toBe(input);
+  });
+
+  it('Enter con coincidencia exacta abre el producto existente', () => {
+    const { fixture, http } = montar();
+    responder(http, [{ id: 'd1', codigo: 'DOC-1', titulo: 'Acta de prueba', tipo: 'acta' }]);
+    fixture.detectChanges();
+
+    const page = fixture.componentInstance;
+    const input = (fixture.nativeElement as HTMLElement).querySelector(
+      '.filter-bar input[type="search"]',
+    ) as HTMLInputElement;
+    input.value = 'DOC-1';
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+    fixture.detectChanges();
+
+    expect(page.productoPanel()?.id).toBe('d1');
+    expect(page.productoModalAbierto()).toBe(false);
+  });
+
+  it('Enter sin coincidencia abre el alta con el texto como título', () => {
+    const { fixture, http } = montar();
+    responder(http);
+    fixture.detectChanges();
+
+    const page = fixture.componentInstance;
+    const input = (fixture.nativeElement as HTMLElement).querySelector(
+      '.filter-bar input[type="search"]',
+    ) as HTMLInputElement;
+    input.value = 'Producto nuevo';
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+    fixture.detectChanges();
+
+    expect(page.productoModalAbierto()).toBe(true);
+    expect(page.tituloInicial()).toBe('Producto nuevo');
+  });
+
+  it('?registrar=producto activa el modo crear y enfoca el buscador', () => {
+    const { fixture, http } = montar({ registrar: 'producto' });
+    responder(http);
+    fixture.detectChanges();
+
+    const page = fixture.componentInstance;
+    expect(page.modoCrear()).toBe(true);
+    expect(page.productoModalAbierto()).toBe(false);
+  });
 });

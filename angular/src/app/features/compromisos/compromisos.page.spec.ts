@@ -5,7 +5,8 @@ import {
 } from '@angular/common/http/testing';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
+import { By } from '@angular/platform-browser';
+import { ActivatedRoute, Router, RouterLink, convertToParamMap } from '@angular/router';
 import { of } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -440,5 +441,28 @@ describe('CompromisosPage: menú hamburguesa por fila', () => {
       'ver',
     ]);
     expect(fixture.componentInstance.puedeAnular(compromiso)).toBe(false);
+  });
+});
+
+describe('CompromisosPage: extracción desde PDFs', () => {
+  afterEach(() => TestBed.resetTestingModule());
+
+  it('lleva «Extraer desde PDFs» a la vista canónica y no duplica el botón Propuestas', () => {
+    const fixture = montar();
+    const http = TestBed.inject(HttpTestingController);
+    responderPendientes(http);
+    fixture.detectChanges();
+
+    const enlaces = fixture.debugElement.queryAll(By.directive(RouterLink));
+    const extraer = enlaces.find((enlace) =>
+      enlace.nativeElement.textContent?.includes('Extraer desde PDFs'),
+    );
+    const link = extraer?.injector.get(RouterLink) as unknown as {
+      routerLinkInput: () => unknown;
+    };
+    expect(link?.routerLinkInput()).toEqual(['/entrada/compromisos/propuestas']);
+    expect(
+      enlaces.some((enlace) => enlace.nativeElement.textContent?.trim() === 'Propuestas'),
+    ).toBe(false);
   });
 });

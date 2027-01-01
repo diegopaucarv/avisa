@@ -47,7 +47,6 @@ import {
   type FuenteBuscadorOpcion,
 } from '../../shared/ui/fuente-buscador.component';
 import { ExtractoresService } from './extractores.service';
-import { CompromisosPdfComponent } from './compromisos-pdf.component';
 import { ExtraccionConfigModalComponent } from './extraccion-config-modal.component';
 import { ExtraccionImportarModalComponent } from './extraccion-importar-modal.component';
 import { normalizarTermino } from './extraccion.palabras';
@@ -93,10 +92,15 @@ const ETIQUETAS_TIPO: Record<TipoExtraccion, string> = {
   actas: 'Actas',
   listas_asistencia: 'Listas de asistencia',
   normativas: 'Normativas',
+  reportes_rapidos: 'Reportes rápidos',
 };
 
 /** Sólo estas categorías se ofrecen en la UI de extracción. */
-const TIPOS_VISIBLES: readonly TipoExtraccion[] = ['alertas_tempranas', 'climas_sociales'];
+const TIPOS_VISIBLES: readonly TipoExtraccion[] = [
+  'alertas_tempranas',
+  'climas_sociales',
+  'reportes_rapidos',
+];
 
 const TIPOS_OPCIONES: readonly { valor: TipoExtraccion; etiqueta: string }[] =
   TIPOS_VISIBLES.map((valor) => ({ valor, etiqueta: ETIQUETAS_TIPO[valor] }));
@@ -155,6 +159,22 @@ const CATEGORIAS_POR_DEFECTO: CategoriasExtraccion = {
     tablaDestino: 'core.documentos',
     traduccion: { titulo: 'titulo', fecha: 'fecha', resumen: 'resumen' },
   },
+  reportes_rapidos: {
+    nombre: 'Reportes rápidos',
+    tablaDestino: 'core.documentos',
+    traduccion: {
+      titulo: 'titulo',
+      fecha: 'fecha',
+      resumen: 'resumen',
+      region: 'region',
+      hora: 'hora',
+      lugar: 'lugar',
+      participantes: 'participantes',
+      desarrollo: 'desarrollo',
+      conclusiones: 'conclusiones',
+      seguimiento: 'seguimiento',
+    },
+  },
 };
 
 
@@ -179,6 +199,7 @@ const RUTA_POR_TIPO: Record<TipoExtraccion, string> = {
   actas: RUTA_CREAR_ENTIDAD.reunion,
   listas_asistencia: RUTA_CREAR_ENTIDAD.actor,
   normativas: RUTA_CREAR_ENTIDAD.documento,
+  reportes_rapidos: '/productos/reporte-rapido',
 };
 
 /** Destinos nuevos de los puntos legados de «Procesar documentos». */
@@ -261,6 +282,7 @@ function palabrasClaveVacias(): Record<TipoExtraccion, readonly string[]> {
     actas: [],
     listas_asistencia: [],
     normativas: [],
+    reportes_rapidos: [],
   };
 }
 
@@ -457,7 +479,6 @@ function leerProgreso(payload: Record<string, unknown>): ProgresoExtraccion | nu
     AlertaPanelComponent,
     ClimaSocialCrearComponent,
     FuenteBuscadorComponent,
-    CompromisosPdfComponent,
     ExtraccionConfigModalComponent,
     ExtraccionImportarModalComponent,
   ],
@@ -1074,13 +1095,10 @@ export class ExtractoresPage implements OnInit, OnDestroy {
   readonly esAdmin = this.capacidades.esAdmin;
   readonly puedeEditar = this.capacidades.puedeEditar;
   readonly puedeExtraer = this.capacidades.puedeExtraer;
-  readonly puedeGenerarIa = this.capacidades.puedeGenerarPropuestaIA;
-  readonly puedeAplicarIa = this.capacidades.puedeAplicarPropuestaIA;
 
-  /* ── Extracción de mensajes (correo/WhatsApp) y PDFs (vista unificada) ── */
+  /* ── Extracción de mensajes (correo/WhatsApp) ─────────────────────────── */
 
   readonly mensajesAbierto = signal(false);
-  readonly pdfAbierto = signal(false);
   readonly extraccionConfig = signal<RespuestaConfig | null>(null);
   readonly cargandoExtraccionConfig = signal(false);
   readonly errorExtraccionConfig = signal<string | null>(null);
@@ -2565,10 +2583,6 @@ export class ExtractoresPage implements OnInit, OnDestroy {
     } finally {
       this.eliminandoKeywordId.set(null);
     }
-  }
-
-  alternarPdf(): void {
-    this.pdfAbierto.update((valor) => !valor);
   }
 
   /* ── Clasificación de mensajes de WhatsApp ─────────────────────────────── */

@@ -359,10 +359,8 @@ Para una nueva entidad que necesite el patrón:
 - **Actor name en `actor-panel-alta`:** el «Aviso de duplicados» usa debounce
   pero no calcula estados de similitud ni ofrece «vincular existente»; puede
   adoptar `match-nombre.ts` y el mismo bloque visual.
-- **Instituciones:** `modal-view.page.html` no pasa `[nombreInicial]="nombre()"`
-  a `app-institucion-modal` en la ruta `institucion`; el prellenado por
-  `?nombre=` no llega al modal. Queda como deuda fuera del alcance de
-  `directorio/`.
+- **Instituciones:** `modal-view.page.html` ya pasa `[nombreInicial]="nombre()"`
+  a `app-institucion-modal` en la ruta `institucion` (resuelto 2026-12-31).
 - **Listados:** `organizaciones.page` e `instituciones.page` filtran por `q`
   en el servidor pero no muestran estados de coincidencia; podrían adoptar el
   patrón en el buscador del listado.

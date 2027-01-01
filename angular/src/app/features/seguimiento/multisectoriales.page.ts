@@ -2,11 +2,13 @@ import { HttpClient } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
   Component,
+  ElementRef,
   computed,
   effect,
   inject,
   signal,
   untracked,
+  viewChild,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -40,6 +42,7 @@ import {
   nuevoIdempotencyKey,
 } from '../../shared/ui/campo-inline.component';
 import { IconoComponent } from '../../shared/ui/icono.component';
+import { ModalPanelComponent } from '../../shared/ui/modal-panel.component';
 import { PaginacionComponent } from '../../shared/ui/paginacion.component';
 import {
   TIPOS_COMPROMISO,
@@ -185,6 +188,7 @@ function valoresDescripcion(
     VersionTardiaComponent,
     VinculoActoresComponent,
     VinculosPanelComponent,
+    ModalPanelComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
@@ -206,7 +210,7 @@ function valoresDescripcion(
             Extraer desde PDFs
           </button>
           @if (puedeEscribir()) {
-            <button type="button" class="button-primary" (click)="abrirAlta()">
+            <button type="button" class="button-primary" (click)="activarBuscarOCrear()">
               Nuevo compromiso multisectorial
             </button>
           }
@@ -214,14 +218,20 @@ function valoresDescripcion(
       </header>
 
       <div class="filter-bar filter-bar-wrap">
-        <label class="search-field">
+        <label class="search-field" [class.search-field--crear]="modoCrear()">
           <app-icono nombre="buscar" [tamano]="14" />
           <input
+            #buscarMultisectorial
             type="search"
-            placeholder="Buscar por código o título"
+            [placeholder]="
+              modoCrear()
+                ? 'Escriba para buscar un compromiso multisectorial o pulse Enter para crear uno nuevo…'
+                : 'Buscar por código o título'
+            "
             aria-label="Buscar compromisos multisectoriales"
             [value]="q()"
             (input)="q.set(valorDe($event))"
+            (keydown.enter)="alEnterBuscar($event)"
           />
         </label>
 
@@ -292,6 +302,12 @@ function valoresDescripcion(
         <button type="button" class="button-secondary" (click)="limpiar()">Limpiar filtros</button>
       </div>
 
+      @if (modoCrear()) {
+        <p class="form-hint modo-crear-hint" role="status">
+          Escriba para buscar un compromiso multisectorial existente o pulse Enter para crear uno nuevo con ese título.
+        </p>
+      }
+
       @if (error(); as mensaje) {
         <div class="empty-state" role="alert">
           <p>{{ mensaje }}</p>
@@ -349,67 +365,61 @@ function valoresDescripcion(
     </section>
 
     @if (seleccionado(); as item) {
-      <div class="drawer-scrim" (click)="alFondo($event)">
-        <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="panel-multi-titulo">
-          <header class="drawer-head">
-            <div>
-              <p class="micro-label">{{ item.codigo }}</p>
-              @if (editandoTitulo()) {
-                <div class="panel-titulo-edicion">
-                  <input
-                    id="panel-multi-titulo-input"
-                    class="form-input panel-titulo-input"
-                    type="text"
-                    aria-label="Título del compromiso multisectorial"
-                    [value]="tituloBorrador()"
-                    (input)="actualizarTituloBorrador($event)"
-                  />
-                  <button
-                    type="button"
-                    class="button-secondary"
-                    [disabled]="guardandoTitulo()"
-                    (click)="guardarTitulo()"
-                  >
-                    {{ guardandoTitulo() ? 'Guardando…' : 'Guardar' }}
-                  </button>
-                  <button
-                    type="button"
-                    class="button-secondary"
-                    [disabled]="guardandoTitulo()"
-                    (click)="cancelarEdicionTitulo()"
-                  >
-                    Cancelar
-                  </button>
-                </div>
-                @if (tituloError(); as errorTitulo) {
-                  <p class="form-error" role="alert">{{ errorTitulo }}</p>
-                }
-              } @else {
-                <h2 id="panel-multi-titulo" class="panel-titulo">
-                  {{ tituloActual() }}
-                  @if (puedeModificar()) {
-                    <button
-                      type="button"
-                      class="icon-button panel-titulo-editar"
-                      aria-label="Editar título"
-                      title="Editar título"
-                      (click)="iniciarEdicionTitulo()"
-                    >
-                      <app-icono nombre="lapiz" [tamano]="16" />
-                    </button>
-                  }
-                </h2>
-              }
-            </div>
-            <div class="drawer-head-acciones">
-              <button type="button" class="icon-button" aria-label="Cerrar panel" (click)="cerrar()">
-                <app-icono nombre="cerrar" [tamano]="18" />
+      <app-modal-panel
+        variante="drawer"
+        [titulo]="tituloActual()"
+        [codigo]="item.codigo"
+        etiquetaCerrar="Cerrar panel"
+        (cerrar)="cerrar()"
+      >
+        <ng-container ngProjectAs="[modal-cabecera]">
+          @if (editandoTitulo()) {
+            <div class="panel-titulo-edicion">
+              <input
+                id="panel-multi-titulo-input"
+                class="form-input panel-titulo-input"
+                type="text"
+                aria-label="Título del compromiso multisectorial"
+                [value]="tituloBorrador()"
+                (input)="actualizarTituloBorrador($event)"
+              />
+              <button
+                type="button"
+                class="button-secondary"
+                [disabled]="guardandoTitulo()"
+                (click)="guardarTitulo()"
+              >
+                {{ guardandoTitulo() ? 'Guardando…' : 'Guardar' }}
+              </button>
+              <button
+                type="button"
+                class="button-secondary"
+                [disabled]="guardandoTitulo()"
+                (click)="cancelarEdicionTitulo()"
+              >
+                Cancelar
               </button>
             </div>
-          </header>
+            @if (tituloError(); as errorTitulo) {
+              <p class="form-error" role="alert">{{ errorTitulo }}</p>
+            }
+          }
+        </ng-container>
+        <ng-container ngProjectAs="[modal-acciones]">
+          @if (!editandoTitulo() && puedeModificar()) {
+            <button
+              type="button"
+              class="icon-button panel-titulo-editar"
+              aria-label="Editar título"
+              title="Editar título"
+              (click)="iniciarEdicionTitulo()"
+            >
+              <app-icono nombre="lapiz" [tamano]="16" />
+            </button>
+          }
+        </ng-container>
 
-          <div class="drawer-body">
-            @if (detalle(); as datos) {
+        @if (detalle(); as datos) {
               <section class="detail-section panel-cabecera-datos" aria-label="Cabecera del compromiso multisectorial">
                 <div class="detail-data-row">
                   <div>
@@ -1230,9 +1240,7 @@ function valoresDescripcion(
             } @else {
               <p class="form-hint" role="status">Cargando detalle…</p>
             }
-          </div>
-        </aside>
-      </div>
+      </app-modal-panel>
     }
 
 
@@ -1250,11 +1258,7 @@ function valoresDescripcion(
     :host {
       display: block;
     }
-    .drawer-head-acciones {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
+
     .view-sub {
       margin: 4px 0 0;
       color: var(--muted, #5d6d7c);
@@ -1728,6 +1732,9 @@ export class MultisectorialesPage {
   readonly seleccionado = signal<Compromiso | null>(null);
   readonly altaAbierta = signal(false);
   readonly tituloInicial = signal('');
+  /** Modo «buscar o crear»: el buscador queda enfocado y listo para escribir. */
+  readonly modoCrear = signal(false);
+  readonly buscarInput = viewChild<ElementRef<HTMLInputElement>>('buscarMultisectorial');
   readonly borradorIa = signal<{
     extraccionId: string;
     compromiso: Record<string, unknown>;
@@ -1982,11 +1989,12 @@ export class MultisectorialesPage {
     void this.flags.cargar();
     effect(() => {
       if (this.registroSolicitado() !== 'compromiso-multisectorial') return;
-      if (this.puedeEscribir()) {
-        this.abrirAlta(this.tituloSolicitado()?.trim() ?? '');
-      }
+      this.activarBuscarOCrear();
       const extraccion = this.extraccionSolicitada();
       if (extraccion) {
+        if (this.puedeEscribir()) {
+          this.abrirAlta(this.tituloSolicitado()?.trim() ?? '');
+        }
         void this.servicio
           .obtenerExtraccionPdf(extraccion)
           .then((propuesta) => {
@@ -2520,9 +2528,6 @@ export class MultisectorialesPage {
     this.tituloError.set(null);
   }
 
-  alFondo(evento: MouseEvent): void {
-    if (evento.target === evento.currentTarget) this.cerrar();
-  }
 
   recargar(): void {
     this.recurso.recargar();
@@ -2535,9 +2540,39 @@ export class MultisectorialesPage {
 
 
   abrirExtraccionPdf(): void {
-    void this.router.navigate(['/entrada/extraccion'], {
-      queryParams: { tipo: 'compromisos-multisectoriales' },
+    void this.router.navigate(['/entrada/compromisos/propuestas'], {
+      queryParams: { clase: 'multisectorial' },
     });
+  }
+
+  /** Botón «Nuevo compromiso multisectorial»: lleva arriba y enfoca el buscador en modo crear. */
+  activarBuscarOCrear(): void {
+    if (!this.puedeEscribir()) return;
+    this.modoCrear.set(true);
+    this.tituloInicial.set('');
+    this.q.set('');
+    this.pagina.set(1);
+    setTimeout(() => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      this.buscarInput()?.nativeElement.focus();
+    }, 0);
+  }
+
+  /** Enter en el buscador: abre la coincidencia exacta o crea con el texto. */
+  alEnterBuscar(evento: Event): void {
+    const texto = (evento.target as HTMLInputElement).value.trim();
+    if (!texto) return;
+    const norm = texto.toLowerCase();
+    const exacto = this.items().find(
+      (item) =>
+        (item.codigo ?? '').toLowerCase() === norm ||
+        (item.titulo ?? item.accion ?? '').toLowerCase() === norm,
+    );
+    if (exacto) {
+      this.abrir(exacto);
+      return;
+    }
+    this.abrirAlta(texto);
   }
 
   abrirAlta(titulo = ''): void {

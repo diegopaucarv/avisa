@@ -149,10 +149,9 @@ No se modificaron archivos de `alertas/`, `reuniones/` ni `shared/`.
 
 ## 5. Gaps y seguimiento
 
-1. **`modal-view.page.html` no pasa `nombreInicial` a `app-institucion-modal`**
-   en la ruta `institucion` (sí lo hace para `actor-panel-alta`). El prellenado
-   por `?nombre=` no llega al modal de institución. Está fuera de
-   `directorio/`; conviene añadirlo en una tarea aparte.
+1. **`modal-view.page.html` ya pasa `nombreInicial` a `app-institucion-modal`**
+   en la ruta `institucion` (resuelto 2026-12-31). El prellenado por `?nombre=`
+   llega al modal de institución.
 2. **Listados de organizaciones e instituciones:** el buscador de listado sigue
    usando `?q=` sin estados de coincidencia. Podrían adoptar el mismo bloque
    visual o un componente compartido.
@@ -184,5 +183,4 @@ No se modificaron archivos de `alertas/`, `reuniones/` ni `shared/`.
       del catálogo inicial.
 - [x] `institucion-modal` pasa a edición al elegir una institución existente.
 - [x] Typecheck y pruebas del Directorio en verde.
-- [ ] Pendiente: pasar `nombreInicial` en `modal-view.page.html` para
-      `institucion` (fuera de `directorio/`).
+- [x] `nombreInicial` pasado en `modal-view.page.html` para `institucion`.

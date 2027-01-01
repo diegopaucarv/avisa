@@ -2,9 +2,12 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  ElementRef,
   computed,
+  effect,
   inject,
   signal,
+  viewChild,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -285,6 +288,18 @@ export class InstitucionesPage {
     sort: resolverLista(this.parametros().sort, this.prefsLista.orden(), ''),
   }));
 
+  /** `?registrar=institucion`: alta solicitada desde Inicio/Entrada. */
+  private readonly registrarSolicitado = toSignal(
+    this.ruta.queryParamMap.pipe(map((params) => params.get('registrar'))),
+    { initialValue: null },
+  );
+
+  /** `?titulo=`: texto escrito en la búsqueda global para prellenar el alta. */
+  private readonly tituloSolicitado = toSignal(
+    this.ruta.queryParamMap.pipe(map((params) => params.get('titulo'))),
+    { initialValue: null },
+  );
+
   private readonly listado = consulta<Coleccion<Institucion>>({
     fuente: () => {
       const filtros = this.parametros();
@@ -342,6 +357,18 @@ export class InstitucionesPage {
 
   constructor() {
     this.destruccion.onDestroy(() => this.senalRecienCreado.limpiar());
+
+    effect(() => {
+      const registrar = this.registrarSolicitado();
+      if (registrar !== 'institucion') return;
+      this.activarBuscarOCrear();
+      void this.router.navigate([], {
+        relativeTo: this.ruta,
+        queryParams: { registrar: null, titulo: null },
+        queryParamsHandling: 'merge',
+        replaceUrl: true,
+      });
+    });
   }
 
   alternarFiltrosAvanzados(): void {
@@ -385,6 +412,39 @@ export class InstitucionesPage {
   }
 
   readonly tituloInicial = signal('');
+  /** Modo «buscar o crear»: el buscador queda enfocado y listo para escribir. */
+  readonly modoCrear = signal(false);
+  readonly buscarInput = viewChild<ElementRef<HTMLInputElement>>('buscarInstitucion');
+
+  /** Botón «Nueva institución»: lleva arriba y enfoca el buscador en modo crear. */
+  activarBuscarOCrear(): void {
+    if (!this.puedeEditar()) return;
+    this.modoCrear.set(true);
+    this.tituloInicial.set('');
+    void this.actualizar({ q: '', pagina: 1 });
+    setTimeout(() => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      this.buscarInput()?.nativeElement.focus();
+    }, 0);
+  }
+
+  /** Enter en el buscador: abre la coincidencia exacta o crea con el texto. */
+  alEnterBuscar(evento: Event): void {
+    const texto = (evento.target as HTMLInputElement).value.trim();
+    if (!texto) return;
+    const norm = texto.toLowerCase();
+    const exacto = this.instituciones().find(
+      (institucion) =>
+        (institucion.clave ?? '').toLowerCase() === norm ||
+        (institucion.siglas ?? '').toLowerCase() === norm ||
+        (institucion.nombre ?? '').toLowerCase() === norm,
+    );
+    if (exacto) {
+      void this.seleccionar(exacto);
+      return;
+    }
+    this.abrirAlta(texto);
+  }
 
   abrirAlta(nombre = ''): void {
     if (!this.puedeEditar()) return;

@@ -249,6 +249,97 @@ describe('ClimaSocialCrearComponent', () => {
     expect(componente.cuerpoCorreo()).toContain('Dirección → Secretaría General → Ministro');
   });
 
+  it('vincula caso y compromiso con chips, cadena y los envía al crear', async () => {
+    const fixture = montar();
+    const componente = fixture.componentInstance;
+    const http = TestBed.inject(HttpTestingController);
+
+    componente.alVincular('caso');
+    const reqCasos = http.expectOne((req) => req.url.startsWith('/api/v1/cases'));
+    expect(reqCasos.request.method).toBe('GET');
+    reqCasos.flush({
+      items: [{ id: 'caso-1', codigo: 'CAS-1', titulo: 'Caso uno' }],
+    });
+    expect(componente.resultadosVinculo().length).toBe(1);
+    componente.elegirVinculo({ id: 'caso-1', codigo: 'CAS-1', titulo: 'Caso uno' });
+
+    componente.alVincular('compromiso');
+    const reqCompromisos = http.expectOne((req) =>
+      req.url.startsWith('/api/v1/commitments'),
+    );
+    expect(reqCompromisos.request.method).toBe('GET');
+    reqCompromisos.flush({
+      items: [{ id: 'comp-1', codigo: 'CMP-1', accion: 'Acción uno' }],
+    });
+    componente.elegirVinculo({ id: 'comp-1', codigo: 'CMP-1', titulo: 'Acción uno' });
+
+    fixture.detectChanges();
+    expect(componente.casoVinculado()?.codigo).toBe('CAS-1');
+    expect(componente.compromisoVinculado()?.id).toBe('comp-1');
+    expect(componente.vinculos().map((item) => item.tipo)).toEqual(['caso', 'compromiso']);
+    const cadena = fixture.nativeElement.querySelector('.cadena-pertenencia') as HTMLElement;
+    expect(cadena.textContent).toContain('Clima');
+    expect(cadena.textContent).toContain('CAS-1');
+    expect(cadena.textContent).toContain('CMP-1');
+
+    componente.titulo.set('Reporte vinculado');
+    let cerrado = false;
+    componente.cerrado.subscribe(() => (cerrado = true));
+    const promesa = componente.crear();
+    const reqDoc = http.expectOne('/api/v1/documents');
+    expect(reqDoc.request.body).toMatchObject({
+      titulo: 'Reporte vinculado',
+      casoCode: 'CAS-1',
+      compromisoId: 'comp-1',
+    });
+    reqDoc.flush({ document: DOCUMENTO });
+    await promesa;
+    expect(cerrado).toBe(true);
+    http.expectNone(() => true);
+  });
+
+  it('inicializa los chips desde el documento en edición y los envía en el PATCH', async () => {
+    const fixture = montar();
+    const componente = fixture.componentInstance;
+    const http = TestBed.inject(HttpTestingController);
+
+    fixture.componentRef.setInput('documento', {
+      id: 'doc-1',
+      codigo: 'RED-2026-001',
+      titulo: 'Reporte anterior',
+      fecha: '2026-12-20',
+      tipo: 'clima_social_general',
+      tipoNombre: 'Clima social general',
+      anexoNumero: 4,
+      estado: 'Cargado',
+      estadoUi: 'Cargado',
+      resumen: 'Resumen anterior',
+      archivo: null,
+      tieneArchivo: false,
+      validado: null,
+      responsableNombre: null,
+      casoCode: 'CAS-9',
+      casoTitulo: 'Caso editado',
+      compromisoId: 'comp-9',
+    });
+    fixture.detectChanges();
+
+    expect(componente.casoVinculado()?.codigo).toBe('CAS-9');
+    expect(componente.compromisoVinculado()?.id).toBe('comp-9');
+
+    componente.titulo.set('Reporte actualizado');
+    const promesa = componente.crear();
+    const req = http.expectOne('/api/v1/documents/doc-1');
+    expect(req.request.method).toBe('PATCH');
+    expect(req.request.body).toMatchObject({
+      casoCode: 'CAS-9',
+      compromisoId: 'comp-9',
+    });
+    req.flush({ document: DOCUMENTO });
+    await promesa;
+    http.expectNone(() => true);
+  });
+
   it('en modo edición actualiza con PATCH y conserva el contenido previo', async () => {
     const fixture = montar();
     const componente = fixture.componentInstance;

@@ -1,22 +1,17 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  DestroyRef,
-  ElementRef,
-  afterNextRender,
   computed,
   effect,
-  inject,
   input,
   output,
   signal,
-  viewChild,
 } from '@angular/core';
 
 import type { Riesgo } from '../../dominio/modelos';
 import { IconoComponent } from '../../shared/ui/icono.component';
 import { EMOJI_SECCION } from '../../shared/ui/entidad-emojis';
-import { salirModal } from '../../shared/ui/modal-salida';
+import { ModalPanelComponent } from '../../shared/ui/modal-panel.component';
 import { claveRiesgo } from './alerta.mapeo';
 import { copiarAlPortapapeles } from './portapapeles';
 
@@ -33,57 +28,13 @@ import { copiarAlPortapapeles } from './portapapeles';
  */
 @Component({
   selector: 'app-alerta-whatsapp',
-  imports: [IconoComponent],
+  imports: [IconoComponent, ModalPanelComponent],
   templateUrl: './alerta-whatsapp.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
     :host {
       display: contents;
-    }
-
-    .modal-scrim {
-      position: fixed;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
-
-    .modal {
-      display: flex;
-      flex-direction: column;
-      width: min(640px, 100%);
-      max-height: calc(100vh - 40px);
-      border-radius: 14px;
-      background: var(--paper);
-      box-shadow: 0 24px 60px rgb(16 28 40 / 28%);
-      overflow: hidden;
-    }
-
-    .modal-head {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 18px 20px 14px;
-      border-bottom: 1px solid #e8edf1;
-    }
-
-    .modal-head h2 {
-      margin: 0 0 8px;
-      color: #1a2b3e;
-      font-size: 16px;
-      font-weight: 700;
-    }
-
-    .modal-codigo {
-      margin: 0 0 4px;
-      color: #8b97a1;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
+      --modal-panel-cuerpo-gap: 12px;
     }
 
     .modal-contexto {
@@ -122,14 +73,6 @@ import { copiarAlPortapapeles } from './portapapeles';
 
     .alerta-riesgo.risk-alto {
       color: #ad4d46;
-    }
-
-    .modal-body {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      padding: 16px 20px;
-      overflow-y: auto;
     }
 
     .modal-cabecera-cuerpo {
@@ -180,14 +123,6 @@ import { copiarAlPortapapeles } from './portapapeles';
       outline-offset: 1px;
       background: var(--paper);
     }
-
-    .modal-foot {
-      display: flex;
-      justify-content: flex-end;
-      gap: 8px;
-      padding: 14px 20px;
-      border-top: 1px solid #e8edf1;
-    }
   `,
 })
 export class AlertaWhatsappComponent {
@@ -201,19 +136,6 @@ export class AlertaWhatsappComponent {
   readonly cerrar = output<void>();
   /** Emitido tras copiar el mensaje, para registrar el consumo en la API. */
   readonly uso = output<void>();
-
-  /** Cierra con la animación de salida y luego avisa al contenedor. */
-  cerrarConSalida(): void {
-    salirModal(this.dialogo()?.nativeElement, () => this.cerrar.emit());
-  }
-
-  /** El clic fuera cierra; arrastrar dentro del contenido no. */
-  alFondo(evento: MouseEvent): void {
-    if (evento.target === evento.currentTarget) this.cerrarConSalida();
-  }
-
-  private readonly dialogo = viewChild<ElementRef<HTMLElement>>('dialogo');
-  private readonly destruccion = inject(DestroyRef);
 
   readonly texto = signal('');
   readonly emoji = EMOJI_SECCION;
@@ -229,17 +151,6 @@ export class AlertaWhatsappComponent {
   readonly claseRiesgo = computed(() => `alerta-riesgo risk-${claveRiesgo(this.riesgo())}`);
 
   constructor() {
-    afterNextRender(() => this.dialogo()?.nativeElement.focus({ preventScroll: true }));
-
-    // Escape cierra la ventana aunque el foco esté dentro del cuerpo del mensaje.
-    const alEscape = (evento: KeyboardEvent): void => {
-      if (evento.key !== 'Escape') return;
-      evento.preventDefault();
-      this.cerrarConSalida();
-    };
-    document.addEventListener('keydown', alEscape);
-    this.destruccion.onDestroy(() => document.removeEventListener('keydown', alEscape));
-
     // Sólo se resiembra cuando el mensaje de entrada cambia de verdad: el
     // cuerpo es de sólo lectura y la confirmación de copia caduca con el texto.
     let firma: string | null = null;

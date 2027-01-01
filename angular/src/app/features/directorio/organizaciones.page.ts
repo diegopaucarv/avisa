@@ -4,8 +4,6 @@ import {
   Component,
   DestroyRef,
   ElementRef,
-  Injector,
-  afterNextRender,
   afterRenderEffect,
   computed,
   effect,
@@ -49,7 +47,7 @@ import {
 import { FotoFichaComponent } from '../../shared/ui/foto-ficha.component';
 import { BotonAccionComponent } from '../../shared/ui/boton-accion.component';
 import { IconoComponent } from '../../shared/ui/icono.component';
-import { esDialogoSuperior } from '../../shared/ui/modal-salida';
+import { ModalPanelComponent } from '../../shared/ui/modal-panel.component';
 import {
   OrdenListadoComponent,
   ordenListadoDeSort,
@@ -131,6 +129,7 @@ const FILTROS_INICIALES: FiltrosOrganizaciones = {
   imports: [
     IconoComponent,
     BotonAccionComponent,
+    ModalPanelComponent,
     PaginacionComponent,
     BarraSeleccionComponent,
     TablaComponent,
@@ -219,39 +218,6 @@ const FILTROS_INICIALES: FiltrosOrganizaciones = {
       padding: 4px 10px;
       font-size: 12px;
       white-space: nowrap;
-    }
-
-    .drawer {
-      width: min(560px, 100%);
-    }
-
-    /* El cuerpo se queda con el alto libre para que el pie quede anclado abajo. */
-    .drawer-body {
-      flex: 1;
-      min-height: 0;
-    }
-
-    .ficha-cabecera {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-      min-width: 0;
-    }
-
-    .ficha-cabecera-acciones {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      margin-left: auto;
-    }
-
-    .ficha-etiqueta {
-      margin: 0;
-      color: #8a98a5;
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.7px;
-      text-transform: uppercase;
     }
 
     .ficha-badges {
@@ -403,7 +369,6 @@ export class OrganizacionesPage {
   private readonly router = inject(Router);
   private readonly http = inject(HttpClient);
   private readonly destruccion = inject(DestroyRef);
-  private readonly injector = inject(Injector);
 
   /** La edición y la baja lógica exigen `puede_editar` en la base. */
   readonly capacidades = inject(CapacidadesService);
@@ -438,6 +403,18 @@ export class OrganizacionesPage {
   /** `?alta=organizacion|institucion` abre el alta al entrar desde otra vista. */
   private readonly altaSolicitada = toSignal(
     this.ruta.queryParamMap.pipe(map((params) => params.get('alta'))),
+    { initialValue: null },
+  );
+
+  /** `?titulo=`: texto escrito en la búsqueda global para prellenar el alta. */
+  private readonly tituloSolicitado = toSignal(
+    this.ruta.queryParamMap.pipe(map((params) => params.get('titulo'))),
+    { initialValue: null },
+  );
+
+  /** `?registrar=organizacion`: alta solicitada desde Inicio/Entrada. */
+  private readonly registrarSolicitado = toSignal(
+    this.ruta.queryParamMap.pipe(map((params) => params.get('registrar'))),
     { initialValue: null },
   );
 
@@ -767,11 +744,6 @@ export class OrganizacionesPage {
     return this.catalogos.valor()?.regiones ?? [];
   });
 
-  private readonly panel = viewChild<ElementRef<HTMLElement>>('panel');
-
-  /** Elemento que tenía el foco al abrir, para devolvérselo al cerrar. */
-  private focoPrevio: HTMLElement | null = null;
-
   private temporizadorBusqueda?: ReturnType<typeof setTimeout>;
 
   constructor() {
@@ -794,74 +766,49 @@ export class OrganizacionesPage {
       host.querySelector('tbody tr')?.classList.add('item-nuevo');
     });
 
-    // `?alta=…` abre el alta y desaparece de la URL: recargar no lo reabre.
-    // La organización ya tiene vista propia (`/organizaciones/nueva`); el
-    // parámetro histórico se conserva como puente para los enlaces antiguos.
+    // `?alta=…` activa el modo «buscar o crear» (organización) o abre el alta
+    // de institución, y desaparece de la URL: recargar no lo reabre.
     effect(() => {
       const alta = this.altaSolicitada();
       if (!alta) return;
+      const titulo = this.tituloSolicitado()?.trim() ?? '';
 
       if (alta === 'organizacion') {
-        if (this.capacidades.puedeEditar()) {
-          void this.router.navigate(['/repositorios/directorio/organizaciones/nueva']);
-        } else {
-          void this.router.navigate([], {
-            relativeTo: this.ruta,
-            queryParams: { alta: null },
-            queryParamsHandling: 'merge',
-            replaceUrl: true,
-          });
-        }
-        return;
-      }
-
-      if (alta === 'institucion' && this.capacidades.puedeEditar()) {
+        this.activarBuscarOCrear();
+      } else if (alta === 'institucion' && this.capacidades.puedeEditar()) {
         this.altaTipo.set(TIPO_ACTOR_PUBLICO);
+        this.tituloInicial.set(titulo);
         this.altaNaturaleza.set('organizacion');
       }
 
       void this.router.navigate([], {
         relativeTo: this.ruta,
-        queryParams: { alta: null },
+        queryParams: { alta: null, titulo: null },
         queryParamsHandling: 'merge',
         replaceUrl: true,
       });
     });
 
-    if (typeof document !== 'undefined') {
-      // Escape cierra la ficha sólo si está encima: con el panel de edición o
-      // la baja abiertos, el que se cierra es el de arriba.
-      const alEscape = (evento: KeyboardEvent): void => {
-        if (evento.key !== 'Escape' || !this.seleccionado()) return;
-        if (!esDialogoSuperior(this.panel()?.nativeElement)) return;
-        evento.preventDefault();
-        this.cerrarPanel();
-      };
-      document.addEventListener('keydown', alEscape);
-      this.destruccion.onDestroy(() => document.removeEventListener('keydown', alEscape));
-    }
+    effect(() => {
+      if (this.registrarSolicitado() !== 'organizacion') return;
+      this.activarBuscarOCrear();
+      void this.router.navigate([], {
+        relativeTo: this.ruta,
+        queryParams: { registrar: null, titulo: null },
+        queryParamsHandling: 'merge',
+        replaceUrl: true,
+      });
+    });
+
   }
 
   abrir(organizacion: OrganizacionDirectorio): void {
-    const estabaCerrado = this.seleccionado() === null;
-    if (estabaCerrado && typeof document !== 'undefined') {
-      const activo = document.activeElement;
-      this.focoPrevio = activo instanceof HTMLElement ? activo : null;
-    }
-
     this.seleccionado.set(organizacion);
-    afterNextRender(() => this.panel()?.nativeElement.focus({ preventScroll: true }), {
-      injector: this.injector,
-    });
   }
 
   cerrarPanel(): void {
     if (this.seleccionado() === null) return;
-
     this.seleccionado.set(null);
-    const previo = this.focoPrevio;
-    this.focoPrevio = null;
-    afterNextRender(() => previo?.focus(), { injector: this.injector });
   }
 
   alternarFiltrosAvanzados(): void {
@@ -1035,6 +982,39 @@ export class OrganizacionesPage {
   }
 
   readonly tituloInicial = signal('');
+  /** Modo «buscar o crear»: el buscador queda enfocado y listo para escribir. */
+  readonly modoCrear = signal(false);
+  readonly buscarInput = viewChild<ElementRef<HTMLInputElement>>('buscarOrganizacion');
+
+  /** Botón «Nueva organización»: lleva arriba y enfoca el buscador en modo crear. */
+  activarBuscarOCrear(): void {
+    if (!this.capacidades.puedeEditar()) return;
+    this.modoCrear.set(true);
+    this.tituloInicial.set('');
+    void this.actualizar({ q: '', pagina: 1 });
+    setTimeout(() => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      this.buscarInput()?.nativeElement.focus();
+    }, 0);
+  }
+
+  /** Enter en el buscador: abre la coincidencia exacta o crea con el texto. */
+  alEnterBuscar(evento: Event): void {
+    const texto = (evento.target as HTMLInputElement).value.trim();
+    if (!texto) return;
+    const norm = texto.toLowerCase();
+    const exacto = this.organizaciones().find(
+      (organizacion) =>
+        (organizacion.codigo ?? '').toLowerCase() === norm ||
+        (organizacion.nombre ?? '').toLowerCase() === norm ||
+        (organizacion.abreviatura ?? '').toLowerCase() === norm,
+    );
+    if (exacto) {
+      this.abrir(exacto);
+      return;
+    }
+    this.abrirAltaOrganizacion(texto);
+  }
 
   abrirAltaOrganizacion(nombre = ''): void {
     if (!this.capacidades.puedeEditar()) return;
@@ -1086,43 +1066,6 @@ export class OrganizacionesPage {
     }
     if (vigenciaDesde) return `Desde ${this.fecha(vigenciaDesde)}`;
     return `Hasta ${this.fecha(vigenciaHasta)}`;
-  }
-
-  alFondo(evento: MouseEvent): void {
-    if (evento.target === evento.currentTarget) this.cerrarPanel();
-  }
-
-  alTecla(evento: KeyboardEvent): void {
-    if (evento.key === 'Tab') this.atraparFoco(evento);
-  }
-
-  /** El panel es modal: Tab y Shift+Tab ciclan dentro de él. */
-  private atraparFoco(evento: KeyboardEvent): void {
-    const panel = this.panel()?.nativeElement;
-    if (!panel) return;
-
-    const enfocables = Array.from(
-      panel.querySelectorAll<HTMLElement>(
-        'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])',
-      ),
-    );
-
-    const primero = enfocables[0];
-    const ultimo = enfocables[enfocables.length - 1];
-    if (!primero || !ultimo) return;
-
-    const activo = typeof document === 'undefined' ? null : document.activeElement;
-
-    if (!evento.shiftKey && activo === ultimo) {
-      evento.preventDefault();
-      primero.focus();
-      return;
-    }
-
-    if (evento.shiftKey && (activo === primero || !panel.contains(activo))) {
-      evento.preventDefault();
-      ultimo.focus();
-    }
   }
 
   private actualizar(cambios: Partial<FiltrosOrganizaciones>): void {

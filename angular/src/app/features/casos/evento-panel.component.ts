@@ -3,15 +3,12 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
-  ElementRef,
-  afterNextRender,
   computed,
   effect,
   inject,
   input,
   output,
   signal,
-  viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
@@ -22,7 +19,6 @@ import { CapacidadesService } from '../../core/permisos/capacidades.service';
 import { type EventoCaso, esRegistro, leer, lista, texto } from '../../dominio/mapeo';
 import { IconoComponent } from '../../shared/ui/icono.component';
 import { ModalPanelComponent } from '../../shared/ui/modal-panel.component';
-import { salirModal } from '../../shared/ui/modal-salida';
 
 /** Opción del catálogo `core.cat_tipos_hecho` tal como la expone `/api/v1/catalogs`. */
 export type OpcionTipoHecho = {
@@ -153,29 +149,6 @@ function aAsistenciaDeEvento(bruto: unknown): AsistenciaEventoItem[] {
       display: contents;
     }
 
-    .evento-panel-cabecera {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-      min-width: 0;
-    }
-
-    .evento-panel-codigo {
-      margin: 0;
-      color: #8a98a5;
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.7px;
-      text-transform: uppercase;
-    }
-
-    .evento-panel-sub {
-      margin: 4px 0 0;
-      color: #647487;
-      font-size: 13px;
-      line-height: 1.5;
-    }
-
     .evento-formulario {
       display: flex;
       flex-direction: column;
@@ -187,12 +160,6 @@ function aAsistenciaDeEvento(bruto: unknown): AsistenciaEventoItem[] {
       text-transform: uppercase;
     }
 
-    .evento-formulario-acciones {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 2px;
-    }
 
     .asistencia-seccion {
       display: flex;
@@ -331,11 +298,6 @@ export class EventoPanelComponent {
   readonly errorGuardado = input<string | null>(null);
 
   readonly cerrar = output<void>();
-
-  /** Cierra con la animación de salida y luego avisa al contenedor. */
-  cerrarConSalida(): void {
-    salirModal(this.panel()?.nativeElement, () => this.cerrar.emit());
-  }
   readonly guardar = output<CuerpoEvento>();
 
   readonly borrador = signal<BorradorEvento>({
@@ -363,7 +325,6 @@ export class EventoPanelComponent {
     return opciones.sort((a, b) => Number(esTipoOtro(a)) - Number(esTipoOtro(b)));
   });
 
-  private readonly panel = viewChild<ElementRef<HTMLElement>>('panel');
   private readonly destruccion = inject(DestroyRef);
   private readonly http = inject(HttpClient);
   private readonly capacidades = inject(CapacidadesService);
@@ -423,28 +384,7 @@ export class EventoPanelComponent {
   readonly asistenciaEliminando = signal(false);
   readonly asistenciaErrorEliminar = signal<string | null>(null);
 
-  /** Elemento que tenía el foco al abrir, para devolvérselo al cerrar. */
-  private readonly focoPrevio =
-    typeof document === 'undefined' ? null : (document.activeElement as HTMLElement | null);
-
   constructor() {
-    afterNextRender(() => this.panel()?.nativeElement.focus({ preventScroll: true }));
-
-    // El panel se cierra con Escape, con el clic fuera o con la ✕: ya no hay
-    // guarda por cambios escritos.
-    const alEscape = (evento: KeyboardEvent): void => {
-      if (evento.key !== 'Escape') return;
-      // Un modal de asistencia encima gestiona su propio Escape.
-      if (this.asistenciaModalAbierto() || this.asistenciaAEliminar()) return;
-      evento.preventDefault();
-      this.cerrarConSalida();
-    };
-    document.addEventListener('keydown', alEscape);
-    this.destruccion.onDestroy(() => {
-      document.removeEventListener('keydown', alEscape);
-      this.focoPrevio?.focus?.();
-    });
-
     // El borrador se precarga con el hecho abierto (vacío en el alta) y se
     // reinicia si el contenedor cambia de hecho.
     effect(() => {
@@ -523,9 +463,6 @@ export class EventoPanelComponent {
     this.guardar.emit(cambios);
   }
 
-  alTecla(evento: KeyboardEvent): void {
-    if (evento.key === 'Tab') this.atraparFoco(evento);
-  }
 
   /* ------------------------------------------------------------------ */
   /* Asistencia al evento (`core.evento_asistencia`)                      */
@@ -681,37 +618,4 @@ export class EventoPanelComponent {
       });
   }
 
-  /** El clic fuera cierra; arrastrar dentro del contenido no. */
-  alFondo(evento: MouseEvent): void {
-    if (evento.target === evento.currentTarget) this.cerrarConSalida();
-  }
-
-  /** El panel es modal: Tab y Shift+Tab ciclan dentro de él. */
-  private atraparFoco(evento: KeyboardEvent): void {
-    const panel = this.panel()?.nativeElement;
-    if (!panel) return;
-
-    const enfocables = Array.from(
-      panel.querySelectorAll<HTMLElement>(
-        'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])',
-      ),
-    );
-
-    const primero = enfocables[0];
-    const ultimo = enfocables[enfocables.length - 1];
-    if (!primero || !ultimo) return;
-
-    const activo = document.activeElement;
-
-    if (!evento.shiftKey && activo === ultimo) {
-      evento.preventDefault();
-      primero.focus();
-      return;
-    }
-
-    if (evento.shiftKey && (activo === primero || !panel.contains(activo))) {
-      evento.preventDefault();
-      ultimo.focus();
-    }
-  }
 }

@@ -723,6 +723,9 @@ export class AlertasPage {
   /** `true` mientras el panel muestra el formulario de alta. */
   readonly altaAbierta = signal(false);
   readonly borradorAlta = signal<BorradorAlertaInicial | null>(null);
+  /** Modo «buscar o crear»: el buscador queda enfocado y listo para escribir. */
+  readonly modoCrear = signal(false);
+  readonly buscarInput = viewChild<ElementRef<HTMLInputElement>>('buscarAlerta');
 
   /** Modo con el que el panel abre la alerta. */
   readonly modoPanel = signal<ModoPanelAlerta>('ver');
@@ -1006,10 +1009,16 @@ export class AlertasPage {
 
     effect(() => {
       if (this.registroSolicitado() !== 'alerta') return;
-      // El repositorio abre su modal de alta; si la barra de búsqueda global
-      // trajo un texto, se usa como título inicial.
+      // El repositorio activa el buscador en modo crear; si la barra de búsqueda
+      // global trajo un texto, se conserva como título inicial del alta.
       const titulo = this.tituloSolicitado()?.trim() ?? '';
-      this.abrirAlta(titulo || undefined);
+      this.modoCrear.set(true);
+      this.borradorAlta.set(titulo ? { titulo } : null);
+      void this.actualizar({ q: '', pagina: 1 });
+      setTimeout(() => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        this.buscarInput()?.nativeElement.focus();
+      }, 0);
       void this.router.navigate([], {
         relativeTo: this.ruta,
         queryParams: { registrar: null, titulo: null },
@@ -1298,6 +1307,18 @@ export class AlertasPage {
     this.seleccionadaId.set(null);
     this.borradorAlta.set(titulo ? { titulo } : null);
     this.altaAbierta.set(true);
+  }
+
+  /** Botón «Nueva alerta»: lleva arriba y enfoca el buscador en modo crear. */
+  activarBuscarOCrear(): void {
+    if (!this.capacidades.puedeEditar()) return;
+    this.modoCrear.set(true);
+    this.borradorAlta.set(null);
+    void this.actualizar({ q: '', pagina: 1 });
+    setTimeout(() => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      this.buscarInput()?.nativeElement.focus();
+    }, 0);
   }
 
   /** Enter en el buscador: abre la coincidencia exacta o crea con el texto. */

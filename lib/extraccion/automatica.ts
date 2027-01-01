@@ -34,6 +34,7 @@ export const TIPOS_EXTRACCION = [
   "actas",
   "listas_asistencia",
   "normativas",
+  "reportes_rapidos",
 ] as const;
 export type TipoExtraccion = (typeof TIPOS_EXTRACCION)[number];
 
@@ -613,6 +614,23 @@ export const PALABRAS_CLAVE_POR_DEFECTO: Record<TipoExtraccion, string[]> = {
     "decreto supremo",
     "decreto legislativo",
   ],
+  reportes_rapidos: [
+    "reporte rapido",
+    "reporte rápido",
+    "reporte rapido | oaipcs",
+    "reporte rápido | oaipcs",
+    "para revision",
+    "para revisión",
+    "reunion de articulacion",
+    "reunión de articulación",
+    "conclusiones y acuerdos",
+    "conclusiones y acuerdos alcanzados",
+    "acuerdos alcanzados",
+    "desarrollo de la reunion",
+    "desarrollo de la reunión",
+    "seguimiento",
+    "participantes",
+  ],
 };
 
 /**
@@ -627,6 +645,7 @@ export const EMOJIS_POR_DEFECTO: Record<TipoExtraccion, string[]> = {
   actas: [],
   listas_asistencia: [],
   normativas: [],
+  reportes_rapidos: ["🔔"],
 };
 
 /**
@@ -693,6 +712,22 @@ export const CATEGORIAS_POR_DEFECTO: Record<TipoExtraccion, CategoriaExtraccion>
       titulo: "titulo",
       fecha: "fecha",
       resumen: "resumen",
+    },
+  },
+  reportes_rapidos: {
+    nombre: "Reportes rápidos",
+    tablaDestino: "core.documentos",
+    traduccion: {
+      titulo: "titulo",
+      fecha: "fecha",
+      resumen: "resumen",
+      region: "region",
+      hora: "hora",
+      lugar: "lugar",
+      participantes: "participantes",
+      desarrollo: "desarrollo",
+      conclusiones: "conclusiones",
+      seguimiento: "seguimiento",
     },
   },
 };
@@ -857,6 +892,7 @@ const DESTINO_POR_TIPO: Record<
   actas: { punto: "acta", tablaDestino: "core.reuniones_dialogo" },
   listas_asistencia: { punto: "actor", tablaDestino: "core.actores" },
   normativas: { punto: "documento", tablaDestino: "core.documentos" },
+  reportes_rapidos: { punto: "documento", tablaDestino: "core.documentos" },
 };
 
 const MESES_REPORTE: Record<string, string> = {
@@ -910,13 +946,20 @@ function esTituloGenerico(titulo: string): boolean {
     norm === "reporte de clima social" ||
     norm === "alerta temprana" ||
     norm === "clima social" ||
+    norm === "reporte rapido" ||
     norm === "oaipcs"
   );
 }
 
 function parsearFechaReporte(valor: string): string | null {
-  // Acepta `18DIC2026`, `18.DIC.2026`, `18 DIC 2026`, `18/12/2026` y `2026-12-18`.
-  const limpio = valor.trim().replace(/\./g, " ");
+  // Acepta `18DIC2026`, `18.DIC.2026`, `18 DIC 2026`, `28.10.2026`,
+  // `28/10/2026` y `2026-12-18`.
+  const original = valor.trim();
+  const mDiaMesAnio = original.match(/(\d{1,2})\.(\d{1,2})\.(\d{4})/);
+  if (mDiaMesAnio) {
+    return `${mDiaMesAnio[3]}-${mDiaMesAnio[2].padStart(2, "0")}-${mDiaMesAnio[1].padStart(2, "0")}`;
+  }
+  const limpio = original.replace(/\./g, " ");
   const m1 = limpio.match(/(\d{1,2})\s*([A-Za-zÁÉÍÓÚáéíóú]{3,})\s*(\d{4})/);
   if (m1) {
     const mes = MESES_REPORTE[normalizarTexto(m1[2])];
@@ -947,17 +990,23 @@ function limpiarRegion(valor: string): string | null {
 }
 
 export type ReporteParseado = {
-  tipo: "alertas_tempranas" | "climas_sociales" | null;
+  tipo: "alertas_tempranas" | "climas_sociales" | "reportes_rapidos" | null;
   titulo: string | null;
   fecha: string | null;
+  hora: string | null;
+  lugar: string | null;
   ambito: string | null;
   region: string | null;
   resumen: string | null;
   situacion: string | null;
   actores: string | null;
+  participantes: string | null;
   hechos: string | null;
   demandas: string | null;
   acciones: string | null;
+  desarrollo: string | null;
+  conclusiones: string | null;
+  seguimiento: string | null;
   riesgoTexto: string | null;
   riesgo: "Alto" | "Medio" | "Bajo" | null;
 };
@@ -969,12 +1018,33 @@ export type ReporteParseado = {
 export function parsearReporte(texto: string): ReporteParseado {
   const lineas = texto.split(/\r?\n/);
   const noVacias = lineas.map((linea) => linea.trim()).filter((linea) => linea.length > 0);
-  const encabezado = limpiarLineaReporte(noVacias[0] ?? "");
+
+  // El encabezado puede no ser la primera línea (p. ej. «Para revisión:»).
+  let encabezado = "";
+  let encabezadoIdx = 0;
+  for (let i = 0; i < Math.min(noVacias.length, 8); i += 1) {
+    const limpia = limpiarLineaReporte(noVacias[i]);
+    const norm = normalizarTexto(limpia);
+    if (
+      norm.includes("alerta temprana") ||
+      norm.includes("clima social") ||
+      norm.includes("reporte rapido")
+    ) {
+      encabezado = limpia;
+      encabezadoIdx = i;
+      break;
+    }
+  }
+  if (!encabezado) {
+    encabezado = limpiarLineaReporte(noVacias[0] ?? "");
+    encabezadoIdx = 0;
+  }
   const encabezadoNorm = normalizarTexto(encabezado);
 
   let tipo: ReporteParseado["tipo"] = null;
   if (encabezadoNorm.includes("alerta temprana")) tipo = "alertas_tempranas";
   else if (encabezadoNorm.includes("clima social")) tipo = "climas_sociales";
+  else if (encabezadoNorm.includes("reporte rapido")) tipo = "reportes_rapidos";
 
   let titulo: string | null = null;
   if (encabezado) {
@@ -985,12 +1055,19 @@ export function parsearReporte(texto: string): ReporteParseado {
       resto = resto
         .replace(/reporte\s+de\s+clima\s+social/i, "")
         .replace(/clima\s+social/i, "");
+    } else if (tipo === "reportes_rapidos") {
+      resto = resto.replace(/reporte\s+rapido/i, "");
     }
     resto = resto.replace(/^[\s–—\-:|]+/, "");
-    const segmentos = resto
+    let segmentos = resto
       .split("|")
       .map((segmento) => segmento.replace(/^[\s–—\-:]+/, "").replace(/[\s–—\-:]+$/, "").trim())
       .filter((segmento) => segmento.length > 0 && normalizarTexto(segmento) !== "oaipcs");
+    if (tipo === "reportes_rapidos") {
+      segmentos = segmentos
+        .map((segmento) => segmento.replace(/^oaipcs\s*[-–—:]\s*/i, "").trim())
+        .filter((segmento) => segmento.length > 0);
+    }
     if (segmentos.length > 0) {
       titulo = segmentos.reduce((a, b) => (b.length > a.length ? b : a));
     }
@@ -999,9 +1076,12 @@ export function parsearReporte(texto: string): ReporteParseado {
   // Si el encabezado es solo la etiqueta del tipo («REPORTE DE ALERTA
   // TEMPRANA»), el título real está en la siguiente línea no vacía.
   if (!titulo || esTituloGenerico(titulo)) {
-    const siguiente = noVacias.slice(1).find((linea) => {
+    const siguiente = noVacias.slice(encabezadoIdx + 1).find((linea) => {
       const limpia = limpiarLineaReporte(linea);
-      return limpia.length > 0 && !/^(fecha|[aá]mbito)\s*:/i.test(limpia);
+      return (
+        limpia.length > 0 &&
+        !/^(fecha|hora|lugar|[aá]mbito|para\s+revisi[oó]n)\s*:/i.test(limpia)
+      );
     });
     if (siguiente) {
       const limpia = limpiarLineaReporte(siguiente);
@@ -1010,12 +1090,22 @@ export function parsearReporte(texto: string): ReporteParseado {
   }
 
   let fecha: string | null = null;
+  let hora: string | null = null;
+  let lugar: string | null = null;
   let ambito: string | null = null;
-  for (const linea of noVacias.slice(0, 12)) {
+  for (const linea of noVacias.slice(0, 20)) {
     const limpia = limpiarLineaReporte(linea);
     if (!fecha) {
       const m = limpia.match(/fecha(?:\s+de\s+emisi[oó]n)?\s*:\s*([^|]+)/i);
       if (m) fecha = parsearFechaReporte(m[1]);
+    }
+    if (!hora) {
+      const m = limpia.match(/hora\s*:\s*([^|]+)/i);
+      if (m) hora = m[1].replace(/[*_]/g, "").trim().replace(/[.;]+$/, "");
+    }
+    if (!lugar) {
+      const m = limpia.match(/lugar\s*:\s*([^|]+)/i);
+      if (m) lugar = m[1].replace(/[*_]/g, "").trim().replace(/[.;]+$/, "");
     }
     if (!ambito) {
       const m = limpia.match(/[aá]mbito\s*:\s*([^|]+)/i);
@@ -1030,19 +1120,30 @@ export function parsearReporte(texto: string): ReporteParseado {
     const norm = normalizarTexto(limpia);
     const sinNumero = norm.replace(/^\d+(?:\.\d+)*\.\s*/, "");
     const esConocido =
-      /^(resumen ejecutivo|situacion actual|antecedentes|actores|hechos|principales|demandas|acciones sugeridas|evaluacion de riesgo|riesgo\s*:|riesgo\s+(?:muy\s+)?(?:alto|medio|moderado|bajo)\b|riesgo$)/.test(
+      /^(resumen(?:\s+ejecutivo)?(?=\s*:|\s*$)|situacion actual|antecedentes|actores|participantes(?=\s*:|\s*$)|hechos|principales|demandas|acciones sugeridas|desarrollo(?:\s+de\s+la\s+reunion)?(?=\s*:|\s*$)|conclusiones(?:\s+y\s+acuerdos(?:\s+alcanzados)?)?(?=\s*:|\s*$)|acuerdos(?:\s+alcanzados)?(?=\s*:|\s*$)|seguimiento(?=\s*:|\s*$)|evaluacion de riesgo|riesgo\s+(?:muy\s+)?(?:alto|medio|moderado|bajo)\b|riesgo$)/.test(
         sinNumero,
       );
+    // «Riesgo: …» sólo es encabezado si es corto (p. ej. «RIESGO: ALTO»);
+    // en un reporte rápido puede ser una viñeta de contenido dentro de otra
+    // sección («⚠️ Riesgo: las OSPA temen…»).
+    const esRiesgoCabecera =
+      /^riesgo\s*:/.test(sinNumero) && limpia.length <= 60;
     // Un ítem numerado en mayúsculas y corto es un encabezado de sección; una
     // oración numerada larga (p. ej. «1. Reglamentación de la Ley…») es contenido.
     const esNumeradoMayus =
       /^\d+\.\s+/.test(limpia) &&
       limpia === limpia.toUpperCase() &&
       limpia.length <= 90;
-    if (esConocido || esNumeradoMayus) {
+    if (esConocido || esRiesgoCabecera || esNumeradoMayus) {
       if (sinNumero.includes("situacion actual")) actual = "situacion";
       else if (sinNumero.includes("resumen")) actual = "resumen";
-      else if (sinNumero.includes("actores")) actual = "actores";
+      else if (sinNumero.includes("participantes")) actual = "participantes";
+      else if (sinNumero.includes("desarrollo")) actual = "desarrollo";
+      else if (sinNumero.includes("conclusiones") || sinNumero.includes("acuerdos")) {
+        actual = "conclusiones";
+      } else if (sinNumero.includes("seguimiento")) {
+        actual = "seguimiento";
+      } else if (sinNumero.includes("actores")) actual = "actores";
       else if (sinNumero.includes("hechos") || sinNumero.includes("antecedentes")) {
         actual = "hechos";
       } else if (sinNumero.includes("demanda") || sinNumero.includes("temas")) {
@@ -1095,14 +1196,20 @@ export function parsearReporte(texto: string): ReporteParseado {
     tipo,
     titulo,
     fecha,
+    hora,
+    lugar,
     ambito,
     region,
     resumen: unir("resumen"),
     situacion: unir("situacion"),
     actores: unir("actores"),
+    participantes: unir("participantes"),
     hechos: unir("hechos"),
     demandas: unir("demandas"),
     acciones: unir("acciones"),
+    desarrollo: unir("desarrollo"),
+    conclusiones: unir("conclusiones"),
+    seguimiento: unir("seguimiento"),
     riesgoTexto: unir("riesgo"),
     riesgo,
   };
@@ -1139,14 +1246,20 @@ function fuenteReporte(
     titulo: reporte.titulo ?? tituloDeMensaje(mensaje.texto),
     fecha: reporte.fecha ?? mensaje.fecha.slice(0, 10),
     fechaReporte: reporte.fecha ?? mensaje.fecha.slice(0, 10),
+    hora: reporte.hora ?? "",
+    lugar: reporte.lugar ?? "",
     ambito: reporte.ambito ?? "",
     region: reporte.region ?? "",
     resumen: reporte.resumen ?? mensaje.texto,
     situacion: reporte.situacion ?? reporte.resumen ?? mensaje.texto,
     actores: lineasDeSeccion(reporte.actores ?? ""),
+    participantes: lineasDeSeccion(reporte.participantes ?? ""),
     hechos: reporte.hechos ?? mensaje.texto,
     demandas: lineasDeSeccion(reporte.demandas ?? ""),
     acciones: lineasDeSeccion(reporte.acciones ?? ""),
+    desarrollo: reporte.desarrollo ?? "",
+    conclusiones: reporte.conclusiones ?? "",
+    seguimiento: reporte.seguimiento ?? "",
     descripcionRiesgo: reporte.riesgoTexto ?? "",
     riesgo: reporte.riesgo ?? "Medio",
     prioridad: reporte.riesgo === "Alto" ? "Crítica inmediata" : "Seguimiento",
@@ -1197,6 +1310,19 @@ function datosDePropuesta(
     case "normativas":
       datos.tipo ??= "otro";
       break;
+    case "reportes_rapidos":
+      datos.tipo ??= "reporte_rapido";
+      datos.origenDato ??= "WHATSAPP";
+      datos.contenido ??= {
+        hora: fuente.hora ?? "",
+        lugar: fuente.lugar ?? "",
+        participantes: fuente.participantes ?? [],
+        desarrollo: fuente.desarrollo ?? "",
+        conclusiones: fuente.conclusiones ?? "",
+        seguimiento: fuente.seguimiento ?? "",
+        region: fuente.region ?? "",
+      };
+      break;
   }
   return datos;
 }
@@ -1207,22 +1333,36 @@ function propuestaGenerica(
   grupo: { id: string; nombre?: string | null },
 ): PropuestaWhatsapp {
   const reporte = parsearReporte(mensaje.texto);
+  const esReporteRapido = reporte.tipo === "reportes_rapidos";
+  const datosJson: Record<string, unknown> = {
+    tipo: esReporteRapido ? "reporte_rapido" : "otro",
+    titulo: reporte.titulo ?? tituloDeMensaje(mensaje.texto),
+    fecha: reporte.fecha ?? mensaje.fecha.slice(0, 10),
+    resumen: reporte.resumen ?? mensaje.texto,
+    texto: mensaje.texto,
+    tipoExtraccion: "mensajes",
+    mensajeId: mensaje.id,
+    autor: mensaje.autor,
+    grupoId: grupo.id,
+    grupoNombre: grupo.nombre ?? null,
+    origen: "whatsapp",
+  };
+  if (esReporteRapido) {
+    datosJson.origenDato = "WHATSAPP";
+    datosJson.contenido = {
+      hora: reporte.hora ?? "",
+      lugar: reporte.lugar ?? "",
+      participantes: lineasDeSeccion(reporte.participantes ?? ""),
+      desarrollo: reporte.desarrollo ?? "",
+      conclusiones: reporte.conclusiones ?? "",
+      seguimiento: reporte.seguimiento ?? "",
+      region: reporte.region ?? "",
+    };
+  }
   return {
     punto: "documento",
     tablaDestino: "core.documentos",
-    datosJson: {
-      tipo: "otro",
-      titulo: reporte.titulo ?? tituloDeMensaje(mensaje.texto),
-      fecha: reporte.fecha ?? mensaje.fecha.slice(0, 10),
-      resumen: reporte.resumen ?? mensaje.texto,
-      texto: mensaje.texto,
-      tipoExtraccion: "mensajes",
-      mensajeId: mensaje.id,
-      autor: mensaje.autor,
-      grupoId: grupo.id,
-      grupoNombre: grupo.nombre ?? null,
-      origen: "whatsapp",
-    },
+    datosJson,
     confianza: null,
   };
 }

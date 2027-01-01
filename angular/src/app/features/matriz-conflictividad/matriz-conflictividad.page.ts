@@ -22,6 +22,7 @@ import {
 } from '../../core/sector/sector-filtro';
 import { GlosarioComponent } from '../../shared/ui/glosario.component';
 import { IconoComponent } from '../../shared/ui/icono.component';
+import { ModalPanelComponent } from '../../shared/ui/modal-panel.component';
 import { PaginacionComponent } from '../../shared/ui/paginacion.component';
 import { crearOrdenServidorUrl } from '../../shared/ui/orden-tabla';
 import { ThOrdenDirective } from '../../shared/ui/th-orden.directive';
@@ -77,14 +78,12 @@ const FILTROS_INICIALES: FiltrosMatriz = {
     RouterLink,
     GlosarioComponent,
     IconoComponent,
+    ModalPanelComponent,
     PaginacionComponent,
     ThOrdenDirective,
   ],
   templateUrl: './matriz-conflictividad.page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: {
-    '(document:keydown.escape)': 'cerrarDetalle()',
-  },
   styles: `
     :host {
       display: block;
@@ -430,13 +429,6 @@ const FILTROS_INICIALES: FiltrosMatriz = {
     }
 
     /* ── Detalle (drawer) ─────────────────────────────────────────────── */
-    .detalle-codigo {
-      margin: 0 0 2px;
-      color: var(--muted);
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: 0.02em;
-    }
     .detalle-datos {
       display: grid;
       grid-template-columns: minmax(120px, max-content) 1fr;
@@ -761,11 +753,6 @@ export class MatrizConflictividadPage {
 
   cerrarDetalle(): void {
     if (this.codigoDetalle()) this.codigoDetalle.set(null);
-  }
-
-  /** El clic fuera cierra; arrastrar dentro de la ficha no. */
-  alFondo(evento: MouseEvent): void {
-    if (evento.target === evento.currentTarget) this.cerrarDetalle();
   }
 
   async descargarCsv(): Promise<void> {

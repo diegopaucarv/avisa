@@ -2,11 +2,13 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  ElementRef,
   computed,
   effect,
   inject,
   input,
   signal,
+  viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -408,6 +410,18 @@ export class ActoresPage {
     { initialValue: null },
   );
 
+  /** `?registrar=actor-alta`: alta solicitada desde Inicio/Entrada. */
+  private readonly registrarSolicitado = toSignal(
+    this.ruta.queryParamMap.pipe(map((params) => params.get('registrar'))),
+    { initialValue: null },
+  );
+
+  /** `?titulo=`: texto escrito en la búsqueda global para prellenar el alta. */
+  private readonly tituloSolicitado = toSignal(
+    this.ruta.queryParamMap.pipe(map((params) => params.get('titulo'))),
+    { initialValue: null },
+  );
+
   /** `persona` siempre: la naturaleza ya no se elige ni viaja por la URL. */
   private readonly naturalezaActiva = computed<NaturalezaAlta>(() =>
     this.naturalezaFija().trim() === 'organizacion' ? 'organizacion' : 'persona',
@@ -660,6 +674,20 @@ export class ActoresPage {
       const uid = this.actorAbiertoSolicitado();
       if (uid) this.abrirActorPorUid(uid);
     });
+
+    // `?registrar=actor-alta` (o `actor`) activa el modo «buscar o crear» y
+    // limpia el parámetro para que recargar no lo reactive.
+    effect(() => {
+      const registrar = this.registrarSolicitado();
+      if (registrar !== 'actor-alta' && registrar !== 'actor') return;
+      this.activarBuscarOCrear();
+      void this.router.navigate([], {
+        relativeTo: this.ruta,
+        queryParams: { registrar: null, titulo: null },
+        queryParamsHandling: 'merge',
+        replaceUrl: true,
+      });
+    });
   }
 
   abrir(actor: ActorDirectorio): void {
@@ -746,6 +774,38 @@ export class ActoresPage {
   }
 
   readonly tituloInicial = signal('');
+  /** Modo «buscar o crear»: el buscador queda enfocado y listo para escribir. */
+  readonly modoCrear = signal(false);
+  readonly buscarInput = viewChild<ElementRef<HTMLInputElement>>('buscarActor');
+
+  /** Botón «Nuevo actor»: lleva arriba y enfoca el buscador en modo crear. */
+  activarBuscarOCrear(): void {
+    if (!this.capacidades.puedeEditar()) return;
+    this.modoCrear.set(true);
+    this.tituloInicial.set('');
+    void this.actualizar({ q: '', pagina: 1 });
+    setTimeout(() => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      this.buscarInput()?.nativeElement.focus();
+    }, 0);
+  }
+
+  /** Enter en el buscador: abre la coincidencia exacta o crea con el texto. */
+  alEnterBuscar(evento: Event): void {
+    const texto = (evento.target as HTMLInputElement).value.trim();
+    if (!texto) return;
+    const norm = texto.toLowerCase();
+    const exacto = this.actores().find(
+      (actor) =>
+        (actor.nombre ?? '').toLowerCase() === norm ||
+        (actor.abreviatura ?? '').toLowerCase() === norm,
+    );
+    if (exacto) {
+      this.abrir(exacto);
+      return;
+    }
+    this.abrirAlta('persona', texto);
+  }
 
   /** Abre el alta con la naturaleza elegida (acción del encabezado del shell). */
   abrirAlta(naturaleza: NaturalezaAlta, nombre = ''): void {

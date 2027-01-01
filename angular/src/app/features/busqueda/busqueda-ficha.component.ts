@@ -1,19 +1,7 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  DestroyRef,
-  ElementRef,
-  afterNextRender,
-  computed,
-  inject,
-  input,
-  output,
-  viewChild,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
-import { IconoComponent } from '../../shared/ui/icono.component';
-import { salirModal } from '../../shared/ui/modal-salida';
+import { ModalPanelComponent } from '../../shared/ui/modal-panel.component';
 import type { ResultadoEnlazado } from './busqueda.mapeo';
 
 /**
@@ -34,129 +22,89 @@ import type { ResultadoEnlazado } from './busqueda.mapeo';
  */
 @Component({
   selector: 'app-busqueda-ficha',
-  imports: [RouterLink, IconoComponent],
+  imports: [RouterLink, ModalPanelComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="drawer-scrim" (click)="alFondo($event)" (keydown)="alTecla($event)">
-      <aside
-        #panel
-        class="drawer drawer-ficha"
-        tabindex="-1"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="busqueda-ficha-titulo"
-      >
-        <header class="drawer-head">
-          <div class="panel-cabecera">
-            <p class="panel-codigo">{{ fila().codigo ?? 'Sin código' }}</p>
-            <h2 id="busqueda-ficha-titulo">{{ fila().titulo }}</h2>
-            @if (fila().subtitulo) {
-              <p>{{ fila().subtitulo }}</p>
-            }
-            <div class="panel-badges">
-              <span class="status-badge panel-entidad">{{ fila().etiquetaTipo }}</span>
-              <span class="status-badge" [class.panel-ficha]="fila().abreFicha">
-                {{ fila().abreFicha ? 'Abre ficha propia' : 'Sólo en el listado' }}
-              </span>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            class="icon-button"
-            aria-label="Cerrar la ficha del resultado"
-            (click)="cerrarConSalida()"
-          >
-            <app-icono nombre="cerrar" [tamano]="18" />
-          </button>
-        </header>
-
-        <div class="drawer-body">
-          <section class="detail-section" aria-labelledby="busqueda-ficha-territorio">
-            <h3 id="busqueda-ficha-territorio">Territorio</h3>
-            @if (tieneTerritorio()) {
-              <dl class="panel-datos">
-                <div>
-                  <dt>Región</dt>
-                  <dd>{{ fila().region ?? '—' }}</dd>
-                </div>
-                <div>
-                  <dt>Provincia</dt>
-                  <dd>{{ fila().provincia ?? '—' }}</dd>
-                </div>
-                <div>
-                  <dt>Distrito</dt>
-                  <dd>{{ fila().distrito ?? '—' }}</dd>
-                </div>
-                <div>
-                  <dt>Ubigeo</dt>
-                  <dd class="panel-lote">{{ fila().ubigeo ?? '—' }}</dd>
-                </div>
-              </dl>
-            } @else {
-              <p class="panel-vacio">
-                El registro no tiene territorio asociado en la búsqueda: no declara distrito propio
-                ni pertenece a un caso con distrito principal.
-              </p>
-            }
-          </section>
-
-          <section class="detail-section" aria-labelledby="busqueda-ficha-registro">
-            <h3 id="busqueda-ficha-registro">Registro</h3>
-            <dl class="panel-datos">
-              <div>
-                <dt>Tipo</dt>
-                <dd>{{ fila().etiquetaTipo }}</dd>
-              </div>
-              <div>
-                <dt>Código</dt>
-                <dd>{{ fila().codigo ?? '—' }}</dd>
-              </div>
-            </dl>
-          </section>
-
-          <div class="panel-acciones">
-            <a
-              class="button-primary"
-              [routerLink]="fila().ruta"
-              [queryParams]="fila().parametros"
-              [attr.aria-label]="
-                (fila().abreFicha ? 'Abrir la ficha de ' : 'Ver en el listado de ') +
-                fila().etiquetaTipo.toLowerCase() +
-                ': ' +
-                fila().titulo
-              "
-            >
-              {{ fila().abreFicha ? 'Abrir ficha' : 'Ver en el listado' }}
-            </a>
-          </div>
+    <app-modal-panel
+      variante="drawer"
+      [titulo]="fila().titulo"
+      [subtitulo]="fila().subtitulo || ''"
+      [codigo]="fila().codigo ?? 'Sin código'"
+      etiquetaCerrar="Cerrar la ficha del resultado"
+      (cerrar)="cerrar.emit()"
+    >
+      <ng-container ngProjectAs="[modal-cabecera]">
+        <div class="panel-badges">
+          <span class="status-badge panel-entidad">{{ fila().etiquetaTipo }}</span>
+          <span class="status-badge" [class.panel-ficha]="fila().abreFicha">
+            {{ fila().abreFicha ? 'Abre ficha propia' : 'Sólo en el listado' }}
+          </span>
         </div>
-      </aside>
-    </div>
+      </ng-container>
+
+      <section class="detail-section" aria-labelledby="busqueda-ficha-territorio">
+        <h3 id="busqueda-ficha-territorio">Territorio</h3>
+        @if (tieneTerritorio()) {
+          <dl class="panel-datos">
+            <div>
+              <dt>Región</dt>
+              <dd>{{ fila().region ?? '—' }}</dd>
+            </div>
+            <div>
+              <dt>Provincia</dt>
+              <dd>{{ fila().provincia ?? '—' }}</dd>
+            </div>
+            <div>
+              <dt>Distrito</dt>
+              <dd>{{ fila().distrito ?? '—' }}</dd>
+            </div>
+            <div>
+              <dt>Ubigeo</dt>
+              <dd class="panel-lote">{{ fila().ubigeo ?? '—' }}</dd>
+            </div>
+          </dl>
+        } @else {
+          <p class="panel-vacio">
+            El registro no tiene territorio asociado en la búsqueda: no declara distrito propio
+            ni pertenece a un caso con distrito principal.
+          </p>
+        }
+      </section>
+
+      <section class="detail-section" aria-labelledby="busqueda-ficha-registro">
+        <h3 id="busqueda-ficha-registro">Registro</h3>
+        <dl class="panel-datos">
+          <div>
+            <dt>Tipo</dt>
+            <dd>{{ fila().etiquetaTipo }}</dd>
+          </div>
+          <div>
+            <dt>Código</dt>
+            <dd>{{ fila().codigo ?? '—' }}</dd>
+          </div>
+        </dl>
+      </section>
+
+      <div class="panel-acciones">
+        <a
+          class="button-primary"
+          [routerLink]="fila().ruta"
+          [queryParams]="fila().parametros"
+          [attr.aria-label]="
+            (fila().abreFicha ? 'Abrir la ficha de ' : 'Ver en el listado de ') +
+            fila().etiquetaTipo.toLowerCase() +
+            ': ' +
+            fila().titulo
+          "
+        >
+          {{ fila().abreFicha ? 'Abrir ficha' : 'Ver en el listado' }}
+        </a>
+      </div>
+    </app-modal-panel>
   `,
   styles: `
     :host {
       display: contents;
-    }
-
-    .drawer-ficha {
-      width: min(520px, 100%);
-    }
-
-    .panel-cabecera {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-      min-width: 0;
-    }
-
-    .panel-codigo {
-      margin: 0;
-      color: #8a98a5;
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.7px;
-      text-transform: uppercase;
     }
 
     .panel-badges {
@@ -177,17 +125,17 @@ import type { ResultadoEnlazado } from './busqueda.mapeo';
       color: #3f6b52;
     }
 
-    .drawer-body .detail-section {
+    .detail-section {
       padding: 14px 0;
       border-top: 1px solid #eef2f6;
     }
 
-    .drawer-body .detail-section:first-of-type {
+    .detail-section:first-of-type {
       padding-top: 0;
       border-top: 0;
     }
 
-    .drawer-body .detail-section h3 {
+    .detail-section h3 {
       text-transform: uppercase;
     }
 
@@ -249,79 +197,11 @@ import type { ResultadoEnlazado } from './busqueda.mapeo';
   `,
 })
 export class BusquedaFichaComponent {
-  private readonly destruccion = inject(DestroyRef);
-
   readonly fila = input.required<ResultadoEnlazado>();
   readonly cerrar = output<void>();
-
-  /** Cierra con la animación de salida y luego avisa al contenedor. */
-  cerrarConSalida(): void {
-    salirModal(this.panel()?.nativeElement, () => this.cerrar.emit());
-  }
 
   readonly tieneTerritorio = computed(() => {
     const fila = this.fila();
     return Boolean(fila.region || fila.provincia || fila.distrito || fila.ubigeo);
   });
-
-  private readonly panel = viewChild<ElementRef<HTMLElement>>('panel');
-
-  /** Elemento que tenía el foco al abrir, para devolvérselo al cerrar. */
-  private readonly focoPrevio =
-    typeof document === 'undefined' ? null : (document.activeElement as HTMLElement | null);
-
-  constructor() {
-    afterNextRender(() => this.panel()?.nativeElement.focus({ preventScroll: true }));
-
-    if (typeof document !== 'undefined') {
-      // Escape cierra el panel aunque el foco se haya ido a un bloque de texto.
-      const alEscape = (evento: KeyboardEvent): void => {
-        if (evento.key !== 'Escape') return;
-        evento.preventDefault();
-        this.cerrarConSalida();
-      };
-      document.addEventListener('keydown', alEscape);
-      this.destruccion.onDestroy(() => {
-        document.removeEventListener('keydown', alEscape);
-        this.focoPrevio?.focus?.();
-      });
-    }
-  }
-
-  alFondo(evento: MouseEvent): void {
-    if (evento.target === evento.currentTarget) this.cerrarConSalida();
-  }
-
-  alTecla(evento: KeyboardEvent): void {
-    if (evento.key === 'Tab') this.atraparFoco(evento);
-  }
-
-  /** El panel es modal: Tab y Shift+Tab ciclan dentro de él. */
-  private atraparFoco(evento: KeyboardEvent): void {
-    const panel = this.panel()?.nativeElement;
-    if (!panel) return;
-
-    const enfocables = Array.from(
-      panel.querySelectorAll<HTMLElement>(
-        'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])',
-      ),
-    );
-
-    const primero = enfocables[0];
-    const ultimo = enfocables[enfocables.length - 1];
-    if (!primero || !ultimo) return;
-
-    const activo = document.activeElement;
-
-    if (!evento.shiftKey && activo === ultimo) {
-      evento.preventDefault();
-      primero.focus();
-      return;
-    }
-
-    if (evento.shiftKey && (activo === primero || !panel.contains(activo))) {
-      evento.preventDefault();
-      ultimo.focus();
-    }
-  }
 }

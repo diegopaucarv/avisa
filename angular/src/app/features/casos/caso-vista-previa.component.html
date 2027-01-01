@@ -1,34 +1,10 @@
-<div class="drawer-scrim" (click)="alFondo($event)" (keydown)="alTecla($event)">
-  <aside
-    #panel
-    class="drawer"
-    tabindex="-1"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="vista-previa-titulo"
-  >
-    <header class="drawer-head">
-      <div>
-        <div class="previa-cabecera">
-          <p class="previa-codigo">{{ emoji.caso }} {{ caso().codigo }}</p>
-          <span class="previa-actualizacion"
-            >{{ emoji.reloj }} Última actualización: {{ fechaTexto(caso().actualizado) }}</span
-          >
-        </div>
-        <h2 id="vista-previa-titulo">{{ caso().titulo }}</h2>
-      </div>
-
-      <button
-        type="button"
-        class="icon-button"
-        aria-label="Cerrar la vista previa del caso"
-        (click)="cerrarConSalida()"
-      >
-        <app-icono nombre="cerrar" [tamano]="18" />
-      </button>
-    </header>
-
-    <div class="drawer-body">
+<app-modal-panel
+  [codigo]="emoji.caso + ' ' + caso().codigo"
+  [titulo]="caso().titulo"
+  [subtitulo]="emoji.reloj + ' Última actualización: ' + fechaTexto(caso().actualizado)"
+  etiquetaCerrar="Cerrar la vista previa del caso"
+  (cerrar)="cerrar.emit()"
+>
       <div class="previa-badges">
         <div class="previa-badges-linea">
           <span class="status-badge">{{ emoji.mapa }} Región: {{ caso().region || 'Sin región' }}</span>
@@ -142,12 +118,7 @@
           }
         </li>
       </ul>
-    </div>
-
-    <footer class="drawer-foot">
-      <a class="button-primary" [routerLink]="['/casos', caso().codigo]">
-        Abrir expediente completo
-      </a>
-    </footer>
-  </aside>
-</div>
+  <a modal-pie class="button-primary" [routerLink]="['/casos', caso().codigo]">
+    Abrir expediente completo
+  </a>
+</app-modal-panel>

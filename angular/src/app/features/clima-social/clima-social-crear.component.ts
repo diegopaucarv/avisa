@@ -1,6 +1,8 @@
+import { HttpClient } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   computed,
   effect,
   inject,
@@ -8,19 +10,37 @@ import {
   output,
   signal,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Router } from '@angular/router';
 
+import { urlApi } from '../../core/config/entorno';
+import { paramsDePagina, urlConParametros } from '../../core/http/coleccion';
 import { aErrorApi } from '../../core/http/errores';
 import {
   territoriosDeColumnas,
   type AmbitoGeografico,
 } from '../../core/territorio/ambito';
 import { AmbitoGeograficoComponent } from '../../shared/ui/ambito-geografico.component';
-import { EMOJI_SECCION } from '../../shared/ui/entidad-emojis';
+import {
+  BuscadorEntidadComponent,
+  type OpcionEntidadVinculo,
+} from '../../shared/ui/buscador-entidad.component';
+import { rutaCrearEntidad } from '../../shared/ui/entidad-emojis';
+import { ModalPanelComponent } from '../../shared/ui/modal-panel.component';
+import {
+  SeccionVinculosComponent,
+  type ItemVinculoSeccion,
+} from '../../shared/ui/seccion-vinculos.component';
+import type {
+  TipoEntidadVinculo,
+  VinculoEntidad,
+} from '../../shared/ui/vinculo-entidad.component';
 import { copiarAlPortapapeles } from '../alertas/portapapeles';
 import {
   ACEPTADOS_DOCUMENTO,
   MAX_DOCUMENTO_BYTES,
 } from '../documentos/documento-archivo.service';
+import { aOpcionesCaso, aOpcionesCompromiso } from '../documentos/documento.mapeo';
 import { PLANTILLA_CLIMA_SOCIAL } from './clima-social-plantilla';
 import {
   ClimaSocialCrearService,
@@ -58,52 +78,95 @@ function etiquetaTipo(valor: TipoReporteClima): string {
  */
 @Component({
   selector: 'app-clima-social-crear',
-  imports: [AmbitoGeograficoComponent],
+  imports: [
+    AmbitoGeograficoComponent,
+    ModalPanelComponent,
+    SeccionVinculosComponent,
+    BuscadorEntidadComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="modal-scrim" (click)="alFondo($event)">
-      <section
-        class="modal clima-crear-modal"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="clima-crear-titulo"
-      >
-        <header class="drawer-head">
-          <div>
-            <p class="micro-label">
-              Clima social · {{ esEdicion() ? 'Edición' : 'Reporte final' }}
-            </p>
-            <h2 id="clima-crear-titulo">
-              {{ esEdicion() ? 'Editar reporte de clima social' : 'Nuevo reporte de clima social' }}
-            </h2>
-            <p>
-              @if (esEdicion()) {
-                Actualice los metadatos y el contenido del reporte. Puede reemplazar el archivo final
-                o reenviar el aviso por correo.
-              } @else {
-                Formalice el reporte redactado en campo. Se registra como documento y puede subir el
-                archivo final.
-              }
-            </p>
-          </div>
-          <button
-            type="button"
-            class="icon-button"
-            aria-label="Cerrar"
-            [disabled]="enviando()"
-            (click)="cerrar()"
-          >
-            ${EMOJI_SECCION.cerrar}
-          </button>
-        </header>
-
-        <div class="drawer-body">
+    <app-modal-panel
+      #panel
+      class="clima-crear-modal"
+      variante="centrado"
+      [codigo]="'Clima social · ' + (esEdicion() ? 'Edición' : 'Reporte final')"
+      [titulo]="esEdicion() ? 'Editar reporte de clima social' : 'Nuevo reporte de clima social'"
+      [subtitulo]="esEdicion()
+        ? 'Actualice los metadatos y el contenido del reporte. Puede reemplazar el archivo final o reenviar el aviso por correo.'
+        : 'Formalice el reporte redactado en campo. Se registra como documento y puede subir el archivo final.'"
+      etiquetaCerrar="Cerrar"
+      [bloqueado]="enviando()"
+      (cerrar)="cerrado.emit()"
+    >
           @if (error(); as mensaje) {
             <p class="form-error" role="alert">{{ mensaje }}</p>
           }
           @if (aviso(); as mensaje) {
             <p class="form-hint" role="status">{{ mensaje }}</p>
           }
+
+          <section class="clima-crear-vinculos" aria-label="Vínculos del reporte de clima social">
+            <app-seccion-vinculos
+              titulo="Vínculos"
+              [vinculos]="vinculos()"
+              [editable]="!documentoCreado()"
+              (vincular)="alVincular($event)"
+              (quitar)="alQuitarVinculo($event)"
+              (abrir)="alAbrirVinculo($event)"
+            />
+
+            @if (buscadorVinculo(); as tipoBuscador) {
+              <div class="clima-crear-buscador">
+                <app-buscador-entidad
+                  [tipo]="tipoBuscador"
+                  [etiqueta]="tipoBuscador === 'caso' ? 'Buscar caso' : 'Buscar compromiso'"
+                  [placeholder]="
+                    tipoBuscador === 'caso'
+                      ? 'Buscar caso por código o título…'
+                      : 'Buscar compromiso por código o acción…'
+                  "
+                  [resultados]="resultadosVinculo()"
+                  [cargando]="buscandoVinculo()"
+                  [error]="errorVinculo()"
+                  (buscar)="alBuscarVinculo($event)"
+                  (elegir)="elegirVinculo($event)"
+                  (cerrar)="cerrarBuscadorVinculo()"
+                  (crear)="crearEntidad($event)"
+                />
+              </div>
+            }
+
+            @if (casoVinculado() || compromisoVinculado()) {
+              <div class="cadena-pertenencia">
+                <span class="cadena-etiqueta">Cadena de pertenencia</span>
+                <ol>
+                  <li>
+                    <span>Clima</span>
+                    <strong>{{ titulo() || (esEdicion() ? 'Reporte' : 'Nuevo reporte') }}</strong>
+                  </li>
+                  @if (casoVinculado(); as caso) {
+                    <li>
+                      <span>Caso</span>
+                      <strong>{{ caso.codigo || caso.id }}</strong>
+                      @if (caso.titulo) {
+                        <em>{{ caso.titulo }}</em>
+                      }
+                    </li>
+                  }
+                  @if (compromisoVinculado(); as compromiso) {
+                    <li>
+                      <span>Compromiso</span>
+                      <strong>{{ compromiso.codigo || compromiso.titulo || compromiso.id }}</strong>
+                      @if (compromiso.codigo && compromiso.titulo) {
+                        <em>{{ compromiso.titulo }}</em>
+                      }
+                    </li>
+                  }
+                </ol>
+              </div>
+            }
+          </section>
 
           <form class="form-grid" (submit)="alEnviar($event)">
             <div class="form-field">
@@ -316,18 +379,17 @@ function etiquetaTipo(valor: TipoReporteClima): string {
               }
             </div>
           </form>
-        </div>
-
-        <footer class="drawer-foot">
           <button
+            modal-pie
             type="button"
             class="button-secondary"
             [disabled]="enviando()"
-            (click)="cerrar()"
+            (click)="panel.cerrarConSalida()"
           >
             {{ documentoCreado() ? 'Cerrar' : 'Cancelar' }}
           </button>
           <button
+            modal-pie
             type="button"
             class="button-primary"
             [disabled]="enviando() || documentoCreado() !== null"
@@ -345,16 +407,81 @@ function etiquetaTipo(valor: TipoReporteClima): string {
                     : 'Crear reporte'
             }}
           </button>
-        </footer>
-      </section>
-    </div>
+    </app-modal-panel>
   `,
   styles: `
     :host {
       display: contents;
     }
-    .clima-crear-modal {
-      width: min(720px, 94vw);
+    .clima-crear-vinculos {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .clima-crear-buscador {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--paper);
+    }
+    .cadena-pertenencia {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 10px;
+      padding: 8px 12px;
+      border: 1px dashed var(--line);
+      border-radius: 10px;
+      background: var(--canvas);
+      font-size: 12px;
+    }
+    .cadena-etiqueta {
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .cadena-pertenencia ol {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .cadena-pertenencia li {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 5px;
+      padding: 3px 8px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--paper);
+    }
+    .cadena-pertenencia li span {
+      color: var(--muted);
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .cadena-pertenencia li strong {
+      color: var(--ink);
+      font-size: 12px;
+    }
+    .cadena-pertenencia li em {
+      color: var(--muted);
+      font-size: 11px;
+      font-style: normal;
+      max-width: 220px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
     .clima-crear-ancho {
       grid-column: 1 / -1;
@@ -404,6 +531,9 @@ function etiquetaTipo(valor: TipoReporteClima): string {
 })
 export class ClimaSocialCrearComponent {
   private readonly servicio = inject(ClimaSocialCrearService);
+  private readonly http = inject(HttpClient);
+  private readonly router = inject(Router);
+  private readonly destruccion = inject(DestroyRef);
 
   readonly regiones = input<readonly string[]>([]);
   /** Documento a editar; `null` = alta de un reporte nuevo. */
@@ -439,6 +569,21 @@ export class ClimaSocialCrearComponent {
   readonly error = signal<string | null>(null);
   readonly aviso = signal<string | null>(null);
 
+  /** Vínculos del reporte: caso y compromiso (chips + buscador). */
+  readonly casoVinculado = signal<VinculoEntidad | null>(null);
+  readonly compromisoVinculado = signal<VinculoEntidad | null>(null);
+  readonly vinculos = computed<readonly ItemVinculoSeccion[]>(() => [
+    { tipo: 'caso', vinculo: this.casoVinculado() },
+    { tipo: 'compromiso', vinculo: this.compromisoVinculado() },
+  ]);
+
+  readonly buscadorVinculo = signal<TipoEntidadVinculo | null>(null);
+  readonly resultadosVinculo = signal<readonly OpcionEntidadVinculo[]>([]);
+  readonly buscandoVinculo = signal(false);
+  readonly errorVinculo = signal<string | null>(null);
+  private timerVinculo: ReturnType<typeof setTimeout> | null = null;
+  private turnoVinculo = 0;
+
   readonly tipoEtiqueta = computed(() => etiquetaTipo(this.tipo()));
   readonly esEdicion = computed(() => this.documento() !== null);
   readonly territoriosIniciales = computed(() =>
@@ -446,6 +591,10 @@ export class ClimaSocialCrearComponent {
   );
 
   constructor() {
+    this.destruccion.onDestroy(() => {
+      if (this.timerVinculo) clearTimeout(this.timerVinculo);
+    });
+
     effect(() => {
       const documento = this.documento();
       if (!documento) return;
@@ -467,6 +616,21 @@ export class ClimaSocialCrearComponent {
         nivel === 'bajo' || nivel === 'medio' || nivel === 'alto' ? nivel : '',
       );
       this.contenido.set(typeof contenido['c14'] === 'string' ? contenido['c14'] : '');
+      this.casoVinculado.set(
+        documento.casoCode
+          ? {
+              tipo: 'caso',
+              id: documento.casoCode,
+              codigo: documento.casoCode,
+              titulo: documento.casoTitulo,
+            }
+          : null,
+      );
+      this.compromisoVinculado.set(
+        documento.compromisoId
+          ? { tipo: 'compromiso', id: documento.compromisoId, codigo: null, titulo: null }
+          : null,
+      );
     });
 
     // Prellenado del alta desde una propuesta ETL.
@@ -600,6 +764,8 @@ export class ClimaSocialCrearComponent {
         nivelRiesgo: this.nivelRiesgo() || null,
         resumen: this.resumen().trim() || null,
         contenido: this.contenido().trim() || null,
+        casoCode: this.casoVinculado()?.codigo ?? this.casoVinculado()?.id ?? null,
+        compromisoId: this.compromisoVinculado()?.id ?? null,
       };
 
       const documento = this.esEdicion()
@@ -666,13 +832,114 @@ export class ClimaSocialCrearComponent {
     }
   }
 
-  cerrar(): void {
-    if (this.enviando()) return;
-    this.cerrado.emit();
+  /* ------------------------------ Vínculos ------------------------------ */
+
+  alVincular(tipo: TipoEntidadVinculo): void {
+    if (tipo !== 'caso' && tipo !== 'compromiso') return;
+    this.buscadorVinculo.set(tipo);
+    this.resultadosVinculo.set([]);
+    this.errorVinculo.set(null);
+    this.buscarVinculoTexto('');
   }
 
-  alFondo(evento: Event): void {
-    if (evento.target === evento.currentTarget) this.cerrar();
+  alBuscarVinculo(termino: string): void {
+    if (this.timerVinculo) clearTimeout(this.timerVinculo);
+    this.timerVinculo = setTimeout(() => {
+      this.timerVinculo = null;
+      this.buscarVinculoTexto(termino);
+    }, 300);
+  }
+
+  private buscarVinculoTexto(termino: string): void {
+    const tipo = this.buscadorVinculo();
+    if (!tipo) return;
+    const turno = ++this.turnoVinculo;
+    this.buscandoVinculo.set(true);
+    this.errorVinculo.set(null);
+    const ruta = tipo === 'caso' ? '/v1/cases' : '/v1/commitments';
+    const url = urlConParametros(urlApi(ruta), {
+      ...paramsDePagina({ pagina: 1, tamano: 8 }),
+      q: termino.trim() || undefined,
+    });
+    this.http
+      .get<unknown>(url)
+      .pipe(takeUntilDestroyed(this.destruccion))
+      .subscribe({
+        next: (bruto) => {
+          if (turno !== this.turnoVinculo) return;
+          this.buscandoVinculo.set(false);
+          this.resultadosVinculo.set(
+            tipo === 'caso' ? aOpcionesCaso(bruto) : aOpcionesCompromiso(bruto),
+          );
+        },
+        error: (fallo: unknown) => {
+          if (turno !== this.turnoVinculo) return;
+          this.buscandoVinculo.set(false);
+          this.resultadosVinculo.set([]);
+          this.errorVinculo.set(
+            aErrorApi(
+              fallo,
+              tipo === 'caso'
+                ? 'No se pudieron buscar casos.'
+                : 'No se pudieron buscar compromisos.',
+            ).message,
+          );
+        },
+      });
+  }
+
+  elegirVinculo(opcion: OpcionEntidadVinculo): void {
+    const tipo = this.buscadorVinculo();
+    if (!tipo) return;
+    if (tipo === 'caso') {
+      const codigo = opcion.codigo ?? opcion.id;
+      this.casoVinculado.set({
+        tipo: 'caso',
+        id: opcion.id,
+        codigo,
+        titulo: opcion.titulo ?? null,
+      });
+    } else if (tipo === 'compromiso') {
+      this.compromisoVinculado.set({
+        tipo: 'compromiso',
+        id: opcion.id,
+        codigo: opcion.codigo ?? null,
+        titulo: opcion.titulo ?? null,
+      });
+    }
+    this.cerrarBuscadorVinculo();
+  }
+
+  alQuitarVinculo(item: ItemVinculoSeccion): void {
+    if (item.tipo === 'caso') this.casoVinculado.set(null);
+    else if (item.tipo === 'compromiso') this.compromisoVinculado.set(null);
+  }
+
+  alAbrirVinculo(item: ItemVinculoSeccion): void {
+    if (item.tipo === 'caso') {
+      const codigo = item.vinculo?.codigo ?? item.vinculo?.id;
+      if (codigo) void this.router.navigate(['/casos', codigo]);
+    } else if (item.tipo === 'compromiso') {
+      const id = item.vinculo?.id;
+      if (id) {
+        void this.router.navigate(['/entrada/compromisos'], { queryParams: { abrir: id } });
+      }
+    }
+  }
+
+  cerrarBuscadorVinculo(): void {
+    if (this.timerVinculo) {
+      clearTimeout(this.timerVinculo);
+      this.timerVinculo = null;
+    }
+    this.buscadorVinculo.set(null);
+    this.resultadosVinculo.set([]);
+    this.errorVinculo.set(null);
+  }
+
+  crearEntidad(tipo: TipoEntidadVinculo): void {
+    this.cerrarBuscadorVinculo();
+    void this.router.navigateByUrl(rutaCrearEntidad(tipo));
   }
 
   tamanoArchivo(bytes: number): string {

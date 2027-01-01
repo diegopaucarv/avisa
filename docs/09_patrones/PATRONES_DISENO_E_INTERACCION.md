@@ -77,7 +77,7 @@
 - `app-tarjeta-acceso` (tarjeta grande de acceso) y `app-inicio` / `app-modo`.
 - Query params: `?registrar=`, `?abrir=`, `?q=`, `?tipo=`, `?modo=`, `?crear=1`, `?alta=`, `?tab=` (pestaña de Administración).
 - `data.titulo` consumido por el shell; `adminGuard` para administración.
-- **Procesar documentos**: `/entrada/procesar` (aterrizaje de 10 tarjetas) y `/entrada/procesar/:punto` (vista por punto). La configuración vive en `/administracion/etl` (Configuración ETL). Ver `docs/08_requisitos_avanzado/13_etl_division.md`.
+- **Procesar documentos (retirado)**: `/entrada/procesar` y `/entrada/procesar/:punto` se conservan sólo como redirects de compatibilidad hacia `/entrada`; la UI ya no los enlaza. La configuración vive en `/administracion/etl` (Configuración ETL) y la extracción en `/entrada/extractores`. Ver `docs/09_patrones/AUDITORIA_LEGACY_ENTRADA.md`.
 
 ### 2.12 Secciones acumulables
 - Las secciones de un modal se muestran solo si hay datos o si son editables (ahorro de espacio).

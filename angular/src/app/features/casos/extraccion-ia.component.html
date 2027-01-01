@@ -1,21 +1,11 @@
-<div class="drawer-scrim" (click)="cerrarPanel()">
-  <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="extraccion-ia-titulo">
-    <header class="drawer-head">
-      <div>
-        <p class="evento-panel-codigo">{{ codigoCaso() }}</p>
-        <h2 id="extraccion-ia-titulo">Procesar documento con IA</h2>
-      </div>
-      <button
-        type="button"
-        class="icon-button"
-        aria-label="Cerrar el procesador de documento con IA"
-        (click)="cerrarPanel()"
-      >
-        <app-icono nombre="cerrar" [tamano]="18" />
-      </button>
-    </header>
-
-    <div class="drawer-body">
+<app-modal-panel
+  #panel
+  [codigo]="codigoCaso()"
+  titulo="Procesar documento con IA"
+  etiquetaCerrar="Cerrar el procesador de documento con IA"
+  [bloqueado]="aplicandoSecciones() || aplicando()"
+  (cerrar)="cerrarPanel()"
+>
       @if (puedeDeterminista()) {
         <div class="extraccion-tabs" role="tablist" aria-label="Modo de extracción">
           <button
@@ -35,6 +25,9 @@
             (click)="cambiarVista('determinista')"
           >
             Extracción determinista
+          </button>
+        <button type="button" class="button-secondary" (click)="panel.cerrarConSalida()">
+            Cancelar
           </button>
         </div>
       }
@@ -121,7 +114,9 @@
           >
             {{ procesandoIa() ? 'Procesando documento…' : 'Procesar documento con IA' }}
           </button>
-          <button type="button" class="button-secondary" (click)="cerrarPanel()">Cancelar</button>
+          <button type="button" class="button-secondary" (click)="panel.cerrarConSalida()">
+            Cancelar
+          </button>
         </div>
 
         @if (procesandoIa()) {
@@ -487,7 +482,9 @@
             >
               {{ cargando() ? 'Extrayendo propuestas…' : 'Extraer propuestas' }}
             </button>
-            <button type="button" class="button-secondary" (click)="cerrarPanel()">Cancelar</button>
+            <button type="button" class="button-secondary" (click)="panel.cerrarConSalida()">
+              Cancelar
+            </button>
           </div>
           @if (cargando()) {
             <p class="form-hint" role="status">Analizando el texto de los documentos seleccionados…</p>
@@ -604,10 +601,10 @@
 
           <div class="extraccion-acciones">
             <button type="button" class="button-secondary" (click)="volver()">Volver</button>
-            <button type="button" class="button-secondary" (click)="cerrarPanel()">Cancelar</button>
+            <button type="button" class="button-secondary" (click)="panel.cerrarConSalida()">
+              Cancelar
+            </button>
           </div>
         }
       }
-    </div>
-  </aside>
-</div>
+</app-modal-panel>

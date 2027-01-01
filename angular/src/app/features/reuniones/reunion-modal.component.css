@@ -2,18 +2,8 @@
   display: contents;
 }
 
-.reunion-drawer {
-  width: min(680px, 100%);
-}
-
-.reunion-cuerpo {
-  gap: 18px;
-}
-
-.reunion-drawer .drawer-head p {
-  margin: 3px 0 0;
-  color: var(--muted);
-  font-size: 13px;
+app-modal-panel {
+  --modal-panel-cuerpo-gap: 18px;
 }
 
 .reunion-bloque {
@@ -563,14 +553,6 @@
   font-size: 12px;
 }
 
-.reunion-pie {
-  display: flex;
-  justify-content: flex-end;
-  gap: 8px;
-  padding: 13px 22px;
-  border-top: 1px solid #eef2f6;
-  background: var(--paper);
-}
 
 @media (max-width: 720px) {
   .reunion-form-grid {

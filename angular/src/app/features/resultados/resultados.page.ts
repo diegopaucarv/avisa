@@ -2,12 +2,16 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  ElementRef,
   computed,
+  effect,
   inject,
   signal,
+  viewChild,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { map, of } from 'rxjs';
 
 import { urlApi } from '../../core/config/entorno';
 import {
@@ -51,7 +55,12 @@ import {
 } from './producto.mapeo';
 import { ResultadosService } from './resultados.service';
 
-type Pestana = 'ayuda_memoria' | 'relatoria' | 'reporte_actividad' | 'acta';
+type Pestana =
+  | 'ayuda_memoria'
+  | 'relatoria'
+  | 'reporte_actividad'
+  | 'acta'
+  | 'reporte_rapido';
 
 const PESTANAS: readonly {
   codigo: Pestana;
@@ -83,6 +92,13 @@ const PESTANAS: readonly {
     uso: 'Reuniones de diálogo',
     descripcion:
       'Actas de acuerdo de las reuniones de diálogo, incluidas las que elaboran otras oficinas.',
+  },
+  {
+    codigo: 'reporte_rapido',
+    etiqueta: 'Reportes rápidos',
+    uso: 'Intervención territorial',
+    descripcion:
+      'Reporte rápido de una intervención territorial con lugar, desarrollo, acuerdos y seguimiento.',
   },
 ];
 
@@ -117,26 +133,24 @@ const PESTANAS: readonly {
             <button
               type="button"
               class="button-primary"
-              (click)="abrirAltaProducto()"
+              (click)="activarBuscarOCrear()"
             >
               <app-icono nombre="documentos" [tamano]="14" />
               Nuevo producto
             </button>
-            <button
-              type="button"
-              class="button-secondary"
-              disabled
-              title="Próximamente"
-              aria-disabled="true"
-            >
-              <app-icono nombre="documentos" [tamano]="14" />
-              Transcribir audio (IA)
-            </button>
           }
           <a
             class="button-secondary"
+            routerLink="/productos/reporte-rapido"
+            title="Pegar y revisar un reporte rápido de WhatsApp"
+          >
+            <app-icono nombre="documentos" [tamano]="14" />
+            Reporte rápido
+          </a>
+          <a
+            class="button-secondary"
             routerLink="/productos/redaccion"
-            title="Generar un borrador con IA a partir de una transcripción"
+            title="Generar un borrador con IA a partir de una transcripción o audio"
           >
             <app-icono nombre="documentos" [tamano]="14" />
             Redactar con IA
@@ -152,12 +166,12 @@ const PESTANAS: readonly {
           </button>
           <a
             class="button-secondary"
-            routerLink="/directorio/actores"
+            routerLink="/repositorios/directorio/actores"
             title="Abre el directorio para preparar la lista de asistencia"
           >
             Cargar lista de asistencia
           </a>
-          <a class="button-secondary" routerLink="/documentos">Ver todos los documentos</a>
+          <a class="button-secondary" routerLink="/repositorios/documentos">Ver todos los documentos</a>
         </div>
       </header>
 
@@ -184,28 +198,44 @@ const PESTANAS: readonly {
                 <span class="salida-uso-etiqueta">{{ pestana.etiqueta }}</span>
                 <small>{{ pestana.descripcion }}</small>
               </button>
-              <a
-                class="salida-uso-ia"
-                routerLink="/productos/redaccion"
-                [queryParams]="{ tipo: pestana.codigo }"
-                title="Redactar un borrador con IA"
-              >
-                Redactar con IA
-              </a>
+              @if (pestana.codigo === 'reporte_rapido') {
+                <a
+                  class="salida-uso-ia"
+                  routerLink="/productos/reporte-rapido"
+                  title="Pegar y revisar un reporte rápido"
+                >
+                  Nuevo reporte rápido
+                </a>
+              } @else {
+                <a
+                  class="salida-uso-ia"
+                  routerLink="/productos/redaccion"
+                  [queryParams]="{ tipo: pestana.codigo }"
+                  title="Redactar un borrador con IA"
+                >
+                  Redactar con IA
+                </a>
+              }
             </article>
           }
         </div>
       </section>
 
       <div class="filter-bar filter-bar-wrap">
-        <label class="search-field">
+        <label class="search-field" [class.search-field--crear]="modoCrear()">
           <app-icono nombre="buscar" [tamano]="14" />
           <input
+            #buscarProducto
             type="search"
-            placeholder="Buscar por código, título o resumen"
+            [placeholder]="
+              modoCrear()
+                ? 'Escriba para buscar un producto o pulse Enter para crear uno nuevo…'
+                : 'Buscar por código, título o resumen'
+            "
             aria-label="Buscar resultados"
             [value]="q()"
             (input)="buscar($event)"
+            (keydown.enter)="alEnterBuscar($event)"
           />
         </label>
 
@@ -224,6 +254,12 @@ const PESTANAS: readonly {
           }
         </button>
       </div>
+
+      @if (modoCrear()) {
+        <p class="form-hint modo-crear-hint" role="status">
+          Escriba para buscar un producto existente o pulse Enter para crear uno nuevo con ese título.
+        </p>
+      }
 
       @if (avanzadaAbierta()) {
         <div
@@ -612,7 +648,7 @@ const PESTANAS: readonly {
     }
 
     .flujo-mini-punto.completado {
-      background: #5b9874;
+      background: var(--green);
     }
 
     .flujo-mini-punto.actual {
@@ -831,12 +867,27 @@ export class ResultadosPage {
 
   readonly filasVisibles = computed(() => this.documentos());
 
+  private readonly registroSolicitado = toSignal(
+    this.ruta?.queryParamMap.pipe(map((params) => params.get('registrar'))) ?? of(null),
+    { initialValue: null },
+  );
+
   constructor() {
     if (this.ruta) {
       this.ruta.queryParamMap
         .pipe(takeUntilDestroyed(this.destruccion))
         .subscribe((params) => this.ordenUrl.set(params.get('sort') ?? ''));
     }
+    effect(() => {
+      if (this.registroSolicitado() !== 'producto') return;
+      this.activarBuscarOCrear();
+      void this.router?.navigate([], {
+        relativeTo: this.ruta ?? undefined,
+        queryParams: { registrar: null, titulo: null },
+        queryParamsHandling: 'merge',
+        replaceUrl: true,
+      });
+    });
     this.destruccion.onDestroy(() => this.senalRecienCreado.limpiar());
   }
 
@@ -985,9 +1036,46 @@ export class ResultadosPage {
   readonly productoEdicion = signal<Documento | null>(null);
   readonly tipoInicialProducto = signal<string>('acta');
   readonly tituloInicial = signal('');
+  /** Modo «buscar o crear»: el buscador queda enfocado y listo para escribir. */
+  readonly modoCrear = signal(false);
+  readonly buscarInput = viewChild<ElementRef<HTMLInputElement>>('buscarProducto');
+
+  /** Botón «Nuevo producto»: lleva arriba y enfoca el buscador en modo crear. */
+  activarBuscarOCrear(): void {
+    if (!this.puedeEditar()) return;
+    this.modoCrear.set(true);
+    this.tituloInicial.set('');
+    this.q.set('');
+    this.pagina.set(1);
+    setTimeout(() => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      this.buscarInput()?.nativeElement.focus();
+    }, 0);
+  }
+
+  /** Enter en el buscador: abre la coincidencia exacta o crea con el texto. */
+  alEnterBuscar(evento: Event): void {
+    const texto = (evento.target as HTMLInputElement).value.trim();
+    if (!texto) return;
+    const norm = texto.toLowerCase();
+    const exacto = this.documentos().find(
+      (documento) =>
+        (documento.codigo ?? '').toLowerCase() === norm ||
+        (documento.titulo ?? '').toLowerCase() === norm,
+    );
+    if (exacto) {
+      this.abrirProducto(exacto);
+      return;
+    }
+    this.abrirAltaProducto(texto);
+  }
 
   abrirAltaProducto(titulo = ''): void {
     if (!this.puedeEditar()) return;
+    if (this.activa() === 'reporte_rapido') {
+      void this.router?.navigate(['/productos/reporte-rapido']);
+      return;
+    }
     this.productoEdicion.set(null);
     this.tipoInicialProducto.set(this.activa());
     this.tituloInicial.set(titulo.trim());

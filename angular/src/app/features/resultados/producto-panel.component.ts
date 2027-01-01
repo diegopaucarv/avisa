@@ -1,21 +1,17 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  DestroyRef,
-  ElementRef,
-  afterNextRender,
   computed,
   inject,
   input,
   output,
   signal,
-  viewChild,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { CapacidadesService } from '../../core/permisos/capacidades.service';
 import { IconoComponent } from '../../shared/ui/icono.component';
-import { esDialogoSuperior, salirModal } from '../../shared/ui/modal-salida';
+import { ModalPanelComponent } from '../../shared/ui/modal-panel.component';
 import {
   formatearFecha as formatearFechaDocumento,
   type Documento,
@@ -45,37 +41,12 @@ import {
  */
 @Component({
   selector: 'app-producto-panel',
-  imports: [IconoComponent, RouterLink],
+  imports: [IconoComponent, RouterLink, ModalPanelComponent],
   templateUrl: './producto-panel.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: `
     :host {
       display: contents;
-    }
-
-    .producto-drawer {
-      width: min(560px, 100%);
-    }
-
-    .producto-cabecera {
-      min-width: 0;
-    }
-
-    .producto-codigo {
-      margin: 0;
-      color: var(--muted);
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-    }
-
-    .producto-titulo {
-      margin: 4px 0 0;
-      color: var(--ink);
-      font-size: 18px;
-      line-height: 1.3;
-      overflow-wrap: anywhere;
     }
 
     .producto-insignias {
@@ -264,8 +235,6 @@ import {
 })
 export class ProductoPanelComponent {
   private readonly capacidades = inject(CapacidadesService);
-  private readonly destruccion = inject(DestroyRef);
-  private readonly panel = viewChild<ElementRef<HTMLElement>>('panel');
 
   readonly producto = input<Documento | null>(null);
   readonly cargando = input(false);
@@ -313,27 +282,6 @@ export class ProductoPanelComponent {
     );
   });
 
-  constructor() {
-    afterNextRender(() => this.panel()?.nativeElement.focus({ preventScroll: true }));
-
-    const alEscape = (evento: KeyboardEvent): void => {
-      if (evento.key !== 'Escape') return;
-      if (!esDialogoSuperior(this.panel()?.nativeElement)) return;
-      evento.preventDefault();
-      if (this.guardando()) return;
-      if (this.accionPendiente()) {
-        this.cancelarAccion();
-        return;
-      }
-      this.cerrarConSalida();
-    };
-
-    if (typeof document !== 'undefined') {
-      document.addEventListener('keydown', alEscape);
-      this.destruccion.onDestroy(() => document.removeEventListener('keydown', alEscape));
-    }
-  }
-
   /** Una acción de avance es primaria; las devoluciones quedan secundarias. */
   esAvance(accion: AccionFlujo): boolean {
     return accion.paso > this.paso();
@@ -369,20 +317,5 @@ export class ProductoPanelComponent {
 
   nombreDePaso(paso: number): string {
     return etapaDeFlujo(paso)?.nombre ?? `Paso ${paso}`;
-  }
-
-  cerrarConSalida(): void {
-    salirModal(this.panel()?.nativeElement, () => this.cerrar.emit());
-  }
-
-  /** El clic fuera cierra; arrastrar dentro del contenido no. */
-  alFondo(evento: MouseEvent): void {
-    if (evento.target !== evento.currentTarget) return;
-    // Una confirmación de flujo abierta se descarta antes de cerrar la ficha.
-    if (this.accionPendiente()) {
-      this.cancelarAccion();
-      return;
-    }
-    this.cerrarConSalida();
   }
 }

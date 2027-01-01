@@ -74,8 +74,7 @@
           <div class="extractor-nota extractor-nota-warn" role="status">
             <strong>El acceso a WhatsApp no está configurado.</strong>
             <p>
-              Configure la URL, la sesión y la API key de WAHA en
-              <a routerLink="/entrada/extraccion">Extracción de mensajes</a>.
+              Configure la URL, la sesión y la API key de WAHA en la configuración de WhatsApp.
             </p>
           </div>
         } @else if (estadoWhatsapp() === 'error') {
@@ -128,8 +127,8 @@
               <legend class="form-label">Grupos de WhatsApp</legend>
               @if (gruposDisponibles().length === 0) {
                 <p class="extractor-vacio">
-                  No hay grupos disponibles. Configure el acceso a WhatsApp en
-                  <a routerLink="/entrada/extraccion">Extracción de mensajes</a>.
+                  No hay grupos disponibles. Configure el acceso a WhatsApp en la configuración de
+                  WhatsApp.
                 </p>
               } @else {
                 <div class="extractor-grupos">
@@ -716,37 +715,6 @@
               </div>
             }
           }
-        }
-      </article>
-
-      <article class="surface extractor-card" aria-labelledby="titulo-compromisos-pdf">
-        <div class="extractor-card-head">
-          <div>
-            <h2 id="titulo-compromisos-pdf" class="extractor-card-title">
-              <app-icono nombre="documentos" [tamano]="16" />
-              Compromisos desde PDFs
-            </h2>
-            <p class="extractor-card-sub">
-              Extracción masiva con IA de compromisos, acciones sensibles y multisectoriales
-              desde PDFs o texto pegado.
-            </p>
-          </div>
-          <button
-            type="button"
-            class="button-secondary"
-            [attr.aria-expanded]="pdfAbierto()"
-            (click)="alternarPdf()"
-          >
-            {{ pdfAbierto() ? 'Ocultar' : 'Abrir extracción de PDFs' }}
-          </button>
-        </div>
-
-        @if (pdfAbierto()) {
-          <app-compromisos-pdf
-            claseInicial="compromiso"
-            [puedeGenerar]="puedeGenerarIa()"
-            [puedeAplicar]="puedeAplicarIa()"
-          />
         }
       </article>
     </section>

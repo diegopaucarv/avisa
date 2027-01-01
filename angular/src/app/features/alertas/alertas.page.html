@@ -37,7 +37,7 @@
 
     <div class="view-actions">
       @if (capacidades.puedeEditar()) {
-        <button type="button" class="button-primary" (click)="abrirAlta()">
+        <button type="button" class="button-primary" (click)="activarBuscarOCrear()">
           Nueva alerta
         </button>
       }
@@ -69,11 +69,16 @@
   }
 
   <div class="filter-bar">
-    <label class="search-field">
+    <label class="search-field" [class.search-field--crear]="modoCrear()">
       <app-icono nombre="buscar" [tamano]="14" />
       <input
+        #buscarAlerta
         type="search"
-        placeholder="Buscar por código, palabra clave o sectorista"
+        [placeholder]="
+          modoCrear()
+            ? 'Escriba para buscar una alerta o pulse Enter para crear una nueva…'
+            : 'Buscar por código, palabra clave o sectorista'
+        "
         [value]="filtros().q"
         aria-label="Buscar alertas por código, palabra clave o sectorista"
         (input)="buscar($event)"
@@ -207,6 +212,12 @@
       }
     </div>
   </div>
+
+  @if (modoCrear()) {
+  <p class="form-hint modo-crear-hint" role="status">
+    Escriba para buscar una alerta existente o pulse Enter para crear una nueva con ese título.
+  </p>
+  }
 
   @if (estadoListado() === 'error') {
   <div class="empty-state" role="alert">

@@ -6,7 +6,7 @@ import { urlApi } from '../../core/config/entorno';
 import { urlConParametros } from '../../core/http/coleccion';
 import { aErrorApi } from '../../core/http/errores';
 import { esRegistro, leer, lista, texto, type DocumentoCaso } from '../../dominio/mapeo';
-import { IconoComponent } from '../../shared/ui/icono.component';
+import { ModalPanelComponent } from '../../shared/ui/modal-panel.component';
 import { ActorPanelAltaComponent } from '../directorio/actor-panel-alta.component';
 import { POSICIONAMIENTOS_ACTOR, type ActorDirectorio } from '../directorio/directorio.mapeo';
 import {
@@ -444,16 +444,13 @@ function decisionVacia(): DecisionActorCaso {
 @Component({
   selector: 'app-extraccion-ia',
   imports: [
-    IconoComponent,
     CamposFaltantesComponent,
     CamposNoParseadosComponent,
     ActorPanelAltaComponent,
+    ModalPanelComponent,
   ],
   templateUrl: './extraccion-ia.component.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: {
-    '(document:keydown.escape)': 'cerrarPanel()',
-  },
   styles: `
     :host {
       display: contents;

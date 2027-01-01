@@ -240,6 +240,8 @@ export type PatchDocumento = {
   compromisoId?: string | null;
   alertaId?: string | null;
   demandaId?: string | null;
+  /** JSON libre del tipo documental (`core.documentos.contenido_json`). */
+  contenido?: Record<string, unknown>;
 };
 
 /**
@@ -269,6 +271,10 @@ export type AltaDocumento = {
   urlLista?: string;
   /** Fotografía enlazada (`url_foto`). */
   urlFoto?: string;
+  /** Origen del dato (`MANUAL`, `KAG`, `WORKFLOW`, `AVISA_HISTORICO`, `WHATSAPP`). */
+  origenDato?: string;
+  /** JSON libre del tipo documental (`core.documentos.contenido_json`). */
+  contenido?: Record<string, unknown>;
 };
 
 /* ------------------------------------------------------------------------- *

@@ -9,24 +9,30 @@
     </div>
     <div class="view-actions">
       @if (puedeEditar()) {
-        <button type="button" class="button-primary" (click)="abrirModalReunion()">
+        <button type="button" class="button-primary" (click)="activarBuscarOCrear()">
           Nueva reunión
         </button>
       }
-      <a class="button-secondary" routerLink="/resultados">Ver resultados</a>
+      <a class="button-secondary" routerLink="/repositorios/resultados">Ver resultados</a>
     </div>
   </header>
 
   @if (vista() === 'reuniones') {
   <div class="filter-bar filter-bar-wrap">
-    <label class="search-field">
+    <label class="search-field" [class.search-field--crear]="modoCrear()">
       <app-icono nombre="buscar" [tamano]="14" />
       <input
+        #buscarReunion
         type="search"
-        placeholder="Buscar por código, título, lugar o caso"
+        [placeholder]="
+          modoCrear()
+            ? 'Escriba para buscar una reunión o pulse Enter para crear una nueva…'
+            : 'Buscar por código, título, lugar o caso'
+        "
         aria-label="Buscar reuniones"
         [value]="q()"
         (input)="buscar($event)"
+        (keydown.enter)="alEnterBuscar($event)"
       />
     </label>
 
@@ -72,6 +78,12 @@
 
       <button type="button" class="button-secondary" (click)="limpiar()">Limpiar filtros</button>
     </div>
+  }
+
+  @if (modoCrear()) {
+    <p class="form-hint modo-crear-hint" role="status">
+      Escriba para buscar una reunión existente o pulse Enter para crear una nueva con ese título.
+    </p>
   }
 
   @if (estado() === 'error') {
