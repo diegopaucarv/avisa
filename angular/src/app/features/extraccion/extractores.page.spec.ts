@@ -440,6 +440,169 @@ describe('ExtractoresPage', () => {
     );
   });
 
+  it('autoguarda las palabras clave al editarlas en su textbox', async () => {
+    const { fixture, http } = await montar();
+    const host = fixture.nativeElement as HTMLElement;
+    const hoy = hoyIso();
+
+    const input = host.querySelectorAll<HTMLInputElement>('.extractor-palabras')[0];
+    expect(input).toBeTruthy();
+    input.value = 'paro, sequía, 🔔, ⚠️';
+    input.dispatchEvent(new Event('change'));
+
+    const req = http.expectOne('/api/v1/extraccion/automatica');
+    expect(req.request.method).toBe('PATCH');
+    expect(req.request.body).toEqual({
+      grupos: [{ id: '1203630@g.us', nombre: 'Mesa de diálogo' }],
+      tipos: ['alertas_tempranas'],
+      palabrasClave: { ...PALABRAS_CLAVE, alertas_tempranas: ['paro', 'sequía'] },
+      emojis: { ...EMOJIS, alertas_tempranas: ['🔔', '⚠️'] },
+      categorias: CATEGORIAS,
+      desde: primerDiaDelMes(hoy),
+      hasta: hoy,
+    });
+    req.flush({
+      ...CONFIG,
+      palabrasClave: { ...PALABRAS_CLAVE, alertas_tempranas: ['paro', 'sequía'] },
+      emojis: { ...EMOJIS, alertas_tempranas: ['🔔', '⚠️'] },
+    });
+    await asentar(fixture);
+
+    expect(host.textContent).toContain('Cambios guardados automáticamente.');
+    expect(input.value).toBe('paro, sequía, 🔔, ⚠️');
+  });
+
+  it('autoguarda los checkboxes de grupos y categorías', async () => {
+    const { fixture, http } = await montar();
+    const host = fixture.nativeElement as HTMLElement;
+    const hoy = hoyIso();
+
+    const grupos = host.querySelectorAll<HTMLInputElement>('.extractor-grupo input');
+    expect(grupos).toHaveLength(2);
+    grupos[1].checked = true;
+    grupos[1].dispatchEvent(new Event('change'));
+
+    const reqGrupo = http.expectOne('/api/v1/extraccion/automatica');
+    expect(reqGrupo.request.method).toBe('PATCH');
+    expect(reqGrupo.request.body).toEqual({
+      grupos: [
+        { id: '1203630@g.us', nombre: 'Mesa de diálogo' },
+        { id: '1203631@g.us', nombre: 'Comité' },
+      ],
+      tipos: ['alertas_tempranas'],
+      palabrasClave: PALABRAS_CLAVE,
+      emojis: EMOJIS,
+      categorias: CATEGORIAS,
+      desde: primerDiaDelMes(hoy),
+      hasta: hoy,
+    });
+    reqGrupo.flush({
+      ...CONFIG,
+      grupos: [
+        { id: '1203630@g.us', nombre: 'Mesa de diálogo' },
+        { id: '1203631@g.us', nombre: 'Comité' },
+      ],
+    });
+    await asentar(fixture);
+
+    const tipos = host.querySelectorAll<HTMLInputElement>('.extractor-tipo input');
+    expect(tipos).toHaveLength(3);
+    tipos[1].checked = true;
+    tipos[1].dispatchEvent(new Event('change'));
+
+    const reqTipo = http.expectOne('/api/v1/extraccion/automatica');
+    const cuerpo = reqTipo.request.body as {
+      grupos: readonly { id: string; nombre: string }[];
+      tipos: readonly string[];
+    };
+    expect(cuerpo.grupos.map((grupo) => grupo.id)).toEqual([
+      '1203630@g.us',
+      '1203631@g.us',
+    ]);
+    expect(cuerpo.tipos).toEqual(['alertas_tempranas', 'climas_sociales']);
+    reqTipo.flush({
+      ...CONFIG,
+      grupos: [
+        { id: '1203630@g.us', nombre: 'Mesa de diálogo' },
+        { id: '1203631@g.us', nombre: 'Comité' },
+      ],
+      tipos: ['alertas_tempranas', 'climas_sociales'],
+    });
+    await asentar(fixture);
+
+    expect(host.textContent).toContain('Cambios guardados automáticamente.');
+  });
+
+  it('encola un segundo autoguardado si se edita otra categoría mientras se guarda', async () => {
+    const { fixture, http } = await montar();
+    const host = fixture.nativeElement as HTMLElement;
+    const inputs = host.querySelectorAll<HTMLInputElement>('.extractor-palabras');
+
+    inputs[0].value = 'paro';
+    inputs[0].dispatchEvent(new Event('change'));
+    const primero = http.expectOne('/api/v1/extraccion/automatica');
+    inputs[1].value = 'clima social, bloqueo';
+    inputs[1].dispatchEvent(new Event('change'));
+    expect(http.match('/api/v1/extraccion/automatica')).toHaveLength(0);
+
+    primero.flush({
+      ...CONFIG,
+      palabrasClave: { ...PALABRAS_CLAVE, alertas_tempranas: ['paro'] },
+      emojis: { ...EMOJIS, alertas_tempranas: [] },
+    });
+    await asentar(fixture);
+
+    const segundo = http.expectOne('/api/v1/extraccion/automatica');
+    const cuerpo = segundo.request.body as {
+      palabrasClave: Record<string, readonly string[]>;
+    };
+    expect(cuerpo.palabrasClave['alertas_tempranas']).toEqual(['paro']);
+    expect(cuerpo.palabrasClave['climas_sociales']).toEqual(['clima social', 'bloqueo']);
+    segundo.flush({
+      ...CONFIG,
+      palabrasClave: {
+        ...PALABRAS_CLAVE,
+        alertas_tempranas: ['paro'],
+        climas_sociales: ['clima social', 'bloqueo'],
+      },
+      emojis: { ...EMOJIS, alertas_tempranas: [] },
+    });
+    await asentar(fixture);
+
+    expect(host.textContent).toContain('Cambios guardados automáticamente.');
+  });
+
+  it('autoguarda también para roles con edición que no son administrador', async () => {
+    const { fixture, http } = await montar('sectorista');
+    const host = fixture.nativeElement as HTMLElement;
+    const hoy = hoyIso();
+
+    const input = host.querySelectorAll<HTMLInputElement>('.extractor-palabras')[0];
+    expect(input.readOnly).toBe(false);
+    input.value = 'paro';
+    input.dispatchEvent(new Event('change'));
+
+    const req = http.expectOne('/api/v1/extraccion/automatica');
+    expect(req.request.method).toBe('PATCH');
+    expect(req.request.body).toEqual({
+      grupos: [{ id: '1203630@g.us', nombre: 'Mesa de diálogo' }],
+      tipos: ['alertas_tempranas'],
+      palabrasClave: { ...PALABRAS_CLAVE, alertas_tempranas: ['paro'] },
+      emojis: { ...EMOJIS, alertas_tempranas: [] },
+      categorias: CATEGORIAS,
+      desde: primerDiaDelMes(hoy),
+      hasta: hoy,
+    });
+    req.flush({
+      ...CONFIG,
+      palabrasClave: { ...PALABRAS_CLAVE, alertas_tempranas: ['paro'] },
+      emojis: { ...EMOJIS, alertas_tempranas: [] },
+    });
+    await asentar(fixture);
+
+    expect(host.textContent).toContain('Cambios guardados automáticamente.');
+  });
+
   it('ejecuta la extracción manual con POST sincronizar?forzar=1 y muestra el resumen', async () => {
     const { fixture, http } = await montar();
     const host = fixture.nativeElement as HTMLElement;
@@ -725,7 +888,7 @@ describe('ExtractoresPage', () => {
     expect(extraer?.getAttribute('title')).toContain('El acceso a WhatsApp no está configurado.');
   });
 
-  it('deshabilita guardar y extraer para un rol no administrador con edición', async () => {
+  it('permite guardar y deshabilita extraer para un rol no administrador con edición', async () => {
     const { fixture } = await montar('sectorista');
     const host = fixture.nativeElement as HTMLElement;
 
@@ -733,8 +896,7 @@ describe('ExtractoresPage', () => {
     expect(host.querySelector('a[href="/entrada/procesar"]')).toBeNull();
 
     const guardar = textoBoton(host, 'Guardar configuración');
-    expect(guardar?.disabled).toBe(true);
-    expect(guardar?.getAttribute('title')).toContain('Sólo administración');
+    expect(guardar?.disabled).toBe(false);
 
     const extraer = textoBoton(host, 'Extraer ahora');
     expect(extraer?.disabled).toBe(true);

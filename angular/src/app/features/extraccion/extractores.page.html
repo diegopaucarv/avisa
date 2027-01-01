@@ -186,8 +186,12 @@
                       <button
                         type="button"
                         class="button-secondary extractor-mini"
-                        [disabled]="!esAdmin()"
-                        [attr.title]="!esAdmin() ? 'Sólo administración puede borrar las palabras clave.' : 'Borra las palabras clave de esta categoría en la base de datos'"
+                        [disabled]="!puedeEditar()"
+                        [attr.title]="
+                          !puedeEditar()
+                            ? 'Su rol no permite borrar las palabras clave.'
+                            : 'Borra las palabras clave de esta categoría en la base de datos'
+                        "
                         (click)="eliminarPalabrasCategoria(tipo.valor)"
                       >
                         Eliminar
@@ -240,6 +244,10 @@
                 (cambio)="cambiarRango($event)"
               />
             </div>
+
+            @if (textoEstadoGuardado(); as estado) {
+              <p class="form-hint" role="status" aria-live="polite">{{ estado }}</p>
+            }
 
             @if (errorExtraccion(); as error) {
               <p class="form-error" role="alert">{{ error }}</p>

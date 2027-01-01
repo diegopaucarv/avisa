@@ -183,32 +183,27 @@ export const SECCIONES_LAUNCHER: readonly SeccionNav[] = [
         ],
       },
       {
-        etiqueta: 'Alertas tempranas',
+        etiqueta: 'Prevención',
         acciones: [
           {
-            etiqueta: 'Nueva alerta',
-            ruta: '/repositorios/alertas',
-            queryParams: { registrar: 'alerta' },
+            etiqueta: 'Crear alerta, clima social o reporte rápido',
+            ruta: '/',
+            queryParams: { seccion: 'productos' },
             icono: 'alertas',
-            descripcion: 'Buscar o crear una alerta temprana desde un reporte.',
-            tipo: 'nuevo',
+            descripcion:
+              'Crear una alerta temprana, un clima social o un reporte rápido desde Productos.',
+            tipo: 'ir',
             soloSiPuedeEditar: true,
           },
           {
-            etiqueta: 'Extraer alertas tempranas de WhatsApp',
+            etiqueta: 'Extraer alertas, climas sociales o reportes rápidos',
             ruta: '/entrada/extractores',
             queryParams: { extractor: 'whatsapp', tipo: 'alertas_tempranas' },
             icono: 'alertas',
-            descripcion: 'Extraer alertas tempranas desde los grupos de WhatsApp.',
+            descripcion:
+              'Extraer alertas tempranas, climas sociales o reportes rápidos desde WhatsApp.',
             tipo: 'bulk',
             soloSiPuedeEditar: true,
-          },
-          {
-            etiqueta: 'Alertas tempranas',
-            ruta: '/repositorios/alertas',
-            icono: 'alertas',
-            descripcion: 'Abrir la base de alertas tempranas.',
-            tipo: 'ver',
           },
         ],
       },

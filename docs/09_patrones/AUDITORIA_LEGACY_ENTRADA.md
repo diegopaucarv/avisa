@@ -323,7 +323,7 @@ Para la columna «Destino nuevo» de las tablas se usan estas etiquetas:
 
 | Endpoint | Método | Qué hace | Tablas | Destino nuevo |
 |---|---|---|---|---|
-| `/api/v1/extraccion/automatica` | GET/PATCH | Lee/guarda config de extracción automática (PATCH solo admin). | `avisa.extraccion_automatica` | Vista unificada extractores+extracción |
+| `/api/v1/extraccion/automatica` | GET/PATCH | Lee/guarda config de extracción automática (PATCH para roles con `puede_editar`). | `avisa.extraccion_automatica` | Vista unificada extractores+extracción |
 | `/api/v1/extraccion/config` | GET/PUT | Lee/guarda accesos WAHA/Gmail (GET público enmascarado; PUT solo admin). | `avisa.extraccion_config` | Vista unificada |
 | `/api/v1/extraccion/whatsapp/grupos` | GET | Lista grupos WAHA. | — (WAHA) | Vista unificada |
 | `/api/v1/extraccion/whatsapp/mensajes` | GET | Lista mensajes de un grupo. | — (WAHA) | Vista unificada |

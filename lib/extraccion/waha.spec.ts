@@ -268,7 +268,10 @@ test("mapea errores de WAHA", async () => {
   );
 
   const fetchRed: FetchLike = async () => {
-    throw new Error("ECONNREFUSED");
+    const causa = Object.assign(new Error("fetch failed"), {
+      code: "ENOTFOUND",
+    });
+    throw new TypeError("fetch failed", { cause: causa });
   };
   await assert.rejects(
     () => listarGrupos(CONFIG, fetchRed),
@@ -276,6 +279,10 @@ test("mapea errores de WAHA", async () => {
       assert.ok(error instanceof WahaError);
       assert.equal(error.code, "WAHA_ERROR");
       assert.equal(error.status, 502);
+      assert.equal(
+        error.message,
+        "No se pudo conectar con WAHA (localhost:3000: ENOTFOUND).",
+      );
       return true;
     },
   );

@@ -340,6 +340,29 @@ export function mapearErrorWaha(
   return new WahaError(502, "WAHA devolvió un error.", "WAHA_ERROR");
 }
 
+function hostDeUrl(url: string): string {
+  try {
+    return new URL(url).host;
+  } catch {
+    return url;
+  }
+}
+
+/** Código de red de bajo nivel (`ENOTFOUND`, `ECONNREFUSED`, ...) si existe. */
+function codigoFallaRed(error: unknown): string {
+  const causas = [
+    error instanceof Error ? (error as Error & { cause?: unknown }).cause : null,
+    error,
+  ];
+  for (const causa of causas) {
+    if (!causa || typeof causa !== "object") continue;
+    const registro = causa as Record<string, unknown>;
+    const codigo = registro.code ?? registro.errno;
+    if (typeof codigo === "string" && codigo.trim()) return codigo.trim();
+  }
+  return "";
+}
+
 async function pedirWaha(
   url: string,
   init: RequestInit,
@@ -355,9 +378,12 @@ async function pedirWaha(
         "WAHA_TIMEOUT",
       );
     }
+    const host = hostDeUrl(url);
+    const codigo = codigoFallaRed(error);
+    const detalle = codigo ? `${host}: ${codigo}` : host;
     throw new WahaError(
       502,
-      "No se pudo conectar con WAHA.",
+      `No se pudo conectar con WAHA (${detalle}).`,
       "WAHA_ERROR",
     );
   }

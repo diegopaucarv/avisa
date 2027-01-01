@@ -1,5 +1,14 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  signal,
+} from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router } from '@angular/router';
+import { map } from 'rxjs';
 
 import { CapacidadesService } from '../../core/permisos/capacidades.service';
 import { IconoComponent } from '../../shared/ui/icono.component';
@@ -38,16 +47,20 @@ import { TarjetaAccesoComponent } from './tarjeta-acceso.component';
       </div>
 
       @for (seccion of secciones(); track seccion.id) {
-        <section class="inicio-seccion" [class.abierta]="estaAbierta(seccion.id)">
+        <section
+          class="inicio-seccion"
+          [id]="'seccion-' + seccion.id"
+          [class.abierta]="estaAbierta(seccion.id)"
+        >
           <button
             type="button"
             class="inicio-seccion-toggle"
             [attr.aria-expanded]="estaAbierta(seccion.id)"
-            [attr.aria-controls]="'seccion-' + seccion.id"
+            [attr.aria-controls]="'seccion-' + seccion.id + '-cuerpo'"
             (click)="alternarSeccion(seccion.id)"
           >
             <span class="inicio-seccion-titulo">
-              <h2 [id]="'seccion-' + seccion.id">{{ seccion.etiqueta }}</h2>
+              <h2>{{ seccion.etiqueta }}</h2>
               @if (seccion.descripcion) {
                 <p>{{ seccion.descripcion }}</p>
               }
@@ -59,7 +72,7 @@ import { TarjetaAccesoComponent } from './tarjeta-acceso.component';
           </button>
 
           @if (estaAbierta(seccion.id)) {
-            <div class="inicio-seccion-cuerpo" [id]="'seccion-' + seccion.id">
+            <div class="inicio-seccion-cuerpo" [id]="'seccion-' + seccion.id + '-cuerpo'">
               @for (fila of seccion.filas; track fila.etiqueta) {
                 <div class="inicio-fila">
                   <h3>{{ fila.etiqueta }}</h3>
@@ -269,6 +282,16 @@ import { TarjetaAccesoComponent } from './tarjeta-acceso.component';
 export class InicioPage {
   private readonly capacidades = inject(CapacidadesService);
   private readonly router = inject(Router);
+  private readonly ruta = inject(ActivatedRoute);
+
+  /** Sección pedida por URL (`/?seccion=productos`) desde otra vista. */
+  private readonly seccionSolicitada = toSignal(
+    this.ruta.queryParamMap.pipe(map((params) => params.get('seccion'))),
+    { initialValue: null },
+  );
+
+  /** Última sección aplicada para no repetir la apertura con el mismo valor. */
+  private seccionAplicada: string | null = null;
 
   readonly secciones = computed(() =>
     SECCIONES_LAUNCHER.map((seccion) => ({
@@ -293,6 +316,38 @@ export class InicioPage {
   );
 
   private readonly abiertas = signal<ReadonlySet<string>>(new Set<string>());
+
+  constructor() {
+    effect(() => {
+      const solicitada = this.seccionSolicitada();
+      if (!solicitada) {
+        this.seccionAplicada = null;
+        return;
+      }
+      if (solicitada === this.seccionAplicada) return;
+      if (!SECCIONES_LAUNCHER.some((seccion) => seccion.id === solicitada)) return;
+      this.seccionAplicada = solicitada;
+      this.abiertas.update((actual) => {
+        const siguiente = new Set(actual);
+        siguiente.add(solicitada);
+        siguiente.delete('entrada');
+        return siguiente;
+      });
+      // El cuerpo de la sección se renderiza tras abrirla: se espera un turno
+      // para que `scrollIntoView` encuentre el elemento.
+      setTimeout(() => {
+        document
+          .getElementById('seccion-' + solicitada)
+          ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 0);
+      void this.router.navigate([], {
+        relativeTo: this.ruta,
+        queryParams: { seccion: null },
+        queryParamsHandling: 'merge',
+        replaceUrl: true,
+      });
+    });
+  }
 
   estaAbierta(id: string): boolean {
     return this.abiertas().has(id);

@@ -68,6 +68,7 @@ import {
   type CategoriaExtraccion,
   type CategoriasExtraccion,
   type ConfigAutomatica,
+  type CuerpoConfigAutomatica,
   type CorridaEtl,
   type FuenteAutorizada,
   type GrupoAutomatico,
@@ -1257,6 +1258,16 @@ export class ExtractoresPage implements OnInit, OnDestroy {
 
   readonly guardando = signal(false);
   readonly extrayendo = signal(false);
+  /** Indica que el formulario se está guardando solo. */
+  readonly guardandoAutomatico = signal(false);
+  readonly estadoGuardado = signal<
+    'inicial' | 'guardando' | 'guardado' | 'error'
+  >('inicial');
+  private autoguardadoPendiente = false;
+  /** Cuenta ediciones locales para no pisar lo escrito durante un guardado. */
+  private edicionVersion = 0;
+  /** Invalida respuestas viejas cuando un guardado posterior sale antes. */
+  private secuenciaGuardado = 0;
   /** Suscripción de la extracción en curso; «Detener extracción» la cancela. */
   private extraccionSub: Subscription | null = null;
   /** Suscripción del polling de progreso de la corrida en curso. */
@@ -1429,16 +1440,29 @@ export class ExtractoresPage implements OnInit, OnDestroy {
   readonly ultimaEjecucion = computed(() => this.config()?.ultimaEjecucion ?? null);
   readonly proximaEjecucion = computed(() => this.config()?.proximaEjecucion ?? null);
 
+  readonly textoEstadoGuardado = computed(() => {
+    switch (this.estadoGuardado()) {
+      case 'guardando':
+        return 'Guardando cambios…';
+      case 'guardado':
+        return 'Cambios guardados automáticamente.';
+      case 'error':
+        return 'No se pudieron guardar los cambios.';
+      default:
+        return '';
+    }
+  });
+
   readonly puedeGuardar = computed(
     () =>
-      this.esAdmin() &&
+      this.puedeEditar() &&
       !this.guardando() &&
       !this.cargandoConfig() &&
       this.config() !== null,
   );
 
   readonly tituloGuardar = computed(() => {
-    if (!this.esAdmin()) return 'Sólo administración puede guardar la configuración.';
+    if (!this.puedeEditar()) return 'Su rol no permite guardar la configuración.';
     if (this.guardando()) return 'Guardando…';
     if (this.cargandoConfig()) return 'Cargando la configuración…';
     if (!this.config()) return 'No se pudo cargar la configuración.';
@@ -1747,6 +1771,7 @@ export class ExtractoresPage implements OnInit, OnDestroy {
           : [...lista, id]
         : lista.filter((item) => item !== id),
     );
+    this.marcarEdicion();
   }
 
   estaTipoSeleccionado(tipo: TipoExtraccion): boolean {
@@ -1762,6 +1787,7 @@ export class ExtractoresPage implements OnInit, OnDestroy {
           : [...lista, tipo]
         : lista.filter((item) => item !== tipo),
     );
+    this.marcarEdicion();
   }
 
   palabrasDeTipo(tipo: TipoExtraccion): string {
@@ -1791,6 +1817,84 @@ export class ExtractoresPage implements OnInit, OnDestroy {
     }
     this.palabrasClave.update((mapa) => ({ ...mapa, [tipo]: palabras }));
     this.emojis.update((mapa) => ({ ...mapa, [tipo]: emojis }));
+    this.marcarEdicion();
+  }
+
+  /** Marca un cambio local del formulario y programa su autoguardado. */
+  private marcarEdicion(): void {
+    this.edicionVersion += 1;
+    void this.autoguardarConfiguracion();
+  }
+
+  /** Cuerpo de PATCH de la configuración; el autoguardado omite `activo` y
+   *  `cadaHoras` (no editables en pantalla) para no tocar lo que no cambió. */
+  private cuerpoConfigAutomatica(incluirCron: boolean): CuerpoConfigAutomatica {
+    const nombres = new Map(
+      this.gruposDisponibles().map((grupo) => [grupo.id, grupo.nombre]),
+    );
+    const grupos = this.gruposSeleccionados().map((id) => ({
+      id,
+      nombre: nombres.get(id) ?? id,
+    }));
+    const cuerpo: CuerpoConfigAutomatica = {
+      grupos,
+      tipos: this.tiposSeleccionados().filter((tipo) => TIPOS_VISIBLES.includes(tipo)),
+      palabrasClave: this.palabrasClave(),
+      emojis: this.emojis(),
+      categorias: this.categorias(),
+      desde: this.desde(),
+      hasta: this.hasta(),
+    };
+    if (incluirCron) {
+      // El cron está desactivado por ahora: la ejecución es manual.
+      cuerpo.activo = false;
+      cuerpo.cadaHoras = this.cadaHoras();
+    }
+    return cuerpo;
+  }
+
+  /**
+   * Persiste el formulario en cuanto se edita cualquiera de sus campos. Si ya
+   * hay un guardado en vuelo (manual o automático), se encola otro con el
+   * último estado local.
+   */
+  private async autoguardarConfiguracion(): Promise<void> {
+    if (!this.puedeEditar()) return;
+    if (this.cargandoConfig() || this.config() === null) return;
+    if (this.guardando() || this.guardandoAutomatico()) {
+      this.autoguardadoPendiente = true;
+      return;
+    }
+    const version = this.edicionVersion;
+    const secuencia = ++this.secuenciaGuardado;
+    this.guardandoAutomatico.set(true);
+    this.estadoGuardado.set('guardando');
+    try {
+      const config = await this.servicio.guardarConfigAutomatica(
+        this.cuerpoConfigAutomatica(false),
+      );
+      if (secuencia === this.secuenciaGuardado) {
+        this.config.set(config);
+        if (version === this.edicionVersion) {
+          this.estadoGuardado.set('guardado');
+        }
+      }
+    } catch (error) {
+      const api = aErrorApi(error, 'No se pudieron guardar los cambios.');
+      this.errorExtraccion.set(api.message);
+      this.estadoGuardado.set('error');
+      this.avisos.error(
+        'No se pudieron guardar los cambios',
+        api.message,
+        api.codigo,
+      );
+    } finally {
+      this.guardandoAutomatico.set(false);
+      if (this.autoguardadoPendiente) {
+        this.autoguardadoPendiente = false;
+        void this.autoguardarConfiguracion();
+      }
+    }
   }
 
   /** Borra las palabras clave de la categoría y las persiste vacías en BD. */
@@ -1832,6 +1936,7 @@ export class ExtractoresPage implements OnInit, OnDestroy {
       ...mapa,
       [tipo]: { ...mapa[tipo], nombre: valor },
     }));
+    this.marcarEdicion();
   }
 
   alCambiarTabla(tipo: TipoExtraccion, evento: Event): void {
@@ -1840,6 +1945,7 @@ export class ExtractoresPage implements OnInit, OnDestroy {
       ...mapa,
       [tipo]: { ...mapa[tipo], tablaDestino: valor },
     }));
+    this.marcarEdicion();
   }
 
   alCambiarTraduccion(tipo: TipoExtraccion, evento: Event): void {
@@ -1857,6 +1963,7 @@ export class ExtractoresPage implements OnInit, OnDestroy {
         ...mapa,
         [tipo]: { ...mapa[tipo], traduccion },
       }));
+      this.marcarEdicion();
     } catch {
       // JSON inválido: se conserva la traducción anterior.
     }
@@ -1867,6 +1974,7 @@ export class ExtractoresPage implements OnInit, OnDestroy {
   cambiarRango(rango: RangoFechas): void {
     this.desde.set(rango.desde);
     this.hasta.set(rango.hasta);
+    this.marcarEdicion();
   }
 
   alEnviarConfig(evento: Event): void {
@@ -1876,29 +1984,23 @@ export class ExtractoresPage implements OnInit, OnDestroy {
 
   async guardarConfiguracion(): Promise<void> {
     if (!this.puedeGuardar()) return;
+    const version = this.edicionVersion;
+    const secuencia = ++this.secuenciaGuardado;
     this.guardando.set(true);
     this.errorExtraccion.set(null);
     try {
-      const nombres = new Map(
-        this.gruposDisponibles().map((grupo) => [grupo.id, grupo.nombre]),
+      const config = await this.servicio.guardarConfigAutomatica(
+        this.cuerpoConfigAutomatica(true),
       );
-      const grupos = this.gruposSeleccionados().map((id) => ({
-        id,
-        nombre: nombres.get(id) ?? id,
-      }));
-      const config = await this.servicio.guardarConfigAutomatica({
-        // El cron está desactivado por ahora: la ejecución es manual.
-        activo: false,
-        cadaHoras: this.cadaHoras(),
-        grupos,
-        tipos: this.tiposSeleccionados().filter((tipo) => TIPOS_VISIBLES.includes(tipo)),
-        palabrasClave: this.palabrasClave(),
-        emojis: this.emojis(),
-        categorias: this.categorias(),
-        desde: this.desde(),
-        hasta: this.hasta(),
-      });
-      this.aplicarConfig(config);
+      if (secuencia === this.secuenciaGuardado) {
+        this.config.set(config);
+        // Si hubo ediciones mientras el PATCH estaba en vuelo, se conservan
+        // las señales locales y el autoguardado encolado las envía después.
+        if (version === this.edicionVersion) {
+          this.aplicarConfig(config);
+          this.estadoGuardado.set('inicial');
+        }
+      }
       this.avisos.exito(
         'Configuración guardada',
         'La extracción automática de WhatsApp se actualizó.',
@@ -1913,6 +2015,10 @@ export class ExtractoresPage implements OnInit, OnDestroy {
       );
     } finally {
       this.guardando.set(false);
+      if (this.autoguardadoPendiente) {
+        this.autoguardadoPendiente = false;
+        void this.autoguardarConfiguracion();
+      }
     }
   }
 
