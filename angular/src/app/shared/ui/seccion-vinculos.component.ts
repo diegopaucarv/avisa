@@ -30,6 +30,7 @@ export type ItemVinculoSeccion = {
       <section class="seccion-vinculos" [attr.aria-label]="titulo()">
         <header class="seccion-vinculos-cabecera">
           <h4>{{ titulo() }}</h4>
+          <p class="seccion-vinculos-ayuda">Entidades relacionadas con este registro.</p>
         </header>
         <div class="seccion-vinculos-lista">
           @for (item of vinculosOrdenados(); track item.tipo) {
@@ -68,6 +69,13 @@ export type ItemVinculoSeccion = {
       font-weight: 700;
       letter-spacing: 0.04em;
       text-transform: uppercase;
+    }
+
+    .seccion-vinculos-ayuda {
+      margin: 2px 0 0;
+      color: var(--muted);
+      font-size: 11.5px;
+      line-height: 1.4;
     }
 
     .seccion-vinculos-lista {

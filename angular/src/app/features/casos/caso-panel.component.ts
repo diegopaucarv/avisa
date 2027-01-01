@@ -438,7 +438,7 @@ export class CasoPanelComponent {
       case 'minimo':
         return 'Alta de caso mínimo';
       case 'prioridad':
-        return 'Alta de caso prioridad';
+        return 'Alta de caso priorizado';
       default:
         return 'Alta de caso';
     }

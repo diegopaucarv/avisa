@@ -58,23 +58,54 @@ export type VinculoEntidad = {
   etiqueta?: string | null;
 };
 
-/** Icono y etiqueta canónicos por tipo de entidad (los mismos de las vistas principales). */
-export const ENTIDAD_VINCULO: Record<TipoEntidadVinculo, { icono: string; etiqueta: string }> = {
-  actor: { icono: 'actores', etiqueta: 'Actor' },
-  organizacion: { icono: 'organizaciones', etiqueta: 'Organización' },
-  institucion: { icono: 'instituciones', etiqueta: 'Institución' },
-  caso: { icono: 'casos', etiqueta: 'Caso' },
-  alerta: { icono: 'alertas', etiqueta: 'Alerta temprana' },
-  compromiso: { icono: 'compromisos', etiqueta: 'Compromiso' },
-  local: { icono: 'mapa', etiqueta: 'Local' },
-  reunion: { icono: 'reloj', etiqueta: 'Reunión' },
-  mesa: { icono: 'organizaciones', etiqueta: 'Mesa de diálogo' },
-  demanda: { icono: 'bandeja', etiqueta: 'Demanda' },
-  documento: { icono: 'documentos', etiqueta: 'Documento' },
-  evento: { icono: 'reloj', etiqueta: 'Evento' },
-  producto: { icono: 'check', etiqueta: 'Producto del diálogo' },
-  sugerencia: { icono: 'analisis', etiqueta: 'Sugerencia' },
-  autoridad: { icono: 'instituciones', etiqueta: 'Autoridad' },
+/** Icono, etiqueta y descripción canónicos por tipo de entidad. */
+export const ENTIDAD_VINCULO: Record<
+  TipoEntidadVinculo,
+  { icono: string; etiqueta: string; descripcion: string }
+> = {
+  actor: { icono: 'actores', etiqueta: 'Actor', descripcion: 'Persona o actor del Directorio' },
+  organizacion: {
+    icono: 'organizaciones',
+    etiqueta: 'Organización',
+    descripcion: 'Organización del Directorio',
+  },
+  institucion: {
+    icono: 'instituciones',
+    etiqueta: 'Institución',
+    descripcion: 'Institución pública o privada',
+  },
+  caso: { icono: 'casos', etiqueta: 'Caso', descripcion: 'Expediente del caso' },
+  alerta: {
+    icono: 'alertas',
+    etiqueta: 'Alerta temprana',
+    descripcion: 'Alerta temprana relacionada',
+  },
+  compromiso: {
+    icono: 'compromisos',
+    etiqueta: 'Compromiso',
+    descripcion: 'Compromiso o acuerdo',
+  },
+  local: { icono: 'mapa', etiqueta: 'Local', descripcion: 'Local o sede' },
+  reunion: { icono: 'reloj', etiqueta: 'Reunión', descripcion: 'Reunión de diálogo' },
+  mesa: {
+    icono: 'organizaciones',
+    etiqueta: 'Mesa de diálogo',
+    descripcion: 'Mesa o espacio de diálogo',
+  },
+  demanda: { icono: 'bandeja', etiqueta: 'Demanda', descripcion: 'Demanda del caso' },
+  documento: { icono: 'documentos', etiqueta: 'Documento', descripcion: 'Documento o fuente' },
+  evento: { icono: 'reloj', etiqueta: 'Evento', descripcion: 'Evento o hecho' },
+  producto: {
+    icono: 'check',
+    etiqueta: 'Producto del diálogo',
+    descripcion: 'Producto del diálogo',
+  },
+  sugerencia: { icono: 'analisis', etiqueta: 'Sugerencia', descripcion: 'Sugerencia' },
+  autoridad: {
+    icono: 'instituciones',
+    etiqueta: 'Autoridad',
+    descripcion: 'Autoridad o agente',
+  },
 };
 
 /**
@@ -97,6 +128,7 @@ export const ENTIDAD_VINCULO: Record<TipoEntidadVinculo, { icono: string; etique
         >
           <span class="vinculo-icono" aria-hidden="true">{{ emoji() }}</span>
           <span class="vinculo-texto">
+            <small class="vinculo-tipo">{{ etiqueta() }}</small>
             <strong>{{ texto() }}</strong>
             @if (subtexto()) {
               <small>{{ subtexto() }}</small>
@@ -119,13 +151,14 @@ export const ENTIDAD_VINCULO: Record<TipoEntidadVinculo, { icono: string; etique
         type="button"
         class="vinculo-agregar"
         (click)="vincular.emit()"
-        [attr.aria-label]="'Vincular ' + etiqueta()"
-        [attr.title]="'Vincular ' + etiqueta()"
+        [attr.aria-label]="'Vincular ' + etiqueta() + ' — ' + descripcion()"
+        [attr.title]="'Vincular ' + etiqueta() + ' — ' + descripcion()"
       >
         <span class="vinculo-mas">
           <app-icono nombre="mas" [tamano]="11" />
         </span>
         <span class="vinculo-icono" aria-hidden="true">{{ emoji() }}</span>
+        <span class="vinculo-etiqueta">{{ etiqueta() }}</span>
       </button>
     }
   `,
@@ -195,6 +228,21 @@ export const ENTIDAD_VINCULO: Record<TipoEntidadVinculo, { icono: string; etique
       font-size: 11px;
     }
 
+    .vinculo-texto .vinculo-tipo {
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .vinculo-etiqueta {
+      color: var(--ink-2);
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
     .vinculo-quitar {
       display: inline-grid;
       place-items: center;
@@ -257,6 +305,7 @@ export class VinculoEntidadComponent {
   readonly meta = computed(() => ENTIDAD_VINCULO[this.tipo()]);
   readonly emoji = computed(() => emojiEntidad(this.tipo()));
   readonly etiqueta = computed(() => this.meta().etiqueta);
+  readonly descripcion = computed(() => this.meta().descripcion);
   readonly texto = computed(() => {
     const v = this.vinculo();
     return v?.codigo || v?.titulo || v?.etiqueta || this.etiqueta();
